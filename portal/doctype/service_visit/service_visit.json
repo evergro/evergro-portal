@@ -1,0 +1,195 @@
+{
+ "actions": [],
+ "autoname": "field:service_code",
+ "creation": "2026-08-02 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "service_plan",
+  "customer",
+  "service_address",
+  "scheduled_date",
+  "status",
+  "column_break_visit",
+  "crew_lead",
+  "crew_members",
+  "clock_in",
+  "clock_out",
+  "section_break_tasks",
+  "checklist",
+  "reason_code",
+  "section_break_crew",
+  "crew_note",
+  "section_break_photos",
+  "photos",
+  "section_break_reschedule",
+  "rescheduled_to",
+  "section_break_invoice",
+  "sales_invoice"
+ ],
+ "fields": [
+  {
+   "fieldname": "service_plan",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Service Plan",
+   "options": "Service Plan",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "service_address",
+   "fieldtype": "Link",
+   "label": "Service Address",
+   "options": "Address",
+   "reqd": 1
+  },
+  {
+   "fieldname": "scheduled_date",
+   "fieldtype": "Date",
+   "label": "Scheduled Date",
+   "reqd": 1
+  },
+  {
+   "default": "Scheduled",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Scheduled\nCompleted\nSkipped – Customer\nSkipped – Evergro",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_visit",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "crew_lead",
+   "fieldtype": "Link",
+   "label": "Crew Lead",
+   "options": "Employee"
+  },
+  {
+   "default": "0",
+   "fieldname": "crew_members",
+   "fieldtype": "Table",
+   "label": "Crew Members",
+   "options": "Service Visit Crew Member"
+  },
+  {
+   "fieldname": "clock_in",
+   "fieldtype": "Datetime",
+   "label": "Clock In"
+  },
+  {
+   "fieldname": "clock_out",
+   "fieldtype": "Datetime",
+   "label": "Clock Out"
+  },
+  {
+   "fieldname": "section_break_tasks",
+   "fieldtype": "Section Break",
+   "label": "Tasks"
+  },
+  {
+   "fieldname": "checklist",
+   "fieldtype": "Table",
+   "label": "Checklist",
+   "options": "Service Visit Task"
+  },
+  {
+   "fieldname": "reason_code",
+   "fieldtype": "Select",
+   "label": "Reason Code",
+   "options": "Access Blocked\nCustomer Unavailable\nRain\nPublic Holiday\nCrew Issue\nOther"
+  },
+  {
+   "fieldname": "section_break_crew",
+   "fieldtype": "Section Break",
+   "label": "Crew"
+  },
+  {
+   "fieldname": "crew_note",
+   "fieldtype": "Small Text",
+   "label": "Crew Note"
+  },
+  {
+   "fieldname": "section_break_photos",
+   "fieldtype": "Section Break",
+   "label": "Photos"
+  },
+  {
+   "fieldname": "photos",
+   "fieldtype": "Table",
+   "label": "Photos",
+   "options": "Service Visit Photo"
+  },
+  {
+   "fieldname": "section_break_reschedule",
+   "fieldtype": "Section Break",
+   "label": "Reschedule"
+  },
+  {
+   "fieldname": "rescheduled_to",
+   "fieldtype": "Link",
+   "label": "Rescheduled To",
+   "options": "Service Visit"
+  },
+  {
+   "fieldname": "section_break_invoice",
+   "fieldtype": "Section Break",
+   "label": "Invoice"
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "options": "Sales Invoice"
+  }
+ ],
+ "in_create": 1,
+ "is_calendar_enabled": 1,
+ "links": [],
+ "modified": "2026-08-02 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Portal",
+ "name": "Service Visit",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Customer",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "route": "service-visit",
+ "show_title_field_in_link": 1,
+ "title_field": "service_code",
+ "track_changes": 1
+}
