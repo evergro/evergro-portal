@@ -234,7 +234,8 @@ portal/
 │   ├── fixtures/
 │   │   └── custom_field.json
 │   ├── patches/
-│   │   └── __init__.py
+│   │   ├── __init__.py
+│   │   └── copy_contact_profile_to_user.py
 │   ├── public/
 │   │   ├── css/
 │   │   ├── images/
@@ -262,6 +263,7 @@ portal/
 │   │   ├── test_boot.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_fixtures.py
+│   │   ├── test_patches.py
 │   │   ├── test_profile.py
 │   │   ├── test_routing.py
 │   │   ├── test_serializers.py

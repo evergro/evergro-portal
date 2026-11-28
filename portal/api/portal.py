@@ -1,3 +1,4 @@
+import mimetypes
 import os
 
 import frappe
@@ -10,11 +11,6 @@ from portal.services.customer import (
 	get_customers_for_session,
 	switch_customer_for_session,
 )
-
-
-def _get_customer():
-	customer = get_customer_for_session()
-	return customer, profile.get_contact_name(customer)
 
 
 @frappe.whitelist()
@@ -42,21 +38,18 @@ def get_profile():
 
 
 @frappe.whitelist()
-def get_private_image(doctype, name):
-	customer, contact_name = _get_customer()
+def get_private_image(doctype, name=None):
+	customer = get_customer_for_session()
 
 	# Only allow images from doctypes we explicitly support.
-	allowed_doctypes = {
-		"Contact",
-		"Address",
-	}
-
-	if doctype not in allowed_doctypes:
-		frappe.throw("Not permitted", frappe.PermissionError)
+	if doctype not in {"User", "Address"}:
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
 	# Someone else's record looks the same as a missing one, so names cannot be guessed
-	if doctype == "Contact" and name != contact_name:
-		frappe.throw(_("Not found"), frappe.DoesNotExistError)
+	if doctype == "User":
+		if name not in (None, frappe.session.user):
+			frappe.throw(_("Not found"), frappe.DoesNotExistError)
+		name = frappe.session.user
 
 	doc = frappe.get_doc(doctype, name)
 
@@ -65,7 +58,7 @@ def get_private_image(doctype, name):
 	):
 		frappe.throw(_("Not found"), frappe.DoesNotExistError)
 
-	image_url = doc.get("image")
+	image_url = doc.get("user_image" if doctype == "User" else "image")
 
 	if not image_url or not image_url.startswith("/private/files/"):
 		frappe.throw("Image not found", frappe.DoesNotExistError)
@@ -75,17 +68,16 @@ def get_private_image(doctype, name):
 		{
 			"file_url": image_url,
 			"is_private": 1,
+			"attached_to_doctype": doctype,
+			"attached_to_name": name,
 		},
 		"name",
 	)
 
 	if not file_name:
-		frappe.throw("Image file not found", frappe.DoesNotExistError)
+		frappe.throw(_("Not found"), frappe.DoesNotExistError)
 
 	file_doc = frappe.get_doc("File", file_name)
-
-	if file_doc.attached_to_doctype != doctype or file_doc.attached_to_name != name:
-		frappe.throw(_("Not found"), frappe.DoesNotExistError)
 
 	file_path = file_doc.get_full_path()
 
@@ -98,30 +90,25 @@ def get_private_image(doctype, name):
 	frappe.local.response.filename = file_doc.file_name
 	frappe.local.response.filecontent = content
 	frappe.local.response.type = "download"
-	frappe.local.response.content_type = file_doc.content_type or "image/jpeg"
+	# A File has no content type field, so it comes from the file name
+	frappe.local.response.content_type = mimetypes.guess_type(file_doc.file_name)[0] or "image/jpeg"
 
 
-@frappe.whitelist()
-def update_profile(first_name=None, last_name=None, phone=None, birthday=None):
-	_, contact_name = _get_customer()
-	contact = frappe.get_doc("Contact", contact_name)
-
-	if first_name:
-		contact.first_name = first_name
-	if last_name is not None:
-		contact.last_name = last_name
+@frappe.whitelist(methods=["POST"])
+def update_profile(phone=None, birthday=None):
+	get_customer_for_session()
+	user = frappe.get_doc("User", frappe.session.user)
 	if phone:
-		contact.mobile_no = phone
+		user.mobile_no = phone
 	if birthday is not None:
-		contact.custom_birthday = birthday
-
-	contact.save(ignore_permissions=True)
+		user.birth_date = birthday or None
+	user.save(ignore_permissions=True)
 	return {"status": "ok"}
 
 
 @frappe.whitelist()
 def get_addresses():
-	customer, _ = _get_customer()
+	customer = get_customer_for_session()
 	addresses = frappe.get_all(
 		"Dynamic Link",
 		filters={"link_doctype": "Customer", "link_name": customer, "parenttype": "Address"},
@@ -132,7 +119,7 @@ def get_addresses():
 
 @frappe.whitelist()
 def get_invoices():
-	customer, _ = _get_customer()
+	customer = get_customer_for_session()
 	return frappe.get_all(
 		"Sales Invoice",
 		filters={"customer": customer, "docstatus": 1},
@@ -143,7 +130,7 @@ def get_invoices():
 
 @frappe.whitelist()
 def get_payment_methods():
-	customer, _ = _get_customer()
+	customer = get_customer_for_session()
 
 	return frappe.get_all(
 		"Paystack Customer Authorization",
@@ -166,7 +153,7 @@ def get_payment_methods():
 
 @frappe.whitelist()
 def set_default_payment_method(name):
-	customer, _ = _get_customer()
+	customer = get_customer_for_session()
 	assert_owns("Paystack Customer Authorization", name, customer)
 
 	frappe.db.set_value(
@@ -181,7 +168,7 @@ def set_default_payment_method(name):
 
 @frappe.whitelist()
 def remove_payment_method(name):
-	customer, _ = _get_customer()
+	customer = get_customer_for_session()
 	assert_owns("Paystack Customer Authorization", name, customer)
 
 	frappe.db.set_value("Paystack Customer Authorization", name, "active", 0)

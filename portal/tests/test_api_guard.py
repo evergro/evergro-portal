@@ -84,13 +84,15 @@ class TestOwnership(FrappeTestCase):
 			portal_api.remove_payment_method(self.their_card.name)
 		self.assertEqual(frappe.db.get_value(self.their_card.doctype, self.their_card.name, "active"), 1)
 
-	def test_get_private_image_says_not_found_for_their_contact(self):
+	def test_get_private_image_says_not_found_for_their_user_photo(self):
 		frappe.set_user("owner-mine@example.com")
-		their_contact = frappe.db.get_value(
-			"Contact Email", {"email_id": "owner-theirs@example.com"}, "parent"
-		)
 		with self.assertRaises(frappe.DoesNotExistError):
-			portal_api.get_private_image("Contact", their_contact)
+			portal_api.get_private_image("User", "owner-theirs@example.com")
+
+	def test_get_private_image_does_not_serve_other_doctypes(self):
+		frappe.set_user("owner-mine@example.com")
+		with self.assertRaises(frappe.PermissionError):
+			portal_api.get_private_image("Contact", "anything")
 
 	def test_get_private_image_says_not_found_for_their_address(self):
 		frappe.set_user("owner-mine@example.com")

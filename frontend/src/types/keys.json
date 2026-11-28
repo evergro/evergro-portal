@@ -67,6 +67,8 @@
   ],
   "Customer": [
     "name",
+    "firstName",
+    "customerName",
     "email",
     "phone",
     "birthday",

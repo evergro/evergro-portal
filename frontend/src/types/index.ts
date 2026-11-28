@@ -75,6 +75,8 @@ export interface NotificationSettings {
 
 export interface Customer {
   name: string;
+  firstName: string;
+  customerName: string;
   email: string;
   phone: string;
   birthday: string;

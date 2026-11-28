@@ -15,6 +15,8 @@ class TestCustomerSerializer(FrappeTestCase):
 	def test_it_has_the_keys_of_the_customer_type(self):
 		customer = serialize_customer(
 			name="Eve Tester",
+			first_name="Eve",
+			customer_name="Eve Gardens",
 			email="eve@example.com",
 			phone="",
 			birthday="",
@@ -30,7 +32,14 @@ class TestCustomerSerializer(FrappeTestCase):
 
 	def test_since_is_month_and_year(self):
 		customer = serialize_customer(
-			name="A B", email="", phone="", birthday="", since=datetime(2022, 3, 9), image=None
+			name="A B",
+			first_name="A",
+			customer_name="C",
+			email="",
+			phone="",
+			birthday="",
+			since=datetime(2022, 3, 9),
+			image=None,
 		)
 		self.assertEqual(customer["since"], "March 2022")
 

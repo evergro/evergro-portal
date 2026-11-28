@@ -20,10 +20,20 @@ def get_initials(full_name: str) -> str:
 
 
 def serialize_customer(
-	*, name: str, email: str, phone: str, birthday: str, since: datetime, image: str | None
+	*,
+	name: str,
+	first_name: str,
+	customer_name: str,
+	email: str,
+	phone: str,
+	birthday: str,
+	since: datetime,
+	image: str | None,
 ) -> dict:
 	return {
 		"name": name,
+		"firstName": first_name,
+		"customerName": customer_name,
 		"email": email,
 		"phone": phone,
 		"birthday": birthday,

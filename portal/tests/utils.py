@@ -3,14 +3,16 @@ import frappe
 TEST_PASSWORD = "Test-Pass-12345!"
 
 
-def make_user(email: str, first_name: str = "Test") -> str:
+def make_user(email: str, full_name: str | None = None) -> str:
 	if frappe.db.exists("User", email):
 		return email
+	first_name, _, last_name = (full_name or email.split("@")[0].title()).partition(" ")
 	frappe.get_doc(
 		{
 			"doctype": "User",
 			"email": email,
 			"first_name": first_name,
+			"last_name": last_name,
 			"user_type": "Website User",
 			"send_welcome_email": 0,
 			"new_password": TEST_PASSWORD,
@@ -20,9 +22,13 @@ def make_user(email: str, first_name: str = "Test") -> str:
 	return email
 
 
-def make_customer_with_login(email: str, customer_name: str | None = None) -> str:
-	"""A customer with a Contact, a login and a Portal User row. Returns the customer name."""
-	make_user(email, first_name=email.split("@")[0].title())
+def make_customer_with_login(
+	email: str, customer_name: str | None = None, user_name: str | None = None
+) -> str:
+	"""A customer and a login with a Portal User row. The person is the User. Returns the customer name.
+
+	Call it again with the same email to give one person a second customer."""
+	make_user(email, user_name)
 	customer = frappe.get_doc(
 		{
 			"doctype": "Customer",
@@ -34,19 +40,11 @@ def make_customer_with_login(email: str, customer_name: str | None = None) -> st
 	)
 	customer.append("portal_users", {"user": email})
 	customer.insert(ignore_permissions=True)
-	frappe.get_doc(
-		{
-			"doctype": "Contact",
-			"first_name": email.split("@")[0].title(),
-			"email_ids": [{"email_id": email, "is_primary": 1}],
-			"links": [{"link_doctype": "Customer", "link_name": customer.name}],
-		}
-	).insert(ignore_permissions=True)
 	return customer.name
 
 
 def make_user_without_customer(email: str) -> str:
-	return make_user(email, first_name="Loner")
+	return make_user(email, "Loner Test")
 
 
 def get_type_keys(type_name: str) -> list[str]:
