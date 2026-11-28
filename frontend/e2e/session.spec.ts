@@ -22,3 +22,18 @@ test('logout from the account page ends on / and /portal then needs login', asyn
   await page.goto('/portal')
   await expect(page).toHaveURL(/\/login\?redirect-to=\/portal/)
 })
+
+test('a login with no customer sees a clear message, not a login loop', async ({ page }) => {
+  const noCustomer = { email: process.env.E2E_NOCUSTOMER_EMAIL ?? '', password: process.env.E2E_NOCUSTOMER_PASSWORD ?? '' }
+  test.skip(!noCustomer.email, 'E2E_NOCUSTOMER_EMAIL is not set')
+  let navigations = 0
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame()) navigations += 1
+  })
+  await login(page, noCustomer)
+  await expect(page.getByRole('alert').filter({ hasText: 'not linked to a customer account' })).toBeVisible()
+  await page.waitForTimeout(2000)
+  expect(navigations).toBeLessThan(5)
+  await page.getByRole('button', { name: 'Log out' }).click()
+  await expect(page).toHaveURL(/\/$/)
+})

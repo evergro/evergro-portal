@@ -5,6 +5,7 @@ import BottomTabBar from "@/components/BottomTabBar.vue";
 import MemberPromoPopup from "@/features/promo/components/MemberPromoPopup.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import SideNav from "@/components/SideNav.vue";
+import NotLinkedScreen from "@/components/NotLinkedScreen.vue";
 import SwitchingScreen from "@/components/SwitchingScreen.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
 
@@ -38,5 +39,6 @@ function claimed(message: string) {
     <MemberPromoPopup v-if="route.path === '/portal'" @claimed="claimed" />
     <ToastMessage :message="toast" />
     <SwitchingScreen />
+    <NotLinkedScreen />
   </div>
 </template>

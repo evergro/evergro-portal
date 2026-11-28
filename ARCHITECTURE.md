@@ -130,7 +130,25 @@ portal/
 │   │   ├── first-contribution.md
 │   │   └── run-locally.md
 │   ├── guides/
+│   │   ├── find-your-way-around.md
+│   │   ├── link-a-login-to-a-customer.md
+│   │   ├── log-in-and-out.md
+│   │   └── switch-customer.md
 │   ├── images/
+│   │   └── guides/
+│   │       ├── account-laptop-light.webp
+│   │       ├── account-menu-laptop-light.webp
+│   │       ├── account-menu-phone-light.webp
+│   │       ├── account-phone-light.webp
+│   │       ├── customer-portal-users-desk-light.webp
+│   │       ├── home-laptop-light.webp
+│   │       ├── home-phone-light.webp
+│   │       ├── log-out-confirm-laptop-light.webp
+│   │       ├── login-laptop-light.webp
+│   │       ├── login-phone-light.webp
+│   │       ├── not-found-phone-light.webp
+│   │       ├── not-linked-phone-light.webp
+│   │       └── switch-customer-laptop-light.webp
 │   ├── introduction/
 │   │   ├── how-it-works.md
 │   │   └── what-is-the-portal.md
@@ -146,6 +164,7 @@ portal/
 │   ├── e2e/
 │   │   ├── access.spec.ts
 │   │   ├── customers.spec.ts
+│   │   ├── docs-screenshots.spec.ts
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   ├── root.spec.ts
@@ -168,6 +187,7 @@ portal/
 │   │   │   ├── CustomerList.vue
 │   │   │   ├── CustomerRows.vue
 │   │   │   ├── ListRow.vue
+│   │   │   ├── NotLinkedScreen.vue
 │   │   │   ├── PageHeader.vue
 │   │   │   ├── SideNav.vue
 │   │   │   ├── StatusBadge.vue
@@ -183,6 +203,7 @@ portal/
 │   │   │   ├── env.ts
 │   │   │   ├── navigation.test.ts
 │   │   │   ├── navigation.ts
+│   │   │   ├── session.test.ts
 │   │   │   └── session.ts
 │   │   ├── data/
 │   │   │   ├── useCustomers.test.ts
@@ -292,7 +313,8 @@ portal/
 │   ├── patches.txt
 │   └── routing.py
 ├── scripts/
-│   └── generate_tree.py
+│   ├── generate_tree.py
+│   └── to_webp.py
 ├── specs/
 │   ├── 001-login-landing-and-root-routing.md
 │   ├── 002-frontend-foundation-and-config.md

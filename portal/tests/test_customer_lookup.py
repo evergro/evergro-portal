@@ -2,6 +2,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from portal.services.customer import (
+	NotLinkedToCustomer,
 	assert_owns,
 	get_customer_for_session,
 	get_customers_for_session,
@@ -83,10 +84,17 @@ class TestCustomerLookup(FrappeTestCase):
 		with self.assertRaises(frappe.PermissionError):
 			switch_customer_for_session("Anything")
 
-	def test_a_guest_is_refused(self):
-		frappe.set_user("Guest")
-		with self.assertRaises(frappe.PermissionError):
+	def test_a_user_with_no_customer_gets_its_own_error_so_the_screen_can_tell(self):
+		make_user_without_customer("lookup-own-error@example.com")
+		frappe.set_user("lookup-own-error@example.com")
+		with self.assertRaises(NotLinkedToCustomer):
 			get_customer_for_session()
+
+	def test_a_guest_is_refused_with_the_plain_permission_error(self):
+		frappe.set_user("Guest")
+		with self.assertRaises(frappe.PermissionError) as raised:
+			get_customer_for_session()
+		self.assertNotIsInstance(raised.exception, NotLinkedToCustomer)
 
 	def test_assert_owns_accepts_their_own_record(self):
 		customer = make_customer_with_login("owns-one@example.com")
