@@ -156,6 +156,8 @@ portal/
 │   │   │   ├── AppButton.vue
 │   │   │   ├── AppCard.vue
 │   │   │   ├── AppIcon.vue
+│   │   │   ├── AsyncState.test.ts
+│   │   │   ├── AsyncState.vue
 │   │   │   ├── BeforeAfter.vue
 │   │   │   ├── BottomTabBar.vue
 │   │   │   ├── ConfirmDialog.vue
@@ -185,7 +187,9 @@ portal/
 │   │   ├── router/
 │   │   │   └── index.ts
 │   │   ├── services/
+│   │   │   ├── api.ts
 │   │   │   ├── mockApi.ts
+│   │   │   ├── noMockImports.test.ts
 │   │   │   └── promoApi.ts
 │   │   ├── types/
 │   │   │   └── index.ts

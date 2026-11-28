@@ -6,6 +6,7 @@ import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import ListRow from "@/components/ListRow.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
 import { useProfile } from "@/data/useProfile";
+import AsyncState from "@/components/AsyncState.vue";
 import UserAvatar from "@/components/UserAvatar.vue";
 import type { Customer } from "@/types";
 import { useCall } from 'frappe-ui';
@@ -38,13 +39,15 @@ const logout = useCall({
 <template>
   <ThumbPage max-width="max-w-3xl">
     <template #top>
-    <div v-if="customer.data" class="flex items-center gap-4">
-      <UserAvatar :avatar="customer.data.avatar" :image="customer.data.image" class="size-20 rounded-3xl text-xl font-black shadow-lg shadow-primary/15" />
-      <div>
-        <h1 class="text-2xl font-black tracking-tight text-primary md:text-3xl">{{ customer.data.name }}</h1>
-        <p class="mt-1 text-sm text-stone-500">Evergro customer since {{ customer.data.since }}</p>
+    <AsyncState :resource="customer">
+      <div v-if="customer.data" class="flex items-center gap-4">
+        <UserAvatar :avatar="customer.data.avatar" :image="customer.data.image" class="size-20 rounded-3xl text-xl font-black shadow-lg shadow-primary/15" />
+        <div>
+          <h1 class="text-2xl font-black tracking-tight text-primary md:text-3xl">{{ customer.data.name }}</h1>
+          <p class="mt-1 text-sm text-stone-500">Evergro customer since {{ customer.data.since }}</p>
+        </div>
       </div>
-    </div>
+    </AsyncState>
     </template>
     <AppCard class="!py-1">
       <ListRow v-for="row in rows" :key="row.to" v-bind="row" />

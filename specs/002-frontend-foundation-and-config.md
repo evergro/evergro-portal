@@ -234,6 +234,9 @@ None. If Phase 0 shows the page is already served some other way that works, kee
   - A guest was thrown to `/login` from `/promo`: the app mounted before the router resolved the first route, so the portal header rendered for a moment and called `get_profile`, which answers 403. `main.ts` now mounts after `router.isReady()`.
   - Playwright (`e2e/foundation.spec.ts`): `/portal/account/profile` loads and survives a refresh with no failed `/assets/` request and the right name. A guest gets `/promo` and `/start/locate` ends on `/promo`. `/promo/summer-special` is still served by `frappe_paystack`.
   - Bundle: before (Phase 0, `frappe-ui` 0.1.278, only partly used) the JS was 135 kB and the CSS 279 kB, 1.3 MB in 53 files. Now (`frappe-ui` 1.2.0) the main JS is 122 kB (43 kB gzipped) and the CSS is 727 kB (62 kB gzipped), 1.7 MB in 44 files. The CSS grew because Tailwind 3 must scan all of the `frappe-ui` source (`content` from `frappe-ui/tailwind`). That CSS size equals the build from before spec 001. Judged acceptable at 62 kB gzipped, so work went on.
-- [ ] Phase 3
+- [x] Phase 3 (2026-11-28). Differences from the plan:
+  - `src/services/api.ts` is `export *` from `mockApi` and `promoApi`. All views and components now import from it, none from the mock files. The profile is the only migrated function, and its composable reads it from the real API.
+  - The flag `VITE_USE_MOCK_API` works inside `useProfile`: when `true` it passes the mock `getCustomer` as that resource's `resourceFetcher`. It is `false` in both env files. Each later composable follows the same pattern.
+  - `AsyncState.vue` (loading, error with retry, empty) wraps the profile greeting on Home and the profile header on Account. Vitest runs only `src/**/*.test.ts` (`npm test`), so it does not pick up the Playwright specs: 4 `AsyncState` tests and the import guard, which fails when a feature or component file imports a mock file (checked by adding one).
 - [ ] Phase 4
 - [ ] Phase 5

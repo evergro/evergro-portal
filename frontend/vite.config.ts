@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import frappeui from 'frappe-ui/vite'
@@ -23,6 +24,11 @@ export default defineConfig(({ command }) => ({
     port: 8080,
     strictPort: true,
     allowedHosts: ['evergro.local'],
+  },
+
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.test.ts'],
   },
 
   build: {
