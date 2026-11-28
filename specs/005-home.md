@@ -1,7 +1,7 @@
 # Home
 
 Date: 2026-11-23
-Status: **In progress.** Phase 0 done. Needs spec 006 (Service Visit) for visit data.
+Status: **In progress.** Phase 0 done. Needs spec 006 (Service Visit) for visit data. Phase 4 waits until specs 008 and 011 are done.
 
 ## Problem
 
@@ -23,10 +23,11 @@ A customer opens the app and sees, from real data: who they are, when the crew c
 | 2 | Next visit | The earliest `Service Visit` with `scheduled_date >= today` and status `Upcoming` |
 | 3 | Reschedule notice | If a `Rescheduled` visit has its original or new date within 7 days, show it with the reason, and a link to the new visit |
 | 4 | Last visit | The latest `Service Visit` with status `Completed`, with the before and after photos |
-| 5 | Checklist | Server truth, not `localStorage`: account created (always done), contact method chosen (any `Customer Notification Setting` saved), access notes added (any property has `custom_access_notes`), card added (an active card exists) |
+| 5 | Checklist | Server truth, not `localStorage`: account created (always done), contact method chosen (any `Customer Notification Setting` saved), access notes added (any property has `custom_access_notes`), card added (an active card exists). Items 2 and 3 read data that specs 011 and 008 create, so Phase 4 is built after them (decided 2026-11-28) |
 | 6 | Checklist dismiss | Stays in `localStorage` for now (per device) |
 | 7 | New member | The customer was created in the last 14 days and the checklist is not complete |
-| 8 | Promo popup | Content from the static member promos in `src/config/promo/` (moved there from `promoApi.ts`). Shown once per device for a new member. It needs no promo backend, so it does not wait for spec 013 |
+| 8 | Promo popup | Not changed by this spec. `MemberPromoPopup` and `PromoBanner` stay on the mocks until spec 013, which is built last (decided 2026-11-28) |
+| 9 | No browser cache | `useHome` has no `cache` option. The browser cache is not keyed by customer, and a login can switch customers (as in spec 006, decided 2026-11-28) |
 
 ## Code
 
@@ -47,7 +48,6 @@ export function useHome() {
   return createResource<HomeData>({
     url: `${config.apiPath}.get_home`,
     method: "GET",
-    cache: ["portal", "home"],
     auto: true,
   });
 }
@@ -74,7 +74,7 @@ export function useHome() {
 
 ### Phase 3: reschedule notice
 
-- Add `notice`. Tests: original date in 3 days, new date in 3 days, both 10 days away (no notice), a skipped visit (no notice).
+- Add `notice`. Tests: original date in 3 days, new date in 3 days, if it's not the next visit or original date is 10 days away (no notice), a skipped visit has notice till 2 days pass.
 - Playwright: seed a rescheduled pair and see the reason and the link to the new visit.
 
 ### Phase 4: checklist and new member
@@ -105,6 +105,10 @@ None.
 
 - [x] Phase 0 (2026-11-28)
 - [ ] Phase 1
+- [ ] Phase 2
+- [ ] Phase 3
+- [ ] Phase 4 (after specs 008 and 011)
+- [ ] Phase 5
 
 ### Phase 0 facts
 
@@ -137,9 +141,9 @@ Differences from the plan:
 
 - The mockup shows the reschedule notice from `nextVisit.reason`. Decision 3 moves it to its own `notice`, so Phase 3 changes that card's source.
 - `MemberPromoPopup` is mounted in `AppShell.vue` on `/portal`, not in `HomeView`. It loads from the mock `getMemberPromos` and remembers dismissals in `sessionStorage`, not `localStorage`.
-- Home also shows `PromoBanner` (mock `getActivePromo`) and a Refer a friend card. This spec does not name them. They stay as they are (spec 010 and 013).
-- The code sample uses `cache: ["portal", "home"]`. Spec 006 dropped `cache` because the browser cache is not keyed by customer and a login can switch customers. Waiting on an answer.
-- Checklist items 2 and 3 read data that specs 011 and 008 create. Waiting on an answer before Phase 4.
+- Home also shows `PromoBanner` (mock `getActivePromo`) and a Refer a friend card. This spec does not name them. They stay as they are (spec 010 and 013). The promo popup is left until spec 013 too (decision 8).
+- The code sample uses `cache: ["portal", "home"]`. Spec 006 dropped `cache` because the browser cache is not keyed by customer and a login can switch customers. Answer: no cache (decision 9).
+- Checklist items 2 and 3 read data that specs 011 and 008 create. Answer: Phase 4 is built after those specs (decision 5).
 - [ ] Phase 2
 - [ ] Phase 3
 - [ ] Phase 4
