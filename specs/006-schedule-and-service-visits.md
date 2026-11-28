@@ -256,7 +256,10 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
   - Screenshots, light only, because the portal has no dark mode yet (`DOCS.md`): `schedule-laptop`, `schedule-visit-laptop`, `schedule-list-phone`, `schedule-calendar-phone`, `visit-phone` and `service-visit-desk`. Taken by `frontend/e2e/docs-screenshots-schedule.spec.ts`, which needs only the demo customer and a staff login (the existing screenshot spec needs `E2E_MULTI_*`).
   - Final checks: ruff clean; typecheck clean; Vitest 45 passed; backend 110 passed; full Playwright 42 passed, 14 skipped (they need `E2E_MULTI_*`, `E2E_NOCUSTOMER_*` or `E2E_SCREENSHOT_DIR`, which are not set), 1 failed: the photo test read the image width before the image had loaded. It now waits for the load, and `schedule.spec.ts` passes 11 of 11. The earlier flaky `access`, `customers` and `shell` failures did not come back.
   - Changed from the plan: no dark screenshots (no dark mode). The demo photos are plain colour blocks with the visit's name, because real garden photos cannot be published and Frappe reuses identical files.
-- [ ] Phase 7
+- [x] Phase 7 (2026-11-28)
+  - The List and Calendar toggle shows at every width. The left column shows the list with its filters, or the calendar with its legend, never both. From `lg` the page is the screen height and each column scrolls on its own (`overflow-y-auto`), so the page itself does not scroll.
+  - Playwright: 2 new tests (one view at a time, with a refresh; the two columns scroll on their own and the page does not). The calendar tests now switch to Calendar first. `schedule.spec.ts` 13 passed.
+  - Still to do: Phase 8 (load past visits on scroll) and Phase 9 (rate us). The Phase 6 screenshots show the old desktop layout and need retaking after Phase 9.
 - [ ] Phase 8
 - [ ] Phase 9
 - [x] Phase 10 (2026-11-28)

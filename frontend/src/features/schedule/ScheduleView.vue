@@ -11,8 +11,8 @@ import VisitDetail from "./VisitDetail.vue";
 import VisitFiltersBar from "./VisitFilters.vue";
 import VisitList from "./VisitList.vue";
 
-// One page for both sizes. From `lg` the calendar and list are on the left and the visit on the right.
-// Below `lg` a toggle picks the calendar or the list, and a visit opens full screen.
+// One page for both sizes. A toggle picks the list (with its filters) or the calendar. From `lg` that is the left
+// column and the visit is the right one, each scrolling on its own. Below `lg` a visit opens full screen.
 const route = useRoute();
 const router = useRouter();
 const options = useScheduleOptions();
@@ -53,14 +53,15 @@ const openVisit = (visitId: string) => router.push({ path: `/portal/schedule/${v
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-4xl px-4 pt-6 md:px-8 md:pt-10 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
-    <div :class="{ 'hidden lg:block': routeVisitId }" data-testid="schedule-browse">
+  <!-- 10rem is the header (5rem) and the page's top and bottom padding (2.5rem each), so neither column scrolls the page -->
+  <div class="mx-auto w-full max-w-4xl px-4 pt-6 md:px-8 md:pt-10 lg:grid lg:h-[calc(100dvh-10rem)] lg:max-w-6xl lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-8">
+    <div class="lg:-mr-3 lg:overflow-y-auto lg:overscroll-contain lg:pr-3" :class="{ 'hidden lg:block': routeVisitId }" data-testid="schedule-browse">
       <div class="mb-6">
         <p class="text-sm font-bold text-primary/50">Your garden, on track</p>
         <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Schedule</h1>
       </div>
 
-      <div class="mb-6 grid grid-cols-2 rounded-2xl bg-primary-soft p-1 lg:hidden" role="tablist" aria-label="Schedule view">
+      <div class="mb-6 grid grid-cols-2 rounded-2xl bg-primary-soft p-1" role="tablist" aria-label="Schedule view">
         <button
           v-for="option in ['list', 'calendar'] as const"
           :key="option"
@@ -75,7 +76,7 @@ const openVisit = (visitId: string) => router.push({ path: `/portal/schedule/${v
         </button>
       </div>
 
-      <div v-if="options.data" class="mb-8" :class="{ 'hidden lg:block': view !== 'calendar' }">
+      <div v-if="options.data && view === 'calendar'" class="mb-8">
         <ScheduleCalendar
           :month="month"
           :first-month="options.data.firstMonth"
@@ -87,7 +88,8 @@ const openVisit = (visitId: string) => router.push({ path: `/portal/schedule/${v
         />
       </div>
 
-      <div :class="{ 'hidden lg:block': view !== 'list' }">
+      <!-- v-show, so the pages already loaded stay when the calendar is shown -->
+      <div v-show="view === 'list'">
         <VisitFiltersBar :filters="filters" :options="options.data" @change="setQuery({ ...$event })" />
         <AsyncState :resource="listState" empty-text="No visits match.">
           <VisitList
@@ -100,7 +102,7 @@ const openVisit = (visitId: string) => router.push({ path: `/portal/schedule/${v
         </AsyncState>
       </div>
     </div>
-    <section class="lg:sticky lg:top-6" :class="{ 'hidden lg:block': !routeVisitId }" aria-label="Visit details">
+    <section class="lg:-mr-3 lg:overflow-y-auto lg:overscroll-contain lg:pr-3 lg:pb-6" :class="{ 'hidden lg:block': !routeVisitId }" aria-label="Visit details" data-testid="visit-panel">
       <VisitDetail :visit-id="detailId" />
     </section>
   </div>

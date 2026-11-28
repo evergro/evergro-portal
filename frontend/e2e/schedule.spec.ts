@@ -89,12 +89,48 @@ test('the before and after photos load for the owner and are refused to another 
 })
 
 const calendar = (page: Page) => page.getByTestId('schedule-calendar')
+async function showCalendar(page: Page) {
+  await page.getByRole('tab', { name: 'calendar' }).click()
+  await calendar(page).locator('button[data-day]').first().waitFor()
+}
 const monthTitle = (page: Page) => page.getByTestId('calendar-month')
 const thisMonth = () => new Date().toLocaleDateString('en-ZA', { month: 'long', year: 'numeric' })
+
+test.describe('one view at a time', () => {
+  test('on a laptop the list and its filters, or the calendar, never both', async ({ page }) => {
+    await openSchedule(page, laptop)
+    await expect(page.getByTestId('visit-filters')).toBeVisible()
+    await expect(calendar(page)).toHaveCount(0)
+    await showCalendar(page)
+    await expect(page).toHaveURL(/view=calendar/)
+    await expect(list(page)).toBeHidden()
+    await expect(page.getByTestId('visit-filters')).toBeHidden()
+    await expect(page.getByTestId('calendar-legend')).toBeVisible()
+    await page.reload()
+    await expect(calendar(page)).toBeVisible()
+    await expect(list(page)).toBeHidden()
+  })
+
+  test('on a laptop the two columns scroll on their own and the page does not', async ({ page }) => {
+    await openSchedule(page, { width: 1280, height: 700 })
+    await card(page, 'Completed').locator('a').first().click()
+    await expect(detail(page)).toContainText('Arrived')
+    const panel = page.getByTestId('visit-panel')
+    const browse = page.getByTestId('schedule-browse')
+    await browse.evaluate((element) => element.scrollTo(0, 300))
+    await panel.evaluate((element) => element.scrollTo(0, element.scrollHeight))
+    expect(await browse.evaluate((element) => element.scrollTop)).toBe(300)
+    expect(await panel.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
+    // The end of the visit is reachable without moving the list
+    await expect(detail(page).getByText('Sipho and Thabo')).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(1)
+  })
+})
 
 test.describe('calendar', () => {
   test('goes back to the first month, jumps to today, changes year and keeps the month on refresh', async ({ page }) => {
     await openSchedule(page, laptop)
+    await showCalendar(page)
     await expect(monthTitle(page)).toHaveText(thisMonth())
     const previous = page.getByRole('button', { name: 'Previous month' })
     // The demo customer's first visit is about three months back, so the arrow stops there
@@ -112,12 +148,14 @@ test.describe('calendar', () => {
 
   test('the year picker lists the years from the first visit to the last month', async ({ page }) => {
     await openSchedule(page, laptop)
+    await showCalendar(page)
     await calendar(page).getByRole('combobox').nth(1).click()
     await expect(page.getByRole('option', { name: String(new Date().getFullYear()) })).toBeVisible()
   })
 
   test('a marked day loads its visit beside the calendar on a laptop', async ({ page }) => {
     await openSchedule(page, laptop)
+    await showCalendar(page)
     const day = calendar(page).locator('button[data-day]').first()
     await day.click()
     await expect(page).toHaveURL(/\/portal\/schedule\/SV-/)
