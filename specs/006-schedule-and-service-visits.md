@@ -1,7 +1,7 @@
 # Schedule and service visits
 
 Date: 2026-11-23
-Status: **Done** (2026-11-28), waiting for the owner's check. Revised 2026-11-28 with the owner. Creates the `Service Visit` doctype. Home (005) and the crew app depend on it.
+Status: **In progress.** Phases 0 to 6 done on 2026-11-28. Phases 7 to 10 added the same day after the owner's review. Revised 2026-11-28 with the owner. Creates the `Service Visit` doctype. Home (005) and the crew app depend on it.
 
 ## Problem
 
@@ -30,14 +30,16 @@ A customer sees their visits in a month calendar and in a filtered list, and ope
 | 8 | Crew split | The `crew` table has one row for each `Employee` on the visit. `allocated_hours = budgeted_hours / number of rows`. Two people on a 1 hour budget get 30 minutes each. The field app fills `actual_hours` for each row. A row with none counts the time on site (`finish_time` minus `arrival_time`). Pointing a row at a team of employees is a later change. The customer sees the crew's first names as the team |
 | 9 | Efficiency | Stored on the visit when it saves: `actual_man_hours` (sum of `actual_hours`), `hours_variance` (budgeted minus actual) and `revenue_per_man_hour` (revenue divided by actual hours, blank while actual is 0). Customers never see budget, rate or efficiency fields. Staff read them in Desk list and report view. A dedicated report is a later spec |
 | 10 | Who writes visits | Staff in Desk for now, and the crew app later (`evergro_field`). Both apps use the doctype, so it follows the global shared-doctype rule: the portal creates it only if it does not exist, and if it exists without a field the portal needs, install stops with an error that names the field |
-| 11 | Desktop layout | Two columns from the `lg` breakpoint (1024 px). Left: calendar on top and the filtered list below. Right: the visit details. Picking a visit from the calendar or the list loads it on the right and puts its id in the URL (`/portal/schedule/<id>`), so a refresh keeps it. There is no inline preview and no separate page. With no id in the URL the next upcoming visit (else the latest) is selected |
+| 11 | Desktop layout | Two columns from the `lg` breakpoint (1024 px). Left: the List and Calendar toggle, then either the filtered list or the calendar, never both (changed 2026-11-28, Phase 7). Each column scrolls on its own, so the end of a long visit never needs the list scrolled. Right: the visit details. Picking a visit from the calendar or the list loads it on the right and puts its id in the URL (`/portal/schedule/<id>`), so a refresh keeps it. There is no inline preview and no separate page. With no id in the URL the next upcoming visit (else the latest) is selected |
 | 12 | Mobile layout | Below `lg` there is one column with a Calendar and List toggle, as in the mockup. In the list a visit expands to the mockup's inline preview, and **View more** opens it full screen. In the calendar, tapping a marked day opens that visit full screen straight away. Full screen uses the same URL (`/portal/schedule/<id>`) with the parent Back (spec 004). The same components serve both sizes |
 | 13 | Calendar | A real month grid. Today is highlighted. A **Today** button jumps back to the current month and selects today. A month picker and a year picker (`frappe-ui` `Select`) plus previous and next arrows. The earliest month is the month the customer joined (`Customer.creation`) or their first visit, whichever is earlier. The latest month is the month of the last visit, or next month if that is later. The chosen month is in the URL (`?month=2026-11`) |
 | 14 | Dot legend | Shown under the calendar only, never above the list. Colours as Decision 2 |
 | 15 | Hover and selection | One state for each cell: rest, hover (soft background, only on a day with a visit), today (outline ring), selected (solid primary, white text, and the dot gets a white ring). Selected does not change on hover. A day with no visit has no hover and a default cursor. Today and selected can both apply |
-| 16 | List filters | Status (`All` and the four statuses), Service, and Year. Built with three `frappe-ui` `Select`s in one row (five status buttons do not fit a 390 px phone). The list shows all months, grouped by month, upcoming soonest first and past visits newest first, and loads more on request. Filters are in the URL (`?status=Completed&service=...&year=2026`) |
+| 16 | List filters | Shown with the list only, never with the calendar. Status (`All` and the four statuses), Service, and Year. Built with three `frappe-ui` `Select`s in one row (five status buttons do not fit a 390 px phone). The list shows upcoming visits first, the next one on top, then past visits newest first. Past visits load by themselves as you scroll down (changed 2026-11-28, Phase 8). Filters are in the URL (`?status=Completed&service=...&year=2026`) |
 | 17 | Range and paging | `get_visits(month, status, service, year, start, page_length)`. The calendar passes `month`. The list passes the filters and `start` |
 | 18 | Hidden from customers | Revenue, target rate, budgeted, allocated and actual hours, variance and revenue per man-hour |
+| 19 | Rate us | A completed visit ends with a **Rate us on Google** card that opens the review page in a new tab. The link is `custom_google_review_url` on the default `Company`, so staff can change it without a release. No link set means no card (Phase 9) |
+| 20 | Subscription cancel | ERPNext v15.121.3 `Subscription.cancel_subscription` compares `nowdate()` (text) with `current_invoice_start` (a date) and fails in Desk for every active subscription billed at the end of the period. The portal overrides `Subscription` (`override_doctype_class`) and fixes only that comparison. Remove the override when ERPNext fixes it; move it to `evergro_core` when that app exists. Chosen by the owner 2026-11-28 (Phase 10) |
 
 ## Data
 
@@ -161,6 +163,26 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
 
 - Light and dark screenshots for `docs/`, for both the desktop two-column view and the mobile view. Update `ARCHITECTURE.md` and run `python3 scripts/generate_tree.py --write`.
 
+### Phase 7: one view at a time and independent scrolling
+
+- The List and Calendar toggle shows at every width. On a desktop the left column shows the list (with its filters) or the calendar (with its legend), never both. From `lg` the two columns each scroll on their own inside the screen height.
+- Playwright: on a laptop the calendar is hidden in List and the list and filters are hidden in Calendar; scrolling the right column to its end leaves the left column where it was.
+
+### Phase 8: list loads past visits as you scroll
+
+- Remove **Show more**. A sentinel at the end of the list loads the next page of past visits when it comes into view. Upcoming visits stay on top, next first.
+- Vitest: the list asks for more when the end is reached and there are more. Playwright: scrolling to the end of the list loads older visits.
+
+### Phase 9: rate us
+
+- `Company.custom_google_review_url` (Data, URL) as a fixture. `get_schedule_options` returns it as `reviewUrl`. A completed visit shows the card. Set it on `evergro.local` to `https://g.page/r/CfVHT0_brpCKEBM/review`.
+- Backend test: `reviewUrl` comes from the default Company, `null` when blank. Playwright: a completed visit shows the link with that address and opens in a new tab; an upcoming one does not.
+
+### Phase 10: subscription cancel in Desk
+
+- `portal/overrides/subscription.py` with `EvergroSubscription.cancel_subscription`, comparing dates as dates. Hook `override_doctype_class`.
+- Backend test: cancelling an active subscription works and sets status `Cancelled`. Revert check: without the override the test fails with the `TypeError`. Hand check: **Cancel Subscription** in Desk.
+
 ## Tests
 
 - Backend: `portal/tests/test_service_visit.py` (doctype and budget), `test_visits_api.py`.
@@ -234,3 +256,7 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
   - Screenshots, light only, because the portal has no dark mode yet (`DOCS.md`): `schedule-laptop`, `schedule-visit-laptop`, `schedule-list-phone`, `schedule-calendar-phone`, `visit-phone` and `service-visit-desk`. Taken by `frontend/e2e/docs-screenshots-schedule.spec.ts`, which needs only the demo customer and a staff login (the existing screenshot spec needs `E2E_MULTI_*`).
   - Final checks: ruff clean; typecheck clean; Vitest 45 passed; backend 110 passed; full Playwright 42 passed, 14 skipped (they need `E2E_MULTI_*`, `E2E_NOCUSTOMER_*` or `E2E_SCREENSHOT_DIR`, which are not set), 1 failed: the photo test read the image width before the image had loaded. It now waits for the load, and `schedule.spec.ts` passes 11 of 11. The earlier flaky `access`, `customers` and `shell` failures did not come back.
   - Changed from the plan: no dark screenshots (no dark mode). The demo photos are plain colour blocks with the visit's name, because real garden photos cannot be published and Frappe reuses identical files.
+- [ ] Phase 7
+- [ ] Phase 8
+- [ ] Phase 9
+- [ ] Phase 10
