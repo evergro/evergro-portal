@@ -105,7 +105,7 @@ None.
 
 - [x] Phase 0 (2026-11-28)
 - [x] Phase 1 (2026-11-28)
-- [ ] Phase 2
+- [x] Phase 2 (2026-11-28)
 - [ ] Phase 3
 - [ ] Phase 4 (after specs 008 and 011)
 - [ ] Phase 5
@@ -156,3 +156,10 @@ Differences from the plan:
 - `HomeView` reads the greeting and both visit cards from `useHome()`. The mock `getNextVisit` and `getLastVisit` became one mock `getHome`, used only when `VITE_USE_MOCK_API` is on. On the real site the visit cards stay hidden until Phase 2 fills them.
 - `useHome` makes a new resource each time Home opens, so visits are fresh, and has no `cache` (decision 9).
 - Checks: `test_home.py` (4 tests, full backend suite 123 passed), `useHome.test.ts`, `e2e/home.spec.ts` with the shell, customer and foundation Playwright tests (24 passed, 5 skipped for want of `E2E_MULTI_*`), `ruff` and `vue-tsc` clean.
+
+### Phase 2 notes
+
+- `get_home()` now fills `nextVisit` (earliest `Upcoming` from today, then by time window) and `lastVisit` (latest `Completed`) with the same `get_visit()` the Schedule uses, so both have the `Visit` shape.
+- Empty states: "Nothing booked yet" for no next visit, "No visits yet" for no last visit. They show only once Home has loaded, so nothing flashes while loading.
+- The last-visit card shows the photos only when both exist, as the Schedule does. Phase 5 adds the loading placeholder.
+- Checks: `test_home.py` 9 tests (with both, with neither, another customer's visits, a visit today, the `Visit` keys); `e2e/home.spec.ts` 3 tests (the cards match `get_home` for the demo customer, and the other demo customer sees "Nothing booked yet").
