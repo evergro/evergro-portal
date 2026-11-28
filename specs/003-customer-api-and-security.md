@@ -137,7 +137,7 @@ The mock function names are from `mockApi.ts` and `promoApi.ts` at the time of r
   - Existing methods in `portal/api/portal.py`: `get_profile` (reshaped in spec 002), `update_profile`, `get_private_image`, `get_addresses` (returns the whole Address doc, so it is replaced by `get_properties` in spec 008), `get_invoices`, `get_payment_methods`, `set_default_payment_method` and `remove_payment_method` (gone in spec 009). The frontend calls none of them except `get_profile`. They all find the customer with `_get_customer` (Contact Email) and the last two answer "Not permitted" instead of "not found".
   - `Service Visit` and `Customer Notification Setting` do not exist yet (specs 006 and 011).
   - Fixtures: `portal/tests/utils.py` has `make_customer_with_login(email)` and `make_user_without_customer(email)`. Tests build any second customer with the first helper. A test transaction rolls them back.
-- [ ] Phase 1
+- [x] Phase 1 (2026-11-28). `portal/services/customer.py` has `get_customer_for_session()` and `assert_owns()`. Differences from the plan: a guest gets its own message ("Please log in.") before the lookup, and `assert_owns` also says "not found" for an empty name. `portal/tests/test_customer_lookup.py` has 8 tests: own customer, two users get their own, no customer, two customers, guest, and three for `assert_owns`. Mutation check: with `assert_owns` forced to pass, 2 tests fail, and with it restored all 8 pass. `_get_customer` in `portal/api/portal.py` still uses `Contact Email`. It moves to the new lookup in Phase 2, with the profile.
 - [ ] Phase 2
 - [ ] Phase 3
 - [ ] Phase 4

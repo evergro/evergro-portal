@@ -240,6 +240,9 @@ portal/
 │   │       ├── assets/
 │   │       ├── favicon.svg
 │   │       └── index.html
+│   ├── services/
+│   │   ├── __init__.py
+│   │   └── customer.py
 │   ├── templates/
 │   │   ├── includes/
 │   │   ├── pages/
@@ -248,7 +251,10 @@ portal/
 │   ├── tests/
 │   │   ├── __init__.py
 │   │   ├── test_boot.py
-│   │   └── test_routing.py
+│   │   ├── test_customer_lookup.py
+│   │   ├── test_fixtures.py
+│   │   ├── test_routing.py
+│   │   └── utils.py
 │   ├── www/
 │   │   ├── portal/
 │   │   │   ├── index.html
