@@ -1,7 +1,7 @@
 # App shell and navigation
 
 Date: 2026-11-23
-Status: **Draft.** The mockup has four tabs. This replaces the earlier three-tab plan.
+Status: **Draft.** The mockup has four tabs. This replaces the earlier three-tab plan. Changed 2026-11-28: one account menu, and the work that specs 002 and 003 already did is marked.
 
 ## Problem
 
@@ -27,6 +27,10 @@ Four tabs (Home, Schedule, Support, Account) in a bottom bar on phones and a sid
 | 4 | Unknown paths | A real Not found screen with a link to Home. The catch-all that redirects to `/portal` goes |
 | 5 | Server routes | One route rule per prefix (`/portal`, `/promo`, `/start`) all served by the page `portal` (spec 002) |
 | 6 | Page states | Every screen uses `AsyncState` for loading, error and empty |
+| 7 | Identity and switching | The person and the customer they act for are shown once, in one account menu (`AccountMenu.vue`). On desktop it is the bottom of the side nav: avatar, the person's name and the customer under it. On phones it is the avatar button on Home. It opens a menu with the person's customers (a tick on the active one, one tap to switch, shown only when there is more than one), **Account** and **Log out**. The page header and the Home greeting no longer show the name. The Account screen lists the customers as one-tap rows. Chosen by the owner on 2026-11-28 |
+| 8 | Customer line | On phones Home shows the customer under "Hi <first name>", because there is no side nav. On desktop it is not repeated on Home. The switching loading screen (spec 003) stays |
+| 9 | Back | Back goes to the previous screen when there is one, else to the parent path (`/portal/account/payments/card` to `/portal/account/payments`), so a screen opened directly still has a way back |
+| 10 | Server routes | Route rules exist for `/portal/*`, `/start/*` and the bare `/promo` (spec 002). `/promo/<campaign>` is not added until spec 013 replaces the `frappe_paystack` page `/promo/summer-special` |
 
 ## Phases
 
@@ -74,6 +78,11 @@ Four tabs (Home, Schedule, Support, Account) in a bottom bar on phones and a sid
 None.
 
 ## Progress
+
+- [ ] Phase 0 (2026-11-28). Findings:
+  - The router declares 27 static routes (the `/portal` tree, `/promo` and `/start/*`) and the catch-all. The server answers 200 for all of them as a customer, and as a guest the `/portal` tree answers 301 to `/login?redirect-to=<path>` and `/promo` and `/start/*` answer 200.
+  - `/promo/<campaign>` answers 404 (decision 10). A path outside the three prefixes answers 404 from Frappe. An unknown path under `/portal` answers 200, and the catch-all in the router sends it to `/portal` without saying so.
+  - Phase 1 is already done by spec 002. Phase 2 and Phase 3 are done by specs 002 and 003 (`PageHeader`, `HomeView` and `AccountView` share one `useProfile()` resource, and `logout()` calls the server). They only need their Playwright checks here.
 
 - [ ] Phase 0
 - [ ] Phase 1
