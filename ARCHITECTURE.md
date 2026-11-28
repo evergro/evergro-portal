@@ -82,7 +82,6 @@ A shared doctype is used by more than one Evergro app. Each app creates it only 
 
 | DocType | Field | Why | Status |
 | :--- | :--- | :--- | :--- |
-| `Contact` | `custom_birthday` | No standard birthday field on Contact | Today |
 | `Company` | `custom_whatsapp` | Support WhatsApp number, next to the standard `phone_no` | Planned, 012 |
 | `Paystack Customer Authorization` | `custom_default` | Marks the one active card | Today |
 | `Customer` | `custom_referral_code` | The code a customer shares | Planned, 010 |

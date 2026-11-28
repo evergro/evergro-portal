@@ -69,8 +69,8 @@ The mock function names are from `mockApi.ts` and `promoApi.ts` at the time of r
 
 | Mock function | Real method | Spec | Real source |
 | :--- | :--- | :--- | :--- |
-| `getCustomer` | `get_profile` | 007 | Customer, Contact, User |
-| `updateCustomer` | `update_profile` | 007 | Contact |
+| `getCustomer` | `get_profile` | 007 | User (the person), Customer (name and since) |
+| `updateCustomer` | `update_profile` | 007 | User |
 | (none) | `update_password` | 007 | User |
 | `getVisits` | `get_visits` | 006 | Service Visit |
 | `getVisit` | `get_visit` | 006 | Service Visit |
@@ -126,6 +126,20 @@ The mock function names are from `mockApi.ts` and `promoApi.ts` at the time of r
 - Playwright: a login with two customers sees the switcher, switches, and the name changes. A login with one customer sees no switcher.
 - Hand check: log in as a person with a personal and a business customer, switch both ways, and each sees only that customer's name.
 
+### Phase 6: the profile is the person, and the screen shows which customer
+
+Settled 2026-11-28. The person is the `User`. The customer is what they are acting for. One person, one name and one photo, whichever customer is active.
+
+- Profile fields from the `User`: `name` (`full_name`), `firstName` (`first_name`), `email`, `phone` (`mobile_no`, else `phone`), `birthday` (`birth_date`), `image` (`user_image`). From the active customer: `customerName` and `since`. The `Contact` is no longer read for the profile, and `Contact-custom_birthday` leaves the fixtures (the field and its data stay on the site).
+- `update_profile(phone, birthday)` writes the `User`. The name arguments go (the name is read only, spec 007).
+- `get_private_image` serves the session user's own `User` photo and the customer's `Address` photos. A public photo is used as is.
+- A patch copies `Contact` birthday, mobile and photo into the matching `User` field, only where the `User` field is empty. It never overwrites and never touches the `Contact`. Safe to run twice. Decided with the owner.
+- Greeting: "Hi" and the user's first name, the same for every customer. Header and Account show the user's name, with the customer's name under it, and keep the photo.
+- Avatar: the `frappe-ui` `Avatar`, which shows the photo and falls back to initials when there is no photo or the photo fails to load. This replaces `UserAvatar.vue`, which showed a broken image.
+- Switching: a full screen loading view that names the customer, kept across the reload, and removed once the profile and the customer list have loaded.
+- Tests: backend for each source, the patch (copies blanks, keeps existing values, runs twice), `update_profile`, and the image rules. Vitest for the loading view. Playwright: after a switch the person's name is the same and the customer name under it changes.
+- Hand check: a person with two customers and a photo switches and keeps the photo and name. A person with no photo, and one whose photo link is broken, see their initials.
+
 ## Tests
 
 - Backend: `portal/tests/test_customer_lookup.py`, `test_api_guard.py`, `test_serializers.py`.
@@ -173,3 +187,4 @@ None. Settled 2026-11-28: a person can have several customers, and one customer 
   - Hand check: a person with a "Business Test Account" and a "Personal Test Account" saw only the active customer's name, and could switch both ways. The temporary customers were deleted.
   - Staff test login: user `e2e-staff@example.com` (System User, System Manager) on `evergro.local`. Its random password is in `~/.config/evergro/e2e.env`, outside the repo, and `playwright.config.ts` loads that file. The staff test now runs instead of skipping.
   - Also settled: a customer with several service addresses that are paid on one invoice is spec 008 (properties are Addresses of one Customer). It needs nothing here.
+- [ ] Phase 6 (added 2026-11-28)
