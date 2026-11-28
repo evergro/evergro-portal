@@ -1,6 +1,6 @@
 import frappe
 
-PRIVATE_FILES_PREFIX = "/private/files/"
+from portal.services.photo_sync import attach_private_copy
 
 
 def execute():
@@ -48,22 +48,5 @@ def copy_blank_fields(user: str, contact_values: dict) -> None:
 
 
 def give_photo_to_user(file_url: str, contact_name: str, user: str) -> str:
-	"""A private photo is only served to the record it is attached to, so it gets its own File row for the user."""
-	if file_url.startswith(PRIVATE_FILES_PREFIX) and not frappe.db.exists(
-		"File", {"file_url": file_url, "attached_to_doctype": "User", "attached_to_name": user}
-	):
-		original = frappe.db.get_value(
-			"File", {"file_url": file_url, "attached_to_name": contact_name}, "file_name"
-		)
-		frappe.get_doc(
-			{
-				"doctype": "File",
-				"file_name": original or file_url.rsplit("/", 1)[-1],
-				"file_url": file_url,
-				"is_private": 1,
-				"attached_to_doctype": "User",
-				"attached_to_name": user,
-				"attached_to_field": "user_image",
-			}
-		).insert(ignore_permissions=True)
+	attach_private_copy(file_url, ("Contact", contact_name), ("User", user), "user_image")
 	return file_url

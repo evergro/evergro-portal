@@ -136,7 +136,19 @@ website_route_rules = [
 fixtures = [
 	{
 		"doctype": "Custom Field",
-		"filters": [["name", "in", ["Paystack Customer Authorization-custom_default"]]],
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Paystack Customer Authorization-custom_default",
+					"Item-custom_target_hourly_rate",
+					"Company-custom_default_target_hourly_rate",
+					"Company-custom_google_review_url",
+					"Subscription Plan-custom_visits_per_month",
+				],
+			]
+		],
 	}
 ]
 # override_doctype_class = {
@@ -256,3 +268,19 @@ fixtures = [
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
+
+after_install = "portal.install.check_shared_doctypes"
+after_migrate = "portal.install.check_shared_doctypes"
+
+# A customer reads only their own Service Visits, and through them its private photos
+has_permission = {"Service Visit": "portal.permissions.has_service_visit_permission"}
+permission_query_conditions = {"Service Visit": "portal.permissions.get_service_visit_conditions"}
+
+# Fixes cancelling a subscription in Desk on ERPNext v15 (spec 006, Decision 20)
+override_doctype_class = {"Subscription": "portal.overrides.subscription.EvergroSubscription"}
+
+# A photo added to one of these fills the linked records that have none (spec 015)
+doc_events = {
+	doctype: {"on_update": "portal.services.photo_sync.sync_photo"}
+	for doctype in ("User", "Contact", "Customer", "Lead")
+}

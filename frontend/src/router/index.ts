@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { usePromoFlow } from "@/features/promo/usePromoFlow";
+import { isWideScreen } from "@/features/schedule/layout";
 
 const deeper = (title: string) => ({ title, hideTabs: true });
 
@@ -9,7 +10,8 @@ const router = createRouter({
     { path: "/", redirect: "/portal" },
     { path: "/portal", component: () => import("@/features/home/HomeView.vue") },
     { path: "/portal/schedule", component: () => import("@/features/schedule/ScheduleView.vue") },
-    { path: "/portal/schedule/:id", component: () => import("@/features/schedule/VisitDetailView.vue"), meta: deeper("Visit details") },
+    // The same page: a desktop shows the visit beside the list, a phone shows it full screen with Back
+    { path: "/portal/schedule/:id", component: () => import("@/features/schedule/ScheduleView.vue"), meta: { ...deeper("Visit details"), splitView: true } },
     { path: "/portal/support", component: () => import("@/features/support/SupportView.vue") },
     { path: "/portal/account", component: () => import("@/features/account/AccountView.vue") },
     { path: "/portal/account/profile", component: () => import("@/features/account/profile/ProfileView.vue"), meta: deeper("Your Profile") },
@@ -37,7 +39,13 @@ const router = createRouter({
     { path: "/start/waitlist", component: () => import("@/features/promo/WaitlistView.vue"), meta: { bare: true, requiresAddress: true } },
     { path: "/:pathMatch(.*)*", component: () => import("@/features/shell/NotFoundView.vue"), meta: { title: "Page not found" } },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior(to, from, savedPosition) {
+    const withinSchedule = [to, from].every((route) => route.path.startsWith("/portal/schedule"));
+    if (!withinSchedule) return { top: 0 };
+    // A desktop swaps the visit beside the list, so the list stays where it was. A phone's Back returns to the same place.
+    if (isWideScreen()) return false;
+    return savedPosition ?? { top: 0 };
+  },
 });
 
 // Promo onboarding steps need the data collected in the earlier steps.

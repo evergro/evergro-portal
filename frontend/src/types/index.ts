@@ -1,25 +1,43 @@
 export type VisitStatus = "Completed" | "Upcoming" | "Skipped" | "Rescheduled";
 
+// Optional fields come as null when the visit has no value
 export interface Visit {
   id: string;
   date: string;
+  isoDate: string;
   month: string;
   day: number;
   timeWindow: string;
   property: string;
   service: string;
   status: VisitStatus;
-  arrival?: string;
-  finish?: string;
-  summary?: string;
-  notes?: string;
-  reason?: string;
-  newDate?: string;
-  beforePhoto?: string;
-  afterPhoto?: string;
+  arrival?: string | null;
+  finish?: string | null;
+  summary?: string | null;
+  notes?: string | null;
+  reason?: string | null;
+  newDate?: string | null;
+  newVisitId?: string | null;
+  beforePhoto?: string | null;
+  afterPhoto?: string | null;
   tasks?: string[];
-  team?: string;
-  teamNote?: string;
+  team?: string | null;
+  teamNote?: string | null;
+}
+
+export interface ServiceOption {
+  id: string;
+  name: string;
+}
+
+// The months the calendar can show (YYYY-MM), the services to filter by, the visit a desktop opens first,
+// and where Rate us sends a customer (null hides it)
+export interface ScheduleOptions {
+  firstMonth: string;
+  lastMonth: string;
+  services: ServiceOption[];
+  defaultVisitId: string | null;
+  reviewUrl: string | null;
 }
 
 export interface Property {

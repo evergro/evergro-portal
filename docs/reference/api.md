@@ -64,6 +64,58 @@ The screen shows the photo, and the initials when `image` is `null` or the photo
 const profile = useProfile();
 ```
 
+### get_schedule_options
+
+`portal.api.portal.get_schedule_options()`
+
+Returns what the Schedule screen needs before it loads visits. GET.
+
+Response: `ScheduleOptions` in `frontend/src/types/index.ts`.
+
+| Key | Holds |
+| :--- | :--- |
+| `firstMonth` | `YYYY-MM`: the month the customer joined or of their first visit, whichever is earlier. The calendar goes no further back |
+| `lastMonth` | `YYYY-MM`: the month of the last visit, or next month if that is later |
+| `services` | `{ id, name }` for each service the customer has visits for, for the filter |
+| `defaultVisitId` | The next upcoming visit, else the latest, or `null`. A laptop shows it when no visit is in the URL |
+| `reviewUrl` | `custom_google_review_url` on the default Company, or `null`. A completed visit shows **Rate us on Google** with it |
+
+### get_visits
+
+`portal.api.portal.get_visits(month=None, status=None, service=None, year=None, start=0, page_length=20)`
+
+Returns the customer's visits. GET.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `month` | string | `YYYY-MM`. All visits of that month by date, for the calendar. Other text gives "Month must look like 2026-11." |
+| `status` | string | One of the four statuses. Another word gives "Unknown status" |
+| `service` | string | An `id` from `get_schedule_options` |
+| `year` | string | For example `2026` |
+| `start`, `page_length` | int | Paging for the list. At most 50 a page |
+
+Without `month`, upcoming visits come first, soonest first, then the rest newest first.
+
+Response: a list of `Visit` in `frontend/src/types/index.ts`.
+
+```ts
+// frontend/src/data/useVisits.ts
+const { visits, hasMore, loadMore } = useVisitList(filters);
+const monthVisits = useMonthVisits(month);
+```
+
+### get_visit
+
+`portal.api.portal.get_visit(visit_id)`
+
+Returns one visit. GET. Another customer's visit and a missing one both answer "Not found" (HTTP 404).
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `visit_id` | string | The `id` of a visit, for example `SV-2026-00101` |
+
+Response: `Visit`. Every key is always there, with `null` for no value. `beforePhoto` and `afterPhoto` are private file URLs that Frappe serves only to the visit's customer and staff. `team` is the crew's first names ("Sipho and Thabo"). `newDate` and `newVisitId` point to the new visit of a rescheduled one. The budget and hours are never returned.
+
 ## Other methods today
 
 These exist but the screens do not use them yet. They return their own shapes, not the types, and later specs replace them.

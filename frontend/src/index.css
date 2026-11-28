@@ -5,6 +5,7 @@
   --color-primary-soft: #edf5f0;
   --color-accent: #e5d403;
   --color-accent-soft: #fffde6;
+  --color-page: #f7f9f7;
   --font-sans: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
 }
 
@@ -14,7 +15,7 @@
   }
 
   html {
-    background: #f7f9f7;
+    background: var(--color-page);
     /* Nothing may scroll sideways. A screen that is too wide is a bug, and this stops it from moving the tab bar. */
     overflow-x: clip;
   }
@@ -25,7 +26,7 @@
     color: #173026;
     background:
       radial-gradient(circle at 92% 4%, rgba(229, 212, 3, 0.09), transparent 24rem),
-      #f7f9f7;
+      var(--color-page);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -46,6 +47,24 @@
 @layer utilities {
   .safe-bottom {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  /* A thin scrollbar that only shows while the pointer is over the area, so side-by-side columns show no dividing line */
+  .quiet-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 0.2s;
+  }
+
+  .quiet-scroll:hover {
+    scrollbar-color: color-mix(in srgb, var(--color-primary) 22%, transparent) transparent;
+  }
+
+  /* On a desktop the columns end in a short fade, not a hard cut */
+  @media (min-width: 64rem) {
+    .quiet-scroll {
+      mask-image: linear-gradient(to bottom, black calc(100% - 1.5rem), transparent);
+    }
   }
 
   .card-shadow {

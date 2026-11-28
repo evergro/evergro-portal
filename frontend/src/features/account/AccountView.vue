@@ -40,7 +40,8 @@ const rows = [
     </AsyncState>
     </template>
     <CustomerSelect class="mb-5 md:hidden" />
-    <AppCard class="!py-1">
+    <!-- On a laptop the options sit right under the profile, so they need their own space -->
+    <AppCard class="!py-1 md:mt-8">
       <ListRow v-for="row in rows" :key="row.to" v-bind="row" />
       <div class="md:hidden"><ListRow label="Log out" icon="logout" danger @click="confirmOpen = true" /></div>
     </AppCard>

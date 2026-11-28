@@ -12,7 +12,7 @@ The goal of every spec is the one in `AGENTS.md`: a customer sees when the crew 
 | 002 | [Frontend foundation and config](002-frontend-foundation-and-config.md) | whole app | 001 | Done |
 | 003 | [Customer API and security](003-customer-api-and-security.md) | whole app | 002 | Done |
 | 004 | [App shell and navigation](004-app-shell-and-navigation.md) | shell, header, tabs | 003 | Done |
-| 006 | [Schedule and service visits](006-schedule-and-service-visits.md) | `ScheduleView`, `VisitDetailView` | 003 | Draft |
+| 006 | [Schedule and service visits](006-schedule-and-service-visits.md) | `ScheduleView`, `VisitDetailView` | 003 | Done |
 | 005 | [Home](005-home.md) | `HomeView` | 003, 006 | Draft |
 | 007 | [Account profile and password](007-account-profile-and-password.md) | `AccountView`, `ProfileView`, `PasswordView` | 003 | Draft |
 | 008 | [Properties](008-properties.md) | `PropertiesView`, `PropertyView` | 003 | Draft |
@@ -22,6 +22,7 @@ The goal of every spec is the one in `AGENTS.md`: a customer sees when the crew 
 | 012 | [Support](012-support.md) | `SupportView` | 003 | Draft |
 | 013 | [Promo onboarding](013-promo-onboarding.md) | `/promo`, `/start/*` | all above | Nice to have. Build last |
 | 014 | [Keep the app name](014-rename-app.md) | none | none | Done. Not renamed |
+| 015 | [Photos stay in step](015-photo-sync.md) | none (Desk) | 003 | Done |
 
 Spec 006 comes before 005 because Home reads visits.
 
@@ -52,7 +53,7 @@ Spec 006 comes before 005 because Home reads visits.
 | Pay now | Any unpaid invoice (spec 009) |
 | R1 card check | Kept and credited on the next invoice (spec 009) |
 | Customer name | Read only in the portal (spec 007) |
-| Visits | New `Service Visit` doctype, not `Maintenance Visit` (spec 006) |
+| Visits | New `Service Visit` doctype, not `Maintenance Visit`. Budgeted hours come from price per visit and a target rate, split across the crew (spec 006) |
 | Support numbers | From the default `Company`: `phone_no` and a new `custom_whatsapp` field (spec 012) |
 | Promo payment | R1 at checkout to save the card. The rest is due on the day of service and collected with the saved card. Subscriptions start on the next billing date, and staff invoice the first cycle by hand (spec 013) |
 | Lawn map | Google Maps JavaScript API with the site's `google_maps_api_key` (spec 013) |

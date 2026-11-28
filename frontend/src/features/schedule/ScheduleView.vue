@@ -1,72 +1,117 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import AppCard from "@/components/AppCard.vue";
-import { getVisits } from "@/services/api";
-import type { Visit, VisitStatus } from "@/types";
-import VisitCard from "./VisitCard.vue";
+import { computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import AsyncState from "@/components/AsyncState.vue";
+import { useMonthVisits, useScheduleOptions, useVisitList, type VisitFilters } from "@/data/useVisits";
+import type { VisitStatus } from "@/types";
+import { clampMonth, getMonthOf, getToday, isMonth } from "./calendarGrid";
+import { useWideScreen } from "./layout";
+import ScheduleCalendar from "./ScheduleCalendar.vue";
+import VisitDetail from "./VisitDetail.vue";
+import VisitFiltersBar from "./VisitFilters.vue";
+import VisitList from "./VisitList.vue";
 
-const mode = ref<"list" | "calendar">("list");
-const visits = ref<Visit[]>([]);
-const selected = ref<Visit>();
-const monthDays = Array.from({ length: 30 }, (_, index) => index + 1);
+// One page for both sizes. A toggle picks the list (with its filters) or the calendar. From `lg` that is the left
+// column and the visit is the right one, each scrolling on its own. Below `lg` a visit opens full screen.
+const route = useRoute();
+const router = useRouter();
+const options = useScheduleOptions();
+const routeVisitId = computed(() => (route.params.id ? String(route.params.id) : null));
+// A desktop with no visit in the URL shows the next upcoming one, else the latest
+const detailId = computed(() => routeVisitId.value ?? options.data?.defaultVisitId ?? null);
+// A phone has nothing open until a visit is in the URL, so nothing looks picked
+const isWide = useWideScreen();
+const pickedId = computed(() => (isWide.value ? detailId.value : routeVisitId.value));
 
-onMounted(async () => {
-  visits.value = await getVisits();
+// The view, month and filters live in the URL, so a refresh or a shared link keeps them
+const queryText = (key: string) => (typeof route.query[key] === "string" ? (route.query[key] as string) : undefined);
+const setQuery = (values: Record<string, string | undefined>) => router.replace({ query: { ...route.query, ...values } });
+const view = computed(() => (queryText("view") === "calendar" ? "calendar" : "list"));
+
+const filters = computed<VisitFilters>(() => ({
+  status: queryText("status") as VisitStatus | undefined,
+  service: queryText("service"),
+  year: queryText("year"),
+}));
+const list = useVisitList(filters);
+// The list keeps every page it loaded, so the empty state looks at that, not at the last page
+const listState = computed(() => ({
+  data: list.visits.value,
+  loading: list.resource.loading,
+  error: list.resource.error,
+  reload: () => list.resource.fetch({ start: 0 }),
+}));
+
+const month = computed(() => {
+  const asked = queryText("month");
+  const wanted = isMonth(asked) ? asked : getMonthOf(getToday());
+  return options.data ? clampMonth(wanted, options.data.firstMonth, options.data.lastMonth) : wanted;
 });
-
-const grouped = computed(() =>
-  visits.value.reduce<Record<string, Visit[]>>((groups, visit) => {
-    (groups[visit.month] ||= []).push(visit);
-    return groups;
-  }, {}),
-);
-
-const visitForDay = (day: number) => visits.value.find((visit) => visit.month === "June 2025" && visit.day === day);
-const dotClass = (status?: VisitStatus) => ({
-  "bg-emerald-500": status === "Completed",
-  "bg-red-500": status === "Skipped",
-  "bg-accent": status === "Rescheduled",
-  "bg-stone-400": status === "Upcoming",
-});
+const monthVisits = useMonthVisits(month);
+// On a phone this opens the visit full screen, on a desktop it loads beside the list
+const openVisit = (visitId: string) => router.push({ path: `/portal/schedule/${visitId}`, query: route.query });
 </script>
 
 <template>
-  <div class="mx-auto max-w-4xl px-4 pt-8 md:px-8 md:pt-10">
-    <div class="mb-6">
+  <!-- 10rem is the header (5rem) and the page's top and bottom padding (2.5rem each), so the page itself never scrolls on a desktop -->
+  <div class="mx-auto w-full max-w-4xl px-4 pt-6 md:px-8 md:pt-10 lg:flex lg:h-[calc(100dvh-10rem)] lg:max-w-6xl lg:flex-col">
+    <div class="mb-5 lg:shrink-0" :class="{ 'hidden lg:block': routeVisitId }">
       <p class="text-sm font-bold text-primary/50">Your garden, on track</p>
       <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Schedule</h1>
     </div>
 
-    <div class="mb-6 grid grid-cols-2 rounded-2xl bg-primary-soft p-1">
-      <button v-for="option in ['list', 'calendar'] as const" :key="option" type="button" class="min-h-11 rounded-xl text-sm font-bold capitalize transition" :class="mode === option ? 'bg-white text-primary shadow-sm' : 'text-primary/50'" @click="mode = option">{{ option }}</button>
-    </div>
+    <div class="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-12">
+      <!-- Negative margin with the same padding gives the card shadows room, so the scroller never shows an edge -->
+      <div class="quiet-scroll lg:-mx-6 lg:overflow-y-auto lg:overscroll-contain lg:px-6" :class="{ 'hidden lg:block': routeVisitId }" data-testid="schedule-browse">
+        <!-- The switch and the filters stay put while the list scrolls under them -->
+        <div class="sticky top-0 z-10 -mx-4 bg-page px-4 pt-2 pb-4 md:-mx-8 md:px-8 lg:-mx-6 lg:px-6" data-testid="schedule-controls">
+          <div class="grid grid-cols-2 rounded-2xl bg-primary-soft p-1" role="tablist" aria-label="Schedule view">
+            <button
+              v-for="option in ['list', 'calendar'] as const"
+              :key="option"
+              type="button"
+              role="tab"
+              :aria-selected="view === option"
+              class="min-h-11 rounded-xl text-sm font-bold capitalize transition-colors"
+              :class="view === option ? 'bg-white text-primary shadow-sm' : 'text-primary/50 hover:text-primary'"
+              @click="setQuery({ view: option === 'list' ? undefined : option })"
+            >
+              {{ option }}
+            </button>
+          </div>
+          <VisitFiltersBar v-if="view === 'list'" class="mt-4" :filters="filters" :options="options.data" @change="setQuery({ ...$event })" />
+          <!-- Cards fade out under the bar instead of meeting a hard line -->
+          <div class="pointer-events-none absolute inset-x-0 top-full h-5 bg-gradient-to-b from-page to-transparent" aria-hidden="true" />
+        </div>
 
-    <div class="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-stone-500">
-      <span v-for="item in [{s:'Completed',c:'bg-emerald-500'},{s:'Upcoming',c:'bg-stone-400'},{s:'Skipped',c:'bg-red-500'},{s:'Rescheduled',c:'bg-accent'}]" :key="item.s" class="flex items-center gap-2"><i class="size-2 rounded-full" :class="item.c" />{{ item.s }}</span>
-    </div>
+        <div v-if="options.data && view === 'calendar'" class="mb-8 pt-2">
+          <ScheduleCalendar
+            :month="month"
+            :first-month="options.data.firstMonth"
+            :last-month="options.data.lastMonth"
+            :visits="monthVisits.data ?? []"
+            :selected-id="pickedId"
+            @update:month="setQuery({ month: $event })"
+            @select="openVisit"
+          />
+        </div>
 
-    <div v-if="mode === 'list'" class="space-y-8">
-      <section v-for="(monthVisits, month) in grouped" :key="month">
-        <p class="mb-3 text-sm font-extrabold text-primary">{{ month }}</p>
-        <div class="space-y-3"><VisitCard v-for="visit in monthVisits" :key="visit.id" :visit="visit" /></div>
+        <!-- v-show, so the pages already loaded stay when the calendar is shown -->
+        <div v-show="view === 'list'" class="pt-2 pb-10">
+          <AsyncState :resource="listState" empty-text="No visits match.">
+            <VisitList
+              :visits="list.visits.value"
+              :selected-id="pickedId"
+              :has-more="list.hasMore.value"
+              :loading="list.resource.loading"
+              @load-more="list.loadMore"
+            />
+          </AsyncState>
+        </div>
+      </div>
+      <section class="quiet-scroll lg:-mx-6 lg:overflow-y-auto lg:overscroll-contain lg:px-6 lg:pb-10" :class="{ 'hidden lg:block': !routeVisitId }" aria-label="Visit details" data-testid="visit-panel">
+        <VisitDetail :visit-id="detailId" />
       </section>
-    </div>
-
-    <div v-else class="space-y-4">
-      <AppCard>
-        <div class="mb-5 flex items-center justify-between"><p class="text-lg font-extrabold text-primary">June 2025</p><span class="text-xs font-bold text-primary/45">Today · 12</span></div>
-        <div class="grid grid-cols-7 text-center text-xs font-bold text-stone-400">
-          <span v-for="day in ['M','T','W','T','F','S','S']" :key="day" class="py-2">{{ day }}</span>
-        </div>
-        <div class="grid grid-cols-7">
-          <button v-for="day in monthDays" :key="day" type="button" class="relative grid aspect-square place-items-center rounded-xl text-sm font-semibold text-stone-700 hover:bg-primary-soft" :class="{ 'bg-primary text-white hover:bg-primary': selected?.day === day }" @click="selected = visitForDay(day)">
-            {{ day }}
-            <i v-if="visitForDay(day)" class="absolute bottom-1.5 size-1.5 rounded-full" :class="[dotClass(visitForDay(day)?.status), selected?.day === day ? 'ring-2 ring-white' : '']" />
-          </button>
-        </div>
-      </AppCard>
-      <VisitCard v-if="selected" :key="selected.id" :visit="selected" initially-open />
-      <p v-else class="py-5 text-center text-sm text-stone-500">Select a marked day to see visit details.</p>
     </div>
   </div>
 </template>
