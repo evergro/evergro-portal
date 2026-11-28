@@ -9,7 +9,7 @@ Schedule has a calendar and a list, and a detail screen for each visit, but the 
 
 ## Goal
 
-A customer sees their visits in a month calendar and in a filtered list, and reads what was done on any visit. On a desktop the details load beside the list, never on another page. Staff and the crew app can compare the hours a visit was budgeted with the hours it took.
+A customer sees their visits in a month calendar and in a filtered list, and opens any visit to see what was done, the times, notes, the team, and before and after photos. For a skipped or rescheduled visit they see the reason. On a desktop the details load beside the list, never on another page. Staff and the crew app can compare the hours a visit was budgeted with the hours it took.
 
 ## What the mockup does
 
@@ -20,31 +20,33 @@ A customer sees their visits in a month calendar and in a filtered list, and rea
 
 | # | Decision | Choice |
 | :--- | :--- | :--- |
-| 1 | Doctype | New `Service Visit` (confirmed 2026-11-27) with children `Service Visit Task` and `Service Visit Crew Member`. `Maintenance Visit` was rejected: it has no link to the plan and price, no budgeted hours and no crew split |
-| 2 | Status | `Upcoming`, `In Progress`, `Completed`. No `Skipped` or `Rescheduled`. The mockup values `Skipped` and `Rescheduled` go, so do `reason`, `rescheduled_to` and the "New date" notice. A visit that moves is edited to its new date by staff |
-| 3 | No photos, no arrival and finish times | Removed from the doctype, the type and the screens. The crew records hours worked for each person instead (Decision 6) |
-| 4 | Budgeted hours | `budgeted_hours = visit_revenue / target_rate`. `visit_revenue` is the price of one visit: the plan's `cost` times its quantity, divided by the plan's `custom_visits_per_month`. Example: R800 a month, 4 weekly visits, R200 a visit. At a target of R200 an hour that is 1 hour. Confirmed 2026-11-28 |
-| 5 | Target rate | `custom_target_hourly_rate` on `Item` (the service). If blank, `default_target_rate` on the single `Service Visit Settings`. If both are blank, saving stops with an error that names both fields. The rate used is copied onto the visit as `target_rate`, so later changes to the Item do not rewrite history |
-| 6 | Crew split | The `crew` table has one row for each person on the visit. `allocated_hours = budgeted_hours / number of rows`. Two people on a 1 hour budget get 30 minutes each. The field app fills `actual_hours` for each row |
-| 7 | Efficiency | Stored on the visit when it saves: `actual_man_hours` (sum of `actual_hours`), `hours_variance` (budgeted minus actual) and `revenue_per_man_hour` (revenue divided by actual hours, blank while actual is 0). Customers never see budget, rate or efficiency fields. Staff read them in Desk list and report view. A dedicated report is a later spec |
-| 8 | Who writes visits | Staff in Desk for now, and the crew app later (`evergro_field`). Both apps use the doctype, so it follows the global shared-doctype rule: the portal creates it only if it does not exist, and if it exists without a field the portal needs, install stops with an error that names the field. The same rule covers `Service Visit Settings` |
-| 9 | Desktop layout | Two columns from the `lg` breakpoint (1024 px). Left: calendar on top and the filtered list below. Right: the visit details. Picking a visit from the calendar or the list loads it on the right and puts its id in the URL (`/portal/schedule/<id>`), so a refresh keeps it. There is no inline preview and no separate page. With no id in the URL the next upcoming visit (else the latest) is selected |
-| 10 | Mobile layout | Below `lg` there is one column with a Calendar and List toggle. A visit opens full screen at the same URL, with the parent Back (spec 004). The same components serve both sizes, only CSS changes |
-| 11 | Calendar | A real month grid. Today is highlighted. A **Today** button jumps back to the current month and selects today. A month picker and a year picker (`frappe-ui` `Select`) plus previous and next arrows. The earliest month is the month the customer joined (`Customer.creation`) or their first visit, whichever is earlier. The latest month is the month of the last visit, or next month if that is later. The chosen month is in the URL (`?month=2026-11`) |
-| 12 | Dot legend | Shown under the calendar only, never above the list. Colours: green `Completed`, accent `In Progress`, grey `Upcoming` |
-| 13 | Hover and selection | One state for each cell: rest, hover (soft background, only on a day with a visit), today (outline ring), selected (solid primary, white text, and the dot gets a white ring). Selected does not change on hover. A day with no visit has no hover and a default cursor. Today and selected can both apply |
-| 14 | List filters | Status (`All`, `Upcoming`, `Completed`), Service, and Year. Built with `frappe-ui` `TabButtons` and `Select`. The list shows all months, grouped by month, upcoming soonest first and past visits newest first, and loads more on request. Filters are in the URL (`?status=Completed&service=...&year=2026`) |
-| 15 | Range and paging | `get_visits(month, status, service, year, start, page_length)`. The calendar passes `month`. The list passes the filters and `start` |
-| 16 | Customer-visible fields | Date, window, service, property, status, tasks, summary, notes and the team's first names. Nothing else |
+| 1 | Doctype | New `Service Visit` (confirmed 2026-11-27) with children `Service Visit Task` and `Service Visit Crew Member`. `Maintenance Visit` was rejected: no skipped or rescheduled status, no photos, no arrival and finish times, no link to the plan price, no budgeted hours and no crew split |
+| 2 | Status | The mockup's four: `Upcoming`, `Completed`, `Skipped`, `Rescheduled`. Colours: green completed, red skipped, yellow (accent) rescheduled, grey upcoming. A visit the customer cancels is `Skipped` with the reason. Confirmed 2026-11-28 |
+| 3 | Rescheduled | The original visit has status `Rescheduled` and `rescheduled_to` points to the new visit. The new visit is `Upcoming`. The detail shows the reason and a link to the new visit |
+| 4 | What the customer sees | Everything the mockup shows: time window, arrival and finish times and time on site, tasks, summary, notes, team and team note, before and after photos, and the reason with the new date |
+| 5 | Photos | Private files. Permission hooks let a customer read a `Service Visit` that is theirs, so Frappe serves its private photos to them |
+| 6 | Budgeted hours | `budgeted_hours = visit_revenue / target_rate`. `visit_revenue` is the price of one visit: the plan's `cost` times its quantity, divided by the plan's `custom_visits_per_month`. Example: R800 a month, 4 weekly visits, R200 a visit. At a target of R200 an hour that is 1 hour. Confirmed 2026-11-28 |
+| 7 | Target rate | `custom_target_hourly_rate` on `Item` (the service). If blank, `custom_default_target_hourly_rate` on the default `Company` (as spec 012 reads support numbers). If both are blank, saving stops with an error that names both fields. No settings doctype. The rate used is copied onto the visit as `target_rate`, so later changes to the Item do not rewrite history |
+| 8 | Crew split | The `crew` table has one row for each `Employee` on the visit. `allocated_hours = budgeted_hours / number of rows`. Two people on a 1 hour budget get 30 minutes each. The field app fills `actual_hours` for each row. A row with none counts the time on site (`finish_time` minus `arrival_time`). Pointing a row at a team of employees is a later change. The customer sees the crew's first names as the team |
+| 9 | Efficiency | Stored on the visit when it saves: `actual_man_hours` (sum of `actual_hours`), `hours_variance` (budgeted minus actual) and `revenue_per_man_hour` (revenue divided by actual hours, blank while actual is 0). Customers never see budget, rate or efficiency fields. Staff read them in Desk list and report view. A dedicated report is a later spec |
+| 10 | Who writes visits | Staff in Desk for now, and the crew app later (`evergro_field`). Both apps use the doctype, so it follows the global shared-doctype rule: the portal creates it only if it does not exist, and if it exists without a field the portal needs, install stops with an error that names the field |
+| 11 | Desktop layout | Two columns from the `lg` breakpoint (1024 px). Left: calendar on top and the filtered list below. Right: the visit details. Picking a visit from the calendar or the list loads it on the right and puts its id in the URL (`/portal/schedule/<id>`), so a refresh keeps it. There is no inline preview and no separate page. With no id in the URL the next upcoming visit (else the latest) is selected |
+| 12 | Mobile layout | Below `lg` there is one column with a Calendar and List toggle, as in the mockup. In the list a visit expands to the mockup's inline preview, and **View more** opens it full screen. In the calendar, tapping a marked day opens that visit full screen straight away. Full screen uses the same URL (`/portal/schedule/<id>`) with the parent Back (spec 004). The same components serve both sizes |
+| 13 | Calendar | A real month grid. Today is highlighted. A **Today** button jumps back to the current month and selects today. A month picker and a year picker (`frappe-ui` `Select`) plus previous and next arrows. The earliest month is the month the customer joined (`Customer.creation`) or their first visit, whichever is earlier. The latest month is the month of the last visit, or next month if that is later. The chosen month is in the URL (`?month=2026-11`) |
+| 14 | Dot legend | Shown under the calendar only, never above the list. Colours as Decision 2 |
+| 15 | Hover and selection | One state for each cell: rest, hover (soft background, only on a day with a visit), today (outline ring), selected (solid primary, white text, and the dot gets a white ring). Selected does not change on hover. A day with no visit has no hover and a default cursor. Today and selected can both apply |
+| 16 | List filters | Status (`All` and the four statuses), Service, and Year. Built with `frappe-ui` `TabButtons` and `Select`. The list shows all months, grouped by month, upcoming soonest first and past visits newest first, and loads more on request. Filters are in the URL (`?status=Completed&service=...&year=2026`) |
+| 17 | Range and paging | `get_visits(month, status, service, year, start, page_length)`. The calendar passes `month`. The list passes the filters and `start` |
+| 18 | Hidden from customers | Revenue, target rate, budgeted, allocated and actual hours, variance and revenue per man-hour |
 
 ## Data
 
-Full fields are in `data-model.md`. This spec adds `Service Visit`, `Service Visit Task`, `Service Visit Crew Member`, `Service Visit Settings`, and two custom fields: `Item.custom_target_hourly_rate` and `Subscription Plan.custom_visits_per_month` (moved here from spec 008, because the budget needs it).
+Full fields are in `data-model.md`. This spec adds `Service Visit`, `Service Visit Task`, `Service Visit Crew Member`, and three custom fields: `Item.custom_target_hourly_rate`, `Company.custom_default_target_hourly_rate` and `Subscription Plan.custom_visits_per_month` (moved here from spec 008, because the budget needs it).
 
-The `Visit` type in `src/types/index.ts` becomes:
+The `Visit` type in `src/types/index.ts` keeps the mockup's fields and adds `isoDate` (the calendar needs a real date) and `newVisitId` (the link to the new visit):
 
 ```ts
-export type VisitStatus = "Upcoming" | "In Progress" | "Completed";
+export type VisitStatus = "Completed" | "Upcoming" | "Skipped" | "Rescheduled";
 
 export interface Visit {
   id: string;
@@ -56,10 +58,18 @@ export interface Visit {
   property: string;
   service: string;
   status: VisitStatus;
+  arrival?: string;
+  finish?: string;
   summary?: string;
   notes?: string;
-  tasks: string[];
-  team: string[];
+  reason?: string;
+  newDate?: string;
+  newVisitId?: string;
+  beforePhoto?: string;
+  afterPhoto?: string;
+  tasks?: string[];
+  team?: string; // crew first names, "Sipho and Thabo"
+  teamNote?: string;
 }
 
 export interface ScheduleOptions {
@@ -105,7 +115,7 @@ def has_service_visit_permission(doc, user=None, permission_type=None):
 has_permission = {"Service Visit": "portal.permissions.has_service_visit_permission"}
 ```
 
-Budget maths lives in the `ServiceVisit` controller (`validate`), in one small service class `VisitBudget` so the crew app gets the same result. Frontend data goes through composables in `src/data/`: `useScheduleOptions`, `useVisits(filters)` and `useVisit(id)`, all `createResource`.
+Budget maths lives in one small service class `VisitBudget`, called from the `ServiceVisit` controller's `validate`, so the crew app gets the same result. Frontend data goes through composables in `src/data/`: `useScheduleOptions`, `useVisits(filters)` and `useVisit(id)`, all `createResource`.
 
 ## Phases
 
@@ -113,21 +123,22 @@ Budget maths lives in the `ServiceVisit` controller (`validate`), in one small s
 
 - Check `Service Visit` does not already exist (for example from `evergro_field`). Check how the crew records visits today (Connecteam, notes, nothing). Write it here.
 - Read a real `Subscription` and its `Subscription Plan` rows: is `cost` per billing period, and can a subscription hold several plans? Decide how `visit_revenue` is picked when it does. Billing interval other than one month is refused with a clear error.
-- Confirm `Employee` is available on `evergro.local` for the crew link.
+- Confirm `Employee` is available on `evergro.local` for the crew link, and how the default `Company` is found.
+- Check the private-file behaviour: attach a private image to any doctype the customer cannot read, and confirm the customer gets 403 on `/private/files/...`.
 - Confirm `frappe-ui` 1.2.0 has what we use (`Select`, `TabButtons`, `FormControl`, `Avatar`). It has no calendar component, so the month grid stays custom.
 - Reproduce the calendar hover problem at 390 px and 1280 px with `agent-browser` and write down which classes cause it.
-- Update `Visit` and the mock data in `src/types/index.ts` and `mockApi.ts` to the new shape, so the build stays green.
+- List the status words in `Visit` in `types/index.ts` and in `ScheduleView`, and make sure the doctype's `status` options match them exactly.
 
 ### Phase 1: the doctype and the budget
 
-- Create the four doctypes and the two custom fields (fixtures). Validation: `window_end` after `window_start`; crew rows must be distinct people; budget fields computed as Decisions 4 to 7 say. No budget error stops a visit with no `subscription` (those fields stay blank).
-- Backend tests: R800 a month with 4 visits and a R200 target gives 1 hour; two crew give 0.5 each; three give a third each; the Item rate beats the default; blank rate gives the named error; changing the Item rate does not change a saved visit; variance and revenue per man-hour. Mutation check: change the divisor and watch the test fail.
-- Hand check: create a visit in Desk for a customer with a weekly plan and watch the hours fill in as crew rows are added.
+- Create the three doctypes and the three custom fields (fixtures). Validation: `Skipped` needs a reason; `Rescheduled` needs a reason and a `rescheduled_to` visit; `finish_time` after `arrival_time`; `window_end` after `window_start`; crew rows must be distinct employees; budget fields computed as Decisions 6 to 9 say. A visit with no `subscription` saves with the budget fields blank.
+- Backend tests: R800 a month with 4 visits and a R200 target gives 1 hour; two crew give 0.5 each; three give a third each; the Item rate beats the Company rate; both blank gives the named error; a crew row with no actual hours counts the time on site; each status rule; changing the Item rate does not change a saved visit; variance and revenue per man-hour. Mutation check: change the divisor and watch the test fail.
+- Hand check: create a visit of each status in Desk, and one for a customer with a weekly plan, and watch the hours fill in as crew rows are added.
 
 ### Phase 2: list and the desktop detail panel
 
-- `get_visits`, `get_visit` and `get_schedule_options`, all checking ownership. `useVisits`, `useVisit`, `useScheduleOptions`. `ScheduleView` becomes one view with the list on the left and the detail on the right from `lg`, and the list then the full-screen detail below it. `VisitDetailView` becomes a `VisitDetail` component that both use. The hard-coded month goes.
-- Backend tests: month filter, empty result, only own visits, another customer's id gives "not found", bad month text gives a clear error, paging. Vitest: the list groups by month. Playwright: open a visit at 1280 px and see the URL change without leaving the page, refresh and keep it; open one at 390 px and get the full-screen detail with Back.
+- `get_visits`, `get_visit` and `get_schedule_options`, all checking ownership. `useVisits`, `useVisit`, `useScheduleOptions`. `ScheduleView` becomes one view with the list on the left and the detail on the right from `lg`. Below `lg` the list keeps the mockup's inline preview with **View more** to the full-screen detail. `VisitDetailView` becomes a `VisitDetail` component that both use, rendering everything the mockup had (photos come in Phase 5). The hard-coded month goes.
+- Backend tests: month filter, empty result, only own visits, another customer's id gives "not found", bad month text gives a clear error, paging. Vitest: the list groups by month. Playwright: open a visit at 1280 px and see the URL change without leaving the page, refresh and keep it; at 390 px expand a visit in the list, then View more to the full-screen detail with Back. Open a completed and a skipped visit and see the times and the reason.
 - Hand check: both sizes.
 
 ### Phase 3: list filters
@@ -137,13 +148,17 @@ Budget maths lives in the `ServiceVisit` controller (`validate`), in one small s
 
 ### Phase 4: calendar
 
-- Month grid, Today button, month and year pickers, arrows, the earliest and latest month from `get_schedule_options`, the hover rules in Decision 13, the legend under the grid only. Clicking a marked day selects its visit.
+- Month grid, Today button, month and year pickers, arrows, the earliest and latest month from `get_schedule_options`, the hover rules in Decision 15, the legend under the grid only. Clicking a marked day loads its visit on the right on a desktop, and opens it full screen on a phone.
 - Vitest: the grid for a 28-day, 31-day and leap-year February, weeks starting on Monday, the earliest and latest month limits, and the status to dot colour map. Playwright: go to the joining month, press Today, change year, refresh, keep the month.
 - Hand check: hover each state at both sizes in light and dark, and compare with the Phase 0 screenshot.
 
-### Phase 5: permissions and docs
+### Phase 5: photos, permissions and the rescheduled link
 
-- Add the `has_permission` hook. Backend test: the customer's user can read their visit and cannot read another's.
+- Add the `has_permission` hook. `get_visit` returns the photo URLs. Backend test: the customer's user can read their visit and cannot read another's. Playwright: a photo loads for the owner and gives 403 for another customer.
+- On a rescheduled visit, show the reason and a link to the new visit.
+
+### Phase 6: docs
+
 - Light and dark screenshots for `docs/`, for both the desktop two-column view and the mobile view. Update `ARCHITECTURE.md` and run `python3 scripts/generate_tree.py --write`.
 
 ## Tests
@@ -154,15 +169,14 @@ Budget maths lives in the `ServiceVisit` controller (`validate`), in one small s
 
 ## Out of scope
 
-- Customers rescheduling, skipping or cancelling. That needs rules (one week notice) and its own spec.
-- Before and after photos and arrival and finish times.
+- Customers rescheduling or cancelling from the portal. That needs rules (one week notice) and its own spec. For now the office marks the visit `Skipped` or `Rescheduled`.
+- Crew rows that point to a team of employees.
 - Creating visits from the subscription automatically.
 - The crew app, and a Desk efficiency report.
 
 ## Open questions
 
 1. Should visits be generated from each Subscription automatically (one for each week)? Default: no, staff or the crew app create them for now.
-2. Does a visit that does not happen need a status (for example `Cancelled`) so it stays in the records? Default: no, staff edit the date or delete the visit.
 
 ## Progress
 
@@ -172,3 +186,4 @@ Budget maths lives in the `ServiceVisit` controller (`validate`), in one small s
 - [ ] Phase 3
 - [ ] Phase 4
 - [ ] Phase 5
+- [ ] Phase 6

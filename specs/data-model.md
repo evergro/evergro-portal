@@ -24,10 +24,9 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 
 | Doctype | Kind | Why no standard doctype works | Spec |
 | :--- | :--- | :--- | :--- |
-| `Service Visit` | Normal, shared | `Maintenance Visit` has no link to the plan and price, no budgeted hours and no crew split. The crew app (`evergro_field`) writes it too, so it is created only if it does not exist (global shared-doctype rule) | 006 |
+| `Service Visit` | Normal, shared | `Maintenance Visit` has no skipped or rescheduled status, no before and after photos, no arrival and finish times, no link to the plan price, no budgeted hours and no crew split. The crew app (`evergro_field`) writes it too, so it is created only if it does not exist (global shared-doctype rule) | 006 |
 | `Service Visit Task` | Child of Service Visit, shared | A list of what was done | 006 |
 | `Service Visit Crew Member` | Child of Service Visit, shared | One row for each person on the visit, with allocated and actual hours | 006 |
-| `Service Visit Settings` | Single, shared | Default target revenue for each man-hour, used when the service has none | 006 |
 | `Customer Notification Setting` | Normal, one row per customer and channel | Ten switches would need ten custom fields on `Contact` | 011 |
 | `Customer Referral` | Normal | Nothing standard records a referred person, status and reward | 010 |
 | `Evergro Portal Settings` | Single | Referral goal, reward and link. (`Portal Settings` already exists in Frappe, so this name is different. Support numbers live on `Company`, spec 012) | 010 |
@@ -48,22 +47,25 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `service` | Link Item | For example Lawn care. Fetched from the plan when blank |
 | `scheduled_date` | Date | Required |
 | `window_start`, `window_end` | Time | The time window shown to the customer. End after start |
-| `status` | Select | `Upcoming`, `In Progress`, `Completed`. Default `Upcoming` |
+| `status` | Select | `Upcoming`, `Completed`, `Skipped`, `Rescheduled`. Default `Upcoming`. A visit the customer cancels is `Skipped` |
+| `reason` | Small Text | Required when `Skipped` or `Rescheduled` |
+| `rescheduled_to` | Link Service Visit | Required when `Rescheduled` |
+| `arrival_time`, `finish_time` | Time | Finish must be after arrival |
 | `summary`, `notes` | Small Text | Shown to the customer |
+| `team_note` | Data | Shown under the team names |
+| `before_photo`, `after_photo` | Attach Image | Private files |
 | `tasks` | Table Service Visit Task | |
 | `visit_revenue` | Currency, read only | Plan `cost` times quantity, divided by the plan's `custom_visits_per_month` |
-| `target_rate` | Currency, read only | Revenue per man-hour used: the Item's rate, else the settings default. Copied so history does not change |
+| `target_rate` | Currency, read only | Revenue per man-hour used: the Item's rate, else the default Company's rate. Copied so history does not change |
 | `budgeted_hours` | Float, read only | `visit_revenue / target_rate` |
 | `crew` | Table Service Visit Crew Member | |
-| `actual_man_hours` | Float, read only | Sum of the crew rows' `actual_hours` |
+| `actual_man_hours` | Float, read only | Sum of the crew rows' `actual_hours`. A row with no `actual_hours` counts the time on site (`finish_time` minus `arrival_time`) |
 | `hours_variance` | Float, read only | Budgeted minus actual |
 | `revenue_per_man_hour` | Currency, read only | Revenue divided by actual hours. Blank while actual is 0 |
 
-Not customer visible: `visit_revenue`, `target_rate`, `budgeted_hours`, `crew` hours and everything after them.
+Not customer visible: `visit_revenue`, `target_rate`, `budgeted_hours`, the crew hours, `actual_man_hours`, `hours_variance` and `revenue_per_man_hour`. The customer sees the crew's first names as the team.
 
-`Service Visit Crew Member`: `employee` (Link Employee, required, unique within the visit), `employee_name` (fetched), `allocated_hours` (Float, read only, `budgeted_hours` divided by the number of rows), `actual_hours` (Float, filled by the crew app).
-
-`Service Visit Settings`: `default_target_rate` (Currency).
+`Service Visit Crew Member`: `employee` (Link Employee, required, unique within the visit), `employee_name` (fetched), `allocated_hours` (Float, read only, `budgeted_hours` divided by the number of rows), `actual_hours` (Float, filled by the crew app). Teams of employees are a later change; for now each row is one employee.
 
 Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role gets read on rows where `customer` is theirs, through the permission hooks in spec 006.
 
@@ -103,11 +105,12 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Subscription` | `custom_service_address` | Link Address | Ties a plan to one property | 008 |
 | `Subscription Plan` | `custom_visits_per_month` | Int | Gives frequency and price per visit, and the budgeted hours | 006, 008 |
 | `Item` | `custom_target_hourly_rate` | Currency | Target revenue for each man-hour for that service | 006 |
+| `Company` | `custom_default_target_hourly_rate` | Currency | Company-wide target revenue for each man-hour, used when the service has none | 006 |
 
 ## Roles and permissions
 
 - `Customer` is a standard role. Customers are `Website User` accounts, so Desk (`/app`) refuses them.
-- The portal never opens standard `/api/resource` access to customers. Customers read data only through `portal.api.portal`, which checks ownership (spec 003). The `Service Visit` permission hooks add defence in depth 
+- The portal never opens standard `/api/resource` access to customers. Customers read data only through `portal.api.portal`, which checks ownership (spec 003). The `Service Visit` permission hooks add defence in depth and let private photos load. 
 
 ## Static content kept in the frontend (v1)
 

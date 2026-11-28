@@ -52,7 +52,7 @@ Spec 006 comes before 005 because Home reads visits.
 | Pay now | Any unpaid invoice (spec 009) |
 | R1 card check | Kept and credited on the next invoice (spec 009) |
 | Customer name | Read only in the portal (spec 007) |
-| Visits | New `Service Visit` doctype, not `Maintenance Visit`. No skipped, rescheduled, photos or arrival and finish times. Budgeted hours come from price per visit and a target rate, split across the crew (spec 006) |
+| Visits | New `Service Visit` doctype, not `Maintenance Visit`. Budgeted hours come from price per visit and a target rate, split across the crew (spec 006) |
 | Support numbers | From the default `Company`: `phone_no` and a new `custom_whatsapp` field (spec 012) |
 | Promo payment | R1 at checkout to save the card. The rest is due on the day of service and collected with the saved card. Subscriptions start on the next billing date, and staff invoice the first cycle by hand (spec 013) |
 | Lawn map | Google Maps JavaScript API with the site's `google_maps_api_key` (spec 013) |

@@ -13,7 +13,7 @@ A customer opens the app and sees, from real data: who they are, when the crew c
 
 ## What the mockup does
 
-`HomeView` calls the customer, next visit and last visit loaders. A "new member" flag in `localStorage` shows a checklist and the `MemberPromoPopup`.
+`HomeView` calls the customer, next visit and last visit loaders. A "new member" flag in `localStorage` shows a checklist and the `MemberPromoPopup`. The next visit can be `Rescheduled` and then shows its reason.
 
 ## Decisions
 
@@ -21,8 +21,8 @@ A customer opens the app and sees, from real data: who they are, when the crew c
 | :--- | :--- | :--- |
 | 1 | One request | `get_home()` returns the customer's first name, `nextVisit`, `lastVisit`, `notice` and `checklist` |
 | 2 | Next visit | The earliest `Service Visit` with `scheduled_date >= today` and status `Upcoming` |
-| 3 | Reschedule notice | Removed on 2026-11-28: spec 006 has no `Rescheduled` status. `notice` is left for another use, see Open questions |
-| 4 | Last visit | The latest `Service Visit` with status `Completed`, with its tasks and summary (no photos, spec 006) |
+| 3 | Reschedule notice | If a `Rescheduled` visit has its original or new date within 7 days, show it with the reason, and a link to the new visit |
+| 4 | Last visit | The latest `Service Visit` with status `Completed`, with the before and after photos |
 | 5 | Checklist | Server truth, not `localStorage`: account created (always done), contact method chosen (any `Customer Notification Setting` saved), access notes added (any property has `custom_access_notes`), card added (an active card exists) |
 | 6 | Checklist dismiss | Stays in `localStorage` for now (per device) |
 | 7 | New member | The customer was created in the last 14 days and the checklist is not complete |
@@ -59,7 +59,7 @@ export function useHome() {
 
 ### Phase 0: facts
 
-- Confirm Service Visit exists with data (spec 006 Phase 1). Count a test customer's upcoming and completed visits.
+- Confirm Service Visit exists with data (spec 006 Phase 1). Count a test customer's upcoming, completed, skipped and rescheduled visits.
 - Read `HomeView`, `VisitCard` and the checklist component and list every field they read.
 
 ### Phase 1: greeting from the session
@@ -72,18 +72,19 @@ export function useHome() {
 - Add `nextVisit` and `lastVisit`. Empty states for none.
 - Backend tests: a customer with both, one with neither, one whose visits belong to someone else. Playwright: both cards render.
 
-### Phase 3: notice
+### Phase 3: reschedule notice
 
-- Removed on 2026-11-28: spec 006 dropped `Rescheduled` and `Skipped`. Decide what `notice` shows, or remove it, before this spec starts.
+- Add `notice`. Tests: original date in 3 days, new date in 3 days, both 10 days away (no notice), a skipped visit (no notice).
+- Playwright: seed a rescheduled pair and see the reason and the link to the new visit.
 
 ### Phase 4: checklist and new member
 
 - Add `checklist` and `isNewMember`. Remove the `localStorage` new-member flag. Tests: each item ticks when its data exists; a customer 20 days old is not new.
 - Playwright: a new customer sees four items, saving notification settings ticks the second.
 
-### Phase 5: docs
+### Phase 5: photos and docs
 
-- Light and dark screenshots in `docs/`. No photos in the last-visit card (spec 006 dropped them).
+- Before and after photos in the last-visit card, with a placeholder while loading. Light and dark screenshots in `docs/`.
 
 ## Tests
 
