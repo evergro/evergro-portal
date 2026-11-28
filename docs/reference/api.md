@@ -5,13 +5,33 @@ Every method the Vue app calls. Customer methods live in `portal.api.portal` and
 
 ## Rules every method follows
 
-- **The customer comes from the session.** The method finds the customer from the `Portal User` rows on the `Customer` for the logged-in user. A login that is not linked to exactly one customer gets "Your login is not linked to one customer account." A guest gets "Please log in." Both are a `PermissionError` (HTTP 403).
+- **The customer comes from the session.** The method finds the customers from the `Portal User` rows on the `Customer` for the logged-in user, leaving out disabled customers. One login can have several customers, for example a personal account and a business account that are billed separately. The active one is the one the person last chose with `switch_customer`, else the first by name. A login with no customer gets "Your login is not linked to a customer account." A guest gets "Please log in." Both are a `PermissionError` (HTTP 403).
 - **Records that are not yours do not exist.** A method that takes a `name` or `id` answers "Not found" (HTTP 404) for another customer's record and for a missing one, so ids cannot be guessed.
 - **No guests.** No method in `portal.api.portal` uses `allow_guest`. A test fails if one does.
 - **The response has the keys of a type in `frontend/src/types/index.ts`.** Serializers in `portal/services/serializers.py` build it, and `frontend/src/types/keys.json` lists the keys that the tests compare.
 - **Dates come twice.** `get_date_fields()` gives a display string like `04 June 2025` and `isoDate` like `2025-06-04`.
 
 > **Note:** A new customer needs a row in the **Portal Users** table of their `Customer`, with their login's email. Without it, every method refuses them.
+
+### get_customers
+
+`portal.api.portal.get_customers()`
+
+Returns the customers this login can use, by name, with the active one marked. GET. The header and the Account screen show a switcher only when there is more than one.
+
+Response: a list of `CustomerAccount` (`id`, `name`, `isActive`) in `frontend/src/types/index.ts`.
+
+### switch_customer
+
+`portal.api.portal.switch_customer(customer)`
+
+Makes one of the login's customers the active one, and remembers it for the next login (the user default `portal_customer`). POST. The screen reloads afterwards, so no data from the other customer stays on screen.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `customer` | string | The `id` from `get_customers`. Any other customer answers "Not found" |
+
+> **Warning:** The browser cache is not keyed by customer, so customer data is read without the `cache` option. Do not add one until the key includes the customer.
 
 ### get_profile
 

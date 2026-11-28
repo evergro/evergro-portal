@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useCustomers } from "@/data/useCustomers";
 import { useProfile } from "@/data/useProfile";
+import CustomerSwitcher from "./CustomerSwitcher.vue";
 import AppIcon from "./AppIcon.vue";
 import UserAvatar from "./UserAvatar.vue";
 
 const route = useRoute();
 const router = useRouter();
 const profile = useProfile();
+const customers = useCustomers();
+const hasSeveralCustomers = computed(() => (customers.data?.length ?? 0) > 1);
 const deeper = computed(() => Boolean(route.meta.hideTabs));
 const isSupport = computed(() => route.path === "/portal/support");
 </script>
@@ -30,7 +34,8 @@ const isSupport = computed(() => route.path === "/portal/support");
       <div class="hidden min-w-56 items-center gap-3 md:flex">
         <template v-if="profile.data">
           <UserAvatar :avatar="profile.data.avatar" :image="profile.data.image" class="size-10 rounded-full text-sm" />
-          <span class="text-sm font-bold text-primary">{{ profile.data.name }}</span>
+          <CustomerSwitcher v-if="hasSeveralCustomers" />
+          <span v-else class="text-sm font-bold text-primary">{{ profile.data.name }}</span>
         </template>
       </div>
       <div class="flex flex-1 items-center gap-2 md:justify-center">

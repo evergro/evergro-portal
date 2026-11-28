@@ -186,6 +186,8 @@ const notificationDefaults: NotificationSettings = {
 const wait = <T>(value: T) => Promise.resolve(structuredClone(value))
 
 export const getCustomer = () => wait(customer)
+export const getCustomerAccounts = () =>
+  wait([{ id: "mock", name: customer.name, isActive: true }])
 export const updateCustomer = (value: Customer) => wait(value)
 export const getVisits = () => wait(visits)
 export const getVisit = (id: string) => wait(visits.find((visit) => visit.id === id))

@@ -146,6 +146,7 @@ portal/
 │   │   └── extensions.json
 │   ├── e2e/
 │   │   ├── access.spec.ts
+│   │   ├── customers.spec.ts
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   ├── root.spec.ts
@@ -162,6 +163,7 @@ portal/
 │   │   │   ├── BeforeAfter.vue
 │   │   │   ├── BottomTabBar.vue
 │   │   │   ├── ConfirmDialog.vue
+│   │   │   ├── CustomerSwitcher.vue
 │   │   │   ├── ListRow.vue
 │   │   │   ├── PageHeader.vue
 │   │   │   ├── SideNav.vue
@@ -176,6 +178,8 @@ portal/
 │   │   │   ├── navigation.ts
 │   │   │   └── session.ts
 │   │   ├── data/
+│   │   │   ├── useCustomers.test.ts
+│   │   │   ├── useCustomers.ts
 │   │   │   ├── useProfile.test.ts
 │   │   │   └── useProfile.ts
 │   │   ├── features/
