@@ -29,7 +29,7 @@ The dev server sends `/api`, `/login`, `/app`, `/desk`, `/assets`, `/files` and 
 
 ## 4. Build for Frappe
 
-1. Run `npm run build` in `frontend/`. It writes the app to `portal/public/portal/`.
+1. Run `npm run build` in `frontend/`. It writes the app to `portal/public/portal/`. Git ignores that folder, so run the build on every fresh clone and on every deploy. Until you do, `/portal` shows "Frontend not built yet".
 2. Run `bench --site evergro.local clear-cache` and `bench --site evergro.local clear-website-cache`, so the page picks up the new file names.
 3. Open `http://evergro.local:8000/portal`. This is the version customers get.
 
