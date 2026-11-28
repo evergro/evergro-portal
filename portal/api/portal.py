@@ -1,9 +1,10 @@
 import os
 
 import frappe
+from frappe import _
 
 from portal.services import profile
-from portal.services.customer import get_customer_for_session
+from portal.services.customer import assert_owns, get_customer_for_session
 
 
 def _get_customer():
@@ -29,17 +30,16 @@ def get_private_image(doctype, name):
 	if doctype not in allowed_doctypes:
 		frappe.throw("Not permitted", frappe.PermissionError)
 
+	# Someone else's record looks the same as a missing one, so names cannot be guessed
+	if doctype == "Contact" and name != contact_name:
+		frappe.throw(_("Not found"), frappe.DoesNotExistError)
+
 	doc = frappe.get_doc(doctype, name)
 
-	# Contact belongs to the logged-in customer
-	if doctype == "Contact":
-		if name != contact_name:
-			frappe.throw("Not permitted", frappe.PermissionError)
-
-	# Address belongs to the logged-in customer
-	elif doctype == "Address":
-		if not any(link.link_doctype == "Customer" and link.link_name == customer for link in doc.links):
-			frappe.throw("Not permitted", frappe.PermissionError)
+	if doctype == "Address" and not any(
+		link.link_doctype == "Customer" and link.link_name == customer for link in doc.links
+	):
+		frappe.throw(_("Not found"), frappe.DoesNotExistError)
 
 	image_url = doc.get("image")
 
@@ -61,7 +61,7 @@ def get_private_image(doctype, name):
 	file_doc = frappe.get_doc("File", file_name)
 
 	if file_doc.attached_to_doctype != doctype or file_doc.attached_to_name != name:
-		frappe.throw("Not permitted", frappe.PermissionError)
+		frappe.throw(_("Not found"), frappe.DoesNotExistError)
 
 	file_path = file_doc.get_full_path()
 
@@ -143,9 +143,7 @@ def get_payment_methods():
 @frappe.whitelist()
 def set_default_payment_method(name):
 	customer, _ = _get_customer()
-	owner = frappe.db.get_value("Paystack Customer Authorization", name, "customer")
-	if owner != customer:
-		frappe.throw("Not permitted", frappe.PermissionError)
+	assert_owns("Paystack Customer Authorization", name, customer)
 
 	frappe.db.set_value(
 		"Paystack Customer Authorization",
@@ -160,9 +158,7 @@ def set_default_payment_method(name):
 @frappe.whitelist()
 def remove_payment_method(name):
 	customer, _ = _get_customer()
-	owner = frappe.db.get_value("Paystack Customer Authorization", name, "customer")
-	if owner != customer:
-		frappe.throw("Not permitted", frappe.PermissionError)
+	assert_owns("Paystack Customer Authorization", name, customer)
 
 	frappe.db.set_value("Paystack Customer Authorization", name, "active", 0)
 	return {"status": "ok"}

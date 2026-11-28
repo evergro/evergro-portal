@@ -1,0 +1,104 @@
+import inspect
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+
+from portal.api import portal as portal_api
+from portal.tests.utils import make_customer_with_login
+
+# Every method that takes a record name or id needs a cross-customer test below.
+# A new method with such an argument fails test_every_record_argument_has_an_ownership_test until one is added.
+OWNERSHIP_TESTED = {"get_private_image", "set_default_payment_method", "remove_payment_method"}
+RECORD_ARGUMENTS = {"name", "id"}
+
+
+def get_portal_methods() -> dict:
+	return {
+		name: function
+		for name, function in inspect.getmembers(portal_api, inspect.isfunction)
+		if function.__module__ == portal_api.__name__ and function in frappe.whitelisted
+	}
+
+
+def make_arguments(function) -> dict:
+	return {
+		name: "x"
+		for name, parameter in inspect.signature(function).parameters.items()
+		if parameter.default is inspect.Parameter.empty
+	}
+
+
+class TestApiGuard(FrappeTestCase):
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_the_walk_finds_the_methods(self):
+		self.assertIn("get_profile", get_portal_methods())
+
+	def test_no_method_allows_guests(self):
+		for name, function in get_portal_methods().items():
+			self.assertNotIn(function, frappe.guest_methods, f"{name} is whitelisted with allow_guest")
+
+	def test_every_method_refuses_a_guest(self):
+		frappe.set_user("Guest")
+		for name, function in get_portal_methods().items():
+			with self.subTest(method=name), self.assertRaises(frappe.PermissionError):
+				function(**make_arguments(function))
+
+	def test_every_record_argument_has_an_ownership_test(self):
+		with_record_argument = {
+			name
+			for name, function in get_portal_methods().items()
+			if RECORD_ARGUMENTS & set(inspect.signature(function).parameters)
+		}
+		self.assertEqual(with_record_argument, OWNERSHIP_TESTED)
+
+
+class TestOwnership(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		# Once for the class: the database is rolled back per class, not per test
+		cls.mine = make_customer_with_login("owner-mine@example.com", "Owner Mine")
+		cls.theirs = make_customer_with_login("owner-theirs@example.com", "Owner Theirs")
+		cls.their_card = frappe.get_doc(
+			{"doctype": "Paystack Customer Authorization", "customer": cls.theirs, "active": 1}
+		).insert(ignore_permissions=True)
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_set_default_payment_method_says_not_found_for_their_card(self):
+		frappe.set_user("owner-mine@example.com")
+		with self.assertRaises(frappe.DoesNotExistError):
+			portal_api.set_default_payment_method(self.their_card.name)
+
+	def test_remove_payment_method_says_not_found_for_their_card(self):
+		frappe.set_user("owner-mine@example.com")
+		with self.assertRaises(frappe.DoesNotExistError):
+			portal_api.remove_payment_method(self.their_card.name)
+		self.assertEqual(frappe.db.get_value(self.their_card.doctype, self.their_card.name, "active"), 1)
+
+	def test_get_private_image_says_not_found_for_their_contact(self):
+		frappe.set_user("owner-mine@example.com")
+		their_contact = frappe.db.get_value(
+			"Contact Email", {"email_id": "owner-theirs@example.com"}, "parent"
+		)
+		with self.assertRaises(frappe.DoesNotExistError):
+			portal_api.get_private_image("Contact", their_contact)
+
+	def test_get_private_image_says_not_found_for_their_address(self):
+		frappe.set_user("owner-mine@example.com")
+		address = frappe.get_doc(
+			{
+				"doctype": "Address",
+				"address_title": "Theirs",
+				"address_type": "Billing",
+				"address_line1": "1 Test Street",
+				"city": "Johannesburg",
+				"country": "South Africa",
+				"links": [{"link_doctype": "Customer", "link_name": self.theirs}],
+			}
+		).insert(ignore_permissions=True)
+		with self.assertRaises(frappe.DoesNotExistError):
+			portal_api.get_private_image("Address", address.name)

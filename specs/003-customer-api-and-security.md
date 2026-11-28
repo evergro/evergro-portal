@@ -144,5 +144,8 @@ The mock function names are from `mockApi.ts` and `promoApi.ts` at the time of r
   - The response keys are listed in `frontend/src/types/keys.json`, which the backend test reads. Phase 4 adds the check that the file matches `types/index.ts`.
   - Tests: `portal/tests/test_profile.py` (own name for each of two customers, keys, initials, no customer, guest) and `src/data/useProfile.test.ts` (fake fetcher, GET, one shared resource). Vitest needs `frappe-ui` inlined (`server.deps.inline`) because it ships extensionless imports.
   - Hand check: two temporary customers each saw only their own name (Alice and Bob) in separate browser sessions. Both and their contacts were deleted. Leftover auto-created `E2E` contacts from earlier test users were deleted too.
-- [ ] Phase 3
+- [x] Phase 3 (2026-11-28). `portal/tests/test_api_guard.py` walks every whitelisted function in `portal.api.portal`. It fails when one allows guests, calls each as a guest and expects `PermissionError`, and fails when a method with a `name` or `id` argument is not in the list of methods that have a cross-customer test. Cross-customer tests: `set_default_payment_method`, `remove_payment_method`, and `get_private_image` for a Contact and an Address all answer "not found" for another customer's record. Differences from the plan:
+  - `set_default_payment_method` and `remove_payment_method` use `assert_owns`, and `get_private_image` answers "Not found" (`DoesNotExistError`) where it said "Not permitted". Asking for a doctype it does not serve still says "Not permitted".
+  - Mutation checks: with `allow_guest=True` on `get_invoices`, the guard test fails. With the ownership check removed from `set_default_payment_method`, its test fails. Both were restored.
+  - Test fixtures are built once per test class, because the database is rolled back per class, not per test. Building them in `setUp` links a user to several customers.
 - [ ] Phase 4
