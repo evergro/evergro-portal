@@ -148,7 +148,8 @@ portal/
 │   │       ├── login-phone-light.webp
 │   │       ├── not-found-phone-light.webp
 │   │       ├── not-linked-phone-light.webp
-│   │       └── switch-customer-laptop-light.webp
+│   │       ├── switch-customer-menu-laptop-light.webp
+│   │       └── switch-customer-phone-light.webp
 │   ├── introduction/
 │   │   ├── how-it-works.md
 │   │   └── what-is-the-portal.md
@@ -184,14 +185,12 @@ portal/
 │   │   │   ├── BottomTabBar.vue
 │   │   │   ├── ConfirmDialog.vue
 │   │   │   ├── CustomerLine.vue
-│   │   │   ├── CustomerList.vue
-│   │   │   ├── CustomerRows.vue
+│   │   │   ├── CustomerSelect.vue
 │   │   │   ├── ListRow.vue
 │   │   │   ├── NotLinkedScreen.vue
 │   │   │   ├── PageHeader.vue
 │   │   │   ├── SideNav.vue
 │   │   │   ├── StatusBadge.vue
-│   │   │   ├── SwitchCustomerDialog.vue
 │   │   │   ├── SwitchingScreen.test.ts
 │   │   │   ├── SwitchingScreen.vue
 │   │   │   ├── ThumbPage.vue

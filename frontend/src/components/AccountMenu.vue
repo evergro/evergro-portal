@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { Dropdown } from "frappe-ui";
-import { useCustomers } from "@/data/useCustomers";
+import { switchCustomer, useCustomers } from "@/data/useCustomers";
 import { useProfile } from "@/data/useProfile";
 import { logout } from "@/config/session";
 import AppIcon from "./AppIcon.vue";
 import ConfirmDialog from "./ConfirmDialog.vue";
-import SwitchCustomerDialog from "./SwitchCustomerDialog.vue";
 import UserAvatar from "./UserAvatar.vue";
 
 // The one place the person and the customer they act for are shown, and where they switch customer or log out.
@@ -16,18 +15,36 @@ defineProps<{ variant: "sidebar" | "avatar" }>();
 const profile = useProfile();
 const customers = useCustomers();
 const confirmOpen = ref(false);
-const switchOpen = ref(false);
 
 const hasSeveralCustomers = computed(() => (customers.data?.length ?? 0) > 1);
 
-// The first row says which customer is current. A second popup does the switching.
+// The first row is the current customer. With more than one, it has an arrow and opens a second menu to pick another.
+const currentCustomer = computed(() => {
+  const row = { label: profile.data?.customerName ?? "", description: "Current customer" };
+  if (!hasSeveralCustomers.value) return { ...row, selected: true };
+  return {
+    ...row,
+    submenu: (customers.data ?? []).map((customer) => ({
+      label: customer.name,
+      description: customer.isActive ? "Current" : undefined,
+      selected: customer.isActive,
+      onClick: () => {
+        if (!customer.isActive) switchCustomer(customer.id, customer.name);
+      },
+    })),
+  };
+});
+
 const options = computed(() => [
-  { label: profile.data?.customerName ?? "", description: "Current customer", selected: true },
-  ...(hasSeveralCustomers.value ? [{ label: "Switch customer", onClick: () => (switchOpen.value = true) }] : []),
-  { group: "", hideLabel: true, options: [
-    { label: "Account", route: "/portal/account" },
-    { label: "Log out", theme: "red" as const, onClick: () => (confirmOpen.value = true) },
-  ] },
+  currentCustomer.value,
+  {
+    group: "",
+    hideLabel: true,
+    options: [
+      { label: "Account", route: "/portal/account" },
+      { label: "Log out", theme: "red" as const, onClick: () => (confirmOpen.value = true) },
+    ],
+  },
 ]);
 </script>
 
@@ -58,7 +75,6 @@ const options = computed(() => [
         </button>
       </template>
     </Dropdown>
-    <SwitchCustomerDialog :open="switchOpen" @close="switchOpen = false" />
     <ConfirmDialog :open="confirmOpen" @close="confirmOpen = false" @confirm="logout" />
   </div>
 </template>

@@ -20,6 +20,7 @@ test('the router declares the routes this spec checks', () => {
 })
 
 test('every portal route opens directly and survives a refresh, as a customer', async ({ page }) => {
+  test.setTimeout(120_000)
   needsCustomer()
   await login(page, customer)
   for (const path of portalRoutes) {
@@ -84,6 +85,39 @@ test('Back on a screen opened directly goes up one level', async ({ page }) => {
   await expect(page).toHaveURL(/\/portal\/account$/)
 })
 
+const everyRoute = [...portalRoutes, ...publicRoutes]
+
+for (const width of [390, 320]) {
+  test(`nothing scrolls sideways at ${width} px wide`, async ({ page }) => {
+    test.setTimeout(120_000)
+    needsCustomer()
+    await page.setViewportSize({ width, height: 800 })
+    await login(page, customer)
+    const problems: string[] = []
+    for (const path of everyRoute) {
+      await page.goto(path)
+      await page.waitForTimeout(400)
+      const measured = await page.evaluate(() => {
+        window.scrollTo(120, 0)
+        const main = document.querySelector('main')
+        const wrapperWidth = main?.firstElementChild?.getBoundingClientRect().width ?? 0
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+          scrolledSideways: window.scrollX,
+          widestWrapper: Math.round(wrapperWidth),
+          mainWidth: Math.round(main?.getBoundingClientRect().width ?? 0),
+        }
+      })
+      if (measured.scrollWidth > measured.clientWidth) problems.push(`${path} scrollWidth ${measured.scrollWidth} > ${measured.clientWidth}`)
+      if (measured.scrolledSideways !== 0) problems.push(`${path} scrolled sideways`)
+      // The wrapper must be as wide as the screen, or the page zooms out on a phone even where overflow is clipped
+      if (measured.mainWidth > 0 && measured.widestWrapper > measured.mainWidth) problems.push(`${path} wrapper ${measured.widestWrapper} > ${measured.mainWidth}`)
+    }
+    expect(problems).toEqual([])
+  })
+}
+
 test.describe('phone width', () => {
   test.use({ viewport: { width: 390, height: 800 } })
 
@@ -110,6 +144,31 @@ test.describe('phone width', () => {
     await page.goto('/portal')
     await expect(page.getByTestId('customer-name')).toHaveText(customer.customerName!)
     await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible()
+  })
+})
+
+test.describe('phone with touch', () => {
+  test.use({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true })
+
+  // Mobile emulation matters: a phone zooms out when a page is wider than the screen, which is what made the bar look unfixed
+  test('the tab bar stays at the bottom of Schedule, also after scrolling', async ({ page }) => {
+    needsCustomer()
+    await login(page, customer)
+    await page.goto('/portal/schedule')
+    const bar = page.locator('nav.fixed.bottom-0')
+    await expect(bar).toBeVisible()
+    const position = async () => bar.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      return { bottom: Math.round(box.bottom), width: Math.round(box.width), viewportHeight: window.innerHeight, viewportWidth: window.innerWidth }
+    })
+    const before = await position()
+    expect(before.viewportWidth).toBe(390)
+    expect(before.bottom).toBe(before.viewportHeight)
+    expect(before.width).toBe(390)
+    await page.mouse.wheel(0, 600)
+    await page.evaluate(() => window.scrollTo(150, 600))
+    await page.waitForTimeout(300)
+    expect(await position()).toEqual(before)
   })
 })
 

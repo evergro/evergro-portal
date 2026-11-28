@@ -21,13 +21,13 @@ Home says **Hi** and your first name, and on a phone shows which customer you ar
 
 ## 3. The account menu
 
-On a laptop, select your name at the bottom of the side menu. On a phone, select your photo or initials at the top right of Home. The menu shows your current customer, then **Switch customer** (only if you have more than one), **Account** and **Log out**.
+On a laptop, select your name at the bottom of the side menu. On a phone, select your photo or initials at the top right of Home. The first row of the menu is your current customer. If you have more than one, it has an arrow, and pointing at it opens a second menu to change customer (see [Switch customer](switch-customer.md)). Then come **Account** and **Log out**.
 
 <img src="../images/guides/account-menu-laptop-light.webp" alt="The account menu open above your name, showing Demo Estate as the current customer, then Switch customer, Account and Log out">
 
 ## 4. Account
 
-**Account** shows your name, your photo or initials, and the customer you are viewing, then your profile, password, payments, referrals, properties and notification settings.
+**Account** shows your name and your photo or initials, then your profile, password, payments, referrals, properties and notification settings. On a phone it also has a **Current customer** box, where you change customer. On a laptop that is in the account menu.
 
 <img src="../images/guides/account-laptop-light.webp" alt="The Account screen on a laptop with the name Alex Demo, the customer Demo Estate and a list of profile, password, payments, referral, property and notification rows">
 

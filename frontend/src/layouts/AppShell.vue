@@ -30,7 +30,7 @@ function claimed(message: string) {
     <PageHeader />
     <main
       id="main-content"
-      class="flex flex-1 flex-col"
+      class="flex flex-1 flex-col *:w-full"
       :class="showTabs ? 'safe-top pb-24 md:pb-10' : 'pb-10'"
     >
       <router-view />
