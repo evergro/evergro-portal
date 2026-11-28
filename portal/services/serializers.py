@@ -3,6 +3,8 @@ from datetime import date, datetime
 import frappe
 
 DISPLAY_DATE_FORMAT = "%d %B %Y"
+# The mockup joins a time window with an en dash, not a hyphen
+RANGE_DASH = "\u2013"
 
 
 def get_date_fields(value: str | date | datetime | None, display_key: str = "date") -> dict:
@@ -45,3 +47,50 @@ def serialize_customer(
 
 def serialize_customer_account(*, customer: str, customer_name: str, is_active: bool) -> dict:
 	return {"id": customer, "name": customer_name, "isActive": is_active}
+
+
+def format_time(value) -> str | None:
+	"""09:10 from a Time value, which Frappe gives as a timedelta or a string."""
+	if not value:
+		return None
+	hours, minutes = str(frappe.utils.to_timedelta(value)).split(":")[:2]
+	return f"{int(hours):02d}:{minutes}"
+
+
+def get_team_text(first_names: list[str]) -> str | None:
+	if not first_names:
+		return None
+	if len(first_names) == 1:
+		return first_names[0]
+	return f"{', '.join(first_names[:-1])} and {first_names[-1]}"
+
+
+def serialize_visit(visit, *, property_text: str, service_name: str, new_date=None) -> dict:
+	scheduled = frappe.utils.getdate(visit.scheduled_date)
+	window = [format_time(visit.window_start), format_time(visit.window_end)]
+	first_names = [
+		(member.employee_name or "").split(" ")[0] for member in visit.crew if member.employee_name
+	]
+	new_date_fields = get_date_fields(new_date, "newDate")
+	return {
+		"id": visit.name,
+		**get_date_fields(scheduled),
+		"month": scheduled.strftime("%B %Y"),
+		"day": scheduled.day,
+		"timeWindow": RANGE_DASH.join(part for part in window if part),
+		"property": property_text,
+		"service": service_name,
+		"status": visit.status,
+		"arrival": format_time(visit.arrival_time),
+		"finish": format_time(visit.finish_time),
+		"summary": visit.summary or None,
+		"notes": visit.notes or None,
+		"reason": visit.reason or None,
+		"newDate": new_date_fields.get("newDate"),
+		"newVisitId": visit.rescheduled_to or None,
+		"beforePhoto": None,
+		"afterPhoto": None,
+		"tasks": [row.task for row in visit.tasks],
+		"team": get_team_text(first_names),
+		"teamNote": visit.team_note or None,
+	}

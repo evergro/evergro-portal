@@ -10,6 +10,11 @@ export const customer: Account = {
   name: process.env.E2E_CUSTOMER_NAME ?? '',
   customerName: process.env.E2E_CUSTOMER_CUSTOMER_NAME ?? '',
 }
+// A second customer with one visit, for the ownership checks (seeded by portal.tests.e2e_seed)
+export const otherCustomer: Account = {
+  email: process.env.E2E_OTHER_EMAIL ?? '',
+  password: process.env.E2E_OTHER_PASSWORD ?? '',
+}
 export const staff: Account = {
   email: process.env.E2E_STAFF_EMAIL ?? '',
   password: process.env.E2E_STAFF_PASSWORD ?? '',

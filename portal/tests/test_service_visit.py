@@ -28,6 +28,13 @@ class TestServiceVisitRules(FrappeTestCase):
 		self.assertEqual(visit.status, "Upcoming")
 		self.assertTrue(visit.name.startswith("SV-"))
 
+	def test_blank_times_stay_blank(self):
+		# Frappe fills an empty Time field with the time of saving, which would show an upcoming visit as arrived
+		visit = make_visit(self.customer, self.address)
+		visit.reload()
+		for fieldname in ("window_start", "window_end", "arrival_time", "finish_time"):
+			self.assertIsNone(visit.get(fieldname), fieldname)
+
 	def test_skipped_needs_a_reason(self):
 		with self.assertRaisesRegex(frappe.ValidationError, "needs a reason"):
 			make_visit(self.customer, self.address, status="Skipped")

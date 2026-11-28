@@ -4,7 +4,7 @@ import os
 import frappe
 from frappe import _
 
-from portal.services import profile, serializers
+from portal.services import profile, serializers, visits
 from portal.services.customer import (
 	assert_owns,
 	get_customer_for_session,
@@ -35,6 +35,24 @@ def switch_customer(customer):
 @frappe.whitelist()
 def get_profile():
 	return profile.get_profile(get_customer_for_session())
+
+
+@frappe.whitelist()
+def get_schedule_options():
+	return visits.get_options(get_customer_for_session())
+
+
+@frappe.whitelist()
+def get_visits(month=None, status=None, service=None, year=None, start=0, page_length=20):
+	customer = get_customer_for_session()
+	return visits.list_visits(customer, month, status, service, year, start, page_length)
+
+
+@frappe.whitelist()
+def get_visit(visit_id):
+	customer = get_customer_for_session()
+	assert_owns("Service Visit", visit_id, customer)
+	return visits.get_visit(visit_id)
 
 
 @frappe.whitelist()

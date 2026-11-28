@@ -1,72 +1,62 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import AppCard from "@/components/AppCard.vue";
-import { getVisits } from "@/services/api";
-import type { Visit, VisitStatus } from "@/types";
-import VisitCard from "./VisitCard.vue";
+import { computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import AsyncState from "@/components/AsyncState.vue";
+import { useScheduleOptions, useVisitList, type VisitFilters } from "@/data/useVisits";
+import type { VisitStatus } from "@/types";
+import VisitDetail from "./VisitDetail.vue";
+import VisitFiltersBar from "./VisitFilters.vue";
+import VisitList from "./VisitList.vue";
 
-const mode = ref<"list" | "calendar">("list");
-const visits = ref<Visit[]>([]);
-const selected = ref<Visit>();
-const monthDays = Array.from({ length: 30 }, (_, index) => index + 1);
-
-onMounted(async () => {
-  visits.value = await getVisits();
-});
-
-const grouped = computed(() =>
-  visits.value.reduce<Record<string, Visit[]>>((groups, visit) => {
-    (groups[visit.month] ||= []).push(visit);
-    return groups;
-  }, {}),
-);
-
-const visitForDay = (day: number) => visits.value.find((visit) => visit.month === "June 2025" && visit.day === day);
-const dotClass = (status?: VisitStatus) => ({
-  "bg-emerald-500": status === "Completed",
-  "bg-red-500": status === "Skipped",
-  "bg-accent": status === "Rescheduled",
-  "bg-stone-400": status === "Upcoming",
-});
+// One page for both sizes. From `lg` the visit shows beside the list. Below it the list and the visit take turns.
+const route = useRoute();
+const router = useRouter();
+const options = useScheduleOptions();
+const routeVisitId = computed(() => (route.params.id ? String(route.params.id) : null));
+// A desktop with no visit in the URL shows the next upcoming one, else the latest
+const detailId = computed(() => routeVisitId.value ?? options.data?.defaultVisitId ?? null);
+// Filters live in the URL, so a refresh or a shared link keeps them
+const queryText = (key: string) => (typeof route.query[key] === "string" ? (route.query[key] as string) : undefined);
+const filters = computed<VisitFilters>(() => ({
+  status: queryText("status") as VisitStatus | undefined,
+  service: queryText("service"),
+  year: queryText("year"),
+}));
+const setFilters = (next: VisitFilters) => router.replace({ query: { ...route.query, ...next } });
+const list = useVisitList(filters);
+// The list keeps every page it loaded, so the empty state looks at that, not at the last page
+const listState = computed(() => ({
+  data: list.visits.value,
+  loading: list.resource.loading,
+  error: list.resource.error,
+  reload: () => list.resource.fetch({ start: 0 }),
+}));
 </script>
 
 <template>
-  <div class="mx-auto max-w-4xl px-4 pt-8 md:px-8 md:pt-10">
-    <div class="mb-6">
-      <p class="text-sm font-bold text-primary/50">Your garden, on track</p>
-      <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Schedule</h1>
+  <div class="mx-auto w-full max-w-4xl px-4 pt-6 md:px-8 md:pt-10 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
+    <div :class="{ 'hidden lg:block': routeVisitId }" data-testid="schedule-browse">
+      <div class="mb-6">
+        <p class="text-sm font-bold text-primary/50">Your garden, on track</p>
+        <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Schedule</h1>
+      </div>
+      <VisitFiltersBar :filters="filters" :options="options.data" @change="setFilters" />
+      <AsyncState :resource="listState" empty-text="No visits match.">
+        <VisitList
+          :visits="list.visits.value"
+          :selected-id="detailId"
+          :has-more="list.hasMore.value"
+          :loading="list.resource.loading"
+          @load-more="list.loadMore"
+        />
+      </AsyncState>
     </div>
-
-    <div class="mb-6 grid grid-cols-2 rounded-2xl bg-primary-soft p-1">
-      <button v-for="option in ['list', 'calendar'] as const" :key="option" type="button" class="min-h-11 rounded-xl text-sm font-bold capitalize transition" :class="mode === option ? 'bg-white text-primary shadow-sm' : 'text-primary/50'" @click="mode = option">{{ option }}</button>
-    </div>
-
-    <div class="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-stone-500">
-      <span v-for="item in [{s:'Completed',c:'bg-emerald-500'},{s:'Upcoming',c:'bg-stone-400'},{s:'Skipped',c:'bg-red-500'},{s:'Rescheduled',c:'bg-accent'}]" :key="item.s" class="flex items-center gap-2"><i class="size-2 rounded-full" :class="item.c" />{{ item.s }}</span>
-    </div>
-
-    <div v-if="mode === 'list'" class="space-y-8">
-      <section v-for="(monthVisits, month) in grouped" :key="month">
-        <p class="mb-3 text-sm font-extrabold text-primary">{{ month }}</p>
-        <div class="space-y-3"><VisitCard v-for="visit in monthVisits" :key="visit.id" :visit="visit" /></div>
-      </section>
-    </div>
-
-    <div v-else class="space-y-4">
-      <AppCard>
-        <div class="mb-5 flex items-center justify-between"><p class="text-lg font-extrabold text-primary">June 2025</p><span class="text-xs font-bold text-primary/45">Today · 12</span></div>
-        <div class="grid grid-cols-7 text-center text-xs font-bold text-stone-400">
-          <span v-for="day in ['M','T','W','T','F','S','S']" :key="day" class="py-2">{{ day }}</span>
-        </div>
-        <div class="grid grid-cols-7">
-          <button v-for="day in monthDays" :key="day" type="button" class="relative grid aspect-square place-items-center rounded-xl text-sm font-semibold text-stone-700 hover:bg-primary-soft" :class="{ 'bg-primary text-white hover:bg-primary': selected?.day === day }" @click="selected = visitForDay(day)">
-            {{ day }}
-            <i v-if="visitForDay(day)" class="absolute bottom-1.5 size-1.5 rounded-full" :class="[dotClass(visitForDay(day)?.status), selected?.day === day ? 'ring-2 ring-white' : '']" />
-          </button>
-        </div>
-      </AppCard>
-      <VisitCard v-if="selected" :key="selected.id" :visit="selected" initially-open />
-      <p v-else class="py-5 text-center text-sm text-stone-500">Select a marked day to see visit details.</p>
-    </div>
+    <section
+      class="lg:sticky lg:top-6"
+      :class="{ 'hidden lg:block': !routeVisitId }"
+      aria-label="Visit details"
+    >
+      <VisitDetail :visit-id="detailId" />
+    </section>
   </div>
 </template>

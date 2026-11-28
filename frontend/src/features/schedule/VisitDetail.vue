@@ -1,0 +1,81 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import AppCard from "@/components/AppCard.vue";
+import AppIcon from "@/components/AppIcon.vue";
+import AsyncState from "@/components/AsyncState.vue";
+import BeforeAfter from "@/components/BeforeAfter.vue";
+import { useVisit } from "@/data/useVisits";
+import { getStatusTone } from "./visitStatus";
+
+// The whole visit. A desktop shows it beside the list, a phone shows it full screen.
+const props = defineProps<{ visitId?: string | null }>();
+const resource = useVisit(() => props.visitId);
+const visit = computed(() => resource.data);
+// Someone else's visit and a missing one look the same: not found
+const isNotFound = computed(() => (resource.error as { exc_type?: string } | null)?.exc_type === "DoesNotExistError");
+
+const minutes = (time?: string | null) => {
+  const [hours, mins] = (time ?? "").split(":").map(Number);
+  return hours * 60 + mins;
+};
+const onSite = computed(() => {
+  if (!visit.value?.arrival || !visit.value.finish) return "";
+  const total = minutes(visit.value.finish) - minutes(visit.value.arrival);
+  return total >= 60 ? `${Math.floor(total / 60)}h ${total % 60}m` : `${total} min`;
+});
+</script>
+
+<template>
+  <p v-if="!visitId" class="py-10 text-center text-sm font-bold text-primary/50">Your visits will show here.</p>
+  <p v-else-if="isNotFound" class="py-10 text-center text-sm font-bold text-primary/50">We couldn’t find that visit.</p>
+  <AsyncState v-else :resource="resource" empty-text="We couldn’t find that visit.">
+    <div v-if="visit" class="space-y-4" data-testid="visit-detail">
+      <div class="rounded-3xl p-5" :class="getStatusTone(visit.status)">
+        <p class="flex items-center gap-2 text-sm font-extrabold">
+          <span class="grid size-6 place-items-center rounded-full bg-current/15"><AppIcon :name="visit.status === 'Completed' ? 'check' : 'clock'" :size="14" /></span>{{ visit.status }}
+        </p>
+        <p class="mt-3 text-2xl font-black tracking-tight">{{ visit.date }}</p>
+        <p class="mt-1 text-sm opacity-75">{{ visit.service }} · {{ visit.property }}</p>
+      </div>
+
+      <AppCard v-if="visit.arrival">
+        <div class="grid grid-cols-3 divide-x divide-primary/8 text-center">
+          <div><p class="text-xs text-primary/45">Arrived</p><p class="mt-1 font-black text-primary">{{ visit.arrival }}</p></div>
+          <div><p class="text-xs text-primary/45">Finished</p><p class="mt-1 font-black text-primary">{{ visit.finish }}</p></div>
+          <div><p class="text-xs text-primary/45">On site</p><p class="mt-1 font-black text-primary">{{ onSite }}</p></div>
+        </div>
+      </AppCard>
+      <AppCard v-else-if="visit.timeWindow">
+        <p class="text-xs text-primary/45">Time window</p>
+        <p class="mt-1 font-black text-primary">{{ visit.timeWindow }}</p>
+      </AppCard>
+
+      <AppCard v-if="visit.reason">
+        <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">{{ visit.status === "Skipped" ? "Why we skipped" : "Why it moved" }}</p>
+        <p class="mt-2 text-sm leading-6 text-stone-700">{{ visit.reason }}</p>
+        <p v-if="visit.newDate" class="mt-4 rounded-2xl bg-accent-soft px-4 py-3 text-sm font-bold text-primary">New date: {{ visit.newDate }}</p>
+      </AppCard>
+
+      <div v-if="visit.beforePhoto && visit.afterPhoto">
+        <p class="mb-2 px-1 text-sm font-extrabold text-primary">Before and after</p>
+        <BeforeAfter :before="visit.beforePhoto" :after="visit.afterPhoto" />
+      </div>
+
+      <AppCard v-if="visit.tasks?.length || visit.summary">
+        <p class="text-sm font-extrabold text-primary">What we did</p>
+        <p v-if="visit.summary" class="mt-2 text-sm leading-6 text-stone-600">{{ visit.summary }}</p>
+        <ul v-if="visit.tasks?.length" class="mt-3 space-y-3">
+          <li v-for="task in visit.tasks" :key="task" class="flex items-center gap-3 text-sm text-stone-700">
+            <span class="grid size-6 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700"><AppIcon name="check" :size="13" /></span>{{ task }}
+          </li>
+        </ul>
+        <p v-if="visit.notes" class="mt-4 border-t border-primary/8 pt-4 text-sm leading-6 text-stone-500"><strong>Team note:</strong> {{ visit.notes }}</p>
+      </AppCard>
+
+      <AppCard v-if="visit.team" class="flex items-center gap-4">
+        <span class="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-sm font-black text-white">{{ visit.team[0] }}</span>
+        <div><p class="font-extrabold text-primary">{{ visit.team }}</p><p v-if="visit.teamNote" class="text-sm text-stone-500">{{ visit.teamNote }}</p></div>
+      </AppCard>
+    </div>
+  </AsyncState>
+</template>

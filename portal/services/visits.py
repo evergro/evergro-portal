@@ -1,0 +1,116 @@
+import re
+
+import frappe
+from frappe import _
+from frappe.query_builder import Case
+from frappe.query_builder.functions import Extract, Max, Min
+from frappe.utils import add_months, cint, get_first_day, get_last_day, getdate, nowdate
+
+from portal.services.serializers import serialize_visit
+
+MONTH_PATTERN = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+STATUSES = ("Upcoming", "Completed", "Skipped", "Rescheduled")
+MAX_PAGE_LENGTH = 50
+
+
+def get_options(customer: str) -> dict:
+	visit = frappe.qb.DocType("Service Visit")
+	first, last = (
+		frappe.qb.from_(visit)
+		.select(Min(visit.scheduled_date), Max(visit.scheduled_date))
+		.where(visit.customer == customer)
+	).run()[0]
+	joined = getdate(frappe.db.get_value("Customer", customer, "creation"))
+	next_month = add_months(get_first_day(nowdate()), 1)
+	return {
+		"firstMonth": format_month(min(filter(None, [joined, first and getdate(first)]))),
+		"lastMonth": format_month(max(filter(None, [next_month, last and getdate(last)]))),
+		"services": get_services(customer),
+		"defaultVisitId": get_default_visit_id(customer),
+	}
+
+
+def format_month(value) -> str:
+	return getdate(value).strftime("%Y-%m")
+
+
+def get_services(customer: str) -> list[dict]:
+	codes = frappe.get_all(
+		"Service Visit",
+		filters={"customer": customer, "service": ["is", "set"]},
+		pluck="service",
+		distinct=True,
+	)
+	names = dict(
+		frappe.get_all("Item", filters={"name": ["in", codes]}, fields=["name", "item_name"], as_list=True)
+	)
+	return sorted(({"id": code, "name": names.get(code) or code} for code in codes), key=lambda s: s["name"])
+
+
+def get_default_visit_id(customer: str) -> str | None:
+	"""The visit a desktop shows when none is chosen: the next upcoming one, else the latest."""
+	upcoming = frappe.get_all(
+		"Service Visit",
+		filters={"customer": customer, "status": "Upcoming", "scheduled_date": [">=", nowdate()]},
+		order_by="scheduled_date asc",
+		limit=1,
+		pluck="name",
+	)
+	latest = upcoming or frappe.get_all(
+		"Service Visit", filters={"customer": customer}, order_by="scheduled_date desc", limit=1, pluck="name"
+	)
+	return latest[0] if latest else None
+
+
+def list_visits(customer, month=None, status=None, service=None, year=None, start=0, page_length=20):
+	visit = frappe.qb.DocType("Service Visit")
+	query = frappe.qb.from_(visit).select(visit.name).where(visit.customer == customer)
+	query = apply_filters(query, visit, month, status, service, year)
+	if month:
+		query = query.orderby(visit.scheduled_date)
+	else:
+		# Upcoming visits first, soonest first. Everything else after, newest first.
+		is_upcoming = Case().when(visit.status == "Upcoming", 0).else_(1)
+		upcoming_date = Case().when(visit.status == "Upcoming", visit.scheduled_date)
+		query = (
+			query.orderby(is_upcoming)
+			.orderby(upcoming_date)
+			.orderby(visit.scheduled_date, order=frappe.qb.desc)
+		)
+		query = query.limit(min(cint(page_length) or 20, MAX_PAGE_LENGTH)).offset(max(cint(start), 0))
+	names = query.run(pluck="name")
+	return [get_visit(name) for name in names]
+
+
+def apply_filters(query, visit, month, status, service, year):
+	if month:
+		if not MONTH_PATTERN.match(str(month)):
+			frappe.throw(_("Month must look like 2026-11."), frappe.ValidationError)
+		first = get_first_day(f"{month}-01")
+		query = query.where(visit.scheduled_date.between(first, get_last_day(first)))
+	if status:
+		if status not in STATUSES:
+			frappe.throw(_("Unknown status {0}.").format(status), frappe.ValidationError)
+		query = query.where(visit.status == status)
+	if service:
+		query = query.where(visit.service == service)
+	if year:
+		query = query.where(Extract("year", visit.scheduled_date) == cint(year))
+	return query
+
+
+def get_visit(name: str) -> dict:
+	doc = frappe.get_doc("Service Visit", name)
+	return serialize_visit(
+		doc,
+		property_text=get_property_text(doc.address),
+		service_name=frappe.db.get_value("Item", doc.service, "item_name") if doc.service else "",
+		new_date=frappe.db.get_value("Service Visit", doc.rescheduled_to, "scheduled_date")
+		if doc.rescheduled_to
+		else None,
+	)
+
+
+def get_property_text(address: str) -> str:
+	line, city = frappe.db.get_value("Address", address, ["address_line1", "city"]) or ("", "")
+	return ", ".join(part for part in (line, city) if part)

@@ -28,7 +28,19 @@ const customer: Customer = {
 
 const visits: Visit[] = [
   {
+    id: "v5",
+    isoDate: "2025-06-20",
+    date: "20 June 2025",
+    month: "June 2025",
+    day: 20,
+    timeWindow: "09:00–11:00",
+    property: "24 Jacaranda Lane, Parkview",
+    service: "Garden maintenance",
+    status: "Upcoming",
+  },
+  {
     id: "v1",
+    isoDate: "2025-06-18",
     date: "18 June 2025",
     month: "June 2025",
     day: 18,
@@ -38,9 +50,11 @@ const visits: Visit[] = [
     status: "Rescheduled",
     reason: "Heavy rain is forecast in your area.",
     newDate: "20 June 2025",
+    newVisitId: "v5",
   },
   {
     id: "v2",
+    isoDate: "2025-06-04",
     date: "04 June 2025",
     month: "June 2025",
     day: 4,
@@ -62,6 +76,7 @@ const visits: Visit[] = [
   },
   {
     id: "v3",
+    isoDate: "2025-05-21",
     date: "21 May 2025",
     month: "May 2025",
     day: 21,
@@ -80,6 +95,7 @@ const visits: Visit[] = [
   },
   {
     id: "v4",
+    isoDate: "2025-05-07",
     date: "07 May 2025",
     month: "May 2025",
     day: 7,
@@ -191,9 +207,28 @@ export const getCustomer = () => wait(customer)
 export const getCustomerAccounts = () =>
   wait([{ id: "mock", name: customer.customerName, isActive: true }])
 export const updateCustomer = (value: Customer) => wait(value)
-export const getVisits = () => wait(visits)
+// Like the API: a month gives that month's visits, otherwise every visit, with the filters applied
+export const getVisits = (params: Record<string, unknown> = {}) =>
+  wait(
+    visits.filter(
+      (visit) =>
+        (!params.month || visit.isoDate.startsWith(String(params.month))) &&
+        (!params.status || visit.status === params.status) &&
+        (!params.year || visit.isoDate.startsWith(String(params.year))),
+    ),
+  )
+export const getScheduleOptions = () =>
+  wait({
+    firstMonth: "2025-05",
+    lastMonth: "2025-07",
+    services: [
+      { id: "Garden maintenance", name: "Garden maintenance" },
+      { id: "Lawn care", name: "Lawn care" },
+    ],
+    defaultVisitId: "v5",
+  })
 export const getVisit = (id: string) => wait(visits.find((visit) => visit.id === id))
-export const getNextVisit = () => wait(visits[0])
+export const getNextVisit = () => wait(visits[1])
 export const getLastVisit = () =>
   wait(visits.find((visit) => visit.status === "Completed")!)
 export const getProperties = () => wait(properties)

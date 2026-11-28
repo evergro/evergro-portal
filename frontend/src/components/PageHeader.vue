@@ -8,6 +8,8 @@ const route = useRoute();
 const router = useRouter();
 const deeper = computed(() => Boolean(route.meta.hideTabs));
 const isSupport = computed(() => route.path === "/portal/support");
+// A split view (Schedule) shows its detail beside the list on a desktop, so there is no Back or title there
+const deeperClass = computed(() => (route.meta.splitView ? "lg:hidden" : ""));
 
 // A screen opened directly has no history to go back to, so Back goes up one level instead
 function goBack() {
@@ -37,12 +39,13 @@ function goBack() {
           v-if="deeper"
           type="button"
           class="hidden size-10 place-items-center rounded-xl text-primary hover:bg-primary-soft md:grid"
+          :class="deeperClass"
           aria-label="Go back"
           @click="goBack"
         >
           <AppIcon name="back" :size="20" />
         </button>
-        <p v-if="deeper" class="text-lg font-extrabold text-primary md:text-xl">{{ route.meta.title }}</p>
+        <p v-if="deeper" class="text-lg font-extrabold text-primary md:text-xl" :class="deeperClass">{{ route.meta.title }}</p>
       </div>
       <div class="hidden min-w-56 justify-end md:flex">
         <router-link

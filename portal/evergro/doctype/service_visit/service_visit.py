@@ -6,9 +6,18 @@ from frappe.utils import to_timedelta
 from portal.services.visit_budget import VisitBudget
 
 NEEDS_REASON = ("Skipped", "Rescheduled")
+TIME_FIELDS = ("window_start", "window_end", "arrival_time", "finish_time")
 
 
 class ServiceVisit(Document):
+	def _set_defaults(self):
+		# Frappe v15 gives every empty Time field the time of saving. A blank arrival must stay blank,
+		# or an upcoming visit shows as arrived.
+		blank = [fieldname for fieldname in TIME_FIELDS if not self.get(fieldname)]
+		super()._set_defaults()
+		for fieldname in blank:
+			self.set(fieldname, None)
+
 	def validate(self):
 		self.validate_reason()
 		self.validate_rescheduled_to()

@@ -2,6 +2,7 @@
   "Visit": [
     "id",
     "date",
+    "isoDate",
     "month",
     "day",
     "timeWindow",
@@ -14,11 +15,22 @@
     "notes",
     "reason",
     "newDate",
+    "newVisitId",
     "beforePhoto",
     "afterPhoto",
     "tasks",
     "team",
     "teamNote"
+  ],
+  "ServiceOption": [
+    "id",
+    "name"
+  ],
+  "ScheduleOptions": [
+    "firstMonth",
+    "lastMonth",
+    "services",
+    "defaultVisitId"
   ],
   "Property": [
     "id",
