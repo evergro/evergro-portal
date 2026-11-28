@@ -88,8 +88,9 @@ def serialize_visit(visit, *, property_text: str, service_name: str, new_date=No
 		"reason": visit.reason or None,
 		"newDate": new_date_fields.get("newDate"),
 		"newVisitId": visit.rescheduled_to or None,
-		"beforePhoto": None,
-		"afterPhoto": None,
+		# Private files. Frappe serves them to the visit's customer through the Service Visit permission hook
+		"beforePhoto": visit.before_photo or None,
+		"afterPhoto": visit.after_photo or None,
 		"tasks": [row.task for row in visit.tasks],
 		"team": get_team_text(first_names),
 		"teamNote": visit.team_note or None,

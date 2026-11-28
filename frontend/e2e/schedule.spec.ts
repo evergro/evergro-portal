@@ -60,6 +60,33 @@ test('filters narrow the list and stay after a refresh and after picking a visit
   await expect(list(page)).not.toContainText('Upcoming')
 })
 
+test('a rescheduled visit shows why and links to the new visit', async ({ page }) => {
+  await openSchedule(page, laptop)
+  await card(page, 'Rescheduled').locator('a').first().click()
+  await expect(detail(page)).toContainText('Why it moved')
+  await expect(detail(page)).toContainText('Heavy rain')
+  await page.getByTestId('new-visit-link').click()
+  await expect(detail(page)).toContainText('Upcoming')
+  await expect(detail(page)).not.toContainText('Why it moved')
+})
+
+test('the before and after photos load for the owner and are refused to another customer', async ({ page, browser }) => {
+  test.skip(!otherCustomer.email, 'E2E_OTHER_* is not set')
+  await openSchedule(page, laptop)
+  await card(page, 'Completed').locator('a').first().click()
+  const before = detail(page).getByRole('img', { name: /before/i })
+  await expect(before).toBeVisible()
+  expect(await before.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  const photoUrl = await before.getAttribute('src')
+  expect(photoUrl).toMatch(/^\/private\/files\//)
+  expect((await page.request.get(photoUrl!)).status()).toBe(200)
+
+  const other = await browser.newPage()
+  await login(other, otherCustomer)
+  expect((await other.request.get(photoUrl!)).status()).toBe(403)
+  await other.close()
+})
+
 const calendar = (page: Page) => page.getByTestId('schedule-calendar')
 const monthTitle = (page: Page) => page.getByTestId('calendar-month')
 const thisMonth = () => new Date().toLocaleDateString('en-ZA', { month: 'long', year: 'numeric' })

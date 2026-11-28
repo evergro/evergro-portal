@@ -53,7 +53,15 @@ const onSite = computed(() => {
       <AppCard v-if="visit.reason">
         <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">{{ visit.status === "Skipped" ? "Why we skipped" : "Why it moved" }}</p>
         <p class="mt-2 text-sm leading-6 text-stone-700">{{ visit.reason }}</p>
-        <p v-if="visit.newDate" class="mt-4 rounded-2xl bg-accent-soft px-4 py-3 text-sm font-bold text-primary">New date: {{ visit.newDate }}</p>
+        <router-link
+          v-if="visit.newDate && visit.newVisitId"
+          :to="{ path: `/portal/schedule/${visit.newVisitId}`, query: $route.query }"
+          class="mt-4 flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-sm font-bold text-primary hover:bg-accent-soft/70"
+          data-testid="new-visit-link"
+        >
+          <span>New date: {{ visit.newDate }}</span>
+          <span class="flex items-center gap-1">See the new visit<AppIcon name="chevron" :size="16" /></span>
+        </router-link>
       </AppCard>
 
       <div v-if="visit.beforePhoto && visit.afterPhoto">

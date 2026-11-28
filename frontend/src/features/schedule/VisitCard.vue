@@ -48,7 +48,11 @@ function onClick(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
     </router-link>
     <div v-if="open" class="border-t border-stone-100 p-4 md:p-5 lg:hidden" data-testid="visit-preview">
       <p v-if="visit.reason" class="rounded-2xl bg-stone-50 p-4 text-sm leading-6 text-stone-700"><strong>Reason:</strong> {{ visit.reason }}</p>
-      <p v-if="visit.newDate" class="mt-3 text-sm font-bold text-primary">New date: <u>{{ visit.newDate }}</u></p>
+      <p v-if="visit.newDate" class="mt-3 text-sm font-bold text-primary">
+        New date:
+        <router-link v-if="visit.newVisitId" :to="{ path: `/portal/schedule/${visit.newVisitId}`, query: route.query }" class="underline">{{ visit.newDate }}</router-link>
+        <u v-else>{{ visit.newDate }}</u>
+      </p>
       <div v-if="visit.arrival" class="mb-4 grid grid-cols-2 gap-3">
         <div class="rounded-2xl bg-primary-soft p-3"><p class="text-xs text-primary/50">Arrived</p><p class="mt-1 font-bold text-primary">{{ visit.arrival }}</p></div>
         <div class="rounded-2xl bg-primary-soft p-3"><p class="text-xs text-primary/50">Finished</p><p class="mt-1 font-bold text-primary">{{ visit.finish }}</p></div>
