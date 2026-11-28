@@ -104,7 +104,7 @@ None.
 ## Progress
 
 - [x] Phase 0 (2026-11-28)
-- [ ] Phase 1
+- [x] Phase 1 (2026-11-28)
 - [ ] Phase 2
 - [ ] Phase 3
 - [ ] Phase 4 (after specs 008 and 011)
@@ -148,3 +148,11 @@ Differences from the plan:
 - [ ] Phase 3
 - [ ] Phase 4
 - [ ] Phase 5
+
+### Phase 1 notes
+
+- `get_home()` in `portal/api/portal.py` calls `portal/services/home.py`. It returns `firstName`, `nextVisit: null` and `lastVisit: null`. The first name is the User's, as on the profile, through `get_first_name()`, now shared with `profile.py`.
+- Changed from the plan: `HomeData` has only the keys whose shape is settled (`firstName`, `nextVisit`, `lastVisit`). `notice` joins in Phase 3, and `checklist` and `isNewMember` in Phase 4, so no empty key is typed ahead of its phase.
+- `HomeView` reads the greeting and both visit cards from `useHome()`. The mock `getNextVisit` and `getLastVisit` became one mock `getHome`, used only when `VITE_USE_MOCK_API` is on. On the real site the visit cards stay hidden until Phase 2 fills them.
+- `useHome` makes a new resource each time Home opens, so visits are fresh, and has no `cache` (decision 9).
+- Checks: `test_home.py` (4 tests, full backend suite 123 passed), `useHome.test.ts`, `e2e/home.spec.ts` with the shell, customer and foundation Playwright tests (24 passed, 5 skipped for want of `E2E_MULTI_*`), `ruff` and `vue-tsc` clean.

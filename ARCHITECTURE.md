@@ -181,6 +181,7 @@ portal/
 │   │   ├── docs-screenshots.spec.ts
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
+│   │   ├── home.spec.ts
 │   │   ├── root.spec.ts
 │   │   ├── schedule.spec.ts
 │   │   ├── session.spec.ts
@@ -221,6 +222,8 @@ portal/
 │   │   ├── data/
 │   │   │   ├── useCustomers.test.ts
 │   │   │   ├── useCustomers.ts
+│   │   │   ├── useHome.test.ts
+│   │   │   ├── useHome.ts
 │   │   │   ├── useProfile.test.ts
 │   │   │   ├── useProfile.ts
 │   │   │   ├── useSwitching.ts
@@ -303,6 +306,7 @@ portal/
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── customer.py
+│   │   ├── home.py
 │   │   ├── photo_sync.py
 │   │   ├── profile.py
 │   │   ├── serializers.py
@@ -320,6 +324,7 @@ portal/
 │   │   ├── test_boot.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_fixtures.py
+│   │   ├── test_home.py
 │   │   ├── test_patches.py
 │   │   ├── test_photo_sync.py
 │   │   ├── test_profile.py

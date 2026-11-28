@@ -1,21 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
 import AppButton from "@/components/AppButton.vue";
 import AppCard from "@/components/AppCard.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import BeforeAfter from "@/components/BeforeAfter.vue";
 import PromoBanner from "@/features/promo/components/PromoBanner.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
-import { getLastVisit, getNextVisit } from "@/services/api";
-import { useProfile } from "@/data/useProfile";
+import { useHome } from "@/data/useHome";
 import AsyncState from "@/components/AsyncState.vue";
 import CustomerLine from "@/components/CustomerLine.vue";
 import AccountMenu from "@/components/AccountMenu.vue";
-import type { Customer, Visit } from "@/types";
 
-const customer = useProfile();
-const nextVisit = ref<Visit>();
-const lastVisit = ref<Visit>();
+const home = useHome();
+const nextVisit = computed(() => home.data?.nextVisit);
+const lastVisit = computed(() => home.data?.lastVisit);
 // Set by the onboarding success page for brand-new members.
 const newMember = ref(localStorage.getItem("evergro-new-member"));
 const checklist = ref([
@@ -29,22 +27,15 @@ function dismissWelcome() {
   localStorage.removeItem("evergro-new-member");
   newMember.value = null;
 }
-
-onMounted(async () => {
-  [nextVisit.value, lastVisit.value] = await Promise.all([
-    getNextVisit(),
-    getLastVisit(),
-  ]);
-});
 </script>
 
 <template>
   <div class="mx-auto max-w-6xl px-4 pt-8 md:px-8 md:pt-10">
-    <AsyncState :resource="customer">
-      <div v-if="customer.data" class="mb-7 flex items-center justify-between">
+    <AsyncState :resource="home">
+      <div v-if="home.data" class="mb-7 flex items-center justify-between">
         <div>
           <p class="text-sm font-bold text-primary/50">Good morning</p>
-          <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Hi {{ customer.data.firstName }}</h1>
+          <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Hi {{ home.data.firstName }}</h1>
           <CustomerLine class="mt-1 md:hidden" />
         </div>
         <AccountMenu variant="avatar" class="md:hidden" />

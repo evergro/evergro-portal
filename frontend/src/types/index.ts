@@ -40,6 +40,13 @@ export interface ScheduleOptions {
   reviewUrl: string | null;
 }
 
+// Everything Home shows, from one request. The greeting is the person's first name, not the customer's
+export interface HomeData {
+  firstName: string;
+  nextVisit: Visit | null;
+  lastVisit: Visit | null;
+}
+
 export interface Property {
   id: string;
   address: string;

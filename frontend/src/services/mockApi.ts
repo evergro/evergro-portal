@@ -1,6 +1,7 @@
 import type {
   CheckoutOrder,
   Customer,
+  HomeData,
   NotificationSettings,
   PaymentCard,
   Property,
@@ -229,9 +230,12 @@ export const getScheduleOptions = () =>
     reviewUrl: "https://g.page/r/CfVHT0_brpCKEBM/review",
   })
 export const getVisit = (id: string) => wait(visits.find((visit) => visit.id === id))
-export const getNextVisit = () => wait(visits[1])
-export const getLastVisit = () =>
-  wait(visits.find((visit) => visit.status === "Completed")!)
+export const getHome = (): Promise<HomeData> =>
+  wait({
+    firstName: customer.firstName,
+    nextVisit: visits[1],
+    lastVisit: visits.find((visit) => visit.status === "Completed")!,
+  })
 export const getProperties = () => wait(properties)
 export const getProperty = (id: string) =>
   wait(properties.find((property) => property.id === id))
