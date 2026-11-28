@@ -74,6 +74,11 @@
     "avatar",
     "image"
   ],
+  "CustomerAccount": [
+    "id",
+    "name",
+    "isActive"
+  ],
   "Referral": [
     "name",
     "month",

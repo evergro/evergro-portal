@@ -3,13 +3,37 @@ import os
 import frappe
 from frappe import _
 
-from portal.services import profile
-from portal.services.customer import assert_owns, get_customer_for_session
+from portal.services import profile, serializers
+from portal.services.customer import (
+	assert_owns,
+	get_customer_for_session,
+	get_customers_for_session,
+	switch_customer_for_session,
+)
 
 
 def _get_customer():
 	customer = get_customer_for_session()
 	return customer, profile.get_contact_name(customer)
+
+
+@frappe.whitelist()
+def get_customers():
+	active = get_customer_for_session()
+	return [
+		serializers.serialize_customer_account(
+			customer=customer,
+			customer_name=frappe.db.get_value("Customer", customer, "customer_name"),
+			is_active=customer == active,
+		)
+		for customer in get_customers_for_session()
+	]
+
+
+@frappe.whitelist(methods=["POST"])
+def switch_customer(customer):
+	switch_customer_for_session(customer)
+	return {"status": "ok"}
 
 
 @frappe.whitelist()

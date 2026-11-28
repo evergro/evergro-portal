@@ -83,6 +83,12 @@ export interface Customer {
   image: string | null;
 }
 
+export interface CustomerAccount {
+  id: string;
+  name: string;
+  isActive: boolean;
+}
+
 export interface Referral {
   name: string;
   month: string;

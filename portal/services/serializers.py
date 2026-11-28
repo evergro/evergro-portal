@@ -31,3 +31,7 @@ def serialize_customer(
 		"avatar": get_initials(name),
 		"image": image,
 	}
+
+
+def serialize_customer_account(*, customer: str, customer_name: str, is_active: bool) -> dict:
+	return {"id": customer, "name": customer_name, "isActive": is_active}

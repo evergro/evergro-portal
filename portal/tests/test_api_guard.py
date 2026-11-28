@@ -6,10 +6,15 @@ from frappe.tests.utils import FrappeTestCase
 from portal.api import portal as portal_api
 from portal.tests.utils import make_customer_with_login
 
-# Every method that takes a record name or id needs a cross-customer test below.
+# Every method that takes a record name, id or customer needs a cross-customer test below.
 # A new method with such an argument fails test_every_record_argument_has_an_ownership_test until one is added.
-OWNERSHIP_TESTED = {"get_private_image", "set_default_payment_method", "remove_payment_method"}
-RECORD_ARGUMENTS = {"name", "id"}
+OWNERSHIP_TESTED = {
+	"get_private_image",
+	"set_default_payment_method",
+	"remove_payment_method",
+	"switch_customer",
+}
+RECORD_ARGUMENTS = {"name", "id", "customer"}
 
 
 def get_portal_methods() -> dict:
@@ -102,3 +107,8 @@ class TestOwnership(FrappeTestCase):
 		).insert(ignore_permissions=True)
 		with self.assertRaises(frappe.DoesNotExistError):
 			portal_api.get_private_image("Address", address.name)
+
+	def test_switch_customer_says_not_found_for_their_customer(self):
+		frappe.set_user("owner-mine@example.com")
+		with self.assertRaises(frappe.DoesNotExistError):
+			portal_api.switch_customer(self.theirs)
