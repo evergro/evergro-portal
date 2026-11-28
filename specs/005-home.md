@@ -1,7 +1,7 @@
 # Home
 
 Date: 2026-11-23
-Status: **Draft.** Needs spec 006 (Service Visit) for visit data.
+Status: **In progress.** Phase 0 done. Needs spec 006 (Service Visit) for visit data.
 
 ## Problem
 
@@ -103,8 +103,43 @@ None.
 
 ## Progress
 
-- [ ] Phase 0
+- [x] Phase 0 (2026-11-28)
 - [ ] Phase 1
+
+### Phase 0 facts
+
+Checked on `evergro.local` on 2026-11-28.
+
+| Thing | Found |
+| :--- | :--- |
+| Service Visit | Exists with data. `E2E Schedule Customer` and `Gomolemo` each have 3 Upcoming, 15 Completed, 1 Skipped and 1 Rescheduled. `E2E Other Customer` has 1 Completed |
+| Rescheduled pair | `SV-2026-00161` (16 Nov, "Heavy rain was forecast.") points to `SV-2026-00165` (14 Dec) through `rescheduled_to`. The new visit is 16 days away, so the seed shows no notice by decision 3. Phase 3 seeds its own pair |
+| Next visit today | `SV-2026-00163`, 30 Nov |
+| Visit shape | `serialize_visit` in `portal/services/serializers.py` already returns the `Visit` type, including `reason`, `newDate`, `newVisitId`, `beforePhoto` and `afterPhoto`. Home reuses it |
+| Customer age | `Gomolemo` created 2026-10-05 (54 days, not new). The E2E customers are recreated by the test seed, so they are always new |
+| Checklist: contact method | `Customer Notification Setting` does not exist yet. Spec 011 creates it |
+| Checklist: access notes | `Address.custom_access_notes` does not exist yet. Spec 008 creates it |
+| Checklist: card | `Paystack Customer Authorization` exists with `customer` and `active` |
+
+Fields `HomeView` reads today:
+
+| Source | Fields |
+| :--- | :--- |
+| `useProfile()` | `firstName` (greeting) |
+| next visit (mock `getNextVisit`) | `reason`, `newDate`, `date`, `timeWindow`, `service`, `property` |
+| last visit (mock `getLastVisit`) | `date`, `status`, `beforePhoto`, `afterPhoto`, `summary` |
+| `localStorage` `evergro-new-member` | the first name in "Welcome, …". Set by `PromoSuccessView` |
+| local `checklist` array | `id`, `label`, `done`, `to` |
+
+There is no separate `VisitCard` or checklist component on Home. Both cards and the checklist are inline in `HomeView.vue`. `features/schedule/VisitCard.vue` belongs to the Schedule list.
+
+Differences from the plan:
+
+- The mockup shows the reschedule notice from `nextVisit.reason`. Decision 3 moves it to its own `notice`, so Phase 3 changes that card's source.
+- `MemberPromoPopup` is mounted in `AppShell.vue` on `/portal`, not in `HomeView`. It loads from the mock `getMemberPromos` and remembers dismissals in `sessionStorage`, not `localStorage`.
+- Home also shows `PromoBanner` (mock `getActivePromo`) and a Refer a friend card. This spec does not name them. They stay as they are (spec 010 and 013).
+- The code sample uses `cache: ["portal", "home"]`. Spec 006 dropped `cache` because the browser cache is not keyed by customer and a login can switch customers. Waiting on an answer.
+- Checklist items 2 and 3 read data that specs 011 and 008 create. Waiting on an answer before Phase 4.
 - [ ] Phase 2
 - [ ] Phase 3
 - [ ] Phase 4
