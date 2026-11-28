@@ -12,6 +12,7 @@ To find it: Desk (`/app`) > **Service Visit** > **Add Service Visit**.
   - **Target rate per man-hour** on the service's **Item** (for example R200), or **Default target rate per man-hour** on the default **Company** for every service without its own.
   - **Visits per month** on the **Subscription Plan** (for example 4 for weekly). The plan must bill every month.
 - The crew are **Employee** records.
+- For **Rate us**, the default **Company** has the **Google review link** (for Evergro `https://g.page/r/CfVHT0_brpCKEBM/review`). A customer sees **Rate us on Google** after each completed visit. Leave it blank to hide it.
 
 ## 2. Add the visit
 

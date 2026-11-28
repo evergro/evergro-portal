@@ -32,9 +32,11 @@ test('schedule on a laptop', async ({ page }) => {
   await openSchedule(page, laptop)
   await page.getByTestId('visit-detail').waitFor()
   await shot(page, 'schedule-laptop')
-  await page.getByTestId('visit-list').locator('article').filter({ hasText: 'Completed' }).first().locator('a').first().click()
+  await page.getByRole('tab', { name: 'calendar' }).click()
+  await page.getByTestId('schedule-calendar').locator('button[data-day]').first().waitFor()
+  const completed = page.getByTestId('schedule-calendar').locator('button[aria-label$="Completed"]').last()
+  await completed.click()
   await page.getByTestId('visit-detail').getByRole('img', { name: /before/i }).waitFor()
-  await page.evaluate(() => window.scrollTo(0, 0))
   await shot(page, 'schedule-visit-laptop')
 })
 

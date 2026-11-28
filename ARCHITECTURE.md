@@ -51,7 +51,7 @@ Browser
 
 Styling is Tailwind 3 with the `frappe-ui` preset (`tailwind.config.js`). Brand tokens are CSS variables in `frontend/src/index.css` (`--color-primary`, `--color-accent` and their soft versions). The landing and login pages have their own copy of the same colours. Both move to `evergro_core` when that app exists.
 
-**Today:** `main.ts` sets up `frappe-ui` (`setConfig`, the `frappe-ui/vite` plugin, the CSRF token in the boot data) and the profile, the customer list and Schedule come from `portal.api.portal`. Schedule (`features/schedule/`) is one page for both sizes: from 1024 px the calendar and list sit on the left and the visit on the right; below it the list and the visit take turns, and `/portal/schedule/<id>` opens the visit full screen. Every other screen still reads `mockApi.ts`, `promoApi.ts` through `services/api.ts`, and moves to a composable in `src/data/` as its spec lands. `VITE_USE_MOCK_API` switches the migrated ones back to the mocks.
+**Today:** `main.ts` sets up `frappe-ui` (`setConfig`, the `frappe-ui/vite` plugin, the CSRF token in the boot data) and the profile, the customer list and Schedule come from `portal.api.portal`. Schedule (`features/schedule/`) is one page for both sizes: a switch shows the list (with filters, loading older visits as it scrolls) or the calendar. From 1024 px that is the left column and the visit is the right one, each scrolling on its own; below it `/portal/schedule/<id>` opens the visit full screen. Every other screen still reads `mockApi.ts`, `promoApi.ts` through `services/api.ts`, and moves to a composable in `src/data/` as its spec lands. `VITE_USE_MOCK_API` switches the migrated ones back to the mocks.
 
 ## Backend
 
@@ -62,6 +62,7 @@ Styling is Tailwind 3 with the `frappe-ui` preset (`tailwind.config.js`). Brand 
 | API | `portal/api/portal.py` | Thin whitelisted methods for logged-in customers |
 | Guest API | `portal/api/promo.py` (planned, spec 013) | Rate-limited methods for the promo flow |
 | Services | `portal/services/<topic>.py` | The logic behind each method, one file per topic. `visits.py` lists and reads visits, `visit_budget.py` (`VisitBudget`) works out budgeted and actual man-hours for the `Service Visit` controller |
+| Overrides | `portal/overrides/subscription.py` | Fixes **Cancel Subscription** on ERPNext v15 (it compared a text date with a date). Remove when ERPNext fixes it |
 | Permissions | `portal/permissions.py` | A customer reads only their own `Service Visit` records, and so only their own visit photos |
 | Fixtures | `portal/fixtures/custom_field.json` | Custom fields on standard doctypes |
 
@@ -256,7 +257,6 @@ portal/
 │   ├── .gitattributes
 │   ├── .gitignore
 │   ├── .mise.toml
-│   ├── .shots.mjs
 │   ├── auto-imports.d.ts
 │   ├── components.d.ts
 │   ├── index.html
@@ -283,6 +283,9 @@ portal/
 │   │   └── __init__.py
 │   ├── fixtures/
 │   │   └── custom_field.json
+│   ├── overrides/
+│   │   ├── __init__.py
+│   │   └── subscription.py
 │   ├── patches/
 │   │   ├── __init__.py
 │   │   └── copy_contact_profile_to_user.py
@@ -321,6 +324,7 @@ portal/
 │   │   ├── test_routing.py
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py
+│   │   ├── test_subscription_override.py
 │   │   ├── test_visit_permissions.py
 │   │   ├── test_visits_api.py
 │   │   ├── utils.py

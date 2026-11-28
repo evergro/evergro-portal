@@ -1,7 +1,7 @@
 # Schedule and service visits
 
 Date: 2026-11-23
-Status: **In progress.** Phases 0 to 6 done on 2026-11-28. Phases 7 to 10 added the same day after the owner's review. Revised 2026-11-28 with the owner. Creates the `Service Visit` doctype. Home (005) and the crew app depend on it.
+Status: **Done** (2026-11-28), waiting for the owner's check. Phases 7 to 10 were added the same day after the owner's review. Revised 2026-11-28 with the owner. Creates the `Service Visit` doctype. Home (005) and the crew app depend on it.
 
 ## Problem
 
@@ -259,7 +259,6 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
 - [x] Phase 7 (2026-11-28)
   - The List and Calendar toggle shows at every width. The left column shows the list with its filters, or the calendar with its legend, never both. From `lg` the page is the screen height and each column scrolls on its own (`overflow-y-auto`), so the page itself does not scroll.
   - Playwright: 2 new tests (one view at a time, with a refresh; the two columns scroll on their own and the page does not). The calendar tests now switch to Calendar first. `schedule.spec.ts` 13 passed.
-  - Still to do: Phase 8 (load past visits on scroll) and Phase 9 (rate us). The Phase 6 screenshots show the old desktop layout and need retaking after Phase 9.
 - [x] Phase 8 (2026-11-28)
   - **Show more** is gone. A marker at the end of the list (`IntersectionObserver`) asks for the next page of past visits when it scrolls into view. It observes again after each page, so a page that does not fill the screen keeps loading. "Loading older visits…" shows while a page loads. Order is unchanged: **Coming up** first, next visit on top, then past visits newest first.
   - Vitest: the end in view asks for more; no more pages or a page loading does not. Playwright: the list starts with **Coming up**, has no Show more, and scrolling to the end requests the next page.
@@ -271,3 +270,4 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
   - `portal/overrides/subscription.py` (`EvergroSubscription`) and `override_doctype_class` in `hooks.py`. No other installed app overrides `Subscription`. Only `cancel_subscription` changes: both sides of the comparison are dates.
   - Test `test_subscription_override.py` failed first with `TypeError: '>=' not supported between instances of 'str' and 'datetime.date'`, then passed with the override.
   - Hand check in Desk as staff: **Actions** > **Cancel Subscription** > **Yes** on an active subscription now saves it as Cancelled with today's date (it failed before). The demo seed now uses the normal cancel instead of setting the status directly.
+- Docs after Phases 7 to 10 (2026-11-28): the customer guide covers the List and Calendar switch on a laptop, the columns scrolling on their own, older visits loading by themselves and **Rate us**. The staff guide covers the Google review link on the Company. Reference and `ARCHITECTURE.md` cover `reviewUrl`, the new field and the `Subscription` override. The laptop screenshots were retaken (List, and Calendar with a completed visit), and `visit-phone` now shows the **Rate us** card. Final checks: ruff clean, typecheck clean, Vitest 46 passed, backend 112 passed, full Playwright 47 passed and 14 skipped (they need logins that are not set).

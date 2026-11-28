@@ -78,6 +78,7 @@ Response: `ScheduleOptions` in `frontend/src/types/index.ts`.
 | `lastMonth` | `YYYY-MM`: the month of the last visit, or next month if that is later |
 | `services` | `{ id, name }` for each service the customer has visits for, for the filter |
 | `defaultVisitId` | The next upcoming visit, else the latest, or `null`. A laptop shows it when no visit is in the URL |
+| `reviewUrl` | `custom_google_review_url` on the default Company, or `null`. A completed visit shows **Rate us on Google** with it |
 
 ### get_visits
 

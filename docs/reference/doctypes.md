@@ -13,7 +13,7 @@ The records the portal reads and the fields it adds to standard doctypes. The fu
 | `Address` | The customer's properties |
 | `Sales Invoice` | Billing history |
 | `Paystack Customer Authorization` | The saved card, from `frappe_paystack` |
-| `Subscription`, `Subscription Plan`, `Item`, `Company`, `Employee` | What a visit is budgeted from, and the crew |
+| `Subscription`, `Subscription Plan`, `Item`, `Company`, `Employee` | What a visit is budgeted from, and the crew. `Subscription` is overridden (`portal/overrides/subscription.py`) only to fix **Cancel Subscription** on ERPNext v15 |
 
 ## Doctypes this app owns
 
@@ -45,6 +45,7 @@ Permissions: System Manager has full access. The `Customer` role can read, and t
 | `Paystack Customer Authorization` | `custom_default` | Check | Marks the one active card |
 | `Item` | `custom_target_hourly_rate` | Currency | Revenue each man-hour should earn on this service |
 | `Company` | `custom_default_target_hourly_rate` | Currency | The same for services without their own rate |
+| `Company` | `custom_google_review_url` | Data (URL) | Where **Rate us** sends a customer after a completed visit |
 | `Subscription Plan` | `custom_visits_per_month` | Int | Visits one unit of the plan gives each month, to get the price of one visit |
 
 They ship in `portal/fixtures/custom_field.json` and reach a site on `bench migrate`.

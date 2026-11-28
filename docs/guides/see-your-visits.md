@@ -1,7 +1,7 @@
 ---
 title: See your visits
 ---
-**Schedule** shows every visit to your property: the ones coming up and the ones that are done. Open a visit to see when the team arrived and finished, what they did, the before and after photos, and who came. For a skipped or moved visit you see why.
+**Schedule** shows every visit to your property: the ones coming up and the ones that are done. Open a visit to see when the team arrived and finished, what they did, the before and after photos, and who came. For a skipped or moved visit you see why. After a completed visit you can rate us on Google.
 
 To find it: **Schedule** in the side menu on a laptop or at the bottom of the screen on a phone (`/portal/schedule`).
 
@@ -12,12 +12,14 @@ To find it: **Schedule** in the side menu on a laptop or at the bottom of the sc
 
 ## 2. On a laptop
 
-The screen has two columns. On the left are the calendar and the list. On the right is the visit you picked. When you first open **Schedule**, the right column shows your next visit, or your latest one if nothing is coming up.
+The screen has two columns. On the left, a switch at the top chooses **List** or **Calendar**. On the right is the visit you picked. When you first open **Schedule**, the right column shows your next visit, or your latest one if nothing is coming up. Each column scrolls on its own, so you can read to the end of a visit without moving the list.
 
-1. Pick a day with a dot in the calendar, or a visit in the list. The visit loads on the right. The page does not change, so the calendar and list stay where they were.
+1. Pick a visit in the list, or select **Calendar** and pick a day with a dot. The visit loads on the right. The page does not change, so the list or calendar stays where it was.
 2. Refresh the page or share the link: the same visit opens, because its id is in the address (`/portal/schedule/SV-2026-00101`).
 
-<img src="../images/guides/schedule-visit-laptop-light.webp" alt="Schedule on a laptop: the November 2026 calendar with the 23rd selected and today outlined, the filters below it, and on the right the completed visit of 23 November with arrival 09:10, finish 10:05, 55 minutes on site, before and after photos and the tasks">
+<img src="../images/guides/schedule-laptop-light.webp" alt="Schedule on a laptop in List: the List and Calendar switch, the status, service and year filters, Coming up with the visits of 30 November and 7 and 14 December, and on the right the next visit of 30 November with its 09:00 to 11:00 time window">
+
+<img src="../images/guides/schedule-visit-laptop-light.webp" alt="Schedule on a laptop in Calendar: November 2026 with the 23rd selected and today the 28th outlined, the colour key under it, and on the right the completed visit of 23 November with arrival 09:10, finish 10:05, 55 minutes on site, before and after photos and the tasks">
 
 ## 3. On a phone
 
@@ -42,9 +44,9 @@ A switch at the top chooses **List** or **Calendar**.
 
 ## 5. Filter the list
 
-Above the list, pick a status, a service or a year. The list shows only the visits that match. The filters stay when you refresh or open a visit.
+The filters are above the list, and only in **List**. Pick a status, a service or a year. The list shows only the visits that match. The filters stay when you refresh or open a visit.
 
-The list puts the visits coming up first, under **Coming up**, soonest first. The rest follow by month, newest first. Select **Show more** at the end to load older visits.
+The list puts the visits coming up first, under **Coming up**, with the next one on top. Past visits follow by month, newest first. Keep scrolling down and older visits load by themselves.
 
 ## 6. Skipped and moved visits
 
@@ -53,7 +55,11 @@ The list puts the visits coming up first, under **Coming up**, soonest first. Th
 
 > **Note:** You cannot move or cancel a visit in the portal yet. Contact Evergro from **Support**.
 
-## 7. Related pages
+## 7. Rate us
+
+At the end of a completed visit, **How did we do?** asks for a Google review. Select **Rate us on Google** and the review page opens in a new tab. Upcoming, skipped and moved visits do not ask.
+
+## 8. Related pages
 
 - [Find your way around](find-your-way-around.md)
 - [Add a service visit](add-a-service-visit.md)
