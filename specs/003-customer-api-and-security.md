@@ -10,6 +10,7 @@ The screens call functions in `mockApi.ts`. The real methods must return the sam
 ## Goal
 
 - Every method in `portal.api.portal` works out the customer from the session.
+- One login can be linked to several customers (a person with a personal account and a business account, each billed on its own invoices). One customer is active at a time, the customer can be switched, and every method serves the active one only.
 - Every method that takes a `name` or `id` checks the record belongs to that customer, and answers "not found" otherwise.
 - Every response has the exact/similar shape of `src/types/index.ts`.
 - A guest cannot call any of these methods.
@@ -18,7 +19,9 @@ The screens call functions in `mockApi.ts`. The real methods must return the sam
 
 | # | Decision | Choice |
 | :--- | :--- | :--- |
-| 1 | Customer lookup | `get_parents_for_user("Customer")` from `erpnext.controllers.website_list_for_contact`. It reads the `Portal User` rows on the Customer for `frappe.session.user`. Exactly one customer, or a clear error |
+| 1 | Customer lookup | `get_parents_for_user("Customer")` from `erpnext.controllers.website_list_for_contact`. It reads the `Portal User` rows on the Customer for `frappe.session.user`. The user's customers are the ones that are not disabled. With one, that is the customer. With several, the active one is the user default `portal_customer` if it is still one of theirs, else the first by name. No customer gives a clear error |
+| 1a | Switching | `switch_customer(customer)` checks the customer is one of the user's, stores it as the user default `portal_customer` (so it is remembered at the next login) and answers "not found" for any other. `get_customers()` lists the user's customers and marks the active one. The client never says which customer it is: it can only ask to switch, and the server checks. The screen shows a switcher only when there is more than one customer, and reloads after a switch so no data from the other customer stays on screen |
+| 1b | Cache | A customer's data is never kept in the browser cache between page loads (no `cache` option on customer resources), because the cache is not keyed by customer. A later spec may add a key |
 | 2 | Ownership | `assert_owns(doctype, name)` for every record id the client sends. A record that is not theirs gives "not found", so ids cannot be guessed |
 | 3 | Guests | Methods use `@frappe.whitelist()` with no `allow_guest`. Only `portal.api.promo` has guest methods, and each is read-only config or rate limited |
 | 4 | File layout | `portal/api/portal.py` holds the thin whitelisted functions. Logic lives in `portal/services/<topic>.py` (visits, properties, payments, profile, notifications, referrals, support), each under 500 lines |
@@ -82,6 +85,7 @@ The mock function names are from `mockApi.ts` and `promoApi.ts` at the time of r
 | `getReferral` | `get_referral` | 010 | Customer Referral, Customer |
 | `getSupport` | `get_support` | 012 | Evergro Portal Settings |
 | Promo functions | `portal.api.promo.*` | 013 | See spec 013 |
+| (none) | `get_customers`, `switch_customer` | 003 | Portal User on Customer, user default `portal_customer` |
 | `logout` (client only) | `logout` (standard Frappe) | 002 | Session |
 
 ## Phases
@@ -114,6 +118,14 @@ The mock function names are from `mockApi.ts` and `promoApi.ts` at the time of r
 - `serializers.py` builds each type. A test per serializer compares the keys with the TypeScript type, read from a JSON list of keys kept next to the type.
 - Dates: display `dd MMMM yyyy` and an `isoDate`. One shared function. Test it for a leap day and the year end.
 
+### Phase 5: one login, several customers
+
+- Backend: `get_customer_for_session` returns the active customer; with no choice it is the first by name; a choice that is no longer theirs falls back to the first; a disabled customer is skipped. `get_customers` and `switch_customer` in `portal.api.portal`. `switch_customer` answers "not found" for a customer that is not theirs, and cannot be used by a guest.
+- Backend: with two customers, `get_profile` and the other methods return the active one's data, and after `switch_customer` the other's.
+- Frontend: type `CustomerAccount`, composable `useCustomers`, a `CustomerSwitcher` that shows only for more than one customer, in the header and on the Account screen. After a switch the page reloads. Remove the `cache` option from `useProfile`.
+- Playwright: a login with two customers sees the switcher, switches, and the name changes. A login with one customer sees no switcher.
+- Hand check: log in as a person with a personal and a business customer, switch both ways, and each sees only that customer's name.
+
 ## Tests
 
 - Backend: `portal/tests/test_customer_lookup.py`, `test_api_guard.py`, `test_serializers.py`.
@@ -126,7 +138,7 @@ The mock function names are from `mockApi.ts` and `promoApi.ts` at the time of r
 
 ## Open questions
 
-1. If a person ever has two customers (for example a landlord with two accounts), should they pick one? Default: no, one login is one customer, as at 17 customers today. But a landlord would have 
+None. Settled 2026-11-28: a person can have several customers, and one customer can have several service addresses (spec 008) that are paid on one invoice. See Decisions 1 and 1a and Phase 5.
 
 ## Progress
 
@@ -153,3 +165,4 @@ The mock function names are from `mockApi.ts` and `promoApi.ts` at the time of r
   - `frontend/src/types/keys.json` lists the keys of every interface, written from `types/index.ts`. `src/types/keys.test.ts` (Vitest) fails when the two differ (checked by adding a field). The backend reads it through `get_type_keys()` in `portal/tests/utils.py`.
   - Dates use a two-digit day (`04 June 2025`), as the mockup does. Tests: leap day, last day of the year, first day of the year, a datetime, a named key, no value.
   - `docs/reference/api.md` is rewritten with the rules and the `get_profile` entry.
+- [ ] Phase 5 (added 2026-11-28 after the open question was answered)
