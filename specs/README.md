@@ -22,6 +22,7 @@ The goal of every spec is the one in `AGENTS.md`: a customer sees when the crew 
 | 012 | [Support](012-support.md) | `SupportView` | 003 | Draft |
 | 013 | [Promo onboarding](013-promo-onboarding.md) | `/promo`, `/start/*` | all above | Nice to have. Build last |
 | 014 | [Keep the app name](014-rename-app.md) | none | none | Done. Not renamed |
+| 015 | [Photos stay in step](015-photo-sync.md) | none (Desk) | 003 | In progress |
 
 Spec 006 comes before 005 because Home reads visits.
 

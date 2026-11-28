@@ -1,0 +1,40 @@
+# Photos stay in step
+
+Date: 2026-11-28
+Status: **In progress.** Asked by the owner on 2026-11-28, built on the spec 006 branch.
+
+## Problem
+
+A person's photo lives in four places: the `User` (`user_image`), their `Contact`, their `Customer` and the `Lead` they started as (`image` on each). Staff add a photo in one place and the others stay empty, so the portal, Desk and CRM show different faces or none.
+
+## Goal
+
+When a photo is added to one of these records, every linked record that has no photo yet gets the same photo. A photo that is already there is never replaced.
+
+## Decisions
+
+| # | Decision | Choice |
+| :--- | :--- | :--- |
+| 1 | When | On save of `User`, `Contact`, `Customer` or `Lead`, when its image field changed and is not empty (`doc_events` `on_update`). Removing a photo spreads nothing |
+| 2 | Only empty slots | A linked record with a photo keeps it. Owner's rule |
+| 3 | Who is linked | User and Contact by `Contact.user`; User and Customer by the Customer's **Portal Users**; Contact and Customer or Lead by the Contact's links; Customer and Lead by `Customer.lead_name`. A person's photo follows these links from record to record |
+| 4 | Business customers | A person's photo never goes to a `Company` customer, and the search never passes through one, so a colleague never gets someone else's face. A photo added to a `Company` customer (the logo) goes only to that company's own Portal Users, linked Contacts and Lead that have no photo. Owner's choice 2026-11-28 |
+| 5 | Private photos | A private file is only served for the record it is attached to, so each record that receives a private photo gets its own `File` row for the same file (as the spec 003 patch does). One helper does it for both |
+| 6 | No loops | The copies are written with `frappe.db.set_value`, which runs no hooks, so a copy never starts another sync |
+
+## Phases
+
+### Phase 1: the sync
+
+- `portal/services/photo_sync.py`: find the linked records, fill the empty ones, attach private copies. Hooks in `hooks.py`. The spec 003 patch uses the same private-copy helper.
+- Backend tests: a User photo fills an empty Contact, Individual Customer and Lead; a filled one keeps its photo; a person's photo skips a Company customer and that company's other people; a Company photo fills its people with no photo; a private photo gets a File row on each record it reaches; clearing a photo spreads nothing.
+- Hand check in Desk: add a photo to a Customer and see the User and Contact take it.
+
+## Out of scope
+
+- Replacing a photo that is already there, and removing photos.
+- Customers changing their photo in the portal (spec 007).
+
+## Progress
+
+- [ ] Phase 1
