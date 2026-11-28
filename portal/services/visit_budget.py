@@ -1,0 +1,113 @@
+import frappe
+from erpnext.accounts.doctype.subscription_plan.subscription_plan import get_plan_rate
+from frappe import _
+from frappe.utils import flt, to_timedelta
+
+ITEM_RATE_FIELD = "custom_target_hourly_rate"
+COMPANY_RATE_FIELD = "custom_default_target_hourly_rate"
+VISITS_FIELD = "custom_visits_per_month"
+
+
+class VisitBudget:
+	"""Budgeted and actual man-hours for one Service Visit. The crew app uses it too, so both get the same numbers."""
+
+	def __init__(self, visit):
+		self.visit = visit
+
+	def apply(self) -> None:
+		if self.is_snapshot_stale:
+			self.set_snapshot()
+		self.set_crew_hours()
+		self.set_efficiency()
+
+	@property
+	def is_snapshot_stale(self) -> bool:
+		# Revenue and rate are copied once, so a later price or rate change does not rewrite past visits
+		visit = self.visit
+		if visit.is_new() or not visit.target_rate:
+			return True
+		return visit.has_value_changed("subscription") or visit.has_value_changed("service")
+
+	def set_snapshot(self) -> None:
+		visit = self.visit
+		if not visit.subscription:
+			visit.visit_revenue = visit.target_rate = visit.budgeted_hours = None
+			return
+		plan_rows = self.get_plan_rows()
+		visit.visit_revenue = sum(self.get_revenue_per_visit(row) for row in plan_rows)
+		visit.target_rate = self.get_target_rate()
+		visit.budgeted_hours = flt(visit.visit_revenue / visit.target_rate, 2)
+
+	def get_plan_rows(self) -> list:
+		visit = self.visit
+		subscription = frappe.get_doc("Subscription", visit.subscription)
+		if subscription.party_type != "Customer" or subscription.party != visit.customer:
+			frappe.throw(
+				_("Subscription {0} is not for customer {1}.").format(visit.subscription, visit.customer)
+			)
+		rows = [(row, frappe.get_doc("Subscription Plan", row.plan)) for row in subscription.plans]
+		if not visit.service and len({plan.item for _row, plan in rows}) == 1:
+			visit.service = rows[0][1].item
+		matching = [(row, plan) for row, plan in rows if plan.item == visit.service]
+		if not matching:
+			frappe.throw(
+				_("Subscription {0} has no plan for the service {1}.").format(
+					visit.subscription, visit.service
+				)
+			)
+		return matching
+
+	def get_revenue_per_visit(self, row_and_plan) -> float:
+		row, plan = row_and_plan
+		if plan.billing_interval != "Month" or plan.billing_interval_count != 1:
+			frappe.throw(
+				_("Subscription Plan {0} must bill every month to budget visit hours.").format(plan.name)
+			)
+		visits_per_month = plan.get(VISITS_FIELD)
+		if not visits_per_month or visits_per_month < 1:
+			frappe.throw(
+				_("Set Visits per month ({0}) on Subscription Plan {1}.").format(VISITS_FIELD, plan.name)
+			)
+		# A Monthly Rate plan's cost is already the price for one month
+		if plan.price_determination == "Monthly Rate":
+			rate = flt(plan.cost)
+		else:
+			rate = flt(get_plan_rate(plan.name, row.qty, self.visit.customer))
+		return rate * flt(row.qty) / visits_per_month
+
+	def get_target_rate(self) -> float:
+		rate = flt(frappe.db.get_value("Item", self.visit.service, ITEM_RATE_FIELD))
+		if not rate:
+			company = frappe.defaults.get_global_default("company")
+			rate = flt(frappe.db.get_value("Company", company, COMPANY_RATE_FIELD)) if company else 0
+		if not rate:
+			frappe.throw(
+				_("Set a target rate per man-hour on Item {0} ({1}) or on the default Company ({2}).").format(
+					self.visit.service, ITEM_RATE_FIELD, COMPANY_RATE_FIELD
+				)
+			)
+		return rate
+
+	def set_crew_hours(self) -> None:
+		crew = self.visit.crew
+		budgeted = flt(self.visit.budgeted_hours)
+		for member in crew:
+			member.allocated_hours = flt(budgeted / len(crew), 2) if budgeted else None
+
+	@property
+	def hours_on_site(self) -> float:
+		visit = self.visit
+		if not (visit.arrival_time and visit.finish_time):
+			return 0
+		on_site = to_timedelta(visit.finish_time) - to_timedelta(visit.arrival_time)
+		return flt(on_site.total_seconds() / 3600, 2)
+
+	def set_efficiency(self) -> None:
+		visit = self.visit
+		actual = sum(flt(member.actual_hours) or self.hours_on_site for member in visit.crew)
+		visit.actual_man_hours = flt(actual, 2) or None
+		has_both = bool(actual and visit.budgeted_hours)
+		visit.hours_variance = flt(visit.budgeted_hours - actual, 2) if has_both else None
+		visit.revenue_per_man_hour = (
+			flt(visit.visit_revenue / actual, 2) if actual and visit.visit_revenue else None
+		)

@@ -136,7 +136,18 @@ website_route_rules = [
 fixtures = [
 	{
 		"doctype": "Custom Field",
-		"filters": [["name", "in", ["Paystack Customer Authorization-custom_default"]]],
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Paystack Customer Authorization-custom_default",
+					"Item-custom_target_hourly_rate",
+					"Company-custom_default_target_hourly_rate",
+					"Subscription Plan-custom_visits_per_month",
+				],
+			]
+		],
 	}
 ]
 # override_doctype_class = {
@@ -256,3 +267,6 @@ fixtures = [
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
+
+after_install = "portal.install.check_shared_doctypes"
+after_migrate = "portal.install.check_shared_doctypes"

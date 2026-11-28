@@ -1,0 +1,182 @@
+"""Demo data for the schedule Playwright tests and screenshots. Never for production.
+
+Run: bench --site evergro.local execute portal.tests.e2e_seed.seed_schedule
+The logins' passwords come from E2E_CUSTOMER_PASSWORD and E2E_OTHER_PASSWORD, so none is stored in the repo.
+Running it again deletes the demo visits and makes them afresh, with dates around today.
+"""
+
+import io
+import os
+
+import frappe
+from frappe.utils import add_days, add_months, get_first_day, getdate, nowdate
+from frappe.utils.password import update_password
+
+from portal.tests.utils import make_user
+from portal.tests.visit_utils import (
+	make_address,
+	make_employee,
+	make_plan,
+	make_service_item,
+	make_subscription,
+)
+
+CUSTOMER = "E2E Schedule Customer"
+OTHER_CUSTOMER = "E2E Other Customer"
+SERVICE = "Weekly Lawn Care"
+TASKS = ["Mowed lawn", "Edged borders", "Blew paths and driveway"]
+
+
+def seed_schedule():
+	customer = make_demo_customer(CUSTOMER, "e2e-schedule@example.com", "E2E_CUSTOMER_PASSWORD")
+	other = make_demo_customer(OTHER_CUSTOMER, "e2e-other@example.com", "E2E_OTHER_PASSWORD")
+	make_service_item(SERVICE, target_rate=200)
+	plan = make_plan("Weekly Lawn Care R800", SERVICE, monthly_cost=800, visits_per_month=4)
+	crew = [make_employee("Sipho"), make_employee("Thabo")]
+	delete_visits([customer, other])
+	seed_visits(customer, plan, crew)
+	seed_visits(other, plan, crew[:1], count=1)
+	frappe.db.commit()
+	return {"customer": customer, "other": other}
+
+
+def delete_visits(customers: list[str]):
+	names = frappe.get_all("Service Visit", {"customer": ["in", customers]}, pluck="name")
+	if not names:
+		return
+	for child in ("Service Visit Task", "Service Visit Crew Member"):
+		frappe.db.delete(child, {"parent": ["in", names]})
+	files = frappe.get_all(
+		"File", {"attached_to_doctype": "Service Visit", "attached_to_name": ["in", names]}
+	)
+	for file in files:
+		frappe.delete_doc("File", file.name, force=True, ignore_permissions=True)
+	frappe.db.delete("Service Visit", {"name": ["in", names]})
+
+
+def make_demo_customer(customer_name: str, email: str, password_variable: str) -> str:
+	make_user(email, f"{customer_name.split()[1]} Tester")
+	password = os.environ.get(password_variable)
+	if password:
+		update_password(email, password)
+	if not frappe.db.exists("Customer", customer_name):
+		customer = frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_name": customer_name,
+				"customer_type": "Individual",
+				"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}),
+				"territory": frappe.db.get_value("Territory", {"is_group": 0}),
+				"portal_users": [{"user": email}],
+			}
+		)
+		customer.insert(ignore_permissions=True)
+		make_address(customer.name)
+	return customer_name
+
+
+def get_address(customer: str) -> str:
+	return frappe.db.get_value("Dynamic Link", {"link_name": customer, "parenttype": "Address"}, "parent")
+
+
+def get_subscription(customer: str, plan: str) -> str:
+	return frappe.db.get_value("Subscription", {"party": customer}) or make_subscription(customer, plan)
+
+
+def seed_visits(customer: str, plan: str, crew: list[str], count: int = 20):
+	address, subscription = get_address(customer), get_subscription(customer, plan)
+	today = getdate(nowdate())
+	first = get_first_day(add_months(today, -3))
+	dates = [add_days(first, 7 * week + 2) for week in range(count)]
+	visits = [make_seeded_visit(customer, address, subscription, crew, visit_date) for visit_date in dates]
+	past = [visit for visit in visits if getdate(visit.scheduled_date) < today]
+	if len(past) >= 3:
+		mark_skipped(past[1])
+		mark_rescheduled(past[-2], visits[-1])
+	for visit in visits:
+		if visit.status == "Completed":
+			attach_photos(visit)
+
+
+def make_seeded_visit(customer, address, subscription, crew, visit_date):
+	is_past = getdate(visit_date) < getdate(nowdate())
+	visit = frappe.get_doc(
+		{
+			"doctype": "Service Visit",
+			"customer": customer,
+			"address": address,
+			"subscription": subscription,
+			"scheduled_date": visit_date,
+			"window_start": "09:00",
+			"window_end": "11:00",
+			"crew": [{"employee": employee} for employee in crew],
+		}
+	)
+	if is_past:
+		visit.update(completed_values())
+	visit.insert(ignore_permissions=True)
+	return visit
+
+
+def completed_values() -> dict:
+	return {
+		"status": "Completed",
+		"arrival_time": "09:10",
+		"finish_time": "10:05",
+		"summary": "Mowed and edged the lawn and cleared the garden waste.",
+		"notes": "The lawn is looking healthy. Feed it again next month.",
+		"team_note": "Gate latched after service",
+		"tasks": [{"task": task} for task in TASKS],
+	}
+
+
+# A visit that did not happen has no times, tasks or photos
+NOT_DONE = {
+	"arrival_time": None,
+	"finish_time": None,
+	"tasks": [],
+	"summary": None,
+	"notes": None,
+	"team_note": None,
+}
+
+
+def mark_skipped(visit):
+	visit.update({"status": "Skipped", "reason": "The gate was locked when the team arrived."})
+	visit.update(NOT_DONE)
+	visit.save(ignore_permissions=True)
+
+
+def mark_rescheduled(visit, new_visit):
+	visit.update(
+		{"status": "Rescheduled", "reason": "Heavy rain was forecast.", "rescheduled_to": new_visit.name}
+	)
+	visit.update(NOT_DONE)
+	visit.save(ignore_permissions=True)
+
+
+def attach_photos(visit):
+	for fieldname, colour in (("before_photo", (161, 128, 72)), ("after_photo", (52, 140, 64))):
+		file = frappe.get_doc(
+			{
+				"doctype": "File",
+				"file_name": f"{visit.name}-{fieldname}.png",
+				"is_private": 1,
+				"attached_to_doctype": "Service Visit",
+				"attached_to_name": visit.name,
+				"attached_to_field": fieldname,
+				"content": make_png(colour, visit.name),
+			}
+		).insert(ignore_permissions=True)
+		visit.db_set(fieldname, file.file_url)
+
+
+def make_png(colour: tuple[int, int, int], label: str) -> bytes:
+	from PIL import Image, ImageDraw
+
+	# Frappe reuses a File with the same content, so each image carries its visit's name
+	image = Image.new("RGB", (480, 320), colour)
+	ImageDraw.Draw(image).text((16, 16), label, fill=(255, 255, 255))
+	buffer = io.BytesIO()
+	image.save(buffer, format="PNG")
+	return buffer.getvalue()

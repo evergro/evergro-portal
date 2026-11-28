@@ -1,0 +1,278 @@
+{
+ "actions": [],
+ "autoname": "SV-.YYYY.-.#####",
+ "creation": "2026-11-28 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "customer",
+  "address",
+  "subscription",
+  "service",
+  "column_break_visit",
+  "scheduled_date",
+  "window_start",
+  "window_end",
+  "status",
+  "outcome_section",
+  "reason",
+  "rescheduled_to",
+  "arrival_time",
+  "finish_time",
+  "column_break_outcome",
+  "summary",
+  "notes",
+  "team_note",
+  "tasks_section",
+  "tasks",
+  "photos_section",
+  "before_photo",
+  "column_break_photos",
+  "after_photo",
+  "crew_section",
+  "crew",
+  "visit_revenue",
+  "target_rate",
+  "budgeted_hours",
+  "column_break_budget",
+  "actual_man_hours",
+  "hours_variance",
+  "revenue_per_man_hour"
+ ],
+ "fields": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Link",
+   "label": "Property",
+   "options": "Address",
+   "reqd": 1
+  },
+  {
+   "description": "Ties the visit to what the customer buys. Used for the budgeted hours.",
+   "fieldname": "subscription",
+   "fieldtype": "Link",
+   "label": "Subscription",
+   "options": "Subscription"
+  },
+  {
+   "description": "Filled from the subscription's plan when blank.",
+   "fieldname": "service",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Service",
+   "options": "Item"
+  },
+  {
+   "fieldname": "column_break_visit",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "scheduled_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Scheduled date",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "window_start",
+   "fieldtype": "Time",
+   "label": "Window start"
+  },
+  {
+   "fieldname": "window_end",
+   "fieldtype": "Time",
+   "label": "Window end"
+  },
+  {
+   "default": "Upcoming",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Upcoming\nCompleted\nSkipped\nRescheduled",
+   "reqd": 1
+  },
+  {
+   "fieldname": "outcome_section",
+   "fieldtype": "Section Break",
+   "label": "Outcome"
+  },
+  {
+   "depends_on": "eval:['Skipped','Rescheduled'].includes(doc.status)",
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "mandatory_depends_on": "eval:['Skipped','Rescheduled'].includes(doc.status)"
+  },
+  {
+   "depends_on": "eval:doc.status=='Rescheduled'",
+   "fieldname": "rescheduled_to",
+   "fieldtype": "Link",
+   "label": "Rescheduled to",
+   "mandatory_depends_on": "eval:doc.status=='Rescheduled'",
+   "options": "Service Visit"
+  },
+  {
+   "fieldname": "arrival_time",
+   "fieldtype": "Time",
+   "label": "Arrival time"
+  },
+  {
+   "fieldname": "finish_time",
+   "fieldtype": "Time",
+   "label": "Finish time"
+  },
+  {
+   "fieldname": "column_break_outcome",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Shown to the customer.",
+   "fieldname": "summary",
+   "fieldtype": "Small Text",
+   "label": "Summary"
+  },
+  {
+   "description": "Shown to the customer.",
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "description": "Shown to the customer under the team names.",
+   "fieldname": "team_note",
+   "fieldtype": "Data",
+   "label": "Team note"
+  },
+  {
+   "fieldname": "tasks_section",
+   "fieldtype": "Section Break",
+   "label": "What we did"
+  },
+  {
+   "fieldname": "tasks",
+   "fieldtype": "Table",
+   "label": "Tasks",
+   "options": "Service Visit Task"
+  },
+  {
+   "fieldname": "photos_section",
+   "fieldtype": "Section Break",
+   "label": "Photos"
+  },
+  {
+   "fieldname": "before_photo",
+   "fieldtype": "Attach Image",
+   "label": "Before photo"
+  },
+  {
+   "fieldname": "column_break_photos",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "after_photo",
+   "fieldtype": "Attach Image",
+   "label": "After photo"
+  },
+  {
+   "fieldname": "crew_section",
+   "fieldtype": "Section Break",
+   "label": "Crew and budget"
+  },
+  {
+   "fieldname": "crew",
+   "fieldtype": "Table",
+   "label": "Crew",
+   "options": "Service Visit Crew Member"
+  },
+  {
+   "description": "The price of one visit: the plan's rate times quantity, divided by its visits per month.",
+   "fieldname": "visit_revenue",
+   "fieldtype": "Currency",
+   "label": "Visit revenue",
+   "read_only": 1
+  },
+  {
+   "description": "From the service, else the default company. Kept so later changes do not rewrite this visit.",
+   "fieldname": "target_rate",
+   "fieldtype": "Currency",
+   "label": "Target rate per man-hour",
+   "read_only": 1
+  },
+  {
+   "fieldname": "budgeted_hours",
+   "fieldtype": "Float",
+   "label": "Budgeted man-hours",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_budget",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "actual_man_hours",
+   "fieldtype": "Float",
+   "label": "Actual man-hours",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "description": "Budgeted minus actual. Below 0 means the visit took longer than budgeted.",
+   "fieldname": "hours_variance",
+   "fieldtype": "Float",
+   "label": "Hours variance",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "revenue_per_man_hour",
+   "fieldtype": "Currency",
+   "label": "Revenue per man-hour",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-28 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Service Visit",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Customer"
+  }
+ ],
+ "row_format": "Dynamic",
+ "show_title_field_in_link": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "customer",
+ "track_changes": 1
+}

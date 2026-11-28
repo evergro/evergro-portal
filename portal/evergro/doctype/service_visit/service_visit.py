@@ -1,0 +1,47 @@
+import frappe
+from frappe import _
+from frappe.model.document import Document
+from frappe.utils import to_timedelta
+
+from portal.services.visit_budget import VisitBudget
+
+NEEDS_REASON = ("Skipped", "Rescheduled")
+
+
+class ServiceVisit(Document):
+	def validate(self):
+		self.validate_reason()
+		self.validate_rescheduled_to()
+		self.validate_time_order("window_start", "window_end")
+		self.validate_time_order("arrival_time", "finish_time")
+		self.validate_crew()
+		VisitBudget(self).apply()
+
+	def validate_reason(self):
+		if self.status in NEEDS_REASON and not (self.reason or "").strip():
+			frappe.throw(_("A {0} visit needs a reason.").format(_(self.status).lower()))
+
+	def validate_rescheduled_to(self):
+		if self.status != "Rescheduled":
+			self.rescheduled_to = None
+			return
+		if not self.rescheduled_to:
+			frappe.throw(_("A rescheduled visit needs the new visit in Rescheduled to."))
+		if self.rescheduled_to == self.name:
+			frappe.throw(_("A visit cannot be rescheduled to itself."))
+		if frappe.db.get_value("Service Visit", self.rescheduled_to, "customer") != self.customer:
+			frappe.throw(_("The new visit must be for the same customer."))
+
+	def validate_time_order(self, start_field, end_field):
+		start, end = self.get(start_field), self.get(end_field)
+		if start and end and to_timedelta(end) <= to_timedelta(start):
+			frappe.throw(
+				_("{0} must be after {1}.").format(
+					_(self.meta.get_label(end_field)), _(self.meta.get_label(start_field))
+				)
+			)
+
+	def validate_crew(self):
+		employees = [member.employee for member in self.crew]
+		if len(employees) != len(set(employees)):
+			frappe.throw(_("Each employee can be on the crew once."))
