@@ -4,6 +4,8 @@ import type { Customer } from "@/types";
 
 const eve: Customer = {
   name: "Eve Tester",
+  firstName: "Eve",
+  customerName: "Eve Gardens",
   email: "eve@example.com",
   phone: "",
   birthday: "",

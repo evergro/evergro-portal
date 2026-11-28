@@ -7,9 +7,9 @@ The records the portal reads and the fields it adds to standard doctypes. The fu
 
 | Doctype | Used for |
 | :--- | :--- |
-| `User` | The login. Customers are `Website User` accounts |
+| `User` | The person: login, name, mobile number, birthday and photo. Customers are `Website User` accounts |
 | `Customer` | The customer and their "customer since" date |
-| `Contact` | Name, mobile number, birthday, picture |
+| `Contact` | Not used for the profile. A patch copies its mobile number, birthday and photo into blank `User` fields |
 | `Address` | The customer's properties |
 | `Sales Invoice` | Billing history |
 | `Paystack Customer Authorization` | The saved card, from `frappe_paystack` |

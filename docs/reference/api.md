@@ -37,23 +37,27 @@ Makes one of the login's customers the active one, and remembers it for the next
 
 `portal.api.portal.get_profile()`
 
-Returns the logged-in customer's profile. GET. Used by the header and the Account screen through `useProfile`.
+Returns the logged-in person and the customer they are acting for. GET. Used by the header, Home and Account through `useProfile`. The person is the `User`, so their name, phone, birthday and photo are the same whichever customer is active. The `Contact` is not used.
 
 | Argument | Type | Notes |
 | :--- | :--- | :--- |
-| none | | The customer comes from the session |
+| none | | The person and the active customer come from the session |
 
 Response: `Customer` in `frontend/src/types/index.ts`.
 
 | Key | Source |
 | :--- | :--- |
-| `name` | `Customer.customer_name` |
+| `name` | `User.full_name` |
+| `firstName` | `User.first_name`. The greeting says "Hi" and this |
+| `customerName` | `Customer.customer_name` of the active customer. Shown under the name |
 | `email` | The login |
-| `phone` | `Contact.mobile_no`, else `Contact.phone` |
-| `birthday` | `Contact.custom_birthday`, as `YYYY-MM-DD`, or empty |
-| `since` | `Customer.creation`, as `March 2022` |
+| `phone` | `User.mobile_no`, else `User.phone` |
+| `birthday` | `User.birth_date`, as `YYYY-MM-DD`, or empty |
+| `since` | `Customer.creation` of the active customer, as `March 2022` |
 | `avatar` | Initials of `name` |
-| `image` | The `Contact` photo, or `null`. A private photo is served by `get_private_image` |
+| `image` | `User.user_image`, or `null`. A public photo is used as is. A private one is served by `get_private_image` |
+
+The screen shows the photo, and the initials when `image` is `null` or the photo fails to load.
 
 ```ts
 // frontend/src/data/useProfile.ts
@@ -66,8 +70,8 @@ These exist but the screens do not use them yet. They return their own shapes, n
 
 | Method | What it returns today |
 | :--- | :--- |
-| `update_profile(first_name, last_name, phone, birthday)` | Saves the contact |
-| `get_private_image(doctype, name)` | The private image of the customer's own `Contact` or `Address` |
+| `update_profile(phone, birthday)` | Saves the phone and birthday on the `User`. POST. The name cannot be changed |
+| `get_private_image(doctype, name)` | The private photo of the logged-in `User` (`doctype=User`, no name needed) or of one of the customer's `Address` records. Anything else is refused |
 | `get_addresses()` | The addresses linked to the customer |
 | `get_invoices()` | Submitted sales invoices, newest first |
 | `get_payment_methods()` | Active saved cards. Planned to become `get_payment_method()`, one card ([spec 009](../../specs/009-payments.md)) |

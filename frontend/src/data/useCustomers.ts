@@ -1,6 +1,7 @@
 import { call, createResource } from "frappe-ui";
 import { config } from "@/config/env";
 import { getCustomerAccounts } from "@/services/api";
+import { startSwitching } from "./useSwitching";
 import type { CustomerAccount } from "@/types";
 
 let customers: ReturnType<typeof createResource<CustomerAccount[]>> | undefined;
@@ -16,8 +17,9 @@ export function useCustomers() {
   return customers;
 }
 
-// The server checks the customer is one of theirs. The page reloads so no data from the other customer stays on screen.
-export async function switchCustomer(customer: string) {
+// The server checks the customer is one of theirs. A loading screen covers the page reload, so no data from the other customer stays on screen.
+export async function switchCustomer(customer: string, customerName: string) {
+  startSwitching(customerName);
   await call(`${config.apiPath}.switch_customer`, { customer });
   window.location.reload();
 }

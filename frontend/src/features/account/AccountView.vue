@@ -31,11 +31,11 @@ const rows = [
     <template #top>
     <AsyncState :resource="customer">
       <div v-if="customer.data" class="flex items-center gap-4">
-        <UserAvatar :avatar="customer.data.avatar" :image="customer.data.image" class="size-20 rounded-3xl text-xl font-black shadow-lg shadow-primary/15" />
+        <UserAvatar :avatar="customer.data.avatar" :image="customer.data.image" class="size-20 shadow-lg shadow-primary/15 [&>div]:!text-2xl" />
         <div>
           <h1 class="text-2xl font-black tracking-tight text-primary md:text-3xl">{{ customer.data.name }}</h1>
           <p class="mt-1 text-sm text-stone-500">Evergro customer since {{ customer.data.since }}</p>
-          <CustomerSwitcher class="-ml-2 mt-1 md:hidden" />
+          <CustomerSwitcher class="mt-1" />
         </div>
       </div>
     </AsyncState>

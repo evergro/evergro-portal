@@ -16,6 +16,8 @@ const gardenPhoto =
 
 const customer: Customer = {
   name: "Ntando Mazibuko",
+  firstName: "Ntando",
+  customerName: "Ntando Mazibuko",
   email: "ntandomazibuko@example.co.za",
   phone: "082 555 0143",
   birthday: "2001-12-18",
@@ -187,7 +189,7 @@ const wait = <T>(value: T) => Promise.resolve(structuredClone(value))
 
 export const getCustomer = () => wait(customer)
 export const getCustomerAccounts = () =>
-  wait([{ id: "mock", name: customer.name, isActive: true }])
+  wait([{ id: "mock", name: customer.customerName, isActive: true }])
 export const updateCustomer = (value: Customer) => wait(value)
 export const getVisits = () => wait(visits)
 export const getVisit = (id: string) => wait(visits.find((visit) => visit.id === id))
