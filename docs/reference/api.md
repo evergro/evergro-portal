@@ -17,7 +17,7 @@ Every method the Vue app calls. Customer methods live in `portal.api.portal` and
 
 `portal.api.portal.get_customers()`
 
-Returns the customers this login can use, by name, with the active one marked. GET. The header and the Account screen show a switcher only when there is more than one.
+Returns the customers this login can use, by name, with the active one marked. GET. The account menu and the Account screen offer a switch only when there is more than one.
 
 Response: a list of `CustomerAccount` (`id`, `name`, `isActive`) in `frontend/src/types/index.ts`.
 
@@ -37,7 +37,7 @@ Makes one of the login's customers the active one, and remembers it for the next
 
 `portal.api.portal.get_profile()`
 
-Returns the logged-in person and the customer they are acting for. GET. Used by the header, Home and Account through `useProfile`. The person is the `User`, so their name, phone, birthday and photo are the same whichever customer is active. The `Contact` is not used.
+Returns the logged-in person and the customer they are acting for. GET. Used by the account menu, Home and Account through `useProfile`. The person is the `User`, so their name, phone, birthday and photo are the same whichever customer is active. The `Contact` is not used.
 
 | Argument | Type | Notes |
 | :--- | :--- | :--- |

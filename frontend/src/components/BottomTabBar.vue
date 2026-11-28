@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { tabs } from "@/config/navigation";
+import { useRoute } from "vue-router";
+import { getActiveTab, tabs } from "@/config/navigation";
 import AppIcon from "./AppIcon.vue";
+
+const route = useRoute();
 </script>
 
 <template>
@@ -10,11 +13,11 @@ import AppIcon from "./AppIcon.vue";
         v-for="tab in tabs"
         :key="tab.to"
         :to="tab.to"
-        class="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-bold text-stone-400"
-        active-class="text-primary"
-        :exact="tab.to === '/portal'"
+        class="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-bold"
+        :class="getActiveTab(route.path) === tab.to ? 'text-primary' : 'text-stone-400'"
+        :aria-current="getActiveTab(route.path) === tab.to ? 'page' : undefined"
       >
-        <span class="absolute top-0 h-0.5 w-7 rounded-full bg-accent opacity-0 [.router-link-active_&]:opacity-100" />
+        <span class="absolute top-0 h-0.5 w-7 rounded-full bg-accent" :class="getActiveTab(route.path) === tab.to ? 'opacity-100' : 'opacity-0'" />
         <AppIcon :name="tab.icon" :size="21" />
         {{ tab.label }}
       </router-link>

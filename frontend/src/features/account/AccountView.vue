@@ -7,7 +7,8 @@ import ListRow from "@/components/ListRow.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
 import { useProfile } from "@/data/useProfile";
 import AsyncState from "@/components/AsyncState.vue";
-import CustomerSwitcher from "@/components/CustomerSwitcher.vue";
+import CustomerLine from "@/components/CustomerLine.vue";
+import CustomerList from "@/components/CustomerList.vue";
 import UserAvatar from "@/components/UserAvatar.vue";
 import type { Customer } from "@/types";
 import { logout } from "@/config/session";
@@ -35,11 +36,12 @@ const rows = [
         <div>
           <h1 class="text-2xl font-black tracking-tight text-primary md:text-3xl">{{ customer.data.name }}</h1>
           <p class="mt-1 text-sm text-stone-500">Evergro customer since {{ customer.data.since }}</p>
-          <CustomerSwitcher class="mt-1" />
+          <CustomerLine class="mt-1" />
         </div>
       </div>
     </AsyncState>
     </template>
+    <CustomerList class="mb-5" />
     <AppCard class="!py-1">
       <ListRow v-for="row in rows" :key="row.to" v-bind="row" />
       <div class="md:hidden"><ListRow label="Log out" icon="logout" danger @click="confirmOpen = true" /></div>

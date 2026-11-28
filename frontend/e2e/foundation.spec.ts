@@ -3,11 +3,11 @@ import { customer, login } from './helpers'
 
 const hasCustomer = Boolean(customer.email && customer.name)
 
-test('the portal header shows the real customer name from the API', async ({ page }) => {
+test('the side nav shows the real name of the person from the API', async ({ page }) => {
   test.skip(!hasCustomer, 'E2E_CUSTOMER_EMAIL and E2E_CUSTOMER_NAME are not set')
   await login(page, customer)
   await page.goto('/portal')
-  await expect(page.locator('header').getByText(customer.name!)).toBeVisible()
+  await expect(page.locator('aside').getByText(customer.name!)).toBeVisible()
 })
 
 test('the built page carries the CSRF token', async ({ page }) => {
@@ -25,9 +25,9 @@ test('a deep link and a refresh load the scripts and the right name', async ({ p
   })
   await login(page, customer)
   await page.goto('/portal/account/profile')
-  await expect(page.locator('header').getByText(customer.name!)).toBeVisible()
+  await expect(page.locator('aside').getByText(customer.name!)).toBeVisible()
   await page.reload()
-  await expect(page.locator('header').getByText(customer.name!)).toBeVisible()
+  await expect(page.locator('aside').getByText(customer.name!)).toBeVisible()
   expect(failedAssets).toEqual([])
 })
 

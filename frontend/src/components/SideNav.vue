@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { tabs } from "@/config/navigation";
+import { useRoute } from "vue-router";
+import { getActiveTab, tabs } from "@/config/navigation";
+import AccountMenu from "./AccountMenu.vue";
 import AppIcon from "./AppIcon.vue";
-defineEmits<{ logout: [] }>();
+
+const route = useRoute();
 </script>
 
 <template>
@@ -18,18 +21,17 @@ defineEmits<{ logout: [] }>();
         v-for="tab in tabs"
         :key="tab.to"
         :to="tab.to"
-        class="flex min-h-12 items-center gap-3 rounded-2xl px-4 text-sm font-bold text-white/60 transition hover:bg-white/8 hover:text-white"
-        active-class="!bg-white/12 !text-white"
-        :exact="tab.to === '/portal'"
+        class="flex min-h-12 items-center gap-3 rounded-2xl px-4 text-sm font-bold transition hover:bg-white/8 hover:text-white"
+        :class="getActiveTab(route.path) === tab.to ? 'bg-white/12 text-white' : 'text-white/60'"
+        :aria-current="getActiveTab(route.path) === tab.to ? 'page' : undefined"
       >
         <AppIcon :name="tab.icon" :size="20" />
         {{ tab.label }}
-        <span class="ml-auto size-2 rounded-full bg-accent opacity-0 [.router-link-active_&]:opacity-100" />
+        <span class="ml-auto size-2 rounded-full bg-accent" :class="getActiveTab(route.path) === tab.to ? 'opacity-100' : 'opacity-0'" />
       </router-link>
     </nav>
-    <button type="button" class="mt-auto flex min-h-12 items-center gap-3 rounded-2xl px-4 text-sm font-bold text-white/65 hover:bg-white/8 hover:text-white" @click="$emit('logout')">
-      <AppIcon name="logout" :size="20" />
-      Log out
-    </button>
+    <div class="mt-auto">
+      <AccountMenu variant="sidebar" />
+    </div>
   </aside>
 </template>

@@ -42,7 +42,7 @@ Browser
 | :--- | :--- | :--- |
 | Entry | `frontend/src/main.ts` | Mounts the app and the router |
 | Routes | `frontend/src/router/index.ts` | Every screen has a real URL under `/portal`, `/promo` or `/start` |
-| Shell | `frontend/src/layouts/AppShell.vue` | Side nav on wide screens, bottom tab bar on phones. Tabs come from `config/navigation.ts` |
+| Shell | `frontend/src/layouts/AppShell.vue` | Side nav on wide screens, bottom tab bar on phones. Tabs and the active tab come from `config/navigation.ts`. The person and their customer are shown once, in `AccountMenu.vue` (bottom of the side nav, or the avatar on phones), which also switches customer and logs out |
 | Screens | `frontend/src/features/<area>/` | One responsive component per screen |
 | Shared UI | `frontend/src/components/` | Cards, buttons, rows, badges from the mockup |
 | Contract | `frontend/src/types/index.ts` | The shape every API method returns |
@@ -51,7 +51,7 @@ Browser
 
 Styling is Tailwind 3 with the `frappe-ui` preset (`tailwind.config.js`). Brand tokens are CSS variables in `frontend/src/index.css` (`--color-primary`, `--color-accent` and their soft versions). The landing and login pages have their own copy of the same colours. Both move to `evergro_core` when that app exists.
 
-**Today:** screens read `mockApi.ts`, `main.ts` does not set up `frappe-ui`, and `package.json` does not match `node_modules` (spec 002 finding 6). **Planned (spec 002):** `setConfig("resourceFetcher", frappeRequest)`, the `frappe-ui/vite` plugin, the CSRF token in the boot data, and a `VITE_USE_MOCK_API` switch while screens move over.
+**Today:** `main.ts` sets up `frappe-ui` (`setConfig`, the `frappe-ui/vite` plugin, the CSRF token in the boot data) and the profile and customer list come from `portal.api.portal`. Every other screen still reads `mockApi.ts`, `promoApi.ts` through `services/api.ts`, and moves to a composable in `src/data/` as its spec lands. `VITE_USE_MOCK_API` switches the migrated ones back to the mocks.
 
 ## Backend
 
@@ -149,11 +149,13 @@ portal/
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   ├── root.spec.ts
-│   │   └── session.spec.ts
+│   │   ├── session.spec.ts
+│   │   └── shell.spec.ts
 │   ├── public/
 │   │   └── favicon.svg
 │   ├── src/
 │   │   ├── components/
+│   │   │   ├── AccountMenu.vue
 │   │   │   ├── AppButton.vue
 │   │   │   ├── AppCard.vue
 │   │   │   ├── AppIcon.vue
@@ -162,7 +164,8 @@ portal/
 │   │   │   ├── BeforeAfter.vue
 │   │   │   ├── BottomTabBar.vue
 │   │   │   ├── ConfirmDialog.vue
-│   │   │   ├── CustomerSwitcher.vue
+│   │   │   ├── CustomerLine.vue
+│   │   │   ├── CustomerList.vue
 │   │   │   ├── ListRow.vue
 │   │   │   ├── PageHeader.vue
 │   │   │   ├── SideNav.vue
@@ -176,6 +179,7 @@ portal/
 │   │   ├── config/
 │   │   │   ├── boot.ts
 │   │   │   ├── env.ts
+│   │   │   ├── navigation.test.ts
 │   │   │   ├── navigation.ts
 │   │   │   └── session.ts
 │   │   ├── data/
@@ -189,6 +193,7 @@ portal/
 │   │   │   ├── home/
 │   │   │   ├── promo/
 │   │   │   ├── schedule/
+│   │   │   ├── shell/
 │   │   │   └── support/
 │   │   ├── layouts/
 │   │   │   └── AppShell.vue

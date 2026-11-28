@@ -15,7 +15,8 @@ test('an expired session on /portal/schedule ends on /login', async ({ page, con
 test('logout from the account page ends on / and /portal then needs login', async ({ page }) => {
   await login(page, customer)
   await page.goto('/portal/account')
-  await page.getByRole('button', { name: 'Log out' }).first().click()
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Log out' }).click()
   await page.getByRole('button', { name: 'Log out' }).last().click()
   await expect(page).toHaveURL(/\/$/)
   await page.goto('/portal')

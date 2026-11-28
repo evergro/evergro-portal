@@ -35,7 +35,7 @@ const router = createRouter({
     { path: "/start/analysing", component: () => import("@/features/promo/AnalysingView.vue"), meta: { bare: true, requiresAddress: true, requiresLayout: true } },
     { path: "/start/quote-requested", component: () => import("@/features/promo/QuoteRequestedView.vue"), meta: { bare: true, requiresAddress: true } },
     { path: "/start/waitlist", component: () => import("@/features/promo/WaitlistView.vue"), meta: { bare: true, requiresAddress: true } },
-    { path: "/:pathMatch(.*)*", redirect: "/portal" },
+    { path: "/:pathMatch(.*)*", component: () => import("@/features/shell/NotFoundView.vue"), meta: { title: "Page not found" } },
   ],
   scrollBehavior: () => ({ top: 0 }),
 });

@@ -1,7 +1,7 @@
 # App shell and navigation
 
 Date: 2026-11-23
-Status: **Draft.** The mockup has four tabs. This replaces the earlier three-tab plan. Changed 2026-11-28: one account menu, and the work that specs 002 and 003 already did is marked.
+Status: **Done on evergro.local.** The mockup has four tabs. This replaces the earlier three-tab plan. Changed 2026-11-28: one account menu, and the work that specs 002 and 003 already did is marked.
 
 ## Problem
 
@@ -79,14 +79,16 @@ None.
 
 ## Progress
 
-- [ ] Phase 0 (2026-11-28). Findings:
-  - The router declares 27 static routes (the `/portal` tree, `/promo` and `/start/*`) and the catch-all. The server answers 200 for all of them as a customer, and as a guest the `/portal` tree answers 301 to `/login?redirect-to=<path>` and `/promo` and `/start/*` answer 200.
-  - `/promo/<campaign>` answers 404 (decision 10). A path outside the three prefixes answers 404 from Frappe. An unknown path under `/portal` answers 200, and the catch-all in the router sends it to `/portal` without saying so.
-  - Phase 1 is already done by spec 002. Phase 2 and Phase 3 are done by specs 002 and 003 (`PageHeader`, `HomeView` and `AccountView` share one `useProfile()` resource, and `logout()` calls the server). They only need their Playwright checks here.
-
-- [ ] Phase 0
-- [ ] Phase 1
-- [ ] Phase 2
-- [ ] Phase 3
-- [ ] Phase 4
-- [ ] Phase 5
+- [x] Phase 0 (2026-11-28). Findings:
+  - The router declares 27 static routes (the `/portal` tree, `/promo` and `/start/*`) and the catch-all. The server answers 200 for all of them as a customer. As a guest the `/portal` tree answers 301 to `/login?redirect-to=<path>`, and `/promo` and `/start/*` answer 200.
+  - `/promo/<campaign>` answers 404 (decision 10). A path outside the three prefixes answers 404 from Frappe. An unknown path under `/portal` answered 200 and the catch-all sent it to `/portal` without saying so.
+  - `PageHeader`, `HomeView` and `AccountView` already shared one `useProfile()` resource (spec 002).
+- [x] Phase 1 (2026-11-28). Already done by spec 002 (rules for `/portal/*`, `/start/*`, bare `/promo`; see decision 10). Playwright `e2e/shell.spec.ts` opens every route the router declares (read from `src/router/index.ts` so the list cannot drift) as a customer for the portal tree and as a guest for `/promo` and `/start/*`, and refreshes each one.
+- [x] Phase 2 (2026-11-28). The identity moved into `AccountMenu.vue` (decision 7), so the header, the side nav and Account no longer each draw the name. Differences from the plan:
+  - The page header lost the name and the switch. The side nav's Log out button is now an item in the menu, which owns the confirm dialog (`AppShell` no longer has one). Home shows the customer under the greeting on phones only. Account shows a plain customer line and, for more than one customer, a "Your customers" card of one-tap rows (`CustomerList.vue`). `CustomerSwitcher.vue` is deleted, and `CustomerLine.vue` and `CustomerList.vue` replace it.
+  - Playwright: opening `/portal` makes one `get_profile` request (after the page the login lands on has finished loading), and on a laptop the person and the customer are each visible once on Home.
+- [x] Phase 3 (2026-11-28). `logout()` already called the server (spec 002). Playwright: log out from the menu, press back, then `/portal` asks for login.
+- [x] Phase 4 (2026-11-28). `NotFoundView.vue` replaces the catch-all redirect, with a **Go to Home** link. Back on a screen opened directly goes up one level (`getParentPath`), else it goes back in history. Playwright at 390 px and 1280 px: the tab bar only on phones, the side nav only on laptops, no tab bar on a deeper screen, `/portal/account/payments` Back goes to `/portal/account`, and an unknown path shows Not found.
+- [x] Phase 5 (2026-11-28). `getActiveTab(path)` in `config/navigation.ts` replaces `router-link` active classes in `SideNav` and `BottomTabBar` (with `aria-current="page"`). Vitest (`navigation.test.ts`): the active tab for every route the router declares, none for the promo routes, and the parent path rules. Playwright: `/portal/schedule/v1` keeps Schedule active.
+- Test results: 29 Vitest and 31 Playwright pass (with a staff login, a one-customer login and a two-customer login).
+- Hand check at 390 px and 1280 px with a person who has two customers and a photo: desktop Home shows the name and customer once in the side nav and a plain "Hi Pat"; the menu lists the customers with a tick, Account and Log out; the phone shows the avatar menu, the customer line under the greeting, and the Account customer rows.
