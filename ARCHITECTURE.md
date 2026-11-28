@@ -195,7 +195,8 @@ portal/
 │   │   │   └── promoApi.ts
 │   │   ├── types/
 │   │   │   ├── index.ts
-│   │   │   └── keys.json
+│   │   │   ├── keys.json
+│   │   │   └── keys.test.ts
 │   │   ├── App.vue
 │   │   ├── index.css
 │   │   ├── main.ts
@@ -245,7 +246,8 @@ portal/
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── customer.py
-│   │   └── profile.py
+│   │   ├── profile.py
+│   │   └── serializers.py
 │   ├── templates/
 │   │   ├── includes/
 │   │   ├── pages/
@@ -253,11 +255,13 @@ portal/
 │   │   └── __init__.py
 │   ├── tests/
 │   │   ├── __init__.py
+│   │   ├── test_api_guard.py
 │   │   ├── test_boot.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_profile.py
 │   │   ├── test_routing.py
+│   │   ├── test_serializers.py
 │   │   └── utils.py
 │   ├── www/
 │   │   ├── portal/

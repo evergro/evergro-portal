@@ -1,12 +1,8 @@
-import json
-
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from portal.api.portal import get_profile
 from portal.tests.utils import make_customer_with_login, make_user_without_customer
-
-TYPE_KEYS_PATH = frappe.get_app_path("portal", "..", "frontend", "src", "types", "keys.json")
 
 
 class TestProfile(FrappeTestCase):
@@ -20,13 +16,6 @@ class TestProfile(FrappeTestCase):
 		self.assertEqual(get_profile()["name"], "Alice Profile")
 		frappe.set_user("profile-b@example.com")
 		self.assertEqual(get_profile()["name"], "Bob Profile")
-
-	def test_the_response_has_the_keys_of_the_customer_type(self):
-		make_customer_with_login("profile-shape@example.com", "Shape Customer")
-		frappe.set_user("profile-shape@example.com")
-		with open(TYPE_KEYS_PATH) as keys_file:
-			expected = json.load(keys_file)["Customer"]
-		self.assertEqual(sorted(get_profile()), sorted(expected))
 
 	def test_the_avatar_is_the_initials(self):
 		make_customer_with_login("profile-initials@example.com", "Thandi Nkosi")

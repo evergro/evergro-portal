@@ -3,11 +3,49 @@ title: API methods
 ---
 Every method the Vue app calls. Customer methods live in `portal.api.portal` and need a logged-in customer. The full planned list is the method map in [spec 003](../../specs/003-customer-api-and-security.md).
 
-> **Note:** The methods below exist today but are not yet used by the screens, and they return their own shapes, not the types in `frontend/src/types/index.ts`. Spec 003 replaces them one by one. This page is rewritten as each one is replaced.
+## Rules every method follows
+
+- **The customer comes from the session.** The method finds the customer from the `Portal User` rows on the `Customer` for the logged-in user. A login that is not linked to exactly one customer gets "Your login is not linked to one customer account." A guest gets "Please log in." Both are a `PermissionError` (HTTP 403).
+- **Records that are not yours do not exist.** A method that takes a `name` or `id` answers "Not found" (HTTP 404) for another customer's record and for a missing one, so ids cannot be guessed.
+- **No guests.** No method in `portal.api.portal` uses `allow_guest`. A test fails if one does.
+- **The response has the keys of a type in `frontend/src/types/index.ts`.** Serializers in `portal/services/serializers.py` build it, and `frontend/src/types/keys.json` lists the keys that the tests compare.
+- **Dates come twice.** `get_date_fields()` gives a display string like `04 June 2025` and `isoDate` like `2025-06-04`.
+
+> **Note:** A new customer needs a row in the **Portal Users** table of their `Customer`, with their login's email. Without it, every method refuses them.
+
+### get_profile
+
+`portal.api.portal.get_profile()`
+
+Returns the logged-in customer's profile. GET. Used by the header and the Account screen through `useProfile`.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| none | | The customer comes from the session |
+
+Response: `Customer` in `frontend/src/types/index.ts`.
+
+| Key | Source |
+| :--- | :--- |
+| `name` | `Customer.customer_name` |
+| `email` | The login |
+| `phone` | `Contact.mobile_no`, else `Contact.phone` |
+| `birthday` | `Contact.custom_birthday`, as `YYYY-MM-DD`, or empty |
+| `since` | `Customer.creation`, as `March 2022` |
+| `avatar` | Initials of `name` |
+| `image` | The `Contact` photo, or `null`. A private photo is served by `get_private_image` |
+
+```ts
+// frontend/src/data/useProfile.ts
+const profile = useProfile();
+```
+
+## Other methods today
+
+These exist but the screens do not use them yet. They return their own shapes, not the types, and later specs replace them.
 
 | Method | What it returns today |
 | :--- | :--- |
-| `get_profile()` | Name, email, phone, birthday, customer since, and whether there is a picture |
 | `update_profile(first_name, last_name, phone, birthday)` | Saves the contact |
 | `get_private_image(doctype, name)` | The private image of the customer's own `Contact` or `Address` |
 | `get_addresses()` | The addresses linked to the customer |
@@ -18,3 +56,4 @@ Every method the Vue app calls. Customer methods live in `portal.api.portal` and
 ## Related pages
 
 - [Doctypes and fields](doctypes.md)
+- [How it works](../introduction/how-it-works.md)

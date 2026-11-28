@@ -1,7 +1,7 @@
 # Customer API and security
 
 Date: 2026-11-23
-Status: **Draft.** Every data spec depends on this one.
+Status: **Done on evergro.local.** Every data spec depends on this one.
 
 ## Problem
 
@@ -148,4 +148,8 @@ The mock function names are from `mockApi.ts` and `promoApi.ts` at the time of r
   - `set_default_payment_method` and `remove_payment_method` use `assert_owns`, and `get_private_image` answers "Not found" (`DoesNotExistError`) where it said "Not permitted". Asking for a doctype it does not serve still says "Not permitted".
   - Mutation checks: with `allow_guest=True` on `get_invoices`, the guard test fails. With the ownership check removed from `set_default_payment_method`, its test fails. Both were restored.
   - Test fixtures are built once per test class, because the database is rolled back per class, not per test. Building them in `setUp` links a user to several customers.
-- [ ] Phase 4
+- [x] Phase 4 (2026-11-28). `portal/services/serializers.py` has `serialize_customer`, `get_initials` and the shared `get_date_fields(value, display_key="date")`, which gives `{display_key: "04 June 2025", "isoDate": "2025-06-04"}` and `{}` for no value (so an optional date merges in with `**`). `profile.get_profile` now builds the response through `serialize_customer`. Differences from the plan:
+  - Only the Customer serializer exists, because the other types have no real source yet (visits, properties and cards come in specs 005 to 011). Each of those specs adds its serializer and a test against `keys.json`.
+  - `frontend/src/types/keys.json` lists the keys of every interface, written from `types/index.ts`. `src/types/keys.test.ts` (Vitest) fails when the two differ (checked by adding a field). The backend reads it through `get_type_keys()` in `portal/tests/utils.py`.
+  - Dates use a two-digit day (`04 June 2025`), as the mockup does. Tests: leap day, last day of the year, first day of the year, a datetime, a named key, no value.
+  - `docs/reference/api.md` is rewritten with the rules and the `get_profile` entry.

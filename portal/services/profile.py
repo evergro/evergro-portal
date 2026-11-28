@@ -3,6 +3,8 @@ from urllib.parse import quote
 import frappe
 from frappe import _
 
+from portal.services.serializers import serialize_customer
+
 
 def get_contact_name(customer: str) -> str:
 	"""The Contact that has the logged in user's email and is linked to the customer."""
@@ -24,10 +26,6 @@ def get_contact_name(customer: str) -> str:
 	return contact_name[0][0]
 
 
-def get_initials(full_name: str) -> str:
-	return "".join(word[0] for word in full_name.split()[:2]).upper()
-
-
 def get_image_url(contact) -> str | None:
 	if not contact.image:
 		return None
@@ -40,12 +38,11 @@ def get_profile(customer: str) -> dict:
 	contact = frappe.get_doc("Contact", get_contact_name(customer))
 	customer_name, since = frappe.db.get_value("Customer", customer, ["customer_name", "creation"])
 	birthday = contact.get("custom_birthday")
-	return {
-		"name": customer_name,
-		"email": frappe.session.user,
-		"phone": contact.mobile_no or contact.phone or "",
-		"birthday": str(birthday) if birthday else "",
-		"since": since.strftime("%B %Y"),
-		"avatar": get_initials(customer_name),
-		"image": get_image_url(contact),
-	}
+	return serialize_customer(
+		name=customer_name,
+		email=frappe.session.user,
+		phone=contact.mobile_no or contact.phone or "",
+		birthday=str(birthday) if birthday else "",
+		since=since,
+		image=get_image_url(contact),
+	)
