@@ -45,6 +45,8 @@ export interface HomeData {
   firstName: string;
   nextVisit: Visit | null;
   lastVisit: Visit | null;
+  // A rescheduled or skipped visit to tell the customer about, or null
+  notice: Visit | null;
 }
 
 export interface Property {

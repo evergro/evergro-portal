@@ -21,7 +21,7 @@ A customer opens the app and sees, from real data: who they are, when the crew c
 | :--- | :--- | :--- |
 | 1 | One request | `get_home()` returns the customer's first name, `nextVisit`, `lastVisit`, `notice` and `checklist` |
 | 2 | Next visit | The earliest `Service Visit` with `scheduled_date >= today` and status `Upcoming` |
-| 3 | Reschedule notice | If a `Rescheduled` visit has its original or new date within 7 days, show it with the reason, and a link to the new visit |
+| 3 | Visit notice | A `Rescheduled` visit shows from 7 days before its original date until its new visit's date has passed, however the new visit ended. A `Skipped` visit shows until 2 days after its date. When several qualify, the soonest date wins. The notice names both dates ("Your visit of 16 November moved to 14 December"), the reason, and links the new date to the new visit (decided 2026-11-28) |
 | 4 | Last visit | The latest `Service Visit` with status `Completed`, with the before and after photos |
 | 5 | Checklist | Server truth, not `localStorage`: account created (always done), contact method chosen (any `Customer Notification Setting` saved), access notes added (any property has `custom_access_notes`), card added (an active card exists). Items 2 and 3 read data that specs 011 and 008 create, so Phase 4 is built after them (decided 2026-11-28) |
 | 6 | Checklist dismiss | Stays in `localStorage` for now (per device) |
@@ -53,7 +53,7 @@ export function useHome() {
 }
 ```
 
-`HomeData` is a new type: `{ firstName, nextVisit: Visit | null, lastVisit: Visit | null, notice: HomeNotice | null, checklist: ChecklistItem[], isNewMember: boolean }`. Add it to `src/types/index.ts`.
+`HomeData` is a new type: `{ firstName, nextVisit: Visit | null, lastVisit: Visit | null, notice: Visit | null, checklist: ChecklistItem[], isNewMember: boolean }`. Add it to `src/types/index.ts`.
 
 ## Phases
 
@@ -106,7 +106,7 @@ None.
 - [x] Phase 0 (2026-11-28)
 - [x] Phase 1 (2026-11-28)
 - [x] Phase 2 (2026-11-28)
-- [ ] Phase 3
+- [x] Phase 3 (2026-11-28)
 - [ ] Phase 4 (after specs 008 and 011)
 - [ ] Phase 5
 
@@ -117,7 +117,7 @@ Checked on `evergro.local` on 2026-11-28.
 | Thing | Found |
 | :--- | :--- |
 | Service Visit | Exists with data. `E2E Schedule Customer` and `Gomolemo` each have 3 Upcoming, 15 Completed, 1 Skipped and 1 Rescheduled. `E2E Other Customer` has 1 Completed |
-| Rescheduled pair | `SV-2026-00161` (16 Nov, "Heavy rain was forecast.") points to `SV-2026-00165` (14 Dec) through `rescheduled_to`. The new visit is 16 days away, so the seed shows no notice by decision 3. Phase 3 seeds its own pair |
+| Rescheduled pair | `SV-2026-00161` (16 Nov, "Heavy rain was forecast.") points to `SV-2026-00165` (14 Dec) through `rescheduled_to`. The original date has passed and the new visit is still ahead, so the demo customer always has a notice under decision 3. The Phase 3 Playwright test uses it |
 | Next visit today | `SV-2026-00163`, 30 Nov |
 | Visit shape | `serialize_visit` in `portal/services/serializers.py` already returns the `Visit` type, including `reason`, `newDate`, `newVisitId`, `beforePhoto` and `afterPhoto`. Home reuses it |
 | Customer age | `Gomolemo` created 2026-10-05 (54 days, not new). The E2E customers are recreated by the test seed, so they are always new |
@@ -163,3 +163,11 @@ Differences from the plan:
 - Empty states: "Nothing booked yet" for no next visit, "No visits yet" for no last visit. They show only once Home has loaded, so nothing flashes while loading.
 - The last-visit card shows the photos only when both exist, as the Schedule does. Phase 5 adds the loading placeholder.
 - Checks: `test_home.py` 9 tests (with both, with neither, another customer's visits, a visit today, the `Visit` keys); `e2e/home.spec.ts` 3 tests (the cards match `get_home` for the demo customer, and the other demo customer sees "Nothing booked yet").
+
+### Phase 3 notes
+
+- `get_home()` returns `notice`, a `Visit` (the same shape as the other cards), so it already carries `status`, `reason`, `date`, `newDate` and `newVisitId`. No separate `HomeNotice` type was needed.
+- Changed from the plan: the rules in decision 3 replaced "original or new date within 7 days" (answered 2026-11-28). Skipped visits now get a notice too.
+- The notice card now reads `notice`, not `nextVisit.reason`, and says "Your visit of <date> moved to <new date>." with the new date as a link, or "Your visit of <date> was skipped."
+- A bug on the way: `list()` wrapped round an unrun query object looped forever and hung the dev server until bench was restarted. Fixed before commit; the tests now cover each rule.
+- Checks: `test_home.py` 19 tests (original in 3 days, 10 days away, new date still ahead after the original, new visit completed, new date passed with the new visit skipped, new visit today, skipped 2 and 3 days ago, the soonest of several, another customer's); `e2e/home.spec.ts` 5 tests, with the shell, customer and schedule tests: 39 passed, 5 skipped for want of `E2E_MULTI_*`.

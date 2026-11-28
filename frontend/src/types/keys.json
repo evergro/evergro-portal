@@ -36,7 +36,8 @@
   "HomeData": [
     "firstName",
     "nextVisit",
-    "lastVisit"
+    "lastVisit",
+    "notice"
   ],
   "Property": [
     "id",

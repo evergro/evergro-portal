@@ -235,6 +235,7 @@ export const getHome = (): Promise<HomeData> =>
     firstName: customer.firstName,
     nextVisit: visits[1],
     lastVisit: visits.find((visit) => visit.status === "Completed")!,
+    notice: visits.find((visit) => visit.status === "Rescheduled") ?? null,
   })
 export const getProperties = () => wait(properties)
 export const getProperty = (id: string) =>

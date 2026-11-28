@@ -38,3 +38,23 @@ test('Home says so when nothing is booked', async ({ page }) => {
   await expect(page.getByTestId('next-visit')).toContainText('Nothing booked yet')
   await expect(page.getByTestId('last-visit')).toContainText(home.lastVisit!.date)
 })
+
+// The seed reschedules a past visit to the last upcoming one, so the demo customer always has a notice
+test('a rescheduled visit shows its reason and links to the new visit', async ({ page }) => {
+  const home = await openHome(page, customer)
+  expect(home.notice?.status).toBe('Rescheduled')
+  const notice = page.getByTestId('visit-notice')
+  await expect(notice).toContainText('Your visit was rescheduled')
+  await expect(notice).toContainText(`Your visit of ${home.notice!.date} moved to ${home.notice!.newDate}.`)
+  await expect(notice).toContainText(home.notice!.reason!)
+  await notice.getByRole('link', { name: home.notice!.newDate! }).click()
+  await expect(page).toHaveURL(new RegExp(`/portal/schedule/${home.notice!.newVisitId}$`))
+  await expect(page.getByTestId('visit-detail')).toBeVisible()
+})
+
+test('the other demo customer has nothing to be told', async ({ page }) => {
+  test.skip(!otherCustomer.email, 'E2E_OTHER_* is not set')
+  const home = await openHome(page, otherCustomer)
+  expect(home.notice).toBeNull()
+  await expect(page.getByTestId('visit-notice')).toHaveCount(0)
+})

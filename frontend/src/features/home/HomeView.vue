@@ -14,6 +14,7 @@ import AccountMenu from "@/components/AccountMenu.vue";
 const home = useHome();
 const nextVisit = computed(() => home.data?.nextVisit);
 const lastVisit = computed(() => home.data?.lastVisit);
+const notice = computed(() => home.data?.notice);
 // Set by the onboarding success page for brand-new members.
 const newMember = ref(localStorage.getItem("evergro-new-member"));
 const checklist = ref([
@@ -64,15 +65,21 @@ function dismissWelcome() {
 
     <PromoBanner />
 
-    <AppCard v-if="nextVisit?.reason" class="mb-5 !border-accent/50 !bg-accent-soft">
+    <AppCard v-if="notice" data-testid="visit-notice" class="mb-5 !border-accent/50 !bg-accent-soft">
       <div class="flex gap-3">
         <span class="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary"><AppIcon name="clock" :size="19" /></span>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <p class="font-extrabold text-primary">Your visit was rescheduled</p>
-            <StatusBadge status="Rescheduled" />
+            <p class="font-extrabold text-primary">Your visit was {{ notice.status === "Skipped" ? "skipped" : "rescheduled" }}</p>
+            <StatusBadge :status="notice.status" />
           </div>
-          <p class="mt-1 text-sm leading-6 text-primary/70">{{ nextVisit.reason }} Your new visit is {{ nextVisit.newDate }}.</p>
+          <p v-if="notice.status === 'Skipped'" class="mt-1 text-sm leading-6 text-primary/70">
+            Your visit of <strong class="text-primary">{{ notice.date }}</strong> was skipped. {{ notice.reason }}
+          </p>
+          <p v-else class="mt-1 text-sm leading-6 text-primary/70">
+            Your visit of <strong class="text-primary">{{ notice.date }}</strong> moved to
+            <router-link :to="`/portal/schedule/${notice.newVisitId}`" class="font-bold text-primary underline">{{ notice.newDate }}</router-link>. {{ notice.reason }}
+          </p>
         </div>
       </div>
     </AppCard>
@@ -82,7 +89,7 @@ function dismissWelcome() {
         <div class="flex items-start justify-between">
           <div>
             <p class="text-xs font-bold tracking-widest text-white/55 uppercase">Next visit</p>
-            <p class="mt-4 text-2xl font-black">{{ nextVisit.newDate || nextVisit.date }}</p>
+            <p class="mt-4 text-2xl font-black">{{ nextVisit.date }}</p>
             <p class="mt-1 text-sm text-white/70">{{ nextVisit.timeWindow }}</p>
           </div>
           <span class="grid size-11 place-items-center rounded-2xl bg-white/10"><AppIcon name="calendar" /></span>

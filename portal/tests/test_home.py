@@ -89,3 +89,93 @@ class TestHomeVisits(FrappeTestCase):
 		today = make_visit(customer, make_address(customer), scheduled_date=nowdate(), status="Upcoming")
 		frappe.set_user("home-today@example.com")
 		self.assertEqual(get_home()["nextVisit"]["id"], today.name)
+
+
+class TestHomeNotice(FrappeTestCase):
+	"""Each test gets its own customer, so one test's visits never make another's notice."""
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def make_customer(self, key: str) -> tuple[str, str]:
+		email = f"home-notice-{key}@example.com"
+		customer = make_customer_with_login(email, f"Home Notice {key}")
+		frappe.db.delete("Service Visit", {"customer": customer})
+		return customer, make_address(customer, f"{key} Notice Road")
+
+	def reschedule(self, key: str, original_days: int, new_days: int, new_status: str = "Upcoming"):
+		customer, address = self.make_customer(key)
+		new = make_visit(customer, address, scheduled_date=days_from_today(new_days), status=new_status)
+		moved = make_visit(
+			customer,
+			address,
+			scheduled_date=days_from_today(original_days),
+			status="Rescheduled",
+			reason="Heavy rain",
+			rescheduled_to=new.name,
+		)
+		return moved, new
+
+	def get_notice_as(self, key: str):
+		frappe.set_user(f"home-notice-{key}@example.com")
+		return get_home()["notice"]
+
+	def test_an_original_date_in_3_days_shows_the_reason_and_the_new_visit(self):
+		moved, new = self.reschedule("soon", 3, 10)
+		notice = self.get_notice_as("soon")
+		self.assertEqual(notice["id"], moved.name)
+		self.assertEqual(notice["status"], "Rescheduled")
+		self.assertEqual(notice["reason"], "Heavy rain")
+		self.assertEqual(notice["newVisitId"], new.name)
+		self.assertIsNotNone(notice["newDate"])
+
+	def test_an_original_date_10_days_away_shows_nothing_yet(self):
+		self.reschedule("far", 10, 12)
+		self.assertIsNone(self.get_notice_as("far"))
+
+	def test_a_new_date_in_3_days_still_shows_after_the_original_date(self):
+		moved, _ = self.reschedule("moved", -4, 3)
+		self.assertEqual(self.get_notice_as("moved")["id"], moved.name)
+
+	def test_it_stops_once_the_new_visit_is_completed(self):
+		self.reschedule("done", -9, -2, new_status="Completed")
+		self.assertIsNone(self.get_notice_as("done"))
+
+	def test_it_stops_once_the_new_date_has_passed_even_if_that_visit_was_skipped(self):
+		# 4 days ago, so the skipped visit's own notice is over too
+		_, new = self.reschedule("new-skipped", -9, -4)
+		frappe.db.set_value("Service Visit", new.name, {"status": "Skipped", "reason": "Crew sick"})
+		self.assertIsNone(self.get_notice_as("new-skipped"))
+
+	def test_a_new_visit_today_still_shows(self):
+		moved, _ = self.reschedule("today", -6, 0)
+		self.assertEqual(self.get_notice_as("today")["id"], moved.name)
+
+	def test_a_skipped_visit_shows_until_2_days_after_its_date(self):
+		customer, address = self.make_customer("skipped")
+		skipped = make_visit(
+			customer, address, scheduled_date=days_from_today(-2), status="Skipped", reason="Gate locked"
+		)
+		notice = self.get_notice_as("skipped")
+		self.assertEqual(notice["id"], skipped.name)
+		self.assertEqual(notice["reason"], "Gate locked")
+
+	def test_a_skipped_visit_3_days_ago_shows_nothing(self):
+		customer, address = self.make_customer("old-skip")
+		make_visit(
+			customer, address, scheduled_date=days_from_today(-3), status="Skipped", reason="Gate locked"
+		)
+		self.assertIsNone(self.get_notice_as("old-skip"))
+
+	def test_the_soonest_of_several_is_shown(self):
+		customer, address = self.make_customer("several")
+		make_visit(customer, address, scheduled_date=days_from_today(1), status="Skipped", reason="Crew sick")
+		earlier = make_visit(
+			customer, address, scheduled_date=days_from_today(-1), status="Skipped", reason="Gate locked"
+		)
+		self.assertEqual(self.get_notice_as("several")["id"], earlier.name)
+
+	def test_another_customers_notice_is_never_shown(self):
+		self.reschedule("owner", 2, 9)
+		self.make_customer("stranger")
+		self.assertIsNone(self.get_notice_as("stranger"))
