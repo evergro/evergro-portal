@@ -76,7 +76,8 @@ test('the before and after photos load for the owner and are refused to another 
   await card(page, 'Completed').locator('a').first().click()
   const before = detail(page).getByRole('img', { name: /before/i })
   await expect(before).toBeVisible()
-  expect(await before.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  // Visible comes before loaded, so wait until the browser has the picture
+  await expect.poll(() => before.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   const photoUrl = await before.getAttribute('src')
   expect(photoUrl).toMatch(/^\/private\/files\//)
   expect((await page.request.get(photoUrl!)).status()).toBe(200)

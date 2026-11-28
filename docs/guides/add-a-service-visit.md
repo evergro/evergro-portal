@@ -1,0 +1,58 @@
+---
+title: Add a service visit
+---
+A **Service Visit** is one trip to a customer's property. Customers see it under **Schedule** in the portal. Staff also use it to see whether a visit earned its time: it budgets the man-hours from what the customer pays, splits them across the crew, and compares them with the hours worked.
+
+To find it: Desk (`/app`) > **Service Visit** > **Add Service Visit**.
+
+## 1. Before you start
+
+- The customer exists and has an **Address** for the property.
+- For the budget, set these once:
+  - **Target rate per man-hour** on the service's **Item** (for example R200), or **Default target rate per man-hour** on the default **Company** for every service without its own.
+  - **Visits per month** on the **Subscription Plan** (for example 4 for weekly). The plan must bill every month.
+- The crew are **Employee** records.
+
+## 2. Add the visit
+
+1. Select the **Customer** and the **Property** (their address).
+2. Select the **Subscription** the visit belongs to. **Service** fills itself in when the subscription sells one service.
+3. Set the **Scheduled date** and the **Window start** and **Window end** the customer sees.
+4. Leave **Status** at **Upcoming**.
+5. Under **Crew and budget**, add a row for each **Employee** on the visit.
+6. Select **Save**.
+
+The budget fields fill in when you save:
+
+| Field | How it is worked out | Example |
+| :--- | :--- | :--- |
+| **Visit revenue** | The plan's rate times its quantity, divided by **Visits per month** | R800 a month, 4 visits: R200 |
+| **Target rate per man-hour** | The Item's rate, else the Company's | R200 |
+| **Budgeted man-hours** | Visit revenue divided by the target rate | 1 |
+| **Allocated hours** (each crew row) | Budgeted man-hours divided by the number of crew | Two people: 0.5 each |
+
+> **Note:** If neither the Item nor the Company has a target rate, saving stops with "Set a target rate per man-hour on Item … or on the default Company". If the plan has no visits per month, it names that field.
+
+The visit keeps the revenue and rate it was saved with. Changing a price or rate later does not change past visits.
+
+## 3. After the visit
+
+1. Set **Status** to **Completed**.
+2. Fill in **Arrival time** and **Finish time**, the **Summary**, **Notes** and **Team note**, and add the **Tasks**.
+3. Attach the **Before photo** and **After photo**. They are private: only staff and this customer can open them.
+4. Fill in **Actual hours** for each crew member. A row left blank counts the time on site (finish minus arrival).
+5. Select **Save**.
+
+<img src="../images/guides/service-visit-desk-light.webp" alt="A completed Service Visit in Desk with the tasks, the private before and after photos, crew Sipho and Thabo at 0.50 allocated hours each, visit revenue R200, target rate R200, actual man-hours 1.84, hours variance -0.84 and revenue per man-hour R108.70">
+
+**Actual man-hours**, **Hours variance** (budgeted minus actual; below 0 means it took longer) and **Revenue per man-hour** then show how the visit went. The customer never sees these fields.
+
+## 4. When a visit does not happen
+
+- **Skipped**: the visit did not happen, also when the customer cancels it. Saving asks for a **Reason**, which the customer sees.
+- **Rescheduled**: first add the new visit. Then set the old one to **Rescheduled**, write the **Reason** and pick the new visit in **Rescheduled to**. The customer sees the reason and a link to the new visit.
+
+## 5. Related pages
+
+- [See your visits](see-your-visits.md)
+- [Doctypes and fields](../reference/doctypes.md#service-visit)

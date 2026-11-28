@@ -46,29 +46,30 @@ Browser
 | Screens | `frontend/src/features/<area>/` | One responsive component per screen |
 | Shared UI | `frontend/src/components/` | Cards, buttons, rows, badges from the mockup |
 | Contract | `frontend/src/types/index.ts` | The shape every API method returns |
-| Data | `frontend/src/data/` (planned, spec 002) | One composable per kind of data, built on `createResource` |
+| Data | `frontend/src/data/` | One composable per kind of data, built on `createResource` (`useProfile`, `useCustomers`, `useVisits`) |
 | Mock data | `frontend/src/services/mockApi.ts`, `promoApi.ts` | Fake data the mockup uses. Removed screen by screen |
 
 Styling is Tailwind 3 with the `frappe-ui` preset (`tailwind.config.js`). Brand tokens are CSS variables in `frontend/src/index.css` (`--color-primary`, `--color-accent` and their soft versions). The landing and login pages have their own copy of the same colours. Both move to `evergro_core` when that app exists.
 
-**Today:** `main.ts` sets up `frappe-ui` (`setConfig`, the `frappe-ui/vite` plugin, the CSRF token in the boot data) and the profile and customer list come from `portal.api.portal`. Every other screen still reads `mockApi.ts`, `promoApi.ts` through `services/api.ts`, and moves to a composable in `src/data/` as its spec lands. `VITE_USE_MOCK_API` switches the migrated ones back to the mocks.
+**Today:** `main.ts` sets up `frappe-ui` (`setConfig`, the `frappe-ui/vite` plugin, the CSRF token in the boot data) and the profile, the customer list and Schedule come from `portal.api.portal`. Schedule (`features/schedule/`) is one page for both sizes: from 1024 px the calendar and list sit on the left and the visit on the right; below it the list and the visit take turns, and `/portal/schedule/<id>` opens the visit full screen. Every other screen still reads `mockApi.ts`, `promoApi.ts` through `services/api.ts`, and moves to a composable in `src/data/` as its spec lands. `VITE_USE_MOCK_API` switches the migrated ones back to the mocks.
 
 ## Backend
 
 | Part | Where | What it does |
 | :--- | :--- | :--- |
-| Hooks | `portal/hooks.py` | Home page, route rules, fixtures |
+| Hooks | `portal/hooks.py` | Home page, route rules, fixtures, `Service Visit` permission hooks, the shared-doctype check after install and migrate |
 | Pages | `portal/www/` | Landing, login and the host page for the Vue app |
 | API | `portal/api/portal.py` | Thin whitelisted methods for logged-in customers |
 | Guest API | `portal/api/promo.py` (planned, spec 013) | Rate-limited methods for the promo flow |
-| Services | `portal/services/<topic>.py` (planned, spec 003) | The logic behind each method, one file per topic |
+| Services | `portal/services/<topic>.py` | The logic behind each method, one file per topic. `visits.py` lists and reads visits, `visit_budget.py` (`VisitBudget`) works out budgeted and actual man-hours for the `Service Visit` controller |
+| Permissions | `portal/permissions.py` | A customer reads only their own `Service Visit` records, and so only their own visit photos |
 | Fixtures | `portal/fixtures/custom_field.json` | Custom fields on standard doctypes |
 
 ## DocTypes
 
 ### Owned by this app
 
-**Today:** none. **Planned:** `Customer Notification Setting` (011), `Customer Referral` and `Evergro Portal Settings` (010), and `Promo Campaign`, `Service Area`, `Service Bundle`, `Service Bundle Include`, `Service Bundle Price` and `Promo Plan` (013). Fields and reasons are in [`specs/data-model.md`](specs/data-model.md).
+**Today:** `Service Visit`, `Service Visit Task` and `Service Visit Crew Member` (006, shared, see below), in `portal/evergro/doctype/`. **Planned:** `Customer Notification Setting` (011), `Customer Referral` and `Evergro Portal Settings` (010), and `Promo Campaign`, `Service Area`, `Service Bundle`, `Service Bundle Include`, `Service Bundle Price` and `Promo Plan` (013). Fields and reasons are in [`specs/data-model.md`](specs/data-model.md).
 
 ### Shared with other apps
 
@@ -76,7 +77,7 @@ A shared doctype is used by more than one Evergro app. Each app creates it only 
 
 | DocType | Created by | Also used by |
 | :--- | :--- | :--- |
-| `Service Visit`, `Service Visit Task` (planned, spec 006) | The first of `portal` or `evergro_field` to install | `evergro_field` writes visits, the portal reads them |
+| `Service Visit`, `Service Visit Task`, `Service Visit Crew Member` (006) | `portal` (installed first). `evergro_field` must use them, not define its own | `evergro_field` (planned) will write visits and crew hours, the portal reads them. `portal/install.py` checks the fields the portal reads after install and migrate |
 
 ### Edits to standard doctypes
 
@@ -87,7 +88,9 @@ A shared doctype is used by more than one Evergro app. Each app creates it only 
 | `Customer` | `custom_referral_code` | The code a customer shares | Planned, 010 |
 | `Address` | `custom_photo`, `custom_access_notes` | Property photo and gate notes | Planned, 008 |
 | `Subscription` | `custom_service_address` | Ties a plan to one property | Planned, 008 |
-| `Subscription Plan` | `custom_visits_per_month` | Frequency and price per visit | Planned, 008 |
+| `Subscription Plan` | `custom_visits_per_month` | Frequency and price per visit, and the visit budget | Today, 006 |
+| `Item` | `custom_target_hourly_rate` | Target revenue for each man-hour on a service | Today, 006 |
+| `Company` | `custom_default_target_hourly_rate` | The default target when a service has none | Today, 006 |
 
 ## Hooks, routes and API
 
@@ -102,7 +105,7 @@ A shared doctype is used by more than one Evergro app. Each app creates it only 
 
 ### Whitelisted methods (`portal.api.portal`)
 
-**Today:** `get_profile`, `update_profile`, `get_private_image`, `get_addresses`, `get_invoices`, `get_payment_methods`, `set_default_payment_method`, `remove_payment_method`. They find the customer through `Contact Email`. **Planned (spec 003):** every method finds the customer with `get_parents_for_user("Customer", user)` and checks ownership of every id. The full method map is in spec 003. The two card methods that break the one-card rule are removed in spec 009.
+**Today:** `get_customers`, `switch_customer`, `get_profile`, `get_schedule_options`, `get_visits`, `get_visit`, `update_profile`, `get_private_image`, `get_addresses`, `get_invoices`, `get_payment_methods`, `set_default_payment_method`, `remove_payment_method`. They find the customer from the session through the Customer's **Portal Users** rows (`portal/services/customer.py`) and check ownership of every id. The full method map is in spec 003. The two card methods that break the one-card rule are removed in spec 009.
 
 ### Scheduled jobs and doc events
 
@@ -130,9 +133,11 @@ portal/
 │   │   ├── first-contribution.md
 │   │   └── run-locally.md
 │   ├── guides/
+│   │   ├── add-a-service-visit.md
 │   │   ├── find-your-way-around.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
+│   │   ├── see-your-visits.md
 │   │   └── switch-customer.md
 │   ├── images/
 │   │   └── guides/
@@ -148,8 +153,14 @@ portal/
 │   │       ├── login-phone-light.webp
 │   │       ├── not-found-phone-light.webp
 │   │       ├── not-linked-phone-light.webp
+│   │       ├── schedule-calendar-phone-light.webp
+│   │       ├── schedule-laptop-light.webp
+│   │       ├── schedule-list-phone-light.webp
+│   │       ├── schedule-visit-laptop-light.webp
+│   │       ├── service-visit-desk-light.webp
 │   │       ├── switch-customer-menu-laptop-light.webp
-│   │       └── switch-customer-phone-light.webp
+│   │       ├── switch-customer-phone-light.webp
+│   │       └── visit-phone-light.webp
 │   ├── introduction/
 │   │   ├── how-it-works.md
 │   │   └── what-is-the-portal.md
@@ -165,10 +176,12 @@ portal/
 │   ├── e2e/
 │   │   ├── access.spec.ts
 │   │   ├── customers.spec.ts
+│   │   ├── docs-screenshots-schedule.spec.ts
 │   │   ├── docs-screenshots.spec.ts
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   ├── root.spec.ts
+│   │   ├── schedule.spec.ts
 │   │   ├── session.spec.ts
 │   │   └── shell.spec.ts
 │   ├── public/
@@ -209,7 +222,8 @@ portal/
 │   │   │   ├── useCustomers.ts
 │   │   │   ├── useProfile.test.ts
 │   │   │   ├── useProfile.ts
-│   │   │   └── useSwitching.ts
+│   │   │   ├── useSwitching.ts
+│   │   │   └── useVisits.ts
 │   │   ├── features/
 │   │   │   ├── account/
 │   │   │   ├── home/
@@ -242,6 +256,7 @@ portal/
 │   ├── .gitattributes
 │   ├── .gitignore
 │   ├── .mise.toml
+│   ├── .shots.mjs
 │   ├── auto-imports.d.ts
 │   ├── components.d.ts
 │   ├── index.html
@@ -260,6 +275,11 @@ portal/
 │   ├── config/
 │   │   └── __init__.py
 │   ├── evergro/
+│   │   ├── doctype/
+│   │   │   ├── service_visit/
+│   │   │   ├── service_visit_crew_member/
+│   │   │   ├── service_visit_task/
+│   │   │   └── __init__.py
 │   │   └── __init__.py
 │   ├── fixtures/
 │   │   └── custom_field.json
@@ -281,7 +301,9 @@ portal/
 │   │   ├── __init__.py
 │   │   ├── customer.py
 │   │   ├── profile.py
-│   │   └── serializers.py
+│   │   ├── serializers.py
+│   │   ├── visit_budget.py
+│   │   └── visits.py
 │   ├── templates/
 │   │   ├── includes/
 │   │   ├── pages/
@@ -289,6 +311,7 @@ portal/
 │   │   └── __init__.py
 │   ├── tests/
 │   │   ├── __init__.py
+│   │   ├── e2e_seed.py
 │   │   ├── test_api_guard.py
 │   │   ├── test_boot.py
 │   │   ├── test_customer_lookup.py
@@ -297,7 +320,11 @@ portal/
 │   │   ├── test_profile.py
 │   │   ├── test_routing.py
 │   │   ├── test_serializers.py
-│   │   └── utils.py
+│   │   ├── test_service_visit.py
+│   │   ├── test_visit_permissions.py
+│   │   ├── test_visits_api.py
+│   │   ├── utils.py
+│   │   └── visit_utils.py
 │   ├── www/
 │   │   ├── portal/
 │   │   │   ├── index.html
@@ -308,8 +335,10 @@ portal/
 │   │   └── login.py
 │   ├── __init__.py
 │   ├── hooks.py
+│   ├── install.py
 │   ├── modules.txt
 │   ├── patches.txt
+│   ├── permissions.py
 │   └── routing.py
 ├── scripts/
 │   ├── generate_tree.py

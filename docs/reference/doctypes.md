@@ -13,15 +13,43 @@ The records the portal reads and the fields it adds to standard doctypes. The fu
 | `Address` | The customer's properties |
 | `Sales Invoice` | Billing history |
 | `Paystack Customer Authorization` | The saved card, from `frappe_paystack` |
+| `Subscription`, `Subscription Plan`, `Item`, `Company`, `Employee` | What a visit is budgeted from, and the crew |
+
+## Doctypes this app owns
+
+### Service Visit
+
+One trip to a customer's property. Shared with the planned crew app (`evergro_field`), which must use this doctype, not make its own. After install and migrate, `portal/install.py` checks that every field the portal reads is still there and stops with an error that names a missing one. Named `SV-YYYY-#####`. How staff use it: [Add a service visit](../guides/add-a-service-visit.md).
+
+| Field | What it holds | Notes |
+| :--- | :--- | :--- |
+| `customer`, `address` | The customer and the property | Required |
+| `subscription`, `service` | What the customer buys | `service` comes from the plan when blank. The subscription must be the customer's |
+| `scheduled_date`, `window_start`, `window_end` | When the visit is planned | The window end must be after its start |
+| `status` | `Upcoming`, `Completed`, `Skipped`, `Rescheduled` | A customer's cancellation is `Skipped` |
+| `reason` | Why it was skipped or moved | Required for `Skipped` and `Rescheduled` |
+| `rescheduled_to` | The new visit | Required for `Rescheduled`, same customer |
+| `arrival_time`, `finish_time` | When the team was on site | Finish after arrival. Blank stays blank (Frappe would fill the time of saving) |
+| `summary`, `notes`, `team_note`, `tasks` | What was done | Shown to the customer |
+| `before_photo`, `after_photo` | Photos | Private files |
+| `crew` | `Service Visit Crew Member` rows: `employee`, `allocated_hours`, `actual_hours` | One row per employee |
+| `visit_revenue`, `target_rate`, `budgeted_hours` | The budget | Read only. Copied when the visit is new or its subscription or service changes |
+| `actual_man_hours`, `hours_variance`, `revenue_per_man_hour` | How it went | Read only. Never shown to the customer |
+
+Permissions: System Manager has full access. The `Customer` role can read, and the hooks in `portal/permissions.py` narrow that to the customer's own visits, so Frappe serves a visit's private photos only to its customer and staff.
 
 ## Custom fields today
 
 | Doctype | Field | Type | Why |
 | :--- | :--- | :--- | :--- |
 | `Paystack Customer Authorization` | `custom_default` | Check | Marks the one active card |
+| `Item` | `custom_target_hourly_rate` | Currency | Revenue each man-hour should earn on this service |
+| `Company` | `custom_default_target_hourly_rate` | Currency | The same for services without their own rate |
+| `Subscription Plan` | `custom_visits_per_month` | Int | Visits one unit of the plan gives each month, to get the price of one visit |
 
 They ship in `portal/fixtures/custom_field.json` and reach a site on `bench migrate`.
 
 ## Related pages
 
 - [API methods](api.md)
+- [Add a service visit](../guides/add-a-service-visit.md)

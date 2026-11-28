@@ -1,7 +1,7 @@
 # Schedule and service visits
 
 Date: 2026-11-23
-Status: **Draft.** Revised 2026-11-28 with the owner. Creates the `Service Visit` doctype. Home (005) and the crew app depend on it.
+Status: **Done** (2026-11-28), waiting for the owner's check. Revised 2026-11-28 with the owner. Creates the `Service Visit` doctype. Home (005) and the crew app depend on it.
 
 ## Problem
 
@@ -229,4 +229,8 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
   - The rescheduled visit's reason card links to the new visit ("See the new visit"), and the phone preview's new date is a link.
   - Tests: `test_visit_permissions.py` 6 tests (own visit, another customer's visit, no write or delete, list, staff, the private photo follows the visit). With the `has_permission` hook removed, the two cross-customer tests fail. Playwright: the rescheduled visit links to the new one; the before photo loads for the owner (200) and gives 403 to the other demo customer. Backend suite: 110 passed.
   - Test environment note: `bench start`'s server sometimes restarts during a Playwright run (it shows as `ERR_EMPTY_RESPONSE` at login). The failing test passes when run again. It is the dev server reloading, not the app.
-- [ ] Phase 6
+- [x] Phase 6 (2026-11-28)
+  - Docs: new guides `docs/guides/see-your-visits.md` (customers) and `docs/guides/add-a-service-visit.md` (staff in Desk), `Service Visit` and the three custom fields in `docs/reference/doctypes.md`, the three methods in `docs/reference/api.md`, the demo data in `docs/development/run-locally.md`, and the guides table in `docs/index.md`. `ARCHITECTURE.md` updated and its tree regenerated. Two stale lines there were fixed on the way: the customer lookup (Portal Users, not Contact Email, since spec 003) and `src/data/` (no longer planned).
+  - Screenshots, light only, because the portal has no dark mode yet (`DOCS.md`): `schedule-laptop`, `schedule-visit-laptop`, `schedule-list-phone`, `schedule-calendar-phone`, `visit-phone` and `service-visit-desk`. Taken by `frontend/e2e/docs-screenshots-schedule.spec.ts`, which needs only the demo customer and a staff login (the existing screenshot spec needs `E2E_MULTI_*`).
+  - Final checks: ruff clean; typecheck clean; Vitest 45 passed; backend 110 passed; full Playwright 42 passed, 14 skipped (they need `E2E_MULTI_*`, `E2E_NOCUSTOMER_*` or `E2E_SCREENSHOT_DIR`, which are not set), 1 failed: the photo test read the image width before the image had loaded. It now waits for the load, and `schedule.spec.ts` passes 11 of 11. The earlier flaky `access`, `customers` and `shell` failures did not come back.
+  - Changed from the plan: no dark screenshots (no dark mode). The demo photos are plain colour blocks with the visit's name, because real garden photos cannot be published and Frappe reuses identical files.
