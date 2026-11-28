@@ -12,9 +12,10 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "frappe-ui": "^0.1.278",
+    "frappe-ui": "^1.2.0",
     "vue": "^3.5.42",
-    "vue-router": "^4.6.4"
+    "vue-router": "^4.6.4",
+    "vue-sonner": "^2.0.9"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

@@ -11,11 +11,6 @@ export default defineConfig(({ command }) => ({
     vue(),
   ],
 
-  optimizeDeps: {
-    // frappe-ui ships source, so Vite does not pre-bundle its CommonJS dependencies by itself
-    include: ['frappe-ui > feather-icons', 'frappe-ui > debug'],
-  },
-
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

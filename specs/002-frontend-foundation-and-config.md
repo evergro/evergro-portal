@@ -215,7 +215,13 @@ None. If Phase 0 shows the page is already served some other way that works, kee
 
 ## Progress
 
-- [ ] Phase 0
+- [x] Phase 0 (2026-11-28). Findings:
+  - The page is rendered by `portal/www/portal/index.html` (hand-written Jinja) and `www/portal/index.py`, which reads `.vite/manifest.json` and writes the script and CSS URLs. Scripts load from `/assets/portal/portal/assets/index-<hash>.js`. The built `index.html` is not copied anywhere. Per Open questions, keep this and do not use the `frappe-ui` `indexHtmlPath` option. Decision 4 and the vite code block are changed to match.
+  - Deep links `/portal`, `/portal/account`, `/portal/schedule/v1` and `/portal/account/profile` answer 200 for a customer with the same scripts. `/promo` and `/start/locate` answer 404, so finding 10 is real. The route rule is `/portal/<path:app_path>` to `portal` only.
+  - `window.csrf_token` is not on the page. `index.py` builds `context.boot` but `index.html` never prints it.
+  - Versions: installed `frappe-ui` 0.1.278, `vite` 8.3.1, `tailwindcss` 3.4.19 (the repo was changed to Tailwind 3 on 2026-11-28). `package.json` has `frappe-ui ^0.1.278`, `tailwindcss ^3.4.19`, `vite ^8.0.5`. `package-lock.json` matches `package.json`. `pnpm-lock.yaml` still says Tailwind 4.2.2 and Vite 8.0.5. `frappe-ui` 1.2.0 is the latest release and needs `tailwindcss >=3.4.2 <4`.
+  - Bundle: `assets/` is 1.5 MB in 53 files, main chunk 135 kB.
+- [x] Phase 0.5 (2026-11-28): `frappe-ui` 1.2.0, `tailwindcss` 3.4, `pnpm-lock.yaml` deleted. `rm -rf node_modules && npm ci && npm run build && npm run typecheck` passes. Differences from the plan: `vue-sonner` is added as a direct dependency because npm nests it under `frappe-ui` and the `frappe-ui` Vite plugin pre-bundles it from the project root, so dev failed without it. `tsconfig.json` is raised to ES2022 because `frappe-ui` 1.x uses `Object.hasOwn`. The `optimizeDeps` workaround from spec 001 is no longer needed and is removed. Looks the same at 390 and 1280 px.
 - [ ] Phase 1
 - [ ] Phase 2
 - [ ] Phase 3
