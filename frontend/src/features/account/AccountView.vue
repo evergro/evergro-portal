@@ -41,7 +41,7 @@ const rows = [
       </div>
     </AsyncState>
     </template>
-    <CustomerList class="mb-5" />
+    <CustomerList class="mb-5 md:hidden" />
     <AppCard class="!py-1">
       <ListRow v-for="row in rows" :key="row.to" v-bind="row" />
       <div class="md:hidden"><ListRow label="Log out" icon="logout" danger @click="confirmOpen = true" /></div>

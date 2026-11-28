@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { Dropdown } from "frappe-ui";
-import { switchCustomer, useCustomers } from "@/data/useCustomers";
+import { useCustomers } from "@/data/useCustomers";
 import { useProfile } from "@/data/useProfile";
 import { logout } from "@/config/session";
 import AppIcon from "./AppIcon.vue";
 import ConfirmDialog from "./ConfirmDialog.vue";
+import SwitchCustomerDialog from "./SwitchCustomerDialog.vue";
 import UserAvatar from "./UserAvatar.vue";
 
 // The one place the person and the customer they act for are shown, and where they switch customer or log out.
@@ -15,30 +16,19 @@ defineProps<{ variant: "sidebar" | "avatar" }>();
 const profile = useProfile();
 const customers = useCustomers();
 const confirmOpen = ref(false);
+const switchOpen = ref(false);
 
-const options = computed(() => {
-  const list = customers.data ?? [];
-  const customerGroup =
-    list.length > 1
-      ? [
-          {
-            group: "Customer",
-            options: list.map((customer) => ({
-              label: customer.name,
-              selected: customer.isActive,
-              onClick: () => {
-                if (!customer.isActive) switchCustomer(customer.id, customer.name);
-              },
-            })),
-          },
-        ]
-      : [];
-  return [
-    ...customerGroup,
+const hasSeveralCustomers = computed(() => (customers.data?.length ?? 0) > 1);
+
+// The first row says which customer is current. A second popup does the switching.
+const options = computed(() => [
+  { label: profile.data?.customerName ?? "", description: "Current customer", selected: true },
+  ...(hasSeveralCustomers.value ? [{ label: "Switch customer", onClick: () => (switchOpen.value = true) }] : []),
+  { group: "", hideLabel: true, options: [
     { label: "Account", route: "/portal/account" },
     { label: "Log out", theme: "red" as const, onClick: () => (confirmOpen.value = true) },
-  ];
-});
+  ] },
+]);
 </script>
 
 <template>
@@ -68,6 +58,7 @@ const options = computed(() => {
         </button>
       </template>
     </Dropdown>
+    <SwitchCustomerDialog :open="switchOpen" @close="switchOpen = false" />
     <ConfirmDialog :open="confirmOpen" @close="confirmOpen = false" @confirm="logout" />
   </div>
 </template>
