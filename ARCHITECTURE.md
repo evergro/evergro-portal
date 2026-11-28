@@ -82,7 +82,6 @@ A shared doctype is used by more than one Evergro app. Each app creates it only 
 
 | DocType | Field | Why | Status |
 | :--- | :--- | :--- | :--- |
-| `Contact` | `custom_birthday` | No standard birthday field on Contact | Today |
 | `Company` | `custom_whatsapp` | Support WhatsApp number, next to the standard `phone_no` | Planned, 012 |
 | `Paystack Customer Authorization` | `custom_default` | Marks the one active card | Today |
 | `Customer` | `custom_referral_code` | The code a customer shares | Planned, 010 |
@@ -146,6 +145,7 @@ portal/
 │   │   └── extensions.json
 │   ├── e2e/
 │   │   ├── access.spec.ts
+│   │   ├── customers.spec.ts
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   ├── root.spec.ts
@@ -162,10 +162,13 @@ portal/
 │   │   │   ├── BeforeAfter.vue
 │   │   │   ├── BottomTabBar.vue
 │   │   │   ├── ConfirmDialog.vue
+│   │   │   ├── CustomerSwitcher.vue
 │   │   │   ├── ListRow.vue
 │   │   │   ├── PageHeader.vue
 │   │   │   ├── SideNav.vue
 │   │   │   ├── StatusBadge.vue
+│   │   │   ├── SwitchingScreen.test.ts
+│   │   │   ├── SwitchingScreen.vue
 │   │   │   ├── ThumbPage.vue
 │   │   │   ├── ToastMessage.vue
 │   │   │   ├── ToggleSwitch.vue
@@ -176,7 +179,11 @@ portal/
 │   │   │   ├── navigation.ts
 │   │   │   └── session.ts
 │   │   ├── data/
-│   │   │   └── useProfile.ts
+│   │   │   ├── useCustomers.test.ts
+│   │   │   ├── useCustomers.ts
+│   │   │   ├── useProfile.test.ts
+│   │   │   ├── useProfile.ts
+│   │   │   └── useSwitching.ts
 │   │   ├── features/
 │   │   │   ├── account/
 │   │   │   ├── home/
@@ -193,7 +200,9 @@ portal/
 │   │   │   ├── noMockImports.test.ts
 │   │   │   └── promoApi.ts
 │   │   ├── types/
-│   │   │   └── index.ts
+│   │   │   ├── index.ts
+│   │   │   ├── keys.json
+│   │   │   └── keys.test.ts
 │   │   ├── App.vue
 │   │   ├── index.css
 │   │   ├── main.ts
@@ -228,7 +237,8 @@ portal/
 │   ├── fixtures/
 │   │   └── custom_field.json
 │   ├── patches/
-│   │   └── __init__.py
+│   │   ├── __init__.py
+│   │   └── copy_contact_profile_to_user.py
 │   ├── public/
 │   │   ├── css/
 │   │   ├── images/
@@ -240,6 +250,11 @@ portal/
 │   │       ├── assets/
 │   │       ├── favicon.svg
 │   │       └── index.html
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── customer.py
+│   │   ├── profile.py
+│   │   └── serializers.py
 │   ├── templates/
 │   │   ├── includes/
 │   │   ├── pages/
@@ -247,8 +262,15 @@ portal/
 │   │   └── __init__.py
 │   ├── tests/
 │   │   ├── __init__.py
+│   │   ├── test_api_guard.py
 │   │   ├── test_boot.py
-│   │   └── test_routing.py
+│   │   ├── test_customer_lookup.py
+│   │   ├── test_fixtures.py
+│   │   ├── test_patches.py
+│   │   ├── test_profile.py
+│   │   ├── test_routing.py
+│   │   ├── test_serializers.py
+│   │   └── utils.py
 │   ├── www/
 │   │   ├── portal/
 │   │   │   ├── index.html

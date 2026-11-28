@@ -1,0 +1,191 @@
+{
+  "Visit": [
+    "id",
+    "date",
+    "month",
+    "day",
+    "timeWindow",
+    "property",
+    "service",
+    "status",
+    "arrival",
+    "finish",
+    "summary",
+    "notes",
+    "reason",
+    "newDate",
+    "beforePhoto",
+    "afterPhoto",
+    "tasks",
+    "team",
+    "teamNote"
+  ],
+  "Property": [
+    "id",
+    "address",
+    "photo",
+    "lastVisit",
+    "plan"
+  ],
+  "Transaction": [
+    "id",
+    "date",
+    "amount",
+    "status",
+    "type"
+  ],
+  "PaymentCard": [
+    "type",
+    "last4",
+    "expiry",
+    "cardholder"
+  ],
+  "CheckoutLineItem": [
+    "id",
+    "name",
+    "description",
+    "quantity",
+    "unitPrice"
+  ],
+  "CheckoutOrder": [
+    "invoiceNumber",
+    "propertyAddress",
+    "billingAddress",
+    "serviceDate",
+    "customer",
+    "lineItems",
+    "discountLabel",
+    "discountAmount",
+    "savedCards"
+  ],
+  "NotificationSettings": [
+    "reminders",
+    "completed",
+    "invoices",
+    "promotions",
+    "referrals"
+  ],
+  "Customer": [
+    "name",
+    "firstName",
+    "customerName",
+    "email",
+    "phone",
+    "birthday",
+    "since",
+    "avatar",
+    "image"
+  ],
+  "CustomerAccount": [
+    "id",
+    "name",
+    "isActive"
+  ],
+  "Referral": [
+    "name",
+    "month",
+    "status",
+    "reward"
+  ],
+  "ReferralSummary": [
+    "code",
+    "url",
+    "goal",
+    "rewardPerReferral",
+    "bonus",
+    "referrals"
+  ],
+  "Campaign": [
+    "slug",
+    "name",
+    "headline",
+    "highlight",
+    "terms",
+    "tagline",
+    "badges",
+    "discountPercent",
+    "heroImage",
+    "bannerTitle",
+    "bannerText"
+  ],
+  "PricingTier": [
+    "id",
+    "name",
+    "description",
+    "zone"
+  ],
+  "PricingBundle": [
+    "id",
+    "name",
+    "tagline",
+    "includes",
+    "prices"
+  ],
+  "LayoutZone": [
+    "id",
+    "label",
+    "rects"
+  ],
+  "HouseLayout": [
+    "id",
+    "name",
+    "description",
+    "house",
+    "gate",
+    "zones"
+  ],
+  "PromoStep": [
+    "id",
+    "label"
+  ],
+  "FaqItem": [
+    "q",
+    "a"
+  ],
+  "GuideOption": [
+    "id",
+    "label",
+    "hint"
+  ],
+  "GuideQuestion": [
+    "id",
+    "kind",
+    "title",
+    "subtitle",
+    "options",
+    "why",
+    "edge"
+  ],
+  "IntroSlide": [
+    "id",
+    "title",
+    "text",
+    "image"
+  ],
+  "PlanOffer": [
+    "id",
+    "name",
+    "tagline",
+    "cadence",
+    "cutsPerMonth",
+    "bundleId",
+    "includes",
+    "fertiliser",
+    "monthly",
+    "firstMonth",
+    "saving"
+  ],
+  "PlanRecommendation": [
+    "offers",
+    "recommendedId",
+    "reasons"
+  ],
+  "MemberPromo": [
+    "id",
+    "badge",
+    "title",
+    "text",
+    "cta",
+    "confirmation"
+  ]
+}

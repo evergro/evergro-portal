@@ -38,7 +38,7 @@ Always test the built version before you say a change is done. The dev server an
 ## 5. Run the tests
 
 1. In `frontend/`, run `npm test` for the component tests (Vitest).
-2. Run `npx playwright install chromium` once, then `npm run test:e2e` for the browser tests. They need a test customer: set `E2E_CUSTOMER_EMAIL`, `E2E_CUSTOMER_PASSWORD` and `E2E_CUSTOMER_NAME`, and for the staff test `E2E_STAFF_EMAIL` and `E2E_STAFF_PASSWORD`. A test that needs an account that is not set is skipped.
+2. Run `npx playwright install chromium` once, then `npm run test:e2e` for the browser tests. They need logins, which come from environment variables or from the file `~/.config/evergro/e2e.env` (outside the repo, `chmod 600`; set `E2E_ENV_FILE` to use another path). The staff test uses `E2E_STAFF_EMAIL` and `E2E_STAFF_PASSWORD`. The customer tests use `E2E_CUSTOMER_EMAIL`, `E2E_CUSTOMER_PASSWORD` and `E2E_CUSTOMER_NAME`. `E2E_CUSTOMER_NAME` is the person's name and `E2E_CUSTOMER_CUSTOMER_NAME` the customer's. The switch tests use a person with two customers: `E2E_MULTI_EMAIL`, `E2E_MULTI_PASSWORD`, `E2E_MULTI_NAME` (the person), `E2E_MULTI_FIRST_CUSTOMER` (the customer that is first by name) and `E2E_MULTI_SECOND_CUSTOMER`. A test that needs a login that is not set is skipped. Never put a password in a file in the repo.
 3. Run `bench --site evergro.local run-tests --app portal` for the backend. If it says "Testing is disabled for the site", run `bench --site evergro.local set-config allow_tests true`.
 
 > **Note:** On a server without a desktop, Chromium needs the `libasound2t64` package (`sudo apt install libasound2t64`). Without it the browser tests fail with "error while loading shared libraries: libasound.so.2".

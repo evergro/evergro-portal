@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProfile } from "@/data/useProfile";
+import CustomerSwitcher from "./CustomerSwitcher.vue";
 import AppIcon from "./AppIcon.vue";
 import UserAvatar from "./UserAvatar.vue";
 
@@ -30,7 +31,10 @@ const isSupport = computed(() => route.path === "/portal/support");
       <div class="hidden min-w-56 items-center gap-3 md:flex">
         <template v-if="profile.data">
           <UserAvatar :avatar="profile.data.avatar" :image="profile.data.image" class="size-10 rounded-full text-sm" />
-          <span class="text-sm font-bold text-primary">{{ profile.data.name }}</span>
+          <div>
+            <p class="text-sm font-bold text-primary">{{ profile.data.name }}</p>
+            <CustomerSwitcher />
+          </div>
         </template>
       </div>
       <div class="flex flex-1 items-center gap-2 md:justify-center">

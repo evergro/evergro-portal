@@ -6,9 +6,9 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 
 | Doctype | Used for | Access |
 | :--- | :--- | :--- |
-| `User` | Login, picture, `user_type = Website User`, role `Customer` | Read. Password change through the standard helper |
-| `Customer` | Name, "customer since" (`creation`), `portal_users` rows that link the login to the customer | Read |
-| `Contact` | Mobile number, email, birthday (`custom_birthday`) | Read, write mobile and birthday |
+| `User` | The person: login, `full_name`, `first_name`, `mobile_no`, `birth_date`, `user_image`, `user_type = Website User`, role `Customer` | Read, write mobile and birthday. Password change through the standard helper |
+| `Customer` | Name, "customer since" (`creation`), `portal_users` rows that link the login to the customer (one login can have several customers) | Read |
+| `Contact` | Not used for the profile. A patch copies its birthday, mobile and photo into blank `User` fields (spec 003 Phase 6) | None |
 | `Address` (linked to the customer) | A property | Read, write access notes |
 | `Subscription`, `Subscription Plan` | The plan on a property | Read |
 | `Sales Invoice`, `Payment Entry` | Billing history and Pay now | Read |
@@ -85,7 +85,6 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 | Doctype | Field | Type | Why | Spec |
 | :--- | :--- | :--- | :--- | :--- |
-| `Contact` | `custom_birthday` | Date | Exists | 007 |
 | `Company` | `custom_whatsapp` | Data | Company has a phone field but no WhatsApp field | 012 |
 | `Paystack Customer Authorization` | `custom_default` | Check | Exists | 009 |
 | `Customer` | `custom_referral_code` | Data, unique, read only | The code a customer shares | 010 |

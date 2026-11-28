@@ -1,16 +1,27 @@
 import { type Page } from '@playwright/test'
 
-export type Account = { email: string; password: string; name?: string }
+// `name` is the person's name (the User's), which is not the customer's name
+export type Account = { email: string; password: string; name?: string; customerName?: string }
 
 // Credentials come from the environment so no password is stored in the repo.
 export const customer: Account = {
   email: process.env.E2E_CUSTOMER_EMAIL ?? '',
   password: process.env.E2E_CUSTOMER_PASSWORD ?? '',
   name: process.env.E2E_CUSTOMER_NAME ?? '',
+  customerName: process.env.E2E_CUSTOMER_CUSTOMER_NAME ?? '',
 }
 export const staff: Account = {
   email: process.env.E2E_STAFF_EMAIL ?? '',
   password: process.env.E2E_STAFF_PASSWORD ?? '',
+}
+
+// One person (the User) who belongs to two customers. `firstCustomer` is active first (first by name), `secondCustomer` the other.
+export const multiple = {
+  email: process.env.E2E_MULTI_EMAIL ?? '',
+  password: process.env.E2E_MULTI_PASSWORD ?? '',
+  name: process.env.E2E_MULTI_NAME ?? '',
+  firstCustomer: process.env.E2E_MULTI_FIRST_CUSTOMER ?? '',
+  secondCustomer: process.env.E2E_MULTI_SECOND_CUSTOMER ?? '',
 }
 
 export async function login(page: Page, account: Account, path = '/login') {

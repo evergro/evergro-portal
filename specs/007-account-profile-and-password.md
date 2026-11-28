@@ -19,8 +19,8 @@ A customer sees their name, email, phone, birthday and "customer since", edits w
 
 | # | Decision | Choice |
 | :--- | :--- | :--- |
-| 1 | Sources | Name and `since` from `Customer` (`customer_name`, `creation`). Phone from `Contact.mobile_no`. Birthday from `Contact.custom_birthday`. Email from the `User` (the login). Picture from `User.user_image` |
-| 2 | Editable | Phone and birthday. Email is the login, so it is read only. The customer's name is read only because billing records use it. Both change through Support |
+| 1 | Sources | The person is the `User` (spec 003 Phase 6): name (`full_name`, `first_name`), email, phone (`mobile_no`), birthday (`birth_date`) and picture (`user_image`). The customer only gives `customerName` and `since` (`customer_name`, `creation`). The `Contact` is not used |
+| 2 | Editable | Phone and birthday, saved on the `User`. Email is the login, so it is read only. The name is read only. Both change through Support |
 | 3 | Avatar | Initials when there is no picture. Picture upload is its own phase |
 | 4 | Password | Check the old password, check strength with Frappe's own checker, then set the new one. The same session stays logged in |
 | 5 | Validation | On the server first, then on the screen. Plain English messages next to the field |

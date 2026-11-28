@@ -9,6 +9,7 @@ import StatusBadge from "@/components/StatusBadge.vue";
 import { getLastVisit, getNextVisit } from "@/services/api";
 import { useProfile } from "@/data/useProfile";
 import AsyncState from "@/components/AsyncState.vue";
+import CustomerSwitcher from "@/components/CustomerSwitcher.vue";
 import UserAvatar from "@/components/UserAvatar.vue";
 import type { Customer, Visit } from "@/types";
 
@@ -43,7 +44,8 @@ onMounted(async () => {
       <div v-if="customer.data" class="mb-7 flex items-center justify-between">
         <div>
           <p class="text-sm font-bold text-primary/50">Good morning</p>
-          <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Hi {{ customer.data.name.split(" ")[0] }}</h1>
+          <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Hi {{ customer.data.firstName }}</h1>
+          <CustomerSwitcher class="mt-1" />
         </div>
         <UserAvatar :avatar="customer.data.avatar" :image="customer.data.image" class="size-12 rounded-full text-sm md:hidden" />
       </div>

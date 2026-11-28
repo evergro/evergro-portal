@@ -136,9 +136,7 @@ website_route_rules = [
 fixtures = [
 	{
 		"doctype": "Custom Field",
-		"filters": [
-			["name", "in", ["Contact-custom_birthday", "Paystack Customer Authorization-custom_default"]]
-		],
+		"filters": [["name", "in", ["Paystack Customer Authorization-custom_default"]]],
 	}
 ]
 # override_doctype_class = {

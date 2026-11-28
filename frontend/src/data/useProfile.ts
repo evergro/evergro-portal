@@ -3,13 +3,17 @@ import { config } from "@/config/env";
 import { getCustomer } from "@/services/api";
 import type { Customer } from "@/types";
 
+let profile: ReturnType<typeof createResource<Customer>> | undefined;
+
+// One shared resource, so the header and the Account screen are served by one request.
+// No `cache` option: the browser cache is not keyed by customer, and a login can switch customers
 export function useProfile() {
-  return createResource<Customer>({
+  profile ??= createResource<Customer>({
     url: `${config.apiPath}.get_profile`,
     method: "GET",
-    cache: ["portal", "profile"],
     auto: true,
     // One flag, VITE_USE_MOCK_API, switches the whole app to the mocks
     ...(config.useMockApi ? { resourceFetcher: getCustomer } : {}),
   });
+  return profile;
 }

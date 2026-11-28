@@ -6,6 +6,7 @@ import MemberPromoPopup from "@/features/promo/components/MemberPromoPopup.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import SideNav from "@/components/SideNav.vue";
+import SwitchingScreen from "@/components/SwitchingScreen.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
 import { logout } from "@/config/session";
 
@@ -40,5 +41,6 @@ function claimed(message: string) {
     <ConfirmDialog :open="confirmOpen" @close="confirmOpen = false" @confirm="logout" />
     <MemberPromoPopup v-if="route.path === '/portal'" @claimed="claimed" />
     <ToastMessage :message="toast" />
+    <SwitchingScreen />
   </div>
 </template>

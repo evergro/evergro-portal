@@ -75,12 +75,20 @@ export interface NotificationSettings {
 
 export interface Customer {
   name: string;
+  firstName: string;
+  customerName: string;
   email: string;
   phone: string;
   birthday: string;
   since: string;
   avatar: string;
   image: string | null;
+}
+
+export interface CustomerAccount {
+  id: string;
+  name: string;
+  isActive: boolean;
 }
 
 export interface Referral {
