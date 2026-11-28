@@ -260,7 +260,9 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
   - The List and Calendar toggle shows at every width. The left column shows the list with its filters, or the calendar with its legend, never both. From `lg` the page is the screen height and each column scrolls on its own (`overflow-y-auto`), so the page itself does not scroll.
   - Playwright: 2 new tests (one view at a time, with a refresh; the two columns scroll on their own and the page does not). The calendar tests now switch to Calendar first. `schedule.spec.ts` 13 passed.
   - Still to do: Phase 8 (load past visits on scroll) and Phase 9 (rate us). The Phase 6 screenshots show the old desktop layout and need retaking after Phase 9.
-- [ ] Phase 8
+- [x] Phase 8 (2026-11-28)
+  - **Show more** is gone. A marker at the end of the list (`IntersectionObserver`) asks for the next page of past visits when it scrolls into view. It observes again after each page, so a page that does not fill the screen keeps loading. "Loading older visits…" shows while a page loads. Order is unchanged: **Coming up** first, next visit on top, then past visits newest first.
+  - Vitest: the end in view asks for more; no more pages or a page loading does not. Playwright: the list starts with **Coming up**, has no Show more, and scrolling to the end requests the next page.
 - [ ] Phase 9
 - [x] Phase 10 (2026-11-28)
   - `portal/overrides/subscription.py` (`EvergroSubscription`) and `override_doctype_class` in `hooks.py`. No other installed app overrides `Subscription`. Only `cancel_subscription` changes: both sides of the comparison are dates.

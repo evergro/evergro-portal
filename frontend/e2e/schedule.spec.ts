@@ -96,6 +96,17 @@ async function showCalendar(page: Page) {
 const monthTitle = (page: Page) => page.getByTestId('calendar-month')
 const thisMonth = () => new Date().toLocaleDateString('en-ZA', { month: 'long', year: 'numeric' })
 
+test('the list starts with the next visit and loads older ones by itself at the end', async ({ page }) => {
+  await openSchedule(page, laptop)
+  const firstGroup = list(page).locator('section').first()
+  await expect(firstGroup.locator('p').first()).toHaveText('Coming up')
+  await expect(firstGroup.locator('article').first()).toContainText('Upcoming')
+  await expect(page.getByRole('button', { name: 'Show more' })).toHaveCount(0)
+  const nextPage = page.waitForRequest(/get_visits.*start=20/)
+  await page.getByTestId('schedule-browse').evaluate((element) => element.scrollTo(0, element.scrollHeight))
+  await nextPage
+})
+
 test.describe('one view at a time', () => {
   test('on a laptop the list and its filters, or the calendar, never both', async ({ page }) => {
     await openSchedule(page, laptop)

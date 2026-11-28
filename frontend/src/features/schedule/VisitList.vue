@@ -1,11 +1,26 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import AppButton from "@/components/AppButton.vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { Visit } from "@/types";
 import VisitCard from "./VisitCard.vue";
 
 const props = defineProps<{ visits: Visit[]; selectedId?: string | null; hasMore: boolean; loading: boolean }>();
-defineEmits<{ loadMore: [] }>();
+const emit = defineEmits<{ loadMore: [] }>();
+
+// Past visits load by themselves when the end of the list scrolls into view
+const end = ref<HTMLElement>();
+const observer = new IntersectionObserver((entries) => {
+  if (entries.some((entry) => entry.isIntersecting) && props.hasMore && !props.loading) emit("loadMore");
+});
+// Observing again after each page reports the end at once if it is still on screen, so a short page keeps loading
+watch(
+  [end, () => props.loading],
+  ([element, loading]) => {
+    observer.disconnect();
+    if (element && !loading) observer.observe(element);
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => observer.disconnect());
 
 // Upcoming visits under "Coming up", soonest first. The rest by month, newest first, as the API sends them.
 const groups = computed(() => {
@@ -28,8 +43,8 @@ const groups = computed(() => {
         <VisitCard v-for="visit in group.visits" :key="visit.id" :visit="visit" :selected="visit.id === selectedId" />
       </div>
     </section>
-    <AppButton v-if="hasMore" variant="secondary" class="w-full" :disabled="loading" @click="$emit('loadMore')">
-      {{ loading ? "Loading…" : "Show more" }}
-    </AppButton>
+    <div v-if="hasMore" ref="end" class="py-4 text-center text-sm font-bold text-primary/50" role="status">
+      {{ loading ? "Loading older visits…" : "" }}
+    </div>
   </div>
 </template>

@@ -2,6 +2,17 @@ import { mount, RouterLinkStub } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("vue-router", () => ({ useRoute: () => ({ query: {} }) }));
+
+// jsdom has no IntersectionObserver. This one lets a test say the end of the list came into view.
+let reportEnd: (isIntersecting: boolean) => void = () => {};
+class FakeObserver {
+  constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+    reportEnd = (isIntersecting) => callback([{ isIntersecting }]);
+  }
+  observe() {}
+  disconnect() {}
+}
+vi.stubGlobal("IntersectionObserver", FakeObserver);
 import type { Visit, VisitStatus } from "@/types";
 import VisitList from "./VisitList.vue";
 
@@ -17,9 +28,9 @@ const visit = (id: string, month: string, status: VisitStatus): Visit => ({
   status,
 });
 
-function render(visits: Visit[], hasMore = false) {
+function render(visits: Visit[], hasMore = false, loading = false) {
   return mount(VisitList, {
-    props: { visits, hasMore, loading: false, selectedId: "b" },
+    props: { visits, hasMore, loading, selectedId: "b" },
     global: { stubs: { RouterLink: RouterLinkStub } },
   });
 }
@@ -44,10 +55,19 @@ describe("VisitList", () => {
     expect(wrapper.find('[data-visit-id="a"] a').attributes("aria-current")).toBeUndefined();
   });
 
-  it("shows Show more only when there are more pages", async () => {
-    expect(render([visit("a", "May 2026", "Completed")]).text()).not.toContain("Show more");
+  it("asks for more when the end of the list comes into view and there are more", () => {
     const wrapper = render([visit("a", "May 2026", "Completed")], true);
-    await wrapper.find("button").trigger("click");
+    reportEnd(true);
     expect(wrapper.emitted("loadMore")).toHaveLength(1);
+  });
+
+  it("does not ask for more when there are no more, or while a page is loading", () => {
+    const done = render([visit("a", "May 2026", "Completed")], false);
+    reportEnd(true);
+    expect(done.emitted("loadMore")).toBeUndefined();
+    const busy = render([visit("a", "May 2026", "Completed")], true, true);
+    reportEnd(true);
+    expect(busy.emitted("loadMore")).toBeUndefined();
+    expect(busy.text()).toContain("Loading older visits");
   });
 });
