@@ -77,8 +77,8 @@ def get_demo_subscription(customer: str, plan: str) -> str:
 	if existing:
 		return existing[0]
 	name = make_subscription(customer, plan)
-	# Cancelled so it never invoices. ERPNext's cancel_subscription fails on a new subscription (it compares text with a date).
-	frappe.db.set_value("Subscription", name, {"status": "Cancelled", "cancelation_date": nowdate()})
+	# Cancelled so it never invoices
+	frappe.get_doc("Subscription", name).cancel_subscription()
 	return name
 
 

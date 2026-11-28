@@ -274,3 +274,6 @@ after_migrate = "portal.install.check_shared_doctypes"
 # A customer reads only their own Service Visits, and through them its private photos
 has_permission = {"Service Visit": "portal.permissions.has_service_visit_permission"}
 permission_query_conditions = {"Service Visit": "portal.permissions.get_service_visit_conditions"}
+
+# Fixes cancelling a subscription in Desk on ERPNext v15 (spec 006, Decision 20)
+override_doctype_class = {"Subscription": "portal.overrides.subscription.EvergroSubscription"}

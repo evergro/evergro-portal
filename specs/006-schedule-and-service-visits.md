@@ -259,4 +259,7 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
 - [ ] Phase 7
 - [ ] Phase 8
 - [ ] Phase 9
-- [ ] Phase 10
+- [x] Phase 10 (2026-11-28)
+  - `portal/overrides/subscription.py` (`EvergroSubscription`) and `override_doctype_class` in `hooks.py`. No other installed app overrides `Subscription`. Only `cancel_subscription` changes: both sides of the comparison are dates.
+  - Test `test_subscription_override.py` failed first with `TypeError: '>=' not supported between instances of 'str' and 'datetime.date'`, then passed with the override.
+  - Hand check in Desk as staff: **Actions** > **Cancel Subscription** > **Yes** on an active subscription now saves it as Cancelled with today's date (it failed before). The demo seed now uses the normal cancel instead of setting the status directly.
