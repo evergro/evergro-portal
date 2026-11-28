@@ -1,7 +1,7 @@
 # Frontend foundation and config
 
 Date: 2026-11-23
-Status: **Draft.** Changed 2026-11-27 (Tailwind 3 and `frappe-ui` components). Everything that makes the built app talk to Frappe as the logged-in customer.
+Status: **Done on evergro.local.** Changed 2026-11-27 (Tailwind 3 and `frappe-ui` components). Everything that makes the built app talk to Frappe as the logged-in customer.
 
 ## Problem
 
@@ -29,9 +29,9 @@ Status: **Draft.** Changed 2026-11-27 (Tailwind 3 and `frappe-ui` components). E
 | 1 | What to use from `frappe-ui` | Data: `createResource`, `createListResource`, `call`, `setConfig`, `frappeRequest`. UI: Tailwind 3 with the `frappe-ui` preset and `style.css`. Use a `frappe-ui` component when we have none for the job, or when it does more than ours, fits the Evergro theme and makes the layout easier |
 | 2 | Where data lives | One composable for each kind of data in `src/data/`. Views bind to the resource (`data`, `loading`, `error`, `reload`) and never call `fetch` |
 | 3 | Mock vs real | One flag, `VITE_USE_MOCK_API`. `src/services/api.ts` exports each function from the real composable, or from the mock while a screen is not migrated. The flag is `false` in `.env.development` and `.env.production` |
-| 4 | Build output | Vite builds to `portal/public/portal`. Assets are served by Frappe at `/assets/portal/portal/`. The built `index.html` is copied to `portal/www/portal/index.html` so Frappe can render it as a template |
-| 5 | CSRF and boot data | `www/portal.py` puts `csrf_token` in `context.boot`. The `frappe-ui/vite` plugin turns that into `window.csrf_token` in the built page. In dev, `main.ts` fetches the same values from a developer-mode-only method |
-| 6 | One SPA host page for three prefixes | Route rules send `/portal/*`, `/promo/*` and `/start/*` to the page `portal`. Only `/portal/*` requires login |
+| 4 | Build output | Vite builds to `portal/public/portal`. Assets are served by Frappe at `/assets/portal/portal/`. Frappe renders the hand-written `portal/www/portal/index.html`, which reads the script and CSS names from the Vite manifest (Phase 0). Vite's own `index.html` is not used in production |
+| 5 | CSRF and boot data | `www/portal/index.py` puts `csrf_token` in `context.boot` and `www/portal/index.html` prints it as `window.csrf_token`. In dev, `main.ts` fetches the same values from the developer-mode-only method `get_context_for_dev` |
+| 6 | One SPA host page for three prefixes | Route rules send `/portal/*`, `/start/*` and the bare `/promo` to the page `portal` (`/promo/<campaign>` waits for spec 013, because `frappe_paystack` serves `/promo/summer-special`). Only `/portal/*` requires login |
 | 7 | Base URL | `/assets/portal/portal/` in a build, `/` in dev |
 
 ## Code
@@ -135,18 +135,12 @@ import frappeui from "frappe-ui/vite";
 export default defineConfig(({ command }) => ({
   base: command === "build" ? "/assets/portal/portal/" : "/",
   plugins: [
-    frappeui({
-      frontendRoute: "/portal",
-      lucideIcons: false,
-      buildConfig: {
-        outDir: path.resolve(__dirname, "../portal/public/portal"),
-        indexHtmlPath: path.resolve(__dirname, "../portal/www/portal.html"),
-        baseUrl: "/assets/portal/portal/",
-      },
-    }),
+    // The page is rendered by Jinja, so the plugin must not rewrite index.html or the build output
+    frappeui({ frontendRoute: "/portal", jinjaBootData: false, buildConfig: false }),
     vue(),
   ],
-  server: { host: "0.0.0.0", port: 8080, strictPort: true },
+  server: { host: "0.0.0.0", port: 8080, strictPort: true, allowedHosts: ["evergro.local"] },
+  build: { outDir: "../portal/public/portal", manifest: true },
 }));
 ```
 
@@ -239,4 +233,4 @@ None. If Phase 0 shows the page is already served some other way that works, kee
   - The flag `VITE_USE_MOCK_API` works inside `useProfile`: when `true` it passes the mock `getCustomer` as that resource's `resourceFetcher`. It is `false` in both env files. Each later composable follows the same pattern.
   - `AsyncState.vue` (loading, error with retry, empty) wraps the profile greeting on Home and the profile header on Account. Vitest runs only `src/**/*.test.ts` (`npm test`), so it does not pick up the Playwright specs: 4 `AsyncState` tests and the import guard, which fails when a feature or component file imports a mock file (checked by adding one).
 - [x] Phase 4 (2026-11-28). `logout()` and `goToLogin()` are in `src/config/session.ts`. `logout()` calls the Frappe `logout` method and then goes to `/`. `AppShell` and `AccountView` both used their own `useCall` copy that went to `/login`, and now share `logout()`. `e2e/session.spec.ts`: logout from the account page ends on `/`, and `/portal` then goes to `/login?redirect-to=/portal`. With the cookies cleared on `/portal/schedule`, the next profile request answers 403 and the app ends on `/login?redirect-to=` for the schedule or account page. Which page it names depends on whether the 403 lands before or after the click.
-- [ ] Phase 5
+- [x] Phase 5 (2026-11-28). `window.csrf_token` is typed by `frappe-ui`, so `vite-env.d.ts` needs nothing and `npm run typecheck` passes with `lib` and `target` at ES2022. `frontend/README.md` now points to `AGENTS.md` and the docs. `docs/development/run-locally.md` covers dev, build and all three test runners, and `first-contribution.md` and `how-it-works.md` are updated.

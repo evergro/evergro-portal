@@ -148,7 +148,8 @@ portal/
 │   │   ├── access.spec.ts
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
-│   │   └── root.spec.ts
+│   │   ├── root.spec.ts
+│   │   └── session.spec.ts
 │   ├── public/
 │   │   └── favicon.svg
 │   ├── src/
