@@ -5,11 +5,12 @@ import AppCard from "@/components/AppCard.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import ListRow from "@/components/ListRow.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
-import { getCustomer } from "@/services/mockApi";
+import { useProfile } from "@/data/useProfile";
+import UserAvatar from "@/components/UserAvatar.vue";
 import type { Customer } from "@/types";
 import { useCall } from 'frappe-ui';
 
-const customer = ref<Customer>();
+const customer = useProfile();
 const confirmOpen = ref(false);
 const toast = ref("");
 const rows = [
@@ -21,7 +22,6 @@ const rows = [
   { label: "Notification Settings", icon: "bell", to: "/portal/account/notifications" },
 ];
 
-onMounted(async () => (customer.value = await getCustomer()));
 const logout = useCall({
   // confirmOpen.value = false;
   // sessionStorage.clear();
@@ -38,11 +38,11 @@ const logout = useCall({
 <template>
   <ThumbPage max-width="max-w-3xl">
     <template #top>
-    <div v-if="customer" class="flex items-center gap-4">
-      <span class="grid size-20 place-items-center rounded-3xl bg-primary text-xl font-black text-white shadow-lg shadow-primary/15">{{ customer.avatar }}</span>
+    <div v-if="customer.data" class="flex items-center gap-4">
+      <UserAvatar :avatar="customer.data.avatar" :image="customer.data.image" class="size-20 rounded-3xl text-xl font-black shadow-lg shadow-primary/15" />
       <div>
-        <h1 class="text-2xl font-black tracking-tight text-primary md:text-3xl">{{ customer.name }}</h1>
-        <p class="mt-1 text-sm text-stone-500">Evergro customer since {{ customer.since }}</p>
+        <h1 class="text-2xl font-black tracking-tight text-primary md:text-3xl">{{ customer.data.name }}</h1>
+        <p class="mt-1 text-sm text-stone-500">Evergro customer since {{ customer.data.since }}</p>
       </div>
     </div>
     </template>

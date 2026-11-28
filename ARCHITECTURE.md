@@ -146,6 +146,7 @@ portal/
 │   │   └── extensions.json
 │   ├── e2e/
 │   │   ├── access.spec.ts
+│   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   └── root.spec.ts
 │   ├── public/
@@ -164,9 +165,15 @@ portal/
 │   │   │   ├── StatusBadge.vue
 │   │   │   ├── ThumbPage.vue
 │   │   │   ├── ToastMessage.vue
-│   │   │   └── ToggleSwitch.vue
+│   │   │   ├── ToggleSwitch.vue
+│   │   │   └── UserAvatar.vue
 │   │   ├── config/
-│   │   │   └── navigation.ts
+│   │   │   ├── boot.ts
+│   │   │   ├── env.ts
+│   │   │   ├── navigation.ts
+│   │   │   └── session.ts
+│   │   ├── data/
+│   │   │   └── useProfile.ts
 │   │   ├── features/
 │   │   │   ├── account/
 │   │   │   ├── home/
@@ -189,6 +196,8 @@ portal/
 │   ├── test-results/
 │   │   └── .last-run.json
 │   ├── .claudeignore
+│   ├── .env.development
+│   ├── .env.production
 │   ├── .gitattributes
 │   ├── .gitignore
 │   ├── .mise.toml
@@ -198,7 +207,6 @@ portal/
 │   ├── package-lock.json
 │   ├── package.json
 │   ├── playwright.config.ts
-│   ├── pnpm-lock.yaml
 │   ├── postcss.config.js
 │   ├── README.md
 │   ├── tailwind.config.js
@@ -234,6 +242,7 @@ portal/
 │   │   └── __init__.py
 │   ├── tests/
 │   │   ├── __init__.py
+│   │   ├── test_boot.py
 │   │   └── test_routing.py
 │   ├── www/
 │   │   ├── portal/
