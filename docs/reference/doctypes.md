@@ -38,6 +38,12 @@ One trip to a customer's property. Shared with the planned crew app (`evergro_fi
 
 Permissions: System Manager has full access. The `Customer` role can read, and the hooks in `portal/permissions.py` narrow that to the customer's own visits, so Frappe serves a visit's private photos only to its customer and staff.
 
+## Photos stay in step
+
+A photo added to a `User` (`user_image`), `Contact`, `Customer` or `Lead` (`image`) fills every linked record that has no photo yet. A photo that is already there is never replaced, and removing one spreads nothing. The links are the Contact's `user`, the Customer's **Portal Users**, the Contact's links to a Customer or Lead, and the Customer's `lead_name`.
+
+A person's photo never goes to a `Company` customer or through one to a colleague. A photo added to a `Company` customer (its logo) fills only that company's own people and lead that have no photo. A private photo gets its own `File` row on each record it reaches, so Frappe serves it there. The code is `portal/services/photo_sync.py`, run on save through `doc_events` in `hooks.py` (spec 015).
+
 ## Custom fields today
 
 | Doctype | Field | Type | Why |

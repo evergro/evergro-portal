@@ -278,3 +278,9 @@ permission_query_conditions = {"Service Visit": "portal.permissions.get_service_
 
 # Fixes cancelling a subscription in Desk on ERPNext v15 (spec 006, Decision 20)
 override_doctype_class = {"Subscription": "portal.overrides.subscription.EvergroSubscription"}
+
+# A photo added to one of these fills the linked records that have none (spec 015)
+doc_events = {
+	doctype: {"on_update": "portal.services.photo_sync.sync_photo"}
+	for doctype in ("User", "Contact", "Customer", "Lead")
+}

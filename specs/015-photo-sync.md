@@ -1,7 +1,7 @@
 # Photos stay in step
 
 Date: 2026-11-28
-Status: **In progress.** Asked by the owner on 2026-11-28, built on the spec 006 branch.
+Status: **Done** (2026-11-28), waiting for the owner's check. Asked by the owner on 2026-11-28, built on the spec 006 branch.
 
 ## Problem
 
@@ -37,4 +37,8 @@ When a photo is added to one of these records, every linked record that has no p
 
 ## Progress
 
-- [ ] Phase 1
+- [x] Phase 1 (2026-11-28)
+  - `portal/services/photo_sync.py` (`sync_photo`), run by `doc_events` `on_update` for the four doctypes. A person's photo follows the links record to record; a `Company` customer is never a target and never passed through. A `Company` customer's own photo goes one step, to its Portal Users, linked Contacts and Lead.
+  - The private-copy helper `attach_private_copy` is shared: the spec 003 patch `copy_contact_profile_to_user` now uses it instead of its own copy. Its 5 tests still pass.
+  - Tests: `test_photo_sync.py` 7 tests (a User photo fills Contact, Customer and Lead; it works from the Lead too; a photo that is there is kept; a person's photo skips the business and the colleague; a business logo fills its people with no photo and not the person's own customer; clearing spreads nothing; a private photo gets a File row on each record). Mutation checks: with the hook removed 8 checks fail; without the business-customer guard the colleague test fails. Backend suite 119 passed.
+  - Hand check: a photo saved on the demo Customer filled the person's User and Contact, and the other demo customer stayed empty (then cleared again, because the demo photo address has no file). The demo staff login has no write access to Customer, so the save was run as Administrator through `doc.save()`, the same server path Desk uses.

@@ -110,7 +110,7 @@ A shared doctype is used by more than one Evergro app. Each app creates it only 
 
 ### Scheduled jobs and doc events
 
-None.
+`on_update` of `User`, `Contact`, `Customer` and `Lead` runs `portal.services.photo_sync.sync_photo`: a new photo fills the linked records that have none (spec 015). No scheduled jobs.
 
 ## Security
 
@@ -303,6 +303,7 @@ portal/
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── customer.py
+│   │   ├── photo_sync.py
 │   │   ├── profile.py
 │   │   ├── serializers.py
 │   │   ├── visit_budget.py
@@ -320,6 +321,7 @@ portal/
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_patches.py
+│   │   ├── test_photo_sync.py
 │   │   ├── test_profile.py
 │   │   ├── test_routing.py
 │   │   ├── test_serializers.py
@@ -362,6 +364,7 @@ portal/
 │   ├── 012-support.md
 │   ├── 013-promo-onboarding.md
 │   ├── 014-rename-app.md
+│   ├── 015-photo-sync.md
 │   ├── _template.md
 │   ├── data-model.md
 │   └── README.md
