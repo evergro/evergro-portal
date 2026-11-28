@@ -5,20 +5,20 @@ Status: **Draft.** Every data spec depends on this one.
 
 ## Problem
 
-The screens call functions in `mockApi.ts`. The real methods must return the same data, only ever for the logged-in customer. Today nothing works out who the customer is, and nothing checks that a requested record belongs to them.
+The screens call functions in `mockApi.ts`. The real methods must return the same data or similar, only ever for the logged-in customer. Today nothing works out who the customer is, and nothing checks that a requested record belongs to them.
 
 ## Goal
 
 - Every method in `portal.api.portal` works out the customer from the session.
 - Every method that takes a `name` or `id` checks the record belongs to that customer, and answers "not found" otherwise.
-- Every response has the exact shape of `src/types/index.ts`.
+- Every response has the exact/similar shape of `src/types/index.ts`.
 - A guest cannot call any of these methods.
 
 ## Decisions
 
 | # | Decision | Choice |
 | :--- | :--- | :--- |
-| 1 | Customer lookup | `get_parents_for_user("Customer", frappe.session.user)` from `erpnext.controllers.website_list_for_contact`. It reads the `Portal User` rows on the Customer. Exactly one customer, or a clear error |
+| 1 | Customer lookup | `get_parents_for_user("Customer")` from `erpnext.controllers.website_list_for_contact`. It reads the `Portal User` rows on the Customer for `frappe.session.user`. Exactly one customer, or a clear error |
 | 2 | Ownership | `assert_owns(doctype, name)` for every record id the client sends. A record that is not theirs gives "not found", so ids cannot be guessed |
 | 3 | Guests | Methods use `@frappe.whitelist()` with no `allow_guest`. Only `portal.api.promo` has guest methods, and each is read-only config or rate limited |
 | 4 | File layout | `portal/api/portal.py` holds the thin whitelisted functions. Logic lives in `portal/services/<topic>.py` (visits, properties, payments, profile, notifications, referrals, support), each under 500 lines |
@@ -36,7 +36,7 @@ from frappe import _
 
 
 def get_customer_for_session() -> str:
-	customers = get_parents_for_user("Customer", frappe.session.user)
+	customers = get_parents_for_user("Customer")
 	if len(customers) != 1:
 		frappe.throw(_("Your login is not linked to one customer account."), frappe.PermissionError)
 	return customers[0]
@@ -126,11 +126,17 @@ The mock function names are from `mockApi.ts` and `promoApi.ts` at the time of r
 
 ## Open questions
 
-1. If a person ever has two customers (for example a landlord with two accounts), should they pick one? Default: no, one login is one customer, as at 17 customers today.
+1. If a person ever has two customers (for example a landlord with two accounts), should they pick one? Default: no, one login is one customer, as at 17 customers today. But a landlord would have 
 
 ## Progress
 
-- [ ] Phase 0
+- [x] Phase 0 (2026-11-28). Findings:
+  - `get_parents_for_user` takes one argument in ERPNext 15, `parenttype`, and reads `frappe.session.user` itself. The spec called it with two, so Decision 1 and the code block are fixed. Called as the portal user it returns that user's one customer.
+  - `evergro.local` has one customer. It has one `Portal User` row, a `Contact Email` row for the same address, no user shared by two customers, and no customer without a `Portal User` row, so switching the lookup from `Contact Email` to `Portal User` loses nobody here. Check production before deploy: every customer needs a `Portal User` row (about 17 customers).
+  - The mock functions are exactly the ones in the method map. Nothing is missing from it.
+  - Existing methods in `portal/api/portal.py`: `get_profile` (reshaped in spec 002), `update_profile`, `get_private_image`, `get_addresses` (returns the whole Address doc, so it is replaced by `get_properties` in spec 008), `get_invoices`, `get_payment_methods`, `set_default_payment_method` and `remove_payment_method` (gone in spec 009). The frontend calls none of them except `get_profile`. They all find the customer with `_get_customer` (Contact Email) and the last two answer "Not permitted" instead of "not found".
+  - `Service Visit` and `Customer Notification Setting` do not exist yet (specs 006 and 011).
+  - Fixtures: `portal/tests/utils.py` has `make_customer_with_login(email)` and `make_user_without_customer(email)`. Tests build any second customer with the first helper. A test transaction rolls them back.
 - [ ] Phase 1
 - [ ] Phase 2
 - [ ] Phase 3
