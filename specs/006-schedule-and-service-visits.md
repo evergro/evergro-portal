@@ -1,7 +1,7 @@
 # Schedule and service visits
 
 Date: 2026-11-23
-Status: **Done** (2026-11-28), waiting for the owner's check. Phases 7 to 10 were added the same day after the owner's review. Revised 2026-11-28 with the owner. Creates the `Service Visit` doctype. Home (005) and the crew app depend on it.
+Status: **In progress.** Phase 11 added 2026-11-28 after the owner's second review. Revised 2026-11-28 with the owner. Creates the `Service Visit` doctype. Home (005) and the crew app depend on it.
 
 ## Problem
 
@@ -183,6 +183,11 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
 - `portal/overrides/subscription.py` with `EvergroSubscription.cancel_subscription`, comparing dates as dates. Hook `override_doctype_class`.
 - Backend test: cancelling an active subscription works and sets status `Cancelled`. Revert check: without the override the test fails with the `TypeError`. Hand check: **Cancel Subscription** in Desk.
 
+### Phase 11: heading, sticky controls, quiet scrollbars
+
+- On a desktop the "Your garden, on track" heading spans both columns. The List and Calendar switch and the list filters stay at the top of the left column while the list scrolls (sticky on a phone too). The two columns use a thin scrollbar that shows only on hover, so no line separates the columns. Account gets space between the profile and the options on a desktop (the only Account change, owned by spec 007).
+- Playwright: the heading is above both columns; the switch and filters stay in view after the list scrolls. Hand check at 1280 and 390 px.
+
 ## Tests
 
 - Backend: `portal/tests/test_service_visit.py` (doctype and budget), `test_visits_api.py`.
@@ -271,3 +276,4 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
   - Test `test_subscription_override.py` failed first with `TypeError: '>=' not supported between instances of 'str' and 'datetime.date'`, then passed with the override.
   - Hand check in Desk as staff: **Actions** > **Cancel Subscription** > **Yes** on an active subscription now saves it as Cancelled with today's date (it failed before). The demo seed now uses the normal cancel instead of setting the status directly.
 - Docs after Phases 7 to 10 (2026-11-28): the customer guide covers the List and Calendar switch on a laptop, the columns scrolling on their own, older visits loading by themselves and **Rate us**. The staff guide covers the Google review link on the Company. Reference and `ARCHITECTURE.md` cover `reviewUrl`, the new field and the `Subscription` override. The laptop screenshots were retaken (List, and Calendar with a completed visit), and `visit-phone` now shows the **Rate us** card. Final checks: ruff clean, typecheck clean, Vitest 46 passed, backend 112 passed, full Playwright 47 passed and 14 skipped (they need logins that are not set).
+- [ ] Phase 11
