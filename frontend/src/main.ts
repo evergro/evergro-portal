@@ -11,4 +11,8 @@ setConfig("fallbackErrorHandler", (error: any) => {
   if ([401, 403].includes(error?.response?.status)) goToLogin();
 });
 
-loadDevelopmentBoot().then(() => createApp(App).use(router).mount("#root"));
+// Mount after the first route resolves, so a promo page never renders the portal header (and its profile call) for a moment.
+const app = createApp(App).use(router);
+loadDevelopmentBoot()
+  .then(() => router.isReady())
+  .then(() => app.mount("#root"));

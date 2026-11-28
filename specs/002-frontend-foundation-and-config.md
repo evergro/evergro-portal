@@ -229,7 +229,11 @@ None. If Phase 0 shows the page is already served some other way that works, kee
   - Route rules: `/start/<path>` and the bare `/promo` go to the portal page. `/promo/<campaign>` is not added, because it would hide the live `frappe_paystack` page `/promo/summer-special`. Spec 013 adds it when it replaces that page. Only `/portal/*` requires login.
   - `window.csrf_token` is already typed by `frappe-ui`, so there is no declaration in `vite-env.d.ts` (a second one breaks typecheck). Phase 5 drops that item.
   - Favicon: the existing `favicon.svg`. Tests: `e2e/foundation.spec.ts` (needs `E2E_CUSTOMER_NAME`) and `portal/tests/test_boot.py`.
-- [ ] Phase 2
+- [x] Phase 2 (2026-11-28). Differences from the plan:
+  - There is no `portal/www/portal.html`. The hand-written `www/portal/index.html` is the page (Phase 0), and it contains the boot script. `bench --site evergro.local clear-website-cache` after a build picks up new asset names.
+  - A guest was thrown to `/login` from `/promo`: the app mounted before the router resolved the first route, so the portal header rendered for a moment and called `get_profile`, which answers 403. `main.ts` now mounts after `router.isReady()`.
+  - Playwright (`e2e/foundation.spec.ts`): `/portal/account/profile` loads and survives a refresh with no failed `/assets/` request and the right name. A guest gets `/promo` and `/start/locate` ends on `/promo`. `/promo/summer-special` is still served by `frappe_paystack`.
+  - Bundle: before (Phase 0, `frappe-ui` 0.1.278, only partly used) the JS was 135 kB and the CSS 279 kB, 1.3 MB in 53 files. Now (`frappe-ui` 1.2.0) the main JS is 122 kB (43 kB gzipped) and the CSS is 727 kB (62 kB gzipped), 1.7 MB in 44 files. The CSS grew because Tailwind 3 must scan all of the `frappe-ui` source (`content` from `frappe-ui/tailwind`). That CSS size equals the build from before spec 001. Judged acceptable at 62 kB gzipped, so work went on.
 - [ ] Phase 3
 - [ ] Phase 4
 - [ ] Phase 5
