@@ -1,6 +1,8 @@
 """Demo data for the schedule Playwright tests and screenshots. Never for production.
 
 Run: bench --site evergro.local execute portal.tests.e2e_seed.seed_schedule
+To give an existing test customer demo visits as well:
+bench --site evergro.local execute portal.tests.e2e_seed.seed_customer_visits --kwargs "{'customer': 'Gomolemo'}"
 The logins' passwords come from E2E_CUSTOMER_PASSWORD and E2E_OTHER_PASSWORD, so none is stored in the repo.
 Running it again deletes the demo visits and makes them afresh, with dates around today.
 """
@@ -22,6 +24,7 @@ from portal.tests.visit_utils import (
 )
 
 CUSTOMER = "E2E Schedule Customer"
+PLAN_NAME = "Weekly Lawn Care R800"
 OTHER_CUSTOMER = "E2E Other Customer"
 SERVICE = "Weekly Lawn Care"
 TASKS = ["Mowed lawn", "Edged borders", "Blew paths and driveway"]
@@ -30,18 +33,60 @@ TASKS = ["Mowed lawn", "Edged borders", "Blew paths and driveway"]
 def seed_schedule():
 	customer = make_demo_customer(CUSTOMER, "e2e-schedule@example.com", "E2E_CUSTOMER_PASSWORD")
 	other = make_demo_customer(OTHER_CUSTOMER, "e2e-other@example.com", "E2E_OTHER_PASSWORD")
-	make_service_item(SERVICE, target_rate=200)
-	plan = make_plan("Weekly Lawn Care R800", SERVICE, monthly_cost=800, visits_per_month=4)
-	crew = [make_employee("Sipho"), make_employee("Thabo")]
+	plan, crew = make_plan_and_crew()
 	delete_visits([customer, other])
-	seed_visits(customer, plan, crew)
-	seed_visits(other, plan, crew[:1], count=1)
+	seed_visits(customer, get_subscription(customer, plan), crew)
+	seed_visits(other, get_subscription(other, plan), crew[:1], count=1)
 	frappe.db.commit()
 	return {"customer": customer, "other": other}
 
 
+def seed_customer_visits(customer: str):
+	"""Demo visits for an existing test customer, on a demo subscription that is cancelled at once so it never invoices.
+
+	Running it again replaces only the visits on that demo subscription. The customer's other records stay."""
+	if not get_address(customer):
+		frappe.throw(f"Customer {customer} has no address. Add one first.")
+	plan, crew = make_plan_and_crew()
+	subscription = get_demo_subscription(customer, plan)
+	names = frappe.get_all(
+		"Service Visit", {"customer": customer, "subscription": subscription}, pluck="name"
+	)
+	delete_visit_names(names)
+	seed_visits(customer, subscription, crew)
+	frappe.db.commit()
+	return {"customer": customer, "subscription": subscription}
+
+
+def make_plan_and_crew() -> tuple[str, list[str]]:
+	make_service_item(SERVICE, target_rate=200)
+	plan = make_plan(PLAN_NAME, SERVICE, monthly_cost=800, visits_per_month=4)
+	return plan, [make_employee("Sipho"), make_employee("Thabo")]
+
+
+def get_demo_subscription(customer: str, plan: str) -> str:
+	detail = frappe.qb.DocType("Subscription Plan Detail")
+	subscription = frappe.qb.DocType("Subscription")
+	existing = (
+		frappe.qb.from_(detail)
+		.join(subscription)
+		.on(detail.parent == subscription.name)
+		.select(subscription.name)
+		.where((detail.plan == plan) & (subscription.party == customer))
+	).run(pluck="name")
+	if existing:
+		return existing[0]
+	name = make_subscription(customer, plan)
+	# Cancelled so it never invoices. ERPNext's cancel_subscription fails on a new subscription (it compares text with a date).
+	frappe.db.set_value("Subscription", name, {"status": "Cancelled", "cancelation_date": nowdate()})
+	return name
+
+
 def delete_visits(customers: list[str]):
-	names = frappe.get_all("Service Visit", {"customer": ["in", customers]}, pluck="name")
+	delete_visit_names(frappe.get_all("Service Visit", {"customer": ["in", customers]}, pluck="name"))
+
+
+def delete_visit_names(names: list[str]):
 	if not names:
 		return
 	for child in ("Service Visit Task", "Service Visit Crew Member"):
@@ -83,8 +128,8 @@ def get_subscription(customer: str, plan: str) -> str:
 	return frappe.db.get_value("Subscription", {"party": customer}) or make_subscription(customer, plan)
 
 
-def seed_visits(customer: str, plan: str, crew: list[str], count: int = 20):
-	address, subscription = get_address(customer), get_subscription(customer, plan)
+def seed_visits(customer: str, subscription: str, crew: list[str], count: int = 20):
+	address = get_address(customer)
 	today = getdate(nowdate())
 	first = get_first_day(add_months(today, -3))
 	dates = [add_days(first, 7 * week + 2) for week in range(count)]
