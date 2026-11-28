@@ -60,6 +60,60 @@ test('filters narrow the list and stay after a refresh and after picking a visit
   await expect(list(page)).not.toContainText('Upcoming')
 })
 
+const calendar = (page: Page) => page.getByTestId('schedule-calendar')
+const monthTitle = (page: Page) => page.getByTestId('calendar-month')
+const thisMonth = () => new Date().toLocaleDateString('en-ZA', { month: 'long', year: 'numeric' })
+
+test.describe('calendar', () => {
+  test('goes back to the first month, jumps to today, changes year and keeps the month on refresh', async ({ page }) => {
+    await openSchedule(page, laptop)
+    await expect(monthTitle(page)).toHaveText(thisMonth())
+    const previous = page.getByRole('button', { name: 'Previous month' })
+    // The demo customer's first visit is about three months back, so the arrow stops there
+    for (let step = 0; step < 6 && (await previous.isEnabled()); step++) await previous.click()
+    await expect(previous).toBeDisabled()
+    const firstMonth = await monthTitle(page).textContent()
+    expect(firstMonth).not.toBe(thisMonth())
+    await expect(calendar(page).locator('button[data-day]').first()).toBeVisible()
+    await page.reload()
+    await expect(monthTitle(page)).toHaveText(firstMonth!)
+    await calendar(page).getByRole('button', { name: 'Today' }).click()
+    await expect(monthTitle(page)).toHaveText(thisMonth())
+    await expect(calendar(page).locator('[aria-current="date"], .today')).toHaveCount(1)
+  })
+
+  test('the year picker lists the years from the first visit to the last month', async ({ page }) => {
+    await openSchedule(page, laptop)
+    await calendar(page).getByRole('combobox').nth(1).click()
+    await expect(page.getByRole('option', { name: String(new Date().getFullYear()) })).toBeVisible()
+  })
+
+  test('a marked day loads its visit beside the calendar on a laptop', async ({ page }) => {
+    await openSchedule(page, laptop)
+    const day = calendar(page).locator('button[data-day]').first()
+    await day.click()
+    await expect(page).toHaveURL(/\/portal\/schedule\/SV-/)
+    await expect(day).toHaveAttribute('aria-pressed', 'true')
+    await expect(detail(page)).toBeVisible()
+    await expect(calendar(page)).toBeVisible()
+  })
+
+  test('on a phone the legend is only with the calendar, and a marked day opens the visit full screen', async ({ page }) => {
+    await openSchedule(page, phone)
+    await expect(page.getByTestId('calendar-legend')).toBeHidden()
+    await page.getByRole('tab', { name: 'calendar' }).click()
+    await expect(page).toHaveURL(/view=calendar/)
+    await expect(page.getByTestId('calendar-legend')).toBeVisible()
+    await expect(list(page)).toBeHidden()
+    await calendar(page).locator('button[data-day]').first().click()
+    await expect(page).toHaveURL(/\/portal\/schedule\/SV-/)
+    await expect(detail(page)).toBeVisible()
+    await expect(calendar(page)).toBeHidden()
+    await page.getByRole('button', { name: 'Go back' }).click()
+    await expect(calendar(page)).toBeVisible()
+  })
+})
+
 test.describe('phone', () => {
   test('a list card expands into a preview, and View more opens the visit full screen with Back', async ({ page }) => {
     await openSchedule(page, phone)

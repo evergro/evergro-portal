@@ -214,6 +214,12 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
   - **Bug found and fixed:** Frappe v15 fills every empty Time field with the time of saving, both on the server (`Document._set_defaults`) and in a new Desk form. Every upcoming visit showed "Arrived" and "Finished" at the time it was created. `ServiceVisit._set_defaults` clears the time fields that were blank before Frappe's defaults, and `service_visit.js` clears them on a new Desk form. Test `test_blank_times_stay_blank` failed before the fix and passes after. Playwright checks that the next visit shows its time window and no arrival.
   - Tests: 5 more in `test_visits_api.py` (each filter, together, unknown status). Playwright: filter, refresh, pick a visit, the filter stays.
   - Full Playwright run: 33 passed, 3 failed (`access`, `customers`, `shell`), all 3 pass when run again on their own. Recorded as flaky under the load of the full run; checked again in Phase 6.
-- [ ] Phase 4
+- [x] Phase 4 (2026-11-28)
+  - `calendarGrid.ts` (month maths, weeks start on Monday, range limits) and `ScheduleCalendar.vue`. The calendar card follows the mockup: the month as a title with **Today** on the right, then previous and next arrows around a month and a year `Select` that only offer months between the first and last month. The legend is inside the calendar card only.
+  - The month is in the URL (`?month=2026-11`) and clamped to the range. On a phone the List and Calendar toggle is in the URL too (`?view=calendar`). On a desktop both show, calendar above the list.
+  - Hover and selection, measured in Chrome at 1280 and 390 px: selected stays dark green with white text on hover; a day with a visit gets the soft hover and a pointer; a day with no visit is plain text with no hover or click; today has an inset line in the brand colour.
+  - Changed from the plan: today's line is an inset shadow from `--color-primary`, because Tailwind's ring colour comes from the frappe-ui preset and showed blue. The selected list card uses a brand border for the same reason.
+  - Changed from the plan: on a phone nothing is marked as picked until a visit is open (`useWideScreen`), because the default visit only shows on a desktop.
+  - Tests: Vitest `calendarGrid.test.ts` (28, 29 and 31 days, Monday start for four months, add and clamp months, year and month lists, month text, today, the four dot colours). Playwright: back to the first month where Previous stops, refresh keeps the month, Today returns, the year list, a marked day on a laptop loads beside the calendar, and on a phone the legend shows only with the calendar and a marked day opens the visit full screen with Back.
 - [ ] Phase 5
 - [ ] Phase 6

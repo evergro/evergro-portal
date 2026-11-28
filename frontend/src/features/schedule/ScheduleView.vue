@@ -2,27 +2,37 @@
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AsyncState from "@/components/AsyncState.vue";
-import { useScheduleOptions, useVisitList, type VisitFilters } from "@/data/useVisits";
+import { useMonthVisits, useScheduleOptions, useVisitList, type VisitFilters } from "@/data/useVisits";
 import type { VisitStatus } from "@/types";
+import { clampMonth, getMonthOf, getToday, isMonth } from "./calendarGrid";
+import { useWideScreen } from "./layout";
+import ScheduleCalendar from "./ScheduleCalendar.vue";
 import VisitDetail from "./VisitDetail.vue";
 import VisitFiltersBar from "./VisitFilters.vue";
 import VisitList from "./VisitList.vue";
 
-// One page for both sizes. From `lg` the visit shows beside the list. Below it the list and the visit take turns.
+// One page for both sizes. From `lg` the calendar and list are on the left and the visit on the right.
+// Below `lg` a toggle picks the calendar or the list, and a visit opens full screen.
 const route = useRoute();
 const router = useRouter();
 const options = useScheduleOptions();
 const routeVisitId = computed(() => (route.params.id ? String(route.params.id) : null));
 // A desktop with no visit in the URL shows the next upcoming one, else the latest
 const detailId = computed(() => routeVisitId.value ?? options.data?.defaultVisitId ?? null);
-// Filters live in the URL, so a refresh or a shared link keeps them
+// A phone has nothing open until a visit is in the URL, so nothing looks picked
+const isWide = useWideScreen();
+const pickedId = computed(() => (isWide.value ? detailId.value : routeVisitId.value));
+
+// The view, month and filters live in the URL, so a refresh or a shared link keeps them
 const queryText = (key: string) => (typeof route.query[key] === "string" ? (route.query[key] as string) : undefined);
+const setQuery = (values: Record<string, string | undefined>) => router.replace({ query: { ...route.query, ...values } });
+const view = computed(() => (queryText("view") === "calendar" ? "calendar" : "list"));
+
 const filters = computed<VisitFilters>(() => ({
   status: queryText("status") as VisitStatus | undefined,
   service: queryText("service"),
   year: queryText("year"),
 }));
-const setFilters = (next: VisitFilters) => router.replace({ query: { ...route.query, ...next } });
 const list = useVisitList(filters);
 // The list keeps every page it loaded, so the empty state looks at that, not at the last page
 const listState = computed(() => ({
@@ -31,6 +41,15 @@ const listState = computed(() => ({
   error: list.resource.error,
   reload: () => list.resource.fetch({ start: 0 }),
 }));
+
+const month = computed(() => {
+  const asked = queryText("month");
+  const wanted = isMonth(asked) ? asked : getMonthOf(getToday());
+  return options.data ? clampMonth(wanted, options.data.firstMonth, options.data.lastMonth) : wanted;
+});
+const monthVisits = useMonthVisits(month);
+// On a phone this opens the visit full screen, on a desktop it loads beside the list
+const openVisit = (visitId: string) => router.push({ path: `/portal/schedule/${visitId}`, query: route.query });
 </script>
 
 <template>
@@ -40,22 +59,48 @@ const listState = computed(() => ({
         <p class="text-sm font-bold text-primary/50">Your garden, on track</p>
         <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Schedule</h1>
       </div>
-      <VisitFiltersBar :filters="filters" :options="options.data" @change="setFilters" />
-      <AsyncState :resource="listState" empty-text="No visits match.">
-        <VisitList
-          :visits="list.visits.value"
-          :selected-id="detailId"
-          :has-more="list.hasMore.value"
-          :loading="list.resource.loading"
-          @load-more="list.loadMore"
+
+      <div class="mb-6 grid grid-cols-2 rounded-2xl bg-primary-soft p-1 lg:hidden" role="tablist" aria-label="Schedule view">
+        <button
+          v-for="option in ['list', 'calendar'] as const"
+          :key="option"
+          type="button"
+          role="tab"
+          :aria-selected="view === option"
+          class="min-h-11 rounded-xl text-sm font-bold capitalize transition-colors"
+          :class="view === option ? 'bg-white text-primary shadow-sm' : 'text-primary/50 hover:text-primary'"
+          @click="setQuery({ view: option === 'list' ? undefined : option })"
+        >
+          {{ option }}
+        </button>
+      </div>
+
+      <div v-if="options.data" class="mb-8" :class="{ 'hidden lg:block': view !== 'calendar' }">
+        <ScheduleCalendar
+          :month="month"
+          :first-month="options.data.firstMonth"
+          :last-month="options.data.lastMonth"
+          :visits="monthVisits.data ?? []"
+          :selected-id="pickedId"
+          @update:month="setQuery({ month: $event })"
+          @select="openVisit"
         />
-      </AsyncState>
+      </div>
+
+      <div :class="{ 'hidden lg:block': view !== 'list' }">
+        <VisitFiltersBar :filters="filters" :options="options.data" @change="setQuery({ ...$event })" />
+        <AsyncState :resource="listState" empty-text="No visits match.">
+          <VisitList
+            :visits="list.visits.value"
+            :selected-id="pickedId"
+            :has-more="list.hasMore.value"
+            :loading="list.resource.loading"
+            @load-more="list.loadMore"
+          />
+        </AsyncState>
+      </div>
     </div>
-    <section
-      class="lg:sticky lg:top-6"
-      :class="{ 'hidden lg:block': !routeVisitId }"
-      aria-label="Visit details"
-    >
+    <section class="lg:sticky lg:top-6" :class="{ 'hidden lg:block': !routeVisitId }" aria-label="Visit details">
       <VisitDetail :visit-id="detailId" />
     </section>
   </div>
