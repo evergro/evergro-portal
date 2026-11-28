@@ -14,7 +14,16 @@ The Evergro Portal is the customer app for Evergro Landscapers. Customers log in
 | Look up an API method | [API methods](reference/api.md) |
 | Look up a doctype or field | [Doctypes and fields](reference/doctypes.md) |
 
-Guides for each screen go in [`guides/`](guides/) as each screen gets real data.
+## Guides
+
+| Guide | For |
+| :--- | :--- |
+| [Log in and out](guides/log-in-and-out.md) | Customers |
+| [Find your way around](guides/find-your-way-around.md) | Customers |
+| [Switch customer](guides/switch-customer.md) | Customers with more than one customer |
+| [Link a login to a customer](guides/link-a-login-to-a-customer.md) | Staff, in Desk |
+
+Guides for the other screens (schedule, support, payments, properties and so on) are written when each screen gets real data, in specs 005 to 012.
 
 ## Related pages
 

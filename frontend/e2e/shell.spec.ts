@@ -1,0 +1,196 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { expect, test } from '@playwright/test'
+import { customer, login } from './helpers'
+
+// The routes come from the router itself, so this list cannot drift from the app
+const routerSource = readFileSync(join(import.meta.dirname, '..', 'src', 'router', 'index.ts'), 'utf8')
+const routes = [...routerSource.matchAll(/\{ path: "([^"]+)"/g)]
+  .map((match) => match[1])
+  .filter((path) => !path.includes('(') && path !== '/')
+  .map((path) => path.replace('/:campaign?', '').replace('/:id', '/x').replace('/:channel', '/email'))
+const portalRoutes = routes.filter((path) => path.startsWith('/portal'))
+const publicRoutes = routes.filter((path) => !path.startsWith('/portal') && !path.startsWith('/start/pricing'))
+
+const needsCustomer = () => test.skip(!customer.email || !customer.name, 'E2E_CUSTOMER_EMAIL and E2E_CUSTOMER_NAME are not set')
+
+test('the router declares the routes this spec checks', () => {
+  expect(portalRoutes.length).toBeGreaterThan(15)
+  expect(publicRoutes).toContain('/promo')
+})
+
+test('every portal route opens directly and survives a refresh, as a customer', async ({ page }) => {
+  test.setTimeout(120_000)
+  needsCustomer()
+  await login(page, customer)
+  for (const path of portalRoutes) {
+    const response = await page.goto(path)
+    expect(response?.status(), path).toBe(200)
+    await expect(page.locator('#root'), path).not.toBeEmpty()
+    await page.reload()
+    await expect(page.locator('#root'), `${path} after refresh`).not.toBeEmpty()
+    await expect(page.getByText("We can't find that page"), path).toHaveCount(0)
+  }
+})
+
+test('the public routes open as a guest', async ({ page }) => {
+  for (const path of publicRoutes) {
+    const response = await page.goto(path)
+    expect(response?.status(), path).toBe(200)
+    await expect(page.locator('#root'), path).not.toBeEmpty()
+  }
+})
+
+test('opening /portal makes one get_profile request', async ({ page }) => {
+  needsCustomer()
+  await login(page, customer)
+  // The page the login lands on may still be loading its own profile
+  await page.waitForLoadState('networkidle')
+  const calls: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('portal.api.portal.get_profile')) calls.push(request.url())
+  })
+  await page.goto('/portal')
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  expect(calls).toHaveLength(1)
+})
+
+test('after logout the back button does not bring the portal back', async ({ page }) => {
+  needsCustomer()
+  await login(page, customer)
+  await page.goto('/portal/account')
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Log out' }).click()
+  await page.getByRole('button', { name: 'Log out' }).last().click()
+  await expect(page).toHaveURL(/\/$/)
+  await page.goBack()
+  await page.goto('/portal')
+  await expect(page).toHaveURL(/\/login\?redirect-to=\/portal/)
+})
+
+test('an unknown path under /portal shows Not found with a link home', async ({ page }) => {
+  needsCustomer()
+  await login(page, customer)
+  await page.goto('/portal/does/not/exist')
+  await expect(page.getByRole('heading', { name: "We can't find that page" })).toBeVisible()
+  await page.getByRole('link', { name: 'Go to Home' }).click()
+  await expect(page).toHaveURL(/\/portal$/)
+})
+
+test('Back on a screen opened directly goes up one level', async ({ page }) => {
+  needsCustomer()
+  await login(page, customer)
+  await page.goto('/portal/account/payments')
+  await page.getByRole('button', { name: 'Go back' }).first().click()
+  await expect(page).toHaveURL(/\/portal\/account$/)
+})
+
+const everyRoute = [...portalRoutes, ...publicRoutes]
+
+for (const width of [390, 320]) {
+  test(`nothing scrolls sideways at ${width} px wide`, async ({ page }) => {
+    test.setTimeout(120_000)
+    needsCustomer()
+    await page.setViewportSize({ width, height: 800 })
+    await login(page, customer)
+    const problems: string[] = []
+    for (const path of everyRoute) {
+      await page.goto(path)
+      await page.waitForTimeout(400)
+      const measured = await page.evaluate(() => {
+        window.scrollTo(120, 0)
+        const main = document.querySelector('main')
+        const wrapperWidth = main?.firstElementChild?.getBoundingClientRect().width ?? 0
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+          scrolledSideways: window.scrollX,
+          widestWrapper: Math.round(wrapperWidth),
+          mainWidth: Math.round(main?.getBoundingClientRect().width ?? 0),
+        }
+      })
+      if (measured.scrollWidth > measured.clientWidth) problems.push(`${path} scrollWidth ${measured.scrollWidth} > ${measured.clientWidth}`)
+      if (measured.scrolledSideways !== 0) problems.push(`${path} scrolled sideways`)
+      // The wrapper must be as wide as the screen, or the page zooms out on a phone even where overflow is clipped
+      if (measured.mainWidth > 0 && measured.widestWrapper > measured.mainWidth) problems.push(`${path} wrapper ${measured.widestWrapper} > ${measured.mainWidth}`)
+    }
+    expect(problems).toEqual([])
+  })
+}
+
+test.describe('phone width', () => {
+  test.use({ viewport: { width: 390, height: 800 } })
+
+  test('shows the tab bar and not the side nav', async ({ page }) => {
+    needsCustomer()
+    await login(page, customer)
+    await page.goto('/portal/schedule')
+    await expect(page.locator('nav').filter({ hasText: 'Schedule' }).last()).toBeVisible()
+    await expect(page.locator('aside')).toBeHidden()
+    await expect(page.getByRole('link', { name: 'Schedule' }).last()).toHaveAttribute('aria-current', 'page')
+  })
+
+  test('hides the tab bar on a deeper screen', async ({ page }) => {
+    needsCustomer()
+    await login(page, customer)
+    await page.goto('/portal/account/payments')
+    await expect(page.locator('nav').filter({ hasText: 'Schedule' })).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Go back' }).first()).toBeVisible()
+  })
+
+  test('Home shows the customer under the greeting and an account button', async ({ page }) => {
+    needsCustomer()
+    await login(page, customer)
+    await page.goto('/portal')
+    await expect(page.getByTestId('customer-name')).toHaveText(customer.customerName!)
+    await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible()
+  })
+})
+
+test.describe('phone with touch', () => {
+  test.use({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true })
+
+  // Mobile emulation matters: a phone zooms out when a page is wider than the screen, which is what made the bar look unfixed
+  test('the tab bar stays at the bottom of Schedule, also after scrolling', async ({ page }) => {
+    needsCustomer()
+    await login(page, customer)
+    await page.goto('/portal/schedule')
+    const bar = page.locator('nav.fixed.bottom-0')
+    await expect(bar).toBeVisible()
+    const position = async () => bar.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      return { bottom: Math.round(box.bottom), width: Math.round(box.width), viewportHeight: window.innerHeight, viewportWidth: window.innerWidth }
+    })
+    const before = await position()
+    expect(before.viewportWidth).toBe(390)
+    expect(before.bottom).toBe(before.viewportHeight)
+    expect(before.width).toBe(390)
+    await page.mouse.wheel(0, 600)
+    await page.evaluate(() => window.scrollTo(150, 600))
+    await page.waitForTimeout(300)
+    expect(await position()).toEqual(before)
+  })
+})
+
+test.describe('laptop width', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('shows the side nav and not the tab bar, and a visit keeps Schedule active', async ({ page }) => {
+    needsCustomer()
+    await login(page, customer)
+    await page.goto('/portal/schedule/v1')
+    await expect(page.locator('aside')).toBeVisible()
+    await expect(page.locator('aside').getByRole('link', { name: 'Schedule' })).toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('nav.fixed.bottom-0')).toBeHidden()
+  })
+
+  test('the person and the customer are shown once on Home', async ({ page }) => {
+    needsCustomer()
+    await login(page, customer)
+    await page.goto('/portal')
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    // A hidden copy would still be in the page, so count only what the person can see
+    await expect(page.getByText(customer.name!, { exact: true }).filter({ visible: true })).toHaveCount(1)
+    await expect(page.getByText(customer.customerName!, { exact: true }).filter({ visible: true })).toHaveCount(1)
+  })
+})

@@ -2,6 +2,11 @@ import frappe
 from erpnext.controllers.website_list_for_contact import get_parents_for_user
 from frappe import _
 
+
+class NotLinkedToCustomer(frappe.PermissionError):
+	"""The login works but belongs to no customer. A subclass, so the screen can tell it from an expired session."""
+
+
 # The user default that remembers which of their customers a person last chose
 ACTIVE_CUSTOMER_KEY = "portal_customer"
 
@@ -20,7 +25,7 @@ def get_customers_for_session() -> list[str]:
 def get_customer_for_session() -> str:
 	customers = get_customers_for_session()
 	if not customers:
-		frappe.throw(_("Your login is not linked to a customer account."), frappe.PermissionError)
+		frappe.throw(_("Your login is not linked to a customer account."), NotLinkedToCustomer)
 
 	# The stored choice is checked against their customers every time, so it can never name someone else's
 	chosen = frappe.defaults.get_user_default(ACTIVE_CUSTOMER_KEY)

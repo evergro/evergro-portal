@@ -3,16 +3,14 @@ import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import BottomTabBar from "@/components/BottomTabBar.vue";
 import MemberPromoPopup from "@/features/promo/components/MemberPromoPopup.vue";
-import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import SideNav from "@/components/SideNav.vue";
+import NotLinkedScreen from "@/components/NotLinkedScreen.vue";
 import SwitchingScreen from "@/components/SwitchingScreen.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
-import { logout } from "@/config/session";
 
 const route = useRoute();
 const router = useRouter();
-const confirmOpen = ref(false);
 const toast = ref("");
 const showTabs = computed(() => !route.meta.hideTabs);
 // Public flows (promo onboarding) render without portal chrome.
@@ -28,19 +26,19 @@ function claimed(message: string) {
 <template>
   <router-view v-if="bare" />
   <div v-else class="flex min-h-dvh flex-col md:pl-64">
-    <SideNav @logout="confirmOpen = true" />
+    <SideNav />
     <PageHeader />
     <main
       id="main-content"
-      class="flex flex-1 flex-col"
+      class="flex flex-1 flex-col *:w-full"
       :class="showTabs ? 'safe-top pb-24 md:pb-10' : 'pb-10'"
     >
       <router-view />
     </main>
     <BottomTabBar v-if="showTabs" />
-    <ConfirmDialog :open="confirmOpen" @close="confirmOpen = false" @confirm="logout" />
     <MemberPromoPopup v-if="route.path === '/portal'" @claimed="claimed" />
     <ToastMessage :message="toast" />
     <SwitchingScreen />
+    <NotLinkedScreen />
   </div>
 </template>

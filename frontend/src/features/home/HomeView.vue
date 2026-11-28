@@ -9,8 +9,8 @@ import StatusBadge from "@/components/StatusBadge.vue";
 import { getLastVisit, getNextVisit } from "@/services/api";
 import { useProfile } from "@/data/useProfile";
 import AsyncState from "@/components/AsyncState.vue";
-import CustomerSwitcher from "@/components/CustomerSwitcher.vue";
-import UserAvatar from "@/components/UserAvatar.vue";
+import CustomerLine from "@/components/CustomerLine.vue";
+import AccountMenu from "@/components/AccountMenu.vue";
 import type { Customer, Visit } from "@/types";
 
 const customer = useProfile();
@@ -45,9 +45,9 @@ onMounted(async () => {
         <div>
           <p class="text-sm font-bold text-primary/50">Good morning</p>
           <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Hi {{ customer.data.firstName }}</h1>
-          <CustomerSwitcher class="mt-1" />
+          <CustomerLine class="mt-1 md:hidden" />
         </div>
-        <UserAvatar :avatar="customer.data.avatar" :image="customer.data.image" class="size-12 rounded-full text-sm md:hidden" />
+        <AccountMenu variant="avatar" class="md:hidden" />
       </div>
     </AsyncState>
 

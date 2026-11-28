@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useProfile } from "@/data/useProfile";
-import CustomerSwitcher from "./CustomerSwitcher.vue";
+import { getParentPath } from "@/config/navigation";
 import AppIcon from "./AppIcon.vue";
-import UserAvatar from "./UserAvatar.vue";
 
 const route = useRoute();
 const router = useRouter();
-const profile = useProfile();
 const deeper = computed(() => Boolean(route.meta.hideTabs));
 const isSupport = computed(() => route.path === "/portal/support");
+
+// A screen opened directly has no history to go back to, so Back goes up one level instead
+function goBack() {
+  if (window.history.state?.back) router.back();
+  else router.push(getParentPath(route.path));
+}
 </script>
 
 <template>
@@ -24,26 +27,18 @@ const isSupport = computed(() => route.path === "/portal/support");
         type="button"
         class="grid size-11 shrink-0 place-items-center rounded-xl text-primary hover:bg-primary-soft md:hidden"
         aria-label="Go back"
-        @click="router.back()"
+        @click="goBack"
       >
         <AppIcon name="back" />
       </button>
-      <div class="hidden min-w-56 items-center gap-3 md:flex">
-        <template v-if="profile.data">
-          <UserAvatar :avatar="profile.data.avatar" :image="profile.data.image" class="size-10 rounded-full text-sm" />
-          <div>
-            <p class="text-sm font-bold text-primary">{{ profile.data.name }}</p>
-            <CustomerSwitcher />
-          </div>
-        </template>
-      </div>
+      <div class="hidden min-w-56 md:block" />
       <div class="flex flex-1 items-center gap-2 md:justify-center">
         <button
           v-if="deeper"
           type="button"
           class="hidden size-10 place-items-center rounded-xl text-primary hover:bg-primary-soft md:grid"
           aria-label="Go back"
-          @click="router.back()"
+          @click="goBack"
         >
           <AppIcon name="back" :size="20" />
         </button>

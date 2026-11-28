@@ -122,11 +122,17 @@ const card = usePaymentMethod();
 
 ## Screenshots
 
-- Add a screenshot for every screen a user sees. Use the `agent-browser` skill.
-- Take each one in light and dark: `docs/images/<folder>/<screen>-light.webp` and `<screen>-dark.webp`.
-- Take phone screens at 390 px wide and desktop screens at 1280 px.
-- Use demo data. Never use real customer names, phone numbers, addresses or card details.
-- Embed both versions, and write `alt` text that tells what the image shows:
+- Add a screenshot for every screen a user sees.
+- The portal has no dark mode yet (2026-11-28), so take **light only**: `docs/images/<folder>/<screen>-light.webp`. Keep the `-light` name. When dark mode ships, add `<screen>-dark.webp` for every image and switch the embeds to `<picture>` (see the example below).
+- Take phone screens at 390 px wide and desktop screens at 1280 px, at twice the pixel density so the text is sharp.
+- Use demo data. Never use real customer names, phone numbers, addresses or card details. The images are published.
+- Write `alt` text that tells what the image shows.
+
+```html
+<img src="../images/guides/home-phone-light.webp" alt="The portal home screen on a phone with a greeting, the customer name and a visit card">
+```
+
+When dark mode exists, embed both versions:
 
 ```html
 <picture>
@@ -134,6 +140,14 @@ const card = usePaymentMethod();
   <img src="../images/guides/home-light.webp" alt="The portal home page with the next visit and the last visit">
 </picture>
 ```
+
+### Take them again
+
+A script takes the images, so they can be retaken whenever a screen changes. It is `frontend/e2e/docs-screenshots.spec.ts`, run by Playwright, and it only runs when `E2E_SCREENSHOT_DIR` is set.
+
+1. Make demo logins on `evergro.local`: a person with two customers, a login with no customer, and a staff login that can open Customer. Put them in `~/.config/evergro/e2e.env` (see [Run it locally](docs/development/run-locally.md#5-run-the-tests)). Never use a real customer.
+2. In `frontend/`, run `E2E_SCREENSHOT_DIR=/tmp/shots npx playwright test docs-screenshots`.
+3. Convert them to WebP into the docs: `uv run --no-project --with pillow python scripts/to_webp.py /tmp/shots docs/images/guides`.
 
 - Open each image before you commit. Check that the text is sharp, nothing is loading or cut off, and the image shows what the text says.
 
