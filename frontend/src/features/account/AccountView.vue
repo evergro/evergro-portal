@@ -9,7 +9,7 @@ import { useProfile } from "@/data/useProfile";
 import AsyncState from "@/components/AsyncState.vue";
 import UserAvatar from "@/components/UserAvatar.vue";
 import type { Customer } from "@/types";
-import { useCall } from 'frappe-ui';
+import { logout } from "@/config/session";
 
 const customer = useProfile();
 const confirmOpen = ref(false);
@@ -23,17 +23,6 @@ const rows = [
   { label: "Notification Settings", icon: "bell", to: "/portal/account/notifications" },
 ];
 
-const logout = useCall({
-  // confirmOpen.value = false;
-  // sessionStorage.clear();
-  // toast.value = "You’ve been logged out";
-  // window.setTimeout(() => (toast.value = ""), 2200);
-  url: '/api/method/logout',
-  onSuccess() {
-    window.location.href = '/login?redirect-to=%2Fportal/account'
-  },
-  immediate: false,
-})
 </script>
 
 <template>
@@ -53,7 +42,7 @@ const logout = useCall({
       <ListRow v-for="row in rows" :key="row.to" v-bind="row" />
       <div class="md:hidden"><ListRow label="Log out" icon="logout" danger @click="confirmOpen = true" /></div>
     </AppCard>
-    <ConfirmDialog :open="confirmOpen" @close="confirmOpen = false" @confirm="logout.submit()" />
+    <ConfirmDialog :open="confirmOpen" @close="confirmOpen = false" @confirm="logout" />
     <ToastMessage :message="toast" />
   </ThumbPage>
 </template>
