@@ -138,6 +138,11 @@ The mock function names are from `mockApi.ts` and `promoApi.ts` at the time of r
   - `Service Visit` and `Customer Notification Setting` do not exist yet (specs 006 and 011).
   - Fixtures: `portal/tests/utils.py` has `make_customer_with_login(email)` and `make_user_without_customer(email)`. Tests build any second customer with the first helper. A test transaction rolls them back.
 - [x] Phase 1 (2026-11-28). `portal/services/customer.py` has `get_customer_for_session()` and `assert_owns()`. Differences from the plan: a guest gets its own message ("Please log in.") before the lookup, and `assert_owns` also says "not found" for an empty name. `portal/tests/test_customer_lookup.py` has 8 tests: own customer, two users get their own, no customer, two customers, guest, and three for `assert_owns`. Mutation check: with `assert_owns` forced to pass, 2 tests fail, and with it restored all 8 pass. `_get_customer` in `portal/api/portal.py` still uses `Contact Email`. It moves to the new lookup in Phase 2, with the profile.
-- [ ] Phase 2
+- [x] Phase 2 (2026-11-28). `portal/services/profile.py` builds the profile and finds the Contact for the login and customer. `get_profile` and `_get_customer` in `portal/api/portal.py` now use `get_customer_for_session()` (the `Portal User` rows), so the old `Contact Email` lookup of the customer is gone. Differences from the plan:
+  - Name and `since` come from the Customer (`customer_name`, `creation`) as spec 007 says. The picture is still the Contact's photo, as built in spec 002 on request, not `User.user_image` from spec 007 Decision 1. Spec 007 must settle which one stays. `since` keeps the mockup format `March 2022`.
+  - `useProfile` is one shared resource, so the header and Account use one request (checked: one `get_profile` request on `/portal`).
+  - The response keys are listed in `frontend/src/types/keys.json`, which the backend test reads. Phase 4 adds the check that the file matches `types/index.ts`.
+  - Tests: `portal/tests/test_profile.py` (own name for each of two customers, keys, initials, no customer, guest) and `src/data/useProfile.test.ts` (fake fetcher, GET, one shared resource). Vitest needs `frappe-ui` inlined (`server.deps.inline`) because it ships extensionless imports.
+  - Hand check: two temporary customers each saw only their own name (Alice and Bob) in separate browser sessions. Both and their contacts were deleted. Leftover auto-created `E2E` contacts from earlier test users were deleted too.
 - [ ] Phase 3
 - [ ] Phase 4

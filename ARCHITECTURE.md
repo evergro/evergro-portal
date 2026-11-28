@@ -176,6 +176,7 @@ portal/
 │   │   │   ├── navigation.ts
 │   │   │   └── session.ts
 │   │   ├── data/
+│   │   │   ├── useProfile.test.ts
 │   │   │   └── useProfile.ts
 │   │   ├── features/
 │   │   │   ├── account/
@@ -193,7 +194,8 @@ portal/
 │   │   │   ├── noMockImports.test.ts
 │   │   │   └── promoApi.ts
 │   │   ├── types/
-│   │   │   └── index.ts
+│   │   │   ├── index.ts
+│   │   │   └── keys.json
 │   │   ├── App.vue
 │   │   ├── index.css
 │   │   ├── main.ts
@@ -242,7 +244,8 @@ portal/
 │   │       └── index.html
 │   ├── services/
 │   │   ├── __init__.py
-│   │   └── customer.py
+│   │   ├── customer.py
+│   │   └── profile.py
 │   ├── templates/
 │   │   ├── includes/
 │   │   ├── pages/
@@ -253,6 +256,7 @@ portal/
 │   │   ├── test_boot.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_fixtures.py
+│   │   ├── test_profile.py
 │   │   ├── test_routing.py
 │   │   └── utils.py
 │   ├── www/

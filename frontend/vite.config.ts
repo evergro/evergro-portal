@@ -29,6 +29,7 @@ export default defineConfig(({ command }) => ({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.ts'],
+    server: { deps: { inline: ['frappe-ui'] } },
   },
 
   build: {
