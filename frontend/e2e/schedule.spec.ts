@@ -107,6 +107,17 @@ test('the list starts with the next visit and loads older ones by itself at the 
   await nextPage
 })
 
+test('a completed visit asks for a Google review, an upcoming one does not', async ({ page }) => {
+  await openSchedule(page, laptop)
+  // The next visit shows first and is upcoming
+  await expect(detail(page)).toContainText('Upcoming')
+  await expect(page.getByTestId('rate-us')).toHaveCount(0)
+  await card(page, 'Completed').locator('a').first().click()
+  const link = page.getByTestId('rate-us').getByRole('link', { name: 'Rate us on Google' })
+  await expect(link).toHaveAttribute('href', 'https://g.page/r/CfVHT0_brpCKEBM/review')
+  await expect(link).toHaveAttribute('target', '_blank')
+})
+
 test.describe('one view at a time', () => {
   test('on a laptop the list and its filters, or the calendar, never both', async ({ page }) => {
     await openSchedule(page, laptop)

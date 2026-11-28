@@ -30,12 +30,14 @@ export interface ServiceOption {
   name: string;
 }
 
-// The months the calendar can show (YYYY-MM), the services to filter by, and the visit a desktop opens first
+// The months the calendar can show (YYYY-MM), the services to filter by, the visit a desktop opens first,
+// and where Rate us sends a customer (null hides it)
 export interface ScheduleOptions {
   firstMonth: string;
   lastMonth: string;
   services: ServiceOption[];
   defaultVisitId: string | null;
+  reviewUrl: string | null;
 }
 
 export interface Property {

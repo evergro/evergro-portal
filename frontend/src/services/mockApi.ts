@@ -226,6 +226,7 @@ export const getScheduleOptions = () =>
       { id: "Lawn care", name: "Lawn care" },
     ],
     defaultVisitId: "v5",
+    reviewUrl: "https://g.page/r/CfVHT0_brpCKEBM/review",
   })
 export const getVisit = (id: string) => wait(visits.find((visit) => visit.id === id))
 export const getNextVisit = () => wait(visits[1])

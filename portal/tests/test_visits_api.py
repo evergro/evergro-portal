@@ -156,6 +156,17 @@ class TestScheduleOptions(FrappeTestCase):
 		self.assertEqual(options["lastMonth"], far.strftime("%Y-%m"))
 		self.assertEqual(options["services"], [{"id": "Test Hedge Trim", "name": "Test Hedge Trim"}])
 
+	def test_the_review_link_comes_from_the_default_company(self):
+		make_customer_with_login("options-review@example.com", "Options Review")
+		company = frappe.defaults.get_global_default("company")
+		frappe.db.set_value("Company", company, "custom_google_review_url", "https://g.page/r/test/review")
+		frappe.set_user("options-review@example.com")
+		self.assertEqual(portal_api.get_schedule_options()["reviewUrl"], "https://g.page/r/test/review")
+		frappe.set_user("Administrator")
+		frappe.db.set_value("Company", company, "custom_google_review_url", None)
+		frappe.set_user("options-review@example.com")
+		self.assertIsNone(portal_api.get_schedule_options()["reviewUrl"])
+
 	def test_the_default_visit_is_the_next_upcoming_one(self):
 		customer = make_customer_with_login("options-default@example.com", "Options Default")
 		address = make_address(customer)

@@ -263,7 +263,10 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
 - [x] Phase 8 (2026-11-28)
   - **Show more** is gone. A marker at the end of the list (`IntersectionObserver`) asks for the next page of past visits when it scrolls into view. It observes again after each page, so a page that does not fill the screen keeps loading. "Loading older visits…" shows while a page loads. Order is unchanged: **Coming up** first, next visit on top, then past visits newest first.
   - Vitest: the end in view asks for more; no more pages or a page loading does not. Playwright: the list starts with **Coming up**, has no Show more, and scrolling to the end requests the next page.
-- [ ] Phase 9
+- [x] Phase 9 (2026-11-28)
+  - `Company.custom_google_review_url` (Data, URL) as a fixture. `get_schedule_options` returns it as `reviewUrl` (`null` when blank). A completed visit ends with a **How did we do?** card and a **Rate us on Google** link that opens in a new tab (`rel="noopener noreferrer"`). Upcoming, skipped and rescheduled visits have no card. A star icon was added to `AppIcon`.
+  - Set on `evergro.local` for the default Company `Evergro` to `https://g.page/r/CfVHT0_brpCKEBM/review`. Production needs the same value set by staff in Desk (**Company** > **Google review link**).
+  - Tests: backend, the link comes from the default Company and is `null` when blank. Playwright: an upcoming visit has no card, a completed one links to the review page in a new tab. `schedule.spec.ts` 15 passed.
 - [x] Phase 10 (2026-11-28)
   - `portal/overrides/subscription.py` (`EvergroSubscription`) and `override_doctype_class` in `hooks.py`. No other installed app overrides `Subscription`. Only `cancel_subscription` changes: both sides of the comparison are dates.
   - Test `test_subscription_override.py` failed first with `TypeError: '>=' not supported between instances of 'str' and 'datetime.date'`, then passed with the override.

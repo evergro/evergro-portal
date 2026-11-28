@@ -30,7 +30,8 @@
     "firstMonth",
     "lastMonth",
     "services",
-    "defaultVisitId"
+    "defaultVisitId",
+    "reviewUrl"
   ],
   "Property": [
     "id",

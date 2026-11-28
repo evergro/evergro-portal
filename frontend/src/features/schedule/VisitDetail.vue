@@ -4,13 +4,16 @@ import AppCard from "@/components/AppCard.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import AsyncState from "@/components/AsyncState.vue";
 import BeforeAfter from "@/components/BeforeAfter.vue";
-import { useVisit } from "@/data/useVisits";
+import { useScheduleOptions, useVisit } from "@/data/useVisits";
 import { getStatusTone } from "./visitStatus";
 
 // The whole visit. A desktop shows it beside the list, a phone shows it full screen.
 const props = defineProps<{ visitId?: string | null }>();
 const resource = useVisit(() => props.visitId);
 const visit = computed(() => resource.data);
+// Only after work that was done, and only when staff set the link on the Company
+const options = useScheduleOptions();
+const reviewUrl = computed(() => (visit.value?.status === "Completed" ? options.data?.reviewUrl : null));
 // Someone else's visit and a missing one look the same: not found
 const isNotFound = computed(() => (resource.error as { exc_type?: string } | null)?.exc_type === "DoesNotExistError");
 
@@ -83,6 +86,15 @@ const onSite = computed(() => {
       <AppCard v-if="visit.team" class="flex items-center gap-4">
         <span class="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-sm font-black text-white">{{ visit.team[0] }}</span>
         <div><p class="font-extrabold text-primary">{{ visit.team }}</p><p v-if="visit.teamNote" class="text-sm text-stone-500">{{ visit.teamNote }}</p></div>
+      </AppCard>
+
+      <AppCard v-if="reviewUrl" class="flex flex-col gap-4 sm:flex-row sm:items-center" data-testid="rate-us">
+        <span class="grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft text-primary"><AppIcon name="star" :size="22" /></span>
+        <div class="min-w-0 flex-1">
+          <p class="font-extrabold text-primary">How did we do?</p>
+          <p class="text-sm text-stone-500">A quick Google review helps other gardens find us.</p>
+        </div>
+        <a :href="reviewUrl" target="_blank" rel="noopener noreferrer" class="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary/90">Rate us on Google</a>
       </AppCard>
     </div>
   </AsyncState>

@@ -144,6 +144,7 @@ fixtures = [
 					"Paystack Customer Authorization-custom_default",
 					"Item-custom_target_hourly_rate",
 					"Company-custom_default_target_hourly_rate",
+					"Company-custom_google_review_url",
 					"Subscription Plan-custom_visits_per_month",
 				],
 			]

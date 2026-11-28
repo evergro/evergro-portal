@@ -27,7 +27,13 @@ def get_options(customer: str) -> dict:
 		"lastMonth": format_month(max(filter(None, [next_month, last and getdate(last)]))),
 		"services": get_services(customer),
 		"defaultVisitId": get_default_visit_id(customer),
+		"reviewUrl": get_review_url(),
 	}
+
+
+def get_review_url() -> str | None:
+	company = frappe.defaults.get_global_default("company")
+	return (frappe.db.get_value("Company", company, "custom_google_review_url") if company else None) or None
 
 
 def format_month(value) -> str:
