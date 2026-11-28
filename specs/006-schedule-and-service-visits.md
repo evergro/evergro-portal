@@ -1,7 +1,7 @@
 # Schedule and service visits
 
 Date: 2026-11-23
-Status: **In progress.** Phase 11 added 2026-11-28 after the owner's second review. Revised 2026-11-28 with the owner. Creates the `Service Visit` doctype. Home (005) and the crew app depend on it.
+Status: **Done** (2026-11-28), waiting for the owner's check. Phases 7 to 11 were added the same day after the owner's reviews. Revised 2026-11-28 with the owner. Creates the `Service Visit` doctype. Home (005) and the crew app depend on it.
 
 ## Problem
 
@@ -276,4 +276,9 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
   - Test `test_subscription_override.py` failed first with `TypeError: '>=' not supported between instances of 'str' and 'datetime.date'`, then passed with the override.
   - Hand check in Desk as staff: **Actions** > **Cancel Subscription** > **Yes** on an active subscription now saves it as Cancelled with today's date (it failed before). The demo seed now uses the normal cancel instead of setting the status directly.
 - Docs after Phases 7 to 10 (2026-11-28): the customer guide covers the List and Calendar switch on a laptop, the columns scrolling on their own, older visits loading by themselves and **Rate us**. The staff guide covers the Google review link on the Company. Reference and `ARCHITECTURE.md` cover `reviewUrl`, the new field and the `Subscription` override. The laptop screenshots were retaken (List, and Calendar with a completed visit), and `visit-phone` now shows the **Rate us** card. Final checks: ruff clean, typecheck clean, Vitest 46 passed, backend 112 passed, full Playwright 47 passed and 14 skipped (they need logins that are not set).
-- [ ] Phase 11
+- [x] Phase 11 (2026-11-28)
+  - The heading sits above both columns. The switch and, in List, the filters are one sticky block at the top of the left column on a desktop and at the top of the screen on a phone, with a soft fade under it. Filters moved out of the list block into that sticky block.
+  - Scrollers: `.quiet-scroll` in `index.css` is a thin scrollbar that shows only on hover, and on a desktop each column ends in a short fade. A first try clipped the cards' shadows at the scroller edges, which drew faint boxes around each column; the scrollers now have room for the shadows (negative margin and matching padding, wider gap), and the sticky bar spans the full width.
+  - New token `--color-page` (Tailwind `page`) for the page background, used by the sticky bar instead of a hard-coded colour.
+  - Account (spec 007's screen): on a laptop the options card now has space below the profile. Phones already had it through the current customer box.
+  - Playwright: 3 new tests (heading above both columns and the sticky switch and filters on a laptop; sticky on a phone). `schedule.spec.ts` 17 passed. Screenshots retaken.

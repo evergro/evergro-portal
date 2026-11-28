@@ -16,6 +16,7 @@ export default {
         'primary-soft': 'var(--color-primary-soft)',
         accent: 'var(--color-accent)',
         'accent-soft': 'var(--color-accent-soft)',
+        page: 'var(--color-page)',
 
         // Restore the palette used by existing portal screens.
         red: colors.red,

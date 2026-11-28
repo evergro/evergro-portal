@@ -12,7 +12,7 @@ To find it: **Schedule** in the side menu on a laptop or at the bottom of the sc
 
 ## 2. On a laptop
 
-The screen has two columns. On the left, a switch at the top chooses **List** or **Calendar**. On the right is the visit you picked. When you first open **Schedule**, the right column shows your next visit, or your latest one if nothing is coming up. Each column scrolls on its own, so you can read to the end of a visit without moving the list.
+The screen has two columns. On the left, a switch at the top chooses **List** or **Calendar**. On the right is the visit you picked. When you first open **Schedule**, the right column shows your next visit, or your latest one if nothing is coming up. Each column scrolls on its own, so you can read to the end of a visit without moving the list. The **List** and **Calendar** switch and the filters stay at the top while the list scrolls.
 
 1. Pick a visit in the list, or select **Calendar** and pick a day with a dot. The visit loads on the right. The page does not change, so the list or calendar stays where it was.
 2. Refresh the page or share the link: the same visit opens, because its id is in the address (`/portal/schedule/SV-2026-00101`).
@@ -23,7 +23,7 @@ The screen has two columns. On the left, a switch at the top chooses **List** or
 
 ## 3. On a phone
 
-A switch at the top chooses **List** or **Calendar**.
+A switch at the top chooses **List** or **Calendar**. It stays at the top, with the filters, while you scroll.
 
 1. In **List**, select a visit. It opens a short preview with the times, photos and team note.
 2. Select **View more** for the whole visit. Select the back arrow to return to the list.

@@ -133,6 +133,26 @@ test.describe('one view at a time', () => {
     await expect(list(page)).toBeHidden()
   })
 
+  test('on a laptop the heading spans both columns and the switch and filters stay put while the list scrolls', async ({ page }) => {
+    await openSchedule(page, laptop)
+    const heading = page.getByRole('heading', { name: 'Schedule' })
+    const headingBox = (await heading.boundingBox())!
+    expect(headingBox.y).toBeLessThan((await page.getByTestId('visit-panel').boundingBox())!.y)
+    expect(headingBox.y).toBeLessThan((await page.getByTestId('schedule-browse').boundingBox())!.y)
+    const controls = page.getByTestId('schedule-controls')
+    const before = (await controls.boundingBox())!.y
+    await page.getByTestId('schedule-browse').evaluate((element) => element.scrollTo(0, 800))
+    await expect(page.getByTestId('visit-filters')).toBeInViewport()
+    expect((await controls.boundingBox())!.y).toBeCloseTo(before, 0)
+  })
+
+  test('on a phone the switch and filters stay at the top while the page scrolls', async ({ page }) => {
+    await openSchedule(page, phone)
+    await page.evaluate(() => window.scrollTo(0, 800))
+    await expect(page.getByRole('tab', { name: 'list' })).toBeInViewport()
+    await expect(page.getByTestId('visit-filters')).toBeInViewport()
+  })
+
   test('on a laptop the two columns scroll on their own and the page does not', async ({ page }) => {
     await openSchedule(page, { width: 1280, height: 700 })
     await card(page, 'Completed').locator('a').first().click()

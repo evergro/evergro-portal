@@ -27,7 +27,7 @@ function update(key: keyof VisitFilters, value: unknown) {
 </script>
 
 <template>
-  <div class="mb-6 grid grid-cols-3 gap-2" data-testid="visit-filters">
+  <div class="grid grid-cols-3 gap-2" data-testid="visit-filters">
     <Select :model-value="filters.status ?? ''" :options="statusOptions" class="w-full" aria-label="Status" @update:model-value="update('status', $event)" />
     <Select :model-value="filters.service ?? ''" :options="serviceOptions" class="w-full" aria-label="Service" @update:model-value="update('service', $event)" />
     <Select :model-value="filters.year ?? ''" :options="yearOptions" class="w-full" aria-label="Year" @update:model-value="update('year', $event)" />
