@@ -49,9 +49,9 @@ Browser
 | Data | `frontend/src/data/` | One composable per kind of data, built on `createResource` (`useProfile`, `useCustomers`, `useVisits`) |
 | Mock data | `frontend/src/services/mockApi.ts`, `promoApi.ts` | Fake data the mockup uses. Removed screen by screen |
 
-Styling is Tailwind 3 with the `frappe-ui` preset (`tailwind.config.js`). Brand tokens are CSS variables in `frontend/src/index.css` (`--color-primary`, `--color-accent` and their soft versions). The landing and login pages have their own copy of the same colours. Both move to `evergro_core` when that app exists.
+Styling is Tailwind 3 with the `frappe-ui` preset (`tailwind.config.js`). Brand tokens are CSS variables in `frontend/src/index.css` (`--color-primary`, `--color-accent` and their soft versions). The landing and login pages have their own copy of the same colours. Both move to `evergro_core` when that app exists. `tailwind.config.js` turns each variable into a Tailwind colour through `color-mix`, so opacity classes like `border-primary/12` work, and adds the in-between opacity steps the screens use (6, 7, 8, 12, 35, 45, 55, 65). With a bare `var()` Tailwind drops those classes without a word; `src/brandOpacity.test.ts` fails if a screen uses one that is not built. frappe-ui components are themed by pointing their colour variables (`--surface-gray-9` and so on) at the brand variables, scoped to one component: the date picker's calendar, in `index.css`.
 
-**Today:** `main.ts` sets up `frappe-ui` (`setConfig`, the `frappe-ui/vite` plugin, the CSRF token in the boot data) and the profile, the customer list and Schedule come from `portal.api.portal`. Schedule (`features/schedule/`) is one page for both sizes: a switch shows the list (with filters, loading older visits as it scrolls) or the calendar. From 1024 px that is the left column and the visit is the right one, each scrolling on its own; below it `/portal/schedule/<id>` opens the visit full screen. Every other screen still reads `mockApi.ts`, `promoApi.ts` through `services/api.ts`, and moves to a composable in `src/data/` as its spec lands. `VITE_USE_MOCK_API` switches the migrated ones back to the mocks.
+**Today:** `main.ts` sets up `frappe-ui` (`setConfig`, the `frappe-ui/vite` plugin, the CSRF token in the boot data) and the profile, the customer list, Schedule, Home, Your Profile and Change Password come from `portal.api.portal`. Schedule (`features/schedule/`) is one page for both sizes: a switch shows the list (with filters, loading older visits as it scrolls) or the calendar. From 1024 px that is the left column and the visit is the right one, each scrolling on its own; below it `/portal/schedule/<id>` opens the visit full screen. Every other screen still reads `mockApi.ts`, `promoApi.ts` through `services/api.ts`, and moves to a composable in `src/data/` as its spec lands. `VITE_USE_MOCK_API` switches the migrated ones back to the mocks.
 
 ## Backend
 
@@ -162,6 +162,7 @@ portal/
 │   │       ├── not-found-phone-light.webp
 │   │       ├── not-linked-phone-light.webp
 │   │       ├── password-phone-light.webp
+│   │       ├── profile-birthday-phone-light.webp
 │   │       ├── profile-laptop-light.webp
 │   │       ├── profile-phone-error-light.webp
 │   │       ├── profile-phone-light.webp
@@ -264,6 +265,7 @@ portal/
 │   │   │   ├── keys.json
 │   │   │   └── keys.test.ts
 │   │   ├── App.vue
+│   │   ├── brandOpacity.test.ts
 │   │   ├── index.css
 │   │   ├── main.ts
 │   │   └── vite-env.d.ts
