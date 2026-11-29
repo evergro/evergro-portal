@@ -1,7 +1,7 @@
 # Account profile and password
 
 Date: 2026-11-23
-Status: **Draft.**
+Status: **In progress.** Phase 0 done.
 
 ## Problem
 
@@ -49,13 +49,14 @@ def update_password(old_password: str, new_password: str) -> None:
 import frappe
 from frappe import _
 from frappe.utils.password import check_password, update_password as set_password
-from frappe.utils.password_strength import test_password_strength
+from frappe.core.doctype.user.user import test_password_strength
 
 
 def update_password(user: str, old_password: str, new_password: str) -> None:
 	check_password(user, old_password)
+	# This one sets the policy flag; frappe.utils.password_strength does not (Phase 0)
 	strength = test_password_strength(new_password)
-	if not strength["feedback"]["password_policy_validation_passed"]:
+	if strength and not strength["feedback"]["password_policy_validation_passed"]:
 		frappe.throw(_("Choose a stronger password."), frappe.ValidationError)
 	set_password(user, new_password)
 ```
@@ -113,11 +114,21 @@ export function useUpdateProfile() {
 
 ## Open questions
 
-None. The name is read only (Decision 2), confirmed 2026-11-27.
+1. Decision 4 keeps this session logged in. Should the customer's **other** sessions (another phone or browser) be logged out? The site has System Settings `logout_on_password_reset = 1`, which Frappe's own password reset honours. Default proposed: follow that setting and keep only the current session (`clear_sessions(keep_current=True)`).
+
+The name is read only (Decision 2), confirmed 2026-11-27.
 
 ## Progress
 
-- [ ] Phase 0
+- [x] Phase 0 (2026-11-29)
+  - `ProfileView` shows four inputs, all editable: Full name (`name`), Email (`email`), Phone (`phone`, `tel`), Birthday (`birthday`, `date`), and a Save changes button with a toast. It still reads and writes through `getCustomer` and `updateCustomer` from `services/api` (the mock), which breaks the app rule. Phase 2 binds it and makes name and email read only.
+  - `PasswordView` shows Current password, New password and Confirm new password (`minlength="6"`). Save only compares the two new fields on the screen and shows a toast. Nothing is sent.
+  - `AccountView` and the header already read `useProfile()` (spec 003 Phase 6). `get_profile` is already real and tested in `portal/tests/test_profile.py` (each field, no photo gives initials, private photo URL, type keys, switching, refused without a customer and as guest). So Phase 1 only adds what is missing: the no-phone and no-birthday case and the Playwright check.
+  - Changed from the plan: `update_profile(phone, birthday)` already takes no `first_name` or `last_name` (spec 003 removed them, a test proves it). It does no validation yet: any text is saved as the phone, and a future birthday is accepted. Phase 2 adds that.
+  - Site data: 4 users have the `Customer` role. One has two linked `Contact`s, each with `mobile_no` and `phone`, but the profile reads the `User`, which has `mobile_no` and `birth_date` and a private `user_image` under `/private/files/` (served by `get_private_image`). The other three have no contact, phone, birthday or picture, so the empty case is real.
+  - Frappe 15.124.0 has `frappe.utils.password.check_password(user, pwd, ...)`, `frappe.utils.password.update_password(user, pwd, ..., logout_all_sessions=False)` and `frappe.utils.password_strength.test_password_strength(password, user_inputs=None)`.
+  - Changed from the plan: the sketch in **Code** is wrong about strength. `frappe.utils.password_strength.test_password_strength` returns only the zxcvbn score and feedback and never sets `password_policy_validation_passed`, so the sketch would raise `KeyError`. The flag is set by `frappe.core.doctype.user.user.test_password_strength(new_password)`, which compares the score with System Settings `minimum_password_score` (2 on the site, policy enabled) and returns `{}` when the policy is off. Phase 3 uses that one and passes the user's own name, email and birthday so they count against the password. It also checks Frappe's `MAX_PASSWORD_SIZE`.
+  - System Settings `logout_on_password_reset` is 1. See open question 1.
 - [ ] Phase 1
 - [ ] Phase 2
 - [ ] Phase 3
