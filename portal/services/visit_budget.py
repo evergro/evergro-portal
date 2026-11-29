@@ -8,18 +8,14 @@ COMPANY_RATE_FIELD = "custom_default_target_hourly_rate"
 VISITS_FIELD = "custom_visits_per_month"
 
 
-def is_monthly(plan) -> bool:
-	return plan.billing_interval == "Month" and plan.billing_interval_count == 1
-
-
-def get_monthly_amount(plan, qty: float, customer: str) -> float:
-	"""What one plan row costs a month. The portal's price per visit and the visit's revenue both use it."""
-	# A Monthly Rate plan's cost is already the price for one month
-	if plan.price_determination == "Monthly Rate":
-		rate = flt(plan.cost)
-	else:
-		rate = flt(get_plan_rate(plan.name, qty, customer))
-	return rate * flt(qty)
+def validate_visits_per_month(plan, method=None) -> None:
+	# Frappe's required check lets 0 through, and 0 visits a month means neither a budget nor a frequency
+	if (plan.get(VISITS_FIELD) or 0) < 1:
+		frappe.throw(
+			_("Set Visits per month ({0}) on Subscription Plan {1}. Weekly is 4.").format(
+				VISITS_FIELD, plan.name
+			)
+		)
 
 
 class VisitBudget:
@@ -73,7 +69,7 @@ class VisitBudget:
 
 	def get_revenue_per_visit(self, row_and_plan) -> float:
 		row, plan = row_and_plan
-		if not is_monthly(plan):
+		if plan.billing_interval != "Month" or plan.billing_interval_count != 1:
 			frappe.throw(
 				_("Subscription Plan {0} must bill every month to budget visit hours.").format(plan.name)
 			)
@@ -82,7 +78,12 @@ class VisitBudget:
 			frappe.throw(
 				_("Set Visits per month ({0}) on Subscription Plan {1}.").format(VISITS_FIELD, plan.name)
 			)
-		return get_monthly_amount(plan, row.qty, self.visit.customer) / visits_per_month
+		# A Monthly Rate plan's cost is already the price for one month
+		if plan.price_determination == "Monthly Rate":
+			rate = flt(plan.cost)
+		else:
+			rate = flt(get_plan_rate(plan.name, row.qty, self.visit.customer))
+		return rate * flt(row.qty) / visits_per_month
 
 	def get_target_rate(self) -> float:
 		rate = flt(frappe.db.get_value("Item", self.visit.service, ITEM_RATE_FIELD))

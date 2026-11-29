@@ -103,7 +103,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Address` | `image` | Attach Image | The property photo on the card. Existed on the site (added by hand before the `custom_` rule) and served by `get_private_image`, so it is adopted into the fixtures, not renamed | 008 |
 | `Address` | `custom_access_notes` | Small Text | Gate and access notes the crew sees | 008 |
 | `Subscription` | `custom_service_address` | Link Address | Ties a plan to one property | 008 |
-| `Subscription Plan` | `custom_visits_per_month` | Int | Gives frequency and price per visit, and the budgeted hours | 006, 008 |
+| `Subscription Plan` | `custom_visits_per_month` | Int, required, at least 1 | Gives the frequency customers see and the budgeted hours | 006, 008 |
 | `Item` | `custom_target_hourly_rate` | Currency | Target revenue for each man-hour for that service | 006 |
 | `Company` | `custom_google_review_url` | Data (URL) | Where **Rate us** sends a customer after a completed visit. No standard field holds a review link | 006 |
 | `Company` | `custom_default_target_hourly_rate` | Currency | Company-wide target revenue for each man-hour, used when the service has none | 006 |

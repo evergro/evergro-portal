@@ -97,8 +97,8 @@ def serialize_visit(visit, *, property_text: str, service_name: str, new_date=No
 	}
 
 
-def serialize_property_plan(*, name: str, frequency: str | None, price_per_visit: float | None) -> dict:
-	return {"name": name, "frequency": frequency, "pricePerVisit": price_per_visit}
+def serialize_property_plan(*, id: str, name: str, frequency: str | None, status: str) -> dict:
+	return {"id": id, "name": name, "frequency": frequency, "status": status}
 
 
 def serialize_property(

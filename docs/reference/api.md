@@ -161,7 +161,7 @@ Response: a list of `Property` in `frontend/src/types/index.ts`, oldest address 
 | `plans` | One `PropertyPlan` for each plan row of a running `Subscription` (Trialling, Active, Past Due Date or Unpaid) whose `custom_service_address` is this address. Empty when none |
 | `accessNotes` | `Address.custom_access_notes`, or `null` |
 
-`PropertyPlan`: `name` is the plan's `plan_name`. `frequency` is "Weekly" for 4 visits a month, "Every 2 weeks" for 2, "Monthly" for 1 and "N visits a month" otherwise. `pricePerVisit` is the monthly price times the quantity, divided by the visits a month, rounded to the cent: the same sum as a visit's revenue. Both are `null` when the plan has no visits a month, and `pricePerVisit` is `null` when the plan does not bill monthly.
+`PropertyPlan`: `id` is the subscription's plan row, so the same plan running twice gives two entries. `name` is the plan's `plan_name`. `frequency` is "Weekly" for 4 visits a month, "Every 2 weeks" for 2, "Monthly" for 1 and "N visits a month" otherwise, or `null` for an old plan saved without visits a month. `status` is the subscription's status: `Trialling`, `Active`, `Past Due Date` or `Unpaid`. What a visit costs is not sent: customers do not see a price per visit.
 
 ```ts
 // frontend/src/data/useProperties.ts

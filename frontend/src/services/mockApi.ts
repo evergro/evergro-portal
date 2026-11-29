@@ -114,7 +114,7 @@ const properties: Property[] = [
     address: "24 Jacaranda Lane, Parkview",
     photo: lawnPhoto,
     lastVisit: "04 June 2025",
-    plans: [{ name: "Garden Care", frequency: "Every 2 weeks", pricePerVisit: 650 }],
+    plans: [{ id: "plan-1", name: "Garden Care", frequency: "Every 2 weeks", status: "Active" }],
     accessNotes: "Gate code 4521. The dog is friendly.",
   },
   {
@@ -122,7 +122,7 @@ const properties: Property[] = [
     address: "8 Oxford Road, Rosebank",
     photo: gardenPhoto,
     lastVisit: "21 May 2025",
-    plans: [{ name: "Lawn Essentials", frequency: "Monthly", pricePerVisit: 480 }],
+    plans: [{ id: "plan-2", name: "Lawn Essentials", frequency: "Monthly", status: "Unpaid" }],
     accessNotes: null,
   },
 ]

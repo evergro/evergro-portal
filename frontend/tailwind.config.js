@@ -1,9 +1,17 @@
 
 import preset, { content } from 'frappe-ui/tailwind'
+import { fontSize as frappeFontSize } from 'frappe-ui/tailwind/tokens'
 import colors from 'tailwindcss/colors'
 
 // A brand colour is a CSS variable from src/index.css. Tailwind cannot add opacity (border-primary/12) to a bare
 // var() and silently leaves such classes out, so the colour is mixed with transparent by the opacity it is given.
+// frappe-ui gives every text size a font weight (420). A responsive size such as md:text-xl then comes after
+// font-black in the CSS and makes bold headings thin on bigger screens. The sizes keep everything but the weight,
+// and the body sets 420 once (src/index.css), so text without a weight class looks the same as before.
+const fontSize = Object.fromEntries(
+  Object.entries(frappeFontSize).map(([key, { fontSize: size, fontWeight, ...meta }]) => [key, [size, meta]]),
+)
+
 const brand = (variable) => `color-mix(in srgb, var(${variable}) calc(<alpha-value> * 100%), transparent)`
 
 export default {
@@ -14,6 +22,7 @@ export default {
     './src/**/*.{vue,js,ts,jsx,tsx}',
   ],
   theme: {
+    fontSize,
     extend: {
       colors: {
         primary: brand('--color-primary'),

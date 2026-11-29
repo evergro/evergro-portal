@@ -8,7 +8,7 @@ To find it: Desk (`/app`) > **Address**, and Desk > **Subscription**.
 ## 1. Before you start
 
 - The customer exists, with a login. See [Link a login to a customer](link-a-login-to-a-customer.md).
-- The **Subscription Plan** has **Visits per month** (for example 4 for weekly) and bills every month. Without it the portal shows only the plan's name, with no frequency or price per visit.
+- The **Subscription Plan** has **Visits per month** (for example 4 for weekly). The portal turns it into how often the crew comes. It is required: a plan with 0 or nothing there will not save ("Set Visits per month … Weekly is 4.").
 
 ## 2. Add the address
 
@@ -28,11 +28,10 @@ The property shows in the customer's **My Properties** at once, oldest address f
 
 <img src="../images/guides/subscription-service-address-desk-light.webp" alt="A Subscription in Desk for the customer E2E Schedule Customer with status Active and the Service Address field set to E2E Schedule Customer-Billing, with the help text The property this plan is for. It must be one of the customer's addresses">
 
-The property now shows the plan. Each plan row of the subscription is one **Active plan** card. A property can have several subscriptions, and shows all that are **Trialling**, **Active**, **Past Due Date** or **Unpaid**. **Cancelled** and **Completed** ones are not shown.
+The property now shows the plan, with how often the crew comes and the subscription's status. A property can have several subscriptions, and shows all that are **Trialling**, **Active**, **Past Due Date** or **Unpaid** (the customer sees Trial, Active, Payment overdue and Unpaid). **Cancelled** and **Completed** ones are not shown. What a visit costs is never shown to the customer.
 
 > **Warning:** The address must be linked to the same customer as the subscription. Another customer's address stops the save with "Service Address … is not an address of …". Link the address to the customer first.
 
-The price per visit is the plan's monthly rate times the quantity, divided by **Visits per month**, the same sum as a [service visit's revenue](add-a-service-visit.md).
 
 ## 4. Related pages
 

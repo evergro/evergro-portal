@@ -40,9 +40,10 @@
     "notice"
   ],
   "PropertyPlan": [
+    "id",
     "name",
     "frequency",
-    "pricePerVisit"
+    "status"
   ],
   "Property": [
     "id",

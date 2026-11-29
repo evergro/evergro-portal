@@ -1,0 +1,29 @@
+import type { PlanStatus, PropertyPlan } from "@/types";
+
+// The customer's words for ERPNext's subscription statuses
+const statusLabels: Record<PlanStatus, string> = {
+  Trialling: "Trial",
+  Active: "Active",
+  "Past Due Date": "Payment overdue",
+  Unpaid: "Unpaid",
+};
+
+const statusTones: Record<PlanStatus, string> = {
+  Trialling: "bg-accent-soft text-primary",
+  Active: "bg-emerald-50 text-emerald-800",
+  "Past Due Date": "bg-red-50 text-red-700",
+  Unpaid: "bg-red-50 text-red-700",
+};
+
+export const getStatusLabel = (status: PlanStatus) => statusLabels[status];
+export const getStatusTone = (status: PlanStatus) => statusTones[status];
+
+// A plan that needs paying, so the list can flag it before the property is opened
+export const getPlanNeedingPayment = (plans: PropertyPlan[]) =>
+  plans.find((plan) => plan.status === "Unpaid" || plan.status === "Past Due Date");
+
+// "66 HF Verwoerd St, Heidelberg" is set as a street headline over the suburb or city
+export function splitAddress(address: string): { street: string; area: string } {
+  const [street, ...rest] = address.split(", ");
+  return { street, area: rest.join(", ") };
+}

@@ -61,7 +61,7 @@ A person's photo never goes to a `Company` customer or through one to a colleagu
 | `Item` | `custom_target_hourly_rate` | Currency | Revenue each man-hour should earn on this service |
 | `Company` | `custom_default_target_hourly_rate` | Currency | The same for services without their own rate |
 | `Company` | `custom_google_review_url` | Data (URL) | Where **Rate us** sends a customer after a completed visit |
-| `Subscription Plan` | `custom_visits_per_month` | Int | Visits one unit of the plan gives each month, to get the price of one visit |
+| `Subscription Plan` | `custom_visits_per_month` | Int, required, at least 1 | Visits one unit of the plan gives each month: the visit budget and the frequency customers see. Checked on save (`validate_visits_per_month` in `visit_budget.py`), because Frappe's required check lets 0 through |
 | `Address` | `image` | Attach Image | The property photo. It was on the site before the `custom_` naming rule, so it keeps its name |
 | `Address` | `custom_access_notes` | Small Text | Gate codes, pets, parking. The customer edits it, the crew reads it |
 | `Subscription` | `custom_service_address` | Link Address | The property a plan is for. Must be one of the customer's addresses |

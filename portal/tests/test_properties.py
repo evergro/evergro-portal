@@ -113,7 +113,6 @@ class TestPropertyDetail(FrappeTestCase):
 		)
 		cls.monthly = make_plan("Test Detail Monthly R300", "Test Detail Lawn", 300, visits_per_month=1)
 		cls.three = make_plan("Test Detail Three R900", "Test Detail Lawn", 900, visits_per_month=3)
-		cls.unset = make_plan("Test Detail Unset R25", "Test Detail Lawn", 25, visits_per_month=0)
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
@@ -129,10 +128,13 @@ class TestPropertyDetail(FrappeTestCase):
 	def test_a_property_shows_its_plan(self):
 		customer, address = self.make_property("detail-one@example.com")
 		make_subscription(customer, self.weekly, service_address=address)
-		plans = self.open("detail-one@example.com", address)["plans"]
+		(plan,) = self.open("detail-one@example.com", address)["plans"]
+		self.assertEqual(sorted(plan), sorted(get_type_keys("PropertyPlan")))
 		self.assertEqual(
-			plans, [{"name": "Test Detail Weekly R800", "frequency": "Weekly", "pricePerVisit": 200.0}]
+			(plan["name"], plan["frequency"], plan["status"]), ("Test Detail Weekly R800", "Weekly", "Active")
 		)
+		# What the customer pays per visit is not sent to the portal
+		self.assertNotIn("pricePerVisit", plan)
 
 	def test_a_property_shows_every_running_plan(self):
 		customer, address = self.make_property("detail-two@example.com")
@@ -159,28 +161,45 @@ class TestPropertyDetail(FrappeTestCase):
 		make_subscription(customer, self.weekly, service_address=make_address(customer, "8 Oxford Road"))
 		self.assertEqual(self.open("detail-elsewhere@example.com", address)["plans"], [])
 
-	def test_frequency_and_price_per_visit_follow_the_visits_a_month(self):
+	def test_the_same_plan_twice_shows_twice_with_their_own_status(self):
+		customer, address = self.make_property("detail-twice@example.com")
+		make_subscription(customer, self.weekly, service_address=address)
+		unpaid = make_subscription(customer, self.weekly, service_address=address)
+		frappe.db.set_value("Subscription", unpaid, "status", "Unpaid")
+		plans = self.open("detail-twice@example.com", address)["plans"]
+		self.assertEqual([plan["status"] for plan in plans], ["Active", "Unpaid"])
+		self.assertEqual(len({plan["id"] for plan in plans}), 2)
+
+	def test_trialling_past_due_and_unpaid_plans_are_shown(self):
+		customer, address = self.make_property("detail-statuses@example.com")
+		for status in ("Trialling", "Past Due Date", "Unpaid"):
+			frappe.db.set_value(
+				"Subscription",
+				make_subscription(customer, self.weekly, service_address=address),
+				"status",
+				status,
+			)
+		plans = self.open("detail-statuses@example.com", address)["plans"]
+		self.assertEqual(sorted(plan["status"] for plan in plans), ["Past Due Date", "Trialling", "Unpaid"])
+
+	def test_frequency_follows_the_visits_a_month(self):
 		customer, address = self.make_property("detail-frequency@example.com")
 		for plan in (self.fortnightly, self.monthly, self.three):
 			make_subscription(customer, plan, service_address=address)
 		plans = self.open("detail-frequency@example.com", address)["plans"]
 		self.assertEqual(
-			[(plan["frequency"], plan["pricePerVisit"]) for plan in plans],
-			[("Every 2 weeks", 250.0), ("Monthly", 300.0), ("3 visits a month", 300.0)],
+			[plan["frequency"] for plan in plans], ["Every 2 weeks", "Monthly", "3 visits a month"]
 		)
 
-	def test_the_price_per_visit_counts_the_quantity(self):
-		customer, address = self.make_property("detail-quantity@example.com")
-		make_subscription(customer, self.weekly, qty=2, service_address=address)
-		self.assertEqual(
-			self.open("detail-quantity@example.com", address)["plans"][0]["pricePerVisit"], 400.0
-		)
-
-	def test_a_plan_without_visits_a_month_shows_only_its_name(self):
+	def test_an_old_plan_saved_without_visits_a_month_shows_no_frequency(self):
 		customer, address = self.make_property("detail-unset@example.com")
-		make_subscription(customer, self.unset, service_address=address)
-		plans = self.open("detail-unset@example.com", address)["plans"]
-		self.assertEqual(plans, [{"name": "Test Detail Unset R25", "frequency": None, "pricePerVisit": None}])
+		plan = make_plan("Test Detail Old R25", "Test Detail Lawn", 25, visits_per_month=4)
+		make_subscription(customer, plan, service_address=address)
+		# Saved before visits a month was required, so straight into the database
+		frappe.db.set_value("Subscription Plan", plan, "custom_visits_per_month", 0)
+		frappe.clear_document_cache("Subscription Plan", plan)
+		(shown,) = self.open("detail-unset@example.com", address)["plans"]
+		self.assertEqual((shown["name"], shown["frequency"]), ("Test Detail Old R25", None))
 
 	def test_the_last_visit_is_the_latest_completed_one_at_this_address(self):
 		customer, address = self.make_property("detail-visit@example.com")
@@ -284,3 +303,17 @@ class TestAccessNotesLimitPatch(FrappeTestCase):
 		self.assertEqual(
 			frappe.db.get_single_value("Evergro Portal Settings", "max_access_notes_length"), 800
 		)
+
+
+class TestVisitsPerMonthRequired(FrappeTestCase):
+	def test_a_plan_needs_at_least_one_visit_a_month(self):
+		make_service_item("Test Required Lawn")
+		for visits in (0, None):
+			with (
+				self.subTest(visits=visits),
+				self.assertRaisesRegex(frappe.ValidationError, "Visits per month"),
+			):
+				make_plan(f"Test Required {visits}", "Test Required Lawn", 100, visits_per_month=visits)
+
+	def test_the_field_is_required_in_desk(self):
+		self.assertTrue(frappe.get_meta("Subscription Plan").get_field("custom_visits_per_month").reqd)

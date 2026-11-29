@@ -49,11 +49,14 @@ export interface HomeData {
   notice: Visit | null;
 }
 
-// One running plan on a property. Frequency and price are null when the plan has no visits a month
+export type PlanStatus = "Trialling" | "Active" | "Past Due Date" | "Unpaid";
+
+// One running plan on a property. Frequency is null only for an old plan saved without visits a month
 export interface PropertyPlan {
+  id: string;
   name: string;
   frequency: string | null;
-  pricePerVisit: number | null;
+  status: PlanStatus;
 }
 
 // A property is an Address of the customer. A property can have several running plans, or none

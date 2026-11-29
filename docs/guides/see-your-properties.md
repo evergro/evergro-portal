@@ -1,7 +1,7 @@
 ---
 title: See your properties
 ---
-**My Properties** lists every property Evergro looks after for you, with its plan, its last visit and a photo. Open a property to see its plans and price per visit, and to tell the crew how to get in.
+**My Properties** lists every property Evergro looks after for you, with its plans, its last visit and a photo. Open a property to see each plan and whether it is paid up, and to tell the crew how to get in.
 
 To find it: **Account** > **My Properties** (`/portal/account/properties`).
 
@@ -12,28 +12,37 @@ To find it: **Account** > **My Properties** (`/portal/account/properties`).
 
 ## 2. See your properties
 
-Each property is a card with:
+On a laptop each property is a wide row: the photo on the left, the street and suburb with every plan, how often the crew comes and its status, and the date of the **Last visit** on the right.
+
+On a phone each property is a card with:
 
 - A photo of the garden, or a leaf when there is no photo yet.
-- Your plan's name on the photo. "+1" means the property has one more plan; open it to see all of them.
+- Your first plan's name on the photo. "+1" means one more plan; open the property to see all of them. A red **Unpaid** or **Payment overdue** tag shows when a plan needs paying.
 - **Plan**: how often the crew comes, like **Weekly**, or **No plan**.
 - **Last visit**: the date of the last completed visit, or **No visits yet**.
 
-<img src="../images/guides/properties-phone-light.webp" alt="My Properties on a phone with two cards. The first has a striped lawn photo with the badge Weekly Lawn Care R800 +1, the address 24 Jacaranda Lane, Johannesburg, Plan Weekly and Last visit 23 November 2026. The second has a leaf in place of a photo, the address 8 Oxford Road, Rosebank, Plan No plan and Last visit No visits yet">
+<img src="../images/guides/properties-phone-light.webp" alt="My Properties on a phone with two cards. The first has a striped lawn photo with the tag Weekly Lawn Care R800 +1, the address 24 Jacaranda Lane, Johannesburg, Plan Weekly and Last visit 23 November 2026. The second has a leaf in place of a photo, the address 8 Oxford Road, Rosebank, Plan No plan and Last visit No visits yet">
 
-<img src="../images/guides/properties-laptop-light.webp" alt="My Properties on a laptop: the side menu with Account highlighted, and the same two property cards side by side">
+<img src="../images/guides/properties-laptop-light.webp" alt="My Properties on a laptop: one wide row per property. The first has the lawn photo on the left, 24 Jacaranda Lane over Johannesburg, the plans Weekly Lawn Care R800 (Weekly, Active) and Monthly Garden Care R600 (Monthly, Active), and Last visit 23 November 2026 on the right. The second, 8 Oxford Road in Rosebank, has a leaf in place of a photo, No plan on this property yet and No visits yet">
 
 ## 3. Open a property
 
 1. Select **View property** on a card.
 
-**Property Details** shows the photo, the address and the last visit, then one **Active plan** card for each plan on the property with its **Frequency** and its price **Per visit**. The price per visit is the plan's monthly price divided by its visits a month: R800 a month for 4 visits is R200 a visit.
+**Property Details** shows the photo, the address and the last visit, then **Your plans**: each plan with how often the crew comes and its status. On a laptop the access notes sit beside the plans.
 
-A property without a plan says **No plan on this property**, with a **Contact us** link to Support.
+| Status | What it means |
+| :--- | :--- |
+| **Active** | The plan is running and paid up |
+| **Trial** | The plan is on a trial period |
+| **Payment overdue** | An invoice for this plan is past its due date |
+| **Unpaid** | An invoice for this plan is still unpaid after the grace period |
 
-<img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, Last visit 23 November 2026, an Active plan card for Weekly Lawn Care R800 (Weekly, R 200.00 per visit), another for Monthly Garden Care R600 (Monthly, R 600.00 per visit) and the Access notes card with an Edit button">
+A property without a plan says **No plan on this property**, with a **Contact us** link to Support. To change a plan, contact us.
 
-<img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop with the same photo, address, two plan cards and access notes in the middle of the screen">
+<img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, Last visit 23 November 2026, Your plans with Weekly Lawn Care R800 (Weekly, Active) and Monthly Garden Care R600 (Monthly, Active), and the Access notes card with an Edit button">
+
+<img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop: the lawn photo across the top, 24 Jacaranda Lane in large type over Johannesburg with Last visit 23 November 2026 on the right, Your plans on the left with both plans marked Active, and the Access notes card on the right with To change a plan, contact us under it">
 
 > **Note:** A property you cannot open says **We couldn’t find that property.** This also shows for a link to someone else's property.
 

@@ -21,17 +21,19 @@ test('My properties lists every property of the customer', async ({ page }) => {
   ])
   const cards = page.getByTestId('property-card')
   await expect(cards).toHaveCount(2)
-  await expect(cards.nth(0)).toContainText('Weekly Lawn Care R800 +1')
-  await expect(cards.nth(0)).toContainText('Weekly')
+  // The badge shows on phones; the laptop row lists every plan with its status
+  await expect(cards.nth(0)).toContainText('Weekly Lawn Care R800')
+  await expect(cards.nth(0)).toContainText('Monthly Garden Care R600')
+  await expect(cards.nth(0)).toContainText('Active')
   await expect(cards.nth(0)).toContainText(properties[0].lastVisit!)
   await expect(cards.nth(0).getByRole('img', { name: /Garden at/ })).toBeVisible()
   // The second property has no plan, visit or photo yet
-  await expect(cards.nth(1)).toContainText('No plan')
+  await expect(cards.nth(1)).toContainText(/No plan/)
   await expect(cards.nth(1)).toContainText('No visits yet')
   await expect(cards.nth(1).getByRole('img', { name: /No photo/ })).toBeVisible()
 })
 
-test('A property shows its plans, last visit, photo and access notes', async ({ page }) => {
+test('A property shows its plans with their status, last visit, photo and access notes', async ({ page }) => {
   await login(page, customer)
   await page.goto('/portal/account/properties')
   const [first] = await getProperties(page)
@@ -41,9 +43,11 @@ test('A property shows its plans, last visit, photo and access notes', async ({ 
   await expect(plans).toHaveCount(2)
   await expect(plans.nth(0)).toContainText('Weekly Lawn Care R800')
   await expect(plans.nth(0)).toContainText('Weekly')
-  await expect(plans.nth(0)).toContainText('R 200.00')
+  await expect(plans.nth(0)).toContainText('Active')
   await expect(plans.nth(1)).toContainText('Monthly Garden Care R600')
-  await expect(plans.nth(1)).toContainText('R 600.00')
+  await expect(plans.nth(1)).toContainText('Monthly')
+  // What a visit costs is not shown to customers
+  await expect(page.getByTestId('property-detail')).not.toContainText(/R\s?\d+\.\d{2}|Per visit/)
   await expect(page.getByTestId('property-detail')).toContainText(`Last visit ${first.lastVisit}`)
   await expect(page.getByTestId('access-notes')).toContainText(first.accessNotes!)
   // The private photo loads through get_private_image
@@ -112,4 +116,13 @@ test('Access notes that are too long are refused with a message', async ({ page 
   await expect(notes.getByRole('alert')).toContainText('Keep the access notes to')
   await page.reload()
   await expect(page.getByTestId('access-notes')).toContainText(first.accessNotes!)
+})
+
+test('On a phone the property card shows the first plan and how many more', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await login(page, customer)
+  await page.goto('/portal/account/properties')
+  const first = page.getByTestId('property-card').first()
+  await expect(first.getByText('Weekly Lawn Care R800 +1')).toBeVisible()
+  await expect(first.getByText('Monthly Garden Care R600')).toBeHidden()
 })

@@ -1,10 +1,10 @@
 import frappe
 from frappe import _
-from frappe.utils import cint, flt
+from frappe.utils import cint
 
 from portal.services.profile import get_image_url
 from portal.services.serializers import get_date_fields, serialize_property, serialize_property_plan
-from portal.services.visit_budget import VISITS_FIELD, get_monthly_amount, is_monthly
+from portal.services.visit_budget import VISITS_FIELD
 
 # A plan the customer still has. Cancelled and Completed ones are history, not a plan on the property.
 RUNNING_STATUSES = ("Trialling", "Active", "Past Due Date", "Unpaid")
@@ -105,7 +105,7 @@ def get_plans(address: str, customer: str) -> list[dict]:
 		frappe.qb.from_(subscription)
 		.join(detail)
 		.on((detail.parent == subscription.name) & (detail.parenttype == "Subscription"))
-		.select(detail.plan, detail.qty)
+		.select(detail.name, detail.plan, subscription.status)
 		.where(subscription.custom_service_address == address)
 		.where((subscription.party_type == "Customer") & (subscription.party == customer))
 		.where(subscription.status.isin(RUNNING_STATUSES))
@@ -113,20 +113,19 @@ def get_plans(address: str, customer: str) -> list[dict]:
 		.orderby(subscription.name)
 		.orderby(detail.idx)
 	).run(as_dict=True)
-	return [get_plan(row.plan, row.qty, customer) for row in rows]
+	return [get_plan(row) for row in rows]
 
 
-def get_plan(plan_name: str, qty: float, customer: str) -> dict:
-	plan = frappe.get_cached_doc("Subscription Plan", plan_name)
+def get_plan(row) -> dict:
+	plan = frappe.get_cached_doc("Subscription Plan", row.plan)
 	visits_per_month = cint(plan.get(VISITS_FIELD))
-	if visits_per_month < 1:
-		# Without visits a month there is no frequency or price per visit to show, only the plan's name
-		return serialize_property_plan(name=plan.plan_name, frequency=None, price_per_visit=None)
-	price = get_monthly_amount(plan, qty, customer) / visits_per_month if is_monthly(plan) else None
 	return serialize_property_plan(
+		# The plan row's name, because one property can run the same plan twice
+		id=row.name,
 		name=plan.plan_name,
-		frequency=get_frequency_text(visits_per_month),
-		price_per_visit=flt(price, 2) if price is not None else None,
+		# Required on new plans. An old plan saved without it shows no frequency rather than a guess
+		frequency=get_frequency_text(visits_per_month) if visits_per_month > 0 else None,
+		status=row.status,
 	)
 
 

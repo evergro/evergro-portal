@@ -35,7 +35,7 @@ async function save() {
 <template>
   <AppCard data-testid="access-notes">
     <div class="flex items-center justify-between gap-3">
-      <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">Access notes</p>
+      <h2 class="text-base font-extrabold text-primary lg:text-lg">Access notes</h2>
       <button
         v-if="!isEditing"
         type="button"
