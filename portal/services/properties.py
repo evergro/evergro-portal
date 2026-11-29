@@ -9,7 +9,15 @@ from portal.services.visit_budget import VISITS_FIELD
 # A plan the customer still has. Cancelled and Completed ones are history, not a plan on the property.
 RUNNING_STATUSES = ("Trialling", "Active", "Past Due Date", "Unpaid")
 SETTINGS = "Evergro Portal Settings"
-ADDRESS_FIELDS = ["name", "address_line1", "address_line2", "city", "image", "custom_access_notes"]
+ADDRESS_FIELDS = [
+	"name",
+	"address_type",
+	"address_line1",
+	"address_line2",
+	"city",
+	"image",
+	"custom_access_notes",
+]
 
 
 class AccessNotesTooLong(frappe.ValidationError):
@@ -59,7 +67,20 @@ def list_properties(customer: str) -> list[dict]:
 		fields=ADDRESS_FIELDS,
 		order_by="creation asc",
 	)
-	return [build_property(address, customer) for address in addresses]
+	return [
+		build_property(address, customer)
+		for address in addresses
+		if is_property(address, addresses, customer)
+	]
+
+
+def is_property(address, addresses: list, customer: str) -> bool:
+	# A billing address is where invoices go, not a garden, once the customer has a service address.
+	# A running plan on it still makes it a property, so no plan disappears from the portal.
+	if address.address_type != "Billing":
+		return True
+	has_other_kind = any(other.address_type != "Billing" for other in addresses)
+	return not has_other_kind or bool(get_plans(address.name, customer))
 
 
 def get_property(address: str, customer: str) -> dict:

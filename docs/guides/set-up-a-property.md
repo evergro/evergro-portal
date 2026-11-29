@@ -20,6 +20,8 @@ To find it: Desk (`/app`) > **Address**, and Desk > **Subscription**.
 
 The property shows in the customer's **My Properties** at once, oldest address first. A disabled address is hidden.
 
+> **Note:** A customer often has a **Billing** address where the invoices go. Give the garden another **Address Type**, such as **Shipping**. When a customer has an address that is not **Billing**, their **Billing** addresses are hidden from **My Properties**, unless a running plan points at one. A customer with only **Billing** addresses sees all of them.
+
 ## 3. Put a plan on the property
 
 1. Open the customer's **Subscription**.

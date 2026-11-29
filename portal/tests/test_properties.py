@@ -88,6 +88,23 @@ class TestPropertyList(FrappeTestCase):
 		frappe.set_user("properties-disabled@example.com")
 		self.assertEqual([p["id"] for p in get_properties()], [kept])
 
+	def test_a_billing_address_is_not_listed_when_the_customer_has_another_kind(self):
+		customer = make_customer_with_login("properties-billing@example.com", "Properties Billing")
+		make_address(customer, "101 Stamvrug Street")
+		home = make_address(customer, "8 Oxford Road", address_type="Shipping")
+		frappe.set_user("properties-billing@example.com")
+		self.assertEqual([p["id"] for p in get_properties()], [home])
+
+	def test_a_billing_address_with_a_running_plan_is_still_listed(self):
+		customer = make_customer_with_login("properties-billing-plan@example.com", "Properties Billing Plan")
+		billing = make_address(customer, "101 Stamvrug Street")
+		home = make_address(customer, "8 Oxford Road", address_type="Shipping")
+		make_service_item("Test Property Lawn")
+		plan = make_plan("Test Property Lawn R800", "Test Property Lawn", monthly_cost=800)
+		make_subscription(customer, plan, service_address=billing)
+		frappe.set_user("properties-billing-plan@example.com")
+		self.assertEqual([p["id"] for p in get_properties()], [billing, home])
+
 	def test_a_visit_shows_the_same_address_text_as_the_property(self):
 		customer = make_customer_with_login("properties-visit@example.com", "Properties Visit")
 		address = make_address(customer, "8 Oxford Road")

@@ -75,12 +75,12 @@ def make_employee(first_name: str) -> str:
 	)
 
 
-def make_address(customer: str, line: str = "24 Jacaranda Lane") -> str:
+def make_address(customer: str, line: str = "24 Jacaranda Lane", address_type: str = "Billing") -> str:
 	address = frappe.get_doc(
 		{
 			"doctype": "Address",
 			"address_title": customer,
-			"address_type": "Billing",
+			"address_type": address_type,
 			"address_line1": line,
 			"city": "Johannesburg",
 			"country": "South Africa",
