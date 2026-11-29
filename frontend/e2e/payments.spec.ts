@@ -157,3 +157,23 @@ test('A guest with the payment link sees no saved card', async ({ page, browser 
   await expect(guest.getByText('•••• 4242')).toHaveCount(0)
   await guest.close()
 })
+
+test('The logged-in customer edits their details at checkout and they are kept', async ({ page }) => {
+  await login(page, customer)
+  const { checkout } = await openUnpaidInvoice(page)
+  await checkout.getByRole('button', { name: 'Edit' }).click()
+  await checkout.getByLabel('Email').fill('e2e-schedule@example.com')
+  await checkout.getByLabel('Mobile number').fill('0821234567')
+  // The demo address stays the same street, so the properties tests are not affected
+  await checkout.getByLabel('Billing address').fill('24 Jacaranda Lane')
+  await checkout.getByLabel('City').fill('Johannesburg')
+  await checkout.getByLabel('Postal code').fill('2193')
+  await checkout.getByRole('button', { name: 'Save details' }).click()
+  await expect(checkout.getByText('24 Jacaranda Lane, Johannesburg, 2193')).toBeVisible()
+  await expect(checkout.getByText('0821234567')).toBeVisible()
+
+  await page.reload()
+  const reloaded = page.frameLocator('[data-testid="checkout-frame"]')
+  await expect(reloaded.getByText('0821234567')).toBeVisible()
+  await expect(reloaded.getByText('e2e-schedule@example.com')).toBeVisible()
+})

@@ -8,11 +8,13 @@ from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
-from frappe_paystack.api import pay_with_saved_card, validate_payment_link
+from frappe_paystack.api import pay_with_saved_card, update_payer_details, validate_payment_link
+from frappe_paystack.utils.payer_details import InvalidPayerDetails
 
 from portal.api.portal import start_invoice_payment
 from portal.tests.payment_utils import SECRET_CODE, make_card, make_invoice, pay_invoice
 from portal.tests.utils import make_customer_with_login
+from portal.tests.visit_utils import make_address
 
 OWNER = "owner-checkout@example.com"
 OTHER = "owner-checkout-other@example.com"
@@ -132,3 +134,77 @@ class TestPayWithSavedCard(CheckoutOwnerTestCase):
 		reference = self.open_checkout()
 		with self.assertRaisesRegex(frappe.ValidationError, "declined: Insufficient funds"):
 			self.pay(reference, result={"status": "failed", "gateway_response": "Insufficient funds"})
+
+
+class TestUpdatePayerDetails(FrappeTestCase):
+	"""Each test has its own customer, because saving details changes the customer's records."""
+
+	def setUp(self):
+		self.email = f"details-{frappe.generate_hash(length=8)}@example.com"
+		self.customer = make_customer_with_login(self.email, f"Details {self.email}")
+		self.address = make_address(self.customer, "1 Old Road")
+		frappe.set_user("Administrator")
+		invoice = make_invoice(self.customer, 500)
+		frappe.set_user(self.email)
+		self.reference = start_invoice_payment(invoice)["url"].rsplit("/", 1)[-1]
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def save(self, **overrides):
+		values = {
+			"email": "billing@example.com",
+			"mobile": "0831234567",
+			"address_line1": "2 New Street",
+			"city": "Johannesburg",
+			"pincode": "2193",
+			**overrides,
+		}
+		return update_payer_details(self.reference, **values)
+
+	def test_the_owner_saves_email_mobile_and_billing_address(self):
+		saved = self.save()
+		self.assertEqual(saved["email"], "billing@example.com")
+		self.assertEqual(saved["mobile"], "0831234567")
+		self.assertEqual(saved["billing_address"], "2 New Street, Johannesburg, 2193")
+		self.assertEqual(
+			frappe.db.get_value("Customer", self.customer, ["email_id", "mobile_no"]),
+			("billing@example.com", "0831234567"),
+		)
+		contact = frappe.get_doc(
+			"Contact", frappe.db.get_value("Customer", self.customer, "customer_primary_contact")
+		)
+		self.assertEqual((contact.email_id, contact.mobile_no), ("billing@example.com", "0831234567"))
+		# The billing address is changed in place, not added to
+		self.assertEqual(frappe.db.get_value("Address", self.address, "address_line1"), "2 New Street")
+
+	def test_saving_twice_keeps_one_primary_email(self):
+		self.save()
+		self.save(email="second@example.com")
+		contact = frappe.get_doc(
+			"Contact", frappe.db.get_value("Customer", self.customer, "customer_primary_contact")
+		)
+		self.assertEqual(
+			[row.email_id for row in contact.email_ids if row.is_primary], ["second@example.com"]
+		)
+
+	def test_an_address_that_is_also_the_service_address_never_moves(self):
+		frappe.db.set_value("Address", self.address, "is_shipping_address", 1)
+		self.save()
+		self.assertEqual(frappe.db.get_value("Address", self.address, "address_line1"), "1 Old Road")
+		self.assertEqual(self.save()["billing_address"], "2 New Street, Johannesburg, 2193")
+
+	def test_a_bad_email_or_an_empty_address_is_refused(self):
+		with self.assertRaises(InvalidPayerDetails):
+			self.save(email="not-an-email")
+		with self.assertRaises(InvalidPayerDetails):
+			self.save(address_line1=" ", city="")
+
+	def test_a_guest_and_another_customers_user_are_refused(self):
+		frappe.set_user("Guest")
+		with self.assertRaises(frappe.PermissionError):
+			self.save()
+		frappe.set_user(OTHER)
+		with self.assertRaises(frappe.PermissionError):
+			self.save()
+		self.assertEqual(frappe.db.get_value("Address", self.address, "address_line1"), "1 Old Road")
