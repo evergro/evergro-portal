@@ -1,7 +1,7 @@
 # Account profile and password
 
 Date: 2026-11-23
-Status: **In progress.** Phase 0 done.
+Status: **Done.** 2026-11-29.
 
 ## Problem
 
@@ -156,4 +156,8 @@ None. The name is read only (Decision 2), confirmed 2026-11-27. Other sessions l
   - Frontend: `ProfilePicture.vue` at the top of the Profile card uses frappe-ui's `FileUploader` (it sends the CSRF token and gives progress and the server's error) posting to the new method. Avatar plus **Add a photo** or **Change photo**, progress while uploading, the error under the button, "Photo saved" after. It reloads the shared profile, so the header and Account show the new picture too. Not mocked: with `VITE_USE_MOCK_API` the upload still goes to the server.
   - Fixed while building: a profile reload (after a photo upload) used to reset the phone and birthday inputs and wipe what the customer was typing. A field now follows the server only while it holds the last saved value, and a save copies back what the server stored.
   - Tests: backend `test_profile_picture.py` 9 (stored privately on your own User, PNG and WebP keep their format, not an image, GIF, empty, over the limit in settings, a 2000 px photo becomes 512 px and loses its location, a new picture deletes the old one, the same picture twice keeps it) and 1 more in `test_profile.py` (a new picture gets a new URL). Full suite 166 passed. Mutation check: without shrinking, or without skipping the new File, those tests fail. Vitest: typing survives a reload. Playwright 2 more (a PNG uploads and its image really loads; a text file named `.png` is refused by the server). 10 passed.
-- [ ] Phase 5
+- [x] Phase 5 (2026-11-29)
+  - Changed from the plan: light screenshots only. `DOCS.md` says so while the portal has no dark mode, and the app's own file wins. `account-*-light.webp` already existed and Account did not change, so they stay. New: `profile-phone`, `profile-laptop`, `profile-phone-error` and `password-phone`, taken by `frontend/e2e/docs-screenshots-profile.spec.ts` with the demo profile login (nothing is saved). Headless Chromium shows a date input month first whatever the locale, so the alt text spells the birthday out.
+  - New guides `docs/guides/update-your-profile.md` and `docs/guides/change-your-password.md`, with every message a customer can see and why. Reference: `update_profile`, `update_password` and `upload_profile_picture` in `docs/reference/api.md`, and `Evergro Portal Settings` in `docs/reference/doctypes.md`. `docs/index.md` and the sample-data note in `find-your-way-around.md` updated. Each statement was checked on `evergro.local` (for example the login page's **Forgot password?** link).
+  - Bug found by looking at the screenshots: the demo login's avatar was blank. The Playwright test had uploaded a corrupt PNG, and the server had accepted it. Cause: Frappe's `File` module sets `ImageFile.LOAD_TRUNCATED_IMAGES = True` for the whole process, so Pillow's `load()` fills a broken image in instead of failing. Fixed with `verify()` before `load()`. A backend test with a PNG cut in half failed before the fix and passes after. Not covered: `verify()` checks nothing for JPEG, and Pillow has no switch per call, so a cut-off JPEG is still stored, partly grey. Checking for the JPEG end marker would refuse real phone photos that carry data after it, such as motion photos. Nothing harmful gets through, because the stored file is always encoded again. The Playwright test now uploads a valid picture and checks that the avatar really shows its colour.
+  - Final run: backend 167, Vitest 73, Playwright 64 passed (21 skipped: the screenshot scripts, and the `E2E_MULTI_*` tests whose logins are not in this machine's `e2e.env`). `ruff` and the Frappe semgrep rules are clean on the changed files.

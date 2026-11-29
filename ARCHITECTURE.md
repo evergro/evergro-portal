@@ -135,12 +135,14 @@ portal/
 │   │   └── run-locally.md
 │   ├── guides/
 │   │   ├── add-a-service-visit.md
+│   │   ├── change-your-password.md
 │   │   ├── find-your-way-around.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── see-whats-next-on-home.md
 │   │   ├── see-your-visits.md
-│   │   └── switch-customer.md
+│   │   ├── switch-customer.md
+│   │   └── update-your-profile.md
 │   ├── images/
 │   │   └── guides/
 │   │       ├── account-laptop-light.webp
@@ -159,6 +161,10 @@ portal/
 │   │       ├── login-phone-light.webp
 │   │       ├── not-found-phone-light.webp
 │   │       ├── not-linked-phone-light.webp
+│   │       ├── password-phone-light.webp
+│   │       ├── profile-laptop-light.webp
+│   │       ├── profile-phone-error-light.webp
+│   │       ├── profile-phone-light.webp
 │   │       ├── schedule-calendar-phone-light.webp
 │   │       ├── schedule-laptop-light.webp
 │   │       ├── schedule-list-phone-light.webp
@@ -183,6 +189,7 @@ portal/
 │   │   ├── access.spec.ts
 │   │   ├── customers.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
+│   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
 │   │   ├── docs-screenshots.spec.ts
 │   │   ├── foundation.spec.ts

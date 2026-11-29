@@ -5,7 +5,7 @@ The portal has four tabs: Home, Schedule, Support and Account. This page shows w
 
 To find it: log in at `/login`. The portal is at `/portal`.
 
-> **Note:** Today the offer and most Account screens show sample data. Real data arrives screen by screen, in specs 007 to 013.
+> **Note:** Today the offer and the Account screens other than **Your Profile** and **Change your password** show sample data. Real data arrives screen by screen, in specs 008 to 013.
 
 ## 1. The tabs
 
