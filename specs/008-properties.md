@@ -1,7 +1,7 @@
 # Properties
 
 Date: 2026-11-23
-Status: **Draft.**
+Status: **In progress.** Phase 0 done.
 
 ## Problem
 
@@ -9,11 +9,13 @@ A customer can have more than one property. Each has an address, a photo, a plan
 
 ## Goal
 
-Account > My properties lists the customer's properties. Opening one shows its plan, last visit, access notes and photo, and lets the customer edit the access notes.
+Account > My properties lists the customer's properties. Opening one shows its plans, last visit, access notes and photo, and lets the customer edit the access notes.
 
 ## What the mockup has
 
 `Property` type: `id`, `address`, `photo`, `lastVisit`, `plan { name, frequency, pricePerVisit }`. Routes: `/portal/account/properties` and `/portal/account/properties/:id`.
+
+The list card shows the photo, the plan name as a badge, the address, the plan frequency and the last visit. The detail (`PropertyView`) shows only the address and one "Active plan" block (name, frequency, price per visit). It has no photo, last visit or access notes yet: Phases 3 and 4 add them in the same card style. Both views still read the mock through `services/api`.
 
 ## Decisions
 
@@ -21,13 +23,16 @@ Account > My properties lists the customer's properties. Opening one shows its p
 | :--- | :--- | :--- |
 | 1 | A property is | An `Address` linked to the customer through the standard link row |
 | 2 | Address text | `address_line1` and, when set, `address_line2` (the suburb), else `city` |
-| 3 | Photo | New custom field `Address.custom_photo`. A placeholder shows when empty |
+| 3 | Photo | The existing `Address.image` field (Attach Image, label "Address Image"), moved into the portal fixtures. A placeholder shows when empty. Decided 2026-11-29: it was added by hand before the `custom_` rule, one address already has a photo in it, and `get_private_image` already serves it, so a second photo field would only duplicate it |
 | 4 | Access notes | New custom field `Address.custom_access_notes`. The customer can edit it. The crew sees it |
-| 5 | Plan | The active `Subscription` whose new field `custom_service_address` points at the address. Name from its `Subscription Plan`. Frequency and price per visit come from the plan's new field `custom_visits_per_month` |
-| 6 | Frequency text | 4 visits a month is "Weekly", 2 is "Every 2 weeks", 1 is "Monthly" |
-| 7 | Price per visit | Plan cost divided by `custom_visits_per_month`, rounded to the cent |
+| 5 | Plans | Every running `Subscription` (status Active, Past Due Date or Unpaid) whose new field `custom_service_address` points at the address. One entry for each plan row. Name from the `Subscription Plan`'s `plan_name`. Frequency and price per visit come from the plan's `custom_visits_per_month` (exists, spec 006). Decided 2026-11-29: show every running plan, because one address can have several (customer GM2423HF has two Active and one Unpaid on its only address). Cancelled and Completed are not shown |
+| 6 | Frequency text | 4 visits a month is "Weekly", 2 is "Every 2 weeks", 1 is "Monthly". Any other number is "N visits a month". 0 or empty: frequency and price per visit are hidden and the plan name still shows (the plan "Weekly Maintenance" has 0 today) |
+| 7 | Price per visit | Plan `cost` times the row's `qty`, divided by `custom_visits_per_month`, rounded to the cent. The same sum as `visit_revenue` on `Service Visit` (spec 006), so the two never disagree. Reuse `portal/services/visit_budget.py` where it fits |
 | 8 | Last visit | The latest completed `Service Visit` for the address |
 | 9 | No plan | The plan block is hidden and the property still shows |
+| 10 | Type | `Property.plan` becomes `plans: { name, frequency, pricePerVisit }[]` (empty when none). `frequency` and `pricePerVisit` may be `null` (Decision 6). The list card badge and frequency use the first plan. The detail shows one block for each plan |
+| 11 | Address text in one place | `get_property_text` in `portal/services/visits.py` (spec 006, `address_line1` and `city`) is changed to Decision 2 and shared, so a visit and a property show the same text. `address_line2` is empty on every address today, so nothing on screen changes |
+| 12 | Old method | `get_addresses` in `portal.api.portal` is removed in Phase 2. Nothing calls it, and it returns every Address field |
 
 ## Code
 
@@ -86,8 +91,8 @@ export const useProperty = (propertyId: () => string) =>
 
 ### Phase 1: custom fields and fixtures
 
-- Add the four custom fields from `data-model.md` as fixtures. Run `bench migrate`. Backend test: the fields exist after a fresh migrate.
-- Fill the fields for the test customers.
+- Add `Address.custom_access_notes` and `Subscription.custom_service_address` as fixtures, and add the existing `Address-image` to the fixture filter (Decision 3). Run `bench migrate`. Backend test: the three fields exist after a fresh migrate.
+- Fill the fields for the test customers in `portal/tests/e2e_seed.py`: a second address for `E2E Schedule Customer`, its subscription pointed at the first address, and a second running subscription on one address for the several-plans case.
 
 ### Phase 2: list
 
@@ -95,8 +100,8 @@ export const useProperty = (propertyId: () => string) =>
 
 ### Phase 3: detail
 
-- `get_property` with plan, last visit and notes. Backend tests: property with a plan, with none, with no completed visit, another customer's id gives "not found". Frequency and price per visit tests for 4, 2 and 1 visits a month.
-- Playwright: open a property and see its plan.
+- `get_property` with plans, last visit and notes. Backend tests: property with one plan, with two, with none, a Cancelled plan not shown, a plan with 0 visits a month, with no completed visit, another customer's id gives "not found". Frequency and price per visit tests for 4, 2, 1 and 3 visits a month, and qty 2.
+- Playwright: open a property and see its plans.
 
 ### Phase 4: edit access notes
 
@@ -122,7 +127,15 @@ None.
 
 ## Progress
 
-- [ ] Phase 0
+- [x] Phase 0 (2026-11-29)
+  - Views: see **What the mockup has**. `getProperties` and `getProperty` in `services/mockApi.ts` hold two sample properties ("Garden Care", Every 2 weeks, R650; "Lawn Essentials", Monthly, R480).
+  - `get_addresses` exists but nothing calls it, and it returns whole Address documents (`as_dict`). Removed in Phase 2 (Decision 12).
+  - Site: 6 addresses, each linked to exactly one customer through a `Dynamic Link` row; no address is shared by two customers and none is unlinked. No customer has two addresses yet, so Phase 1 makes the second one for the test customer. All 6 are `Billing`, none has `address_line2`, all have `city`.
+  - Test customers: `E2E Schedule Customer` has one address (`E2E Schedule Customer-Billing`, 24 Jacaranda Lane, Johannesburg), one Active subscription `ACC-SUB-2026-00005` on "Weekly Lawn Care R800" (qty 1) and 15 completed visits, the last on 2026-11-23. `Demo Estate` and `Demo Gardens` each have one address and no subscription or visit (the "no plan" case). `GM2423HF` has one address and two Active, one Unpaid, one Cancelled and one Completed subscription.
+  - How subscriptions relate to a property today: they do not. `Subscription` has no address field (only `party`, `company`, tax templates, cost center). The only link is through `Service Visit`, which has `address` and `subscription`; on the site each visit's address and subscription go together. Every subscription has exactly one plan row.
+  - `Subscription Plan`: both plans have `cost` (`price_determination` Fixed Rate, billed monthly). "Weekly Lawn Care R800" costs R800 with 4 visits a month (R200 a visit). "Weekly Maintenance" costs R25 with `custom_visits_per_month` 0. The names differ from the mockup's ("Garden Care", "Lawn Essentials"); the portal shows the real `plan_name`.
+  - Changed from the plan: no `custom_photo`. `Address.image` exists (added by hand 2026-10-07, no module, in no fixture), one address uses it, and `get_private_image("Address", name)` already serves it with an ownership check (tested in `test_api_guard.py`). Phase 1 adds it to the fixtures instead (Decision 3). So Phase 1 adds two new fields, not three: `Address.custom_access_notes` and `Subscription.custom_service_address`.
+  - Changed from the plan: several plans per property (Decisions 5 and 10), price per visit includes `qty` (Decision 7), other and zero visit counts (Decision 6), one shared address text (Decision 11).
 - [ ] Phase 1
 - [ ] Phase 2
 - [ ] Phase 3

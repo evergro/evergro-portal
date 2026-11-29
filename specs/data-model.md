@@ -100,7 +100,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Company` | `custom_whatsapp` | Data | Company has a phone field but no WhatsApp field | 012 |
 | `Paystack Customer Authorization` | `custom_default` | Check | Exists | 009 |
 | `Customer` | `custom_referral_code` | Data, unique, read only | The code a customer shares | 010 |
-| `Address` | `custom_photo` | Attach Image | The property photo on the card | 008 |
+| `Address` | `image` | Attach Image | The property photo on the card. Existed on the site (added by hand before the `custom_` rule) and served by `get_private_image`, so it is adopted into the fixtures, not renamed | 008 |
 | `Address` | `custom_access_notes` | Small Text | Gate and access notes the crew sees | 008 |
 | `Subscription` | `custom_service_address` | Link Address | Ties a plan to one property | 008 |
 | `Subscription Plan` | `custom_visits_per_month` | Int | Gives frequency and price per visit, and the budgeted hours | 006, 008 |
