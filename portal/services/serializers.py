@@ -134,3 +134,31 @@ def serialize_payment_card(card) -> dict:
 		# Paystack does not return the name on the card
 		"cardholder": "",
 	}
+
+
+def get_invoice_status(outstanding_amount: float, due_date) -> str:
+	if outstanding_amount <= 0:
+		return "Paid"
+	if due_date and frappe.utils.getdate(due_date) < frappe.utils.getdate():
+		return "Overdue"
+	return "Due"
+
+
+def serialize_invoice_transaction(invoice) -> dict:
+	return {
+		"id": invoice.name,
+		"date": frappe.utils.getdate(invoice.posting_date).strftime(DISPLAY_DATE_FORMAT),
+		"amount": invoice.grand_total,
+		"status": get_invoice_status(invoice.outstanding_amount, invoice.due_date),
+		"type": "Invoice",
+	}
+
+
+def serialize_payment_transaction(payment) -> dict:
+	return {
+		"id": payment.name,
+		"date": frappe.utils.getdate(payment.posting_date).strftime(DISPLAY_DATE_FORMAT),
+		"amount": payment.paid_amount,
+		"status": "Paid",
+		"type": "Payment",
+	}

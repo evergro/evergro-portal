@@ -42,6 +42,7 @@ SECOND_ADDRESS = {"address_line1": "8 Oxford Road", "address_line2": "Rosebank"}
 GARDEN_SERVICE = "Garden Care"
 GARDEN_PLAN = "Monthly Garden Care R600"
 ACCESS_NOTES = "Gate code 4521. The dog is friendly. Please close the side gate."
+DEMO_INVOICE_REMARKS = "E2E demo invoice"
 # More than the Playwright workers times the spec files that share one demo login
 DEMO_SIMULTANEOUS_SESSIONS = 50
 
@@ -149,15 +150,33 @@ def make_lawn_png() -> bytes:
 
 
 def seed_payments():
-	"""The schedule customer's one Visa card ending 4242. Running it again replaces it."""
+	"""The schedule customer's one Visa card ending 4242, and three invoices: paid, overdue and due.
+
+	Running it again replaces the card. The invoices are made once, because submitted invoices stay in the books."""
 	from portal.tests.payment_utils import make_card
 
 	if not frappe.db.exists("Customer", CUSTOMER):
 		frappe.throw(f"Run seed_schedule first: {CUSTOMER} does not exist.")
 	frappe.db.delete("Paystack Customer Authorization", {"customer": CUSTOMER})
 	card = make_card(CUSTOMER, "4242", default=1)
+	invoices = get_demo_invoices()
 	frappe.db.commit()
-	return {"customer": CUSTOMER, "card": card}
+	return {"customer": CUSTOMER, "card": card, "invoices": invoices}
+
+
+def get_demo_invoices() -> list[str]:
+	from portal.tests.payment_utils import make_invoice, pay_invoice
+
+	existing = frappe.get_all(
+		"Sales Invoice", filters={"customer": CUSTOMER, "remarks": DEMO_INVOICE_REMARKS}, pluck="name"
+	)
+	if existing:
+		return existing
+	paid = make_invoice(CUSTOMER, 800, days_ago=40, remarks=DEMO_INVOICE_REMARKS)
+	pay_invoice(paid)
+	overdue = make_invoice(CUSTOMER, 800, days_ago=20, remarks=DEMO_INVOICE_REMARKS)
+	due = make_invoice(CUSTOMER, 800, days_ago=0, remarks=DEMO_INVOICE_REMARKS)
+	return [paid, overdue, due]
 
 
 def prepare_demo_login(email: str, password_variable: str) -> None:

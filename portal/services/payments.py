@@ -1,6 +1,11 @@
 import frappe
+from frappe import _
 
-from portal.services.serializers import serialize_payment_card
+from portal.services.serializers import (
+	serialize_invoice_transaction,
+	serialize_payment_card,
+	serialize_payment_transaction,
+)
 
 AUTHORIZATION = "Paystack Customer Authorization"
 # Never authorization_code: it charges the card, so it stays inside frappe_paystack.
@@ -17,3 +22,34 @@ def get_payment_method(customer: str) -> dict | None:
 		limit=1,
 	)
 	return serialize_payment_card(cards[0]) if cards else None
+
+
+def list_transactions(customer: str) -> list[dict]:
+	"""Submitted invoices and received payments, newest first."""
+	invoices = frappe.get_all(
+		"Sales Invoice",
+		filters={"customer": customer, "docstatus": 1, "is_return": 0},
+		fields=["name", "posting_date", "grand_total", "outstanding_amount", "due_date"],
+	)
+	payments = frappe.get_all(
+		"Payment Entry",
+		filters={"party_type": "Customer", "party": customer, "docstatus": 1, "payment_type": "Receive"},
+		fields=["name", "posting_date", "paid_amount"],
+	)
+	rows = [(row.posting_date, row.name, serialize_invoice_transaction(row)) for row in invoices]
+	rows += [(row.posting_date, row.name, serialize_payment_transaction(row)) for row in payments]
+	return [transaction for _date, _name, transaction in sorted(rows, key=lambda row: row[:2], reverse=True)]
+
+
+def assert_submitted_invoice(invoice: str) -> None:
+	# A draft or cancelled invoice is not one the customer was sent, so it looks missing.
+	if frappe.db.get_value("Sales Invoice", invoice, "docstatus") != 1:
+		frappe.throw(_("Not found"), frappe.DoesNotExistError)
+
+
+def send_invoice_pdf(invoice: str) -> None:
+	"""Answer the request with the invoice as a PDF, in the Sales Invoice default print format."""
+	assert_submitted_invoice(invoice)
+	frappe.local.response.filename = f"{invoice}.pdf"
+	frappe.local.response.filecontent = frappe.get_print("Sales Invoice", invoice, as_pdf=True)
+	frappe.local.response.type = "pdf"

@@ -32,7 +32,12 @@ def make_card(
 
 
 def make_invoice(
-	customer: str, rate: float = 800, days_ago: int = 0, due_in: int = 7, submit: bool = True
+	customer: str,
+	rate: float = 800,
+	days_ago: int = 0,
+	due_in: int = 7,
+	submit: bool = True,
+	remarks: str | None = None,
 ) -> str:
 	"""A submitted invoice posted `days_ago` days back and due `due_in` days after that."""
 	posting_date = add_days(nowdate(), -days_ago)
@@ -45,6 +50,7 @@ def make_invoice(
 			"posting_date": posting_date,
 			"due_date": add_days(posting_date, due_in),
 			"items": [{"item_code": make_service_item(INVOICE_ITEM), "qty": 1, "rate": rate}],
+			"remarks": remarks,
 		}
 	).insert(ignore_permissions=True)
 	if submit:

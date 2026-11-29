@@ -51,7 +51,7 @@ No new doctype or custom field.
 ## Phase 0 facts (2026-11-29, `evergro.local`)
 
 - **Card fields.** Every field in the Data table exists on `Paystack Customer Authorization`. `custom_default` is a portal fixture. One active card on the site, no customer has more than one, so there is no legacy data to clean.
-- **Customer role.** `Customer` has no `DocPerm` on `Sales Invoice`. Website users read invoices through `erpnext.controllers.website_list_for_contact.has_website_permission`. So Frappe's own `download_pdf` and `create_payment_link` (both call `check_permission`) refuse a customer. The portal checks ownership with `assert_owns` and then calls the lower-level code.
+- **Customer role.** `Customer` has no `DocPerm` on `Sales Invoice`. Website users read invoices through `erpnext.controllers.website_list_for_contact.has_website_permission`. So `create_payment_link` and `charge_saved_card` (both call `check_permission`) refuse a customer. Frappe's print view does let a website user print their own invoice (`validate_print_permission` falls back to `has_website_permission`), but the portal still serves the PDF itself, so it checks the active customer and that the invoice is submitted. The portal checks ownership with `assert_owns` and then calls the lower-level code.
 - **Print formats.** `Sales Invoice` has no default print format. Enabled: `Sales Invoice Print`, `Sales Invoice PD Format v2`, `Sales Invoice Return`, `Sales Auditing Voucher`.
 - **Advances.** `Accounts Settings.auto_reconcile_payments` is 0. `Sales Invoice` has `allocate_advances_automatically`, off by default. Phase 3 must set it, or allocate the R1 advance, on the next invoice (Decision 4).
 - **Gateway.** One `Paystack Gateway Setting` (`Evergro Landscapers Test`, company `Evergro`) with `checkout_mode` `Inline`, so new cards use the popup.
@@ -182,7 +182,7 @@ None. Decided with the owner on 2026-11-29: iframe mount, saved card for the log
 
 - [x] Phase 0. 2026-11-29. Facts recorded. Changed from the plan: the checkout moved into the `frappe_paystack` page (Decision 5), and download, saved card on that page and editing details were added. Phases renumbered: card update moved after checkout, because it reuses the embedded page.
 - [x] Phase 1. 2026-11-29. `get_payment_method`, `usePaymentMethod`, `CardView` bound, with a **No card yet** state and **Add card**. Changed from the plan: `PaymentCard.type` is now any brand name, not only Visa or Mastercard, because Paystack also returns brands like Verve. The card display shows the name for other brands. The log line check became a check that `authorization_code` is never among the fetched fields, because the service logs nothing. Mutation check done: adding it to the fields fails the test.
-- [ ] Phase 2
+- [x] Phase 2. 2026-11-29. `get_transactions`, `download_invoice`, `useTransactions`, `TransactionsView` bound with a **Download** icon link on each invoice row. Changed from the plan: the Phase 0 fact about printing was wrong (website users may print their own invoices). Credit notes (`is_return`) are left out of the history. `seed_payments` in `e2e_seed.py` makes the demo card and three demo invoices.
 - [ ] Phase 3
 - [ ] Phase 4
 - [ ] Phase 5

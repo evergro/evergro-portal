@@ -185,6 +185,18 @@ def get_payment_method():
 
 
 @frappe.whitelist()
+def get_transactions():
+	return payments.list_transactions(get_customer_for_session())
+
+
+@frappe.whitelist()
+def download_invoice(invoice):
+	customer = get_customer_for_session()
+	assert_owns("Sales Invoice", invoice, customer)
+	payments.send_invoice_pdf(invoice)
+
+
+@frappe.whitelist()
 def get_payment_methods():
 	customer = get_customer_for_session()
 

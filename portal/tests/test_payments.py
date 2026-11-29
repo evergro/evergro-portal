@@ -3,9 +3,9 @@ import json
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from portal.api.portal import get_payment_method
+from portal.api.portal import download_invoice, get_payment_method, get_transactions
 from portal.services.payments import CARD_FIELDS
-from portal.tests.payment_utils import SECRET_CODE, make_card
+from portal.tests.payment_utils import SECRET_CODE, make_card, make_invoice, pay_invoice
 from portal.tests.utils import get_type_keys, make_customer_with_login
 
 
@@ -72,3 +72,64 @@ class TestPaymentMethod(FrappeTestCase):
 		frappe.set_user("card-secret@example.com")
 		self.assertNotIn(SECRET_CODE, json.dumps(get_payment_method()))
 		self.assertNotIn("authorization_code", CARD_FIELDS)
+
+
+class TestTransactions(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.customer = make_customer_with_login("history-mine@example.com", "History Mine")
+		cls.other = make_customer_with_login("history-theirs@example.com", "History Theirs")
+		cls.paid = make_invoice(cls.customer, 800, days_ago=40)
+		cls.payment = pay_invoice(cls.paid)
+		cls.overdue = make_invoice(cls.customer, 600, days_ago=20)
+		cls.due = make_invoice(cls.customer, 500, days_ago=1)
+		cls.cancelled = make_invoice(cls.customer, 300, days_ago=2)
+		frappe.get_doc("Sales Invoice", cls.cancelled).cancel()
+		cls.draft = make_invoice(cls.customer, 200, submit=False)
+		cls.theirs = make_invoice(cls.other, 900)
+
+	def setUp(self):
+		frappe.set_user("history-mine@example.com")
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def by_id(self) -> dict:
+		return {row["id"]: row for row in get_transactions()}
+
+	def test_each_row_has_the_keys_of_the_transaction_type(self):
+		for row in get_transactions():
+			self.assertEqual(sorted(row), sorted(get_type_keys("Transaction")))
+
+	def test_invoice_status_follows_outstanding_and_due_date(self):
+		rows = self.by_id()
+		self.assertEqual(rows[self.paid]["status"], "Paid")
+		self.assertEqual(rows[self.overdue]["status"], "Overdue")
+		self.assertEqual(rows[self.due]["status"], "Due")
+		self.assertEqual(rows[self.due]["amount"], 500)
+
+	def test_a_payment_entry_is_a_paid_payment(self):
+		row = self.by_id()[self.payment]
+		self.assertEqual((row["type"], row["status"], row["amount"]), ("Payment", "Paid", 800))
+
+	def test_cancelled_draft_and_other_customers_invoices_are_left_out(self):
+		rows = self.by_id()
+		for name in (self.cancelled, self.draft, self.theirs):
+			self.assertNotIn(name, rows)
+
+	def test_newest_first(self):
+		ids = [row["id"] for row in get_transactions()]
+		self.assertLess(ids.index(self.due), ids.index(self.overdue))
+		self.assertLess(ids.index(self.overdue), ids.index(self.paid))
+
+	def test_download_returns_the_invoice_pdf(self):
+		download_invoice(self.due)
+		self.assertEqual(frappe.local.response.type, "pdf")
+		self.assertEqual(frappe.local.response.filename, f"{self.due}.pdf")
+		self.assertTrue(frappe.local.response.filecontent.startswith(b"%PDF"))
+
+	def test_download_refuses_another_customers_invoice_and_a_draft(self):
+		for name in (self.theirs, self.draft, self.cancelled):
+			with self.assertRaises(frappe.DoesNotExistError):
+				download_invoice(name)
