@@ -1,20 +1,21 @@
 # Payments
 
 Date: 2026-11-23
-Status: **Draft.** Changed 2026-11-27 (Pay now on any unpaid invoice, the R1 is credited).
+Status: **In progress.** Changed 2026-11-27 (Pay now on any unpaid invoice, the R1 is credited). Changed 2026-11-29 (the portal checkout is the `frappe_paystack` checkout page in an iframe, saved card on that page, details editable at checkout, invoice download).
 
 ## Problem
 
-Customers are billed monthly in advance. They need to see their card and billing history, update their card, and pay an overdue invoice without phoning the office.
+Customers are billed monthly in advance. They need to see their card and billing history, download an invoice, update their card, and pay an unpaid invoice without phoning the office.
 
 ## Goal
 
-Account > Payments shows the one card and links to billing history. A customer can add or update their card. A customer with an unpaid invoice can pay it with the saved card or a new card.
+Account > Payments shows the one card and links to billing history. A customer can download any invoice as a PDF. A customer can add or update their card. A customer with an unpaid invoice can pay it on one checkout page: with their saved card in one tap, or with a new card in Paystack's own window, and can fix their email, mobile and billing address on the way.
 
 ## What the mockup has
 
 - Types: `PaymentCard { type, last4, expiry, cardholder }`, `Transaction { id, date, amount, status: Paid | Due | Overdue, type: Invoice | Payment }`, `CheckoutOrder { invoiceNumber, propertyAddress, billingAddress, serviceDate, customer, lineItems, discountLabel, discountAmount, savedCards }`.
 - Routes: `payments`, `payments/transactions`, `payments/card`, `payments/checkout`.
+- `CheckoutView` has the service summary, a **Your details** card with **Edit**, a payment method card (saved card or **Add a new card** with card fields), an authorisation line and **Pay**. `CardView` has its own card number fields.
 
 ## Decisions
 
@@ -24,10 +25,16 @@ Account > Payments shows the one card and links to billing history. A customer c
 | 2 | Active card | `custom_default` stays. The one active card is the default. With legacy data (several active cards) `get_payment_method` returns the default, else the newest. The next successful update deactivates the rest |
 | 3 | Cardholder | Paystack does not return a cardholder name. The field is returned empty and the card display hides it |
 | 4 | Update card | Charges R1 through Paystack to prove the card, and saves it from that payment. The R1 is not refunded. It is recorded as an unallocated advance `Payment Entry` for the customer and allocated to their next invoice, so they pay R1 less on that day. Helper text: "We charge R1 to check your card. It comes off your next invoice." |
-| 5 | Payment page | Built by `frappe_paystack` through the Paystack Payment Log. The portal sends the customer there and does not build its own card form. `CheckoutView` becomes an order summary with a **Pay** button |
-| 6 | Billing history | Submitted `Sales Invoice` rows (type `Invoice`) and `Payment Entry` rows (type `Payment`), newest first. Status: `Paid` when nothing is outstanding, `Overdue` when due date has passed, else `Due` |
-| 7 | Pay now | Offered on any unpaid submitted invoice, overdue or not (confirmed 2026-11-27). Full outstanding amount only. The customer picks the saved card or a new card |
-| 8 | Secrets | `authorization_code` is a Password field. Read it with `doc.get_password(...)` inside the server only. Never fetch it with `get_all`, return it or log it |
+| 5 | One checkout page | The checkout is the `frappe_paystack` page `/paystack-checkout?reference=…`. The portal does not build its own. `CheckoutView` keeps the portal header and tabs and shows that page in a same-origin iframe with `embed=1`. The mockup's checkout layout moves into the Paystack page, so guests paying from an emailed link see the same page (decided 2026-11-29) |
+| 6 | Embed mode | With `embed=1` the Paystack page drops the website navbar and footer and tells the parent page its height and the payment result through `postMessage`. The portal accepts messages from its own origin only |
+| 7 | Saved card on the checkout page | Shown and charged only when the session user is linked to the invoice's customer (standard ERPNext Contact link, the same lookup `get_customers_for_session` uses). A guest with the link never sees it (decided 2026-11-29) |
+| 8 | Charging the saved card | **Pay** with the saved card charges it on the server through a new `frappe_paystack` method for the logged-in owner. It reuses `charge_saved_card`'s charge path without the staff gateway role check, and checks ownership instead. No Paystack window opens |
+| 9 | New card | **Add a new card** shows no card fields, only a note: "You'll enter your card in Paystack's secure window." **Pay** opens the Paystack popup, as the page does today |
+| 10 | Edit details | **Edit** lets the logged-in owner change email, mobile and billing address (line, city, postal code). They are saved to the customer's primary Contact and newest Billing `Address`. The name stays read only (spec 007). A guest can only change the receipt email for this payment, as today (decided 2026-11-29) |
+| 11 | Billing history | Submitted `Sales Invoice` rows (type `Invoice`) and `Payment Entry` rows (type `Payment`), newest first. Status: `Paid` when nothing is outstanding, `Overdue` when due date has passed, else `Due` |
+| 12 | Invoice download | Every invoice row has **Download**. `download_invoice(invoice)` checks ownership and returns the PDF made with the `Sales Invoice` default print format. None is set today, so Frappe's standard format is used. Staff change it in Customize Form, not in code |
+| 13 | Pay now | Offered on any unpaid submitted invoice, overdue or not (confirmed 2026-11-27). Full outstanding amount only. One open payment link per invoice: a second **Pay now** reuses it |
+| 14 | Secrets | `authorization_code` is a Password field. Read it with `doc.get_password(...)` inside the server only. Never fetch it with `get_all`, return it or log it |
 
 ## Data
 
@@ -35,7 +42,26 @@ Account > Payments shows the one card and links to billing history. A customer c
 | :--- | :--- |
 | Card | `Paystack Customer Authorization`: `customer`, `company`, `card_label`, `active`, `customer_code`, `email`, `reusable`, `custom_default`, `channel`, `card_type`, `brand`, `bank`, `last4`, `exp_month`, `exp_year`, `signature`, `authorization_code` |
 | Invoices and payments | `Sales Invoice`, `Payment Entry` |
-| Payment page | `frappe_paystack`: checkout page reading a Payment Log by reference, `create_payment_link` (accepts a partial amount), `record_consent`, `charge_saved_card` |
+| Invoice PDF | `frappe.get_print` with the default print format, rendered to PDF |
+| Payment page | `frappe_paystack`: `/paystack-checkout` reading a `Paystack Payment Log` by reference, `create_payment_link`, `record_consent`, `charge_saved_card` |
+| Details | Standard `Contact` (`email_ids`, `phone_nos`) and `Address` (Billing). No new fields |
+
+No new doctype or custom field.
+
+## Phase 0 facts (2026-11-29, `evergro.local`)
+
+- **Card fields.** Every field in the Data table exists on `Paystack Customer Authorization`. `custom_default` is a portal fixture. One active card on the site, no customer has more than one, so there is no legacy data to clean.
+- **Customer role.** `Customer` has no `DocPerm` on `Sales Invoice`. Website users read invoices through `erpnext.controllers.website_list_for_contact.has_website_permission`. So Frappe's own `download_pdf` and `create_payment_link` (both call `check_permission`) refuse a customer. The portal checks ownership with `assert_owns` and then calls the lower-level code.
+- **Print formats.** `Sales Invoice` has no default print format. Enabled: `Sales Invoice Print`, `Sales Invoice PD Format v2`, `Sales Invoice Return`, `Sales Auditing Voucher`.
+- **Advances.** `Accounts Settings.auto_reconcile_payments` is 0. `Sales Invoice` has `allocate_advances_automatically`, off by default. Phase 3 must set it, or allocate the R1 advance, on the next invoice (Decision 4).
+- **Gateway.** One `Paystack Gateway Setting` (`Evergro Landscapers Test`, company `Evergro`) with `checkout_mode` `Inline`, so new cards use the popup.
+- **`frappe_paystack` API.**
+  - `create_payment_link(doctype, docname, amount=None, currency=None) -> str`: needs read on the document. For a Sales Invoice it makes a submitted `Payment Request` and returns `/paystack-checkout?reference=<log>`. The amount is capped at the outstanding amount.
+  - `validate_payment_link(docname) -> dict`: guest, returns `get_public_data()`.
+  - `record_consent(reference, save_card=0, consent=0) -> bool`: guest, POST, rate limited. A subscription invoice must have consent and always saves the card.
+  - `charge_saved_card(doctype, docname, authorization, amount=None) -> str`: needs the gateway role (staff). Checks the card belongs to the document's customer and is usable, makes a payment link, charges the authorization, throws unless Paystack captured the money, returns the log name.
+  - Completion: the Paystack webhook (`paystack_webhook`, signature and IP checked) finds the log through `metadata.reference`, marks it `Processed`, makes the `Payment Entry`, and stores the card through `capture_authorization` when `save_card` is set.
+- **Uncommitted work.** `frappe_paystack` had uncommitted Summer Special changes in the checkout files. They were committed as-is on its branch `feat/summer-special` (`2f0b3cc`) on 2026-11-29. The 009 work in `frappe_paystack` branches from there as `feat/009-portal-checkout`.
 
 ## Code
 
@@ -52,75 +78,87 @@ def get_transactions() -> list[dict]:
 
 
 @frappe.whitelist()
-def get_checkout_order(invoice: str) -> dict:
+def download_invoice(invoice: str) -> None:
 	customer = get_customer_for_session()
 	assert_owns("Sales Invoice", invoice, customer)
-	return payments.get_checkout_order(invoice)
+	payments.send_invoice_pdf(invoice)  # sets frappe.local.response to the PDF
 
 
 @frappe.whitelist(methods=["POST"])
 def start_card_update() -> dict:
-	return payments.start_card_update(get_customer_for_session())  # {"url": "<payment page>"}
+	return payments.start_card_update(get_customer_for_session())  # {"url": "/paystack-checkout?reference=…"}
 
 
 @frappe.whitelist(methods=["POST"])
-def start_invoice_payment(invoice: str, use_saved_card: bool = True) -> dict:
+def start_invoice_payment(invoice: str) -> dict:
 	customer = get_customer_for_session()
 	assert_owns("Sales Invoice", invoice, customer)
-	return payments.start_invoice_payment(invoice, use_saved_card)  # {"status": "paid"} or {"url": "..."}
+	return payments.start_invoice_payment(invoice)  # {"url": "/paystack-checkout?reference=…"}, reused while open
 ```
 
-```ts
-// frontend/src/data/usePayments.ts
-export const usePaymentMethod = () =>
-  createResource<PaymentCard | null>({ url: `${config.apiPath}.get_payment_method`, method: "GET", auto: true });
-export const useTransactions = () =>
-  createResource<Transaction[]>({ url: `${config.apiPath}.get_transactions`, method: "GET", auto: true });
-export const useStartCardUpdate = () =>
-  createResource<{ url: string }>({
-    url: `${config.apiPath}.start_card_update`,
-    onSuccess: ({ url }) => (window.location.href = url),
-  });
+```python
+# frappe_paystack/api.py (new, for the logged-in owner on the checkout page)
+@frappe.whitelist(methods=["POST"])
+def pay_with_saved_card(reference: str, authorization: str) -> str: ...
+
+@frappe.whitelist(methods=["POST"])
+def update_payer_details(reference: str, email: str, mobile: str, address_line1: str, city: str, pincode: str) -> dict: ...
 ```
 
 ## Phases
 
 ### Phase 0: facts
 
-- Read the four payment views and `PaymentCardDisplay`, and list their fields.
-- Record how an advance `Payment Entry` is allocated to the next `Sales Invoice` on this site (by hand, or automatically by ERPNext), for Decision 4.
-- Confirm each card field above exists on `evergro.local`. Count active cards for every customer to see how much legacy data there is.
-- Read `frappe_paystack`: the arguments and return values of `create_payment_link`, `record_consent` and `charge_saved_card`, and how its callback marks a payment complete. Write them here.
+Done 2026-11-29. See **Phase 0 facts**.
 
 ### Phase 1: read the card
 
-- `get_payment_method` as in Decision 2. Backend tests: no card, one card, several active cards (default wins, else newest), another customer's card never returned.
+- `get_payment_method` as in Decision 2. Bind `CardView` and `PaymentCardDisplay`.
+- Backend tests: no card, one card, several active cards (default wins, else newest), another customer's card never returned.
 - Security test: no response and no log line contains `authorization_code`. Mutation check: add it to a response and watch the test fail.
+- By hand: Account > Payments > Active Card shows the test card.
 
-### Phase 2: billing history
+### Phase 2: billing history and invoice download
 
-- `list_transactions`. Backend tests: paid, due and overdue invoices, a payment entry, a cancelled invoice (excluded), another customer's invoices (excluded). Bind `TransactionsView`.
-- Playwright: the list matches the test data.
+- `list_transactions`. Bind `TransactionsView`. Each invoice row gets **Download**, a link to `download_invoice`.
+- `download_invoice` returns `application/pdf` named `<invoice>.pdf`.
+- Backend tests: paid, due and overdue invoices, a payment entry, a cancelled invoice (excluded), another customer's invoices (excluded). Download: own invoice returns a PDF, another customer's invoice and a draft are refused as not found.
+- Playwright: the list matches the test data, and **Download** gets a PDF.
 
-### Phase 3: card screen and update
+### Phase 3: embedded checkout with a new card
 
-- `start_card_update` creates the R1 payment through `frappe_paystack` and returns its URL. The customer returns to `/portal/account/payments/card` afterwards.
+- `frappe_paystack`: `embed=1` mode on `/paystack-checkout` (Decision 6). **Payment method** shows **Add a new card** with the note from Decision 9. Pay opens the popup as today.
+- Portal: `start_invoice_payment` makes or reuses the payment link (Decision 13). **Pay now** on a transaction goes to `/portal/account/payments/checkout?invoice=<name>`. `CheckoutView` asks for the link and shows it in an iframe that grows to the page height. On a success message it shows the mockup's **Payment received** card.
+- Tests: backend, another customer's invoice refused, a paid invoice refused, two calls return the same link. `frappe_paystack` JS test: embed mode posts height and result. Playwright with Paystack mocked: Pay now opens the checkout and a success message shows the received card.
+- By hand: pay a test invoice with Paystack's test card inside the portal.
+
+### Phase 4: saved card on the checkout page
+
+- `frappe_paystack`: for the logged-in owner (Decision 7) the page shows the saved card first and selected. `pay_with_saved_card` (Decision 8) charges it and the page shows the result without a popup.
+- Tests: a guest gets no card in the page data and is refused by `pay_with_saved_card`, another customer's user is refused, another customer's card is refused, a paid invoice is refused, a double tap charges once. The page data never holds `authorization_code`.
+- By hand: pay a test invoice with the saved test card.
+
+### Phase 5: edit details at checkout
+
+- `frappe_paystack`: **Edit** shows email, mobile and billing address for the owner, email only for a guest. `update_payer_details` saves them (Decision 10) and the page shows the new values.
+- Tests: owner saves to `Contact` and `Address`, a guest and another customer's user are refused, bad email and empty address refused.
+- By hand: edit the mobile at checkout and see it on Account > Profile.
+
+### Phase 6: card screen and update
+
+- `start_card_update` creates the R1 payment through `frappe_paystack` and returns its URL. `CardView` shows it embedded like the checkout. The customer returns to `/portal/account/payments/card` afterwards.
 - On success the new card is active and default, the others are deactivated, and the R1 is recorded as an advance for the next invoice. On failure the old card stays and an error shows.
-- Remove `set_default_payment_method` and `remove_payment_method` from `portal/api/portal.py`, and replace `get_payment_methods`.
+- Remove `get_invoices`, `get_payment_methods`, `set_default_payment_method` and `remove_payment_method` from `portal/api/portal.py`.
 - Backend tests: success, failure, the R1 advance is created once, and the callback run twice changes nothing more. Hand check in Paystack test mode with a test card.
 
-### Phase 4: checkout and Pay now
+### Phase 7: docs
 
-- `get_checkout_order` builds the `CheckoutOrder` from the invoice. `start_invoice_payment` charges the saved card on the server or returns a payment page URL.
-- Backend tests: another customer's invoice refused, a paid invoice refused, a double tap charges once. Playwright with a mocked Paystack response for success and failure.
-
-### Phase 5: docs
-
-- Light and dark screenshots of every payment screen. Update `docs/`.
+- Light and dark screenshots of every payment screen. Update `docs/` in the portal and `README.md` in `frappe_paystack` for embed mode, the saved card and editing details.
 
 ## Tests
 
-- Backend: `portal/tests/test_payments.py`.
+- Backend: `portal/tests/test_payments.py`, and `frappe_paystack/tests/test_checkout_owner.py` for the saved card and details.
+- `frappe_paystack` JS: `js-tests/checkout_page.test.js`.
 - Playwright: `e2e/payments.spec.ts` with Paystack mocked.
 
 ## Out of scope
@@ -128,16 +166,20 @@ export const useStartCardUpdate = () =>
 - Removing a card or choosing between cards.
 - Changing the billing day. That is a sales decision.
 - Refunds.
+- Paying part of an invoice.
+- Changing the customer name at checkout (spec 007).
 
 ## Open questions
 
-None. Pay now and the R1 were decided on 2026-11-27.
+None. Decided with the owner on 2026-11-29: iframe mount, saved card for the logged-in owner only, email, mobile and billing address editable.
 
 ## Progress
 
-- [ ] Phase 0
+- [x] Phase 0. 2026-11-29. Facts recorded. Changed from the plan: the checkout moved into the `frappe_paystack` page (Decision 5), and download, saved card on that page and editing details were added. Phases renumbered: card update moved after checkout, because it reuses the embedded page.
 - [ ] Phase 1
 - [ ] Phase 2
 - [ ] Phase 3
 - [ ] Phase 4
 - [ ] Phase 5
+- [ ] Phase 6
+- [ ] Phase 7
