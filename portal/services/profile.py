@@ -1,8 +1,23 @@
+import datetime
+import re
+
 import frappe
+from frappe import _
+from frappe.utils import getdate, today
 
 from portal.services.serializers import serialize_customer
 
 PRIVATE_FILES_PREFIX = "/private/files/"
+# A South African mobile number: 0 or +27 or 27, then 6, 7 or 8, then eight digits
+SOUTH_AFRICAN_MOBILE = re.compile(r"^(?:\+?27|0)([678]\d{8})$")
+
+
+class InvalidPhone(frappe.ValidationError):
+	pass
+
+
+class InvalidBirthday(frappe.ValidationError):
+	pass
 
 
 def get_image_url(user_image: str | None) -> str | None:
@@ -37,3 +52,37 @@ def get_profile(customer: str) -> dict:
 		since=since,
 		image=get_image_url(user.user_image),
 	)
+
+
+def update_profile(phone: str, birthday: str | None) -> None:
+	"""Only the logged in User's phone and birthday. The name and email change through Support."""
+	user = frappe.get_doc("User", frappe.session.user)
+	user.mobile_no = get_valid_phone(phone, user.name)
+	user.birth_date = get_valid_birthday(birthday)
+	user.save(ignore_permissions=True)
+
+
+def get_valid_phone(phone: str, user: str) -> str:
+	"""The number in one form, 0821234567, so the unique check on User.mobile_no compares like with like."""
+	match = SOUTH_AFRICAN_MOBILE.match(re.sub(r"[\s()-]", "", phone or ""))
+	if not match:
+		frappe.throw(_("Enter a South African mobile number, like 082 123 4567."), InvalidPhone)
+	number = "0" + match.group(1)
+	if frappe.db.exists("User", {"mobile_no": number, "name": ("!=", user)}):
+		frappe.throw(
+			_("This number is on another account. Contact us and we will sort it out."), InvalidPhone
+		)
+	return number
+
+
+def get_valid_birthday(birthday: str | None) -> str | None:
+	if not birthday:
+		return None
+	# A date input sends YYYY-MM-DD; getdate would add a second message of its own
+	try:
+		date = datetime.date.fromisoformat(birthday)
+	except ValueError:
+		frappe.throw(_("Enter a real date."), InvalidBirthday)
+	if date >= getdate(today()):
+		frappe.throw(_("Your birthday must be in the past."), InvalidBirthday)
+	return str(date)

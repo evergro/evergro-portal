@@ -51,7 +51,6 @@ def seed_profile():
 	Running it again puts back the phone, birthday and the password from E2E_PROFILE_PASSWORD."""
 	customer = make_demo_customer(PROFILE_CUSTOMER, PROFILE_EMAIL, "E2E_PROFILE_PASSWORD")
 	frappe.db.set_value("User", PROFILE_EMAIL, PROFILE_DETAILS)
-	frappe.db.commit()
 	return {"customer": customer, "email": PROFILE_EMAIL}
 
 

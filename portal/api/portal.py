@@ -118,14 +118,9 @@ def get_private_image(doctype, name=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def update_profile(phone=None, birthday=None):
+def update_profile(phone: str, birthday: str | None = None):
 	get_customer_for_session()
-	user = frappe.get_doc("User", frappe.session.user)
-	if phone:
-		user.mobile_no = phone
-	if birthday is not None:
-		user.birth_date = birthday or None
-	user.save(ignore_permissions=True)
+	profile.update_profile(phone, birthday)
 	return {"status": "ok"}
 
 

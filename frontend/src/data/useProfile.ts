@@ -17,3 +17,11 @@ export function useProfile() {
   });
   return profile;
 }
+
+export function useUpdateProfile() {
+  return createResource<{ status: string }>({
+    url: `${config.apiPath}.update_profile`,
+    method: "POST",
+    ...(config.useMockApi ? { resourceFetcher: async () => ({ status: "ok" }) } : {}),
+  });
+}
