@@ -95,3 +95,26 @@ def serialize_visit(visit, *, property_text: str, service_name: str, new_date=No
 		"team": get_team_text(first_names),
 		"teamNote": visit.team_note or None,
 	}
+
+
+def serialize_property_plan(*, name: str, frequency: str | None, price_per_visit: float | None) -> dict:
+	return {"name": name, "frequency": frequency, "pricePerVisit": price_per_visit}
+
+
+def serialize_property(
+	*,
+	id: str,
+	address: str,
+	photo: str | None,
+	last_visit: str | None,
+	plans: list[dict],
+	access_notes: str | None,
+) -> dict:
+	return {
+		"id": id,
+		"address": address,
+		"photo": photo,
+		"lastVisit": last_visit,
+		"plans": plans,
+		"accessNotes": access_notes or None,
+	}

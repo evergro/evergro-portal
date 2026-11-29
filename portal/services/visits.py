@@ -6,6 +6,7 @@ from frappe.query_builder import Case
 from frappe.query_builder.functions import Extract, Max, Min
 from frappe.utils import add_months, cint, get_first_day, get_last_day, getdate, nowdate
 
+from portal.services.properties import get_property_text
 from portal.services.serializers import serialize_visit
 
 MONTH_PATTERN = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
@@ -115,8 +116,3 @@ def get_visit(name: str) -> dict:
 		if doc.rescheduled_to
 		else None,
 	)
-
-
-def get_property_text(address: str) -> str:
-	line, city = frappe.db.get_value("Address", address, ["address_line1", "city"]) or ("", "")
-	return ", ".join(part for part in (line, city) if part)

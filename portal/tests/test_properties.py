@@ -1,7 +1,9 @@
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from portal.tests.utils import make_customer_with_login
+from portal.api.portal import get_properties
+from portal.services.properties import get_property_text
+from portal.tests.utils import get_type_keys, make_customer_with_login
 from portal.tests.visit_utils import make_address, make_plan, make_service_item, make_subscription
 
 
@@ -39,3 +41,58 @@ class TestServiceAddress(FrappeTestCase):
 
 	def test_a_plan_without_a_service_address_still_saves(self):
 		self.assertTrue(make_subscription(self.mine, self.plan))
+
+
+class TestPropertyList(FrappeTestCase):
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_each_property_has_the_keys_of_the_property_type(self):
+		customer = make_customer_with_login("properties-keys@example.com", "Properties Keys")
+		make_address(customer)
+		frappe.set_user("properties-keys@example.com")
+		(property_,) = get_properties()
+		self.assertEqual(sorted(property_), sorted(get_type_keys("Property")))
+
+	def test_it_lists_every_address_of_the_customer_oldest_first(self):
+		customer = make_customer_with_login("properties-two@example.com", "Properties Two")
+		first = make_address(customer, "24 Jacaranda Lane")
+		second = make_address(customer, "8 Oxford Road")
+		frappe.db.set_value("Address", second, "address_line2", "Rosebank")
+		frappe.set_user("properties-two@example.com")
+		listed = get_properties()
+		self.assertEqual([p["id"] for p in listed], [first, second])
+		self.assertEqual(
+			[p["address"] for p in listed], ["24 Jacaranda Lane, Johannesburg", "8 Oxford Road, Rosebank"]
+		)
+
+	def test_a_customer_without_an_address_has_no_properties(self):
+		make_customer_with_login("properties-none@example.com", "Properties None")
+		frappe.set_user("properties-none@example.com")
+		self.assertEqual(get_properties(), [])
+
+	def test_another_customers_address_is_not_listed(self):
+		mine = make_customer_with_login("properties-mine@example.com", "Properties Mine")
+		theirs = make_customer_with_login("properties-theirs@example.com", "Properties Theirs")
+		my_address = make_address(mine)
+		make_address(theirs, "1 Other Street")
+		frappe.set_user("properties-mine@example.com")
+		self.assertEqual([p["id"] for p in get_properties()], [my_address])
+
+	def test_a_disabled_address_is_not_listed(self):
+		customer = make_customer_with_login("properties-disabled@example.com", "Properties Disabled")
+		kept = make_address(customer)
+		frappe.db.set_value("Address", make_address(customer, "2 Old Road"), "disabled", 1)
+		frappe.set_user("properties-disabled@example.com")
+		self.assertEqual([p["id"] for p in get_properties()], [kept])
+
+	def test_a_visit_shows_the_same_address_text_as_the_property(self):
+		customer = make_customer_with_login("properties-visit@example.com", "Properties Visit")
+		address = make_address(customer, "8 Oxford Road")
+		frappe.db.set_value("Address", address, "address_line2", "Rosebank")
+		self.assertEqual(get_property_text(address), "8 Oxford Road, Rosebank")
+
+	def test_a_guest_is_refused(self):
+		frappe.set_user("Guest")
+		with self.assertRaises(frappe.PermissionError):
+			get_properties()

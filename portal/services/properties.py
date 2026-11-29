@@ -1,8 +1,14 @@
 import frappe
 from frappe import _
+from frappe.utils import cint, flt
+
+from portal.services.profile import get_image_url
+from portal.services.serializers import get_date_fields, serialize_property, serialize_property_plan
+from portal.services.visit_budget import VISITS_FIELD, get_monthly_amount, is_monthly
 
 # A plan the customer still has. Cancelled and Completed ones are history, not a plan on the property.
 RUNNING_STATUSES = ("Trialling", "Active", "Past Due Date", "Unpaid")
+ADDRESS_FIELDS = ["name", "address_line1", "address_line2", "city", "image", "custom_access_notes"]
 
 
 def is_customer_address(address: str, customer: str) -> bool:
@@ -17,8 +23,9 @@ def is_customer_address(address: str, customer: str) -> bool:
 
 
 def assert_owns_property(address: str, customer: str) -> None:
-	# Someone else's address looks the same as a missing one, so ids cannot be guessed
-	if not is_customer_address(address, customer):
+	# Someone else's address looks the same as a missing one, so ids cannot be guessed.
+	# A disabled address is not a property any more.
+	if not is_customer_address(address, customer) or frappe.db.get_value("Address", address, "disabled"):
 		frappe.throw(_("Not found"), frappe.DoesNotExistError)
 
 
@@ -33,3 +40,91 @@ def validate_service_address(subscription) -> None:
 				address, subscription.party
 			)
 		)
+
+
+def list_properties(customer: str) -> list[dict]:
+	linked = frappe.get_all(
+		"Dynamic Link",
+		filters={"parenttype": "Address", "link_doctype": "Customer", "link_name": customer},
+		pluck="parent",
+	)
+	addresses = frappe.get_all(
+		"Address",
+		filters={"name": ["in", linked], "disabled": 0},
+		fields=ADDRESS_FIELDS,
+		order_by="creation asc",
+	)
+	return [build_property(address, customer) for address in addresses]
+
+
+def get_property(address: str, customer: str) -> dict:
+	return build_property(frappe.db.get_value("Address", address, ADDRESS_FIELDS, as_dict=True), customer)
+
+
+def build_property(address, customer: str) -> dict:
+	return serialize_property(
+		id=address.name,
+		address=format_address(address),
+		photo=get_image_url(address.image, "Address", address.name),
+		last_visit=get_last_visit_date(address.name, customer),
+		plans=get_plans(address.name, customer),
+		access_notes=address.custom_access_notes,
+	)
+
+
+def format_address(address) -> str:
+	# The second line holds the suburb when staff fill it in. Without it the city says where the property is.
+	return ", ".join(part for part in (address.address_line1, address.address_line2 or address.city) if part)
+
+
+def get_property_text(address: str) -> str:
+	row = frappe.db.get_value("Address", address, ADDRESS_FIELDS, as_dict=True)
+	return format_address(row) if row else ""
+
+
+def get_last_visit_date(address: str, customer: str) -> str | None:
+	last = frappe.get_all(
+		"Service Visit",
+		filters={"address": address, "customer": customer, "status": "Completed"},
+		order_by="scheduled_date desc",
+		limit=1,
+		pluck="scheduled_date",
+	)
+	return get_date_fields(last[0]).get("date") if last else None
+
+
+def get_plans(address: str, customer: str) -> list[dict]:
+	subscription = frappe.qb.DocType("Subscription")
+	detail = frappe.qb.DocType("Subscription Plan Detail")
+	rows = (
+		frappe.qb.from_(subscription)
+		.join(detail)
+		.on((detail.parent == subscription.name) & (detail.parenttype == "Subscription"))
+		.select(detail.plan, detail.qty)
+		.where(subscription.custom_service_address == address)
+		.where((subscription.party_type == "Customer") & (subscription.party == customer))
+		.where(subscription.status.isin(RUNNING_STATUSES))
+		.orderby(subscription.start_date)
+		.orderby(subscription.name)
+		.orderby(detail.idx)
+	).run(as_dict=True)
+	return [get_plan(row.plan, row.qty, customer) for row in rows]
+
+
+def get_plan(plan_name: str, qty: float, customer: str) -> dict:
+	plan = frappe.get_cached_doc("Subscription Plan", plan_name)
+	visits_per_month = cint(plan.get(VISITS_FIELD))
+	if visits_per_month < 1:
+		# Without visits a month there is no frequency or price per visit to show, only the plan's name
+		return serialize_property_plan(name=plan.plan_name, frequency=None, price_per_visit=None)
+	price = get_monthly_amount(plan, qty, customer) / visits_per_month if is_monthly(plan) else None
+	return serialize_property_plan(
+		name=plan.plan_name,
+		frequency=get_frequency_text(visits_per_month),
+		price_per_visit=flt(price, 2) if price is not None else None,
+	)
+
+
+def get_frequency_text(visits_per_month: int) -> str:
+	known = {4: _("Weekly"), 2: _("Every 2 weeks"), 1: _("Monthly")}
+	return known.get(visits_per_month) or _("{0} visits a month").format(visits_per_month)

@@ -197,6 +197,7 @@ portal/
 │   │   ├── helpers.ts
 │   │   ├── home.spec.ts
 │   │   ├── profile.spec.ts
+│   │   ├── properties.spec.ts
 │   │   ├── root.spec.ts
 │   │   ├── schedule.spec.ts
 │   │   ├── session.spec.ts
@@ -242,6 +243,8 @@ portal/
 │   │   │   ├── useHome.ts
 │   │   │   ├── useProfile.test.ts
 │   │   │   ├── useProfile.ts
+│   │   │   ├── useProperties.test.ts
+│   │   │   ├── useProperties.ts
 │   │   │   ├── useSwitching.ts
 │   │   │   └── useVisits.ts
 │   │   ├── features/
@@ -329,6 +332,7 @@ portal/
 │   │   ├── photo_sync.py
 │   │   ├── profile.py
 │   │   ├── profile_picture.py
+│   │   ├── properties.py
 │   │   ├── serializers.py
 │   │   ├── visit_budget.py
 │   │   └── visits.py
@@ -350,6 +354,7 @@ portal/
 │   │   ├── test_photo_sync.py
 │   │   ├── test_profile.py
 │   │   ├── test_profile_picture.py
+│   │   ├── test_properties.py
 │   │   ├── test_routing.py
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py

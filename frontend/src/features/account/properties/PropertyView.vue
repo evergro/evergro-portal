@@ -17,12 +17,12 @@ onMounted(async () => (property.value = await getProperty(String(route.params.id
       <span class="grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary"><AppIcon name="map" /></span>
       <p class="mt-5 text-xl font-black text-primary">{{ property.address }}</p>
     </AppCard>
-    <AppCard class="mt-5">
+    <AppCard v-for="plan in property.plans" :key="plan.name" class="mt-5">
       <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">Active plan</p>
-      <p class="mt-3 text-2xl font-black text-primary">{{ property.plan.name }}</p>
+      <p class="mt-3 text-2xl font-black text-primary">{{ plan.name }}</p>
       <div class="mt-5 grid grid-cols-2 gap-3">
-        <div class="rounded-2xl bg-primary-soft p-4"><p class="text-xs text-primary/50">Frequency</p><p class="mt-1 font-bold text-primary">{{ property.plan.frequency }}</p></div>
-        <div class="rounded-2xl bg-accent-soft p-4"><p class="text-xs text-primary/50">Per visit</p><p class="mt-1 font-bold text-primary">R {{ property.plan.pricePerVisit.toFixed(2) }}</p></div>
+        <div class="rounded-2xl bg-primary-soft p-4"><p class="text-xs text-primary/50">Frequency</p><p class="mt-1 font-bold text-primary">{{ plan.frequency }}</p></div>
+        <div class="rounded-2xl bg-accent-soft p-4"><p class="text-xs text-primary/50">Per visit</p><p class="mt-1 font-bold text-primary">R {{ plan.pricePerVisit?.toFixed(2) }}</p></div>
       </div>
     </AppCard>
   </ThumbPage>
