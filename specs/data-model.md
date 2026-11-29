@@ -6,7 +6,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 
 | Doctype | Used for | Access |
 | :--- | :--- | :--- |
-| `User` | The person: login, `full_name`, `first_name`, `mobile_no`, `birth_date`, `user_image`, `user_type = Website User`, role `Customer` | Read, write mobile and birthday. Password change through the standard helper |
+| `User` | The person: login, `full_name`, `first_name`, `mobile_no`, `birth_date`, `user_image`, `user_type = Website User`, role `Customer` | Read, write mobile, birthday and `user_image` (a private `File` attached to the User, spec 007 Phase 4). Password change through the standard helper |
 | `Customer` | Name, "customer since" (`creation`), `portal_users` rows that link the login to the customer (one login can have several customers) | Read |
 | `Contact` | Not used for the profile. A patch copies its birthday, mobile and photo into blank `User` fields (spec 003 Phase 6) | None |
 | `Address` (linked to the customer) | A property | Read, write access notes |
@@ -29,7 +29,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Service Visit Crew Member` | Child of Service Visit, shared | One row for each person on the visit, with allocated and actual hours | 006 |
 | `Customer Notification Setting` | Normal, one row per customer and channel | Ten switches would need ten custom fields on `Contact` | 011 |
 | `Customer Referral` | Normal | Nothing standard records a referred person, status and reward | 010 |
-| `Evergro Portal Settings` | Single | Referral goal, reward and link. (`Portal Settings` already exists in Frappe, so this name is different. Support numbers live on `Company`, spec 012) | 010 |
+| `Evergro Portal Settings` | Single | Largest profile picture (spec 007), referral goal, reward and link (spec 010). (`Portal Settings` already exists in Frappe, so this name is different. Frappe's own `max_file_size` is 25 MB, too big for a picture. Support numbers live on `Company`, spec 012) | 007, 010 |
 | `Promo Campaign` | Normal | Campaign copy, dates, discount and the link to a `Coupon Code` | 013 |
 | `Service Area` | Normal | Which addresses are priced automatically, quoted by hand, or waitlisted | 013 |
 | `Service Bundle` | Normal | A named bundle with what it includes | 013 |
@@ -79,7 +79,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 ### Evergro Portal Settings (single)
 
-`referral_goal` (5), `referral_reward` (150), `referral_bonus` (500), `referral_base_url` (`evergro.co.za/refer`).
+`max_profile_picture_mb` (Int, 5, created by spec 007). Spec 010 adds `referral_goal` (5), `referral_reward` (150), `referral_bonus` (500), `referral_base_url` (`evergro.co.za/refer`).
 
 ### Promo Campaign
 

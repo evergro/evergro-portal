@@ -140,14 +140,58 @@ Returns one visit. GET. Another customer's visit and a missing one both answer "
 
 Response: `Visit`. Every key is always there, with `null` for no value. `beforePhoto` and `afterPhoto` are private file URLs that Frappe serves only to the visit's customer and staff. `team` is the crew's first names ("Sipho and Thabo"). `newDate` and `newVisitId` point to the new visit of a rescheduled one. The budget and hours are never returned.
 
+### update_profile
+
+`portal.api.portal.update_profile(phone, birthday=None)`
+
+Saves the logged-in person's phone and birthday on their `User`. POST. Used by **Your Profile** through `useUpdateProfile`. The name and email cannot be changed here. Any other argument, such as a customer or contact id, is dropped by Frappe before the method runs.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `phone` | string | Required. A South African mobile number: 0, 27 or +27, then 6, 7 or 8, then eight digits. Spaces, dashes and brackets are allowed. Saved as `0821234567`. A number on another login is refused, because `User.mobile_no` is unique |
+| `birthday` | string | `YYYY-MM-DD`, before today. Empty clears it |
+
+Response: `{"status": "ok"}`. A refusal is `InvalidPhone` or `InvalidBirthday` (HTTP 417) with the message the screen shows under that field. Errors carry their type in `exc_type`.
+
+```ts
+// frontend/src/features/account/profile/ProfileView.vue
+await updateProfile.submit({ phone, birthday });
+```
+
+### update_password
+
+`portal.api.portal.update_password(old_password, new_password)`
+
+Changes the logged-in person's password. POST. This session stays logged in, and every other session of the login is logged out. The code is `portal/services/password.py`.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `old_password` | string | Must be right. A wrong one counts as a failed login on Frappe's lock (System Settings **Allow Consecutive Login Attempts** and **Allow Login After Fail**) |
+| `new_password` | string | Not empty, at most 512 characters, and passes the site's password policy (**Minimum Password Score**) |
+
+Response: `{"status": "ok"}`. A refusal is `WrongPassword`, `TooManyTries` or `WeakPassword` (HTTP 417).
+
+### upload_profile_picture
+
+`portal.api.portal.upload_profile_picture()`
+
+Stores a new photo for the logged-in person. POST, as `multipart/form-data` with the picture in the `file` part (frappe-ui's `FileUploader` sends this). It takes no name: it always works on the person's own `User`.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `file` | file | JPEG, PNG or WebP, judged by its content. At most **Evergro Portal Settings** > **Largest profile picture (MB)** |
+
+The picture is turned upright, shrunk to at most 512 px a side and saved again without its camera details (such as the GPS location). It becomes a private `File` attached to the `User`, `User.user_image` points to it, and the old photo's `File` is deleted.
+
+Response: `{"image": "<url>"}`, the same URL `get_profile` then returns. A refusal is `InvalidPicture` (HTTP 417).
+
 ## Other methods today
 
 These exist but the screens do not use them yet. They return their own shapes, not the types, and later specs replace them.
 
 | Method | What it returns today |
 | :--- | :--- |
-| `update_profile(phone, birthday)` | Saves the phone and birthday on the `User`. POST. The name cannot be changed |
-| `get_private_image(doctype, name)` | The private photo of the logged-in `User` (`doctype=User`, no name needed) or of one of the customer's `Address` records. Anything else is refused |
+| `get_private_image(doctype, name)` | The private photo of the logged-in `User` (`doctype=User`, no name needed) or of one of the customer's `Address` records. Anything else is refused. `get_profile` adds `&v=` and a short hash of the file, so a new photo gets a new URL and the browser does not show the old one |
 | `get_addresses()` | The addresses linked to the customer |
 | `get_invoices()` | Submitted sales invoices, newest first |
 | `get_payment_methods()` | Active saved cards. Planned to become `get_payment_method()`, one card ([spec 009](../../specs/009-payments.md)) |

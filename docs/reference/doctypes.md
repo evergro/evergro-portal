@@ -38,6 +38,14 @@ One trip to a customer's property. Shared with the planned crew app (`evergro_fi
 
 Permissions: System Manager has full access. The `Customer` role can read, and the hooks in `portal/permissions.py` narrow that to the customer's own visits, so Frappe serves a visit's private photos only to its customer and staff.
 
+### Evergro Portal Settings
+
+Settings for the portal, in Desk at `/app/evergro-portal-settings`. One record (a single). Only System Manager can open it. Named so because Frappe already has a `Portal Settings`. Spec 010 adds the referral fields.
+
+| Field | What it holds | Notes |
+| :--- | :--- | :--- |
+| `max_profile_picture_mb` | The largest profile picture a customer may upload, in MB | 5 until someone saves another value. Frappe's own **Max File Size** (25 MB) is too big for a photo |
+
 ## Photos stay in step
 
 A photo added to a `User` (`user_image`), `Contact`, `Customer` or `Lead` (`image`) fills every linked record that has no photo yet. A photo that is already there is never replaced, and removing one spreads nothing. The links are the Contact's `user`, the Customer's **Portal Users**, the Contact's links to a Customer or Lead, and the Customer's `lead_name`.

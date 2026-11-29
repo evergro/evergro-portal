@@ -1,6 +1,8 @@
 """Demo data for the schedule Playwright tests and screenshots. Never for production.
 
 Run: bench --site evergro.local execute portal.tests.e2e_seed.seed_schedule
+For the profile and password tests: bench --site evergro.local execute portal.tests.e2e_seed.seed_profile
+For switching customer and the account screenshots: bench --site evergro.local execute portal.tests.e2e_seed.seed_accounts
 To give an existing test customer demo visits as well:
 bench --site evergro.local execute portal.tests.e2e_seed.seed_customer_visits --kwargs "{'customer': 'Gomolemo'}"
 The logins' passwords come from E2E_CUSTOMER_PASSWORD and E2E_OTHER_PASSWORD, so none is stored in the repo.
@@ -28,6 +30,14 @@ PLAN_NAME = "Weekly Lawn Care R800"
 OTHER_CUSTOMER = "E2E Other Customer"
 SERVICE = "Weekly Lawn Care"
 TASKS = ["Mowed lawn", "Edged borders", "Blew paths and driveway"]
+PROFILE_CUSTOMER = "E2E Profile Customer"
+PROFILE_EMAIL = "e2e-profile@example.com"
+PROFILE_DETAILS = {"mobile_no": "0825550177", "birth_date": "1990-05-04", "user_image": None}
+MULTI_EMAIL = "e2e-multi@example.com"
+MULTI_CUSTOMERS = ("Demo Estate", "Demo Gardens")
+NO_CUSTOMER_EMAIL = "e2e-nocustomer@example.com"
+# More than the Playwright workers times the spec files that share one demo login
+DEMO_SIMULTANEOUS_SESSIONS = 50
 
 
 def seed_schedule():
@@ -39,6 +49,37 @@ def seed_schedule():
 	seed_visits(other, get_subscription(other, plan), crew[:1], count=1)
 	frappe.db.commit()
 	return {"customer": customer, "other": other}
+
+
+def seed_profile():
+	"""A login of its own for the profile and password tests, which change its phone and password.
+
+	Running it again puts back the phone, birthday and the password from E2E_PROFILE_PASSWORD."""
+	customer = make_demo_customer(PROFILE_CUSTOMER, PROFILE_EMAIL, "E2E_PROFILE_PASSWORD")
+	frappe.db.set_value("User", PROFILE_EMAIL, PROFILE_DETAILS)
+	return {"customer": customer, "email": PROFILE_EMAIL}
+
+
+def seed_accounts():
+	"""A person with two customers, and a login with no customer, for the switching tests and the screenshots.
+
+	Passwords from E2E_MULTI_PASSWORD and E2E_NOCUSTOMER_PASSWORD."""
+	make_user(MULTI_EMAIL, "Alex Demo")
+	customers = [make_demo_customer(name, MULTI_EMAIL, "E2E_MULTI_PASSWORD") for name in MULTI_CUSTOMERS]
+	make_user(NO_CUSTOMER_EMAIL, "Nora Nobody")
+	prepare_demo_login(NO_CUSTOMER_EMAIL, "E2E_NOCUSTOMER_PASSWORD")
+	return {"customers": customers, "email": MULTI_EMAIL, "no_customer": NO_CUSTOMER_EMAIL}
+
+
+def prepare_demo_login(email: str, password_variable: str) -> None:
+	"""The password from the environment, and room for the Playwright tests that log in as this person in parallel.
+
+	Frappe logs out the oldest sessions past the User's simultaneous_sessions (2 by default), which broke tests
+	running at the same time."""
+	password = os.environ.get(password_variable)
+	if password:
+		update_password(email, password)
+	frappe.db.set_value("User", email, "simultaneous_sessions", DEMO_SIMULTANEOUS_SESSIONS)
 
 
 def seed_customer_visits(customer: str):
@@ -101,9 +142,7 @@ def delete_visit_names(names: list[str]):
 
 def make_demo_customer(customer_name: str, email: str, password_variable: str) -> str:
 	make_user(email, f"{customer_name.split()[1]} Tester")
-	password = os.environ.get(password_variable)
-	if password:
-		update_password(email, password)
+	prepare_demo_login(email, password_variable)
 	if not frappe.db.exists("Customer", customer_name):
 		customer = frappe.get_doc(
 			{

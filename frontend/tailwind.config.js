@@ -2,6 +2,10 @@
 import preset, { content } from 'frappe-ui/tailwind'
 import colors from 'tailwindcss/colors'
 
+// A brand colour is a CSS variable from src/index.css. Tailwind cannot add opacity (border-primary/12) to a bare
+// var() and silently leaves such classes out, so the colour is mixed with transparent by the opacity it is given.
+const brand = (variable) => `color-mix(in srgb, var(${variable}) calc(<alpha-value> * 100%), transparent)`
+
 export default {
   presets: [preset],
   content: [
@@ -12,17 +16,30 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: 'var(--color-primary)',
-        'primary-soft': 'var(--color-primary-soft)',
-        accent: 'var(--color-accent)',
-        'accent-soft': 'var(--color-accent-soft)',
-        page: 'var(--color-page)',
+        primary: brand('--color-primary'),
+        'primary-soft': brand('--color-primary-soft'),
+        accent: brand('--color-accent'),
+        'accent-soft': brand('--color-accent-soft'),
+        page: brand('--color-page'),
 
         // Restore the palette used by existing portal screens.
         red: colors.red,
         stone: colors.stone,
         emerald: colors.emerald,
         amber: colors.amber,
+      },
+
+      // Steps the mockup uses that Tailwind 3's opacity scale lacks. Without them border-primary/8 is left out.
+      // src/brandOpacity.test.ts fails when a screen uses a step that is not here.
+      opacity: {
+        6: '0.06',
+        7: '0.07',
+        8: '0.08',
+        12: '0.12',
+        35: '0.35',
+        45: '0.45',
+        55: '0.55',
+        65: '0.65',
       },
 
       fontFamily: {
