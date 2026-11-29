@@ -4,7 +4,16 @@ import os
 import frappe
 from frappe import _
 
-from portal.services import home, password, profile, profile_picture, properties, serializers, visits
+from portal.services import (
+	home,
+	password,
+	payments,
+	profile,
+	profile_picture,
+	properties,
+	serializers,
+	visits,
+)
 from portal.services.customer import (
 	assert_owns,
 	get_customer_for_session,
@@ -168,6 +177,11 @@ def get_invoices():
 		fields=["name", "posting_date", "grand_total", "status", "outstanding_amount"],
 		order_by="posting_date desc",
 	)
+
+
+@frappe.whitelist()
+def get_payment_method():
+	return payments.get_payment_method(get_customer_for_session())
 
 
 @frappe.whitelist()

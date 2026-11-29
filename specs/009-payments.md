@@ -93,7 +93,9 @@ def start_card_update() -> dict:
 def start_invoice_payment(invoice: str) -> dict:
 	customer = get_customer_for_session()
 	assert_owns("Sales Invoice", invoice, customer)
-	return payments.start_invoice_payment(invoice)  # {"url": "/paystack-checkout?reference=…"}, reused while open
+	return payments.start_invoice_payment(
+		invoice
+	)  # {"url": "/paystack-checkout?reference=…"}, reused while open
 ```
 
 ```python
@@ -101,8 +103,11 @@ def start_invoice_payment(invoice: str) -> dict:
 @frappe.whitelist(methods=["POST"])
 def pay_with_saved_card(reference: str, authorization: str) -> str: ...
 
+
 @frappe.whitelist(methods=["POST"])
-def update_payer_details(reference: str, email: str, mobile: str, address_line1: str, city: str, pincode: str) -> dict: ...
+def update_payer_details(
+	reference: str, email: str, mobile: str, address_line1: str, city: str, pincode: str
+) -> dict: ...
 ```
 
 ## Phases
@@ -176,7 +181,7 @@ None. Decided with the owner on 2026-11-29: iframe mount, saved card for the log
 ## Progress
 
 - [x] Phase 0. 2026-11-29. Facts recorded. Changed from the plan: the checkout moved into the `frappe_paystack` page (Decision 5), and download, saved card on that page and editing details were added. Phases renumbered: card update moved after checkout, because it reuses the embedded page.
-- [ ] Phase 1
+- [x] Phase 1. 2026-11-29. `get_payment_method`, `usePaymentMethod`, `CardView` bound, with a **No card yet** state and **Add card**. Changed from the plan: `PaymentCard.type` is now any brand name, not only Visa or Mastercard, because Paystack also returns brands like Verve. The card display shows the name for other brands. The log line check became a check that `authorization_code` is never among the fetched fields, because the service logs nothing. Mutation check done: adding it to the fields fails the test.
 - [ ] Phase 2
 - [ ] Phase 3
 - [ ] Phase 4

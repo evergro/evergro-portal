@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import ThumbPage from "@/components/ThumbPage.vue";
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import AppButton from "@/components/AppButton.vue";
 import AppCard from "@/components/AppCard.vue";
+import AsyncState from "@/components/AsyncState.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
-import { getActiveCard } from "@/services/api";
-import type { PaymentCard } from "@/types";
+import { usePaymentMethod } from "@/data/usePayments";
 import PaymentCardDisplay from "./PaymentCardDisplay.vue";
 
-const card = ref<PaymentCard>();
+const card = usePaymentMethod();
 const step = ref<"card" | "notice" | "form" | "success">("card");
 const toast = ref("");
-onMounted(async () => (card.value = await getActiveCard()));
 function finish() {
   step.value = "success";
   toast.value = "Your card was updated";
@@ -21,10 +20,17 @@ function finish() {
 
 <template>
   <ThumbPage max-width="max-w-lg">
-    <template v-if="step === 'card' && card">
-      <PaymentCardDisplay :card="card" />
+    <AsyncState v-if="step === 'card'" :resource="card">
+      <PaymentCardDisplay v-if="card.data" :card="card.data" />
       <div class="mt-8"><AppButton @click="step = 'notice'">Update card</AppButton></div>
-    </template>
+      <template #empty>
+        <AppCard class="text-center">
+          <p class="text-xl font-black text-primary">No card yet</p>
+          <p class="mt-2 text-sm text-stone-500">Add a card so your monthly invoice is paid on time.</p>
+          <div class="mt-6"><AppButton @click="step = 'notice'">Add card</AppButton></div>
+        </AppCard>
+      </template>
+    </AsyncState>
     <AppCard v-else-if="step === 'notice'">
       <span class="grid size-12 place-items-center rounded-2xl bg-accent-soft text-primary">R1</span>
       <p class="mt-5 text-xl font-black text-primary">A quick card check</p>

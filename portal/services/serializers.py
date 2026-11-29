@@ -118,3 +118,19 @@ def serialize_property(
 		"plans": plans,
 		"accessNotes": access_notes or None,
 	}
+
+
+# Paystack sends brands in lower case, sometimes with spaces around them
+CARD_BRANDS = {"visa": "Visa", "mastercard": "Mastercard"}
+
+
+def serialize_payment_card(card) -> dict:
+	brand = (card.brand or card.card_type or "Card").strip()
+	month, year = str(card.exp_month or ""), str(card.exp_year or "")
+	return {
+		"type": CARD_BRANDS.get(brand.lower(), brand.title()),
+		"last4": card.last4 or "",
+		"expiry": f"{month.zfill(2)}/{year[-2:]}" if month and year else "",
+		# Paystack does not return the name on the card
+		"cardholder": "",
+	}

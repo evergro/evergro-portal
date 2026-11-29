@@ -205,6 +205,7 @@ portal/
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   ├── home.spec.ts
+│   │   ├── payments.spec.ts
 │   │   ├── profile.spec.ts
 │   │   ├── properties.spec.ts
 │   │   ├── root.spec.ts
@@ -250,6 +251,8 @@ portal/
 │   │   │   ├── useCustomers.ts
 │   │   │   ├── useHome.test.ts
 │   │   │   ├── useHome.ts
+│   │   │   ├── usePayments.test.ts
+│   │   │   ├── usePayments.ts
 │   │   │   ├── useProfile.test.ts
 │   │   │   ├── useProfile.ts
 │   │   │   ├── useProperties.test.ts
@@ -339,6 +342,7 @@ portal/
 │   │   ├── customer.py
 │   │   ├── home.py
 │   │   ├── password.py
+│   │   ├── payments.py
 │   │   ├── photo_sync.py
 │   │   ├── profile.py
 │   │   ├── profile_picture.py
@@ -354,6 +358,7 @@ portal/
 │   ├── tests/
 │   │   ├── __init__.py
 │   │   ├── e2e_seed.py
+│   │   ├── payment_utils.py
 │   │   ├── test_api_guard.py
 │   │   ├── test_boot.py
 │   │   ├── test_customer_lookup.py
@@ -361,6 +366,7 @@ portal/
 │   │   ├── test_home.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
+│   │   ├── test_payments.py
 │   │   ├── test_photo_sync.py
 │   │   ├── test_profile.py
 │   │   ├── test_profile_picture.py

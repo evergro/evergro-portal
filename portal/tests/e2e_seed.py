@@ -4,6 +4,7 @@ Run: bench --site evergro.local execute portal.tests.e2e_seed.seed_schedule
 For the profile and password tests: bench --site evergro.local execute portal.tests.e2e_seed.seed_profile
 For switching customer and the account screenshots: bench --site evergro.local execute portal.tests.e2e_seed.seed_accounts
 For the properties tests, after seed_schedule: bench --site evergro.local execute portal.tests.e2e_seed.seed_properties
+For the payments tests, after seed_schedule: bench --site evergro.local execute portal.tests.e2e_seed.seed_payments
 To give an existing test customer demo visits as well:
 bench --site evergro.local execute portal.tests.e2e_seed.seed_customer_visits --kwargs "{'customer': 'Gomolemo'}"
 The logins' passwords come from E2E_CUSTOMER_PASSWORD and E2E_OTHER_PASSWORD, so none is stored in the repo.
@@ -145,6 +146,18 @@ def make_lawn_png() -> bytes:
 	buffer = io.BytesIO()
 	image.save(buffer, format="PNG")
 	return buffer.getvalue()
+
+
+def seed_payments():
+	"""The schedule customer's one Visa card ending 4242. Running it again replaces it."""
+	from portal.tests.payment_utils import make_card
+
+	if not frappe.db.exists("Customer", CUSTOMER):
+		frappe.throw(f"Run seed_schedule first: {CUSTOMER} does not exist.")
+	frappe.db.delete("Paystack Customer Authorization", {"customer": CUSTOMER})
+	card = make_card(CUSTOMER, "4242", default=1)
+	frappe.db.commit()
+	return {"customer": CUSTOMER, "card": card}
 
 
 def prepare_demo_login(email: str, password_variable: str) -> None:
