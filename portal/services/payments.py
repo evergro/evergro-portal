@@ -69,5 +69,9 @@ def start_invoice_payment(invoice: str) -> dict:
 	doc = frappe.get_doc("Sales Invoice", invoice)
 	if flt(doc.outstanding_amount) <= 0:
 		frappe.throw(_("This invoice is already paid."), InvoiceAlreadyPaid)
+	url = make_payment_link_for_owner(doc)
+	# Empty when Paystack had already taken the money and the payment was booked just now
+	if not url:
+		frappe.throw(_("This invoice is already paid."), InvoiceAlreadyPaid)
 	# A path, not the full URL, so the portal can show it in a same-origin frame
-	return {"url": urlparse(make_payment_link_for_owner(doc)).path}
+	return {"url": urlparse(url).path}

@@ -8,22 +8,31 @@ from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
-from frappe_paystack.api import pay_with_saved_card, update_payer_details, validate_payment_link
+from frappe_paystack.api import (
+	pay_with_saved_card,
+	start_payment_attempt,
+	update_payer_details,
+	validate_payment_link,
+)
+from frappe_paystack.utils.attempts import PaymentInProgress
 from frappe_paystack.utils.payer_details import InvalidPayerDetails
 
 from portal.api.portal import start_invoice_payment
-from portal.tests.payment_utils import SECRET_CODE, make_card, make_invoice, pay_invoice
+from portal.tests.payment_utils import (
+	SECRET_CODE,
+	VERIFY,
+	FakePaystack,
+	get_customer,
+	make_card,
+	make_invoice,
+	pay_invoice,
+)
 from portal.tests.utils import make_customer_with_login
 from portal.tests.visit_utils import make_address
 
 OWNER = "owner-checkout@example.com"
 OTHER = "owner-checkout-other@example.com"
 CHARGE = "frappe_paystack.api.charge_authorization"
-
-
-def get_customer(email: str, customer_name: str) -> str:
-	# A declined charge commits (frappe_paystack keeps the failure), so a customer can outlive a test run
-	return frappe.db.exists("Customer", customer_name) or make_customer_with_login(email, customer_name)
 
 
 def get_card(customer: str, last4: str) -> str:
@@ -80,8 +89,16 @@ class TestCheckoutPageData(CheckoutOwnerTestCase):
 
 
 class TestPayWithSavedCard(CheckoutOwnerTestCase):
+	def setUp(self):
+		self.paystack = FakePaystack()
+
 	def pay(self, reference: str, card: str | None = None, result: dict | None = None):
-		with patch(CHARGE, return_value=result or {"status": "success"}) as charge:
+		if result:
+			self.paystack.outcome = result["status"]
+		with (
+			patch(CHARGE, side_effect=self.paystack.charge) as charge,
+			patch(VERIFY, side_effect=self.paystack.verify),
+		):
 			pay_with_saved_card(reference, card or self.card)
 		return charge
 
@@ -98,12 +115,42 @@ class TestPayWithSavedCard(CheckoutOwnerTestCase):
 			frappe.db.get_value("Paystack Payment Log", reference, "customer_authorization"), self.card
 		)
 
-	def test_a_double_tap_charges_once(self):
+	def test_a_double_tap_charges_once_and_settles_the_payment(self):
 		reference = self.open_checkout()
+		first = self.pay(reference)
+		second = self.pay(reference)
+		first.assert_called_once()
+		second.assert_not_called()
+		# The second tap found the first charge paid at Paystack and booked it, as the webhook would
+		invoice = frappe.db.get_value("Paystack Payment Log", reference, "linked_docname")
+		self.assertEqual(frappe.db.get_value("Sales Invoice", invoice, "outstanding_amount"), 0)
+
+	def test_the_saved_card_works_after_the_paystack_window_was_cancelled(self):
+		reference = self.open_checkout()
+		# The popup sent the log name to Paystack, and the customer closed it
+		self.paystack.record(reference, "abandoned", 600, {"reference": reference})
 		charge = self.pay(reference)
-		with self.assertRaisesRegex(frappe.ValidationError, "already charged"):
-			self.pay(reference)
-		charge.assert_called_once()
+		self.assertEqual(charge.call_args.kwargs["reference"], f"{reference}-2")
+		self.assertEqual(charge.call_args.kwargs["metadata"]["reference"], reference)
+
+	def test_a_card_can_be_tried_again_after_a_decline(self):
+		reference = self.open_checkout()
+		with self.assertRaisesRegex(frappe.ValidationError, "declined"):
+			self.pay(reference, result={"status": "failed"})
+		self.paystack.outcome = "success"
+		charge = self.pay(reference)
+		self.assertEqual(charge.call_args.kwargs["reference"], f"{reference}-2")
+
+	def test_a_payment_still_in_progress_is_not_charged_again(self):
+		reference = self.open_checkout()
+		self.paystack.record(reference, "ongoing", 600, {"reference": reference})
+		with (
+			patch(CHARGE, side_effect=self.paystack.charge) as charge,
+			patch(VERIFY, side_effect=self.paystack.verify),
+			self.assertRaises(PaymentInProgress),
+		):
+			pay_with_saved_card(reference, self.card)
+		charge.assert_not_called()
 
 	def test_a_guest_is_refused(self):
 		reference = self.open_checkout()
@@ -133,7 +180,7 @@ class TestPayWithSavedCard(CheckoutOwnerTestCase):
 	def test_a_declined_card_says_so(self):
 		reference = self.open_checkout()
 		with self.assertRaisesRegex(frappe.ValidationError, "declined: Insufficient funds"):
-			self.pay(reference, result={"status": "failed", "gateway_response": "Insufficient funds"})
+			self.pay(reference, result={"status": "failed"})
 
 
 class TestUpdatePayerDetails(FrappeTestCase):
@@ -227,3 +274,62 @@ class TestCheckoutAssetVersion(FrappeTestCase):
 		finally:
 			os.utime(path, (before.st_atime, before.st_mtime))
 		self.assertNotEqual(older, newer)
+
+
+class TestStartPaymentAttempt(CheckoutOwnerTestCase):
+	"""The Paystack window: a guest can pay a link too, so this needs no login."""
+
+	def attempt(self, reference: str, paystack: FakePaystack) -> dict:
+		frappe.set_user("Guest")
+		with patch(VERIFY, side_effect=paystack.verify):
+			return start_payment_attempt(reference)
+
+	def test_the_first_window_uses_the_log_name(self):
+		reference = self.open_checkout()
+		self.assertEqual(self.attempt(reference, FakePaystack()), {"reference": reference})
+
+	def test_each_window_after_a_closed_one_gets_the_next_reference(self):
+		reference = self.open_checkout()
+		paystack = FakePaystack()
+		paystack.record(reference, "abandoned", 600, {"reference": reference})
+		self.assertEqual(self.attempt(reference, paystack), {"reference": f"{reference}-2"})
+		paystack.record(f"{reference}-2", "failed", 600, {"reference": reference})
+		self.assertEqual(self.attempt(reference, paystack), {"reference": f"{reference}-3"})
+
+	def test_a_link_paystack_already_took_is_settled_not_charged(self):
+		reference = self.open_checkout(rate=450)
+		paystack = FakePaystack()
+		paystack.record(reference, "success", 450, {"reference": reference})
+		self.assertEqual(self.attempt(reference, paystack), {"paid": 1})
+		frappe.set_user("Administrator")
+		self.assertIn(
+			frappe.db.get_value("Paystack Payment Log", reference, "status"), ("Processed", "Completed")
+		)
+		invoice = frappe.db.get_value("Paystack Payment Log", reference, "linked_docname")
+		self.assertEqual(frappe.db.get_value("Sales Invoice", invoice, "outstanding_amount"), 0)
+
+
+class TestPaystackTransactionLookup(FrappeTestCase):
+	"""Paystack's verify answers 400 "Transaction reference not found" for a reference it was never sent."""
+
+	def lookup(self, status: int, message: str):
+		import requests
+		from frappe_paystack.utils.attempts import paystack_transaction
+
+		response = requests.Response()
+		response.status_code = status
+		response._content = json.dumps({"status": False, "message": message}).encode()
+		error = requests.HTTPError(response=response)
+		with patch(
+			"frappe_paystack.utils.reconciliation.ReconciliationEngine.verify_reference", side_effect=error
+		):
+			return paystack_transaction(frappe.defaults.get_global_default("company"), "never-sent")
+
+	def test_a_reference_paystack_never_saw_is_none(self):
+		self.assertIsNone(self.lookup(400, "Transaction reference not found"))
+
+	def test_any_other_refusal_still_raises(self):
+		import requests
+
+		with self.assertRaises(requests.HTTPError):
+			self.lookup(400, "Invalid key")

@@ -1,10 +1,13 @@
 import frappe
 from frappe.utils import add_days, nowdate
 
+from portal.tests.utils import make_customer_with_login
 from portal.tests.visit_utils import make_service_item
 
 SECRET_CODE = "AUTH_must_never_leave_the_server"
 INVOICE_ITEM = "Test Monthly Lawn Care"
+# What frappe_paystack asks Paystack about a reference. Tests answer it with FakePaystack, never the network
+VERIFY = "frappe_paystack.utils.attempts.paystack_transaction"
 
 
 def make_card(
@@ -67,3 +70,34 @@ def pay_invoice(invoice: str, amount: float | None = None) -> str:
 	entry.insert(ignore_permissions=True)
 	entry.submit()
 	return entry.name
+
+
+class FakePaystack:
+	"""Paystack as the checkout sees it: each reference it was sent, and what became of it."""
+
+	def __init__(self, outcome: str = "success"):
+		self.outcome = outcome
+		self.transactions = {}
+
+	def record(self, reference: str, status: str, amount: float, metadata: dict) -> None:
+		self.transactions[reference] = {
+			"status": status,
+			"reference": reference,
+			"gateway_response": "Approved" if status == "success" else "Insufficient funds",
+			"amount": round(amount * 100),
+			"currency": "ZAR",
+			"id": abs(hash(reference)) % 10**9,
+			"metadata": metadata,
+		}
+
+	def charge(self, **kwargs) -> dict:
+		self.record(kwargs["reference"], self.outcome, kwargs["amount"], kwargs["metadata"])
+		return self.transactions[kwargs["reference"]]
+
+	def verify(self, company: str, reference: str) -> dict | None:
+		return self.transactions.get(reference)
+
+
+def get_customer(email: str, customer_name: str) -> str:
+	# A declined charge commits (frappe_paystack keeps the failure), so a customer can outlive a test run
+	return frappe.db.exists("Customer", customer_name) or make_customer_with_login(email, customer_name)

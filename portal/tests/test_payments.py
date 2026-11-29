@@ -1,11 +1,20 @@
 import json
+from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from portal.api.portal import download_invoice, get_payment_method, get_transactions, start_invoice_payment
 from portal.services.payments import CARD_FIELDS, InvoiceAlreadyPaid
-from portal.tests.payment_utils import SECRET_CODE, make_card, make_invoice, pay_invoice
+from portal.tests.payment_utils import (
+	SECRET_CODE,
+	VERIFY,
+	FakePaystack,
+	get_customer,
+	make_card,
+	make_invoice,
+	pay_invoice,
+)
 from portal.tests.utils import get_type_keys, make_customer_with_login
 
 
@@ -139,10 +148,14 @@ class TestStartInvoicePayment(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
-		cls.customer = make_customer_with_login("checkout-mine@example.com", "Checkout Mine")
-		cls.other = make_customer_with_login("checkout-theirs@example.com", "Checkout Theirs")
+		cls.customer = get_customer("checkout-mine@example.com", "Checkout Mine")
+		cls.other = get_customer("checkout-theirs@example.com", "Checkout Theirs")
 
 	def setUp(self):
+		self.paystack = FakePaystack()
+		verify = patch(VERIFY, side_effect=self.paystack.verify)
+		verify.start()
+		self.addCleanup(verify.stop)
 		frappe.set_user("checkout-mine@example.com")
 
 	def tearDown(self):
@@ -180,3 +193,38 @@ class TestStartInvoicePayment(FrappeTestCase):
 		frappe.set_user("checkout-mine@example.com")
 		with self.assertRaises(InvoiceAlreadyPaid):
 			start_invoice_payment(invoice)
+
+	def make_partial_request(self, invoice: str, amount: float) -> str:
+		"""An open request for part of the invoice, like the Summer Special's R1. Returns its log."""
+		from frappe_paystack.api import make_payment_link
+
+		frappe.set_user("Administrator")
+		url = make_payment_link(frappe.get_doc("Sales Invoice", invoice), amount)
+		frappe.set_user("checkout-mine@example.com")
+		return url.rsplit("/", 1)[-1]
+
+	def test_an_open_request_for_part_of_the_invoice_is_replaced_by_one_for_all_of_it(self):
+		invoice = self.make_invoice(rate=375)
+		partial_log = self.make_partial_request(invoice, 1)
+		log = start_invoice_payment(invoice)["url"].rsplit("/", 1)[-1]
+		self.assertEqual(frappe.db.get_value("Paystack Payment Log", log, "amount"), 375)
+		partial_request = frappe.db.get_value("Paystack Payment Log", partial_log, "payment_request")
+		self.assertEqual(frappe.db.get_value("Payment Request", partial_request, "docstatus"), 2)
+		# The old link cannot take money that nothing would book any more
+		self.assertTrue(frappe.get_doc("Paystack Payment Log", partial_log).is_expired())
+
+	def test_an_open_link_paystack_already_took_is_booked_not_billed_again(self):
+		invoice = self.make_invoice(rate=500)
+		log = start_invoice_payment(invoice)["url"].rsplit("/", 1)[-1]
+		self.paystack.record(log, "success", 500, {"reference": log})
+		with self.assertRaises(InvoiceAlreadyPaid):
+			start_invoice_payment(invoice)
+		self.assertEqual(frappe.db.get_value("Sales Invoice", invoice, "outstanding_amount"), 0)
+
+	def test_a_request_with_a_payment_in_progress_is_kept(self):
+		invoice = self.make_invoice(rate=375)
+		partial_log = self.make_partial_request(invoice, 1)
+		self.paystack.record(partial_log, "ongoing", 1, {"reference": partial_log})
+		start_invoice_payment(invoice)
+		partial_request = frappe.db.get_value("Paystack Payment Log", partial_log, "payment_request")
+		self.assertEqual(frappe.db.get_value("Payment Request", partial_request, "docstatus"), 1)
