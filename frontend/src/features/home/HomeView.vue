@@ -10,8 +10,11 @@ import { useHome } from "@/data/useHome";
 import AsyncState from "@/components/AsyncState.vue";
 import CustomerLine from "@/components/CustomerLine.vue";
 import AccountMenu from "@/components/AccountMenu.vue";
+import { getGreeting } from "./greeting";
 
 const home = useHome();
+// Picked once per visit to Home, so it does not change while the customer reads the page
+const greeting = getGreeting();
 const nextVisit = computed(() => home.data?.nextVisit);
 const lastVisit = computed(() => home.data?.lastVisit);
 const notice = computed(() => home.data?.notice);
@@ -35,7 +38,7 @@ function dismissWelcome() {
     <AsyncState :resource="home">
       <div v-if="home.data" class="mb-7 flex items-center justify-between">
         <div>
-          <p class="text-sm font-bold text-primary/50">Good morning</p>
+          <p class="text-sm font-bold text-primary/50" data-testid="greeting">{{ greeting }}</p>
           <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Hi {{ home.data.firstName }}</h1>
           <CustomerLine class="mt-1 md:hidden" />
         </div>
