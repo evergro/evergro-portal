@@ -208,3 +208,22 @@ class TestUpdatePayerDetails(FrappeTestCase):
 		with self.assertRaises(frappe.PermissionError):
 			self.save()
 		self.assertEqual(frappe.db.get_value("Address", self.address, "address_line1"), "1 Old Road")
+
+
+class TestCheckoutAssetVersion(FrappeTestCase):
+	"""Browsers cache assets for hours: a changed checkout script must get a new URL, or the old one runs."""
+
+	def test_the_script_url_changes_when_the_script_changes(self):
+		import os
+
+		checkout_page = frappe.get_module("frappe_paystack.www.paystack-checkout.index")
+		path = frappe.get_app_path("frappe_paystack", "public", "js", "paystack_checkout.js")
+		before = os.stat(path)
+		try:
+			os.utime(path, (before.st_atime, before.st_mtime - 3600))
+			older = checkout_page.get_context(frappe._dict()).script_version
+			os.utime(path, (before.st_atime, before.st_mtime))
+			newer = checkout_page.get_context(frappe._dict()).script_version
+		finally:
+			os.utime(path, (before.st_atime, before.st_mtime))
+		self.assertNotEqual(older, newer)
