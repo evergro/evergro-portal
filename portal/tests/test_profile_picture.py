@@ -69,6 +69,16 @@ class TestProfilePicture(FrappeTestCase):
 				save_profile_picture(io.BytesIO(content))
 		self.assertEqual(frappe.db.get_value("User", self.user, "user_image"), before)
 
+	def test_a_broken_png_is_refused_even_though_frappe_lets_pillow_load_broken_images(self):
+		# Frappe's File module sets ImageFile.LOAD_TRUNCATED_IMAGES for the whole process
+		import frappe.core.doctype.file.file
+		from PIL import ImageFile
+
+		self.assertTrue(ImageFile.LOAD_TRUNCATED_IMAGES)
+		whole = make_picture("PNG", size=(200, 200)).getvalue()
+		with self.assertRaises(InvalidPicture):
+			save_profile_picture(io.BytesIO(whole[: len(whole) // 2]))
+
 	def test_an_image_type_we_do_not_allow_is_refused(self):
 		with self.assertRaises(InvalidPicture):
 			save_profile_picture(make_picture("GIF"))

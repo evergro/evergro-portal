@@ -58,10 +58,13 @@ def read_upload(stream: BinaryIO) -> bytes:
 def get_clean_picture(content: bytes) -> tuple[bytes, str]:
 	"""The picture turned upright, made smaller and saved again, which drops the camera's metadata such as where it was taken."""
 	try:
+		# Frappe sets ImageFile.LOAD_TRUNCATED_IMAGES for the whole process, so load() alone accepts a broken file.
+		# verify() checks the file's own integrity; it leaves the image unusable, so it is opened again.
+		Image.open(io.BytesIO(content)).verify()
 		image = Image.open(io.BytesIO(content))
 		image_format = image.format
 		image.load()
-	except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+	except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError):
 		image_format = None
 	if image_format not in ALLOWED_FORMATS:
 		frappe.throw(_("Choose a JPEG, PNG or WebP picture."), InvalidPicture)

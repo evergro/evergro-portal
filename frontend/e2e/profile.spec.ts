@@ -118,8 +118,8 @@ test('after a change only this device stays logged in and the new password works
 })
 
 function makePng(): Buffer {
-  // A 1 x 1 green PNG
-  return Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkqP9fDwAEhAH+7Bq5GQAAAABJRU5ErkJggg==', 'base64')
+  // An 8 x 8 PNG in rgb(20, 120, 60). Checked with Pillow's verify(): a broken test file would be stored as a blank picture
+  return Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFElEQVR4nGMUqbBhwAaYsIoOWgkAoZAA2C2K1osAAAAASUVORK5CYII=', 'base64')
 }
 
 test('a photo is uploaded and shows in place of the initials', async ({ page }) => {
@@ -130,8 +130,16 @@ test('a photo is uploaded and shows in place of the initials', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Change photo' })).toBeVisible()
   const picture = page.locator('img[src*="get_private_image"]').first()
   await expect(picture).toBeVisible()
-  // The picture really loads for its owner
-  expect(await picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  // The picture really loads for its owner, and shows the green that was uploaded, not a blank square
+  await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBeGreaterThan(0)
+  const pixel = await picture.evaluate((image: HTMLImageElement) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext('2d')!
+    context.drawImage(image, 0, 0, 1, 1)
+    return Array.from(context.getImageData(0, 0, 1, 1).data)
+  })
+  expect(pixel).toEqual([20, 120, 60, 255])
 })
 
 test('a file that only pretends to be a picture is refused by the server', async ({ page }) => {
