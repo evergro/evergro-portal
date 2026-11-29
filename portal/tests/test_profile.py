@@ -43,6 +43,15 @@ class TestProfile(FrappeTestCase):
 		self.assertEqual(profile["birthday"], "2001-12-18")
 		self.assertEqual(profile["image"], "/files/una.png")
 
+	def test_no_phone_or_birthday_gives_empty_text(self):
+		make_customer_with_login("profile-empty@example.com", "Empty Fields Customer", "Emma Empty")
+		frappe.set_user("profile-empty@example.com")
+		profile = get_profile()
+		self.assertEqual(profile["phone"], "")
+		self.assertEqual(profile["birthday"], "")
+		self.assertEqual(profile["email"], "profile-empty@example.com")
+		self.assertRegex(profile["since"], r"^[A-Z][a-z]+ \d{4}$")
+
 	def test_no_photo_gives_no_image_so_the_screen_shows_initials(self):
 		make_customer_with_login("profile-nophoto@example.com", "No Photo Customer", "Nora Photo")
 		frappe.set_user("profile-nophoto@example.com")

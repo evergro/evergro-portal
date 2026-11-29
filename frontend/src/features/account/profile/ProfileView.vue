@@ -1,45 +1,41 @@
 <script setup lang="ts">
-import ThumbPage from "@/components/ThumbPage.vue";
-import { onMounted, ref } from "vue";
-import AppButton from "@/components/AppButton.vue";
+import { RouterLink } from "vue-router";
 import AppCard from "@/components/AppCard.vue";
-import ToastMessage from "@/components/ToastMessage.vue";
-import { getCustomer, updateCustomer } from "@/services/api";
-import type { Customer } from "@/types";
+import AsyncState from "@/components/AsyncState.vue";
+import ThumbPage from "@/components/ThumbPage.vue";
+import { useProfile } from "@/data/useProfile";
 
-const customer = ref<Customer>();
-const saving = ref(false);
-const toast = ref("");
-const fields = [
-  { key: "name", label: "Full name", type: "text" },
-  { key: "email", label: "Email", type: "email" },
-  { key: "phone", label: "Phone", type: "tel" },
-  { key: "birthday", label: "Birthday", type: "date" },
-] as const;
-onMounted(async () => (customer.value = await getCustomer()));
-async function save() {
-  if (!customer.value) return;
-  saving.value = true;
-  customer.value = await updateCustomer(customer.value);
-  saving.value = false;
-  toast.value = "Profile saved";
-  window.setTimeout(() => (toast.value = ""), 2000);
-}
+const profile = useProfile();
+const inputClass =
+  "min-h-12 w-full rounded-2xl border border-primary/12 bg-stone-50 px-4 text-sm outline-none focus:border-primary focus:ring-3 focus:ring-primary/8";
 </script>
 
 <template>
-  <ThumbPage v-if="customer"><form @submit.prevent="save">
-    <AppCard>
-      <div class="space-y-5">
-        <label v-for="field in fields" :key="field.key" class="block">
-          <span class="mb-2 block text-sm font-bold text-primary">{{ field.label }}</span>
-          <input v-model="customer[field.key]" :type="field.type" class="min-h-12 w-full rounded-2xl border border-primary/12 bg-stone-50 px-4 text-sm outline-none focus:border-primary focus:ring-3 focus:ring-primary/8" />
-        </label>
-      </div>
-    </AppCard>
-    <div class="sticky bottom-0 mt-6 bg-[#f7f9f7]/90 py-4 backdrop-blur md:static md:bg-transparent">
-      <AppButton type="submit" :disabled="saving">{{ saving ? "Saving…" : "Save changes" }}</AppButton>
-    </div>
-    <ToastMessage :message="toast" />
-  </form></ThumbPage>
+  <ThumbPage>
+    <AsyncState :resource="profile">
+      <AppCard v-if="profile.data">
+        <div class="space-y-5">
+          <label class="block">
+            <span class="mb-2 block text-sm font-bold text-primary">Full name</span>
+            <input :value="profile.data.name" readonly :class="inputClass" class="text-stone-500" />
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-bold text-primary">Email</span>
+            <input :value="profile.data.email" type="email" readonly :class="inputClass" class="text-stone-500" />
+          </label>
+          <p class="text-xs text-stone-500">
+            To change your name or email, <RouterLink to="/portal/support" class="font-bold text-primary underline">contact us</RouterLink>.
+          </p>
+          <label class="block">
+            <span class="mb-2 block text-sm font-bold text-primary">Phone</span>
+            <input :value="profile.data.phone" type="tel" readonly :class="inputClass" />
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-bold text-primary">Birthday</span>
+            <input :value="profile.data.birthday" type="date" readonly :class="inputClass" />
+          </label>
+        </div>
+      </AppCard>
+    </AsyncState>
+  </ThumbPage>
 </template>

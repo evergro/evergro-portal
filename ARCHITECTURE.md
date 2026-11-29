@@ -188,6 +188,7 @@ portal/
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   ├── home.spec.ts
+│   │   ├── profile.spec.ts
 │   │   ├── root.spec.ts
 │   │   ├── schedule.spec.ts
 │   │   ├── session.spec.ts

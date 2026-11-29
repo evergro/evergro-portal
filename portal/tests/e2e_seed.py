@@ -1,6 +1,7 @@
 """Demo data for the schedule Playwright tests and screenshots. Never for production.
 
 Run: bench --site evergro.local execute portal.tests.e2e_seed.seed_schedule
+For the profile and password tests: bench --site evergro.local execute portal.tests.e2e_seed.seed_profile
 To give an existing test customer demo visits as well:
 bench --site evergro.local execute portal.tests.e2e_seed.seed_customer_visits --kwargs "{'customer': 'Gomolemo'}"
 The logins' passwords come from E2E_CUSTOMER_PASSWORD and E2E_OTHER_PASSWORD, so none is stored in the repo.
@@ -28,6 +29,9 @@ PLAN_NAME = "Weekly Lawn Care R800"
 OTHER_CUSTOMER = "E2E Other Customer"
 SERVICE = "Weekly Lawn Care"
 TASKS = ["Mowed lawn", "Edged borders", "Blew paths and driveway"]
+PROFILE_CUSTOMER = "E2E Profile Customer"
+PROFILE_EMAIL = "e2e-profile@example.com"
+PROFILE_DETAILS = {"mobile_no": "0825550177", "birth_date": "1990-05-04", "user_image": None}
 
 
 def seed_schedule():
@@ -39,6 +43,16 @@ def seed_schedule():
 	seed_visits(other, get_subscription(other, plan), crew[:1], count=1)
 	frappe.db.commit()
 	return {"customer": customer, "other": other}
+
+
+def seed_profile():
+	"""A login of its own for the profile and password tests, which change its phone and password.
+
+	Running it again puts back the phone, birthday and the password from E2E_PROFILE_PASSWORD."""
+	customer = make_demo_customer(PROFILE_CUSTOMER, PROFILE_EMAIL, "E2E_PROFILE_PASSWORD")
+	frappe.db.set_value("User", PROFILE_EMAIL, PROFILE_DETAILS)
+	frappe.db.commit()
+	return {"customer": customer, "email": PROFILE_EMAIL}
 
 
 def seed_customer_visits(customer: str):

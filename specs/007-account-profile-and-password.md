@@ -22,7 +22,7 @@ A customer sees their name, email, phone, birthday and "customer since", edits w
 | 1 | Sources | The person is the `User` (spec 003 Phase 6): name (`full_name`, `first_name`), email, phone (`mobile_no`), birthday (`birth_date`) and picture (`user_image`). The customer only gives `customerName` and `since` (`customer_name`, `creation`). The `Contact` is not used |
 | 2 | Editable | Phone and birthday, saved on the `User`. Email is the login, so it is read only. The name is read only. Both change through Support |
 | 3 | Avatar | Initials when there is no picture. Picture upload is its own phase |
-| 4 | Password | Check the old password, check strength with Frappe's own checker, then set the new one. The same session stays logged in |
+| 4 | Password | Check the old password, check strength with Frappe's own checker, then set the new one. The device that made the change stays logged in. Every other session of that login is logged out, always, whatever System Settings says (confirmed 2026-11-29) |
 | 5 | Validation | On the server first, then on the screen. Plain English messages next to the field |
 
 ## Code
@@ -114,9 +114,7 @@ export function useUpdateProfile() {
 
 ## Open questions
 
-1. Decision 4 keeps this session logged in. Should the customer's **other** sessions (another phone or browser) be logged out? The site has System Settings `logout_on_password_reset = 1`, which Frappe's own password reset honours. Default proposed: follow that setting and keep only the current session (`clear_sessions(keep_current=True)`).
-
-The name is read only (Decision 2), confirmed 2026-11-27.
+None. The name is read only (Decision 2), confirmed 2026-11-27. Other sessions log out on a password change (Decision 4), confirmed 2026-11-29.
 
 ## Progress
 
@@ -128,8 +126,13 @@ The name is read only (Decision 2), confirmed 2026-11-27.
   - Site data: 4 users have the `Customer` role. One has two linked `Contact`s, each with `mobile_no` and `phone`, but the profile reads the `User`, which has `mobile_no` and `birth_date` and a private `user_image` under `/private/files/` (served by `get_private_image`). The other three have no contact, phone, birthday or picture, so the empty case is real.
   - Frappe 15.124.0 has `frappe.utils.password.check_password(user, pwd, ...)`, `frappe.utils.password.update_password(user, pwd, ..., logout_all_sessions=False)` and `frappe.utils.password_strength.test_password_strength(password, user_inputs=None)`.
   - Changed from the plan: the sketch in **Code** is wrong about strength. `frappe.utils.password_strength.test_password_strength` returns only the zxcvbn score and feedback and never sets `password_policy_validation_passed`, so the sketch would raise `KeyError`. The flag is set by `frappe.core.doctype.user.user.test_password_strength(new_password)`, which compares the score with System Settings `minimum_password_score` (2 on the site, policy enabled) and returns `{}` when the policy is off. Phase 3 uses that one and passes the user's own name, email and birthday so they count against the password. It also checks Frappe's `MAX_PASSWORD_SIZE`.
-  - System Settings `logout_on_password_reset` is 1. See open question 1.
-- [ ] Phase 1
+  - System Settings `logout_on_password_reset` is 1. Asked whether other sessions log out; answer 2026-11-29: yes, always, and only this device stays logged in (Decision 4).
+- [x] Phase 1 (2026-11-29)
+  - `ProfileView` reads `useProfile()` (the shared resource the header and Account use) instead of the mock. Name and email are read only, with "To change your name or email, contact us" linking to Support. Phone and birthday are shown read only until Phase 2 adds saving.
+  - Backend: `test_no_phone_or_birthday_gives_empty_text` in `test_profile.py` (17 tests pass).
+  - Added (not in the plan): `seed_profile` in `portal/tests/e2e_seed.py` makes `E2E Profile Customer` with the login `e2e-profile@example.com` (`E2E_PROFILE_*` in `~/.config/evergro/e2e.env`). The profile and password tests change its phone and password, so they get a login of their own. Running the seed puts back the phone, birthday and password.
+  - Found: `User.mobile_no` is a **unique** column. Two logins cannot share a phone number. The seed first reused the phone of a backend test and broke it, so the seed now has its own number. Phase 2 must turn a taken number into a plain message.
+  - Playwright `e2e/profile.spec.ts`: Account shows the real name and "customer since"; Profile shows the real name, email, phone and birthday, and name and email are not editable. 2 passed.
 - [ ] Phase 2
 - [ ] Phase 3
 - [ ] Phase 4
