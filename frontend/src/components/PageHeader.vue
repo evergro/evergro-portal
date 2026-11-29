@@ -33,8 +33,7 @@ function goBack() {
       >
         <AppIcon name="back" />
       </button>
-      <div class="hidden min-w-56 md:block" />
-      <div class="flex flex-1 items-center gap-2 md:justify-center">
+      <div class="flex flex-1 items-center gap-2">
         <button
           v-if="deeper"
           type="button"
@@ -47,7 +46,7 @@ function goBack() {
         </button>
         <p v-if="deeper" class="text-lg font-extrabold text-primary md:text-xl" :class="deeperClass">{{ route.meta.title }}</p>
       </div>
-      <div class="hidden min-w-56 justify-end md:flex">
+      <div class="hidden justify-end md:flex">
         <router-link
           v-if="!isSupport"
           to="/portal/support"
