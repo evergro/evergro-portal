@@ -85,26 +85,6 @@ export interface PaymentCard {
   cardholder: string;
 }
 
-export interface CheckoutLineItem {
-  id: string;
-  name: string;
-  description: string;
-  quantity: number;
-  unitPrice: number;
-}
-
-export interface CheckoutOrder {
-  invoiceNumber: string;
-  propertyAddress: string;
-  billingAddress: string;
-  serviceDate: string;
-  customer: Customer;
-  lineItems: CheckoutLineItem[];
-  discountLabel: string;
-  discountAmount: number;
-  savedCards: PaymentCard[];
-}
-
 export interface NotificationSettings {
   reminders: boolean;
   completed: boolean;

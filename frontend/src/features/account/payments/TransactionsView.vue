@@ -9,7 +9,7 @@ import type { Transaction } from "@/types";
 const transactions = useTransactions();
 
 const canPay = (transaction: Transaction) =>
-  transaction.type === "Invoice" && transaction.status === "Due";
+  transaction.type === "Invoice" && transaction.status !== "Paid";
 </script>
 
 <template>
@@ -24,7 +24,7 @@ const canPay = (transaction: Transaction) =>
         >
           <component
             :is="canPay(transaction) ? 'router-link' : 'div'"
-            :to="canPay(transaction) ? '/portal/account/payments/checkout' : undefined"
+            :to="canPay(transaction) ? { path: '/portal/account/payments/checkout', query: { invoice: transaction.id } } : undefined"
             class="flex min-h-20 min-w-0 flex-1 items-center gap-4 py-4"
             :class="
               canPay(transaction)

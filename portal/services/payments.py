@@ -1,5 +1,9 @@
+from urllib.parse import urlparse
+
 import frappe
 from frappe import _
+from frappe.utils import flt
+from frappe_paystack.api import make_payment_link_for_owner
 
 from portal.services.serializers import (
 	serialize_invoice_transaction,
@@ -53,3 +57,17 @@ def send_invoice_pdf(invoice: str) -> None:
 	frappe.local.response.filename = f"{invoice}.pdf"
 	frappe.local.response.filecontent = frappe.get_print("Sales Invoice", invoice, as_pdf=True)
 	frappe.local.response.type = "pdf"
+
+
+class InvoiceAlreadyPaid(frappe.ValidationError):
+	pass
+
+
+def start_invoice_payment(invoice: str) -> dict:
+	"""The checkout page for the whole outstanding amount. An open one is reused, so a double tap makes one."""
+	assert_submitted_invoice(invoice)
+	doc = frappe.get_doc("Sales Invoice", invoice)
+	if flt(doc.outstanding_amount) <= 0:
+		frappe.throw(_("This invoice is already paid."), InvoiceAlreadyPaid)
+	# A path, not the full URL, so the portal can show it in a same-origin frame
+	return {"url": urlparse(make_payment_link_for_owner(doc)).path}

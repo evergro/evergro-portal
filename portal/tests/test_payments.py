@@ -3,8 +3,8 @@ import json
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from portal.api.portal import download_invoice, get_payment_method, get_transactions
-from portal.services.payments import CARD_FIELDS
+from portal.api.portal import download_invoice, get_payment_method, get_transactions, start_invoice_payment
+from portal.services.payments import CARD_FIELDS, InvoiceAlreadyPaid
 from portal.tests.payment_utils import SECRET_CODE, make_card, make_invoice, pay_invoice
 from portal.tests.utils import get_type_keys, make_customer_with_login
 
@@ -133,3 +133,50 @@ class TestTransactions(FrappeTestCase):
 		for name in (self.theirs, self.draft, self.cancelled):
 			with self.assertRaises(frappe.DoesNotExistError):
 				download_invoice(name)
+
+
+class TestStartInvoicePayment(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.customer = make_customer_with_login("checkout-mine@example.com", "Checkout Mine")
+		cls.other = make_customer_with_login("checkout-theirs@example.com", "Checkout Theirs")
+
+	def setUp(self):
+		frappe.set_user("checkout-mine@example.com")
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def make_invoice(self, customer=None, **values):
+		frappe.set_user("Administrator")
+		invoice = make_invoice(customer or self.customer, **values)
+		frappe.set_user("checkout-mine@example.com")
+		return invoice
+
+	def test_it_returns_the_checkout_page_for_the_outstanding_amount(self):
+		invoice = self.make_invoice(rate=750)
+		url = start_invoice_payment(invoice)["url"]
+		self.assertRegex(url, r"^/paystack-checkout/[\w-]+$")
+		log = frappe.get_doc("Paystack Payment Log", url.rsplit("/", 1)[-1])
+		self.assertEqual(
+			(log.linked_doctype, log.linked_docname, log.amount), ("Sales Invoice", invoice, 750)
+		)
+
+	def test_a_second_call_reuses_the_open_checkout(self):
+		invoice = self.make_invoice()
+		self.assertEqual(start_invoice_payment(invoice), start_invoice_payment(invoice))
+		self.assertEqual(frappe.db.count("Payment Request", {"reference_name": invoice, "docstatus": 1}), 1)
+
+	def test_another_customers_invoice_is_refused(self):
+		invoice = self.make_invoice(self.other)
+		with self.assertRaises(frappe.DoesNotExistError):
+			start_invoice_payment(invoice)
+
+	def test_a_paid_invoice_is_refused(self):
+		invoice = self.make_invoice()
+		frappe.set_user("Administrator")
+		pay_invoice(invoice)
+		frappe.set_user("checkout-mine@example.com")
+		with self.assertRaises(InvoiceAlreadyPaid):
+			start_invoice_payment(invoice)

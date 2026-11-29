@@ -26,3 +26,16 @@ export function useTransactions() {
 // A plain link, so the browser downloads the PDF with the session cookie
 export const getInvoiceDownloadUrl = (invoice: string) =>
   `/api/method/${config.apiPath}.download_invoice?invoice=${encodeURIComponent(invoice)}`;
+
+// The checkout page for an invoice: { url } of the frappe_paystack page. An open one is reused
+export function useStartInvoicePayment() {
+  return createResource<{ url: string }>({
+    url: `${config.apiPath}.start_invoice_payment`,
+    method: "POST",
+    ...(config.useMockApi ? { resourceFetcher: async () => ({ url: "/paystack-checkout/MOCK" }) } : {}),
+  });
+}
+
+// The oldest unpaid invoice, which "Pay current invoice" opens
+export const getOldestUnpaidInvoice = (transactions: Transaction[]) =>
+  transactions.filter((row) => row.type === "Invoice" && row.status !== "Paid").at(-1)?.id;
