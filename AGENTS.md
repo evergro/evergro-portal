@@ -30,7 +30,7 @@ Business facts: ZAR, about 17 recurring customers, weekly maintenance billed mon
 | Dev site | `evergro.local` (v15 only for now) |
 | Repo | GitHub `evergro/evergro-portal` |
 | Frappe app / module | `portal` / `Evergro`. This app keeps the name `portal` without the `evergro_` prefix (spec 014) |
-| Frontend | `apps/portal/frontend/`, Vue 3, Vite, Tailwind 3 and `frappe-ui`. Build output goes to `portal/public/portal`, which git ignores, so build after every clone and deploy |
+| Frontend | `apps/portal/frontend/`, Vue 3, Vite, Tailwind 3 and `frappe-ui`. Build output goes to `portal/public/portal`, which git ignores. `bench build` builds it, like CRM: the top-level `package.json` has `postinstall` (`npm ci` in `frontend/`) and `build` scripts, which bench runs on `get-app`, `setup requirements --node` and `build` |
 | API | `portal.api.portal` (customers), `portal.api.promo` (guests) |
 | Specs | `specs/`. Every doctype and custom field is listed in `specs/data-model.md` |
 | Docs | `docs/`, written by the rules in `DOCS.md` |
@@ -61,7 +61,7 @@ Business facts: ZAR, about 17 recurring customers, weekly maintenance billed mon
 | Task | Command |
 | :--- | :--- |
 | Frontend dev server | `npm run dev` in `frontend/` (port 8080, proxies to 8000) |
-| Build the frontend | `npm run build` in `frontend/` |
+| Build the frontend | `bench build --app portal`, or `npm run build` in `frontend/` |
 | Type check | `npm run typecheck` in `frontend/` |
 | Lint | `ruff check .` and `ruff format --check .` |
 | Frontend unit tests | `npm test` in `frontend/` |

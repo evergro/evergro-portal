@@ -29,8 +29,10 @@ The dev server sends `/api`, `/login`, `/app`, `/desk`, `/assets`, `/files` and 
 
 ## 4. Build for Frappe
 
-1. Run `npm run build` in `frontend/`. It writes the app to `portal/public/portal/`. Git ignores that folder, so run the build on every fresh clone and on every deploy. Until you do, `/portal` shows "Frontend not built yet".
+1. Run `bench build --app portal` in the bench. It writes the app to `portal/public/portal/`. Git ignores that folder, so the build happens on the server, not in the repo. Until it runs, `/portal` shows "Frontend not built yet".
 2. Run `bench --site evergro.local clear-cache` and `bench --site evergro.local clear-website-cache`, so the page picks up the new file names.
+
+> **Note:** `bench setup requirements --node` (and `bench get-app`) run `yarn install` in the app, which runs `npm ci` in `frontend/`. If it stops with `EALLOWSCRIPTS: --allow-scripts is not allowed in project-scoped installs`, your `~/.npmrc` has an `allow-scripts=` line. Yarn passes it on to npm, and npm refuses it there. Remove the line or run `npm ci` in `frontend/` yourself. A Docker image has no such file.
 3. Open `http://evergro.local:8000/portal`. This is the version customers get.
 
 Always test the built version before you say a change is done. The dev server and the build differ in their base path and boot data.

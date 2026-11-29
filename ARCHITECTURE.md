@@ -278,7 +278,6 @@ portal/
 │   │   │   └── keys.test.ts
 │   │   ├── App.vue
 │   │   ├── brandOpacity.test.ts
-│   │   ├── brandWeight.test.ts
 │   │   ├── index.css
 │   │   ├── main.ts
 │   │   └── vite-env.d.ts
@@ -421,8 +420,10 @@ portal/
 ├── DOCS.md
 ├── LICENSE
 ├── license.txt
+├── package.json
 ├── pyproject.toml
-└── README.md
+├── README.md
+└── yarn.lock
 ```
 <!-- tree:end -->
 
