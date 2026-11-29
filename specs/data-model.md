@@ -79,7 +79,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 ### Evergro Portal Settings (single)
 
-`max_profile_picture_mb` (Int, 5, created by spec 007). `max_access_notes_length` (Int, 500, spec 008): the most characters in a property's access notes. Spec 010 adds `referral_goal` (5), `referral_reward` (150), `referral_bonus` (500), `referral_base_url` (`evergro.co.za/refer`).
+`max_profile_picture_mb` (Int, 5, created by spec 007). `max_access_notes_length` (Int, 500, spec 008): the most characters in a property's access notes. `card_check_amount` (Currency, 1, spec 009): what a card update charges to prove the card. It is a setting, not code, because prices are configuration. Spec 010 adds `referral_goal` (5), `referral_reward` (150), `referral_bonus` (500), `referral_base_url` (`evergro.co.za/refer`).
 
 ### Promo Campaign
 
@@ -92,6 +92,12 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 ### Service Bundle and Promo Plan
 
 `Service Bundle`: `bundle_name`, `tagline`, `includes` (child, `text`), `prices` (child: `tier` Select `Essential`, `Standard`, `Complete`, and `item` Link Item). `Promo Plan`: `plan_name`, `tagline`, `cadence` (`Weekly`, `Fortnightly`), `bundle` (Link Service Bundle), `includes_fertiliser` (Check), `sort_order` (Int).
+
+## Property setters (fixtures)
+
+| Doctype | Field | Property | Value | Why | Spec |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `Sales Invoice` | `allocate_advances_automatically` | default | 1 | Every new invoice takes the customer's unallocated advances, so the card check comes off the next invoice. Chosen by the owner on 2026-11-29 (option a) | 009 |
 
 ## Custom fields (fixtures)
 

@@ -177,3 +177,20 @@ test('The logged-in customer edits their details at checkout and they are kept',
   await expect(reloaded.getByText('0821234567')).toBeVisible()
   await expect(reloaded.getByText('e2e-schedule@example.com')).toBeVisible()
 })
+
+test('Update card runs a card check in the portal and says the card was updated', async ({ page }) => {
+  await mockPaystack(page, 'success')
+  await login(page, customer)
+  await page.goto('/portal/account/payments/card')
+  await page.getByRole('button', { name: 'Update card' }).click()
+  await expect(page.getByText('We charge R1 to check your card. It comes off your next invoice.')).toBeVisible()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  const check = page.frameLocator('[data-testid="card-check-frame"]')
+  await expect(check.getByText('Check your new card')).toBeVisible()
+  await expect(check.getByText('Card check', { exact: true })).toBeVisible()
+  // A card check is for a new card, so the saved one is not offered and the card is always kept
+  await expect(check.getByText('•••• 4242')).toHaveCount(0)
+  await expect(check.getByText('Save my card details')).toHaveCount(0)
+  await check.getByRole('button', { name: /^Pay R/ }).click()
+  await expect(page.getByText('Card updated')).toBeVisible()
+})

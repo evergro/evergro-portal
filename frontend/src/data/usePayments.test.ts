@@ -1,7 +1,7 @@
 import { setConfig } from "frappe-ui";
 import { describe, expect, it, vi } from "vitest";
 import type { PaymentCard, Transaction } from "@/types";
-import { getInvoiceDownloadUrl, usePaymentMethod, useTransactions } from "./usePayments";
+import { getInvoiceDownloadUrl, usePaymentMethod, useStartCardUpdate, useTransactions } from "./usePayments";
 
 const card: PaymentCard = { type: "Visa", last4: "4242", expiry: "08/30", cardholder: "" };
 
@@ -35,5 +35,18 @@ describe("getInvoiceDownloadUrl", () => {
     expect(getInvoiceDownloadUrl("ACC-SINV-2026/1")).toBe(
       "/api/method/portal.api.portal.download_invoice?invoice=ACC-SINV-2026%2F1",
     );
+  });
+});
+
+describe("useStartCardUpdate", () => {
+  it("starts the card check with POST", async () => {
+    const fetcher = vi.fn().mockResolvedValue({ url: "/paystack-checkout/LOG", amount: 1 });
+    setConfig("resourceFetcher", fetcher);
+
+    const resource = useStartCardUpdate();
+    await resource.submit();
+
+    expect(fetcher.mock.calls[0][0]).toMatchObject({ url: "portal.api.portal.start_card_update", method: "POST" });
+    expect(resource.data).toEqual({ url: "/paystack-checkout/LOG", amount: 1 });
   });
 });

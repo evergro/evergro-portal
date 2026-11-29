@@ -3,7 +3,7 @@ from urllib.parse import urlparse
 import frappe
 from frappe import _
 from frappe.utils import flt
-from frappe_paystack.api import make_payment_link_for_owner
+from frappe_paystack.api import make_card_check_link, make_payment_link_for_owner
 
 from portal.services.serializers import (
 	serialize_invoice_transaction,
@@ -12,6 +12,7 @@ from portal.services.serializers import (
 )
 
 AUTHORIZATION = "Paystack Customer Authorization"
+SETTINGS = "Evergro Portal Settings"
 # Never authorization_code: it charges the card, so it stays inside frappe_paystack.
 CARD_FIELDS = ["brand", "card_type", "last4", "exp_month", "exp_year"]
 
@@ -75,3 +76,24 @@ def start_invoice_payment(invoice: str) -> dict:
 		frappe.throw(_("This invoice is already paid."), InvoiceAlreadyPaid)
 	# A path, not the full URL, so the portal can show it in a same-origin frame
 	return {"url": urlparse(url).path}
+
+
+def start_card_update(customer: str) -> dict:
+	"""The card check checkout that proves and saves a new card. An open one is reused."""
+	amount = flt(frappe.get_single(SETTINGS).card_check_amount)
+	company = frappe.defaults.get_global_default("company")
+	return {"url": make_card_check_link(customer, company, amount), "amount": amount}
+
+
+def keep_one_card(card, method=None) -> None:
+	"""A card saved or switched on becomes the customer's one card: the default, and every other one off."""
+	if not (card.active and card.customer):
+		return
+	frappe.db.set_value(AUTHORIZATION, card.name, "custom_default", 1, update_modified=False)
+	others = frappe.get_all(
+		AUTHORIZATION,
+		filters={"customer": card.customer, "name": ["!=", card.name], "active": 1},
+		pluck="name",
+	)
+	for name in others:
+		frappe.db.set_value(AUTHORIZATION, name, {"active": 0, "custom_default": 0}, update_modified=False)

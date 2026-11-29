@@ -298,6 +298,18 @@ Returns the checkout page for the whole outstanding amount of one invoice. POST.
 
 Response: `{"url": "/paystack-checkout/<payment log>"}`. A second call reuses the open link, so a double tap makes one Payment Request. ERPNext only lets staff create a Payment Request, so after the ownership check `frappe_paystack.api.make_payment_link_for_owner` makes it as Administrator.
 
+### start_card_update
+
+`portal.api.portal.start_card_update()`
+
+Returns the card check that proves and saves a new card. POST. **Active Card** > **Update card** uses it and shows the page in a frame.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| none | | The customer comes from the session |
+
+Response: `{"url": "/paystack-checkout/<payment log>", "amount": 1.0}`. The amount is **Card check amount** in `Evergro Portal Settings`. An open card check for the same amount is reused. The log is linked to the `Customer` (no invoice) and always saves the card. When it is paid, `frappe_paystack` books an unallocated advance `Payment Entry`, and `portal.services.payments.keep_one_card` (on update of `Paystack Customer Authorization`) makes the new card the default and switches the others off.
+
 ### The checkout page (frappe_paystack)
 
 The page is `frappe_paystack`'s `/paystack-checkout/<reference>`. With `?embed=1` it has no website navbar or footer, and it posts messages to the portal with `postMessage`, same origin only: `{source: "paystack-checkout", type: "height", height}`, `{type: "overlay", open}` while Paystack's window is open (the portal then makes the frame fill the screen) and `{type: "result", status: "paid", reference}`. `useCheckoutFrame` in `frontend/src/features/account/payments/` listens.
@@ -307,6 +319,8 @@ When the logged-in user is a contact of the invoice's customer (ERPNext's `get_p
 | Method | What it does |
 | :--- | :--- |
 | `frappe_paystack.api.pay_with_saved_card(reference, authorization)` | POST. Charges the owner's saved card for the link on the server, with no Paystack window. Refuses a guest, another customer's user or card, a paid invoice, and a second charge while the first waits for Paystack's webhook. A decline gives "The saved card was declined: …" |
+| `frappe_paystack.api.start_payment_attempt(reference)` | POST, guest. Called before Paystack's window opens. Asks Paystack about the link's last reference: paid is booked as the webhook would and returns `{"paid": 1}`; failed or abandoned returns the next reference (`name-2`, `name-3`); still processing is refused. The log name stays in `metadata.reference` |
+| `frappe_paystack.api.confirm_payment_attempt(reference)` | POST, guest. Called when Paystack reports success. Books the payment at once if Paystack confirms it, so a saved card or a paid invoice does not wait for the webhook. Never books twice |
 | `frappe_paystack.api.update_payer_details(reference, email, mobile, address_line1, city, pincode)` | POST. Saves the email and mobile on the customer's primary `Contact` (and its copy on `Customer`) and the billing `Address`. An address that is also the preferred shipping address gets a new billing address instead. Refuses a bad email or an empty street or city with `InvalidPayerDetails` |
 
 ## Other methods today
@@ -316,9 +330,6 @@ These exist but the screens do not use them yet. They return their own shapes, n
 | Method | What it returns today |
 | :--- | :--- |
 | `get_private_image(doctype, name)` | The private photo of the logged-in `User` (`doctype=User`, no name needed) or of one of the customer's `Address` records. Anything else is refused. `get_profile` adds `&v=` and a short hash of the file, so a new photo gets a new URL and the browser does not show the old one |
-| `get_invoices()` | Submitted sales invoices, newest first. Replaced by `get_transactions()`; planned for removal ([spec 009](../../specs/009-payments.md) Phase 6) |
-| `get_payment_methods()` | Active saved cards. Replaced by `get_payment_method()`; planned for removal with the card update ([spec 009](../../specs/009-payments.md) Phase 6) |
-| `set_default_payment_method(name)`, `remove_payment_method(name)` | Card changes. Planned for removal ([spec 009](../../specs/009-payments.md)) |
 
 ## Related pages
 

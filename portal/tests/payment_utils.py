@@ -79,8 +79,11 @@ class FakePaystack:
 		self.outcome = outcome
 		self.transactions = {}
 
-	def record(self, reference: str, status: str, amount: float, metadata: dict) -> None:
+	def record(
+		self, reference: str, status: str, amount: float, metadata: dict, card_last4: str | None = None
+	) -> None:
 		self.transactions[reference] = {
+			**(self.card(card_last4) if card_last4 else {}),
 			"status": status,
 			"reference": reference,
 			"gateway_response": "Approved" if status == "success" else "Insufficient funds",
@@ -88,6 +91,24 @@ class FakePaystack:
 			"currency": "ZAR",
 			"id": abs(hash(reference)) % 10**9,
 			"metadata": metadata,
+		}
+
+	@staticmethod
+	def card(last4: str) -> dict:
+		"""The card Paystack returns with a successful charge, which frappe_paystack saves."""
+		return {
+			"authorization": {
+				"authorization_code": f"AUTH_{last4}",
+				"signature": f"SIG_card_{last4}",
+				"last4": last4,
+				"exp_month": "09",
+				"exp_year": "2031",
+				"card_type": "visa ",
+				"brand": "visa",
+				"channel": "card",
+				"reusable": True,
+			},
+			"customer": {"email": "card-update@example.com", "customer_code": "CUS_test"},
 		}
 
 	def charge(self, **kwargs) -> dict:

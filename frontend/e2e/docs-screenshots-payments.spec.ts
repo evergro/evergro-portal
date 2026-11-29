@@ -46,6 +46,8 @@ test('active card and transactions', async ({ page }) => {
 })
 
 test('checkout with the saved card, editing details, and the received screen', async ({ page }) => {
+  // Two sizes, three states and a reload of the framed page
+  test.setTimeout(90_000)
   await login(page, customer)
   await openCheckout(page, laptop)
   await shot(page, 'checkout-laptop')
@@ -72,4 +74,25 @@ test('checkout with the saved card, editing details, and the received screen', a
   await fresh.getByRole('button', { name: /^Pay R/ }).click()
   await page.getByText('Payment received').waitFor()
   await shot(page, 'checkout-paid-phone')
+})
+
+test('update the card with a card check', async ({ page }) => {
+  // Paystack's window, answered here so no real card check is charged
+  await page.route('https://js.paystack.co/v2/inline.js', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.PaystackPop = function () { return { newTransaction: function (o) { setTimeout(function () { o.onSuccess({ reference: o.reference }) }, 50) } } }',
+    }),
+  )
+  await open(page, phone, '/portal/account/payments/card')
+  await page.getByRole('button', { name: 'Update card' }).click()
+  await page.getByText('A quick card check').waitFor()
+  await shot(page, 'card-check-notice-phone')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  const check = page.frameLocator('[data-testid="card-check-frame"]')
+  await check.getByText('Check your new card').waitFor()
+  await shot(page, 'card-check-phone', true)
+  await check.getByRole('button', { name: /^Pay R/ }).click()
+  await page.getByText('Card updated').waitFor()
+  await shot(page, 'card-updated-phone')
 })

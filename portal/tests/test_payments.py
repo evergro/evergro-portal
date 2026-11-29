@@ -41,15 +41,24 @@ class TestPaymentMethod(FrappeTestCase):
 
 	def test_the_default_card_wins_over_a_newer_card(self):
 		customer = self.login("card-default@example.com")
-		make_card(customer, "1111", default=1)
-		make_card(customer, "2222")
+		default = make_card(customer, "1111", default=1)
+		newer = make_card(customer, "2222")
+		# Legacy data from before one card per customer: both active. Saving a card now switches the others off
+		frappe.db.set_value("Paystack Customer Authorization", default, {"active": 1, "custom_default": 1})
+		frappe.db.set_value("Paystack Customer Authorization", newer, "custom_default", 0)
 		frappe.set_user("card-default@example.com")
 		self.assertEqual(get_payment_method()["last4"], "1111")
 
 	def test_without_a_default_the_newest_card_wins(self):
 		customer = self.login("card-newest@example.com")
-		make_card(customer, "1111")
+		older = make_card(customer, "1111")
 		newer = make_card(customer, "2222")
+		# Legacy data: two active cards and no default
+		frappe.db.set_value(
+			"Paystack Customer Authorization",
+			{"name": ["in", [older, newer]]},
+			{"active": 1, "custom_default": 0},
+		)
 		frappe.db.set_value(
 			"Paystack Customer Authorization", newer, "creation", frappe.utils.add_days(frappe.utils.now(), 1)
 		)

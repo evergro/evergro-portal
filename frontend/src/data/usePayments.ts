@@ -39,3 +39,12 @@ export function useStartInvoicePayment() {
 // The oldest unpaid invoice, which "Pay current invoice" opens
 export const getOldestUnpaidInvoice = (transactions: Transaction[]) =>
   transactions.filter((row) => row.type === "Invoice" && row.status !== "Paid").at(-1)?.id;
+
+// The card check that proves and saves a new card: { url } of the frappe_paystack page and the amount it charges
+export function useStartCardUpdate() {
+  return createResource<{ url: string; amount: number }>({
+    url: `${config.apiPath}.start_card_update`,
+    method: "POST",
+    ...(config.useMockApi ? { resourceFetcher: async () => ({ url: "/paystack-checkout/MOCK", amount: 1 }) } : {}),
+  });
+}

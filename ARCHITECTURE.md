@@ -146,6 +146,7 @@ portal/
 │   │   ├── see-your-visits.md
 │   │   ├── set-up-a-property.md
 │   │   ├── switch-customer.md
+│   │   ├── update-your-card.md
 │   │   └── update-your-profile.md
 │   ├── images/
 │   │   └── guides/
@@ -153,7 +154,10 @@ portal/
 │   │       ├── account-menu-laptop-light.webp
 │   │       ├── account-menu-phone-light.webp
 │   │       ├── account-phone-light.webp
+│   │       ├── card-check-notice-phone-light.webp
+│   │       ├── card-check-phone-light.webp
 │   │       ├── card-phone-light.webp
+│   │       ├── card-updated-phone-light.webp
 │   │       ├── checkout-details-phone-light.webp
 │   │       ├── checkout-laptop-light.webp
 │   │       ├── checkout-new-card-phone-light.webp
@@ -329,14 +333,16 @@ portal/
 │   │   │   └── __init__.py
 │   │   └── __init__.py
 │   ├── fixtures/
-│   │   └── custom_field.json
+│   │   ├── custom_field.json
+│   │   └── property_setter.json
 │   ├── overrides/
 │   │   ├── __init__.py
 │   │   └── subscription.py
 │   ├── patches/
 │   │   ├── __init__.py
 │   │   ├── copy_contact_profile_to_user.py
-│   │   └── set_access_notes_limit.py
+│   │   ├── set_access_notes_limit.py
+│   │   └── set_card_check_amount.py
 │   ├── public/
 │   │   ├── css/
 │   │   ├── images/
@@ -372,6 +378,7 @@ portal/
 │   │   ├── payment_utils.py
 │   │   ├── test_api_guard.py
 │   │   ├── test_boot.py
+│   │   ├── test_card_update.py
 │   │   ├── test_checkout_owner.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_fixtures.py

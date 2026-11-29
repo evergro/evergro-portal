@@ -16,7 +16,7 @@ The goal of every spec is the one in `AGENTS.md`: a customer sees when the crew 
 | 005 | [Home](005-home.md) | `HomeView` | 003, 006 (Phase 4: 008, 011) | Done except Phase 4 |
 | 007 | [Account profile and password](007-account-profile-and-password.md) | `AccountView`, `ProfileView`, `PasswordView` | 003 | Done |
 | 008 | [Properties](008-properties.md) | `PropertiesView`, `PropertyView` | 003 | Done |
-| 009 | [Payments](009-payments.md) | `PaymentsView`, `TransactionsView`, `CardView`, `CheckoutView` | 003, `frappe_paystack` | In progress |
+| 009 | [Payments](009-payments.md) | `PaymentsView`, `TransactionsView`, `CardView`, `CheckoutView` | 003, `frappe_paystack` | Done |
 | 010 | [Referrals](010-referrals.md) | `ReferView` | 003 | Draft |
 | 011 | [Notification settings](011-notification-settings.md) | `NotificationsView`, `ChannelView` | 003 | Draft |
 | 012 | [Support](012-support.md) | `SupportView` | 003 | Draft |

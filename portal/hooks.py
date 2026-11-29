@@ -152,7 +152,12 @@ fixtures = [
 				],
 			]
 		],
-	}
+	},
+	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
+	{
+		"doctype": "Property Setter",
+		"filters": [["name", "in", ["Sales Invoice-allocate_advances_automatically-default"]]],
+	},
 ]
 # override_doctype_class = {
 # 	"ToDo": "custom_app.overrides.CustomToDo"
@@ -287,5 +292,7 @@ doc_events = {
 	doctype: {"on_update": "portal.services.photo_sync.sync_photo"}
 	for doctype in ("User", "Contact", "Customer", "Lead")
 }
+# A newly saved card becomes the customer's one card (spec 009, Decisions 1 and 2)
+doc_events["Paystack Customer Authorization"] = {"on_update": "portal.services.payments.keep_one_card"}
 # Every plan says how often the crew comes, for the visit budget and the portal's frequency (spec 008)
 doc_events["Subscription Plan"] = {"validate": "portal.services.visit_budget.validate_visits_per_month"}

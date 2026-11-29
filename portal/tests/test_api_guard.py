@@ -4,6 +4,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from portal.api import portal as portal_api
+from portal.tests.payment_utils import make_invoice
 from portal.tests.utils import make_customer_with_login
 from portal.tests.visit_utils import make_address, make_visit
 
@@ -11,14 +12,14 @@ from portal.tests.visit_utils import make_address, make_visit
 # A new method with such an argument fails test_every_record_argument_has_an_ownership_test until one is added.
 OWNERSHIP_TESTED = {
 	"get_private_image",
-	"set_default_payment_method",
-	"remove_payment_method",
+	"download_invoice",
+	"start_invoice_payment",
 	"switch_customer",
 	"get_visit",
 	"get_property",
 	"update_access_notes",
 }
-RECORD_ARGUMENTS = {"name", "id", "customer"}
+RECORD_ARGUMENTS = {"name", "id", "customer", "invoice"}
 
 
 def is_record_argument(argument: str) -> bool:
@@ -74,23 +75,21 @@ class TestOwnership(FrappeTestCase):
 		# Once for the class: the database is rolled back per class, not per test
 		cls.mine = make_customer_with_login("owner-mine@example.com", "Owner Mine")
 		cls.theirs = make_customer_with_login("owner-theirs@example.com", "Owner Theirs")
-		cls.their_card = frappe.get_doc(
-			{"doctype": "Paystack Customer Authorization", "customer": cls.theirs, "active": 1}
-		).insert(ignore_permissions=True)
+		cls.their_invoice = make_invoice(cls.theirs, 300)
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
 
-	def test_set_default_payment_method_says_not_found_for_their_card(self):
+	def test_download_invoice_says_not_found_for_their_invoice(self):
 		frappe.set_user("owner-mine@example.com")
 		with self.assertRaises(frappe.DoesNotExistError):
-			portal_api.set_default_payment_method(self.their_card.name)
+			portal_api.download_invoice(self.their_invoice)
 
-	def test_remove_payment_method_says_not_found_for_their_card(self):
+	def test_start_invoice_payment_says_not_found_for_their_invoice(self):
 		frappe.set_user("owner-mine@example.com")
 		with self.assertRaises(frappe.DoesNotExistError):
-			portal_api.remove_payment_method(self.their_card.name)
-		self.assertEqual(frappe.db.get_value(self.their_card.doctype, self.their_card.name, "active"), 1)
+			portal_api.start_invoice_payment(self.their_invoice)
+		self.assertFalse(frappe.db.exists("Payment Request", {"reference_name": self.their_invoice}))
 
 	def test_get_private_image_says_not_found_for_their_user_photo(self):
 		frappe.set_user("owner-mine@example.com")

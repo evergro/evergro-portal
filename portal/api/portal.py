@@ -169,17 +169,6 @@ def update_access_notes(property_id, notes=None):
 
 
 @frappe.whitelist()
-def get_invoices():
-	customer = get_customer_for_session()
-	return frappe.get_all(
-		"Sales Invoice",
-		filters={"customer": customer, "docstatus": 1},
-		fields=["name", "posting_date", "grand_total", "status", "outstanding_amount"],
-		order_by="posting_date desc",
-	)
-
-
-@frappe.whitelist()
 def get_payment_method():
 	return payments.get_payment_method(get_customer_for_session())
 
@@ -203,48 +192,6 @@ def start_invoice_payment(invoice):
 	return payments.start_invoice_payment(invoice)
 
 
-@frappe.whitelist()
-def get_payment_methods():
-	customer = get_customer_for_session()
-
-	return frappe.get_all(
-		"Paystack Customer Authorization",
-		filters={
-			"customer": customer,
-			"active": 1,
-		},
-		fields=[
-			"name",
-			"brand",
-			"card_type",
-			"last4",
-			"exp_month",
-			"exp_year",
-			"custom_default",
-		],
-		order_by="custom_default desc, creation desc",
-	)
-
-
-@frappe.whitelist()
-def set_default_payment_method(name):
-	customer = get_customer_for_session()
-	assert_owns("Paystack Customer Authorization", name, customer)
-
-	frappe.db.set_value(
-		"Paystack Customer Authorization",
-		{"customer": customer},
-		"custom_default",
-		0,
-	)
-	frappe.db.set_value("Paystack Customer Authorization", name, "custom_default", 1)
-	return {"status": "ok"}
-
-
-@frappe.whitelist()
-def remove_payment_method(name):
-	customer = get_customer_for_session()
-	assert_owns("Paystack Customer Authorization", name, customer)
-
-	frappe.db.set_value("Paystack Customer Authorization", name, "active", 0)
-	return {"status": "ok"}
+@frappe.whitelist(methods=["POST"])
+def start_card_update():
+	return payments.start_card_update(get_customer_for_session())
