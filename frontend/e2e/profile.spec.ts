@@ -19,15 +19,38 @@ test('Account shows the real name and customer since', async ({ page }) => {
   await expect(page.getByText(/Evergro customer since [A-Z][a-z]+ \d{4}/)).toBeVisible()
 })
 
-test('Profile shows the real details, and name and email cannot be edited', async ({ page }) => {
+test('Profile shows the real details, and name and email are text, not fields', async ({ page }) => {
   await login(page, person)
   await page.goto('/portal/account/profile')
-  await expect(page.getByLabel('Full name')).toHaveValue(person.name!)
-  await expect(page.getByLabel('Full name')).not.toBeEditable()
-  await expect(page.getByLabel('Email')).toHaveValue(person.email)
-  await expect(page.getByLabel('Email')).not.toBeEditable()
+  await expect(page.getByTestId('profile-name')).toHaveText(person.name!)
+  await expect(page.getByTestId('profile-email')).toHaveText(person.email)
+  // Only phone is a text field; the name and email cannot be focused or selected as fields
+  await expect(page.locator('form input:not([type="file"])')).toHaveCount(1)
   await expect(page.getByLabel('Phone')).toHaveValue('0825550177')
-  await expect(page.getByLabel('Birthday')).toHaveValue('1990-05-04')
+  await expect(page.getByRole('button', { name: 'Birthday' })).toHaveText('4 May 1990')
+})
+
+test('the birthday is picked from a calendar in the Evergro colours', async ({ page }) => {
+  await login(page, person)
+  await page.goto('/portal/account/profile')
+  await page.getByRole('button', { name: 'Birthday' }).click()
+  const calendar = page.getByRole('grid', { name: 'Calendar dates' })
+  await expect(calendar).toBeVisible()
+  // The chosen day is the brand green, not frappe-ui's near-black
+  const primary = await page.evaluate(() => {
+    const probe = document.createElement('div')
+    // frappe-ui paints through color-mix, which the browser reports as color(srgb …), so the probe does too
+    probe.style.color = 'color-mix(in srgb, var(--color-primary) 100%, transparent)'
+    document.body.append(probe)
+    const colour = getComputedStyle(probe).color
+    probe.remove()
+    return colour
+  })
+  const chosen = calendar.locator('[aria-selected="true"], [data-value="1990-05-04"]').first()
+  await expect(chosen).toHaveCSS('background-color', primary)
+  await calendar.locator('[data-value="1990-05-11"]').click()
+  await expect(page.getByRole('button', { name: 'Birthday' })).toHaveText('11 May 1990')
+  await expect(page.getByRole('button', { name: 'Save changes' })).toBeEnabled()
 })
 
 async function savePhone(page: Page, phone: string) {

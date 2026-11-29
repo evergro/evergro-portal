@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { RouterLink, onBeforeRouteLeave } from "vue-router";
+import { DatePicker } from "frappe-ui";
 import AppButton from "@/components/AppButton.vue";
+import AppIcon from "@/components/AppIcon.vue";
 import AppCard from "@/components/AppCard.vue";
 import AsyncState from "@/components/AsyncState.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
@@ -105,18 +107,16 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", warnBeforeUnloa
       <form v-if="profile.data" novalidate @submit.prevent="save">
         <AppCard>
           <div class="space-y-5">
-            <ProfilePicture @saved="showToast('Photo saved')" />
-            <label class="block">
-              <span class="mb-2 block text-sm font-bold text-primary">Full name</span>
-              <input :value="profile.data.name" readonly :class="inputClass" class="border-primary/12 text-stone-500" />
-            </label>
-            <label class="block">
-              <span class="mb-2 block text-sm font-bold text-primary">Email</span>
-              <input :value="profile.data.email" type="email" readonly :class="inputClass" class="border-primary/12 text-stone-500" />
-            </label>
-            <p class="text-xs text-stone-500">
-              To change your name or email, <RouterLink to="/portal/support" class="font-bold text-primary underline">contact us</RouterLink>.
-            </p>
+            <div class="text-center">
+              <ProfilePicture @saved="showToast('Photo saved')" />
+              <!-- The name and email cannot be changed here, so they are text, not fields -->
+              <h2 class="mt-1 text-xl font-extrabold tracking-tight text-primary" data-testid="profile-name">{{ profile.data.name }}</h2>
+              <p class="mt-0.5 text-sm break-all text-stone-500" data-testid="profile-email">{{ profile.data.email }}</p>
+              <p class="mt-3 text-xs text-stone-500">
+                To change your name or email, <RouterLink to="/portal/support" class="font-bold text-primary underline">contact us</RouterLink>.
+              </p>
+            </div>
+            <hr class="border-primary/8" />
             <label class="block">
               <span class="mb-2 block text-sm font-bold text-primary">Phone</span>
               <input
@@ -130,19 +130,36 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", warnBeforeUnloa
               />
               <span id="phone-error" class="mt-1.5 block text-xs font-semibold text-red-700" role="alert">{{ errors.phone }}</span>
             </label>
-            <label class="block">
-              <span class="mb-2 block text-sm font-bold text-primary">Birthday</span>
-              <input
+            <div>
+              <span id="birthday-label" class="mb-2 block text-sm font-bold text-primary">Birthday</span>
+              <!-- frappe-ui's calendar in our field's look. index.css themes its popup -->
+              <DatePicker
                 v-model="birthday"
-                type="date"
+                format="D MMMM YYYY"
+                min="1900-01-01"
                 :max="latestBirthday"
-                :aria-invalid="!!errors.birthday"
-                aria-describedby="birthday-error"
-                :class="[inputClass, errors.birthday ? 'border-red-400' : 'border-primary/12']"
-                @input="errors.birthday = ''"
-              />
+                @update:model-value="errors.birthday = ''"
+              >
+                <template #trigger="{ open, setOpen, displayLabel }">
+                  <button
+                    id="birthday"
+                    type="button"
+                    aria-labelledby="birthday-label"
+                    aria-haspopup="dialog"
+                    :aria-expanded="open"
+                    :aria-invalid="!!errors.birthday"
+                    aria-describedby="birthday-error"
+                    :class="[inputClass, errors.birthday ? 'border-red-400' : 'border-primary/12']"
+                    class="flex items-center justify-between text-left"
+                    @click="setOpen(!open)"
+                  >
+                    <span :class="displayLabel ? 'text-stone-900' : 'text-stone-400'">{{ displayLabel || "Choose your birthday" }}</span>
+                    <AppIcon name="calendar" :size="18" class="shrink-0 text-primary" />
+                  </button>
+                </template>
+              </DatePicker>
               <span id="birthday-error" class="mt-1.5 block text-xs font-semibold text-red-700" role="alert">{{ errors.birthday }}</span>
-            </label>
+            </div>
           </div>
         </AppCard>
         <div class="sticky bottom-0 mt-6 bg-[#f7f9f7]/90 py-4 backdrop-blur md:static md:bg-transparent">

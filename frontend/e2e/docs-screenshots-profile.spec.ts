@@ -50,3 +50,10 @@ test('change password on a phone', async ({ page }) => {
   await open(page, '/portal/account/password', phone)
   await shot(page, 'password-phone')
 })
+
+test('birthday calendar on a phone', async ({ page }) => {
+  await open(page, '/portal/account/profile', phone)
+  await page.locator('#birthday').click()
+  await page.getByRole('grid', { name: 'Calendar dates' }).waitFor()
+  await shot(page, 'profile-birthday-phone')
+})

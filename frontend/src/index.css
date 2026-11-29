@@ -82,3 +82,15 @@
     }
   }
 }
+/* frappe-ui's date picker popup in Evergro colours. Scoped to the calendar, so other frappe-ui popups keep their look.
+   frappe-ui colours are CSS variables, so pointing them at the brand variables recolours the popup without copying it. */
+[data-slot='content']:has([aria-label='Calendar dates'], [aria-label='Select month and year']) {
+  --surface-gray-9: var(--color-primary); /* the chosen day */
+  --surface-gray-1: var(--color-primary-soft); /* hover in the month and year lists */
+  --surface-gray-2: var(--color-primary-soft); /* hover on a day, the chosen month and year */
+  --surface-gray-3: color-mix(in srgb, var(--color-primary) 14%, var(--color-primary-soft));
+  --ink-gray-9: var(--color-primary);
+  --ink-gray-8: var(--color-primary);
+  --ink-gray-7: var(--color-primary);
+  font-family: inherit;
+}

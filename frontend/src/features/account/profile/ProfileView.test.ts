@@ -44,7 +44,8 @@ describe("ProfileView", () => {
   it("shows a birthday the server refuses under the birthday field", async () => {
     const refused = { exc_type: "InvalidBirthday", messages: ["Enter a real date."] };
     const { wrapper } = await mountProfile(() => Promise.reject(refused));
-    await wrapper.find('input[type="date"]').setValue("1991-01-01");
+    // The birthday is frappe-ui's DatePicker; picking a day emits the ISO date
+    wrapper.findComponent({ name: "DatePicker" }).vm.$emit("update:modelValue", "1991-01-01");
     await wrapper.find("form").trigger("submit");
     await flushPromises();
     expect(wrapper.find("#birthday-error").text()).toBe("Enter a real date.");
@@ -58,7 +59,7 @@ describe("ProfileView", () => {
     await useProfile().reload();
     await flushPromises();
     expect((wrapper.find('input[type="tel"]').element as HTMLInputElement).value).toBe("082 555 0199");
-    expect((wrapper.find('input[type="date"]').element as HTMLInputElement).value).toBe("1990-05-04");
+    expect(wrapper.find("#birthday").text()).toBe("4 May 1990");
   });
 
   it("sends only the phone and the birthday", async () => {

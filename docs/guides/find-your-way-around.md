@@ -23,7 +23,7 @@ Home says **Hi** and your first name, and on a phone shows which customer you ar
 
 On a laptop, select your name at the bottom of the side menu. On a phone, select your photo or initials at the top right of Home. The first row of the menu is your current customer. If you have more than one, it has an arrow, and pointing at it opens a second menu to change customer (see [Switch customer](switch-customer.md)). Then come **Account** and **Log out**.
 
-<img src="../images/guides/account-menu-laptop-light.webp" alt="The account menu open above your name, showing Demo Estate as the current customer, then Switch customer, Account and Log out">
+<img src="../images/guides/account-menu-laptop-light.webp" alt="The account menu open above your name, showing Demo Estate as the current customer with an arrow to change customer, then Account and Log out">
 
 ## 4. Account
 
