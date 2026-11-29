@@ -37,7 +37,7 @@ Makes one of the login's customers the active one, and remembers it for the next
 
 `portal.api.portal.get_profile()`
 
-Returns the logged-in person and the customer they are acting for. GET. Used by the account menu, Home and Account through `useProfile`. The person is the `User`, so their name, phone, birthday and photo are the same whichever customer is active. The `Contact` is not used.
+Returns the logged-in person and the customer they are acting for. GET. Used by the account menu and Account through `useProfile`. The person is the `User`, so their name, phone, birthday and photo are the same whichever customer is active. The `Contact` is not used.
 
 | Argument | Type | Notes |
 | :--- | :--- | :--- |
@@ -48,7 +48,7 @@ Response: `Customer` in `frontend/src/types/index.ts`.
 | Key | Source |
 | :--- | :--- |
 | `name` | `User.full_name` |
-| `firstName` | `User.first_name`. The greeting says "Hi" and this |
+| `firstName` | `User.first_name`, else the first word of `full_name` |
 | `customerName` | `Customer.customer_name` of the active customer. Shown under the name |
 | `email` | The login |
 | `phone` | `User.mobile_no`, else `User.phone` |
@@ -79,6 +79,30 @@ Response: `ScheduleOptions` in `frontend/src/types/index.ts`.
 | `services` | `{ id, name }` for each service the customer has visits for, for the filter |
 | `defaultVisitId` | The next upcoming visit, else the latest, or `null`. A laptop shows it when no visit is in the URL |
 | `reviewUrl` | `custom_google_review_url` on the default Company, or `null`. A completed visit shows **Rate us on Google** with it |
+
+### get_home
+
+`portal.api.portal.get_home()`
+
+Returns everything **Home** shows, in one request. GET. A new request each time Home opens, without the `cache` option.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| none | | The person and the active customer come from the session |
+
+Response: `HomeData` in `frontend/src/types/index.ts`.
+
+| Key | Source |
+| :--- | :--- |
+| `firstName` | The `User`'s first name, as in `get_profile`. The greeting says "Hi" and this |
+| `nextVisit` | The earliest `Upcoming` visit from today, as a `Visit`, or `null` |
+| `lastVisit` | The latest `Completed` visit, as a `Visit`, or `null` |
+| `notice` | A `Rescheduled` visit from 7 days before its date until its new visit's date has passed, or a `Skipped` visit until 2 days after its date, as a `Visit`, or `null`. With several, the soonest date |
+
+```ts
+// frontend/src/data/useHome.ts
+const home = useHome();
+```
 
 ### get_visits
 

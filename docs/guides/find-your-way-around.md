@@ -5,7 +5,7 @@ The portal has four tabs: Home, Schedule, Support and Account. This page shows w
 
 To find it: log in at `/login`. The portal is at `/portal`.
 
-> **Note:** Today the visit cards, the offer and most Account screens show sample data. Real data arrives screen by screen, in specs 005 to 012.
+> **Note:** Today the offer and most Account screens show sample data. Real data arrives screen by screen, in specs 007 to 013.
 
 ## 1. The tabs
 
@@ -15,7 +15,7 @@ On a phone the four tabs are at the bottom of the screen. On a laptop they are i
 
 ## 2. Home
 
-Home says **Hi** and your first name, and on a phone shows which customer you are looking at. On a laptop your name and customer are in the side menu, so Home does not repeat them.
+Home says **Hi** and your first name, and on a phone shows which customer you are looking at. On a laptop your name and customer are in the side menu, so Home does not repeat them. What the visit cards on Home show is in [See what's next on Home](see-whats-next-on-home.md).
 
 <img src="../images/guides/home-laptop-light.webp" alt="The portal Home screen on a laptop with the side menu on the left and your name and customer at the bottom of it">
 
@@ -44,4 +44,5 @@ A wrong address inside the portal shows **We can't find that page** with a **Go 
 ## 7. Related pages
 
 - [Log in and out](log-in-and-out.md)
+- [See what's next on Home](see-whats-next-on-home.md)
 - [Switch customer](switch-customer.md)

@@ -138,6 +138,7 @@ portal/
 │   │   ├── find-your-way-around.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
+│   │   ├── see-whats-next-on-home.md
 │   │   ├── see-your-visits.md
 │   │   └── switch-customer.md
 │   ├── images/
@@ -148,7 +149,11 @@ portal/
 │   │       ├── account-phone-light.webp
 │   │       ├── customer-portal-users-desk-light.webp
 │   │       ├── home-laptop-light.webp
+│   │       ├── home-last-visit-phone-light.webp
+│   │       ├── home-nothing-booked-phone-light.webp
 │   │       ├── home-phone-light.webp
+│   │       ├── home-visits-laptop-light.webp
+│   │       ├── home-visits-phone-light.webp
 │   │       ├── log-out-confirm-laptop-light.webp
 │   │       ├── login-laptop-light.webp
 │   │       ├── login-phone-light.webp
@@ -177,6 +182,7 @@ portal/
 │   ├── e2e/
 │   │   ├── access.spec.ts
 │   │   ├── customers.spec.ts
+│   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
 │   │   ├── docs-screenshots.spec.ts
 │   │   ├── foundation.spec.ts
@@ -196,6 +202,7 @@ portal/
 │   │   │   ├── AppIcon.vue
 │   │   │   ├── AsyncState.test.ts
 │   │   │   ├── AsyncState.vue
+│   │   │   ├── BeforeAfter.test.ts
 │   │   │   ├── BeforeAfter.vue
 │   │   │   ├── BottomTabBar.vue
 │   │   │   ├── ConfirmDialog.vue

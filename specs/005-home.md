@@ -1,7 +1,7 @@
 # Home
 
 Date: 2026-11-23
-Status: **In progress.** Phase 0 done. Needs spec 006 (Service Visit) for visit data. Phase 4 waits until specs 008 and 011 are done.
+Status: **In progress.** Phases 0 to 3 and 5 done. Phase 4 waits until specs 008 and 011 are done.
 
 ## Problem
 
@@ -108,7 +108,7 @@ None.
 - [x] Phase 2 (2026-11-28)
 - [x] Phase 3 (2026-11-28)
 - [ ] Phase 4 (after specs 008 and 011)
-- [ ] Phase 5
+- [x] Phase 5 (2026-11-29)
 
 ### Phase 0 facts
 
@@ -171,3 +171,12 @@ Differences from the plan:
 - The notice card now reads `notice`, not `nextVisit.reason`, and says "Your visit of <date> moved to <new date>." with the new date as a link, or "Your visit of <date> was skipped."
 - A bug on the way: `list()` wrapped round an unrun query object looped forever and hung the dev server until bench was restarted. Fixed before commit; the tests now cover each rule.
 - Checks: `test_home.py` 19 tests (original in 3 days, 10 days away, new date still ahead after the original, new visit completed, new date passed with the new visit skipped, new visit today, skipped 2 and 3 days ago, the soonest of several, another customer's); `e2e/home.spec.ts` 5 tests, with the shell, customer and schedule tests: 39 passed, 5 skipped for want of `E2E_MULTI_*`.
+
+### Phase 5 notes
+
+- `BeforeAfter` pulses each photo until it loads and fades it in. A photo that fails stops pulsing and leaves the grey box. The component is shared, so Schedule gets the same placeholder.
+- Changed from the plan: screenshots are light only. The portal has no dark mode yet, and `DOCS.md` says to take light only until it has.
+- Changed from the plan: the phone screenshots are two screens (`home-visits-phone`, `home-last-visit-phone`), not one full page, because the fixed tab bar lands in the middle of a full-page shot.
+- New `e2e/docs-screenshots-home.spec.ts` takes them with the demo customers. New guide `docs/guides/see-whats-next-on-home.md`, a `get_home` entry in `docs/reference/api.md`, and links from `docs/index.md` and `find-your-way-around.md`.
+- Not done: `home-phone-light.webp` and `home-laptop-light.webp` in `find-your-way-around.md` still show the old sample visit cards. `docs-screenshots.spec.ts` retakes them, but it needs the `E2E_MULTI_*` login, which is not set on this machine.
+- Checks: `BeforeAfter.test.ts` (3 tests); `e2e/home.spec.ts` checks that both photos on the last-visit card finish loading. Full runs: backend 138 passed, Vitest 50 passed, Playwright 54 passed and 17 skipped (screenshot specs and `E2E_MULTI_*`), `ruff` and `vue-tsc` clean.

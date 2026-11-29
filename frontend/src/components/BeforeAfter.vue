@@ -1,15 +1,27 @@
 <script setup lang="ts">
-defineProps<{ before: string; after: string }>();
+import { reactive, watch } from "vue";
+
+const props = defineProps<{ before: string; after: string }>();
+
+type PhotoState = "loading" | "loaded" | "failed";
+
+// Private photos come through a permission check and can take a moment, so each one pulses until it has loaded.
+// A photo that fails stops pulsing and leaves the grey box, so it never looks like it is still coming
+const state = reactive<Record<"before" | "after", PhotoState>>({ before: "loading", after: "loading" });
+watch(
+  () => [props.before, props.after],
+  () => Object.assign(state, { before: "loading", after: "loading" }),
+);
 </script>
 
 <template>
   <div class="grid grid-cols-2 gap-2 overflow-hidden rounded-2xl">
-    <figure class="relative m-0 overflow-hidden bg-stone-100">
-      <img :src="before" alt="Garden before the service" class="h-36 w-full object-cover md:h-48" />
+    <figure class="relative m-0 overflow-hidden bg-stone-100" :class="{ 'animate-pulse': state.before === 'loading' }" :aria-busy="state.before === 'loading'">
+      <img :src="before" alt="Garden before the service" class="h-36 w-full object-cover transition-opacity duration-300 md:h-48" :class="state.before === 'loaded' ? 'opacity-100' : 'opacity-0'" @load="state.before = 'loaded'" @error="state.before = 'failed'" />
       <figcaption class="absolute bottom-2 left-2 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-primary">Before</figcaption>
     </figure>
-    <figure class="relative m-0 overflow-hidden bg-stone-100">
-      <img :src="after" alt="Garden after the service" class="h-36 w-full object-cover md:h-48" />
+    <figure class="relative m-0 overflow-hidden bg-stone-100" :class="{ 'animate-pulse': state.after === 'loading' }" :aria-busy="state.after === 'loading'">
+      <img :src="after" alt="Garden after the service" class="h-36 w-full object-cover transition-opacity duration-300 md:h-48" :class="state.after === 'loaded' ? 'opacity-100' : 'opacity-0'" @load="state.after = 'loaded'" @error="state.after = 'failed'" />
       <figcaption class="absolute bottom-2 left-2 rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-white">After</figcaption>
     </figure>
   </div>

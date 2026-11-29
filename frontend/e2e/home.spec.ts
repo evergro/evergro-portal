@@ -29,6 +29,9 @@ test('Home shows the next and the last visit', async ({ page }) => {
   const last = page.getByTestId('last-visit')
   await expect(last).toContainText(home.lastVisit!.date)
   await expect(last).toContainText('Completed')
+  // The demo visits have photos, so both load and stop pulsing
+  await expect(last.getByRole('img', { name: /before/i })).toBeVisible()
+  await expect(last.locator('figure[aria-busy="false"]')).toHaveCount(2)
 })
 
 test('Home says so when nothing is booked', async ({ page }) => {
