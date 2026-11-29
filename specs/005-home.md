@@ -1,7 +1,7 @@
 # Home
 
 Date: 2026-11-23
-Status: **Draft.** Needs spec 006 (Service Visit) for visit data.
+Status: **In progress.** Phases 0 to 3 and 5 done. Phase 4 waits until specs 008 and 011 are done.
 
 ## Problem
 
@@ -21,12 +21,13 @@ A customer opens the app and sees, from real data: who they are, when the crew c
 | :--- | :--- | :--- |
 | 1 | One request | `get_home()` returns the customer's first name, `nextVisit`, `lastVisit`, `notice` and `checklist` |
 | 2 | Next visit | The earliest `Service Visit` with `scheduled_date >= today` and status `Upcoming` |
-| 3 | Reschedule notice | If a `Rescheduled` visit has its original or new date within 7 days, show it with the reason, and a link to the new visit |
+| 3 | Visit notice | A `Rescheduled` visit shows from 7 days before its original date until its new visit's date has passed, however the new visit ended. A `Skipped` visit shows until 2 days after its date. When several qualify, the soonest date wins. The notice names both dates ("Your visit of 16 November moved to 14 December"), the reason, and links the new date to the new visit (decided 2026-11-28) |
 | 4 | Last visit | The latest `Service Visit` with status `Completed`, with the before and after photos |
-| 5 | Checklist | Server truth, not `localStorage`: account created (always done), contact method chosen (any `Customer Notification Setting` saved), access notes added (any property has `custom_access_notes`), card added (an active card exists) |
+| 5 | Checklist | Server truth, not `localStorage`: account created (always done), contact method chosen (any `Customer Notification Setting` saved), access notes added (any property has `custom_access_notes`), card added (an active card exists). Items 2 and 3 read data that specs 011 and 008 create, so Phase 4 is built after them (decided 2026-11-28) |
 | 6 | Checklist dismiss | Stays in `localStorage` for now (per device) |
 | 7 | New member | The customer was created in the last 14 days and the checklist is not complete |
-| 8 | Promo popup | Content from the static member promos in `src/config/promo/` (moved there from `promoApi.ts`). Shown once per device for a new member. It needs no promo backend, so it does not wait for spec 013 |
+| 8 | Promo popup | Not changed by this spec. `MemberPromoPopup` and `PromoBanner` stay on the mocks until spec 013, which is built last (decided 2026-11-28) |
+| 9 | No browser cache | `useHome` has no `cache` option. The browser cache is not keyed by customer, and a login can switch customers (as in spec 006, decided 2026-11-28) |
 
 ## Code
 
@@ -47,13 +48,12 @@ export function useHome() {
   return createResource<HomeData>({
     url: `${config.apiPath}.get_home`,
     method: "GET",
-    cache: ["portal", "home"],
     auto: true,
   });
 }
 ```
 
-`HomeData` is a new type: `{ firstName, nextVisit: Visit | null, lastVisit: Visit | null, notice: HomeNotice | null, checklist: ChecklistItem[], isNewMember: boolean }`. Add it to `src/types/index.ts`.
+`HomeData` is a new type: `{ firstName, nextVisit: Visit | null, lastVisit: Visit | null, notice: Visit | null, checklist: ChecklistItem[], isNewMember: boolean }`. Add it to `src/types/index.ts`.
 
 ## Phases
 
@@ -74,7 +74,7 @@ export function useHome() {
 
 ### Phase 3: reschedule notice
 
-- Add `notice`. Tests: original date in 3 days, new date in 3 days, both 10 days away (no notice), a skipped visit (no notice).
+- Add `notice`. Tests: original date in 3 days, new date in 3 days, if it's not the next visit or original date is 10 days away (no notice), a skipped visit has notice till 2 days pass.
 - Playwright: seed a rescheduled pair and see the reason and the link to the new visit.
 
 ### Phase 4: checklist and new member
@@ -103,9 +103,80 @@ None.
 
 ## Progress
 
-- [ ] Phase 0
-- [ ] Phase 1
+- [x] Phase 0 (2026-11-28)
+- [x] Phase 1 (2026-11-28)
+- [x] Phase 2 (2026-11-28)
+- [x] Phase 3 (2026-11-28)
+- [ ] Phase 4 (after specs 008 and 011)
+- [x] Phase 5 (2026-11-29)
+
+### Phase 0 facts
+
+Checked on `evergro.local` on 2026-11-28.
+
+| Thing | Found |
+| :--- | :--- |
+| Service Visit | Exists with data. `E2E Schedule Customer` and `Gomolemo` each have 3 Upcoming, 15 Completed, 1 Skipped and 1 Rescheduled. `E2E Other Customer` has 1 Completed |
+| Rescheduled pair | `SV-2026-00161` (16 Nov, "Heavy rain was forecast.") points to `SV-2026-00165` (14 Dec) through `rescheduled_to`. The original date has passed and the new visit is still ahead, so the demo customer always has a notice under decision 3. The Phase 3 Playwright test uses it |
+| Next visit today | `SV-2026-00163`, 30 Nov |
+| Visit shape | `serialize_visit` in `portal/services/serializers.py` already returns the `Visit` type, including `reason`, `newDate`, `newVisitId`, `beforePhoto` and `afterPhoto`. Home reuses it |
+| Customer age | `Gomolemo` created 2026-10-05 (54 days, not new). The E2E customers are recreated by the test seed, so they are always new |
+| Checklist: contact method | `Customer Notification Setting` does not exist yet. Spec 011 creates it |
+| Checklist: access notes | `Address.custom_access_notes` does not exist yet. Spec 008 creates it |
+| Checklist: card | `Paystack Customer Authorization` exists with `customer` and `active` |
+
+Fields `HomeView` reads today:
+
+| Source | Fields |
+| :--- | :--- |
+| `useProfile()` | `firstName` (greeting) |
+| next visit (mock `getNextVisit`) | `reason`, `newDate`, `date`, `timeWindow`, `service`, `property` |
+| last visit (mock `getLastVisit`) | `date`, `status`, `beforePhoto`, `afterPhoto`, `summary` |
+| `localStorage` `evergro-new-member` | the first name in "Welcome, …". Set by `PromoSuccessView` |
+| local `checklist` array | `id`, `label`, `done`, `to` |
+
+There is no separate `VisitCard` or checklist component on Home. Both cards and the checklist are inline in `HomeView.vue`. `features/schedule/VisitCard.vue` belongs to the Schedule list.
+
+Differences from the plan:
+
+- The mockup shows the reschedule notice from `nextVisit.reason`. Decision 3 moves it to its own `notice`, so Phase 3 changes that card's source.
+- `MemberPromoPopup` is mounted in `AppShell.vue` on `/portal`, not in `HomeView`. It loads from the mock `getMemberPromos` and remembers dismissals in `sessionStorage`, not `localStorage`.
+- Home also shows `PromoBanner` (mock `getActivePromo`) and a Refer a friend card. This spec does not name them. They stay as they are (spec 010 and 013). The promo popup is left until spec 013 too (decision 8).
+- The code sample uses `cache: ["portal", "home"]`. Spec 006 dropped `cache` because the browser cache is not keyed by customer and a login can switch customers. Answer: no cache (decision 9).
+- Checklist items 2 and 3 read data that specs 011 and 008 create. Answer: Phase 4 is built after those specs (decision 5).
 - [ ] Phase 2
 - [ ] Phase 3
 - [ ] Phase 4
 - [ ] Phase 5
+
+### Phase 1 notes
+
+- `get_home()` in `portal/api/portal.py` calls `portal/services/home.py`. It returns `firstName`, `nextVisit: null` and `lastVisit: null`. The first name is the User's, as on the profile, through `get_first_name()`, now shared with `profile.py`.
+- Changed from the plan: `HomeData` has only the keys whose shape is settled (`firstName`, `nextVisit`, `lastVisit`). `notice` joins in Phase 3, and `checklist` and `isNewMember` in Phase 4, so no empty key is typed ahead of its phase.
+- `HomeView` reads the greeting and both visit cards from `useHome()`. The mock `getNextVisit` and `getLastVisit` became one mock `getHome`, used only when `VITE_USE_MOCK_API` is on. On the real site the visit cards stay hidden until Phase 2 fills them.
+- `useHome` makes a new resource each time Home opens, so visits are fresh, and has no `cache` (decision 9).
+- Checks: `test_home.py` (4 tests, full backend suite 123 passed), `useHome.test.ts`, `e2e/home.spec.ts` with the shell, customer and foundation Playwright tests (24 passed, 5 skipped for want of `E2E_MULTI_*`), `ruff` and `vue-tsc` clean.
+
+### Phase 2 notes
+
+- `get_home()` now fills `nextVisit` (earliest `Upcoming` from today, then by time window) and `lastVisit` (latest `Completed`) with the same `get_visit()` the Schedule uses, so both have the `Visit` shape.
+- Empty states: "Nothing booked yet" for no next visit, "No visits yet" for no last visit. They show only once Home has loaded, so nothing flashes while loading.
+- The last-visit card shows the photos only when both exist, as the Schedule does. Phase 5 adds the loading placeholder.
+- Checks: `test_home.py` 9 tests (with both, with neither, another customer's visits, a visit today, the `Visit` keys); `e2e/home.spec.ts` 3 tests (the cards match `get_home` for the demo customer, and the other demo customer sees "Nothing booked yet").
+
+### Phase 3 notes
+
+- `get_home()` returns `notice`, a `Visit` (the same shape as the other cards), so it already carries `status`, `reason`, `date`, `newDate` and `newVisitId`. No separate `HomeNotice` type was needed.
+- Changed from the plan: the rules in decision 3 replaced "original or new date within 7 days" (answered 2026-11-28). Skipped visits now get a notice too.
+- The notice card now reads `notice`, not `nextVisit.reason`, and says "Your visit of <date> moved to <new date>." with the new date as a link, or "Your visit of <date> was skipped."
+- A bug on the way: `list()` wrapped round an unrun query object looped forever and hung the dev server until bench was restarted. Fixed before commit; the tests now cover each rule.
+- Checks: `test_home.py` 19 tests (original in 3 days, 10 days away, new date still ahead after the original, new visit completed, new date passed with the new visit skipped, new visit today, skipped 2 and 3 days ago, the soonest of several, another customer's); `e2e/home.spec.ts` 5 tests, with the shell, customer and schedule tests: 39 passed, 5 skipped for want of `E2E_MULTI_*`.
+
+### Phase 5 notes
+
+- `BeforeAfter` pulses each photo until it loads and fades it in. A photo that fails stops pulsing and leaves the grey box. The component is shared, so Schedule gets the same placeholder.
+- Changed from the plan: screenshots are light only. The portal has no dark mode yet, and `DOCS.md` says to take light only until it has.
+- Changed from the plan: the phone screenshots are two screens (`home-visits-phone`, `home-last-visit-phone`), not one full page, because the fixed tab bar lands in the middle of a full-page shot.
+- New `e2e/docs-screenshots-home.spec.ts` takes them with the demo customers. New guide `docs/guides/see-whats-next-on-home.md`, a `get_home` entry in `docs/reference/api.md`, and links from `docs/index.md` and `find-your-way-around.md`.
+- Not done: `home-phone-light.webp` and `home-laptop-light.webp` in `find-your-way-around.md` still show the old sample visit cards. `docs-screenshots.spec.ts` retakes them, but it needs the `E2E_MULTI_*` login, which is not set on this machine.
+- Checks: `BeforeAfter.test.ts` (3 tests); `e2e/home.spec.ts` checks that both photos on the last-visit card finish loading. Full runs: backend 138 passed, Vitest 50 passed, Playwright 54 passed and 17 skipped (screenshot specs and `E2E_MULTI_*`), `ruff` and `vue-tsc` clean.

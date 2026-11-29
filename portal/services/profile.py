@@ -14,6 +14,10 @@ def get_image_url(user_image: str | None) -> str | None:
 	return "/api/method/portal.api.portal.get_private_image?doctype=User"
 
 
+def get_first_name(user) -> str:
+	return user.first_name or user.full_name.split()[0]
+
+
 def get_profile(customer: str) -> dict:
 	"""The person is the User. The customer only gives the customer name and the customer since date."""
 	user = frappe.db.get_value(
@@ -25,7 +29,7 @@ def get_profile(customer: str) -> dict:
 	customer_name, since = frappe.db.get_value("Customer", customer, ["customer_name", "creation"])
 	return serialize_customer(
 		name=user.full_name,
-		first_name=user.first_name or user.full_name.split()[0],
+		first_name=get_first_name(user),
 		customer_name=customer_name,
 		email=frappe.session.user,
 		phone=user.mobile_no or user.phone or "",

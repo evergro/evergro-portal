@@ -138,6 +138,7 @@ portal/
 │   │   ├── find-your-way-around.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
+│   │   ├── see-whats-next-on-home.md
 │   │   ├── see-your-visits.md
 │   │   └── switch-customer.md
 │   ├── images/
@@ -148,7 +149,11 @@ portal/
 │   │       ├── account-phone-light.webp
 │   │       ├── customer-portal-users-desk-light.webp
 │   │       ├── home-laptop-light.webp
+│   │       ├── home-last-visit-phone-light.webp
+│   │       ├── home-nothing-booked-phone-light.webp
 │   │       ├── home-phone-light.webp
+│   │       ├── home-visits-laptop-light.webp
+│   │       ├── home-visits-phone-light.webp
 │   │       ├── log-out-confirm-laptop-light.webp
 │   │       ├── login-laptop-light.webp
 │   │       ├── login-phone-light.webp
@@ -177,10 +182,12 @@ portal/
 │   ├── e2e/
 │   │   ├── access.spec.ts
 │   │   ├── customers.spec.ts
+│   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
 │   │   ├── docs-screenshots.spec.ts
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
+│   │   ├── home.spec.ts
 │   │   ├── root.spec.ts
 │   │   ├── schedule.spec.ts
 │   │   ├── session.spec.ts
@@ -195,6 +202,7 @@ portal/
 │   │   │   ├── AppIcon.vue
 │   │   │   ├── AsyncState.test.ts
 │   │   │   ├── AsyncState.vue
+│   │   │   ├── BeforeAfter.test.ts
 │   │   │   ├── BeforeAfter.vue
 │   │   │   ├── BottomTabBar.vue
 │   │   │   ├── ConfirmDialog.vue
@@ -221,6 +229,8 @@ portal/
 │   │   ├── data/
 │   │   │   ├── useCustomers.test.ts
 │   │   │   ├── useCustomers.ts
+│   │   │   ├── useHome.test.ts
+│   │   │   ├── useHome.ts
 │   │   │   ├── useProfile.test.ts
 │   │   │   ├── useProfile.ts
 │   │   │   ├── useSwitching.ts
@@ -303,6 +313,7 @@ portal/
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── customer.py
+│   │   ├── home.py
 │   │   ├── photo_sync.py
 │   │   ├── profile.py
 │   │   ├── serializers.py
@@ -320,6 +331,7 @@ portal/
 │   │   ├── test_boot.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_fixtures.py
+│   │   ├── test_home.py
 │   │   ├── test_patches.py
 │   │   ├── test_photo_sync.py
 │   │   ├── test_profile.py

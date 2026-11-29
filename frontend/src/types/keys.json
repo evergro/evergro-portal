@@ -33,6 +33,12 @@
     "defaultVisitId",
     "reviewUrl"
   ],
+  "HomeData": [
+    "firstName",
+    "nextVisit",
+    "lastVisit",
+    "notice"
+  ],
   "Property": [
     "id",
     "address",

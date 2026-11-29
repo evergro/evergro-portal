@@ -1,21 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
 import AppButton from "@/components/AppButton.vue";
 import AppCard from "@/components/AppCard.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import BeforeAfter from "@/components/BeforeAfter.vue";
 import PromoBanner from "@/features/promo/components/PromoBanner.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
-import { getLastVisit, getNextVisit } from "@/services/api";
-import { useProfile } from "@/data/useProfile";
+import { useHome } from "@/data/useHome";
 import AsyncState from "@/components/AsyncState.vue";
 import CustomerLine from "@/components/CustomerLine.vue";
 import AccountMenu from "@/components/AccountMenu.vue";
-import type { Customer, Visit } from "@/types";
 
-const customer = useProfile();
-const nextVisit = ref<Visit>();
-const lastVisit = ref<Visit>();
+const home = useHome();
+const nextVisit = computed(() => home.data?.nextVisit);
+const lastVisit = computed(() => home.data?.lastVisit);
+const notice = computed(() => home.data?.notice);
 // Set by the onboarding success page for brand-new members.
 const newMember = ref(localStorage.getItem("evergro-new-member"));
 const checklist = ref([
@@ -29,22 +28,15 @@ function dismissWelcome() {
   localStorage.removeItem("evergro-new-member");
   newMember.value = null;
 }
-
-onMounted(async () => {
-  [nextVisit.value, lastVisit.value] = await Promise.all([
-    getNextVisit(),
-    getLastVisit(),
-  ]);
-});
 </script>
 
 <template>
   <div class="mx-auto max-w-6xl px-4 pt-8 md:px-8 md:pt-10">
-    <AsyncState :resource="customer">
-      <div v-if="customer.data" class="mb-7 flex items-center justify-between">
+    <AsyncState :resource="home">
+      <div v-if="home.data" class="mb-7 flex items-center justify-between">
         <div>
           <p class="text-sm font-bold text-primary/50">Good morning</p>
-          <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Hi {{ customer.data.firstName }}</h1>
+          <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Hi {{ home.data.firstName }}</h1>
           <CustomerLine class="mt-1 md:hidden" />
         </div>
         <AccountMenu variant="avatar" class="md:hidden" />
@@ -73,25 +65,31 @@ onMounted(async () => {
 
     <PromoBanner />
 
-    <AppCard v-if="nextVisit?.reason" class="mb-5 !border-accent/50 !bg-accent-soft">
+    <AppCard v-if="notice" data-testid="visit-notice" class="mb-5 !border-accent/50 !bg-accent-soft">
       <div class="flex gap-3">
         <span class="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary"><AppIcon name="clock" :size="19" /></span>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <p class="font-extrabold text-primary">Your visit was rescheduled</p>
-            <StatusBadge status="Rescheduled" />
+            <p class="font-extrabold text-primary">Your visit was {{ notice.status === "Skipped" ? "skipped" : "rescheduled" }}</p>
+            <StatusBadge :status="notice.status" />
           </div>
-          <p class="mt-1 text-sm leading-6 text-primary/70">{{ nextVisit.reason }} Your new visit is {{ nextVisit.newDate }}.</p>
+          <p v-if="notice.status === 'Skipped'" class="mt-1 text-sm leading-6 text-primary/70">
+            Your visit of <strong class="text-primary">{{ notice.date }}</strong> was skipped. {{ notice.reason }}
+          </p>
+          <p v-else class="mt-1 text-sm leading-6 text-primary/70">
+            Your visit of <strong class="text-primary">{{ notice.date }}</strong> moved to
+            <router-link :to="`/portal/schedule/${notice.newVisitId}`" class="font-bold text-primary underline">{{ notice.newDate }}</router-link>. {{ notice.reason }}
+          </p>
         </div>
       </div>
     </AppCard>
 
     <div class="grid gap-5 md:grid-cols-2">
-      <AppCard v-if="nextVisit" class="overflow-hidden !border-0 !bg-gradient-to-br !from-primary !to-emerald-900 text-white">
+      <AppCard v-if="nextVisit" data-testid="next-visit" class="overflow-hidden !border-0 !bg-gradient-to-br !from-primary !to-emerald-900 text-white">
         <div class="flex items-start justify-between">
           <div>
             <p class="text-xs font-bold tracking-widest text-white/55 uppercase">Next visit</p>
-            <p class="mt-4 text-2xl font-black">{{ nextVisit.newDate || nextVisit.date }}</p>
+            <p class="mt-4 text-2xl font-black">{{ nextVisit.date }}</p>
             <p class="mt-1 text-sm text-white/70">{{ nextVisit.timeWindow }}</p>
           </div>
           <span class="grid size-11 place-items-center rounded-2xl bg-white/10"><AppIcon name="calendar" /></span>
@@ -99,6 +97,16 @@ onMounted(async () => {
         <div class="mt-7 border-t border-white/12 pt-5">
           <p class="font-bold">{{ nextVisit.service }}</p>
           <p class="mt-1 text-sm leading-6 text-white/60">{{ nextVisit.property }}</p>
+        </div>
+      </AppCard>
+      <AppCard v-else-if="home.data" data-testid="next-visit">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">Next visit</p>
+            <p class="mt-4 text-xl font-black text-primary">Nothing booked yet</p>
+            <p class="mt-1 text-sm leading-6 text-primary/65">Your next visit shows here as soon as it is on the schedule.</p>
+          </div>
+          <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-primary"><AppIcon name="calendar" /></span>
         </div>
       </AppCard>
 
@@ -113,7 +121,7 @@ onMounted(async () => {
       </AppCard>
     </div>
 
-    <AppCard v-if="lastVisit" class="mt-5">
+    <AppCard v-if="lastVisit" data-testid="last-visit" class="mt-5">
       <div class="mb-4 flex items-end justify-between gap-4">
         <div>
           <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">Last visit</p>
@@ -121,8 +129,13 @@ onMounted(async () => {
         </div>
         <StatusBadge :status="lastVisit.status" />
       </div>
-      <BeforeAfter :before="lastVisit.beforePhoto!" :after="lastVisit.afterPhoto!" />
-      <p class="mt-4 text-sm leading-6 text-stone-600">{{ lastVisit.summary }}</p>
+      <BeforeAfter v-if="lastVisit.beforePhoto && lastVisit.afterPhoto" :before="lastVisit.beforePhoto" :after="lastVisit.afterPhoto" />
+      <p v-if="lastVisit.summary" class="mt-4 text-sm leading-6 text-stone-600">{{ lastVisit.summary }}</p>
+    </AppCard>
+    <AppCard v-else-if="home.data" data-testid="last-visit" class="mt-5">
+      <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">Last visit</p>
+      <p class="mt-1 text-lg font-extrabold text-primary">No visits yet</p>
+      <p class="mt-1 text-sm leading-6 text-primary/65">After the crew's first visit, you'll see what they did here.</p>
     </AppCard>
   </div>
 </template>
