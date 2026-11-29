@@ -139,6 +139,8 @@ portal/
 │   │   ├── find-your-way-around.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
+│   │   ├── pay-an-invoice.md
+│   │   ├── see-and-download-your-invoices.md
 │   │   ├── see-whats-next-on-home.md
 │   │   ├── see-your-properties.md
 │   │   ├── see-your-visits.md
@@ -151,6 +153,12 @@ portal/
 │   │       ├── account-menu-laptop-light.webp
 │   │       ├── account-menu-phone-light.webp
 │   │       ├── account-phone-light.webp
+│   │       ├── card-phone-light.webp
+│   │       ├── checkout-details-phone-light.webp
+│   │       ├── checkout-laptop-light.webp
+│   │       ├── checkout-new-card-phone-light.webp
+│   │       ├── checkout-paid-phone-light.webp
+│   │       ├── checkout-phone-light.webp
 │   │       ├── customer-portal-users-desk-light.webp
 │   │       ├── home-laptop-light.webp
 │   │       ├── home-last-visit-phone-light.webp
@@ -181,6 +189,8 @@ portal/
 │   │       ├── subscription-service-address-desk-light.webp
 │   │       ├── switch-customer-menu-laptop-light.webp
 │   │       ├── switch-customer-phone-light.webp
+│   │       ├── transactions-laptop-light.webp
+│   │       ├── transactions-phone-light.webp
 │   │       └── visit-phone-light.webp
 │   ├── introduction/
 │   │   ├── how-it-works.md
@@ -198,6 +208,7 @@ portal/
 │   │   ├── access.spec.ts
 │   │   ├── customers.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
+│   │   ├── docs-screenshots-payments.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
