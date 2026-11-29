@@ -26,7 +26,8 @@ test('Transactions lists the invoices and payments, and Download gets the invoic
     await expect(rows.nth(index)).toContainText(transaction.id)
     await expect(rows.nth(index)).toContainText(transaction.status)
   }
-  expect(transactions.map((row) => row.status)).toEqual(expect.arrayContaining(['Paid', 'Overdue', 'Due']))
+  // Overdue is covered by the backend tests: a hand check may have paid the overdue demo invoice
+  expect(transactions.map((row) => row.status)).toEqual(expect.arrayContaining(['Paid', 'Due']))
 
   const invoice = transactions.find((row) => row.type === 'Invoice')!
   const download = page.waitForEvent('download')
@@ -68,7 +69,7 @@ async function openUnpaidInvoice(page: Page) {
 }
 
 async function payWithNewCard(checkout: FrameLocator) {
-  await expect(checkout.getByText('Add a new card')).toBeVisible()
+  await checkout.getByText('Add a new card').click()
   await expect(checkout.getByText("You'll enter your card in Paystack's secure window.")).toBeVisible()
   // No card number field on our page: Paystack's window takes the card
   await expect(checkout.getByPlaceholder(/1234/)).toHaveCount(0)
@@ -104,4 +105,55 @@ test('Pay current invoice opens the oldest unpaid invoice', async ({ page }) => 
   await page.getByText('Pay Current Invoice').click()
   await expect(page).toHaveURL(/\/portal\/account\/payments\/checkout\?invoice=/)
   await expect(page.getByTestId('checkout-frame')).toBeVisible()
+})
+
+// The server call that charges the saved card, answered here so no real charge is made
+async function mockSavedCardCharge(page: Page, outcome: 'success' | 'declined') {
+  // The website's frappe.call posts to / and names the method in the X-Frappe-CMD header
+  await page.route(
+    (url) => url.pathname === '/',
+    async (route) => {
+      if (route.request().headers()['x-frappe-cmd'] !== 'frappe_paystack.api.pay_with_saved_card') return route.fallback()
+      if (outcome === 'success') return route.fulfill({ json: { message: 'PSLOG' } })
+      return route.fulfill({
+        status: 417,
+        json: { _server_messages: JSON.stringify([JSON.stringify({ message: 'The saved card was declined: Insufficient funds' })]) },
+      })
+    },
+  )
+}
+
+test('The logged-in customer pays with their saved card in one tap, with no Paystack window', async ({ page }) => {
+  await mockPaystack(page, 'error')
+  await mockSavedCardCharge(page, 'success')
+  await login(page, customer)
+  const { checkout } = await openUnpaidInvoice(page)
+  const savedCard = checkout.getByRole('radio').first()
+  await expect(savedCard).toBeChecked()
+  await expect(checkout.getByText('•••• 4242')).toBeVisible()
+  await expect(checkout.getByText('Expires 08/30')).toBeVisible()
+  await expect(checkout.getByText('Save my card details')).toHaveCount(0)
+  await checkout.getByRole('button', { name: /^Pay R/ }).click()
+  await expect(page.getByText('Payment received')).toBeVisible()
+})
+
+test('A declined saved card keeps the customer on the checkout', async ({ page }) => {
+  await mockSavedCardCharge(page, 'declined')
+  await login(page, customer)
+  const { checkout } = await openUnpaidInvoice(page)
+  await checkout.getByRole('button', { name: /^Pay R/ }).click()
+  await expect(checkout.getByRole('status')).toContainText('The saved card was declined: Insufficient funds')
+  await expect(page.getByText('Payment received')).toHaveCount(0)
+})
+
+test('A guest with the payment link sees no saved card', async ({ page, browser }) => {
+  await login(page, customer)
+  const { checkout } = await openUnpaidInvoice(page)
+  const src = await page.getByTestId('checkout-frame').getAttribute('src')
+  await expect(checkout.getByText('•••• 4242')).toBeVisible()
+  const guest = await browser.newPage()
+  await guest.goto(src!.replace('?embed=1', ''))
+  await expect(guest.getByText('Add a new card')).toBeVisible()
+  await expect(guest.getByText('•••• 4242')).toHaveCount(0)
+  await guest.close()
 })

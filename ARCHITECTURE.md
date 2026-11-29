@@ -361,6 +361,7 @@ portal/
 │   │   ├── payment_utils.py
 │   │   ├── test_api_guard.py
 │   │   ├── test_boot.py
+│   │   ├── test_checkout_owner.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_home.py
