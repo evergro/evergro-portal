@@ -38,7 +38,7 @@ def make_plan(plan_name: str, item_code: str, monthly_cost: float, visits_per_mo
 	return plan_name
 
 
-def make_subscription(customer: str, plan: str, qty: int = 1) -> str:
+def make_subscription(customer: str, plan: str, qty: int = 1, service_address: str | None = None) -> str:
 	subscription = frappe.get_doc(
 		{
 			"doctype": "Subscription",
@@ -48,6 +48,7 @@ def make_subscription(customer: str, plan: str, qty: int = 1) -> str:
 			# In the future, so no invoice is made while testing
 			"start_date": add_days(nowdate(), 60),
 			"plans": [{"plan": plan, "qty": qty}],
+			"custom_service_address": service_address,
 		}
 	)
 	subscription.insert(ignore_permissions=True)

@@ -3,6 +3,7 @@
 Run: bench --site evergro.local execute portal.tests.e2e_seed.seed_schedule
 For the profile and password tests: bench --site evergro.local execute portal.tests.e2e_seed.seed_profile
 For switching customer and the account screenshots: bench --site evergro.local execute portal.tests.e2e_seed.seed_accounts
+For the properties tests, after seed_schedule: bench --site evergro.local execute portal.tests.e2e_seed.seed_properties
 To give an existing test customer demo visits as well:
 bench --site evergro.local execute portal.tests.e2e_seed.seed_customer_visits --kwargs "{'customer': 'Gomolemo'}"
 The logins' passwords come from E2E_CUSTOMER_PASSWORD and E2E_OTHER_PASSWORD, so none is stored in the repo.
@@ -36,6 +37,10 @@ PROFILE_DETAILS = {"mobile_no": "0825550177", "birth_date": "1990-05-04", "user_
 MULTI_EMAIL = "e2e-multi@example.com"
 MULTI_CUSTOMERS = ("Demo Estate", "Demo Gardens")
 NO_CUSTOMER_EMAIL = "e2e-nocustomer@example.com"
+SECOND_ADDRESS = {"address_line1": "8 Oxford Road", "address_line2": "Rosebank"}
+GARDEN_SERVICE = "Garden Care"
+GARDEN_PLAN = "Monthly Garden Care R600"
+ACCESS_NOTES = "Gate code 4521. The dog is friendly. Please close the side gate."
 # More than the Playwright workers times the spec files that share one demo login
 DEMO_SIMULTANEOUS_SESSIONS = 50
 
@@ -69,6 +74,60 @@ def seed_accounts():
 	make_user(NO_CUSTOMER_EMAIL, "Nora Nobody")
 	prepare_demo_login(NO_CUSTOMER_EMAIL, "E2E_NOCUSTOMER_PASSWORD")
 	return {"customers": customers, "email": MULTI_EMAIL, "no_customer": NO_CUSTOMER_EMAIL}
+
+
+def seed_properties():
+	"""Two properties for the schedule customer. The first has a photo, access notes and two running plans,
+	the second has none of them. Running it again puts back the access notes the tests change."""
+	if not frappe.db.exists("Customer", CUSTOMER):
+		frappe.throw(f"Run seed_schedule first: {CUSTOMER} does not exist.")
+	first = get_address(CUSTOMER)
+	second = get_second_address(CUSTOMER)
+	frappe.db.set_value("Address", first, "custom_access_notes", ACCESS_NOTES)
+	frappe.db.set_value("Address", second, {"custom_access_notes": None, "image": None})
+	attach_property_photo(first)
+	plan, _crew = make_plan_and_crew()
+	frappe.db.set_value("Subscription", get_subscription(CUSTOMER, plan), "custom_service_address", first)
+	make_service_item(GARDEN_SERVICE, target_rate=200)
+	garden_plan = make_plan(GARDEN_PLAN, GARDEN_SERVICE, monthly_cost=600, visits_per_month=1)
+	has_garden_plan = frappe.get_all(
+		"Subscription",
+		filters=[["party", "=", CUSTOMER], ["Subscription Plan Detail", "plan", "=", garden_plan]],
+	)
+	if not has_garden_plan:
+		make_subscription(CUSTOMER, garden_plan, service_address=first)
+	frappe.db.commit()
+	return {"customer": CUSTOMER, "properties": [first, second]}
+
+
+def get_second_address(customer: str) -> str:
+	existing = frappe.get_all(
+		"Address",
+		filters={"address_line1": SECOND_ADDRESS["address_line1"], "address_title": customer},
+		pluck="name",
+	)
+	if existing:
+		return existing[0]
+	address = make_address(customer, SECOND_ADDRESS["address_line1"])
+	frappe.db.set_value("Address", address, "address_line2", SECOND_ADDRESS["address_line2"])
+	return address
+
+
+def attach_property_photo(address: str) -> None:
+	if frappe.db.get_value("Address", address, "image"):
+		return
+	file = frappe.get_doc(
+		{
+			"doctype": "File",
+			"file_name": f"{address}-photo.png",
+			"is_private": 1,
+			"attached_to_doctype": "Address",
+			"attached_to_name": address,
+			"attached_to_field": "image",
+			"content": make_png((52, 140, 64), address),
+		}
+	).insert(ignore_permissions=True)
+	frappe.db.set_value("Address", address, "image", file.file_url)
 
 
 def prepare_demo_login(email: str, password_variable: str) -> None:
@@ -160,11 +219,16 @@ def make_demo_customer(customer_name: str, email: str, password_variable: str) -
 
 
 def get_address(customer: str) -> str:
-	return frappe.db.get_value("Dynamic Link", {"link_name": customer, "parenttype": "Address"}, "parent")
+	"""The customer's first address. The schedule customer has a second one (seed_properties) that visits do not use."""
+	return frappe.db.get_value(
+		"Dynamic Link", {"link_name": customer, "parenttype": "Address"}, "parent", order_by="creation asc"
+	)
 
 
 def get_subscription(customer: str, plan: str) -> str:
-	return frappe.db.get_value("Subscription", {"party": customer}) or make_subscription(customer, plan)
+	# The oldest, because seed_properties gives the schedule customer a second plan that visits do not use
+	existing = frappe.db.get_value("Subscription", {"party": customer}, "name", order_by="creation asc")
+	return existing or make_subscription(customer, plan)
 
 
 def seed_visits(customer: str, subscription: str, crew: list[str], count: int = 20):

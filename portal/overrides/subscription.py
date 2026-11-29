@@ -3,10 +3,17 @@ from erpnext.accounts.doctype.subscription.subscription import InvoiceCancelled,
 from frappe import _
 from frappe.utils import getdate, nowdate
 
+from portal.services import properties
+
 
 class EvergroSubscription(Subscription):
-	"""ERPNext v15.121.3 fails to cancel an active subscription in Desk: it compares nowdate() (text) with
-	current_invoice_start (a date). Only cancel_subscription changes. Remove this when ERPNext fixes it (spec 006)."""
+	"""Checks the Service Address (spec 008), and works around ERPNext v15.121.3 failing to cancel an active
+	subscription in Desk: it compares nowdate() (text) with current_invoice_start (a date). Remove the
+	cancel_subscription copy when ERPNext fixes it (spec 006)."""
+
+	def validate(self) -> None:
+		super().validate()
+		properties.validate_service_address(self)
 
 	@frappe.whitelist()
 	def cancel_subscription(self) -> None:
