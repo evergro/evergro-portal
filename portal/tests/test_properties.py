@@ -2,8 +2,9 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, getdate, nowdate
 
-from portal.api.portal import get_properties, get_property
-from portal.services.properties import get_property_text
+from portal.api.portal import get_properties, get_property, update_access_notes
+from portal.patches.set_access_notes_limit import execute as set_access_notes_limit
+from portal.services.properties import AccessNotesTooLong, get_property_text
 from portal.tests.utils import get_type_keys, make_customer_with_login
 from portal.tests.visit_utils import make_address, make_plan, make_service_item, make_subscription, make_visit
 
@@ -220,3 +221,66 @@ class TestPropertyDetail(FrappeTestCase):
 		for property_id in (address, "No Such Address", ""):
 			with self.assertRaises(frappe.DoesNotExistError):
 				self.open("detail-missing@example.com", property_id)
+
+
+class TestAccessNotes(FrappeTestCase):
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def make_property(self, email: str) -> str:
+		return make_address(make_customer_with_login(email, f"Notes {email.split('@')[0]}"))
+
+	def test_the_customer_saves_access_notes(self):
+		address = self.make_property("notes-save@example.com")
+		frappe.set_user("notes-save@example.com")
+		saved = update_access_notes(address, "  Gate code 4521.\nThe dog is friendly.  ")
+		self.assertEqual(saved["accessNotes"], "Gate code 4521.\nThe dog is friendly.")
+		self.assertEqual(get_property(address)["accessNotes"], "Gate code 4521.\nThe dog is friendly.")
+
+	def test_empty_notes_clear_them(self):
+		address = self.make_property("notes-clear@example.com")
+		frappe.db.set_value("Address", address, "custom_access_notes", "Old notes")
+		frappe.set_user("notes-clear@example.com")
+		self.assertIsNone(update_access_notes(address, "   ")["accessNotes"])
+		self.assertIsNone(frappe.db.get_value("Address", address, "custom_access_notes"))
+
+	def test_notes_longer_than_the_setting_are_refused(self):
+		address = self.make_property("notes-long@example.com")
+		limit = frappe.get_single("Evergro Portal Settings").max_access_notes_length
+		frappe.set_user("notes-long@example.com")
+		self.assertEqual(len(update_access_notes(address, "x" * limit)["accessNotes"]), limit)
+		with self.assertRaises(AccessNotesTooLong):
+			update_access_notes(address, "x" * (limit + 1))
+
+	def test_html_is_cleaned(self):
+		address = self.make_property("notes-html@example.com")
+		frappe.set_user("notes-html@example.com")
+		saved = update_access_notes(address, 'Gate <script>alert("x")</script>code')
+		self.assertNotIn("<script>", saved["accessNotes"])
+
+	def test_another_customers_property_is_refused(self):
+		self.make_property("notes-mine@example.com")
+		their_address = self.make_property("notes-theirs@example.com")
+		frappe.set_user("notes-mine@example.com")
+		with self.assertRaises(frappe.DoesNotExistError):
+			update_access_notes(their_address, "Mine now")
+		frappe.set_user("Administrator")
+		self.assertIsNone(frappe.db.get_value("Address", their_address, "custom_access_notes"))
+
+	def test_it_only_accepts_post(self):
+		self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[update_access_notes], ["POST"])
+
+
+class TestAccessNotesLimitPatch(FrappeTestCase):
+	def test_saved_settings_get_the_default_limit_and_a_second_run_keeps_it(self):
+		frappe.db.set_single_value("Evergro Portal Settings", "max_profile_picture_mb", 5)
+		frappe.db.set_single_value("Evergro Portal Settings", "max_access_notes_length", 0)
+		set_access_notes_limit()
+		self.assertEqual(
+			frappe.db.get_single_value("Evergro Portal Settings", "max_access_notes_length"), 500
+		)
+		frappe.db.set_single_value("Evergro Portal Settings", "max_access_notes_length", 800)
+		set_access_notes_limit()
+		self.assertEqual(
+			frappe.db.get_single_value("Evergro Portal Settings", "max_access_notes_length"), 800
+		)

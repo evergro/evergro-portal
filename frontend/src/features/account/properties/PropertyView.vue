@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import AppCard from "@/components/AppCard.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import AsyncState from "@/components/AsyncState.vue";
 import ThumbPage from "@/components/ThumbPage.vue";
+import ToastMessage from "@/components/ToastMessage.vue";
 import { useProperty } from "@/data/useProperties";
+import type { Property } from "@/types";
+import AccessNotes from "./AccessNotes.vue";
 import PropertyPhoto from "./PropertyPhoto.vue";
 
 const route = useRoute();
@@ -13,6 +16,13 @@ const resource = useProperty(() => String(route.params.id));
 const property = computed(() => resource.data);
 // Someone else's property and a missing one look the same: not found
 const isNotFound = computed(() => (resource.error as { exc_type?: string } | null)?.exc_type === "DoesNotExistError");
+const toast = ref("");
+
+function saved(property: Property) {
+  resource.setData(property);
+  toast.value = "Access notes saved";
+  window.setTimeout(() => (toast.value = ""), 2000);
+}
 </script>
 
 <template>
@@ -47,13 +57,9 @@ const isNotFound = computed(() => (resource.error as { exc_type?: string } | nul
           </p>
         </AppCard>
 
-        <AppCard data-testid="access-notes">
-          <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">Access notes</p>
-          <p class="mt-3 text-sm leading-6 whitespace-pre-line" :class="property.accessNotes ? 'text-primary' : 'text-primary/50'">
-            {{ property.accessNotes ?? "No access notes yet." }}
-          </p>
-        </AppCard>
+        <AccessNotes :property="property" @saved="saved" />
       </div>
     </AsyncState>
+    <ToastMessage :message="toast" />
   </ThumbPage>
 </template>

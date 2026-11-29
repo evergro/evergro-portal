@@ -60,12 +60,56 @@ test('A property without a plan says so', async ({ page }) => {
   await expect(page.getByTestId('access-notes')).toContainText('No access notes yet.')
 })
 
-test("Another customer's property is not found", async ({ page }) => {
+test("Another customer's property is not found", async ({ page, browser }) => {
   test.skip(!otherCustomer.email, 'E2E_OTHER_* is not set')
   await login(page, customer)
   const [mine] = await getProperties(page)
-  await page.context().clearCookies()
-  await login(page, otherCustomer)
-  await page.goto(`/portal/account/properties/${encodeURIComponent(mine.id)}`)
-  await expect(page.getByText('We couldn’t find that property.')).toBeVisible()
+  // A browser of its own, so the first login cannot leak into the second
+  const other = await browser.newContext()
+  try {
+    const otherPage = await other.newPage()
+    await login(otherPage, otherCustomer)
+    await otherPage.goto(`/portal/account/properties/${encodeURIComponent(mine.id)}`)
+    await expect(otherPage.getByText('We couldn’t find that property.')).toBeVisible()
+  } finally {
+    await other.close()
+  }
+})
+
+test('The customer edits the access notes and they stay after a refresh', async ({ page }) => {
+  await login(page, customer)
+  const [first] = await getProperties(page)
+  const original = first.accessNotes ?? ''
+  const changed = `Gate code ${Date.now() % 10000}. Ring twice.`
+  await page.goto(`/portal/account/properties/${encodeURIComponent(first.id)}`)
+  const notes = page.getByTestId('access-notes')
+  try {
+    await notes.getByRole('button', { name: 'Edit' }).click()
+    await notes.getByLabel('Access notes').fill(changed)
+    await notes.getByRole('button', { name: 'Save notes' }).click()
+    await expect(page.getByText('Access notes saved')).toBeVisible()
+    await expect(notes).toContainText(changed)
+    await page.reload()
+    await expect(page.getByTestId('access-notes')).toContainText(changed)
+  } finally {
+    // Put the demo notes back, so the other tests and the screenshots see them
+    const csrf = await page.evaluate(() => (window as unknown as { csrf_token: string }).csrf_token)
+    await page.request.post('/api/method/portal.api.portal.update_access_notes', {
+      headers: { 'X-Frappe-CSRF-Token': csrf },
+      form: { property_id: first.id, notes: original },
+    })
+  }
+})
+
+test('Access notes that are too long are refused with a message', async ({ page }) => {
+  await login(page, customer)
+  const [first] = await getProperties(page)
+  await page.goto(`/portal/account/properties/${encodeURIComponent(first.id)}`)
+  const notes = page.getByTestId('access-notes')
+  await notes.getByRole('button', { name: 'Edit' }).click()
+  await notes.getByLabel('Access notes').fill('x'.repeat(5000))
+  await notes.getByRole('button', { name: 'Save notes' }).click()
+  await expect(notes.getByRole('alert')).toContainText('Keep the access notes to')
+  await page.reload()
+  await expect(page.getByTestId('access-notes')).toContainText(first.accessNotes!)
 })

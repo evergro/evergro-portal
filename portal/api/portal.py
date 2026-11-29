@@ -152,6 +152,13 @@ def get_property(property_id):
 	return properties.get_property(property_id, customer)
 
 
+@frappe.whitelist(methods=["POST"])
+def update_access_notes(property_id, notes=None):
+	customer = get_customer_for_session()
+	properties.assert_owns_property(property_id, customer)
+	return properties.update_access_notes(property_id, notes, customer)
+
+
 @frappe.whitelist()
 def get_invoices():
 	customer = get_customer_for_session()

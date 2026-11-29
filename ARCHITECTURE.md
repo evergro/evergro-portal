@@ -312,7 +312,8 @@ portal/
 │   │   └── subscription.py
 │   ├── patches/
 │   │   ├── __init__.py
-│   │   └── copy_contact_profile_to_user.py
+│   │   ├── copy_contact_profile_to_user.py
+│   │   └── set_access_notes_limit.py
 │   ├── public/
 │   │   ├── css/
 │   │   ├── images/

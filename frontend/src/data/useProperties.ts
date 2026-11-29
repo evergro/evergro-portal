@@ -26,3 +26,13 @@ export function useProperty(propertyId: MaybeRefOrGetter<string>) {
     ...(config.useMockApi ? { resourceFetcher: () => getProperty(toValue(propertyId)) } : {}),
   });
 }
+
+export function useUpdateAccessNotes() {
+  return createResource<Property>({
+    url: `${config.apiPath}.update_access_notes`,
+    method: "POST",
+    ...(config.useMockApi
+      ? { resourceFetcher: async (params: { property_id: string; notes: string }) => ({ ...(await getProperty(params.property_id))!, accessNotes: params.notes || null }) }
+      : {}),
+  });
+}

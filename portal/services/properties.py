@@ -8,7 +8,12 @@ from portal.services.visit_budget import VISITS_FIELD, get_monthly_amount, is_mo
 
 # A plan the customer still has. Cancelled and Completed ones are history, not a plan on the property.
 RUNNING_STATUSES = ("Trialling", "Active", "Past Due Date", "Unpaid")
+SETTINGS = "Evergro Portal Settings"
 ADDRESS_FIELDS = ["name", "address_line1", "address_line2", "city", "image", "custom_access_notes"]
+
+
+class AccessNotesTooLong(frappe.ValidationError):
+	pass
 
 
 def is_customer_address(address: str, customer: str) -> bool:
@@ -128,3 +133,16 @@ def get_plan(plan_name: str, qty: float, customer: str) -> dict:
 def get_frequency_text(visits_per_month: int) -> str:
 	known = {4: _("Weekly"), 2: _("Every 2 weeks"), 1: _("Monthly")}
 	return known.get(visits_per_month) or _("{0} visits a month").format(visits_per_month)
+
+
+def update_access_notes(address: str, notes: str | None, customer: str) -> dict:
+	"""Saves the notes through the Address document, so Frappe cleans the text and keeps the change in its history."""
+	notes = (notes or "").strip()
+	limit = frappe.get_single(SETTINGS).max_access_notes_length
+	if len(notes) > limit:
+		frappe.throw(_("Keep the access notes to {0} characters.").format(limit), AccessNotesTooLong)
+	doc = frappe.get_doc("Address", address)
+	doc.custom_access_notes = notes or None
+	# A customer may not write to Address in Desk. The caller checked that the address is theirs.
+	doc.save(ignore_permissions=True)
+	return get_property(address, customer)

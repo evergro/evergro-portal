@@ -168,6 +168,33 @@ Response: a list of `Property` in `frontend/src/types/index.ts`, oldest address 
 const properties = useProperties();
 ```
 
+### get_property
+
+`portal.api.portal.get_property(property_id)`
+
+Returns one property for **Property Details**, the same `Property` as in the list. GET.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `property_id` | string | The `Address` name. An address that is not linked to the active customer, is disabled or does not exist gives `DoesNotExistError` ("Not found"), so ids cannot be guessed |
+
+```ts
+const property = useProperty(() => route.params.id);
+```
+
+### update_access_notes
+
+`portal.api.portal.update_access_notes(property_id, notes)`
+
+Saves the access notes of one property. POST.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `property_id` | string | Checked like `get_property` |
+| `notes` | string | Spaces at both ends are removed. Empty clears the notes. Longer than **Longest access notes** in `Evergro Portal Settings` (500 by default) is refused with `AccessNotesTooLong` (HTTP 417) |
+
+Response: the whole `Property` as saved. The notes are saved through the `Address` document, so Frappe cleans out HTML and keeps the change in the Address's history.
+
 ### update_profile
 
 `portal.api.portal.update_profile(phone, birthday=None)`
