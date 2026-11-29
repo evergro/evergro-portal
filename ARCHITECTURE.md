@@ -287,6 +287,7 @@ portal/
 │   │   └── __init__.py
 │   ├── evergro/
 │   │   ├── doctype/
+│   │   │   ├── evergro_portal_settings/
 │   │   │   ├── service_visit/
 │   │   │   ├── service_visit_crew_member/
 │   │   │   ├── service_visit_task/
@@ -318,6 +319,7 @@ portal/
 │   │   ├── password.py
 │   │   ├── photo_sync.py
 │   │   ├── profile.py
+│   │   ├── profile_picture.py
 │   │   ├── serializers.py
 │   │   ├── visit_budget.py
 │   │   └── visits.py
@@ -338,6 +340,7 @@ portal/
 │   │   ├── test_patches.py
 │   │   ├── test_photo_sync.py
 │   │   ├── test_profile.py
+│   │   ├── test_profile_picture.py
 │   │   ├── test_routing.py
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py

@@ -1,4 +1,5 @@
 import datetime
+import hashlib
 import re
 
 import frappe
@@ -25,8 +26,10 @@ def get_image_url(user_image: str | None) -> str | None:
 		return None
 	if not user_image.startswith(PRIVATE_FILES_PREFIX):
 		return user_image
-	# No name in the URL: the method serves the logged in user's own photo, and URLs end up in server logs
-	return "/api/method/portal.api.portal.get_private_image?doctype=User"
+	# No name in the URL: the method serves the logged in user's own photo, and URLs end up in server logs.
+	# The version changes with the picture, so a browser does not keep showing the old one. The method ignores it.
+	version = hashlib.sha256(user_image.encode()).hexdigest()[:10]
+	return f"/api/method/portal.api.portal.get_private_image?doctype=User&v={version}"
 
 
 def get_first_name(user) -> str:

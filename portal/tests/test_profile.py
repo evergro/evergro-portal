@@ -65,9 +65,19 @@ class TestProfile(FrappeTestCase):
 		make_customer_with_login("profile-private@example.com", "Private Customer", "Pia Private")
 		frappe.db.set_value("User", "profile-private@example.com", "user_image", "/private/files/pia.png")
 		frappe.set_user("profile-private@example.com")
-		self.assertEqual(
-			get_profile()["image"], "/api/method/portal.api.portal.get_private_image?doctype=User"
+		image = get_profile()["image"]
+		self.assertRegex(
+			image, r"^/api/method/portal\.api\.portal\.get_private_image\?doctype=User&v=[0-9a-f]{10}$"
 		)
+		self.assertNotIn("pia", image)
+
+	def test_a_new_private_photo_gets_a_new_url(self):
+		make_customer_with_login("profile-version@example.com", "Version Customer", "Val Version")
+		frappe.db.set_value("User", "profile-version@example.com", "user_image", "/private/files/one.png")
+		frappe.set_user("profile-version@example.com")
+		first = get_profile()["image"]
+		frappe.db.set_value("User", "profile-version@example.com", "user_image", "/private/files/two.png")
+		self.assertNotEqual(get_profile()["image"], first)
 
 	def test_the_response_has_the_keys_of_the_customer_type(self):
 		make_customer_with_login("profile-keys1@example.com", "Keys One")

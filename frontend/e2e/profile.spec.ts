@@ -116,3 +116,27 @@ test('after a change only this device stays logged in and the new password works
   await expect(page.getByText('Password changed. Other devices are logged out')).toBeVisible()
   await otherDevice.close()
 })
+
+function makePng(): Buffer {
+  // A 1 x 1 green PNG
+  return Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkqP9fDwAEhAH+7Bq5GQAAAABJRU5ErkJggg==', 'base64')
+}
+
+test('a photo is uploaded and shows in place of the initials', async ({ page }) => {
+  await login(page, person)
+  await page.goto('/portal/account/profile')
+  await page.locator('input[type="file"]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: makePng() })
+  await expect(page.getByText('Photo saved')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Change photo' })).toBeVisible()
+  const picture = page.locator('img[src*="get_private_image"]').first()
+  await expect(picture).toBeVisible()
+  // The picture really loads for its owner
+  expect(await picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+})
+
+test('a file that only pretends to be a picture is refused by the server', async ({ page }) => {
+  await login(page, person)
+  await page.goto('/portal/account/profile')
+  await page.locator('input[type="file"]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') })
+  await expect(page.locator('#picture-error')).toHaveText('Choose a JPEG, PNG or WebP picture.')
+})

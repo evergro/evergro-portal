@@ -1,0 +1,49 @@
+{
+ "actions": [],
+ "creation": "2026-11-29 12:00:00.000000",
+ "description": "Settings for the customer portal at /portal.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "profile_section",
+  "max_profile_picture_mb"
+ ],
+ "fields": [
+  {
+   "fieldname": "profile_section",
+   "fieldtype": "Section Break",
+   "label": "Profile"
+  },
+  {
+   "default": "5",
+   "description": "The largest profile picture a customer may upload, in megabytes.",
+   "fieldname": "max_profile_picture_mb",
+   "fieldtype": "Int",
+   "label": "Largest profile picture (MB)",
+   "non_negative": 1,
+   "reqd": 1
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-29 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Evergro Portal Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

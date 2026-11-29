@@ -9,6 +9,7 @@ import ThumbPage from "@/components/ThumbPage.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
 import { useProfile, useUpdateProfile } from "@/data/useProfile";
 import { isSouthAfricanMobile } from "./phone";
+import ProfilePicture from "./ProfilePicture.vue";
 
 type ServerError = { exc_type?: string; messages?: string[] };
 
@@ -31,12 +32,14 @@ const latestBirthday = (() => {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
 })();
 
+// A reload (after a photo upload, say) must not wipe what the customer is still typing,
+// so a field follows the server only while it holds the last saved value
 watch(
   () => profile.data,
-  (data) => {
+  (data, previous) => {
     if (!data) return;
-    phone.value = data.phone;
-    birthday.value = data.birthday;
+    if (!previous || phone.value === previous.phone) phone.value = data.phone;
+    if (!previous || birthday.value === previous.birthday) birthday.value = data.birthday;
   },
   { immediate: true },
 );
@@ -66,7 +69,14 @@ async function save() {
     return;
   }
   await profile.reload();
-  toast.value = "Profile saved";
+  // The server keeps one form of the number, so show what it saved
+  phone.value = profile.data?.phone ?? phone.value;
+  birthday.value = profile.data?.birthday ?? birthday.value;
+  showToast("Profile saved");
+}
+
+function showToast(message: string) {
+  toast.value = message;
   window.setTimeout(() => (toast.value = ""), 2000);
 }
 
@@ -95,6 +105,7 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", warnBeforeUnloa
       <form v-if="profile.data" novalidate @submit.prevent="save">
         <AppCard>
           <div class="space-y-5">
+            <ProfilePicture @saved="showToast('Photo saved')" />
             <label class="block">
               <span class="mb-2 block text-sm font-bold text-primary">Full name</span>
               <input :value="profile.data.name" readonly :class="inputClass" class="border-primary/12 text-stone-500" />

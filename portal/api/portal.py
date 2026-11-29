@@ -4,7 +4,7 @@ import os
 import frappe
 from frappe import _
 
-from portal.services import home, password, profile, serializers, visits
+from portal.services import home, password, profile, profile_picture, serializers, visits
 from portal.services.customer import (
 	assert_owns,
 	get_customer_for_session,
@@ -122,6 +122,15 @@ def update_profile(phone: str, birthday: str | None = None):
 	get_customer_for_session()
 	profile.update_profile(phone, birthday)
 	return {"status": "ok"}
+
+
+@frappe.whitelist(methods=["POST"])
+def upload_profile_picture():
+	get_customer_for_session()
+	upload = frappe.request.files.get("file")
+	if not upload:
+		frappe.throw(_("Choose a picture."), profile_picture.InvalidPicture)
+	return {"image": profile_picture.save_profile_picture(upload.stream)}
 
 
 @frappe.whitelist(methods=["POST"])

@@ -51,6 +51,16 @@ describe("ProfileView", () => {
     expect(wrapper.find("#phone-error").text()).toBe("");
   });
 
+  it("keeps what the customer is typing when the profile reloads, say after a photo upload", async () => {
+    const { wrapper } = await mountProfile(() => Promise.resolve({ status: "ok" }));
+    await wrapper.find('input[type="tel"]').setValue("082 555 0199");
+    const { useProfile } = await import("@/data/useProfile");
+    await useProfile().reload();
+    await flushPromises();
+    expect((wrapper.find('input[type="tel"]').element as HTMLInputElement).value).toBe("082 555 0199");
+    expect((wrapper.find('input[type="date"]').element as HTMLInputElement).value).toBe("1990-05-04");
+  });
+
   it("sends only the phone and the birthday", async () => {
     const { wrapper, fetcher } = await mountProfile(() => Promise.resolve({ status: "ok" }));
     await wrapper.find('input[type="tel"]').setValue("082 555 0101");
