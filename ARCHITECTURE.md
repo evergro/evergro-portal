@@ -315,6 +315,7 @@ portal/
 │   │   ├── __init__.py
 │   │   ├── customer.py
 │   │   ├── home.py
+│   │   ├── password.py
 │   │   ├── photo_sync.py
 │   │   ├── profile.py
 │   │   ├── serializers.py
@@ -333,6 +334,7 @@ portal/
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_home.py
+│   │   ├── test_password.py
 │   │   ├── test_patches.py
 │   │   ├── test_photo_sync.py
 │   │   ├── test_profile.py

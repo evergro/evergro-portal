@@ -71,3 +71,48 @@ test('leaving with unsaved changes asks first', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Leave' }).click()
   await expect(page).toHaveURL(/\/portal\/support$/)
 })
+
+async function changePassword(page: Page, current: string, next: string) {
+  await page.goto('/portal/account/password')
+  await page.getByLabel('Current password').fill(current)
+  await page.getByLabel('New password', { exact: true }).fill(next)
+  await page.getByLabel('Confirm new password').fill(next)
+  await page.getByRole('button', { name: 'Save password' }).click()
+}
+
+test('a wrong current password is explained and changes nothing', async ({ page }) => {
+  await login(page, person)
+  await changePassword(page, 'Not-My-Password-1', `${person.password}-New7`)
+  await expect(page.locator('#current-error')).toHaveText('Your current password is not right.')
+})
+
+test('a weak new password is explained under the new password', async ({ page }) => {
+  await login(page, person)
+  await changePassword(page, person.password, 'password')
+  await expect(page.locator('#password-error')).toContainText('Choose a stronger password.')
+})
+
+test('after a change only this device stays logged in and the new password works', async ({ page, browser }) => {
+  const newPassword = `${person.password}-New7`
+  const otherDevice = await browser.newPage()
+  await login(otherDevice, person)
+  await login(page, person)
+  // Both are logged in before the change, so the logout below is the change's doing
+  await otherDevice.goto('/portal/account')
+  await expect(otherDevice.getByRole('heading', { level: 1 })).toHaveText(person.name!)
+
+  await changePassword(page, person.password, newPassword)
+  await expect(page.getByText('Password changed. Other devices are logged out')).toBeVisible()
+  // This device still works
+  await page.goto('/portal/account')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(person.name!)
+  // The other device is sent to the login page
+  await otherDevice.goto('/portal/account')
+  await otherDevice.waitForURL(/\/login/)
+
+  await page.request.get('/api/method/logout')
+  await login(page, { ...person, password: newPassword })
+  await changePassword(page, newPassword, person.password) // put it back for the next run
+  await expect(page.getByText('Password changed. Other devices are logged out')).toBeVisible()
+  await otherDevice.close()
+})

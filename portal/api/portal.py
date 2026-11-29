@@ -4,7 +4,7 @@ import os
 import frappe
 from frappe import _
 
-from portal.services import home, profile, serializers, visits
+from portal.services import home, password, profile, serializers, visits
 from portal.services.customer import (
 	assert_owns,
 	get_customer_for_session,
@@ -121,6 +121,13 @@ def get_private_image(doctype, name=None):
 def update_profile(phone: str, birthday: str | None = None):
 	get_customer_for_session()
 	profile.update_profile(phone, birthday)
+	return {"status": "ok"}
+
+
+@frappe.whitelist(methods=["POST"])
+def update_password(old_password: str, new_password: str):
+	get_customer_for_session()
+	password.update_password(old_password, new_password)
 	return {"status": "ok"}
 
 
