@@ -146,6 +146,13 @@ def get_properties():
 
 
 @frappe.whitelist()
+def get_property(property_id):
+	customer = get_customer_for_session()
+	properties.assert_owns_property(property_id, customer)
+	return properties.get_property(property_id, customer)
+
+
+@frappe.whitelist()
 def get_invoices():
 	customer = get_customer_for_session()
 	return frappe.get_all(

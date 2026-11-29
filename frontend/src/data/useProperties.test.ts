@@ -1,7 +1,7 @@
 import { setConfig } from "frappe-ui";
 import { describe, expect, it, vi } from "vitest";
 import type { Property } from "@/types";
-import { useProperties } from "./useProperties";
+import { useProperties, useProperty } from "./useProperties";
 
 const property: Property = {
   id: "ADDR-1",
@@ -22,5 +22,19 @@ describe("useProperties", () => {
 
     expect(fetcher).toHaveBeenCalledOnce();
     expect(fetcher.mock.calls[0][0]).toMatchObject({ url: "portal.api.portal.get_properties", method: "GET" });
+  });
+
+  it("reads one property from get_property with its id", async () => {
+    const fetcher = vi.fn().mockResolvedValue(property);
+    setConfig("resourceFetcher", fetcher);
+
+    const resource = useProperty(() => "ADDR-1");
+    await vi.waitFor(() => expect(resource.data).toEqual(property));
+
+    expect(fetcher.mock.calls[0][0]).toMatchObject({
+      url: "portal.api.portal.get_property",
+      method: "GET",
+      params: { property_id: "ADDR-1" },
+    });
   });
 });
