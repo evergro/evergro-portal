@@ -1,0 +1,147 @@
+import frappe
+from frappe import _
+from frappe.utils import cint
+
+from portal.services.profile import get_image_url
+from portal.services.serializers import get_date_fields, serialize_property, serialize_property_plan
+from portal.services.visit_budget import VISITS_FIELD
+
+# A plan the customer still has. Cancelled and Completed ones are history, not a plan on the property.
+RUNNING_STATUSES = ("Trialling", "Active", "Past Due Date", "Unpaid")
+SETTINGS = "Evergro Portal Settings"
+ADDRESS_FIELDS = ["name", "address_line1", "address_line2", "city", "image", "custom_access_notes"]
+
+
+class AccessNotesTooLong(frappe.ValidationError):
+	pass
+
+
+def is_customer_address(address: str, customer: str) -> bool:
+	"""An address belongs to a customer through the standard Dynamic Link row on the Address."""
+	return bool(
+		address
+		and frappe.db.exists(
+			"Dynamic Link",
+			{"parenttype": "Address", "parent": address, "link_doctype": "Customer", "link_name": customer},
+		)
+	)
+
+
+def assert_owns_property(address: str, customer: str) -> None:
+	# Someone else's address looks the same as a missing one, so ids cannot be guessed.
+	# A disabled address is not a property any more.
+	if not is_customer_address(address, customer) or frappe.db.get_value("Address", address, "disabled"):
+		frappe.throw(_("Not found"), frappe.DoesNotExistError)
+
+
+def validate_service_address(subscription) -> None:
+	"""A plan may only point at one of its own customer's addresses, or the portal would show it to someone else."""
+	address = subscription.get("custom_service_address")
+	if not address:
+		return
+	if subscription.party_type != "Customer" or not is_customer_address(address, subscription.party):
+		frappe.throw(
+			_("Service Address {0} is not an address of {1}. Link the address to the customer first.").format(
+				address, subscription.party
+			)
+		)
+
+
+def list_properties(customer: str) -> list[dict]:
+	linked = frappe.get_all(
+		"Dynamic Link",
+		filters={"parenttype": "Address", "link_doctype": "Customer", "link_name": customer},
+		pluck="parent",
+	)
+	addresses = frappe.get_all(
+		"Address",
+		filters={"name": ["in", linked], "disabled": 0},
+		fields=ADDRESS_FIELDS,
+		order_by="creation asc",
+	)
+	return [build_property(address, customer) for address in addresses]
+
+
+def get_property(address: str, customer: str) -> dict:
+	return build_property(frappe.db.get_value("Address", address, ADDRESS_FIELDS, as_dict=True), customer)
+
+
+def build_property(address, customer: str) -> dict:
+	return serialize_property(
+		id=address.name,
+		address=format_address(address),
+		photo=get_image_url(address.image, "Address", address.name),
+		last_visit=get_last_visit_date(address.name, customer),
+		plans=get_plans(address.name, customer),
+		access_notes=address.custom_access_notes,
+	)
+
+
+def format_address(address) -> str:
+	# The second line holds the suburb when staff fill it in. Without it the city says where the property is.
+	return ", ".join(part for part in (address.address_line1, address.address_line2 or address.city) if part)
+
+
+def get_property_text(address: str) -> str:
+	row = frappe.db.get_value("Address", address, ADDRESS_FIELDS, as_dict=True)
+	return format_address(row) if row else ""
+
+
+def get_last_visit_date(address: str, customer: str) -> str | None:
+	last = frappe.get_all(
+		"Service Visit",
+		filters={"address": address, "customer": customer, "status": "Completed"},
+		order_by="scheduled_date desc",
+		limit=1,
+		pluck="scheduled_date",
+	)
+	return get_date_fields(last[0]).get("date") if last else None
+
+
+def get_plans(address: str, customer: str) -> list[dict]:
+	subscription = frappe.qb.DocType("Subscription")
+	detail = frappe.qb.DocType("Subscription Plan Detail")
+	rows = (
+		frappe.qb.from_(subscription)
+		.join(detail)
+		.on((detail.parent == subscription.name) & (detail.parenttype == "Subscription"))
+		.select(detail.name, detail.plan, subscription.status)
+		.where(subscription.custom_service_address == address)
+		.where((subscription.party_type == "Customer") & (subscription.party == customer))
+		.where(subscription.status.isin(RUNNING_STATUSES))
+		.orderby(subscription.start_date)
+		.orderby(subscription.name)
+		.orderby(detail.idx)
+	).run(as_dict=True)
+	return [get_plan(row) for row in rows]
+
+
+def get_plan(row) -> dict:
+	plan = frappe.get_cached_doc("Subscription Plan", row.plan)
+	visits_per_month = cint(plan.get(VISITS_FIELD))
+	return serialize_property_plan(
+		# The plan row's name, because one property can run the same plan twice
+		id=row.name,
+		name=plan.plan_name,
+		# Required on new plans. An old plan saved without it shows no frequency rather than a guess
+		frequency=get_frequency_text(visits_per_month) if visits_per_month > 0 else None,
+		status=row.status,
+	)
+
+
+def get_frequency_text(visits_per_month: int) -> str:
+	known = {4: _("Weekly"), 2: _("Every 2 weeks"), 1: _("Monthly")}
+	return known.get(visits_per_month) or _("{0} visits a month").format(visits_per_month)
+
+
+def update_access_notes(address: str, notes: str | None, customer: str) -> dict:
+	"""Saves the notes through the Address document, so Frappe cleans the text and keeps the change in its history."""
+	notes = (notes or "").strip()
+	limit = frappe.get_single(SETTINGS).max_access_notes_length
+	if len(notes) > limit:
+		frappe.throw(_("Keep the access notes to {0} characters.").format(limit), AccessNotesTooLong)
+	doc = frappe.get_doc("Address", address)
+	doc.custom_access_notes = notes or None
+	# A customer may not write to Address in Desk. The caller checked that the address is theirs.
+	doc.save(ignore_permissions=True)
+	return get_property(address, customer)

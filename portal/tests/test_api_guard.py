@@ -15,6 +15,8 @@ OWNERSHIP_TESTED = {
 	"remove_payment_method",
 	"switch_customer",
 	"get_visit",
+	"get_property",
+	"update_access_notes",
 }
 RECORD_ARGUMENTS = {"name", "id", "customer"}
 
@@ -126,3 +128,16 @@ class TestOwnership(FrappeTestCase):
 		frappe.set_user("owner-mine@example.com")
 		with self.assertRaises(frappe.DoesNotExistError):
 			portal_api.get_visit(their_visit.name)
+
+	def test_get_property_says_not_found_for_their_property(self):
+		their_address = make_address(self.theirs)
+		frappe.set_user("owner-mine@example.com")
+		with self.assertRaises(frappe.DoesNotExistError):
+			portal_api.get_property(their_address)
+
+	def test_update_access_notes_says_not_found_for_their_property(self):
+		their_address = make_address(self.theirs)
+		frappe.set_user("owner-mine@example.com")
+		with self.assertRaises(frappe.DoesNotExistError):
+			portal_api.update_access_notes(their_address, "Mine now")
+		self.assertIsNone(frappe.db.get_value("Address", their_address, "custom_access_notes"))

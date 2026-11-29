@@ -4,7 +4,7 @@ import os
 import frappe
 from frappe import _
 
-from portal.services import home, password, profile, profile_picture, serializers, visits
+from portal.services import home, password, profile, profile_picture, properties, serializers, visits
 from portal.services.customer import (
 	assert_owns,
 	get_customer_for_session,
@@ -141,14 +141,22 @@ def update_password(old_password: str, new_password: str):
 
 
 @frappe.whitelist()
-def get_addresses():
+def get_properties():
+	return properties.list_properties(get_customer_for_session())
+
+
+@frappe.whitelist()
+def get_property(property_id):
 	customer = get_customer_for_session()
-	addresses = frappe.get_all(
-		"Dynamic Link",
-		filters={"link_doctype": "Customer", "link_name": customer, "parenttype": "Address"},
-		pluck="parent",
-	)
-	return [frappe.get_doc("Address", a).as_dict() for a in addresses]
+	properties.assert_owns_property(property_id, customer)
+	return properties.get_property(property_id, customer)
+
+
+@frappe.whitelist(methods=["POST"])
+def update_access_notes(property_id, notes=None):
+	customer = get_customer_for_session()
+	properties.assert_owns_property(property_id, customer)
+	return properties.update_access_notes(property_id, notes, customer)
 
 
 @frappe.whitelist()

@@ -6,7 +6,9 @@
  "engine": "InnoDB",
  "field_order": [
   "profile_section",
-  "max_profile_picture_mb"
+  "max_profile_picture_mb",
+  "properties_section",
+  "max_access_notes_length"
  ],
  "fields": [
   {
@@ -22,11 +24,25 @@
    "label": "Largest profile picture (MB)",
    "non_negative": 1,
    "reqd": 1
+  },
+  {
+   "fieldname": "properties_section",
+   "fieldtype": "Section Break",
+   "label": "Properties"
+  },
+  {
+   "default": "500",
+   "description": "The most characters a customer may write in a property's access notes.",
+   "fieldname": "max_access_notes_length",
+   "fieldtype": "Int",
+   "label": "Longest access notes (characters)",
+   "non_negative": 1,
+   "reqd": 1
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-11-29 12:00:00.000000",
+ "modified": "2026-11-29 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

@@ -39,12 +39,19 @@
     "lastVisit",
     "notice"
   ],
+  "PropertyPlan": [
+    "id",
+    "name",
+    "frequency",
+    "status"
+  ],
   "Property": [
     "id",
     "address",
     "photo",
     "lastVisit",
-    "plan"
+    "plans",
+    "accessNotes"
   ],
   "Transaction": [
     "id",

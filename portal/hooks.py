@@ -146,6 +146,9 @@ fixtures = [
 					"Company-custom_default_target_hourly_rate",
 					"Company-custom_google_review_url",
 					"Subscription Plan-custom_visits_per_month",
+					"Address-image",
+					"Address-custom_access_notes",
+					"Subscription-custom_service_address",
 				],
 			]
 		],
@@ -276,7 +279,7 @@ after_migrate = "portal.install.check_shared_doctypes"
 has_permission = {"Service Visit": "portal.permissions.has_service_visit_permission"}
 permission_query_conditions = {"Service Visit": "portal.permissions.get_service_visit_conditions"}
 
-# Fixes cancelling a subscription in Desk on ERPNext v15 (spec 006, Decision 20)
+# Fixes cancelling a subscription in Desk on ERPNext v15 (spec 006, Decision 20) and checks its Service Address (spec 008)
 override_doctype_class = {"Subscription": "portal.overrides.subscription.EvergroSubscription"}
 
 # A photo added to one of these fills the linked records that have none (spec 015)
@@ -284,3 +287,5 @@ doc_events = {
 	doctype: {"on_update": "portal.services.photo_sync.sync_photo"}
 	for doctype in ("User", "Contact", "Customer", "Lead")
 }
+# Every plan says how often the crew comes, for the visit budget and the portal's frequency (spec 008)
+doc_events["Subscription Plan"] = {"validate": "portal.services.visit_budget.validate_visits_per_month"}

@@ -140,6 +140,61 @@ Returns one visit. GET. Another customer's visit and a missing one both answer "
 
 Response: `Visit`. Every key is always there, with `null` for no value. `beforePhoto` and `afterPhoto` are private file URLs that Frappe serves only to the visit's customer and staff. `team` is the crew's first names ("Sipho and Thabo"). `newDate` and `newVisitId` point to the new visit of a rescheduled one. The budget and hours are never returned.
 
+### get_properties
+
+`portal.api.portal.get_properties()`
+
+Returns the customer's properties for **Account > My properties**. GET.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| none | | The customer comes from the session |
+
+Response: a list of `Property` in `frontend/src/types/index.ts`, oldest address first. A property is an `Address` linked to the customer. Disabled addresses are left out.
+
+| Key | Source |
+| :--- | :--- |
+| `id` | The `Address` name |
+| `address` | `address_line1`, then `address_line2` (the suburb) or, when that is empty, `city`. Visits show the same text |
+| `photo` | `Address.image` as a URL, or `null`. A private file goes through `get_private_image` |
+| `lastVisit` | The date of the latest `Completed` visit at this address, like "23 November 2026", or `null` |
+| `plans` | One `PropertyPlan` for each plan row of a running `Subscription` (Trialling, Active, Past Due Date or Unpaid) whose `custom_service_address` is this address. Empty when none |
+| `accessNotes` | `Address.custom_access_notes`, or `null` |
+
+`PropertyPlan`: `id` is the subscription's plan row, so the same plan running twice gives two entries. `name` is the plan's `plan_name`. `frequency` is "Weekly" for 4 visits a month, "Every 2 weeks" for 2, "Monthly" for 1 and "N visits a month" otherwise, or `null` for an old plan saved without visits a month. `status` is the subscription's status: `Trialling`, `Active`, `Past Due Date` or `Unpaid`. What a visit costs is not sent: customers do not see a price per visit.
+
+```ts
+// frontend/src/data/useProperties.ts
+const properties = useProperties();
+```
+
+### get_property
+
+`portal.api.portal.get_property(property_id)`
+
+Returns one property for **Property Details**, the same `Property` as in the list. GET.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `property_id` | string | The `Address` name. An address that is not linked to the active customer, is disabled or does not exist gives `DoesNotExistError` ("Not found"), so ids cannot be guessed |
+
+```ts
+const property = useProperty(() => route.params.id);
+```
+
+### update_access_notes
+
+`portal.api.portal.update_access_notes(property_id, notes)`
+
+Saves the access notes of one property. POST.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `property_id` | string | Checked like `get_property` |
+| `notes` | string | Spaces at both ends are removed. Empty clears the notes. Longer than **Longest access notes** in `Evergro Portal Settings` (500 by default) is refused with `AccessNotesTooLong` (HTTP 417) |
+
+Response: the whole `Property` as saved. The notes are saved through the `Address` document, so Frappe cleans out HTML and keeps the change in the Address's history.
+
 ### update_profile
 
 `portal.api.portal.update_profile(phone, birthday=None)`
@@ -192,7 +247,6 @@ These exist but the screens do not use them yet. They return their own shapes, n
 | Method | What it returns today |
 | :--- | :--- |
 | `get_private_image(doctype, name)` | The private photo of the logged-in `User` (`doctype=User`, no name needed) or of one of the customer's `Address` records. Anything else is refused. `get_profile` adds `&v=` and a short hash of the file, so a new photo gets a new URL and the browser does not show the old one |
-| `get_addresses()` | The addresses linked to the customer |
 | `get_invoices()` | Submitted sales invoices, newest first |
 | `get_payment_methods()` | Active saved cards. Planned to become `get_payment_method()`, one card ([spec 009](../../specs/009-payments.md)) |
 | `set_default_payment_method(name)`, `remove_payment_method(name)` | Card changes. Planned for removal ([spec 009](../../specs/009-payments.md)) |

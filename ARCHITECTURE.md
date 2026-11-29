@@ -140,7 +140,9 @@ portal/
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── see-whats-next-on-home.md
+│   │   ├── see-your-properties.md
 │   │   ├── see-your-visits.md
+│   │   ├── set-up-a-property.md
 │   │   ├── switch-customer.md
 │   │   └── update-your-profile.md
 │   ├── images/
@@ -166,11 +168,17 @@ portal/
 │   │       ├── profile-laptop-light.webp
 │   │       ├── profile-phone-error-light.webp
 │   │       ├── profile-phone-light.webp
+│   │       ├── properties-laptop-light.webp
+│   │       ├── properties-phone-light.webp
+│   │       ├── property-laptop-light.webp
+│   │       ├── property-notes-phone-light.webp
+│   │       ├── property-phone-light.webp
 │   │       ├── schedule-calendar-phone-light.webp
 │   │       ├── schedule-laptop-light.webp
 │   │       ├── schedule-list-phone-light.webp
 │   │       ├── schedule-visit-laptop-light.webp
 │   │       ├── service-visit-desk-light.webp
+│   │       ├── subscription-service-address-desk-light.webp
 │   │       ├── switch-customer-menu-laptop-light.webp
 │   │       ├── switch-customer-phone-light.webp
 │   │       └── visit-phone-light.webp
@@ -191,12 +199,14 @@ portal/
 │   │   ├── customers.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
+│   │   ├── docs-screenshots-properties.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
 │   │   ├── docs-screenshots.spec.ts
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   ├── home.spec.ts
 │   │   ├── profile.spec.ts
+│   │   ├── properties.spec.ts
 │   │   ├── root.spec.ts
 │   │   ├── schedule.spec.ts
 │   │   ├── session.spec.ts
@@ -242,6 +252,8 @@ portal/
 │   │   │   ├── useHome.ts
 │   │   │   ├── useProfile.test.ts
 │   │   │   ├── useProfile.ts
+│   │   │   ├── useProperties.test.ts
+│   │   │   ├── useProperties.ts
 │   │   │   ├── useSwitching.ts
 │   │   │   └── useVisits.ts
 │   │   ├── features/
@@ -266,6 +278,7 @@ portal/
 │   │   │   └── keys.test.ts
 │   │   ├── App.vue
 │   │   ├── brandOpacity.test.ts
+│   │   ├── brandWeight.test.ts
 │   │   ├── index.css
 │   │   ├── main.ts
 │   │   └── vite-env.d.ts
@@ -309,7 +322,8 @@ portal/
 │   │   └── subscription.py
 │   ├── patches/
 │   │   ├── __init__.py
-│   │   └── copy_contact_profile_to_user.py
+│   │   ├── copy_contact_profile_to_user.py
+│   │   └── set_access_notes_limit.py
 │   ├── public/
 │   │   ├── css/
 │   │   ├── images/
@@ -329,6 +343,7 @@ portal/
 │   │   ├── photo_sync.py
 │   │   ├── profile.py
 │   │   ├── profile_picture.py
+│   │   ├── properties.py
 │   │   ├── serializers.py
 │   │   ├── visit_budget.py
 │   │   └── visits.py
@@ -350,6 +365,7 @@ portal/
 │   │   ├── test_photo_sync.py
 │   │   ├── test_profile.py
 │   │   ├── test_profile_picture.py
+│   │   ├── test_properties.py
 │   │   ├── test_routing.py
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py

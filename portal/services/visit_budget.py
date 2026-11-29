@@ -8,6 +8,16 @@ COMPANY_RATE_FIELD = "custom_default_target_hourly_rate"
 VISITS_FIELD = "custom_visits_per_month"
 
 
+def validate_visits_per_month(plan, method=None) -> None:
+	# Frappe's required check lets 0 through, and 0 visits a month means neither a budget nor a frequency
+	if (plan.get(VISITS_FIELD) or 0) < 1:
+		frappe.throw(
+			_("Set Visits per month ({0}) on Subscription Plan {1}. Weekly is 4.").format(
+				VISITS_FIELD, plan.name
+			)
+		)
+
+
 class VisitBudget:
 	"""Budgeted and actual man-hours for one Service Visit. The crew app uses it too, so both get the same numbers."""
 

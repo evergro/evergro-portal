@@ -28,6 +28,8 @@
       radial-gradient(circle at 92% 4%, rgba(229, 212, 3, 0.09), transparent 24rem),
       var(--color-page);
     font-family: var(--font-sans);
+    /* frappe-ui's text weight, set here once instead of on every text size (tailwind.config.js) */
+    font-weight: 420;
     -webkit-font-smoothing: antialiased;
   }
 
