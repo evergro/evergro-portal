@@ -10,10 +10,10 @@ The records the portal reads and the fields it adds to standard doctypes. The fu
 | `User` | The person: login, name, mobile number, birthday and photo. Customers are `Website User` accounts |
 | `Customer` | The customer and their "customer since" date |
 | `Contact` | Not used for the profile. A patch copies its mobile number, birthday and photo into blank `User` fields |
-| `Address` | The customer's properties |
+| `Address` | The customer's properties, through the standard **Links** rows to the `Customer`. See [Set up a property](../guides/set-up-a-property.md) |
 | `Sales Invoice` | Billing history |
 | `Paystack Customer Authorization` | The saved card, from `frappe_paystack` |
-| `Subscription`, `Subscription Plan`, `Item`, `Company`, `Employee` | What a visit is budgeted from, and the crew. `Subscription` is overridden (`portal/overrides/subscription.py`) only to fix **Cancel Subscription** on ERPNext v15 |
+| `Subscription`, `Subscription Plan`, `Item`, `Company`, `Employee` | What a visit is budgeted from, and the crew. `Subscription` is overridden (`portal/overrides/subscription.py`) to fix **Cancel Subscription** on ERPNext v15 and to check that its **Service Address** is the customer's |
 
 ## Doctypes this app owns
 
@@ -45,6 +45,7 @@ Settings for the portal, in Desk at `/app/evergro-portal-settings`. One record (
 | Field | What it holds | Notes |
 | :--- | :--- | :--- |
 | `max_profile_picture_mb` | The largest profile picture a customer may upload, in MB | 5 until someone saves another value. Frappe's own **Max File Size** (25 MB) is too big for a photo |
+| `max_access_notes_length` | The most characters in a property's access notes | 500 until someone saves another value |
 
 ## Photos stay in step
 
@@ -61,6 +62,9 @@ A person's photo never goes to a `Company` customer or through one to a colleagu
 | `Company` | `custom_default_target_hourly_rate` | Currency | The same for services without their own rate |
 | `Company` | `custom_google_review_url` | Data (URL) | Where **Rate us** sends a customer after a completed visit |
 | `Subscription Plan` | `custom_visits_per_month` | Int | Visits one unit of the plan gives each month, to get the price of one visit |
+| `Address` | `image` | Attach Image | The property photo. It was on the site before the `custom_` naming rule, so it keeps its name |
+| `Address` | `custom_access_notes` | Small Text | Gate codes, pets, parking. The customer edits it, the crew reads it |
+| `Subscription` | `custom_service_address` | Link Address | The property a plan is for. Must be one of the customer's addresses |
 
 They ship in `portal/fixtures/custom_field.json` and reach a site on `bench migrate`.
 

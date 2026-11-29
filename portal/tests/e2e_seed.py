@@ -124,10 +124,27 @@ def attach_property_photo(address: str) -> None:
 			"attached_to_doctype": "Address",
 			"attached_to_name": address,
 			"attached_to_field": "image",
-			"content": make_png((52, 140, 64), address),
+			"content": make_lawn_png(),
 		}
 	).insert(ignore_permissions=True)
 	frappe.db.set_value("Address", address, "image", file.file_url)
+
+
+def make_lawn_png() -> bytes:
+	"""A freshly mowed lawn: light and dark stripes under a strip of sky. The docs screenshots show it."""
+	from PIL import Image, ImageDraw
+
+	image = Image.new("RGB", (900, 500), (64, 142, 70))
+	draw = ImageDraw.Draw(image)
+	draw.rectangle((0, 0, 900, 110), fill=(176, 214, 232))
+	draw.rectangle((0, 90, 900, 130), fill=(38, 96, 52))
+	for stripe in range(0, 900, 120):
+		draw.polygon(
+			[(stripe, 500), (stripe + 60, 500), (stripe + 200, 130), (stripe + 150, 130)], fill=(92, 168, 84)
+		)
+	buffer = io.BytesIO()
+	image.save(buffer, format="PNG")
+	return buffer.getvalue()
 
 
 def prepare_demo_login(email: str, password_variable: str) -> None:

@@ -1,7 +1,7 @@
 # Properties
 
 Date: 2026-11-23
-Status: **In progress.** Phase 0 done.
+Status: **Done** (2026-11-29).
 
 ## Problem
 
@@ -158,4 +158,8 @@ None.
   - Changed from the plan: the length limit is a setting, not a number in the code (global rule). New field `max_access_notes_length` (Int, default 500) on `Evergro Portal Settings`, in a Properties section. Over it: `AccessNotesTooLong`, "Keep the access notes to 500 characters." Patch `set_access_notes_limit` gives settings that were already saved the default. It is safe to run twice and leaves a value staff set alone. Found while testing it: `frappe.db.exists("Singles", ...)` does not look in `tabSingles`, so the patch asks the table directly.
   - Frontend: `useUpdateAccessNotes()` and `AccessNotes.vue`. The card has **Edit**, which opens a textarea with the saved notes, "The crew sees these notes before every visit.", **Cancel** and **Save notes**. A refusal shows under the textarea and keeps the text. After saving, the screen uses the property the server sent back and shows "Access notes saved". Empty notes say "No access notes yet. Tell the crew about gate codes, pets or where to park."
   - Tests: backend 7 more (save with spaces trimmed, empty clears, exactly the limit saves and one more is refused, a `<script>` is cleaned out, another customer's property refused and left unchanged, POST only, the patch fills 0 with 500 and keeps 800 on a second run), 32 in all. Vitest `AccessNotes.test.ts` 3 (opens with the saved notes, sends property id and notes and emits the saved property, shows the refusal and keeps the text). Playwright 2 more: edit, save, refresh and the notes remain (the test puts the demo notes back after); 5000 characters are refused with the message and nothing changes. The "another customer" test now logs in the second customer in a browser context of its own: with `clearCookies` the first login sometimes survived and `/login` went straight to the portal.
-- [ ] Phase 5
+- [x] Phase 5 (2026-11-29)
+  - New guides: `docs/guides/see-your-properties.md` (customers: the list, a property, editing the access notes, with the messages they see) and `docs/guides/set-up-a-property.md` (staff in Desk: link the address to the customer, photo and notes, **Service Address** on the subscription, **Visits per month** on the plan, which statuses show, and the error for another customer's address). `docs/index.md` lists both. `docs/reference/doctypes.md` has the three fields, the new setting and the Subscription override's second job. `docs/reference/api.md` got `get_properties`, `get_property` and `update_access_notes` in Phases 2 to 4.
+  - Screenshots, light only like the other guides: `properties-phone`, `properties-laptop`, `property-phone`, `property-notes-phone`, `property-laptop` and `subscription-service-address-desk`, from the new `e2e/docs-screenshots-properties.spec.ts` (runs only with `E2E_SCREENSHOT_DIR`). The demo photo is now a drawn striped lawn (`make_lawn_png` in the seed) instead of a flat green square. The laptop detail is taken at 1280 by 1060, not as a full page, because a full-page shot moves the fixed side menu down.
+  - Found in the full run: `test_api_guard` requires every method with an `_id` argument to be listed with a cross-customer test. `get_property` and `update_access_notes` were added to `OWNERSHIP_TESTED` with a test each. It should have been caught in Phase 3; the targeted runs did not include that module.
+  - Full runs: backend 201 passed, Vitest 84 passed, Playwright 77 passed and 19 skipped (screenshot specs and logins not set on this machine), `ruff` and `vue-tsc` clean.

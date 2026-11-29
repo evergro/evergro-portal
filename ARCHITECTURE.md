@@ -140,7 +140,9 @@ portal/
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── see-whats-next-on-home.md
+│   │   ├── see-your-properties.md
 │   │   ├── see-your-visits.md
+│   │   ├── set-up-a-property.md
 │   │   ├── switch-customer.md
 │   │   └── update-your-profile.md
 │   ├── images/
@@ -166,11 +168,17 @@ portal/
 │   │       ├── profile-laptop-light.webp
 │   │       ├── profile-phone-error-light.webp
 │   │       ├── profile-phone-light.webp
+│   │       ├── properties-laptop-light.webp
+│   │       ├── properties-phone-light.webp
+│   │       ├── property-laptop-light.webp
+│   │       ├── property-notes-phone-light.webp
+│   │       ├── property-phone-light.webp
 │   │       ├── schedule-calendar-phone-light.webp
 │   │       ├── schedule-laptop-light.webp
 │   │       ├── schedule-list-phone-light.webp
 │   │       ├── schedule-visit-laptop-light.webp
 │   │       ├── service-visit-desk-light.webp
+│   │       ├── subscription-service-address-desk-light.webp
 │   │       ├── switch-customer-menu-laptop-light.webp
 │   │       ├── switch-customer-phone-light.webp
 │   │       └── visit-phone-light.webp
@@ -191,6 +199,7 @@ portal/
 │   │   ├── customers.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
+│   │   ├── docs-screenshots-properties.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
 │   │   ├── docs-screenshots.spec.ts
 │   │   ├── foundation.spec.ts
