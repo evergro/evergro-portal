@@ -180,3 +180,9 @@ Differences from the plan:
 - New `e2e/docs-screenshots-home.spec.ts` takes them with the demo customers. New guide `docs/guides/see-whats-next-on-home.md`, a `get_home` entry in `docs/reference/api.md`, and links from `docs/index.md` and `find-your-way-around.md`.
 - Not done: `home-phone-light.webp` and `home-laptop-light.webp` in `find-your-way-around.md` still show the old sample visit cards. `docs-screenshots.spec.ts` retakes them, but it needs the `E2E_MULTI_*` login, which is not set on this machine.
 - Checks: `BeforeAfter.test.ts` (3 tests); `e2e/home.spec.ts` checks that both photos on the last-visit card finish loading. Full runs: backend 138 passed, Vitest 50 passed, Playwright 54 passed and 17 skipped (screenshot specs and `E2E_MULTI_*`), `ruff` and `vue-tsc` clean.
+
+### Fix: greeting follows the time of day
+
+- The line above "Hi <name>" was always "Good morning". It now comes from `getGreeting()` in `frontend/src/features/home/greeting.ts`, using the browser's clock. It picks one line at random, once per visit to Home, from lines that fit the hour: morning 06:00 to 11:59, afternoon 12:00 to 16:59, evening 17:00 to 21:59, late night 22:00 to 03:59, early bird 04:00 to 05:59. It also uses lines for the day ("Happy Saturday", "Enjoy the weekend", "The weekend is nearly here" on Friday afternoon, "Hope your week is off to a good start" on Monday morning), but only from 06:00 to 21:59. "Welcome back" and two similar lines can show at any time.
+- The browser's clock is used, not the server's, because the greeting is about the customer's own time of day.
+- Checks: `greeting.test.ts` (5 tests) checks every hour of five days and fails when a wrong-time line is added (checked by putting "Good morning" in the evening lines). Vitest 79 passed, `vue-tsc` clean. On `evergro.local` on a Sunday at 06:36, Home showed "Enjoy the weekend" and "Rise and shine".
