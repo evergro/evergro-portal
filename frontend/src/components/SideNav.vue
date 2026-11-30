@@ -3,6 +3,8 @@ import { useRoute } from "vue-router";
 import { getActiveTab, tabs } from "@/config/navigation";
 import AccountMenu from "./AccountMenu.vue";
 import AppIcon from "./AppIcon.vue";
+import logoIcon from "@/assets/logo-icon.svg";
+import logoWordmark from "@/assets/logo-wordmark-white.png";
 
 const route = useRoute();
 </script>
@@ -10,10 +12,10 @@ const route = useRoute();
 <template>
   <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-primary p-5 text-white md:flex">
     <div class="flex items-center gap-3 px-2 py-5">
-      <span class="grid size-10 place-items-center rounded-2xl bg-accent font-black text-primary">E</span>
-      <div>
-        <p class="text-lg font-black tracking-tight">Evergro</p>
-        <p class="text-xs text-white/55">Customer portal</p>
+      <img :src="logoIcon" alt="" class="size-10 shrink-0 rounded-2xl ring-1 ring-white/15" />
+      <div class="min-w-0">
+        <img :src="logoWordmark" alt="Evergro Landscapers" class="h-7 w-auto" />
+        <p class="mt-1.5 text-xs text-white/55">Customer portal</p>
       </div>
     </div>
     <nav class="mt-8 space-y-2">
