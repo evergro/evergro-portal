@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { RouterLink, onBeforeRouteLeave } from "vue-router";
-import { DatePicker } from "frappe-ui";
 import AppButton from "@/components/AppButton.vue";
-import AppIcon from "@/components/AppIcon.vue";
+import AppDatePicker from "@/components/AppDatePicker.vue";
 import AppCard from "@/components/AppCard.vue";
 import AsyncState from "@/components/AsyncState.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
@@ -130,36 +129,16 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", warnBeforeUnloa
               />
               <span id="phone-error" class="mt-1.5 block text-xs font-semibold text-red-700" role="alert">{{ errors.phone }}</span>
             </label>
-            <div>
-              <span id="birthday-label" class="mb-2 block text-sm font-bold text-primary">Birthday</span>
-              <!-- frappe-ui's calendar in our field's look. index.css themes its popup -->
-              <DatePicker
-                v-model="birthday"
-                format="D MMMM YYYY"
-                min="1900-01-01"
-                :max="latestBirthday"
-                @update:model-value="errors.birthday = ''"
-              >
-                <template #trigger="{ open, setOpen, displayLabel }">
-                  <button
-                    id="birthday"
-                    type="button"
-                    aria-labelledby="birthday-label"
-                    aria-haspopup="dialog"
-                    :aria-expanded="open"
-                    :aria-invalid="!!errors.birthday"
-                    aria-describedby="birthday-error"
-                    :class="[inputClass, errors.birthday ? 'border-red-400' : 'border-primary/12']"
-                    class="flex items-center justify-between text-left"
-                    @click="setOpen(!open)"
-                  >
-                    <span :class="displayLabel ? 'text-stone-900' : 'text-stone-400'">{{ displayLabel || "Choose your birthday" }}</span>
-                    <AppIcon name="calendar" :size="18" class="shrink-0 text-primary" />
-                  </button>
-                </template>
-              </DatePicker>
-              <span id="birthday-error" class="mt-1.5 block text-xs font-semibold text-red-700" role="alert">{{ errors.birthday }}</span>
-            </div>
+            <AppDatePicker
+              id="birthday"
+              v-model="birthday"
+              label="Birthday"
+              placeholder="Choose your birthday"
+              min="1900-01-01"
+              :max="latestBirthday"
+              :error="errors.birthday"
+              @update:model-value="errors.birthday = ''"
+            />
           </div>
         </AppCard>
         <div class="sticky bottom-0 mt-6 bg-[#f7f9f7]/90 py-4 backdrop-blur md:static md:bg-transparent">

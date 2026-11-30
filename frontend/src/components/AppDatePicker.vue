@@ -1,0 +1,47 @@
+<script setup lang="ts">
+import { DatePicker } from "frappe-ui";
+import AppIcon from "@/components/AppIcon.vue";
+
+// frappe-ui's calendar in our field's look. index.css themes its popup
+const props = defineProps<{
+  id: string;
+  label: string;
+  placeholder: string;
+  min?: string;
+  max?: string;
+  error?: string;
+  disabled?: boolean;
+  hideLabel?: boolean;
+}>();
+const model = defineModel<string>({ default: "" });
+
+const inputClass =
+  "min-h-12 w-full rounded-2xl border bg-stone-50 px-4 text-sm outline-none focus:border-primary focus:ring-3 focus:ring-primary/8";
+</script>
+
+<template>
+  <div>
+    <span :id="`${props.id}-label`" class="mb-2 block text-sm font-bold text-primary" :class="{ 'sr-only': props.hideLabel }">{{ props.label }}</span>
+    <DatePicker v-model="model" format="D MMMM YYYY" :min="props.min" :max="props.max" :disabled="props.disabled">
+      <template #trigger="{ open, setOpen, displayLabel }">
+        <button
+          :id="props.id"
+          type="button"
+          :aria-labelledby="`${props.id}-label`"
+          aria-haspopup="dialog"
+          :aria-expanded="open"
+          :aria-invalid="!!props.error"
+          :aria-describedby="`${props.id}-error`"
+          :disabled="props.disabled"
+          :class="[inputClass, props.error ? 'border-red-400' : 'border-primary/12', props.disabled ? 'opacity-60' : '']"
+          class="flex items-center justify-between text-left"
+          @click="setOpen(!open)"
+        >
+          <span :class="displayLabel ? 'text-stone-900' : 'text-stone-400'">{{ displayLabel || props.placeholder }}</span>
+          <AppIcon name="calendar" :size="18" class="shrink-0 text-primary" />
+        </button>
+      </template>
+    </DatePicker>
+    <span :id="`${props.id}-error`" class="mt-1.5 block text-xs font-semibold text-red-700" role="alert">{{ props.error }}</span>
+  </div>
+</template>

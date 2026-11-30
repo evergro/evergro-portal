@@ -74,12 +74,12 @@ def get_next_change_date(customer: str):
 def get_block_reason(customer: str) -> str | None:
 	"""The plain-English reason the customer cannot change the day now, or None."""
 	if not payments.get_payment_method(customer):
-		return _("Save a card first. Your card is charged on your payment date.")
+		return _("Save a card first. Your card is charged on your billing date.")
 	if has_overdue_invoice(customer):
-		return _("Pay your overdue invoice first, then change your payment date.")
+		return _("Pay your overdue invoice first, then change your billing date.")
 	allowed_on = get_next_change_date(customer)
 	if allowed_on:
-		return _("You changed your payment date recently. You can change it again on {0}.").format(
+		return _("You changed your billing date recently. You can change it again on {0}.").format(
 			format_date(allowed_on, "d MMMM yyyy")
 		)
 	return None
@@ -97,7 +97,7 @@ def get_billing_day_state(customer: str) -> dict:
 
 
 def update_billing_day(customer: str, day) -> dict:
-	"""The customer picks their payment date. Every limit is checked again here."""
+	"""The customer picks their billing date. Every limit is checked again here."""
 	try:
 		day = int(day)
 	except (TypeError, ValueError):

@@ -51,3 +51,19 @@ export function getTomorrow(now: Date = new Date()): string {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
 }
+
+function toIsoDate(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+// The next date, today included, that falls on a billing day, as YYYY-MM-DD. The server does the same for invoices.
+// End of month (31) is the last day of the month, and a day a month lacks never happens because the days stop at 28
+export function getNextBillingDate(day: number, now: Date = new Date()): string {
+  const lastDayOf = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
+  const dayIn = (year: number, month: number) => (day === END_OF_MONTH ? lastDayOf(year, month) : day);
+  const thisMonth = new Date(now.getFullYear(), now.getMonth(), dayIn(now.getFullYear(), now.getMonth()));
+  if (thisMonth >= new Date(now.getFullYear(), now.getMonth(), now.getDate())) return toIsoDate(thisMonth);
+  const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  return toIsoDate(new Date(next.getFullYear(), next.getMonth(), dayIn(next.getFullYear(), next.getMonth())));
+}

@@ -96,3 +96,19 @@ test('update the card with a card check', async ({ page }) => {
   await page.getByText('Card updated').waitFor()
   await shot(page, 'card-updated-phone')
 })
+
+// The Billing date card for docs/guides/choose-your-payment-date.md. Both customers are demo data
+test('billing date screenshots', async ({ page }) => {
+  const { execFileSync } = await import('node:child_process')
+  const bench = join(import.meta.dirname, '..', '..', '..', '..')
+  const site = process.env.E2E_SITE ?? 'evergro.local'
+  const run = (method: string, kwargs: object) =>
+    execFileSync('bench', ['--site', site, 'execute', method, '--kwargs', JSON.stringify(kwargs)], { cwd: bench, stdio: 'ignore' })
+  run('portal.tests.e2e_seed.set_billing_day', { day: '15', customer: customer.customerName })
+  await open(page, phone, '/portal/account/payments')
+  await page.getByRole('button', { name: 'Billing date' }).waitFor()
+  await shot(page, 'billing-date-phone')
+  await page.getByRole('button', { name: 'Billing date' }).click()
+  await page.getByRole('grid', { name: 'Calendar dates' }).waitFor()
+  await shot(page, 'billing-date-picker-phone')
+})

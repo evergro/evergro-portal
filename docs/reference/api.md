@@ -263,7 +263,7 @@ const card = usePaymentMethod();
 
 `portal.api.portal.get_billing_day()`
 
-Returns the customer's payment date and whether they may change it now, for **Account > Payments > Payment date**. GET.
+Returns the customer’s billing date and whether they may change it now, for **Account > Payments > Billing date**. GET.
 
 Response: `BillingDay` in `frontend/src/types/index.ts`: `day` (1 to 28, `31` for the last day of the month, or `null` when none is set), `canChange`, `reason` (the plain-English sentence when `canChange` is false) and `nextChangeOn` (the date the customer may change it again, or `null`). The customer comes from the session.
 
@@ -271,7 +271,7 @@ Response: `BillingDay` in `frontend/src/types/index.ts`: `day` (1 to 28, `31` fo
 
 `portal.api.portal.update_billing_day(day)`
 
-Saves the customer's payment date. POST.
+Saves the customer’s billing date. POST.
 
 | Argument | Type | Notes |
 | :--- | :--- | :--- |

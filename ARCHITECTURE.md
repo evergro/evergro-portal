@@ -157,6 +157,8 @@ portal/
 │   │       ├── account-menu-laptop-light.webp
 │   │       ├── account-menu-phone-light.webp
 │   │       ├── account-phone-light.webp
+│   │       ├── billing-date-phone-light.webp
+│   │       ├── billing-date-picker-phone-light.webp
 │   │       ├── card-check-notice-phone-light.webp
 │   │       ├── card-check-phone-light.webp
 │   │       ├── card-phone-light.webp
@@ -183,8 +185,6 @@ portal/
 │   │       ├── notifications-email-phone-light.webp
 │   │       ├── notifications-phone-light.webp
 │   │       ├── password-phone-light.webp
-│   │       ├── payment-date-changed-phone-light.webp
-│   │       ├── payment-date-phone-light.webp
 │   │       ├── profile-birthday-phone-light.webp
 │   │       ├── profile-laptop-light.webp
 │   │       ├── profile-phone-error-light.webp
@@ -249,6 +249,7 @@ portal/
 │   │   │   ├── AccountMenu.vue
 │   │   │   ├── AppButton.vue
 │   │   │   ├── AppCard.vue
+│   │   │   ├── AppDatePicker.vue
 │   │   │   ├── AppIcon.vue
 │   │   │   ├── AsyncState.test.ts
 │   │   │   ├── AsyncState.vue
@@ -320,6 +321,8 @@ portal/
 │   │   ├── index.css
 │   │   ├── main.ts
 │   │   └── vite-env.d.ts
+│   ├── test-results/
+│   │   └── .last-run.json
 │   ├── .claudeignore
 │   ├── .env.development
 │   ├── .env.production

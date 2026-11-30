@@ -1,28 +1,34 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import ThumbPage from "@/components/ThumbPage.vue";
 import AppCard from "@/components/AppCard.vue";
+import AppDatePicker from "@/components/AppDatePicker.vue";
 import ListRow from "@/components/ListRow.vue";
-import { describePaymentDate, getBillingDayFromDate, getTomorrow, useBillingDay, useUpdateBillingDay } from "@/data/useBillingDay";
+import { getBillingDayFromDate, getNextBillingDate, getTomorrow, useBillingDay, useUpdateBillingDay } from "@/data/useBillingDay";
 
 const billingDay = useBillingDay();
 const update = useUpdateBillingDay();
 const pickedDate = ref("");
 const tomorrow = getTomorrow();
 
-const currentSetting = computed(() => {
-  const day = billingDay.data?.day ?? null;
-  return day ? `Your invoices fall due on ${describePaymentDate(day).toLowerCase()}` : "Your invoices fall due when each invoice is made";
-});
+// A day that is already set shows as its next date, in words, in the picker
+watch(
+  () => billingDay.data?.day,
+  (day) => {
+    pickedDate.value = day ? getNextBillingDate(day) : "";
+  },
+  { immediate: true },
+);
+
 const refusal = computed(() => {
-  if (update.error) return (update.error as { messages?: string[] }).messages?.[0] ?? "We couldn’t save your payment date. Please try again.";
-  return billingDay.data?.canChange === false ? billingDay.data.reason : "";
+  if (update.error) return (update.error as { messages?: string[] }).messages?.[0] ?? "We couldn’t save your billing date. Please try again.";
+  return billingDay.data?.canChange === false ? (billingDay.data.reason ?? "") : "";
 });
 
 // Picking a date saves its day of the month straight away
-async function save() {
-  if (!pickedDate.value || pickedDate.value < tomorrow) return;
-  const state = await update.submit({ day: getBillingDayFromDate(pickedDate.value) });
+async function save(date: string) {
+  if (!date || date < tomorrow) return;
+  const state = await update.submit({ day: getBillingDayFromDate(date) });
   if (state) billingDay.setData(state);
 }
 </script>
@@ -34,22 +40,21 @@ async function save() {
       <ListRow label="Transactions" icon="calendar" to="/portal/account/payments/transactions" />
       <ListRow label="Active Card" icon="card" to="/portal/account/payments/card" />
     </AppCard>
-    <AppCard class="mt-5">
-      <p class="text-sm font-bold text-primary">Payment date</p>
-      <p class="mt-1 text-sm text-stone-500">Choose your next available payment date.</p>
-      <input
+    <AppCard class="mt-5" data-testid="billing-date-card">
+      <p class="text-sm font-bold text-primary">Billing date</p>
+      <p class="mt-1 mb-4 text-sm text-stone-500">Choose your next available billing date.</p>
+      <AppDatePicker
+        id="billing-date"
         v-model="pickedDate"
-        type="date"
+        label="Billing date"
+        hide-label
+        placeholder="Choose your billing date"
         :min="tomorrow"
         :disabled="update.loading || billingDay.data?.canChange === false"
-        aria-label="Payment date"
-        data-testid="payment-date-input"
-        class="mt-4 min-h-12 w-full rounded-2xl border border-primary/12 bg-stone-50 px-4 text-sm text-primary outline-none focus:border-primary"
-        @change="save"
+        :error="refusal"
+        @update:model-value="save"
       />
       <p class="mt-2 text-xs text-stone-400">Today and past dates aren’t available.</p>
-      <p v-if="billingDay.data" class="mt-3 text-sm font-semibold text-primary" data-testid="payment-date-current">{{ currentSetting }}</p>
-      <p v-if="refusal" role="alert" class="mt-2 text-sm font-bold text-red-700" data-testid="payment-date-reason">{{ refusal }}</p>
     </AppCard>
   </ThumbPage>
 </template>
