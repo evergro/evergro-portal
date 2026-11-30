@@ -139,11 +139,14 @@ portal/
 │   │   ├── find-your-way-around.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
+│   │   ├── pay-an-invoice.md
+│   │   ├── see-and-download-your-invoices.md
 │   │   ├── see-whats-next-on-home.md
 │   │   ├── see-your-properties.md
 │   │   ├── see-your-visits.md
 │   │   ├── set-up-a-property.md
 │   │   ├── switch-customer.md
+│   │   ├── update-your-card.md
 │   │   └── update-your-profile.md
 │   ├── images/
 │   │   └── guides/
@@ -151,6 +154,16 @@ portal/
 │   │       ├── account-menu-laptop-light.webp
 │   │       ├── account-menu-phone-light.webp
 │   │       ├── account-phone-light.webp
+│   │       ├── card-check-notice-phone-light.webp
+│   │       ├── card-check-phone-light.webp
+│   │       ├── card-phone-light.webp
+│   │       ├── card-updated-phone-light.webp
+│   │       ├── checkout-details-phone-light.webp
+│   │       ├── checkout-laptop-light.webp
+│   │       ├── checkout-new-card-phone-light.webp
+│   │       ├── checkout-paid-phone-light.webp
+│   │       ├── checkout-phone-light.webp
+│   │       ├── checkout-subscription-phone-light.webp
 │   │       ├── customer-portal-users-desk-light.webp
 │   │       ├── home-laptop-light.webp
 │   │       ├── home-last-visit-phone-light.webp
@@ -181,6 +194,8 @@ portal/
 │   │       ├── subscription-service-address-desk-light.webp
 │   │       ├── switch-customer-menu-laptop-light.webp
 │   │       ├── switch-customer-phone-light.webp
+│   │       ├── transactions-laptop-light.webp
+│   │       ├── transactions-phone-light.webp
 │   │       └── visit-phone-light.webp
 │   ├── introduction/
 │   │   ├── how-it-works.md
@@ -198,6 +213,7 @@ portal/
 │   │   ├── access.spec.ts
 │   │   ├── customers.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
+│   │   ├── docs-screenshots-payments.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
@@ -205,6 +221,7 @@ portal/
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   ├── home.spec.ts
+│   │   ├── payments.spec.ts
 │   │   ├── profile.spec.ts
 │   │   ├── properties.spec.ts
 │   │   ├── root.spec.ts
@@ -250,6 +267,8 @@ portal/
 │   │   │   ├── useCustomers.ts
 │   │   │   ├── useHome.test.ts
 │   │   │   ├── useHome.ts
+│   │   │   ├── usePayments.test.ts
+│   │   │   ├── usePayments.ts
 │   │   │   ├── useProfile.test.ts
 │   │   │   ├── useProfile.ts
 │   │   │   ├── useProperties.test.ts
@@ -315,14 +334,16 @@ portal/
 │   │   │   └── __init__.py
 │   │   └── __init__.py
 │   ├── fixtures/
-│   │   └── custom_field.json
+│   │   ├── custom_field.json
+│   │   └── property_setter.json
 │   ├── overrides/
 │   │   ├── __init__.py
 │   │   └── subscription.py
 │   ├── patches/
 │   │   ├── __init__.py
 │   │   ├── copy_contact_profile_to_user.py
-│   │   └── set_access_notes_limit.py
+│   │   ├── set_access_notes_limit.py
+│   │   └── set_card_check_amount.py
 │   ├── public/
 │   │   ├── css/
 │   │   ├── images/
@@ -339,6 +360,7 @@ portal/
 │   │   ├── customer.py
 │   │   ├── home.py
 │   │   ├── password.py
+│   │   ├── payments.py
 │   │   ├── photo_sync.py
 │   │   ├── profile.py
 │   │   ├── profile_picture.py
@@ -354,13 +376,17 @@ portal/
 │   ├── tests/
 │   │   ├── __init__.py
 │   │   ├── e2e_seed.py
+│   │   ├── payment_utils.py
 │   │   ├── test_api_guard.py
 │   │   ├── test_boot.py
+│   │   ├── test_card_update.py
+│   │   ├── test_checkout_owner.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_home.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
+│   │   ├── test_payments.py
 │   │   ├── test_photo_sync.py
 │   │   ├── test_profile.py
 │   │   ├── test_profile_picture.py
@@ -368,6 +394,7 @@ portal/
 │   │   ├── test_routing.py
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py
+│   │   ├── test_subscription_checkout.py
 │   │   ├── test_subscription_override.py
 │   │   ├── test_visit_permissions.py
 │   │   ├── test_visits_api.py

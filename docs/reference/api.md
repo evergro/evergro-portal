@@ -240,6 +240,89 @@ The picture is turned upright, shrunk to at most 512 px a side and saved again w
 
 Response: `{"image": "<url>"}`, the same URL `get_profile` then returns. A refusal is `InvalidPicture` (HTTP 417).
 
+### get_payment_method
+
+`portal.api.portal.get_payment_method()`
+
+Returns the customer's one active card for **Account > Payments > Active Card**, or `null`. GET.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| none | | The customer comes from the session |
+
+Response: `PaymentCard` in `frontend/src/types/index.ts`, or `null`. With several active cards it returns the one marked `custom_default`, else the newest. `type` is the brand (`Visa`, `Mastercard`, or the brand Paystack sent, like `Verve`). `expiry` is `MM/YY`. `cardholder` is always empty, because Paystack does not send the name on the card. The `authorization_code` is never read or returned.
+
+```ts
+// frontend/src/data/usePayments.ts
+const card = usePaymentMethod();
+```
+
+### get_transactions
+
+`portal.api.portal.get_transactions()`
+
+Returns the customer's invoices and payments for **Transactions**, newest first. GET.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| none | | The customer comes from the session |
+
+Response: a list of `Transaction`. Invoices are submitted `Sales Invoice` rows, without credit notes: `amount` is `grand_total`, `status` is `Paid` (nothing outstanding), `Overdue` (past `due_date`) or `Due`. Payments are submitted `Payment Entry` rows of type Receive for the customer, always `Paid`, with `paid_amount`.
+
+### download_invoice
+
+`portal.api.portal.download_invoice(invoice)`
+
+Sends one invoice as a PDF file named `<invoice>.pdf`. GET, as a plain link, so the browser downloads it with the session cookie.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `invoice` | string | A submitted `Sales Invoice` of the active customer. Someone else's, a draft or a cancelled one gives `DoesNotExistError` (HTTP 404) |
+
+The PDF uses the **Sales Invoice** default print format, else Frappe's standard one.
+
+```ts
+// frontend/src/data/usePayments.ts
+const url = getInvoiceDownloadUrl("ACC-SINV-2026-00033");
+```
+
+### start_invoice_payment
+
+`portal.api.portal.start_invoice_payment(invoice)`
+
+Returns the checkout page for the whole outstanding amount of one invoice. POST. **Pay Current Invoice** and **Pay now** use it, and the portal shows the page in a frame.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `invoice` | string | Checked like `download_invoice`. A paid invoice gives `InvoiceAlreadyPaid` (HTTP 417) |
+
+Response: `{"url": "/paystack-checkout/<payment log>"}`. A second call reuses the open link, so a double tap makes one Payment Request. ERPNext only lets staff create a Payment Request, so after the ownership check `frappe_paystack.api.make_payment_link_for_owner` makes it as Administrator.
+
+### start_card_update
+
+`portal.api.portal.start_card_update()`
+
+Returns the card check that proves and saves a new card. POST. **Active Card** > **Update card** uses it and shows the page in a frame.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| none | | The customer comes from the session |
+
+Response: `{"url": "/paystack-checkout/<payment log>", "amount": 1.0}`. The amount is **Card check amount** in `Evergro Portal Settings`. An open card check for the same amount is reused. The log is linked to the `Customer` (no invoice) and always saves the card. When it is paid, `frappe_paystack` books an unallocated advance `Payment Entry`, and `portal.services.payments.keep_one_card` (on update of `Paystack Customer Authorization`) makes the new card the default and switches the others off.
+
+### The checkout page (frappe_paystack)
+
+The page is `frappe_paystack`'s `/paystack-checkout/<reference>`. With `?embed=1` it has no website navbar or footer, and it posts messages to the portal with `postMessage`, same origin only: `{source: "paystack-checkout", type: "height", height}`, `{type: "overlay", open}` while Paystack's window is open (the portal then makes the frame fill the screen) and `{type: "result", status: "paid", reference}`. `useCheckoutFrame` in `frontend/src/features/account/payments/` listens.
+
+When the logged-in user is a contact of the invoice's customer (ERPNext's `get_parents_for_user`), the page data also has `is_owner`, `owner_email`, `billing_address_parts` and `saved_cards` (`name`, `brand`, `last4`, `expiry`, never the code). A guest with the link gets none of them. Two methods are only for that owner:
+
+| Method | What it does |
+| :--- | :--- |
+| `frappe_paystack.api.pay_with_saved_card(reference, authorization)` | POST. Charges the owner's saved card for the link on the server, with no Paystack window. Refuses a guest, another customer's user or card, a paid invoice, and a second charge while the first waits for Paystack's webhook. A decline gives "The saved card was declined: …" |
+| `frappe_paystack.api.start_payment_attempt(reference)` | POST, guest. Called before Paystack's window opens. Asks Paystack about the link's last reference: paid is booked as the webhook would and returns `{"paid": 1}`; failed or abandoned returns the next reference (`name-2`, `name-3`); still processing is refused. The log name stays in `metadata.reference` |
+| `frappe_paystack.api.confirm_payment_attempt(reference)` | POST, guest. Called when Paystack reports success. Books the payment at once if Paystack confirms it, so a saved card or a paid invoice does not wait for the webhook. Never books twice |
+| `frappe_paystack.api.update_payer_details(reference, email, mobile, address_line1, city, pincode)` | POST. Saves the email and mobile on the customer's primary `Contact` (and its copy on `Customer`) and the billing `Address`. An address that is also the preferred shipping address gets a new billing address instead. Refuses a bad email or an empty street or city with `InvalidPayerDetails` |
+
 ## Other methods today
 
 These exist but the screens do not use them yet. They return their own shapes, not the types, and later specs replace them.
@@ -247,9 +330,6 @@ These exist but the screens do not use them yet. They return their own shapes, n
 | Method | What it returns today |
 | :--- | :--- |
 | `get_private_image(doctype, name)` | The private photo of the logged-in `User` (`doctype=User`, no name needed) or of one of the customer's `Address` records. Anything else is refused. `get_profile` adds `&v=` and a short hash of the file, so a new photo gets a new URL and the browser does not show the old one |
-| `get_invoices()` | Submitted sales invoices, newest first |
-| `get_payment_methods()` | Active saved cards. Planned to become `get_payment_method()`, one card ([spec 009](../../specs/009-payments.md)) |
-| `set_default_payment_method(name)`, `remove_payment_method(name)` | Card changes. Planned for removal ([spec 009](../../specs/009-payments.md)) |
 
 ## Related pages
 

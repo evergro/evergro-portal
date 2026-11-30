@@ -1,0 +1,17 @@
+[
+ {
+  "doc_type": "Sales Invoice",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "allocate_advances_automatically",
+  "is_system_generated": 0,
+  "modified": "2026-11-30 01:00:00.000000",
+  "module": "Evergro",
+  "name": "Sales Invoice-allocate_advances_automatically-default",
+  "property": "default",
+  "property_type": "Text",
+  "row_name": null,
+  "value": "1"
+ }
+]

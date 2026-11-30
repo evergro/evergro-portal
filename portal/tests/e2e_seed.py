@@ -4,6 +4,7 @@ Run: bench --site evergro.local execute portal.tests.e2e_seed.seed_schedule
 For the profile and password tests: bench --site evergro.local execute portal.tests.e2e_seed.seed_profile
 For switching customer and the account screenshots: bench --site evergro.local execute portal.tests.e2e_seed.seed_accounts
 For the properties tests, after seed_schedule: bench --site evergro.local execute portal.tests.e2e_seed.seed_properties
+For the payments tests, after seed_schedule: bench --site evergro.local execute portal.tests.e2e_seed.seed_payments
 To give an existing test customer demo visits as well:
 bench --site evergro.local execute portal.tests.e2e_seed.seed_customer_visits --kwargs "{'customer': 'Gomolemo'}"
 The logins' passwords come from E2E_CUSTOMER_PASSWORD and E2E_OTHER_PASSWORD, so none is stored in the repo.
@@ -41,6 +42,7 @@ SECOND_ADDRESS = {"address_line1": "8 Oxford Road", "address_line2": "Rosebank"}
 GARDEN_SERVICE = "Garden Care"
 GARDEN_PLAN = "Monthly Garden Care R600"
 ACCESS_NOTES = "Gate code 4521. The dog is friendly. Please close the side gate."
+DEMO_INVOICE_REMARKS = "E2E demo invoice"
 # More than the Playwright workers times the spec files that share one demo login
 DEMO_SIMULTANEOUS_SESSIONS = 50
 
@@ -145,6 +147,42 @@ def make_lawn_png() -> bytes:
 	buffer = io.BytesIO()
 	image.save(buffer, format="PNG")
 	return buffer.getvalue()
+
+
+def seed_payments():
+	"""The schedule customer's one Visa card ending 4242, and three invoices: paid, overdue and due.
+
+	Running it again replaces the card. The invoices are made once, because submitted invoices stay in the books,
+	and a new due one is added when all are paid."""
+	from portal.tests.payment_utils import make_card
+
+	if not frappe.db.exists("Customer", CUSTOMER):
+		frappe.throw(f"Run seed_schedule first: {CUSTOMER} does not exist.")
+	frappe.db.delete("Paystack Customer Authorization", {"customer": CUSTOMER})
+	card = make_card(CUSTOMER, "4242", default=1)
+	invoices = get_demo_invoices()
+	frappe.db.commit()
+	return {"customer": CUSTOMER, "card": card, "invoices": invoices}
+
+
+def get_demo_invoices() -> list[str]:
+	from portal.tests.payment_utils import make_invoice, pay_invoice
+
+	existing = frappe.get_all(
+		"Sales Invoice",
+		filters={"customer": CUSTOMER, "remarks": DEMO_INVOICE_REMARKS, "docstatus": 1},
+		fields=["name", "outstanding_amount"],
+	)
+	if existing:
+		# A hand check may have paid them all: the checkout tests need one unpaid invoice
+		if all(row.outstanding_amount <= 0 for row in existing):
+			existing.append(frappe._dict(name=make_invoice(CUSTOMER, 800, remarks=DEMO_INVOICE_REMARKS)))
+		return [row.name for row in existing]
+	paid = make_invoice(CUSTOMER, 800, days_ago=40, remarks=DEMO_INVOICE_REMARKS)
+	pay_invoice(paid)
+	overdue = make_invoice(CUSTOMER, 800, days_ago=20, remarks=DEMO_INVOICE_REMARKS)
+	due = make_invoice(CUSTOMER, 800, days_ago=0, remarks=DEMO_INVOICE_REMARKS)
+	return [paid, overdue, due]
 
 
 def prepare_demo_login(email: str, password_variable: str) -> None:

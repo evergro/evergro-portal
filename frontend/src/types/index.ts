@@ -77,31 +77,12 @@ export interface Transaction {
   type: "Invoice" | "Payment";
 }
 
+// type is the card brand. Paystack also has brands such as Verve, so it is not limited to Visa and Mastercard
 export interface PaymentCard {
-  type: "Visa" | "Mastercard";
+  type: string;
   last4: string;
   expiry: string;
   cardholder: string;
-}
-
-export interface CheckoutLineItem {
-  id: string;
-  name: string;
-  description: string;
-  quantity: number;
-  unitPrice: number;
-}
-
-export interface CheckoutOrder {
-  invoiceNumber: string;
-  propertyAddress: string;
-  billingAddress: string;
-  serviceDate: string;
-  customer: Customer;
-  lineItems: CheckoutLineItem[];
-  discountLabel: string;
-  discountAmount: number;
-  savedCards: PaymentCard[];
 }
 
 export interface NotificationSettings {

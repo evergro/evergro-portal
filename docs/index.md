@@ -26,11 +26,14 @@ The Evergro Portal is the customer app for Evergro Landscapers. Customers log in
 | [Update your profile](guides/update-your-profile.md) | Customers |
 | [Change your password](guides/change-your-password.md) | Customers |
 | [See your properties](guides/see-your-properties.md) | Customers |
+| [See and download your invoices](guides/see-and-download-your-invoices.md) | Customers |
+| [Pay an invoice](guides/pay-an-invoice.md) | Customers |
+| [Update your card](guides/update-your-card.md) | Customers |
 | [Link a login to a customer](guides/link-a-login-to-a-customer.md) | Staff, in Desk |
 | [Add a service visit](guides/add-a-service-visit.md) | Staff, in Desk |
 | [Set up a property](guides/set-up-a-property.md) | Staff, in Desk |
 
-Guides for the other screens (support, payments and so on) are written when each screen gets real data, in specs 009 to 012.
+Guides for the other screens (support, referrals and so on) are written when each screen gets real data, in specs 009 to 012.
 
 ## Related pages
 

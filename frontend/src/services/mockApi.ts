@@ -1,5 +1,4 @@
 import type {
-  CheckoutOrder,
   Customer,
   HomeData,
   NotificationSettings,
@@ -158,40 +157,6 @@ const card: PaymentCard = {
   cardholder: "THANDI MOKOENA",
 }
 
-const checkoutOrder: CheckoutOrder = {
-  invoiceNumber: "INV-1048",
-  propertyAddress: "24 Jacaranda Lane, Parkview",
-  billingAddress: "24 Jacaranda Lane, Parkview, Johannesburg, 2193",
-  serviceDate: "20 June 2025",
-  customer,
-  lineItems: [
-    {
-      id: "garden-care",
-      name: "Pro Garden Care",
-      description: "Complete lawn and garden service",
-      quantity: 1,
-      unitPrice: 850,
-    },
-    {
-      id: "hedge-trim",
-      name: "Hedge shaping",
-      description: "Front and side boundary hedges",
-      quantity: 1,
-      unitPrice: 280,
-    },
-    {
-      id: "waste",
-      name: "Green waste removal",
-      description: "Collection and responsible disposal",
-      quantity: 1,
-      unitPrice: 120,
-    },
-  ],
-  discountLabel: "Neighbourhood loyalty",
-  discountAmount: 125,
-  savedCards: [card],
-}
-
 const notificationDefaults: NotificationSettings = {
   reminders: true,
   completed: true,
@@ -240,9 +205,6 @@ export const getProperty = (id: string) =>
   wait(properties.find((property) => property.id === id))
 export const getTransactions = () => wait(transactions)
 export const getActiveCard = () => wait(card)
-export const getCheckoutOrder = () => wait(checkoutOrder)
-export const payCheckoutOrder = (invoiceNumber: string) =>
-  wait({ invoiceNumber, status: "Paid" as const })
 export const getNotificationSettings = () => wait(notificationDefaults)
 export const saveNotificationSettings = (settings: NotificationSettings) =>
   wait(settings)
