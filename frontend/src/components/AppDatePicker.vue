@@ -12,6 +12,8 @@ const props = defineProps<{
   error?: string;
   disabled?: boolean;
   hideLabel?: boolean;
+  // Words shown in place of the picked date (the billing day, for example)
+  displayText?: string;
 }>();
 const model = defineModel<string>({ default: "" });
 
@@ -37,11 +39,12 @@ const inputClass =
           class="flex items-center justify-between text-left"
           @click="setOpen(!open)"
         >
-          <span :class="displayLabel ? 'text-stone-900' : 'text-stone-400'">{{ displayLabel || props.placeholder }}</span>
+          <span :class="displayLabel ? 'text-stone-900' : 'text-stone-400'">{{ (displayLabel && props.displayText) || displayLabel || props.placeholder }}</span>
           <AppIcon name="calendar" :size="18" class="shrink-0 text-primary" />
         </button>
       </template>
     </DatePicker>
     <span :id="`${props.id}-error`" class="mt-1.5 block text-xs font-semibold text-red-700" role="alert">{{ props.error }}</span>
+    <slot name="note" />
   </div>
 </template>

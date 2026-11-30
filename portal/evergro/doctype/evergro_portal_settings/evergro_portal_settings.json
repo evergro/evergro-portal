@@ -57,8 +57,8 @@
    "reqd": 1
   },
   {
-   "default": "30",
-   "description": "How many days a customer must wait before they change their payment date again.",
+   "default": "0",
+   "description": "How many days a customer must wait before they change their payment date again. 0 means no limit.",
    "fieldname": "billing_day_change_interval_days",
    "fieldtype": "Int",
    "label": "Billing day change interval (days)",

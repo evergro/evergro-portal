@@ -39,6 +39,11 @@ export function describePaymentDate(day: number | null): string {
   return day === END_OF_MONTH ? "The last day of every month" : `The ${getOrdinal(day)} of every month`;
 }
 
+// "1st of the month", or "Last day of the month" for the stored end of month day
+export function describeBillingDay(day: number): string {
+  return day === END_OF_MONTH ? "Last day of the month" : `${getOrdinal(day)} of the month`;
+}
+
 // The billing day for a date picked as YYYY-MM-DD. Read from the text, so no time zone can move the day
 export function getBillingDayFromDate(isoDate: string): number {
   const day = Number(isoDate.slice(8, 10));

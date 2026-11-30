@@ -12,27 +12,27 @@ To find it: **Account** > **Payments** (`/portal/account/payments`), the **Billi
 
 ## 2. See your billing date
 
-The picker shows your next billing date in words, for example "15 December 2026", or the last day of the month when you chose the end of the month. It says "Choose your billing date" when no day is set yet.
+The picker shows your billing day in words: "1st of the month", "15th of the month", or "Last day of the month" when you chose the end of the month. It says "Choose your billing date" when no day is set yet.
 
 ## 3. Change it
 
 1. Tap the picker and pick a date from tomorrow onwards. Today and past dates are not available.
-2. The portal saves it at once. Only the day of the month counts: pick the 15th of any month and your invoices fall due on the 15th of every month.
+2. The portal saves it at once and shows the day in words. Only the day of the month counts: pick the 15th of any month and your invoices fall due on the 15th of every month.
 3. The 29th, 30th and 31st mean the **last day of the month**. Your invoices then fall due on the 28th, 29th, 30th or 31st, whichever is that month's last day. The 1st means the start of the month.
 
 Invoices made from now on are due on this day. Invoices you already have keep their date, so a change never moves an unpaid invoice later.
 
-<img src="../images/guides/billing-date-phone-light.webp" alt="Payments on a phone: the list of Pay Current Invoice, Transactions and Active Card, and below it the Billing date card with the date 15 December 2026 in the date picker">
+<img src="../images/guides/billing-date-phone-light.webp" alt="Payments on a phone: the list of Pay Current Invoice, Transactions and Active Card, and below it the Billing date card with "15th of the month" in the date picker">
 
 <img src="../images/guides/billing-date-picker-phone-light.webp" alt="The Billing date picker open on a phone, a calendar for December 2026 with the 15th highlighted">
 
 ## 4. When you cannot change it
 
-The picker is disabled and the reason shows under it:
+The picker is disabled and a short note shows under it:
 
 - No saved card: "Save a card first. Your card is charged on your billing date."
 - An overdue invoice: "Pay your overdue invoice first, then change your billing date."
-- You changed it recently: "You can change it again on …". The wait is **Billing day change interval (days)** in **Evergro Portal Settings** (30 by default). Choosing a day for the first time does not wait.
+- You changed it recently: "You can change it again on …". The wait is **Billing day change interval (days)** in **Evergro Portal Settings**. It is 0 for now, which means no wait: you can change your day as often as you like. Choosing a day for the first time never waits.
 
 
 ## 5. For staff

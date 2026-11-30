@@ -1,7 +1,7 @@
 import { setConfig } from "frappe-ui";
 import { describe, expect, it, vi } from "vitest";
 import type { BillingDay } from "@/types";
-import { describePaymentDate, getBillingDayFromDate, getNextBillingDate, getOrdinal, getTomorrow, useBillingDay, useUpdateBillingDay } from "./useBillingDay";
+import { describeBillingDay, describePaymentDate, getBillingDayFromDate, getNextBillingDate, getOrdinal, getTomorrow, useBillingDay, useUpdateBillingDay } from "./useBillingDay";
 
 describe("useBillingDay", () => {
   it("reads the day from get_billing_day with GET", async () => {
@@ -78,5 +78,23 @@ describe("getNextBillingDate", () => {
     expect(getNextBillingDate(31, new Date(2026, 10, 30))).toBe("2026-11-30");
     expect(getNextBillingDate(31, new Date(2027, 1, 10))).toBe("2027-02-28");
     expect(getNextBillingDate(31, new Date(2028, 1, 29))).toBe("2028-02-29");
+  });
+});
+
+describe("describeBillingDay", () => {
+  it("words the day with its ordinal", () => {
+    expect([1, 2, 3, 11, 15, 22, 28].map(describeBillingDay)).toEqual([
+      "1st of the month",
+      "2nd of the month",
+      "3rd of the month",
+      "11th of the month",
+      "15th of the month",
+      "22nd of the month",
+      "28th of the month",
+    ]);
+  });
+
+  it("calls the stored 31 the last day of the month", () => {
+    expect(describeBillingDay(31)).toBe("Last day of the month");
   });
 });

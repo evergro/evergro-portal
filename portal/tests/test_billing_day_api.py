@@ -5,6 +5,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
 from portal.api.portal import get_billing_day, update_billing_day
+from portal.patches import set_no_billing_day_limit
 from portal.services.billing_day import END_OF_MONTH
 from portal.tests.payment_utils import make_card, make_invoice
 from portal.tests.utils import get_type_keys, make_customer_with_login
@@ -17,6 +18,9 @@ class BillingDayTestCase(FrappeTestCase):
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
+
+	def set_interval(self, days):
+		frappe.db.set_single_value("Evergro Portal Settings", "billing_day_change_interval_days", days)
 
 	def set_day(self, day=None, changed_on=None):
 		frappe.db.set_value(
@@ -73,6 +77,7 @@ class TestLimits(BillingDayTestCase):
 		self.assertTrue(get_billing_day()["canChange"])
 
 	def test_recent_change_says_when_it_is_allowed_again(self):
+		self.set_interval(30)
 		make_card(self.customer)
 		self.set_day(25, changed_on=add_days(nowdate(), -10))
 		frappe.set_user(self.email)
@@ -81,6 +86,7 @@ class TestLimits(BillingDayTestCase):
 		self.assertEqual(state["nextChangeOn"], add_days(nowdate(), 20))
 
 	def test_old_change_can_change_again(self):
+		self.set_interval(30)
 		make_card(self.customer)
 		self.set_day(25, changed_on=add_days(nowdate(), -30))
 		frappe.set_user(self.email)
@@ -130,7 +136,18 @@ class TestUpdateBillingDay(BillingDayTestCase):
 		frappe.set_user(self.email)
 		self.assertRaises(frappe.ValidationError, update_billing_day, day=12)
 
+	def test_no_interval_means_no_limit(self):
+		self.set_interval(0)
+		make_card(self.customer)
+		frappe.set_user(self.email)
+		update_billing_day(day=12)
+		self.assertEqual(update_billing_day(day=13)["day"], 13)
+		state = get_billing_day()
+		self.assertTrue(state["canChange"])
+		self.assertIsNone(state["reason"])
+
 	def test_a_second_change_inside_the_interval_is_refused_with_the_date(self):
+		self.set_interval(30)
 		make_card(self.customer)
 		frappe.set_user(self.email)
 		update_billing_day(day=12)
@@ -160,3 +177,17 @@ class TestUpdateBillingDay(BillingDayTestCase):
 		frappe.set_user(self.email)
 		update_billing_day(day=15)
 		self.assertFalse(frappe.db.get_value("Customer", other, "custom_billing_day"))
+
+
+class TestNoLimitPatch(FrappeTestCase):
+	def run_patch_with(self, days):
+		frappe.db.set_single_value("Evergro Portal Settings", "billing_day_change_interval_days", days)
+		for _ in range(2):
+			set_no_billing_day_limit.execute()
+		return frappe.db.get_single_value("Evergro Portal Settings", "billing_day_change_interval_days")
+
+	def test_the_old_default_becomes_no_limit(self):
+		self.assertEqual(self.run_patch_with(30), 0)
+
+	def test_a_value_the_owner_chose_stays(self):
+		self.assertEqual(self.run_patch_with(14), 14)

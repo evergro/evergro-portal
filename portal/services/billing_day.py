@@ -64,9 +64,10 @@ def has_overdue_invoice(customer: str) -> bool:
 def get_next_change_date(customer: str):
 	"""The first day the customer may change the day again, or None when they may now."""
 	changed_on = frappe.db.get_value("Customer", customer, CHANGED_ON_FIELD)
-	if not changed_on:
-		return None
 	interval = flt(frappe.get_single(payments.SETTINGS).billing_day_change_interval_days)
+	# 0 means no limit (owner, 2026-11-30)
+	if not changed_on or interval <= 0:
+		return None
 	allowed_on = add_days(changed_on, int(interval))
 	return allowed_on if getdate(allowed_on) > getdate(nowdate()) else None
 
