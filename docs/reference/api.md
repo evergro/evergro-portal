@@ -373,6 +373,22 @@ Response: `Support` in `frontend/src/types/index.ts`: `phone` (the default compa
 
 The same two numbers for guests on the promo pages. GET, open to guests because the pages are public, limited to 30 calls a minute for each IP address. It returns only `phone` and `whatsapp`.
 
+## Rollout (staff)
+
+Both methods need the `System Manager` role and take `customers` as a JSON list of customer names.
+
+### invite_customers
+
+`portal.api.rollout.invite_customers(customers, resend=0)`
+
+POST. Gives each customer a login and one invite email. Returns a list of `{customer, outcome, message?}` in the order given. `outcome` is `Invited`, `Invite sent again`, `Linked to an existing login`, `Already invited`, `Already active`, `No email`, `Not found` or `Failed` (with `message`). One failure does not stop the others.
+
+### get_rollout_status
+
+`portal.api.rollout.get_rollout_status(customers)`
+
+GET. The rows of the Portal Rollout report for those customers: `customer`, `customer_name`, `mobile_no`, `email`, `is_subscriber`, `upcoming_visits`, `next_visit`, `has_card`, `status`. It never returns the card code.
+
 ## Other methods today
 
 These exist but the screens do not use them yet. They return their own shapes, not the types, and later specs replace them.

@@ -60,6 +60,7 @@ Styling is Tailwind 3 with the `frappe-ui` preset (`tailwind.config.js`). Brand 
 | Hooks | `portal/hooks.py` | Home page, route rules, fixtures, `Service Visit` permission hooks, the shared-doctype check after install and migrate |
 | Pages | `portal/www/` | Landing, login and the host page for the Vue app |
 | API | `portal/api/portal.py` | Thin whitelisted methods for logged-in customers |
+| Rollout API | `portal/api/rollout.py` | Staff only (System Manager): `invite_customers` and `get_rollout_status`. `services/rollout.py` works out each customer's status and sends the invites, one savepoint per customer (spec 017) |
 | Guest API | `portal/api/promo.py` (planned, spec 013) | Rate-limited methods for the promo flow |
 | Services | `portal/services/<topic>.py` | The logic behind each method, one file per topic. `visits.py` lists and reads visits, `visit_budget.py` (`VisitBudget`) works out budgeted and actual man-hours for the `Service Visit` controller, `billing_day.py` holds the customer's payment date: the next billing date (31 means the last day of the month), the limits on changing it, and the `Sales Invoice` `before_validate` hook that sets the due date of a new subscription invoice (spec 016). `support.py` reads the office phone and WhatsApp numbers of the default company for `get_support` and the guest method `get_public_support` in `portal/api/promo.py` (spec 012) |
 | Overrides | `portal/overrides/subscription.py` | Fixes **Cancel Subscription** on ERPNext v15 (it compared a text date with a date). Remove when ERPNext fixes it |
@@ -140,6 +141,7 @@ portal/
 │   │   ├── choose-your-payment-date.md
 │   │   ├── find-your-way-around.md
 │   │   ├── get-help.md
+│   │   ├── invite-customers-to-the-portal.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── pay-an-invoice.md
@@ -185,6 +187,7 @@ portal/
 │   │       ├── notifications-email-phone-light.webp
 │   │       ├── notifications-phone-light.webp
 │   │       ├── password-phone-light.webp
+│   │       ├── portal-rollout-report-light.webp
 │   │       ├── profile-birthday-phone-light.webp
 │   │       ├── profile-laptop-light.webp
 │   │       ├── profile-phone-error-light.webp
@@ -344,7 +347,8 @@ portal/
 │   ├── api/
 │   │   ├── __init__.py
 │   │   ├── portal.py
-│   │   └── promo.py
+│   │   ├── promo.py
+│   │   └── rollout.py
 │   ├── config/
 │   │   └── __init__.py
 │   ├── evergro/
@@ -356,10 +360,12 @@ portal/
 │   │   │   ├── service_visit_task/
 │   │   │   └── __init__.py
 │   │   ├── report/
-│   │   │   └── portal_rollout/
+│   │   │   ├── portal_rollout/
+│   │   │   └── __init__.py
 │   │   └── __init__.py
 │   ├── fixtures/
 │   │   ├── custom_field.json
+│   │   ├── email_template.json
 │   │   └── property_setter.json
 │   ├── overrides/
 │   │   ├── __init__.py
@@ -369,12 +375,15 @@ portal/
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── set_access_notes_limit.py
 │   │   ├── set_card_check_amount.py
-│   │   └── set_no_billing_day_limit.py
+│   │   ├── set_no_billing_day_limit.py
+│   │   └── set_password_link_expiry.py
 │   ├── public/
 │   │   ├── css/
 │   │   ├── images/
 │   │   │   ├── Logo Landscape Black.png
 │   │   │   └── Logo Landscape White.png
+│   │   ├── js/
+│   │   │   └── customer_list.js
 │   │   └── portal/
 │   │       ├── .vite/
 │   │       ├── assets/
@@ -392,6 +401,7 @@ portal/
 │   │   ├── profile.py
 │   │   ├── profile_picture.py
 │   │   ├── properties.py
+│   │   ├── rollout.py
 │   │   ├── serializers.py
 │   │   ├── support.py
 │   │   ├── visit_budget.py
@@ -405,6 +415,7 @@ portal/
 │   │   ├── __init__.py
 │   │   ├── e2e_seed.py
 │   │   ├── payment_utils.py
+│   │   ├── rollout_utils.py
 │   │   ├── test_api_guard.py
 │   │   ├── test_billing_day.py
 │   │   ├── test_billing_day_api.py
@@ -422,6 +433,9 @@ portal/
 │   │   ├── test_profile.py
 │   │   ├── test_profile_picture.py
 │   │   ├── test_properties.py
+│   │   ├── test_rollout.py
+│   │   ├── test_rollout_api.py
+│   │   ├── test_rollout_invite.py
 │   │   ├── test_routing.py
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py

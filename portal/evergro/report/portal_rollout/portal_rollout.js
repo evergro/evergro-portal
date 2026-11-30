@@ -1,5 +1,6 @@
 frappe.query_reports["Portal Rollout"] = {
 	filters: [
+		{ fieldname: "customer", label: __("Customer"), fieldtype: "Link", options: "Customer" },
 		{
 			fieldname: "status",
 			label: __("Status"),

@@ -61,3 +61,41 @@ class TestRolloutStatus(FrappeTestCase):
 		from portal.services import rollout
 
 		self.assertNotIn("authorization_code", inspect.getsource(rollout))
+
+
+class TestRolloutVisitsAndCard(FrappeTestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+
+	def test_a_staff_visit_shows_in_the_report_and_the_customers_schedule(self):
+		from frappe.utils import add_days, nowdate
+
+		from portal.services import visits
+		from portal.tests.utils import make_customer_with_login
+		from portal.tests.visit_utils import make_address, make_service_item, make_visit
+
+		customer = make_customer_with_login("rollout-visits@example.com", "Rollout Visits")
+		make_service_item("Test Garden Care")
+		address = make_address(customer, "3 Plane Street")
+		soon, later = add_days(nowdate(), 3), add_days(nowdate(), 10)
+		for date in (later, soon):
+			make_visit(customer, address, scheduled_date=date, service="Test Garden Care")
+		make_visit(customer, address, scheduled_date=add_days(nowdate(), -3), service="Test Garden Care")
+		row = get_rollout_rows([customer])[0]
+		self.assertEqual((row["upcoming_visits"], str(row["next_visit"])), (2, soon))
+		self.assertEqual(len(visits.list_visits(customer)), 3)
+
+	def test_a_customer_without_visits_has_none(self):
+		customer = make_customer("Rollout Novisits", "rollout-novisits@example.com")
+		row = get_rollout_rows([customer])[0]
+		self.assertEqual((row["upcoming_visits"], row["next_visit"]), (0, None))
+
+	def test_the_saved_card_is_a_yes_or_no(self):
+		from portal.tests.payment_utils import make_card
+
+		customer = make_customer("Rollout Card", "rollout-card@example.com")
+		self.assertFalse(get_rollout_rows([customer])[0]["has_card"])
+		make_card(customer)
+		row = get_rollout_rows([customer])[0]
+		self.assertIs(row["has_card"], True)
+		self.assertNotIn("authorization_code", row)

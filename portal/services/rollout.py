@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from frappe.utils import get_url, validate_email_address
+from frappe.utils import get_url, nowdate, validate_email_address
 
 NO_EMAIL = "No email"
 READY = "Ready to invite"
@@ -27,6 +27,8 @@ def get_rollout_rows(customers: list[str] | None = None, subscribers_only: bool 
 	emails = get_primary_emails([record.customer_primary_contact for record in records])
 	logins = get_logins(names)
 	subscribers = get_subscribers(names)
+	visits = get_upcoming_visits(names)
+	card_holders = get_card_holders(names)
 	rows = [
 		{
 			"customer": record.name,
@@ -34,6 +36,9 @@ def get_rollout_rows(customers: list[str] | None = None, subscribers_only: bool 
 			"mobile_no": record.mobile_no or "",
 			"email": emails.get(record.customer_primary_contact, ""),
 			"is_subscriber": record.name in subscribers,
+			"upcoming_visits": visits.get(record.name, {}).get("count", 0),
+			"next_visit": visits.get(record.name, {}).get("next_date"),
+			"has_card": record.name in card_holders,
 			"status": get_status(
 				emails.get(record.customer_primary_contact, ""), logins.get(record.name, [])
 			),
@@ -90,6 +95,28 @@ def get_subscribers(customers: list[str]) -> set[str]:
 				"status": ["in", LIVE_SUBSCRIPTION_STATUSES],
 			},
 			pluck="party",
+		)
+	)
+
+
+def get_upcoming_visits(customers: list[str]) -> dict[str, dict]:
+	"""Per customer: how many visits are still to come and the date of the next one."""
+	records = frappe.get_all(
+		"Service Visit",
+		filters={"customer": ["in", customers], "status": "Upcoming", "scheduled_date": [">=", nowdate()]},
+		fields=["customer", "count(name) as count", "min(scheduled_date) as next_date"],
+		group_by="customer",
+	)
+	return {record.customer: {"count": record["count"], "next_date": record.next_date} for record in records}
+
+
+def get_card_holders(customers: list[str]) -> set[str]:
+	"""Customers with an active saved card. Only the customer field is read, never the card code."""
+	return set(
+		frappe.get_all(
+			"Paystack Customer Authorization",
+			filters={"customer": ["in", customers], "active": 1},
+			pluck="customer",
 		)
 	)
 
