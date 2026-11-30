@@ -221,6 +221,8 @@ def send_invite_again(customer: str) -> str:
 
 def send_invite(user) -> None:
 	"""Frappe's own welcome mail with a new set-password link, in Evergro's words, queued."""
+	# Saving gives a login made before the redirect rule its portal redirect (portal.routing.set_portal_redirect)
+	user.save(ignore_permissions=True)
 	user.send_login_mail(
 		_("Your Evergro Landscapers portal"),
 		"new_user",

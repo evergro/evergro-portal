@@ -40,4 +40,4 @@ Add `'resend': True` to send again.
 
 ## 5. What the customer does
 
-They open the email, choose a password, and log in at `/login`. The card link takes them to **Account > Payments** to save a card.
+They open the email and choose a password, and the portal opens straight away (staff go to Desk instead). Later they log in at `/login`. The card link takes them to **Account > Payments** to save a card.
