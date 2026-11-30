@@ -113,7 +113,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Item` | `custom_target_hourly_rate` | Currency | Target revenue for each man-hour for that service | 006 |
 | `Company` | `custom_google_review_url` | Data (URL) | Where **Rate us** sends a customer after a completed visit. No standard field holds a review link | 006 |
 | `Company` | `custom_default_target_hourly_rate` | Currency | Company-wide target revenue for each man-hour, used when the service has none | 006 |
-| `Customer` | `custom_billing_day` | Select, 1 to 28 or blank | The one day of the month all the customer's subscription invoices fall due. ERPNext has no per-customer billing day: Payment Terms count days after the invoice, not a day of the month | 016 |
+| `Customer` | `custom_billing_day` | Select, 1 to 28, 31 or blank. 31 means the last day of the month (owner, 2026-11-30; the customer picking the 29th, 30th or 31st gets it) | The one day of the month all the customer's subscription invoices fall due. ERPNext has no per-customer billing day: Payment Terms count days after the invoice, not a day of the month | 016 |
 | `Customer` | `custom_billing_day_changed_on` | Date, read only | When the customer last changed the billing day in the portal, for the change limit. Set by `update_billing_day` only, so an agent's Desk change does not count | 016 |
 
 ## Roles and permissions

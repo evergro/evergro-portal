@@ -7,17 +7,26 @@ from frappe.utils import add_days, add_months, flt, format_date, getdate, nowdat
 from portal.services import payments
 
 BILLING_DAY_FIELD = "custom_billing_day"
+# The customer's days are 1 to 28. END_OF_MONTH stands for the last day of any month, so the Select
+# field needs no 29 or 30 and February needs no special case (owner, 2026-11-30)
 LAST_BILLING_DAY = 28
+END_OF_MONTH = 31
 CHANGED_ON_FIELD = "custom_billing_day_changed_on"
+
+
+def get_due_date_in_month(any_date, day: int):
+	"""The billing day in the month of any_date. The end of month day, or a day the month lacks, is its last day."""
+	last_day = calendar.monthrange(any_date.year, any_date.month)[1]
+	return any_date.replace(day=min(day, last_day))
 
 
 def next_billing_date(posting_date, day: int):
 	"""The first date on or after posting_date that falls on the billing day."""
 	posting_date = getdate(posting_date)
-	if posting_date.day <= day:
-		return posting_date.replace(day=day)
-	next_month = add_months(posting_date.replace(day=1), 1)
-	return next_month.replace(day=min(day, calendar.monthrange(next_month.year, next_month.month)[1]))
+	due_date = get_due_date_in_month(posting_date, day)
+	if posting_date <= due_date:
+		return due_date
+	return get_due_date_in_month(add_months(posting_date.replace(day=1), 1), day)
 
 
 def get_billing_day(customer: str) -> int | None:
@@ -92,9 +101,12 @@ def update_billing_day(customer: str, day) -> dict:
 	try:
 		day = int(day)
 	except (TypeError, ValueError):
-		frappe.throw(_("Choose a day from 1 to {0}.").format(LAST_BILLING_DAY))
-	if not 1 <= day <= LAST_BILLING_DAY:
-		frappe.throw(_("Choose a day from 1 to {0}.").format(LAST_BILLING_DAY))
+		frappe.throw(_("Choose a day from 1 to {0}.").format(END_OF_MONTH))
+	if not 1 <= day <= END_OF_MONTH:
+		frappe.throw(_("Choose a day from 1 to {0}.").format(END_OF_MONTH))
+	# The 29th, 30th and 31st all mean the end of the month
+	if day > LAST_BILLING_DAY:
+		day = END_OF_MONTH
 	reason = get_block_reason(customer)
 	if reason:
 		frappe.throw(reason)

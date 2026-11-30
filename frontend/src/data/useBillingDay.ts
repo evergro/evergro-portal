@@ -30,7 +30,24 @@ export function getOrdinal(day: number): string {
   return `${day}${isTeen ? "th" : (SUFFIXES[day % 10] ?? "th")}`;
 }
 
-// "The 25th of every month", or what the customer gets when no day is set
+// The server stores 31 for the end of the month. The 29th, 30th and 31st all mean it
+export const END_OF_MONTH = 31;
+
+// "The 25th of every month", "The last day of every month", or what the customer gets when no day is set
 export function describePaymentDate(day: number | null): string {
-  return day ? `The ${getOrdinal(day)} of every month` : "When each invoice is made";
+  if (!day) return "When each invoice is made";
+  return day === END_OF_MONTH ? "The last day of every month" : `The ${getOrdinal(day)} of every month`;
+}
+
+// The billing day for a date picked as YYYY-MM-DD. Read from the text, so no time zone can move the day
+export function getBillingDayFromDate(isoDate: string): number {
+  const day = Number(isoDate.slice(8, 10));
+  return day > 28 ? END_OF_MONTH : day;
+}
+
+// The first date a customer can pick, as YYYY-MM-DD in their own time zone
+export function getTomorrow(now: Date = new Date()): string {
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
 }

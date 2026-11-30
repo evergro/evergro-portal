@@ -18,7 +18,6 @@ const router = createRouter({
     { path: "/portal/account/password", component: () => import("@/features/account/profile/PasswordView.vue"), meta: deeper("Change Password") },
     { path: "/portal/account/payments", component: () => import("@/features/account/payments/PaymentsView.vue"), meta: deeper("Your Payments") },
     { path: "/portal/account/payments/transactions", component: () => import("@/features/account/payments/TransactionsView.vue"), meta: deeper("Transactions") },
-    { path: "/portal/account/payments/payment-date", component: () => import("@/features/account/payments/PaymentDateView.vue"), meta: deeper("Payment date") },
     { path: "/portal/account/payments/card", component: () => import("@/features/account/payments/CardView.vue"), meta: deeper("Active Card") },
     { path: "/portal/account/payments/checkout", component: () => import("@/features/account/payments/CheckoutView.vue"), meta: deeper("Secure Payment") },
     { path: "/portal/account/refer", component: () => import("@/features/account/ReferView.vue"), meta: deeper("Refer a Friend") },

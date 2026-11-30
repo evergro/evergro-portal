@@ -5,6 +5,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
 from portal.api.portal import get_billing_day, update_billing_day
+from portal.services.billing_day import END_OF_MONTH
 from portal.tests.payment_utils import make_card, make_invoice
 from portal.tests.utils import get_type_keys, make_customer_with_login
 
@@ -99,12 +100,25 @@ class TestUpdateBillingDay(BillingDayTestCase):
 		self.assertEqual(state["day"], 12)
 		self.assertEqual(str(self.get_stored().custom_billing_day_changed_on), nowdate())
 
-	def test_day_29_is_refused(self):
+	def test_days_outside_1_to_31_are_refused(self):
 		make_card(self.customer)
 		frappe.set_user(self.email)
-		self.assertRaises(frappe.ValidationError, update_billing_day, day=29)
-		self.assertRaises(frappe.ValidationError, update_billing_day, day=0)
+		for day in (0, 32, -1):
+			self.assertRaises(frappe.ValidationError, update_billing_day, day=day)
 		self.assertFalse(self.get_stored().custom_billing_day)
+
+	def test_the_29th_30th_and_31st_store_end_of_month(self):
+		make_card(self.customer)
+		frappe.set_user(self.email)
+		for day in (29, 30, 31):
+			frappe.db.set_value("Customer", self.customer, "custom_billing_day_changed_on", None)
+			self.assertEqual(update_billing_day(day=day)["day"], END_OF_MONTH)
+			self.assertEqual(self.get_stored().custom_billing_day, "31")
+
+	def test_the_1st_stores_1(self):
+		make_card(self.customer)
+		frappe.set_user(self.email)
+		self.assertEqual(update_billing_day(day=1)["day"], 1)
 
 	def test_no_card_is_refused(self):
 		frappe.set_user(self.email)

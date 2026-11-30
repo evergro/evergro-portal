@@ -1,7 +1,7 @@
 import { setConfig } from "frappe-ui";
 import { describe, expect, it, vi } from "vitest";
 import type { BillingDay } from "@/types";
-import { describePaymentDate, getOrdinal, useBillingDay, useUpdateBillingDay } from "./useBillingDay";
+import { describePaymentDate, getBillingDayFromDate, getOrdinal, getTomorrow, useBillingDay, useUpdateBillingDay } from "./useBillingDay";
 
 describe("useBillingDay", () => {
   it("reads the day from get_billing_day with GET", async () => {
@@ -40,5 +40,26 @@ describe("describePaymentDate", () => {
 
   it("says when each invoice is made without a day", () => {
     expect(describePaymentDate(null)).toBe("When each invoice is made");
+  });
+});
+
+describe("getBillingDayFromDate", () => {
+  it("keeps the 1st to the 28th", () => {
+    expect(["2026-12-01", "2026-12-15", "2026-02-28"].map(getBillingDayFromDate)).toEqual([1, 15, 28]);
+  });
+
+  it("makes the 29th, 30th and 31st the end of the month", () => {
+    expect(["2028-02-29", "2026-12-30", "2026-12-31"].map(getBillingDayFromDate)).toEqual([31, 31, 31]);
+  });
+
+  it("says the last day of every month for the end of month", () => {
+    expect(describePaymentDate(31)).toBe("The last day of every month");
+  });
+});
+
+describe("getTomorrow", () => {
+  it("is the next day, across a month and a year", () => {
+    expect(getTomorrow(new Date(2026, 11, 31, 23, 30))).toBe("2027-01-01");
+    expect(getTomorrow(new Date(2028, 1, 28, 8, 0))).toBe("2028-02-29");
   });
 });

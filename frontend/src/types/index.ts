@@ -96,7 +96,7 @@ export interface PaymentCard {
   cardholder: string;
 }
 
-// day is 1 to 28, or null when the customer pays when each invoice is made. reason says why canChange is false
+// day is 1 to 28, or 31 for the last day of the month, or null when the customer pays when each invoice is made. reason says why canChange is false
 export interface BillingDay {
   day: number | null;
   canChange: boolean;

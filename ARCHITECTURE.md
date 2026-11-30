@@ -61,7 +61,7 @@ Styling is Tailwind 3 with the `frappe-ui` preset (`tailwind.config.js`). Brand 
 | Pages | `portal/www/` | Landing, login and the host page for the Vue app |
 | API | `portal/api/portal.py` | Thin whitelisted methods for logged-in customers |
 | Guest API | `portal/api/promo.py` (planned, spec 013) | Rate-limited methods for the promo flow |
-| Services | `portal/services/<topic>.py` | The logic behind each method, one file per topic. `visits.py` lists and reads visits, `visit_budget.py` (`VisitBudget`) works out budgeted and actual man-hours for the `Service Visit` controller, `billing_day.py` holds the customer's payment date: the next billing date, the limits on changing it, and the `Sales Invoice` `before_validate` hook that sets the due date of a new subscription invoice (spec 016). `support.py` reads the office phone and WhatsApp numbers of the default company for `get_support` and the guest method `get_public_support` in `portal/api/promo.py` (spec 012) |
+| Services | `portal/services/<topic>.py` | The logic behind each method, one file per topic. `visits.py` lists and reads visits, `visit_budget.py` (`VisitBudget`) works out budgeted and actual man-hours for the `Service Visit` controller, `billing_day.py` holds the customer's payment date: the next billing date (31 means the last day of the month), the limits on changing it, and the `Sales Invoice` `before_validate` hook that sets the due date of a new subscription invoice (spec 016). `support.py` reads the office phone and WhatsApp numbers of the default company for `get_support` and the guest method `get_public_support` in `portal/api/promo.py` (spec 012) |
 | Overrides | `portal/overrides/subscription.py` | Fixes **Cancel Subscription** on ERPNext v15 (it compared a text date with a date). Remove when ERPNext fixes it |
 | Permissions | `portal/permissions.py` | A customer reads only their own `Service Visit` records, and so only their own visit photos |
 | Fixtures | `portal/fixtures/custom_field.json` | Custom fields on standard doctypes |
@@ -320,8 +320,6 @@ portal/
 │   │   ├── index.css
 │   │   ├── main.ts
 │   │   └── vite-env.d.ts
-│   ├── test-results/
-│   │   └── .last-run.json
 │   ├── .claudeignore
 │   ├── .env.development
 │   ├── .env.production
@@ -354,6 +352,8 @@ portal/
 │   │   │   ├── service_visit_crew_member/
 │   │   │   ├── service_visit_task/
 │   │   │   └── __init__.py
+│   │   ├── report/
+│   │   │   └── portal_rollout/
 │   │   └── __init__.py
 │   ├── fixtures/
 │   │   ├── custom_field.json
@@ -464,6 +464,7 @@ portal/
 │   ├── 014-rename-app.md
 │   ├── 015-photo-sync.md
 │   ├── 016-billing-day.md
+│   ├── 017-portal-rollout.md
 │   ├── _template.md
 │   ├── data-model.md
 │   └── README.md

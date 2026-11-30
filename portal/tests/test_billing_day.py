@@ -4,7 +4,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import getdate
 
-from portal.services.billing_day import next_billing_date
+from portal.services.billing_day import END_OF_MONTH, next_billing_date
 from portal.tests.utils import make_customer_with_login
 from portal.tests.visit_utils import make_plan, make_service_item, make_subscription
 
@@ -24,6 +24,29 @@ class TestNextBillingDate(FrappeTestCase):
 
 	def test_day_28_exists_in_every_month(self):
 		self.assertEqual(next_billing_date("2026-01-31", 28), getdate("2026-02-28"))
+
+
+class TestEndOfMonth(FrappeTestCase):
+	def test_january_ends_on_the_31st(self):
+		self.assertEqual(next_billing_date("2026-01-10", END_OF_MONTH), getdate("2026-01-31"))
+
+	def test_february_ends_on_the_28th_in_a_common_year(self):
+		self.assertEqual(next_billing_date("2026-02-10", END_OF_MONTH), getdate("2026-02-28"))
+
+	def test_february_ends_on_the_29th_in_a_leap_year(self):
+		self.assertEqual(next_billing_date("2028-02-10", END_OF_MONTH), getdate("2028-02-29"))
+
+	def test_april_ends_on_the_30th(self):
+		self.assertEqual(next_billing_date("2026-04-10", END_OF_MONTH), getdate("2026-04-30"))
+
+	def test_posting_on_the_last_day_is_due_that_day(self):
+		self.assertEqual(next_billing_date("2026-04-30", END_OF_MONTH), getdate("2026-04-30"))
+
+	def test_the_year_rolls_over_after_the_last_day(self):
+		self.assertEqual(next_billing_date("2026-12-31", END_OF_MONTH), getdate("2026-12-31"))
+
+	def test_a_day_the_month_lacks_falls_on_its_last_day(self):
+		self.assertEqual(next_billing_date("2026-02-01", 30), getdate("2026-02-28"))
 
 
 class TestSubscriptionInvoiceDueDate(FrappeTestCase):

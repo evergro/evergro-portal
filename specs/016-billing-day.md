@@ -15,13 +15,13 @@ Every customer has one billing day. All their subscription invoices fall due on 
 
 | # | Decision | Choice |
 | :--- | :--- | :--- |
-| 1 | Where the day lives | `custom_billing_day` on `Customer`, a Select of 1 to 28 (blank means none). One owner for the day for all the customer's subscriptions. Select keeps Desk from accepting 29 to 31 with no code |
+| 1 | Where the day lives | `custom_billing_day` on `Customer`, a Select of 1 to 28 or 31 for the end of the month (blank means none). One owner for the day for all the customer's subscriptions. Select keeps Desk from accepting 29 to 31 with no code |
 | 2 | Subscriptions | Not changed. Each keeps its own period and raises its invoice on its own date, as today. Moving subscription dates would rewrite billing data and need part-month invoices (decided with the owner 2026-11-30) |
 | 3 | Due date | When a subscription raises a new `Sales Invoice` and the customer has a billing day, the invoice's `due_date` (and its one `payment_schedule` row) is the next billing day on or after the posting date. This overrides `Subscription.days_until_due`. Without a billing day nothing changes |
 | 4 | Charging | `frappe_paystack`'s daily collection charges the saved card once the due date has come (`frappe_paystack` spec 005). The portal only sets the due date. `frappe_paystack` never reads `custom_billing_day` |
 | 5 | Who sets it first | An agent, in Desk on the Customer form. Desk changes have no limits |
-| 6 | Who changes it | The customer, on a payment date screen under Account > Payments, through `update_billing_day(day)` |
-| 7 | Limit: days | 1 to 28 only, so every month has the day |
+| 6 | Who changes it | The customer, on the Payment date card at the bottom of Account > Payments (the separate screen was removed 2026-11-30), through `update_billing_day(day)` |
+| 7 | Limit: days | Changed 2026-11-30 (owner). The customer picks a date from tomorrow onwards on the Payments card, like the mockup, and the day of that date is saved straight away. The 1st to the 28th are those days. The 29th, 30th and 31st all mean the end of the month: the value `31` is stored, and the invoice falls due on the last day of its month (28th, 29th, 30th or 31st). The 1st means the start of the month. 31 is one explicit value, so a Select needs no 29 or 30 and no February case |
 | 8 | Limit: open invoices | A change applies only to invoices raised after it. Invoices already raised keep their due date, so a customer cannot push an unpaid invoice later |
 | 9 | Limit: overdue | No change while the customer has a submitted invoice with an outstanding amount and a due date before today. "Pay your overdue invoice first, then change your payment date." |
 | 10 | Limit: how often | At most one change by the customer every **Billing day change interval** days (Evergro Portal Settings, 30). The date of the last change is `custom_billing_day_changed_on` on `Customer`, set only by `update_billing_day`, so an agent's Desk change does not use up the customer's change |
@@ -35,7 +35,7 @@ Every customer has one billing day. All their subscription invoices fall due on 
 
 | Item | Kind | Notes |
 | :--- | :--- | :--- |
-| `Customer.custom_billing_day` | Custom field, Select `\n1\n2…\n28`, label **Billing day** | Fixture. Description: "All subscription invoices fall due on this day of the month." |
+| `Customer.custom_billing_day` | Custom field, Select `\n1\n2…\n28\n31`, label **Billing day** | Fixture. Description: "All subscription invoices fall due on this day of the month. 31 means the last day of the month, whatever its length." |
 | `Customer.custom_billing_day_changed_on` | Custom field, Date, read only, label **Billing day changed by customer on** | Fixture. Set by `update_billing_day` only |
 | `Evergro Portal Settings.billing_day_change_interval_days` | Int, default 30, label **Billing day change interval (days)** | In the Payments section |
 | `Sales Invoice.due_date`, `payment_schedule` | Standard | Written once, before the invoice is first saved |
@@ -132,3 +132,4 @@ Not built with this spec. When the owner asks: a customer with several invoices 
 ### Handoff (2026-11-30, after the merge)
 
 Spec 016 is squash merged into local `main` (`4dc025e`), and the card check test fix is on `main` (`285e6e0`, `e5ae386`). Next in lane B: spec 012 Support (`feat/012-support` from `main`), then 011, then 005 Phase 4. Notes for 012: `portal/api/promo.py` does not exist yet, so Phase 2 creates it with `get_public_support` only; `Support` has no type in `types/index.ts` yet and `getSupport` is still a mock read by `SupportView`, `PromoShell`, `PromoLandingView` and `QuoteRequestedView`; `data-model.md` must list `Company.custom_whatsapp`. Gotchas: tests are noisy while other lanes run (deadlocks in `test_checkout_owner`, `test_payments`, `test_card_update`: rerun the module); the whole suite is 286 tests. The Phase 1 hand check of 016 (card charged on the due date) waits for `frappe_paystack` spec 005, still on `feat/005-charge-on-due-date`.
+- 2026-11-30: Owner change (branch `fix/016-payment-date-card`). The mockup's date card is back on `PaymentsView` under the list, wired to `update_billing_day`: a picked date saves at once as its day of the month, the 29th to 31st become end of month (`31`), the current setting and the server's reason show under the picker. The Payment date row, `PaymentDateView`, its route and its Select are gone. `next_billing_date` handles the end of month and a day a month lacks; tests for January, February (common and leap) and April. Select options now end `28`, `31`.
