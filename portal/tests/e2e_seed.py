@@ -402,3 +402,10 @@ def give_card_and_clear_billing_day(customer: str = OTHER_CUSTOMER) -> None:
 	frappe.db.delete("Paystack Customer Authorization", {"customer": customer})
 	make_card(customer, "1111", default=1)
 	set_billing_day("", customer)
+
+
+def set_support_numbers(phone: str = "082 925 4447", whatsapp: str = "27829254447") -> None:
+	"""What staff do in Desk: fill the phone and WhatsApp numbers on the default company."""
+	company = frappe.db.get_single_value("Global Defaults", "default_company")
+	frappe.db.set_value("Company", company, {"phone_no": phone, "custom_whatsapp": whatsapp})
+	frappe.db.commit()

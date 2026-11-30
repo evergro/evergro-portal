@@ -151,6 +151,7 @@ fixtures = [
 					"Subscription-custom_service_address",
 					"Customer-custom_billing_day",
 					"Customer-custom_billing_day_changed_on",
+					"Company-custom_whatsapp",
 				],
 			]
 		],

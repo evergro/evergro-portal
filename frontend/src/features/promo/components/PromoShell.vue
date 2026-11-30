@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
 import AppIcon from "@/components/AppIcon.vue";
-import { getSupport } from "@/services/api";
+import { usePublicSupport } from "@/data/useSupport";
 import EvergroLogo from "./EvergroLogo.vue";
 
 defineProps<{ dark?: boolean; step?: number; steps?: number; appOnMobile?: boolean }>();
-const support = ref({ phone: "", whatsapp: "" });
-onMounted(async () => (support.value = await getSupport()));
+const support = usePublicSupport();
 </script>
 
 <template>
@@ -15,6 +13,8 @@ onMounted(async () => (support.value = await getSupport()));
       <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:h-20 md:px-8">
         <router-link to="/promo" aria-label="Evergro home"><EvergroLogo :light="dark" /></router-link>
         <a
+          v-if="support.phone"
+          data-testid="promo-call"
           :href="`tel:${support.phone.replace(/ /g, '')}`"
           class="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold"
           :class="dark ? 'text-white hover:bg-white/10' : 'text-primary hover:bg-primary-soft'"

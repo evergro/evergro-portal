@@ -13,6 +13,7 @@ from portal.services import (
 	profile_picture,
 	properties,
 	serializers,
+	support,
 	visits,
 )
 from portal.services.customer import (
@@ -206,3 +207,9 @@ def start_invoice_payment(invoice):
 @frappe.whitelist(methods=["POST"])
 def start_card_update():
 	return payments.start_card_update(get_customer_for_session())
+
+
+@frappe.whitelist()
+def get_support():
+	get_customer_for_session()
+	return support.get_support()

@@ -93,6 +93,12 @@ export interface BillingDay {
   nextChangeOn: string | null;
 }
 
+// Both are empty when staff have not filled them on the default Company. whatsapp is digits with the country code
+export interface Support {
+  phone: string;
+  whatsapp: string;
+}
+
 export interface NotificationSettings {
   reminders: boolean;
   completed: boolean;

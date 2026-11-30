@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
 import AppIcon from "@/components/AppIcon.vue";
-import { getSupport } from "@/services/api";
+import { getPhoneLink, getWhatsappLink, useSupport } from "@/data/useSupport";
 
-const support = ref({ phone: "", whatsapp: "" });
-onMounted(async () => (support.value = await getSupport()));
+const support = useSupport();
 </script>
 
 <template>
@@ -16,10 +14,10 @@ onMounted(async () => (support.value = await getSupport()));
     <div class="mt-auto pb-4 md:mt-12 md:rounded-3xl md:border md:border-primary/7 md:bg-white md:p-8 md:card-shadow">
       <p class="mb-5 text-center text-sm leading-6 text-stone-600">Need a hand? Our friendly team is only a tap away.</p>
       <div class="space-y-3">
-        <a :href="`tel:${support.phone.replace(/ /g, '')}`" class="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-primary px-5 font-bold text-white shadow-lg shadow-primary/15"><AppIcon name="phone" />Call us</a>
-        <a :href="`https://wa.me/${support.whatsapp}`" target="_blank" class="flex min-h-14 items-center justify-center gap-3 rounded-2xl border border-primary/15 bg-white px-5 font-bold text-primary"><AppIcon name="message" />Send us a message</a>
+        <a v-if="support.data?.phone" data-testid="support-call" :href="getPhoneLink(support.data.phone)" class="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-primary px-5 font-bold text-white shadow-lg shadow-primary/15"><AppIcon name="phone" />Call us</a>
+        <a v-if="support.data?.whatsapp" data-testid="support-whatsapp" :href="getWhatsappLink(support.data.whatsapp)" target="_blank" rel="noopener" class="flex min-h-14 items-center justify-center gap-3 rounded-2xl border border-primary/15 bg-white px-5 font-bold text-primary"><AppIcon name="message" />Send us a message</a>
       </div>
-      <p class="mt-4 text-center text-xs font-semibold text-primary/45">{{ support.phone }}</p>
+      <p v-if="support.data?.phone" class="mt-4 text-center text-xs font-semibold text-primary/45">{{ support.data.phone }}</p>
     </div>
   </div>
 </template>

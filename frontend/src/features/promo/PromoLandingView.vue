@@ -2,7 +2,7 @@
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
-import { getSupport } from "@/services/api";
+import { usePublicSupport } from "@/data/useSupport";
 import { classifyAddress, getCampaign, getFaqs, getHowItWorks, getIntroSlides, getPricing } from "@/services/api";
 import type { Campaign, FaqItem, IntroSlide, PricingBundle, PromoStep } from "@/types";
 import PromoShell from "./components/PromoShell.vue";
@@ -16,7 +16,7 @@ const campaign = ref<Campaign>();
 const bundles = ref<PricingBundle[]>([]);
 const faqs = ref<FaqItem[]>([]);
 const steps = ref<PromoStep[]>([]);
-const support = ref({ phone: "", whatsapp: "" });
+const support = usePublicSupport();
 const address = ref(state.address);
 const error = ref("");
 const busy = ref(false);
@@ -25,12 +25,11 @@ const slides = ref<IntroSlide[]>([]);
 const slide = ref(0);
 
 onMounted(async () => {
-  const [c, pricing, f, h, s, sl] = await Promise.all([
+  const [c, pricing, f, h, sl] = await Promise.all([
     getCampaign(route.params.campaign as string | undefined),
     getPricing(),
     getFaqs(),
     getHowItWorks(),
-    getSupport(),
     getIntroSlides(),
   ]);
   slides.value = sl;
@@ -38,7 +37,6 @@ onMounted(async () => {
   bundles.value = pricing.bundles;
   faqs.value = f;
   steps.value = h;
-  support.value = s;
 });
 
 async function seePrice() {
@@ -202,7 +200,7 @@ const from = (bundle: PricingBundle) => Math.min(...Object.values(bundle.prices)
             <p class="text-3xl font-black tracking-tight md:text-4xl">Ready for a lawn you’ll love?</p>
             <p class="mx-auto mt-3 max-w-md text-white/70">Claim the {{ campaign.name }} before the first 100 spots are gone.</p>
             <a href="#top" class="mt-6 inline-flex min-h-14 items-center gap-2 rounded-2xl bg-accent px-7 font-extrabold text-primary" @click.prevent="toTop">See my price<AppIcon name="arrow" :size="18" /></a>
-            <p class="mt-6 text-sm text-white/60">Questions? WhatsApp {{ support.phone }}</p>
+            <p v-if="support.phone" data-testid="promo-questions" class="mt-6 text-sm text-white/60">Questions? WhatsApp {{ support.phone }}</p>
           </div>
         </section>
       </div>

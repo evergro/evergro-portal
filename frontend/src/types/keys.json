@@ -201,5 +201,9 @@
     "canChange",
     "reason",
     "nextChangeOn"
+  ],
+  "Support": [
+    "phone",
+    "whatsapp"
   ]
 }
