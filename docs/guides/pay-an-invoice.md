@@ -40,6 +40,14 @@ When Paystack accepts the card you see **Payment received**. When it refuses, th
 
 <img src="../images/guides/checkout-new-card-phone-light.webp" alt="Payment method on a phone with Add a new card selected, the note You'll enter your card in Paystack's secure window, and the Save my card details for future payments box">
 
+### The first invoice of a new plan
+
+A plan's first invoice can also hold once-off work, like a garden cleanup, so there is one invoice to pay. The checkout then tags each line **Monthly** or **Once-off**, shows **Total due today** for the whole invoice, and under it **Then R… a month until you cancel**: what the plan costs each month after this one, less any discount on the plan. The box you tick names both amounts. The button says **Subscribe**, and the card is always saved for the monthly payment.
+
+<img src="../images/guides/checkout-subscription-phone-light.webp" alt="The checkout on a phone for a plan's first invoice: Weekly Lawn Care R 800.00 tagged Monthly, Garden Cleanup R 1500.00 tagged Once-off, Total due today R 2,300.00 with Then R 800.00 a month until you cancel, and the consent box saying R 2 300.00 now, then R 800.00 a month">
+
+> **Note:** Staff: make the plan's first invoice from the **Subscription**, keep it as a draft, add the once-off items, then submit it. The monthly amount comes from the Subscription's plans, not from the invoice.
+
 ## 5. Fix your details
 
 Your details are where the receipt goes and who we contact about the invoice.

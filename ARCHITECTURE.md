@@ -163,6 +163,7 @@ portal/
 │   │       ├── checkout-new-card-phone-light.webp
 │   │       ├── checkout-paid-phone-light.webp
 │   │       ├── checkout-phone-light.webp
+│   │       ├── checkout-subscription-phone-light.webp
 │   │       ├── customer-portal-users-desk-light.webp
 │   │       ├── home-laptop-light.webp
 │   │       ├── home-last-visit-phone-light.webp
@@ -393,6 +394,7 @@ portal/
 │   │   ├── test_routing.py
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py
+│   │   ├── test_subscription_checkout.py
 │   │   ├── test_subscription_override.py
 │   │   ├── test_visit_permissions.py
 │   │   ├── test_visits_api.py
