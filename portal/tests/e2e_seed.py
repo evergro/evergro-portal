@@ -409,3 +409,9 @@ def set_support_numbers(phone: str = "082 925 4447", whatsapp: str = "2782925444
 	company = frappe.db.get_single_value("Global Defaults", "default_company")
 	frappe.db.set_value("Company", company, {"phone_no": phone, "custom_whatsapp": whatsapp})
 	frappe.db.commit()
+
+
+def clear_notification_settings(customer: str = "") -> None:
+	"""A customer who has never opened Notifications: no rows, so the defaults apply."""
+	frappe.db.delete("Customer Notification Setting", {"customer": customer or CUSTOMER})
+	frappe.db.commit()

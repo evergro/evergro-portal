@@ -7,6 +7,7 @@ from frappe import _
 from portal.services import (
 	billing_day,
 	home,
+	notifications,
 	password,
 	payments,
 	profile,
@@ -46,6 +47,16 @@ def switch_customer(customer):
 @frappe.whitelist()
 def get_profile():
 	return profile.get_profile(get_customer_for_session())
+
+
+@frappe.whitelist()
+def get_notification_settings(channel: str) -> dict:
+	return notifications.get_settings(get_customer_for_session(), channel)
+
+
+@frappe.whitelist(methods=["POST"])
+def save_notification_settings(channel: str, settings: dict) -> dict:
+	return notifications.save_settings(get_customer_for_session(), channel, settings)
 
 
 @frappe.whitelist()

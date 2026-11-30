@@ -18,7 +18,7 @@ The goal of every spec is the one in `AGENTS.md`: a customer sees when the crew 
 | 008 | [Properties](008-properties.md) | `PropertiesView`, `PropertyView` | 003 | Done |
 | 009 | [Payments](009-payments.md) | `PaymentsView`, `TransactionsView`, `CardView`, `CheckoutView` | 003, `frappe_paystack` | Done |
 | 010 | [Referrals](010-referrals.md) | `ReferView` | 003 | Draft |
-| 011 | [Notification settings](011-notification-settings.md) | `NotificationsView`, `ChannelView` | 003 | Draft |
+| 011 | [Notification settings](011-notification-settings.md) | `NotificationsView`, `ChannelView` | 003 | Done |
 | 012 | [Support](012-support.md) | `SupportView` | 003 | Done |
 | 013 | [Promo onboarding](013-promo-onboarding.md) | `/promo`, `/start/*` | all above | Nice to have. Build last |
 | 014 | [Keep the app name](014-rename-app.md) | none | none | Done. Not renamed |

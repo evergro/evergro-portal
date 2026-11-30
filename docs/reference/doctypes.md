@@ -47,6 +47,10 @@ Settings for the portal, in Desk at `/app/evergro-portal-settings`. One record (
 | `max_profile_picture_mb` | The largest profile picture a customer may upload, in MB | 5 until someone saves another value. Frappe's own **Max File Size** (25 MB) is too big for a photo |
 | `max_access_notes_length` | The most characters in a property's access notes | 500 until someone saves another value |
 
+### Customer Notification Setting
+
+Which messages a customer wants on one channel. One record for each customer and channel, named `<customer>-<channel>`, created the first time the customer opens the channel. Fields: `customer`, `channel` (`Email` or `WhatsApp`) and five switches, `reminders`, `completed`, `invoices` and `referrals` (on by default) and `promotions` (off). A second record for the same pair is refused. Senders ask `portal.services.notifications.is_message_allowed`. How customers use it: [Choose which messages you get](../guides/choose-your-notifications.md).
+
 ## Photos stay in step
 
 A photo added to a `User` (`user_image`), `Contact`, `Customer` or `Lead` (`image`) fills every linked record that has no photo yet. A photo that is already there is never replaced, and removing one spreads nothing. The links are the Contact's `user`, the Customer's **Portal Users**, the Contact's links to a Customer or Lead, and the Customer's `lead_name`.

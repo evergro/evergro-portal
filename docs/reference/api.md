@@ -343,6 +343,20 @@ When the logged-in user is a contact of the invoice's customer (ERPNext's `get_p
 | `frappe_paystack.api.confirm_payment_attempt(reference)` | POST, guest. Called when Paystack reports success. Books the payment at once if Paystack confirms it, so a saved card or a paid invoice does not wait for the webhook. Never books twice |
 | `frappe_paystack.api.update_payer_details(reference, email, mobile, address_line1, city, pincode)` | POST. Saves the email and mobile on the customer's primary `Contact` (and its copy on `Customer`) and the billing `Address`. An address that is also the preferred shipping address gets a new billing address instead. Refuses a bad email or an empty street or city with `InvalidPayerDetails` |
 
+### get_notification_settings
+
+`portal.api.portal.get_notification_settings(channel)`
+
+Returns the five switches for one channel. GET. `channel` is `email` or `whatsapp` (any case). The first read creates the customer's record with the defaults. An unknown channel gives a validation error.
+
+Response: `NotificationSettings` in `frontend/src/types/index.ts`: `reminders`, `completed`, `invoices`, `promotions`, `referrals`, each a boolean.
+
+### save_notification_settings
+
+`portal.api.portal.save_notification_settings(channel, settings)`
+
+Saves switches for one channel and returns all five. POST. `settings` is an object with any of the five keys, each `true` or `false`. An unknown key or a value that is not a boolean is refused and nothing is saved.
+
 ### get_support
 
 `portal.api.portal.get_support()`

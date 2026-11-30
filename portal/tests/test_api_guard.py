@@ -34,9 +34,12 @@ def get_portal_methods() -> dict:
 	}
 
 
+SAMPLE_VALUES = {int: 1, dict: {}}
+
+
 def make_arguments(function) -> dict:
 	return {
-		name: 1 if parameter.annotation is int else "x"
+		name: SAMPLE_VALUES.get(parameter.annotation, "x")
 		for name, parameter in inspect.signature(function).parameters.items()
 		if parameter.default is inspect.Parameter.empty
 	}

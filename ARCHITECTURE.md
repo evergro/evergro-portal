@@ -70,7 +70,7 @@ Styling is Tailwind 3 with the `frappe-ui` preset (`tailwind.config.js`). Brand 
 
 ### Owned by this app
 
-**Today:** `Service Visit`, `Service Visit Task` and `Service Visit Crew Member` (006, shared, see below), in `portal/evergro/doctype/`. **Planned:** `Customer Notification Setting` (011), `Customer Referral` and `Evergro Portal Settings` (010), and `Promo Campaign`, `Service Area`, `Service Bundle`, `Service Bundle Include`, `Service Bundle Price` and `Promo Plan` (013). Fields and reasons are in [`specs/data-model.md`](specs/data-model.md).
+**Today:** `Service Visit`, `Service Visit Task` and `Service Visit Crew Member` (006, shared, see below), in `portal/evergro/doctype/`. `Customer Notification Setting` (011). **Planned:** `Customer Referral` and `Evergro Portal Settings` (010), and `Promo Campaign`, `Service Area`, `Service Bundle`, `Service Bundle Include`, `Service Bundle Price` and `Promo Plan` (013). Fields and reasons are in [`specs/data-model.md`](specs/data-model.md).
 
 ### Shared with other apps
 
@@ -136,6 +136,7 @@ portal/
 │   ├── guides/
 │   │   ├── add-a-service-visit.md
 │   │   ├── change-your-password.md
+│   │   ├── choose-your-notifications.md
 │   │   ├── choose-your-payment-date.md
 │   │   ├── find-your-way-around.md
 │   │   ├── get-help.md
@@ -178,6 +179,8 @@ portal/
 │   │       ├── login-phone-light.webp
 │   │       ├── not-found-phone-light.webp
 │   │       ├── not-linked-phone-light.webp
+│   │       ├── notifications-email-phone-light.webp
+│   │       ├── notifications-phone-light.webp
 │   │       ├── password-phone-light.webp
 │   │       ├── payment-date-changed-phone-light.webp
 │   │       ├── payment-date-phone-light.webp
@@ -219,6 +222,7 @@ portal/
 │   │   ├── billing-day.spec.ts
 │   │   ├── customers.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
+│   │   ├── docs-screenshots-notifications.spec.ts
 │   │   ├── docs-screenshots-payments.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
@@ -228,6 +232,7 @@ portal/
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   ├── home.spec.ts
+│   │   ├── notifications.spec.ts
 │   │   ├── payments.spec.ts
 │   │   ├── profile.spec.ts
 │   │   ├── properties.spec.ts
@@ -277,6 +282,8 @@ portal/
 │   │   │   ├── useCustomers.ts
 │   │   │   ├── useHome.test.ts
 │   │   │   ├── useHome.ts
+│   │   │   ├── useNotificationSettings.test.ts
+│   │   │   ├── useNotificationSettings.ts
 │   │   │   ├── usePayments.test.ts
 │   │   │   ├── usePayments.ts
 │   │   │   ├── useProfile.test.ts
@@ -340,6 +347,7 @@ portal/
 │   │   └── __init__.py
 │   ├── evergro/
 │   │   ├── doctype/
+│   │   │   ├── customer_notification_setting/
 │   │   │   ├── evergro_portal_settings/
 │   │   │   ├── service_visit/
 │   │   │   ├── service_visit_crew_member/
@@ -373,6 +381,7 @@ portal/
 │   │   ├── billing_day.py
 │   │   ├── customer.py
 │   │   ├── home.py
+│   │   ├── notifications.py
 │   │   ├── password.py
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
@@ -401,6 +410,7 @@ portal/
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_home.py
+│   │   ├── test_notifications.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
 │   │   ├── test_payments.py
