@@ -24,7 +24,7 @@ A customer who has never opened a channel gets the defaults: everything on excep
 
 ## 3. For staff: what the choice does today
 
-The choice is stored on the **Customer Notification Setting** doctype, one record for each customer and channel, named `<customer>-<channel>`. Nothing that sends messages reads it yet. The code that sends a message (a Frappe Notification, or n8n) must call `portal.services.notifications.is_message_allowed(customer, channel, kind)` first. It returns `True` or `False`, and a customer with no record gets the defaults. `channel` is `Email` or `WhatsApp`. `kind` is `reminders`, `completed`, `invoices`, `promotions` or `referrals`. Adding that call to each sender is a separate piece of work.
+The choice is stored on the **Customer Notification Setting** doctype, one record for each customer and channel, named `<customer>-<channel>`. The pay-link email, the plain invoice and the payment receipt (kind `invoices`, channel `Email`) read it, through `frappe_paystack` (spec 018). The card notice ("your card will be charged") and the portal invite are always sent, whatever the switches say. The code that sends any other message (a Frappe Notification, or n8n) must call `portal.services.notifications.is_message_allowed(customer, channel, kind)` first. It returns `True` or `False`, and a customer with no record gets the defaults. `channel` is `Email` or `WhatsApp`. `kind` is `reminders`, `completed`, `invoices`, `promotions` or `referrals`. Each new sender adds that call.
 
 Where the call goes (checked on 2026-11-30): the only customer email Notification on the site is **Payment Received - Thank You** (frappe_paystack), and `frappe_whatsapp` is installed but sends nothing to customers yet. Each sender's own spec adds the call.
 
