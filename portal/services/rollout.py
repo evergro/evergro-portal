@@ -1,5 +1,6 @@
 import frappe
-from frappe.utils import validate_email_address
+from frappe import _
+from frappe.utils import get_url, validate_email_address
 
 NO_EMAIL = "No email"
 READY = "Ready to invite"
@@ -90,4 +91,116 @@ def get_subscribers(customers: list[str]) -> set[str]:
 			},
 			pluck="party",
 		)
+	)
+
+
+# What a call returns for each customer
+OUTCOME_INVITED = "Invited"
+OUTCOME_SENT_AGAIN = "Invite sent again"
+OUTCOME_LINKED = "Linked to an existing login"
+OUTCOME_ALREADY_INVITED = "Already invited"
+OUTCOME_ALREADY_ACTIVE = "Already active"
+OUTCOME_NO_EMAIL = "No email"
+OUTCOME_NOT_FOUND = "Not found"
+OUTCOME_FAILED = "Failed"
+
+INVITE_TEMPLATE = "Portal Invite"
+CARD_PATH = "/portal/account/payments/card"
+
+
+def invite_customers(customers: list[str], resend: bool = False) -> list[dict]:
+	"""Give each customer a login and one invite email. Safe to run again: nobody is invited twice."""
+	frappe.only_for("System Manager")
+	names = list(dict.fromkeys(customers))
+	rows = {row["customer"]: row for row in get_rollout_rows(names)}
+	return [invite_customer(name, rows.get(name), resend) for name in names]
+
+
+def invite_customer(customer: str, row: dict | None, resend: bool) -> dict:
+	"""One customer in a savepoint, so a failure leaves nothing half done and the others carry on."""
+	if not row:
+		return {"customer": customer, "outcome": OUTCOME_NOT_FOUND}
+	savepoint = frappe.db.savepoint(f"invite_{frappe.generate_hash(length=8)}")
+	try:
+		outcome = get_invite_outcome(row, resend)
+	except Exception as error:
+		frappe.db.rollback(save_point=savepoint)
+		frappe.log_error(
+			title="Portal invite failed",
+			message=type(error).__name__,
+			reference_doctype="Customer",
+			reference_name=customer,
+		)
+		return {"customer": customer, "outcome": OUTCOME_FAILED, "message": str(error)}
+	return {"customer": customer, "outcome": outcome}
+
+
+def get_invite_outcome(row: dict, resend: bool) -> str:
+	if row["status"] == ACTIVE:
+		return OUTCOME_ALREADY_ACTIVE
+	if row["status"] == INVITED:
+		return send_invite_again(row["customer"]) if resend else OUTCOME_ALREADY_INVITED
+	if row["status"] == NO_EMAIL:
+		return OUTCOME_NO_EMAIL
+	return invite_ready_customer(row["customer"], row["email"])
+
+
+def invite_ready_customer(customer: str, email: str) -> str:
+	user = get_or_make_user(customer, email)
+	is_already_invited = bool(frappe.db.exists("Portal User", {"parenttype": "Customer", "user": email}))
+	has_logged_in = bool(user.last_login)
+	link_login(customer, user)
+	if is_already_invited or has_logged_in:
+		return OUTCOME_LINKED
+	send_invite(user)
+	return OUTCOME_INVITED
+
+
+def get_or_make_user(customer: str, email: str):
+	if frappe.db.exists("User", email):
+		user = frappe.get_doc("User", email)
+		if not user.enabled:
+			frappe.throw(_("The login for this email is disabled."))
+		user.add_roles("Customer")
+		return user
+	contact = frappe.db.get_value("Customer", customer, "customer_primary_contact")
+	first_name, last_name = frappe.db.get_value("Contact", contact, ["first_name", "last_name"])
+	return frappe.get_doc(
+		{
+			"doctype": "User",
+			"email": email,
+			"first_name": first_name or frappe.db.get_value("Customer", customer, "customer_name"),
+			"last_name": last_name,
+			"user_type": "Website User",
+			"send_welcome_email": 0,
+			"roles": [{"role": "Customer"}],
+		}
+	).insert(ignore_permissions=True)
+
+
+def link_login(customer: str, user) -> None:
+	customer_doc = frappe.get_doc("Customer", customer)
+	customer_doc.append("portal_users", {"user": user.name})
+	customer_doc.save(ignore_permissions=True)
+
+
+def send_invite_again(customer: str) -> str:
+	users = frappe.get_all("Portal User", {"parenttype": "Customer", "parent": customer}, pluck="user")
+	for name in users:
+		send_invite(frappe.get_doc("User", name))
+	return OUTCOME_SENT_AGAIN
+
+
+def send_invite(user) -> None:
+	"""Frappe's own welcome mail with a new set-password link, in Evergro's words, queued."""
+	user.send_login_mail(
+		_("Your Evergro Landscapers portal"),
+		"new_user",
+		{
+			"link": user._reset_password(),
+			"card_url": get_url(CARD_PATH, allow_header_override=False),
+			"site_url": get_url(allow_header_override=False),
+		},
+		now=False,
+		custom_template=INVITE_TEMPLATE,
 	)

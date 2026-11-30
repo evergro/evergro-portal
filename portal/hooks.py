@@ -156,6 +156,8 @@ fixtures = [
 			]
 		],
 	},
+	# Evergro's words for the portal invite email (spec 017)
+	{"doctype": "Email Template", "filters": [["name", "in", ["Portal Invite"]]]},
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
 	{
 		"doctype": "Property Setter",
