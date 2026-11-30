@@ -30,6 +30,7 @@ The Evergro Portal is the customer app for Evergro Landscapers. Customers log in
 | [Pay an invoice](guides/pay-an-invoice.md) | Customers |
 | [Update your card](guides/update-your-card.md) | Customers |
 | [Choose your billing date](guides/choose-your-payment-date.md) | Customers, and staff in Desk |
+| [Refer a friend and get a discount](guides/refer-a-friend.md) | Customers, and staff in Desk |
 | [Get help from the office](guides/get-help.md) | Customers, and staff in Desk |
 | [Choose which messages you get](guides/choose-your-notifications.md) | Customers, and staff who build senders |
 | [Invite customers to the portal](guides/invite-customers-to-the-portal.md) | Staff, in Desk |
@@ -37,7 +38,7 @@ The Evergro Portal is the customer app for Evergro Landscapers. Customers log in
 | [Add a service visit](guides/add-a-service-visit.md) | Staff, in Desk |
 | [Set up a property](guides/set-up-a-property.md) | Staff, in Desk |
 
-Guides for the other screens (referrals and so on) are written when each screen gets real data.
+Guides for the other screens are written when each screen gets real data.
 
 ## Related pages
 

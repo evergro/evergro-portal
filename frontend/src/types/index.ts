@@ -136,19 +136,21 @@ export interface CustomerAccount {
   isActive: boolean;
 }
 
+export type FriendStatus = "Pending" | "Active" | "Paused" | "Ended";
+
 export interface Referral {
   name: string;
   month: string;
-  status: "Signed up" | "Pending";
-  reward: number;
+  status: FriendStatus;
+  percent: number;
 }
 
 export interface ReferralSummary {
   code: string;
   url: string;
-  goal: number;
-  rewardPerReferral: number;
-  bonus: number;
+  percentPerFriend: number;
+  maxPercent: number;
+  currentPercent: number;
   referrals: Referral[];
 }
 

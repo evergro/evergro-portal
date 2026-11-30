@@ -13,6 +13,7 @@ from portal.services import (
 	profile,
 	profile_picture,
 	properties,
+	referrals,
 	serializers,
 	support,
 	visits,
@@ -224,3 +225,8 @@ def start_card_update():
 def get_support():
 	get_customer_for_session()
 	return support.get_support()
+
+
+@frappe.whitelist()
+def get_referral() -> dict:
+	return referrals.get_referral(get_customer_for_session())

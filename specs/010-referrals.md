@@ -1,7 +1,7 @@
 # Referrals
 
 Date: 2026-12-01
-Status: **In progress.** Creates `Customer Referral`, the referral settings and the discount sync.
+Status: **Done on `feat/010-referrals` (2026-12-01).** Creates `Customer Referral`, the referral settings and the discount sync.
 
 ## Problem
 
@@ -35,7 +35,7 @@ A customer sees their own code and link, each friend's status, and the discount 
 | 7 | Standard visit only | The amount is `percent x` the plan cost of the subscription's standard-visit lines. A line is standard when its Item is in the Item Group named by `referral_item_group` (setting). Add-on lines are left out. An empty setting means no discount and the sync says so in the Error Log |
 | 8 | Who keeps it right | `portal.services.referrals.sync_discounts` owns `additional_discount_amount` on the subscriptions of every customer who is a referrer (a customer with at least one referral row). It runs daily and when a referral row is saved. Staff must not type a discount on those subscriptions. A referrer with no active friend is set back to 0 |
 | 9 | First cut free | No new code. A new neighbour's first cut is free by the office's existing first-cut discount on the subscription's first invoice (`frappe_paystack` shows it in the pay-link email). The office skips it when the lawn needs a clean-up first. Spec 013 will automate it |
-| 10 | Residential only | The sync skips a referrer in a Commercial Customer Group (the `frappe_paystack` setting `commercial_customer_groups`, read by `frappe_paystack.utils.is_commercial` when installed). It always is |
+| 10 | Residential only | The sync skips a referrer in a Commercial Customer Group (the `frappe_paystack` setting, read by `frappe_paystack.utils.customer_kind.is_commercial`; the portal needs `frappe_paystack` anyway) |
 
 ## Data
 
@@ -86,7 +86,6 @@ The API returns `ReferralSummary { code, url, percentPerFriend, maxPercent, curr
 ## Progress
 
 - [x] Spec written (2026-12-01).
-- [ ] Phase 1
-- [ ] Phase 2
-- [ ] Phase 3
-- [ ] Phase 4
+- [x] Phases 1 to 4 built together, because the thin slice is one screen over one service (2026-12-01). 23 backend tests (`test_referrals.py`), 4 Vitest tests, 3 Playwright tests and the screenshots `refer-phone-light.webp` and `refer-laptop-light.webp` pass on `evergro.local`.
+- Changed from the plan: patch `set_referral_defaults`, because a saved Single does not take new field defaults (the dev settings read 0). The invoice test captures the invoice before it is saved, because a subscription that starts in the future is pro-rated to a negative rate in tests. WebKit at 414 px was not checked: Playwright's WebKit does not install on this server (missing host libraries).
+- After deploy: staff set **Standard visit item group** in Evergro Portal Settings, or no discount is applied.

@@ -151,6 +151,7 @@ fixtures = [
 					"Subscription-custom_service_address",
 					"Customer-custom_billing_day",
 					"Customer-custom_billing_day_changed_on",
+					"Customer-custom_referral_code",
 					"Company-custom_whatsapp",
 				],
 			]
@@ -183,6 +184,7 @@ fixtures = [
 # Scheduled Tasks
 # ---------------
 
+scheduler_events = {"daily": ["portal.services.referrals.sync_discounts"]}
 # scheduler_events = {
 # 	"all": [
 # 		"portal.tasks.all"

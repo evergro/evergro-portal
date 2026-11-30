@@ -145,6 +145,7 @@ portal/
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── pay-an-invoice.md
+│   │   ├── refer-a-friend.md
 │   │   ├── see-and-download-your-invoices.md
 │   │   ├── see-whats-next-on-home.md
 │   │   ├── see-your-properties.md
@@ -197,6 +198,8 @@ portal/
 │   │       ├── property-laptop-light.webp
 │   │       ├── property-notes-phone-light.webp
 │   │       ├── property-phone-light.webp
+│   │       ├── refer-laptop-light.webp
+│   │       ├── refer-phone-light.webp
 │   │       ├── schedule-calendar-phone-light.webp
 │   │       ├── schedule-laptop-light.webp
 │   │       ├── schedule-list-phone-light.webp
@@ -230,6 +233,7 @@ portal/
 │   │   ├── docs-screenshots-payments.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
+│   │   ├── docs-screenshots-refer.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
 │   │   ├── docs-screenshots-support.spec.ts
 │   │   ├── docs-screenshots.spec.ts
@@ -240,6 +244,7 @@ portal/
 │   │   ├── payments.spec.ts
 │   │   ├── profile.spec.ts
 │   │   ├── properties.spec.ts
+│   │   ├── refer.spec.ts
 │   │   ├── root.spec.ts
 │   │   ├── schedule.spec.ts
 │   │   ├── session.spec.ts
@@ -298,6 +303,8 @@ portal/
 │   │   │   ├── useProfile.ts
 │   │   │   ├── useProperties.test.ts
 │   │   │   ├── useProperties.ts
+│   │   │   ├── useReferral.test.ts
+│   │   │   ├── useReferral.ts
 │   │   │   ├── useSupport.test.ts
 │   │   │   ├── useSupport.ts
 │   │   │   ├── useSwitching.ts
@@ -357,6 +364,7 @@ portal/
 │   ├── evergro/
 │   │   ├── doctype/
 │   │   │   ├── customer_notification_setting/
+│   │   │   ├── customer_referral/
 │   │   │   ├── evergro_portal_settings/
 │   │   │   ├── service_visit/
 │   │   │   ├── service_visit_crew_member/
@@ -379,7 +387,8 @@ portal/
 │   │   ├── set_access_notes_limit.py
 │   │   ├── set_card_check_amount.py
 │   │   ├── set_no_billing_day_limit.py
-│   │   └── set_password_link_expiry.py
+│   │   ├── set_password_link_expiry.py
+│   │   └── set_referral_defaults.py
 │   ├── public/
 │   │   ├── css/
 │   │   ├── images/
@@ -404,6 +413,7 @@ portal/
 │   │   ├── profile.py
 │   │   ├── profile_picture.py
 │   │   ├── properties.py
+│   │   ├── referrals.py
 │   │   ├── rollout.py
 │   │   ├── serializers.py
 │   │   ├── support.py
@@ -439,6 +449,7 @@ portal/
 │   │   ├── test_profile.py
 │   │   ├── test_profile_picture.py
 │   │   ├── test_properties.py
+│   │   ├── test_referrals.py
 │   │   ├── test_rollout.py
 │   │   ├── test_rollout_api.py
 │   │   ├── test_rollout_invite.py
@@ -488,6 +499,7 @@ portal/
 │   ├── 015-photo-sync.md
 │   ├── 016-billing-day.md
 │   ├── 017-portal-rollout.md
+│   ├── 018-senders-obey-notification-settings.md
 │   ├── _template.md
 │   ├── data-model.md
 │   └── README.md
