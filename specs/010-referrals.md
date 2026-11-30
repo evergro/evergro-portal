@@ -1,99 +1,91 @@
 # Referrals
 
-Date: 2026-11-23
-Status: **Draft.** Creates `Customer Referral` and the referral settings.
+Date: 2026-12-01
+Status: **In progress.** Creates `Customer Referral`, the referral settings and the discount sync.
 
 ## Problem
 
-`ReferView` shows a referral code, a link, a goal, rewards and a list of referred friends, all fake.
+`ReferView` shows a referral code, a link, a goal, rewards and a list of referred friends, all fake. The mockup pays cash rewards. The owner chose a different offer on 2026-12-01 (roadmap "Scale to branches").
 
 ## Goal
 
-A customer sees their own code and link, how many friends signed up, what they have earned, and each friend's status.
+A customer sees their own code and link, each friend's status, and the discount they get on their standard visit. The discount reaches their invoice without anyone typing it in.
+
+## The offer
+
+- A new neighbour's first cut is free, unless the lawn needs a clean-up first. Then the clean-up is charged and the cut is not free.
+- The referrer gets 10% off their standard visit (mow, edge, blow) for each **active** referred customer. It stacks up to 100%. Add-ons (weed control, beds, fertiliser) are never discounted.
+- The discount pauses while that referred customer is overdue, and comes back when they pay. It ends when they leave.
+- Residential customers only. The terms are shown on the Refer a Friend screen in plain words.
 
 ## What the mockup has
 
-`ReferralSummary { code, url, goal, rewardPerReferral, bonus, referrals: [{ name, month, status: "Signed up" | "Pending", reward }] }`. Route `/portal/account/refer`.
+`ReferralSummary { code, url, goal, rewardPerReferral, bonus, referrals: [{ name, month, status, reward }] }`. Route `/portal/account/refer`. The goal, rewards and bonus go. The ring now shows the discount earned out of 100%.
 
 ## Decisions
 
 | # | Decision | Choice |
 | :--- | :--- | :--- |
-| 1 | Code | New field `Customer.custom_referral_code`, created the first time the customer opens Refer a friend. Same code every time |
-| 2 | Code format | First name in capitals plus three digits, checked unique (for example `LINDIWE284`) |
-| 3 | Link | `referral_base_url` from `Evergro Portal Settings` plus `/` plus the code |
-| 4 | Referrals | One `Customer Referral` row for each friend. The promo flow (spec 013) creates it as `Pending` when a friend uses the link and sets `Signed up` after their first payment |
-| 5 | Rewards | Goal, reward for each referral and bonus come from settings. `reward` on a row is the reward amount when `Signed up`, else 0 |
-| 6 | Applying the reward | Out of scope. This spec records and shows the reward. Billing applies it later |
+| 1 | Code | `Customer.custom_referral_code`, created the first time the customer opens Refer a friend. Same code every time. First name in capitals plus three digits, checked unique (`LINDIWE284`) |
+| 2 | Link | `referral_base_url` from `Evergro Portal Settings` plus `/` plus the code |
+| 3 | Referral row | One `Customer Referral` per friend. Staff create it by hand until spec 013 does (see the guide). Stored status is `Pending` or `Signed up` (a customer is linked) |
+| 4 | Friend status shown | Worked out, never stored: `Pending` (not signed up, or no live subscription yet), `Active` (live subscription and nothing overdue), `Paused` (overdue invoice), `Ended` (signed up, no live subscription any more). A live subscription has status `Active`, `Past Due Date` or `Unpaid`. Overdue means a submitted Sales Invoice with an outstanding amount and a due date before today |
+| 5 | Discount | `percent = min(cap, per_friend x number of Active friends)`. Settings: `referral_percent_per_friend` (10), `referral_percent_cap` (100) |
+| 6 | Where the discount lives | Standard ERPNext: `additional_discount_amount` on the referrer's live `Subscription`, which ERPNext copies to each invoice it raises. No custom pricing logic and no Pricing Rule, because a Pricing Rule is not applied to subscription invoices |
+| 7 | Standard visit only | The amount is `percent x` the plan cost of the subscription's standard-visit lines. A line is standard when its Item is in the Item Group named by `referral_item_group` (setting). Add-on lines are left out. An empty setting means no discount and the sync says so in the Error Log |
+| 8 | Who keeps it right | `portal.services.referrals.sync_discounts` owns `additional_discount_amount` on the subscriptions of every customer who is a referrer (a customer with at least one referral row). It runs daily and when a referral row is saved. Staff must not type a discount on those subscriptions. A referrer with no active friend is set back to 0 |
+| 9 | First cut free | No new code. A new neighbour's first cut is free by the office's existing first-cut discount on the subscription's first invoice (`frappe_paystack` shows it in the pay-link email). The office skips it when the lawn needs a clean-up first. Spec 013 will automate it |
+| 10 | Residential only | The sync skips a referrer in a Commercial Customer Group (the `frappe_paystack` setting `commercial_customer_groups`, read by `frappe_paystack.utils.is_commercial` when installed). It always is |
 
-## Code
+## Data
 
-```python
-# portal/api/portal.py
-@frappe.whitelist()
-def get_referral() -> dict:
-	return referrals.get_referral(get_customer_for_session())
-```
+- `Customer Referral`: `referrer` (Link Customer, required), `referred_name` (Data, required), `referred_customer` (Link Customer, unique, empty until sign-up), `status` (`Pending`, `Signed up`), `referred_on` (Date, default today).
+- `Evergro Portal Settings`: `referral_base_url` (`evergro.co.za/refer`), `referral_percent_per_friend` (10), `referral_percent_cap` (100), `referral_item_group` (Link Item Group). The old `referral_goal`, `referral_reward` and `referral_bonus` are not created.
+- `Customer.custom_referral_code` (Data, unique, read only).
 
-```python
-# portal/services/referrals.py
-def get_or_create_code(customer: str) -> str:
-	code = frappe.db.get_value("Customer", customer, "custom_referral_code")
-	if code:
-		return code
-	code = make_unique_code(frappe.db.get_value("Customer", customer, "customer_name"))
-	frappe.db.set_value("Customer", customer, "custom_referral_code", code)
-	return code
-```
-
-```ts
-export const useReferral = () =>
-  createResource<ReferralSummary>({ url: `${config.apiPath}.get_referral`, method: "GET", auto: true });
-```
+The API returns `ReferralSummary { code, url, percentPerFriend, maxPercent, currentPercent, referrals: [{ name, month, status, percent }] }`, `status` being `Pending`, `Active`, `Paused` or `Ended` and `percent` what that friend adds (0 unless Active).
 
 ## Phases
 
-### Phase 0: facts
+### Phase 1: doctype, settings and code
 
-- Read the referral policy text in the mockup. Check that `Customer` has no referral field. Count customers with a duplicate first name.
+- `Customer Referral`, the settings fields, the custom field fixture, `get_or_create_code`, `get_referral` with an empty list, the API method, the types.
+- Automatic: the doctype refuses itself as referrer, a duplicate referred customer and `Signed up` without a customer; the same code twice; two customers named alike get different codes; the API never returns another customer's code.
 
-### Phase 1: doctypes and fields
+### Phase 2: friends and the discount
 
-- Create `Customer Referral`, `Evergro Portal Settings` and `Customer.custom_referral_code` (fixture). Fill the settings with 5, 150 and 500.
-- Backend tests: the doctype saves with each status, the settings return defaults.
+- Friend status, discount percent, the list in `get_referral`.
+- Automatic: each status; the cap at 100; paused while overdue, back after paying; only the session customer's referrals.
 
-### Phase 2: code and link
+### Phase 3: apply it to the subscription
 
-- `get_or_create_code` and `get_referral` with an empty list. Backend tests: the same code twice, two customers named alike get different codes, another customer's code is never returned.
-- Playwright: open Refer a friend and the code and link show. The copy button puts the link on the clipboard.
+- `sync_discounts`, the daily hook and the save hook.
+- Automatic: 10% of the standard lines only; an add-on line is not discounted; 0 again when the friend leaves; a second run changes nothing; empty `referral_item_group` logs and changes nothing; a commercial referrer is skipped.
+- By hand on `evergro.local`: make a referrer and a friend with subscriptions, run the sync, read the generated invoice's discount.
 
-### Phase 3: referred friends
+### Phase 4: screen and docs
 
-- Add the `referrals` list and totals. Backend tests: no referrals, a pending one, a signed-up one with the reward, only own referrals.
-- Playwright: seed one of each and see the statuses.
-- Currently reward is 10% off your monthly subscription for every active referal you have and 100% off is the goal when they get 10 clients this is for residential and there's terms to it that must be clear.
-
-### Phase 4: docs
-
-- Screenshots in `docs/`. Document how staff create a referral by hand until spec 013 does it.
+- `ReferView` reads `useReferral`. The ring, the three figures and the terms. Playwright: the code, link, copy button, one friend of each status. Screenshots (phone, laptop) and the guide, including how staff create a referral by hand.
 
 ## Tests
 
 - Backend: `portal/tests/test_referrals.py`.
-- Playwright: `e2e/refer.spec.ts`.
+- Frontend unit: `frontend/src/data/useReferral.test.ts`.
+- Playwright: `frontend/e2e/refer.spec.ts`.
 
 ## Out of scope
 
-- Applying the reward to an invoice.
-- Sharing through WhatsApp from the app.
+- Creating the referral from the promo flow and the automatic first-cut discount (spec 013).
+- WhatsApp sharing beyond the browser's share sheet.
+- A message to the referrer when a friend signs up (kind `referrals` of spec 011 has no sender yet).
 
 ## Open questions
 
-None.
+1. Does "active" need the friend to have paid their first invoice, or is a live subscription enough? This spec uses a live subscription with nothing overdue, so the discount starts with the friend's first invoice.
 
 ## Progress
 
-- [ ] Phase 0
+- [x] Spec written (2026-12-01).
 - [ ] Phase 1
 - [ ] Phase 2
 - [ ] Phase 3
