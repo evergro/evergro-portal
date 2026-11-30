@@ -4,7 +4,7 @@ import ThumbPage from "@/components/ThumbPage.vue";
 import AppCard from "@/components/AppCard.vue";
 import AppDatePicker from "@/components/AppDatePicker.vue";
 import ListRow from "@/components/ListRow.vue";
-import { getBillingDayFromDate, getNextBillingDate, getTomorrow, useBillingDay, useUpdateBillingDay } from "@/data/useBillingDay";
+import { describeBillingDay, getBillingDayFromDate, getNextBillingDate, getTomorrow, useBillingDay, useUpdateBillingDay } from "@/data/useBillingDay";
 
 const billingDay = useBillingDay();
 const update = useUpdateBillingDay();
@@ -20,10 +20,12 @@ watch(
   { immediate: true },
 );
 
-const refusal = computed(() => {
-  if (update.error) return (update.error as { messages?: string[] }).messages?.[0] ?? "We couldn’t save your billing date. Please try again.";
-  return billingDay.data?.canChange === false ? (billingDay.data.reason ?? "") : "";
-});
+// A failed save is an error. A limit is only a note
+const saveError = computed(() =>
+  update.error ? ((update.error as { messages?: string[] }).messages?.[0] ?? "We couldn’t save your billing date. Please try again.") : "",
+);
+const limitNote = computed(() => (billingDay.data?.canChange === false && !saveError.value ? (billingDay.data.reason ?? "") : ""));
+const dayInWords = computed(() => (billingDay.data?.day ? describeBillingDay(billingDay.data.day) : undefined));
 
 // Picking a date saves its day of the month straight away
 async function save(date: string) {
@@ -51,9 +53,14 @@ async function save(date: string) {
         placeholder="Choose your billing date"
         :min="tomorrow"
         :disabled="update.loading || billingDay.data?.canChange === false"
-        :error="refusal"
+        :error="saveError"
+        :display-text="dayInWords"
         @update:model-value="save"
-      />
+      >
+        <template #note>
+          <p v-if="limitNote" class="mt-2 text-sm text-stone-500" data-testid="billing-date-note">{{ limitNote }}</p>
+        </template>
+      </AppDatePicker>
       <p class="mt-2 text-xs text-stone-400">Today and past dates aren’t available.</p>
     </AppCard>
   </ThumbPage>

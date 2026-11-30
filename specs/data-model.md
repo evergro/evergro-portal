@@ -79,7 +79,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 ### Evergro Portal Settings (single)
 
-`max_profile_picture_mb` (Int, 5, created by spec 007). `max_access_notes_length` (Int, 500, spec 008): the most characters in a property's access notes. `card_check_amount` (Currency, 1, spec 009): what a card update charges to prove the card. It is a setting, not code, because prices are configuration. Spec 010 adds `referral_goal` (5), `referral_reward` (150), `referral_bonus` (500), `referral_base_url` (`evergro.co.za/refer`). Spec 016 adds `billing_day_change_interval_days` (Int, 30): how many days a customer waits between changes of their billing day.
+`max_profile_picture_mb` (Int, 5, created by spec 007). `max_access_notes_length` (Int, 500, spec 008): the most characters in a property's access notes. `card_check_amount` (Currency, 1, spec 009): what a card update charges to prove the card. It is a setting, not code, because prices are configuration. Spec 010 adds `referral_goal` (5), `referral_reward` (150), `referral_bonus` (500), `referral_base_url` (`evergro.co.za/refer`). Spec 016 adds `billing_day_change_interval_days` (Int, 0 means no limit, the default since 2026-11-30): how many days a customer waits between changes of their billing day.
 
 ### Promo Campaign
 

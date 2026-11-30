@@ -96,3 +96,7 @@
   --ink-gray-7: var(--color-primary);
   font-family: inherit;
 }
+/* A day of the next month that can be picked reads as a normal day. Only today and past dates, which carry data-disabled, stay faded. */
+[data-slot='content']:has([aria-label='Calendar dates']) [data-outside-view]:not([data-disabled]) {
+  color: var(--color-stone-700);
+}
