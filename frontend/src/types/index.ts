@@ -85,6 +85,14 @@ export interface PaymentCard {
   cardholder: string;
 }
 
+// day is 1 to 28, or null when the customer pays when each invoice is made. reason says why canChange is false
+export interface BillingDay {
+  day: number | null;
+  canChange: boolean;
+  reason: string | null;
+  nextChangeOn: string | null;
+}
+
 export interface NotificationSettings {
   reminders: boolean;
   completed: boolean;

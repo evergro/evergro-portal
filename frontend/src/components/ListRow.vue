@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppIcon from "./AppIcon.vue";
 
-defineProps<{ label: string; icon: string; to?: string; danger?: boolean }>();
+defineProps<{ label: string; icon: string; to?: string; danger?: boolean; description?: string }>();
 defineEmits<{ click: [] }>();
 </script>
 
@@ -17,7 +17,10 @@ defineEmits<{ click: [] }>();
     <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft">
       <AppIcon :name="icon" :size="20" />
     </span>
-    <span class="flex-1 font-semibold">{{ label }}</span>
+    <span class="flex-1">
+      <span class="block font-semibold">{{ label }}</span>
+      <span v-if="description" class="block text-sm font-normal text-stone-500">{{ description }}</span>
+    </span>
     <AppIcon v-if="to" name="chevron" :size="18" class="text-stone-400" />
   </component>
 </template>

@@ -36,7 +36,7 @@ def get_portal_methods() -> dict:
 
 def make_arguments(function) -> dict:
 	return {
-		name: "x"
+		name: 1 if parameter.annotation is int else "x"
 		for name, parameter in inspect.signature(function).parameters.items()
 		if parameter.default is inspect.Parameter.empty
 	}

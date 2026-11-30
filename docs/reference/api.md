@@ -257,6 +257,26 @@ Response: `PaymentCard` in `frontend/src/types/index.ts`, or `null`. With severa
 const card = usePaymentMethod();
 ```
 
+### get_billing_day
+
+`portal.api.portal.get_billing_day()`
+
+Returns the customer's payment date and whether they may change it now, for **Account > Payments > Payment date**. GET.
+
+Response: `BillingDay` in `frontend/src/types/index.ts`: `day` (1 to 28, or `null` when none is set), `canChange`, `reason` (the plain-English sentence when `canChange` is false) and `nextChangeOn` (the date the customer may change it again, or `null`). The customer comes from the session.
+
+### update_billing_day
+
+`portal.api.portal.update_billing_day(day)`
+
+Saves the customer's payment date. POST.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `day` | int | 1 to 28 |
+
+The server checks every limit again: a day outside 1 to 28, no saved card, an overdue invoice, or a change inside **Billing day change interval (days)** is refused with `ValidationError` and the reason as its message. On success it sets `Customer.custom_billing_day` and `custom_billing_day_changed_on` (today) and returns the new `BillingDay`. Invoices already raised keep their due date.
+
 ### get_transactions
 
 `portal.api.portal.get_transactions()`

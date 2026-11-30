@@ -1,0 +1,102 @@
+import calendar
+
+import frappe
+from frappe import _
+from frappe.utils import add_days, add_months, flt, format_date, getdate, nowdate
+
+from portal.services import payments
+
+BILLING_DAY_FIELD = "custom_billing_day"
+LAST_BILLING_DAY = 28
+CHANGED_ON_FIELD = "custom_billing_day_changed_on"
+
+
+def next_billing_date(posting_date, day: int):
+	"""The first date on or after posting_date that falls on the billing day."""
+	posting_date = getdate(posting_date)
+	if posting_date.day <= day:
+		return posting_date.replace(day=day)
+	next_month = add_months(posting_date.replace(day=1), 1)
+	return next_month.replace(day=min(day, calendar.monthrange(next_month.year, next_month.month)[1]))
+
+
+def get_billing_day(customer: str) -> int | None:
+	return int(frappe.db.get_value("Customer", customer, BILLING_DAY_FIELD) or 0) or None
+
+
+def apply_billing_day(invoice, method=None) -> None:
+	"""Due date of a new subscription invoice is the customer's billing day. Saved invoices keep theirs."""
+	if not invoice.is_new() or not invoice.get("subscription"):
+		return
+	day = get_billing_day(invoice.customer)
+	if not day:
+		return
+	due_date = next_billing_date(invoice.posting_date, day)
+	invoice.due_date = due_date
+	invoice.set("payment_schedule", [])
+	invoice.append("payment_schedule", {"due_date": due_date, "invoice_portion": 100})
+
+
+def has_overdue_invoice(customer: str) -> bool:
+	return bool(
+		frappe.db.exists(
+			"Sales Invoice",
+			{
+				"customer": customer,
+				"docstatus": 1,
+				"is_return": 0,
+				"outstanding_amount": [">", 0],
+				"due_date": ["<", nowdate()],
+			},
+		)
+	)
+
+
+def get_next_change_date(customer: str):
+	"""The first day the customer may change the day again, or None when they may now."""
+	changed_on = frappe.db.get_value("Customer", customer, CHANGED_ON_FIELD)
+	if not changed_on:
+		return None
+	interval = flt(frappe.get_single(payments.SETTINGS).billing_day_change_interval_days)
+	allowed_on = add_days(changed_on, int(interval))
+	return allowed_on if getdate(allowed_on) > getdate(nowdate()) else None
+
+
+def get_block_reason(customer: str) -> str | None:
+	"""The plain-English reason the customer cannot change the day now, or None."""
+	if not payments.get_payment_method(customer):
+		return _("Save a card first. Your card is charged on your payment date.")
+	if has_overdue_invoice(customer):
+		return _("Pay your overdue invoice first, then change your payment date.")
+	allowed_on = get_next_change_date(customer)
+	if allowed_on:
+		return _("You changed your payment date recently. You can change it again on {0}.").format(
+			format_date(allowed_on, "d MMMM yyyy")
+		)
+	return None
+
+
+def get_billing_day_state(customer: str) -> dict:
+	reason = get_block_reason(customer)
+	allowed_on = get_next_change_date(customer)
+	return {
+		"day": get_billing_day(customer),
+		"canChange": reason is None,
+		"reason": reason,
+		"nextChangeOn": str(getdate(allowed_on)) if allowed_on else None,
+	}
+
+
+def update_billing_day(customer: str, day) -> dict:
+	"""The customer picks their payment date. Every limit is checked again here."""
+	try:
+		day = int(day)
+	except (TypeError, ValueError):
+		frappe.throw(_("Choose a day from 1 to {0}.").format(LAST_BILLING_DAY))
+	if not 1 <= day <= LAST_BILLING_DAY:
+		frappe.throw(_("Choose a day from 1 to {0}.").format(LAST_BILLING_DAY))
+	reason = get_block_reason(customer)
+	if reason:
+		frappe.throw(reason)
+	frappe.db.set_value("Customer", customer, {BILLING_DAY_FIELD: str(day), CHANGED_ON_FIELD: nowdate()})
+	return get_billing_day_state(customer)

@@ -10,7 +10,8 @@
   "properties_section",
   "max_access_notes_length",
   "payments_section",
-  "card_check_amount"
+  "card_check_amount",
+  "billing_day_change_interval_days"
  ],
  "fields": [
   {
@@ -52,6 +53,15 @@
    "fieldname": "card_check_amount",
    "fieldtype": "Currency",
    "label": "Card check amount",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "default": "30",
+   "description": "How many days a customer must wait before they change their payment date again.",
+   "fieldname": "billing_day_change_interval_days",
+   "fieldtype": "Int",
+   "label": "Billing day change interval (days)",
    "non_negative": 1,
    "reqd": 1
   }

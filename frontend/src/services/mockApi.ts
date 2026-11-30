@@ -1,4 +1,5 @@
 import type {
+  BillingDay,
   Customer,
   HomeData,
   NotificationSettings,
@@ -205,6 +206,8 @@ export const getProperty = (id: string) =>
   wait(properties.find((property) => property.id === id))
 export const getTransactions = () => wait(transactions)
 export const getActiveCard = () => wait(card)
+export const getBillingDay = () =>
+  wait<BillingDay>({ day: 25, canChange: true, reason: null, nextChangeOn: null })
 export const getNotificationSettings = () => wait(notificationDefaults)
 export const saveNotificationSettings = (settings: NotificationSettings) =>
   wait(settings)
