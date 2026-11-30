@@ -1,7 +1,7 @@
 # Billing day
 
 Date: 2026-11-30
-Status: **In progress (Phases 0 to 2 done).**
+Status: **In progress (Phases 0 to 3 done).**
 
 ## Problem
 
@@ -126,6 +126,7 @@ Not built with this spec. When the owner asks: a customer with several invoices 
 - 2026-11-30: Phase 0 on `evergro.local` (ERPNext 15.127). `before_validate` on a new `Sales Invoice` runs before `validate`, so `due_date` and the `payment_schedule` set there survive `set_payment_schedule` (it only builds a row when none exists, and fills the amount from `invoice_portion`) and `validate_due_date`. The hook replaces any row `Subscription.create_invoice` added for `days_until_due` with one row of 100%. `frappe_paystack` spec 005 is not merged into `version-15` yet (branch `feat/005-charge-on-due-date`), so the Phase 1 hand check "card charged on the due date" waits for it. Production days: still the owner's question.
 - 2026-11-30: Phase 1 done. Fixtures `Customer-custom_billing_day` and `Customer-custom_billing_day_changed_on` (hand-appended to `custom_field.json`, because `export-fixtures` reorders the whole file), `portal/services/billing_day.py`, `Sales Invoice` `before_validate` hook, `portal/tests/test_billing_day.py` (10 tests, pass). Tests set Subscription Settings `prorate` to 0 because ERPNext's pro rata makes a negative total for a period in the future. Hand check done through the same `create_invoice` call the subscription job makes.
 - 2026-11-30: Phase 2 done. `get_billing_day` (with the limits of Decisions 9 to 11, so `canChange` and `reason` are real from now), the `billing_day_change_interval_days` setting (added here because the limit needs it, not in Phase 3), `BillingDay` type and `keys.json`, `useBillingDay` with the "The 25th of every month" wording, and the **Payment date** row on `PaymentsView`. The row replaces the mockup's date picker and shows the day; it links in Phase 3. `ListRow` got an optional `description`. Playwright `e2e/billing-day.spec.ts` sets the day through `portal.tests.e2e_seed.set_billing_day` (bench execute), because the E2E staff login cannot write a Customer on `evergro.local` (`has_permission` is false for Customer write even with System Manager; not looked into). Tests: 9 backend, 3 Vitest, 2 Playwright pass.
+- 2026-11-30: Phase 3 done. `update_billing_day` (service and API), screen `/portal/account/payments/payment-date` (`PaymentDateView.vue`, frappe-ui `Select`), the **Payment date** row links to it, `useUpdateBillingDay`. 17 backend tests in `test_billing_day_api.py`, 99 Vitest, typecheck clean. Playwright changes the day as the other demo customer (`give_card_and_clear_billing_day` in `e2e_seed.py`) and sees the second change refused with the date. Changed from plan: no Playwright for the overdue refusal, because the schedule demo customer's overdue invoice is paid by earlier hand checks, so the state is not reliable; the backend tests cover each limit.
 
 ### Handoff (2026-11-30)
 

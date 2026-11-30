@@ -13,6 +13,16 @@ export function useBillingDay() {
   });
 }
 
+export function useUpdateBillingDay() {
+  return createResource<BillingDay>({
+    url: `${config.apiPath}.update_billing_day`,
+    method: "POST",
+    ...(config.useMockApi
+      ? { resourceFetcher: async (params: { day: number }) => ({ day: params.day, canChange: false, reason: null, nextChangeOn: null }) }
+      : {}),
+  });
+}
+
 const SUFFIXES: Record<number, string> = { 1: "st", 2: "nd", 3: "rd" };
 
 export function getOrdinal(day: number): string {

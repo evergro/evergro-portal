@@ -15,6 +15,7 @@ const billingDay = useBillingDay();
       <ListRow
         label="Payment date"
         icon="calendar"
+        to="/portal/account/payments/payment-date"
         :description="billingDay.data ? describePaymentDate(billingDay.data.day) : ''"
         data-testid="payment-date-row"
       />

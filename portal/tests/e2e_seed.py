@@ -393,3 +393,12 @@ def set_billing_day(day: str = "", customer: str = "") -> None:
 		{"custom_billing_day": day or None, "custom_billing_day_changed_on": None},
 	)
 	frappe.db.commit()
+
+
+def give_card_and_clear_billing_day(customer: str = OTHER_CUSTOMER) -> None:
+	"""A customer who may choose a payment date: one saved card, no day set, no earlier change (the other customer has no invoices)."""
+	from portal.tests.payment_utils import make_card
+
+	frappe.db.delete("Paystack Customer Authorization", {"customer": customer})
+	make_card(customer, "1111", default=1)
+	set_billing_day("", customer)

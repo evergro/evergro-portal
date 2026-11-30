@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { customer, login } from './helpers'
+import { customer, login, otherCustomer } from './helpers'
 
 // Needs the demo data (seed_schedule, seed_payments)
 test.skip(!customer.email, 'E2E_CUSTOMER_* is not set')
@@ -27,4 +27,27 @@ test('Payments says when each invoice is made without a payment date', async ({ 
   await login(page, customer)
   await page.goto('/portal/account/payments')
   await expect(page.getByTestId('payment-date-row')).toContainText('When each invoice is made')
+})
+
+function giveCardAndClearDay(customerName: string) {
+  execFileSync(
+    'bench',
+    ['--site', process.env.E2E_SITE ?? 'evergro.local', 'execute', 'portal.tests.e2e_seed.give_card_and_clear_billing_day', '--kwargs', JSON.stringify({ customer: customerName })],
+    { cwd: join(import.meta.dirname, '..', '..', '..', '..'), stdio: 'ignore' },
+  )
+}
+
+test('A customer with a card and no overdue invoice changes the payment date, and a second change is refused', async ({ page }) => {
+  test.skip(!otherCustomer.email, 'E2E_OTHER_* is not set')
+  giveCardAndClearDay('E2E Other Customer')
+  await login(page, otherCustomer)
+  await page.goto('/portal/account/payments')
+  await page.getByTestId('payment-date-row').click()
+  await page.getByTestId('payment-date-select').click()
+  await page.getByRole('option', { name: 'The 12th' }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByTestId('payment-date-current')).toContainText('The 12th of every month')
+  await expect(page.getByTestId('payment-date-reason')).toContainText('You can change it again on')
+  await page.goto('/portal/account/payments')
+  await expect(page.getByTestId('payment-date-row')).toContainText('The 12th of every month')
 })

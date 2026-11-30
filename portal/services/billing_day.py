@@ -85,3 +85,18 @@ def get_billing_day_state(customer: str) -> dict:
 		"reason": reason,
 		"nextChangeOn": str(getdate(allowed_on)) if allowed_on else None,
 	}
+
+
+def update_billing_day(customer: str, day) -> dict:
+	"""The customer picks their payment date. Every limit is checked again here."""
+	try:
+		day = int(day)
+	except (TypeError, ValueError):
+		frappe.throw(_("Choose a day from 1 to {0}.").format(LAST_BILLING_DAY))
+	if not 1 <= day <= LAST_BILLING_DAY:
+		frappe.throw(_("Choose a day from 1 to {0}.").format(LAST_BILLING_DAY))
+	reason = get_block_reason(customer)
+	if reason:
+		frappe.throw(reason)
+	frappe.db.set_value("Customer", customer, {BILLING_DAY_FIELD: str(day), CHANGED_ON_FIELD: nowdate()})
+	return get_billing_day_state(customer)

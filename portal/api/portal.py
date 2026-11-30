@@ -179,6 +179,11 @@ def get_billing_day():
 	return billing_day.get_billing_day_state(get_customer_for_session())
 
 
+@frappe.whitelist(methods=["POST"])
+def update_billing_day(day: int):
+	return billing_day.update_billing_day(get_customer_for_session(), day)
+
+
 @frappe.whitelist()
 def get_transactions():
 	return payments.list_transactions(get_customer_for_session())

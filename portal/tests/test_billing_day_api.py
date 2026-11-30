@@ -4,7 +4,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
-from portal.api.portal import get_billing_day
+from portal.api.portal import get_billing_day, update_billing_day
 from portal.tests.payment_utils import make_card, make_invoice
 from portal.tests.utils import get_type_keys, make_customer_with_login
 
@@ -84,3 +84,65 @@ class TestLimits(BillingDayTestCase):
 		self.set_day(25, changed_on=add_days(nowdate(), -30))
 		frappe.set_user(self.email)
 		self.assertTrue(get_billing_day()["canChange"])
+
+
+class TestUpdateBillingDay(BillingDayTestCase):
+	def get_stored(self):
+		return frappe.db.get_value(
+			"Customer", self.customer, ["custom_billing_day", "custom_billing_day_changed_on"], as_dict=True
+		)
+
+	def test_a_customer_with_no_day_and_a_card_can_choose_one(self):
+		make_card(self.customer)
+		frappe.set_user(self.email)
+		state = update_billing_day(day=12)
+		self.assertEqual(state["day"], 12)
+		self.assertEqual(str(self.get_stored().custom_billing_day_changed_on), nowdate())
+
+	def test_day_29_is_refused(self):
+		make_card(self.customer)
+		frappe.set_user(self.email)
+		self.assertRaises(frappe.ValidationError, update_billing_day, day=29)
+		self.assertRaises(frappe.ValidationError, update_billing_day, day=0)
+		self.assertFalse(self.get_stored().custom_billing_day)
+
+	def test_no_card_is_refused(self):
+		frappe.set_user(self.email)
+		self.assertRaises(frappe.ValidationError, update_billing_day, day=12)
+
+	def test_overdue_invoice_is_refused(self):
+		make_card(self.customer)
+		make_invoice(self.customer, days_ago=10, due_in=3)
+		frappe.set_user(self.email)
+		self.assertRaises(frappe.ValidationError, update_billing_day, day=12)
+
+	def test_a_second_change_inside_the_interval_is_refused_with_the_date(self):
+		make_card(self.customer)
+		frappe.set_user(self.email)
+		update_billing_day(day=12)
+		with self.assertRaises(frappe.ValidationError) as caught:
+			update_billing_day(day=13)
+		self.assertIn("You can change it again on", str(caught.exception))
+		self.assertEqual(self.get_stored().custom_billing_day, "12")
+
+	def test_a_desk_change_does_not_use_up_the_customers_change(self):
+		make_card(self.customer)
+		frappe.db.set_value("Customer", self.customer, "custom_billing_day", "10")
+		frappe.set_user(self.email)
+		self.assertIsNone(self.get_stored().custom_billing_day_changed_on)
+		self.assertTrue(get_billing_day()["canChange"])
+
+	def test_an_open_invoice_keeps_its_due_date(self):
+		make_card(self.customer)
+		invoice = make_invoice(self.customer, days_ago=0, due_in=7)
+		due_date = frappe.db.get_value("Sales Invoice", invoice, "due_date")
+		frappe.set_user(self.email)
+		update_billing_day(day=20)
+		self.assertEqual(frappe.db.get_value("Sales Invoice", invoice, "due_date"), due_date)
+
+	def test_the_customer_comes_from_the_session(self):
+		other = make_customer_with_login(f"other-{self.email}", "Other Billing")
+		make_card(self.customer)
+		frappe.set_user(self.email)
+		update_billing_day(day=15)
+		self.assertFalse(frappe.db.get_value("Customer", other, "custom_billing_day"))
