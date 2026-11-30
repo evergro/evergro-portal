@@ -149,7 +149,7 @@ def invite_ready_customer(customer: str, email: str) -> str:
 	user = get_or_make_user(customer, email)
 	is_already_invited = bool(frappe.db.exists("Portal User", {"parenttype": "Customer", "user": email}))
 	has_logged_in = bool(user.last_login)
-	link_login(customer, user)
+	add_portal_user_row(customer, user)
 	if is_already_invited or has_logged_in:
 		return OUTCOME_LINKED
 	send_invite(user)
@@ -178,7 +178,7 @@ def get_or_make_user(customer: str, email: str):
 	).insert(ignore_permissions=True)
 
 
-def link_login(customer: str, user) -> None:
+def add_portal_user_row(customer: str, user) -> None:
 	customer_doc = frappe.get_doc("Customer", customer)
 	customer_doc.append("portal_users", {"user": user.name})
 	customer_doc.save(ignore_permissions=True)
