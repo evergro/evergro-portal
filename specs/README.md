@@ -23,7 +23,7 @@ The goal of every spec is the one in `AGENTS.md`: a customer sees when the crew 
 | 013 | [Promo onboarding](013-promo-onboarding.md) | `/promo`, `/start/*` | all above | Nice to have. Build last |
 | 014 | [Keep the app name](014-rename-app.md) | none | none | Done. Not renamed |
 | 015 | [Photos stay in step](015-photo-sync.md) | none (Desk) | 003 | Done |
-| 016 | [Billing day](016-billing-day.md) | new `PaymentDateView`, row on `PaymentsView` | 009, `frappe_paystack` spec 005 | Draft |
+| 016 | [Billing day](016-billing-day.md) | **Billing date** card on `PaymentsView` | 009, `frappe_paystack` spec 005 | Done (Phase 5 later) |
 | 017 | [Portal rollout](017-portal-rollout.md) | none (Desk) | 003, 006, 009 | Done |
 
 Spec 006 comes before 005 because Home reads visits.
