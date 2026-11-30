@@ -383,3 +383,13 @@ def make_png(colour: tuple[int, int, int], label: str) -> bytes:
 	buffer = io.BytesIO()
 	image.save(buffer, format="PNG")
 	return buffer.getvalue()
+
+
+def set_billing_day(day: str = "", customer: str = "") -> None:
+	"""What an agent does in Desk: set or clear the Billing day of a demo customer (the schedule customer by default)."""
+	frappe.db.set_value(
+		"Customer",
+		customer or CUSTOMER,
+		{"custom_billing_day": day or None, "custom_billing_day_changed_on": None},
+	)
+	frappe.db.commit()

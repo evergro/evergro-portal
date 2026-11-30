@@ -1,10 +1,14 @@
 import calendar
 
 import frappe
-from frappe.utils import add_months, getdate
+from frappe import _
+from frappe.utils import add_days, add_months, flt, format_date, getdate, nowdate
+
+from portal.services import payments
 
 BILLING_DAY_FIELD = "custom_billing_day"
 LAST_BILLING_DAY = 28
+CHANGED_ON_FIELD = "custom_billing_day_changed_on"
 
 
 def next_billing_date(posting_date, day: int):
@@ -31,3 +35,53 @@ def apply_billing_day(invoice, method=None) -> None:
 	invoice.due_date = due_date
 	invoice.set("payment_schedule", [])
 	invoice.append("payment_schedule", {"due_date": due_date, "invoice_portion": 100})
+
+
+def has_overdue_invoice(customer: str) -> bool:
+	return bool(
+		frappe.db.exists(
+			"Sales Invoice",
+			{
+				"customer": customer,
+				"docstatus": 1,
+				"is_return": 0,
+				"outstanding_amount": [">", 0],
+				"due_date": ["<", nowdate()],
+			},
+		)
+	)
+
+
+def get_next_change_date(customer: str):
+	"""The first day the customer may change the day again, or None when they may now."""
+	changed_on = frappe.db.get_value("Customer", customer, CHANGED_ON_FIELD)
+	if not changed_on:
+		return None
+	interval = flt(frappe.get_single(payments.SETTINGS).billing_day_change_interval_days)
+	allowed_on = add_days(changed_on, int(interval))
+	return allowed_on if getdate(allowed_on) > getdate(nowdate()) else None
+
+
+def get_block_reason(customer: str) -> str | None:
+	"""The plain-English reason the customer cannot change the day now, or None."""
+	if not payments.get_payment_method(customer):
+		return _("Save a card first. Your card is charged on your payment date.")
+	if has_overdue_invoice(customer):
+		return _("Pay your overdue invoice first, then change your payment date.")
+	allowed_on = get_next_change_date(customer)
+	if allowed_on:
+		return _("You changed your payment date recently. You can change it again on {0}.").format(
+			format_date(allowed_on, "d MMMM yyyy")
+		)
+	return None
+
+
+def get_billing_day_state(customer: str) -> dict:
+	reason = get_block_reason(customer)
+	allowed_on = get_next_change_date(customer)
+	return {
+		"day": get_billing_day(customer),
+		"canChange": reason is None,
+		"reason": reason,
+		"nextChangeOn": str(getdate(allowed_on)) if allowed_on else None,
+	}

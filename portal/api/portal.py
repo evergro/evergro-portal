@@ -5,6 +5,7 @@ import frappe
 from frappe import _
 
 from portal.services import (
+	billing_day,
 	home,
 	password,
 	payments,
@@ -171,6 +172,11 @@ def update_access_notes(property_id, notes=None):
 @frappe.whitelist()
 def get_payment_method():
 	return payments.get_payment_method(get_customer_for_session())
+
+
+@frappe.whitelist()
+def get_billing_day():
+	return billing_day.get_billing_day_state(get_customer_for_session())
 
 
 @frappe.whitelist()
