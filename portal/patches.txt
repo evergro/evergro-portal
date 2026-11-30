@@ -8,3 +8,4 @@ portal.patches.copy_contact_profile_to_user
 portal.patches.set_access_notes_limit
 portal.patches.set_card_check_amount
 portal.patches.set_no_billing_day_limit
+portal.patches.set_password_link_expiry

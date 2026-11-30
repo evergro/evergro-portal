@@ -44,7 +44,7 @@ app_license = "agpl-3.0"
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+doctype_list_js = {"Customer": "public/js/customer_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -156,6 +156,8 @@ fixtures = [
 			]
 		],
 	},
+	# Evergro's words for the portal invite email (spec 017)
+	{"doctype": "Email Template", "filters": [["name", "in", ["Portal Invite"]]]},
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
 	{
 		"doctype": "Property Setter",
@@ -295,6 +297,7 @@ doc_events = {
 	doctype: {"on_update": "portal.services.photo_sync.sync_photo"}
 	for doctype in ("User", "Contact", "Customer", "Lead")
 }
+doc_events["User"]["validate"] = "portal.routing.set_portal_redirect"
 # A newly saved card becomes the customer's one card (spec 009, Decisions 1 and 2)
 doc_events["Paystack Customer Authorization"] = {"on_update": "portal.services.payments.keep_one_card"}
 # Every plan says how often the crew comes, for the visit budget and the portal's frequency (spec 008)

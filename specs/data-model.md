@@ -13,6 +13,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Subscription`, `Subscription Plan` | The plan on a property | Read |
 | `Sales Invoice`, `Payment Entry` | Billing history and Pay now. A new subscription invoice's due date is set from the billing day (spec 016) | Read, set `due_date` on a new subscription invoice |
 | `Paystack Customer Authorization` | The one card (fields in spec 009) | Read, update through `frappe_paystack` |
+| `Email Template` `Portal Invite`, `Report` `Portal Rollout`, `Service Visit`, `Portal User` | The staff rollout (spec 017): the invite wording (fixture), the report of who can use the portal, and the invite that adds a `Portal User` row. The report reads `Paystack Customer Authorization.customer` and `active` only, never the card code | Staff with System Manager |
 | `Paystack Payment Log` | Payment page reference | Created by `frappe_paystack` |
 | `Lead`, `Lead Source` | Quote requests and waitlist from the promo flow | Create (guest, rate limited) |
 | `Company` | Support phone (`phone_no`) and WhatsApp (`custom_whatsapp`) of the default company | Read |
