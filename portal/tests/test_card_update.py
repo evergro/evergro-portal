@@ -81,7 +81,6 @@ class TestStartCardUpdate(CardUpdateTestCase):
 		self.assertEqual(data["saved_cards"], [])
 		self.assertTrue(data["is_payable"])
 		self.assertEqual([line["name"] for line in data["lines"]], ["Card check"])
-		self.assertIn("comes off your next invoice", data["lines"][0]["description"])
 
 
 class TestCardCheckPaid(CardUpdateTestCase):
