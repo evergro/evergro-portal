@@ -231,7 +231,8 @@ portal/
 │   │   ├── root.spec.ts
 │   │   ├── schedule.spec.ts
 │   │   ├── session.spec.ts
-│   │   └── shell.spec.ts
+│   │   ├── shell.spec.ts
+│   │   └── support.spec.ts
 │   ├── public/
 │   │   └── favicon.svg
 │   ├── src/
@@ -279,6 +280,8 @@ portal/
 │   │   │   ├── useProfile.ts
 │   │   │   ├── useProperties.test.ts
 │   │   │   ├── useProperties.ts
+│   │   │   ├── useSupport.test.ts
+│   │   │   ├── useSupport.ts
 │   │   │   ├── useSwitching.ts
 │   │   │   └── useVisits.ts
 │   │   ├── features/
@@ -373,6 +376,7 @@ portal/
 │   │   ├── profile_picture.py
 │   │   ├── properties.py
 │   │   ├── serializers.py
+│   │   ├── support.py
 │   │   ├── visit_budget.py
 │   │   └── visits.py
 │   ├── templates/
@@ -405,6 +409,7 @@ portal/
 │   │   ├── test_service_visit.py
 │   │   ├── test_subscription_checkout.py
 │   │   ├── test_subscription_override.py
+│   │   ├── test_support.py
 │   │   ├── test_visit_permissions.py
 │   │   ├── test_visits_api.py
 │   │   ├── utils.py
