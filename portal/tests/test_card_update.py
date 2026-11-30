@@ -81,6 +81,8 @@ class TestStartCardUpdate(CardUpdateTestCase):
 		self.assertEqual(data["saved_cards"], [])
 		self.assertTrue(data["is_payable"])
 		self.assertEqual([line["name"] for line in data["lines"]], ["Card check"])
+		# The checkout shows no line descriptions; its note "comes off your next invoice" is chosen by card_check
+		self.assertEqual(data["lines"][0]["description"], "")
 
 
 class TestCardCheckPaid(CardUpdateTestCase):
