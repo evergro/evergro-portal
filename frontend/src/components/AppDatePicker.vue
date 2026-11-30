@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick } from "vue";
 import { DatePicker } from "frappe-ui";
 import AppIcon from "@/components/AppIcon.vue";
 
@@ -17,6 +18,16 @@ const props = defineProps<{
 }>();
 const model = defineModel<string>({ default: "" });
 
+// The calendar opens on today's month. When the first pickable date is in a later month (tomorrow on the last day of a month),
+// every day shown would be greyed out, so step to that month. frappe-ui has no prop for the starting month.
+async function showFirstPickableMonth(isOpen: boolean) {
+  const today = new Date();
+  const thisMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+  if (!isOpen || model.value || !props.min || props.min.slice(0, 7) <= thisMonth) return;
+  await nextTick();
+  document.querySelector<HTMLButtonElement>("[data-slot='content']:has([aria-label='Calendar dates']) button[aria-label='next']")?.click();
+}
+
 const inputClass =
   "min-h-12 w-full rounded-2xl border bg-stone-50 px-4 text-sm outline-none focus:border-primary focus:ring-3 focus:ring-primary/8";
 </script>
@@ -24,7 +35,7 @@ const inputClass =
 <template>
   <div>
     <span :id="`${props.id}-label`" class="mb-2 block text-sm font-bold text-primary" :class="{ 'sr-only': props.hideLabel }">{{ props.label }}</span>
-    <DatePicker v-model="model" format="D MMMM YYYY" :min="props.min" :max="props.max" :disabled="props.disabled">
+    <DatePicker v-model="model" format="D MMMM YYYY" :min="props.min" :max="props.max" :disabled="props.disabled" @update:open="showFirstPickableMonth">
       <template #trigger="{ open, setOpen, displayLabel }">
         <button
           :id="props.id"

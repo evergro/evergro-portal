@@ -12,9 +12,9 @@ To find it: **Support** in the side menu on a laptop or at the bottom of the scr
 ## 2. Call or message the office
 
 1. Select **Support**.
-2. Select **Call us** to dial the office number, or **Send us a message** to open a WhatsApp chat with the office.
+2. Select **Call us** to dial the office number, or **WhatsApp us** to open a WhatsApp chat with the office.
 
-<img src="../images/guides/support-phone-light.webp" alt="Support on a phone: We're here to help, the Call us button, the Send us a message button and the office number 082 925 4447 under them">
+<img src="../images/guides/support-phone-light.webp" alt="Support on a phone: We're here to help, the Call us button and the WhatsApp us button">
 
 A button shows only when its number is filled in. With no WhatsApp number, only **Call us** shows.
 
@@ -30,7 +30,7 @@ A button shows only when its number is filled in. With no WhatsApp number, only 
 | You see | Reason | What to do |
 | :--- | :--- | :--- |
 | No **Call us** button | **Phone No** is empty on the default company | Fill it in as in section 3 |
-| No **Send us a message** button | **WhatsApp number** is empty | Fill it in as in section 3 |
+| No **WhatsApp us** button | **WhatsApp number** is empty | Fill it in as in section 3 |
 | The wrong numbers | Staff changed another company | Change the default company named in **Global Defaults** |
 
 ## 5. Related pages

@@ -41,7 +41,6 @@ const options = computed(() => [
     group: "",
     hideLabel: true,
     options: [
-      { label: "Account", route: "/portal/account" },
       { label: "Log out", theme: "red" as const, onClick: () => (confirmOpen.value = true) },
     ],
   },

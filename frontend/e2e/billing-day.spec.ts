@@ -31,6 +31,15 @@ test('Payments asks the customer to choose a billing date when none is set', asy
   await expect(billingDate(page)).toHaveText('Choose your billing date')
 })
 
+test('On the last day of a month the calendar opens on the next month, where the days can be picked', async ({ page }) => {
+  setBillingDayInDesk('')
+  await page.clock.install({ time: new Date('2026-11-30T10:00:00') })
+  await login(page, customer)
+  await page.goto('/portal/account/payments')
+  await billingDate(page).click()
+  await expect(page.getByRole('button', { name: 'cycle-calendar-view' })).toContainText('Dec 2026')
+})
+
 function giveCardAndClearDay(customerName: string) {
   execFileSync(
     'bench',

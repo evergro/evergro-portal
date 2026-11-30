@@ -20,6 +20,8 @@ test('The Support tab calls and messages the numbers on the company', async ({ p
   await page.goto('/portal/support')
   await expect(page.getByTestId('support-call')).toHaveAttribute('href', 'tel:0829254447')
   await expect(page.getByTestId('support-whatsapp')).toHaveAttribute('href', 'https://wa.me/27829254447')
+  await expect(page.getByTestId('support-whatsapp')).toHaveText('WhatsApp us')
+  await expect(page.getByRole('main')).not.toContainText('082 925 4447')
 })
 
 test('The Support tab hides the WhatsApp button when the company has no number', async ({ page }) => {

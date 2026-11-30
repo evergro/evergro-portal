@@ -22,7 +22,7 @@ The numbers come from the company record in ERPNext, so staff change them in one
 | 1 | Which company | The default company: `Global Defaults > default_company` (`Evergro` on `evergro.local`) |
 | 2 | Phone | The standard `Company.phone_no` field |
 | 3 | WhatsApp | New custom field `Company.custom_whatsapp` (Data, digits with country code, for example `27...`). Company has no standard WhatsApp field |
-| 4 | Buttons | `tel:` link and `https://wa.me/<number>` link. A button whose number is empty is hidden |
+| 4 | Buttons | `tel:` link and `https://wa.me/<number>` link. A button whose number is empty is hidden. Owner decision 2026-11-30: the message button is labelled **WhatsApp us** because the owner prefers WhatsApp, and the phone number is no longer shown as text under the buttons (**Call us** already dials it) |
 | 5 | Guests | A separate guest method that returns the same two numbers only |
 | 6 | Tickets | Not in the mockup. A ticket form on `Issue` is a later spec |
 
@@ -103,6 +103,7 @@ None. Decided 2026-11-27: the numbers come from the default company.
 - [ ] Phase 3
 - 2026-11-30: Phase 3 done. Guide `docs/guides/get-help.md` with a phone screenshot (`support-phone-light.webp`, light only as the portal has no dark mode), `docs/reference/api.md`, `ARCHITECTURE.md`, `docs/index.md`, the tree. Statements checked in the running app. Production: after the deploy, staff fill **Phone No** and **WhatsApp number** on the Evergro company (the fixture adds the field on migrate).
 - [x] Phase 3
+- 2026-11-30: owner fix. The message button now reads **WhatsApp us** and the phone number text under the buttons is gone. Guide and screenshot updated.
 
 ### Handoff (2026-11-30, after the merge)
 

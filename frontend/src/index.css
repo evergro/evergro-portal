@@ -100,3 +100,10 @@
 [data-slot='content']:has([aria-label='Calendar dates']) [data-outside-view]:not([data-disabled]) {
   color: var(--color-stone-700);
 }
+
+/* Keeps the page still when a dialog or menu locks the scroll and the scrollbar would disappear */
+@media (min-width: 48rem) {
+  html {
+    scrollbar-gutter: stable;
+  }
+}

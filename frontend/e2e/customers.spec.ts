@@ -19,7 +19,7 @@ test.describe('laptop width', () => {
     const row = currentRow(page, customer.customerName!)
     await expect(row).toContainText('Current customer')
     await expect(row).not.toHaveAttribute('aria-haspopup', 'menu')
-    await expect(page.getByRole('menuitem', { name: 'Account' })).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: 'Account' })).toHaveCount(0)
     await expect(page.getByRole('menuitem', { name: 'Log out' })).toBeVisible()
   })
 
