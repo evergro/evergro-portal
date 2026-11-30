@@ -1,7 +1,7 @@
 # Senders obey notification settings
 
 Date: 2026-12-01
-Status: **In progress.** Wires spec 011's `is_message_allowed` into the customer emails.
+Status: **Done (2026-12-01).** Wires spec 011's `is_message_allowed` into the customer emails.
 
 ## Problem
 
@@ -49,3 +49,4 @@ A customer's choice decides which optional emails they get, in every app that se
 ## Progress
 
 - 2026-12-01: Spec written.
+- 2026-12-01: Phase 1 done. `frappe_paystack` commit on `version-15` (see its history: payment link, plain invoice and receipt obey the switch). 34 tests in `test_invoice_emails.py` and 27 in `test_customer_emails.py` pass on `test-paystack.local`; the two opt-out tests fail without the change. Changes from the plan: none. Open question 1 still stands.
