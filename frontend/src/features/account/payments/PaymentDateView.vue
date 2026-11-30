@@ -42,7 +42,7 @@ async function save() {
         <p class="mt-1 text-xl font-black text-primary" data-testid="payment-date-current">{{ describePaymentDate(billingDay.data.day) }}</p>
         <p class="mt-3 text-sm leading-6 text-stone-600">Invoices made from now on are due on this day. Invoices you already have keep their date.</p>
         <form v-if="billingDay.data.canChange" class="mt-6" novalidate @submit.prevent="save">
-          <Select v-model="chosen" :options="options" placeholder="Choose a day" aria-label="Payment date" data-testid="payment-date-select" />
+          <Select v-model="chosen" class="w-full" :options="options" placeholder="Choose a day" aria-label="Payment date" data-testid="payment-date-select" />
           <div class="mt-4"><AppButton type="submit" :disabled="update.loading || !isChanged">{{ update.loading ? "Saving…" : "Save" }}</AppButton></div>
           <p v-if="errorMessage" role="alert" class="mt-3 text-sm font-bold text-red-700">{{ errorMessage }}</p>
         </form>

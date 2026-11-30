@@ -61,7 +61,7 @@ Styling is Tailwind 3 with the `frappe-ui` preset (`tailwind.config.js`). Brand 
 | Pages | `portal/www/` | Landing, login and the host page for the Vue app |
 | API | `portal/api/portal.py` | Thin whitelisted methods for logged-in customers |
 | Guest API | `portal/api/promo.py` (planned, spec 013) | Rate-limited methods for the promo flow |
-| Services | `portal/services/<topic>.py` | The logic behind each method, one file per topic. `visits.py` lists and reads visits, `visit_budget.py` (`VisitBudget`) works out budgeted and actual man-hours for the `Service Visit` controller |
+| Services | `portal/services/<topic>.py` | The logic behind each method, one file per topic. `visits.py` lists and reads visits, `visit_budget.py` (`VisitBudget`) works out budgeted and actual man-hours for the `Service Visit` controller, `billing_day.py` holds the customer's payment date: the next billing date, the limits on changing it, and the `Sales Invoice` `before_validate` hook that sets the due date of a new subscription invoice (spec 016) |
 | Overrides | `portal/overrides/subscription.py` | Fixes **Cancel Subscription** on ERPNext v15 (it compared a text date with a date). Remove when ERPNext fixes it |
 | Permissions | `portal/permissions.py` | A customer reads only their own `Service Visit` records, and so only their own visit photos |
 | Fixtures | `portal/fixtures/custom_field.json` | Custom fields on standard doctypes |
@@ -136,6 +136,7 @@ portal/
 │   ├── guides/
 │   │   ├── add-a-service-visit.md
 │   │   ├── change-your-password.md
+│   │   ├── choose-your-payment-date.md
 │   │   ├── find-your-way-around.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
@@ -177,6 +178,8 @@ portal/
 │   │       ├── not-found-phone-light.webp
 │   │       ├── not-linked-phone-light.webp
 │   │       ├── password-phone-light.webp
+│   │       ├── payment-date-changed-phone-light.webp
+│   │       ├── payment-date-phone-light.webp
 │   │       ├── profile-birthday-phone-light.webp
 │   │       ├── profile-laptop-light.webp
 │   │       ├── profile-phone-error-light.webp
@@ -211,6 +214,7 @@ portal/
 │   │   └── extensions.json
 │   ├── e2e/
 │   │   ├── access.spec.ts
+│   │   ├── billing-day.spec.ts
 │   │   ├── customers.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-payments.spec.ts
@@ -263,6 +267,8 @@ portal/
 │   │   │   ├── session.test.ts
 │   │   │   └── session.ts
 │   │   ├── data/
+│   │   │   ├── useBillingDay.test.ts
+│   │   │   ├── useBillingDay.ts
 │   │   │   ├── useCustomers.test.ts
 │   │   │   ├── useCustomers.ts
 │   │   │   ├── useHome.test.ts
@@ -357,6 +363,7 @@ portal/
 │   │       └── index.html
 │   ├── services/
 │   │   ├── __init__.py
+│   │   ├── billing_day.py
 │   │   ├── customer.py
 │   │   ├── home.py
 │   │   ├── password.py
@@ -378,6 +385,8 @@ portal/
 │   │   ├── e2e_seed.py
 │   │   ├── payment_utils.py
 │   │   ├── test_api_guard.py
+│   │   ├── test_billing_day.py
+│   │   ├── test_billing_day_api.py
 │   │   ├── test_boot.py
 │   │   ├── test_card_update.py
 │   │   ├── test_checkout_owner.py
@@ -434,6 +443,7 @@ portal/
 │   ├── 013-promo-onboarding.md
 │   ├── 014-rename-app.md
 │   ├── 015-photo-sync.md
+│   ├── 016-billing-day.md
 │   ├── _template.md
 │   ├── data-model.md
 │   └── README.md
