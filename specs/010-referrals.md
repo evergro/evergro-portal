@@ -71,6 +71,7 @@ export const useReferral = () =>
 
 - Add the `referrals` list and totals. Backend tests: no referrals, a pending one, a signed-up one with the reward, only own referrals.
 - Playwright: seed one of each and see the statuses.
+- Currently reward is 10% off your monthly subscription for every active referal you have and 100% off is the goal when they get 10 clients this is for residential and there's terms to it that must be clear.
 
 ### Phase 4: docs
 
