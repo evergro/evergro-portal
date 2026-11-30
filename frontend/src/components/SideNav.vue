@@ -14,8 +14,8 @@ const route = useRoute();
     <div class="flex items-center gap-3 px-2 py-5">
       <img :src="logoIcon" alt="" class="size-10 shrink-0 rounded-2xl ring-1 ring-white/15" />
       <div class="min-w-0">
-        <img :src="logoWordmark" alt="Evergro Landscapers" class="h-7 w-auto" />
-        <p class="mt-1.5 text-xs text-white/55">Customer portal</p>
+        <img :src="logoWordmark" alt="Evergro Landscapers" class="h-5 w-auto" />
+        <p class="mt-1 text-xs leading-none text-white/55">Customer portal</p>
       </div>
     </div>
     <nav class="mt-8 space-y-2">
