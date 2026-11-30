@@ -176,7 +176,7 @@ Done 2026-11-29. See **Phase 0 facts**.
 ## Out of scope
 
 - Removing a card or choosing between cards.
-- Changing the billing day. That is a sales decision.
+- Changing the billing day. Spec 016 adds it (decided with the owner 2026-11-30).
 - Refunds.
 - Paying part of an invoice.
 - Changing the customer name at checkout (spec 007).
