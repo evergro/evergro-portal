@@ -103,3 +103,7 @@ None. Decided 2026-11-27: the numbers come from the default company.
 - [ ] Phase 3
 - 2026-11-30: Phase 3 done. Guide `docs/guides/get-help.md` with a phone screenshot (`support-phone-light.webp`, light only as the portal has no dark mode), `docs/reference/api.md`, `ARCHITECTURE.md`, `docs/index.md`, the tree. Statements checked in the running app. Production: after the deploy, staff fill **Phone No** and **WhatsApp number** on the Evergro company (the fixture adds the field on migrate).
 - [x] Phase 3
+
+### Handoff (2026-11-30, after the merge)
+
+Spec 012 is squash merged into local `main` (`cabed1b`); the branch `feat/012-support` is kept. Next in lane B: spec 011 Notification settings (`feat/011-notification-settings` from `main`), then 005 Home Phase 4. Gotchas: run backend tests on `test-portal.local` (`bench --site test-portal.local run-tests --app portal --module ...`), and migrate both sites under the lock after a fixture or doctype change (`evergro.local` and `test-portal.local`). Build with `flock ~/frappe-bench/.claude/bench.lock bench build --app portal` (about 20 s) before Playwright, which uses `evergro.local`. `portal/api/promo.py` now exists. A rate limited guest method is tested by setting `frappe.form_dict["cmd"]` after `set_user`. `keys.json` needs a new entry for every interface added to `types/index.ts` (append by hand). Tests: 7 backend in `test_support`, `test_api_guard`, `test_fixtures`, 101 Vitest, typecheck and 3 Playwright pass; the full backend suite has not been run yet (once at the end).
