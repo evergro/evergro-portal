@@ -367,6 +367,14 @@ Returns the office phone and WhatsApp numbers for the **Support** tab. GET. The 
 
 Response: `Support` in `frontend/src/types/index.ts`: `phone` (the default company's `phone_no`) and `whatsapp` (`custom_whatsapp`, digits with the country code). Either is `""` when staff have not filled it.
 
+### get_referral
+
+`portal.api.portal.get_referral()`
+
+Returns the session customer's referral code, link, discount and friends. GET. The first call makes the code.
+
+Response: `ReferralSummary` in `frontend/src/types/index.ts`: `code`, `url`, `percentPerFriend`, `maxPercent`, `currentPercent` and `referrals`, each `{name, month, status, percent}`. `status` is `Pending`, `Active`, `Paused` or `Ended`, worked out on each call. `percent` is what that friend adds, 0 unless `Active`.
+
 ### get_public_support (guest)
 
 `portal.api.promo.get_public_support()`

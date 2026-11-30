@@ -10,7 +10,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Customer` | Name, "customer since" (`creation`), `portal_users` rows that link the login to the customer (one login can have several customers), billing day (spec 016) | Read, write the billing day (spec 016) |
 | `Contact` | Not used for the profile. A patch copies its birthday, mobile and photo into blank `User` fields (spec 003 Phase 6) | None |
 | `Address` (linked to the customer) | A property | Read, write access notes |
-| `Subscription`, `Subscription Plan` | The plan on a property | Read |
+| `Subscription`, `Subscription Plan` | The plan on a property | Read. Spec 010 sets `additional_discount_amount` on a referrer's live subscriptions |
 | `Sales Invoice`, `Payment Entry` | Billing history and Pay now. A new subscription invoice's due date is set from the billing day (spec 016) | Read, set `due_date` on a new subscription invoice |
 | `Paystack Customer Authorization` | The one card (fields in spec 009) | Read, update through `frappe_paystack` |
 | `Email Template` `Portal Invite`, `Report` `Portal Rollout`, `Service Visit`, `Portal User` | The staff rollout (spec 017): the invite wording (fixture), the report of who can use the portal, and the invite that adds a `Portal User` row. The report reads `Paystack Customer Authorization.customer` and `active` only, never the card code | Staff with System Manager |
@@ -30,7 +30,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Service Visit Crew Member` | Child of Service Visit, shared | One row for each person on the visit, with allocated and actual hours | 006 |
 | `Customer Notification Setting` | Normal, one row per customer and channel | Ten switches would need ten custom fields on `Contact` | 011 |
 | `Customer Referral` | Normal | Nothing standard records a referred person, status and reward | 010 |
-| `Evergro Portal Settings` | Single | Largest profile picture (spec 007), longest access notes (spec 008), referral goal, reward and link (spec 010), billing day change interval (spec 016). (`Portal Settings` already exists in Frappe, so this name is different. Frappe's own `max_file_size` is 25 MB, too big for a picture. Support numbers live on `Company`, spec 012) | 007, 008, 010, 016 |
+| `Evergro Portal Settings` | Single | Largest profile picture (spec 007), longest access notes (spec 008), referral link, discount for each friend, most discount and the standard visit item group (spec 010), billing day change interval (spec 016). (`Portal Settings` already exists in Frappe, so this name is different. Frappe's own `max_file_size` is 25 MB, too big for a picture. Support numbers live on `Company`, spec 012) | 007, 008, 010, 016 |
 | `Promo Campaign` | Normal | Campaign copy, dates, discount and the link to a `Coupon Code` | 013 |
 | `Service Area` | Normal | Which addresses are priced automatically, quoted by hand, or waitlisted | 013 |
 | `Service Bundle` | Normal | A named bundle with what it includes | 013 |
@@ -76,11 +76,11 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 ### Customer Referral
 
-`referrer` (Link Customer), `referred_name` (Data), `referred_customer` (Link Customer, empty until sign-up), `status` (`Pending`, `Signed up`), `reward_amount` (Currency), `referred_on` (Date).
+`referrer` (Link Customer), `referred_name` (Data), `referred_customer` (Link Customer, unique, empty until sign-up), `status` (`Pending`, `Signed up`, read only, set from `referred_customer`), `referred_on` (Date). No reward is stored: the discount is worked out from the friends' state and written to `Subscription.additional_discount_amount` by `portal.services.referrals` (spec 010).
 
 ### Evergro Portal Settings (single)
 
-`max_profile_picture_mb` (Int, 5, created by spec 007). `max_access_notes_length` (Int, 500, spec 008): the most characters in a property's access notes. `card_check_amount` (Currency, 1, spec 009): what a card update charges to prove the card. It is a setting, not code, because prices are configuration. Spec 010 adds `referral_goal` (5), `referral_reward` (150), `referral_bonus` (500), `referral_base_url` (`evergro.co.za/refer`). Spec 016 adds `billing_day_change_interval_days` (Int, 0 means no limit, the default since 2026-11-30): how many days a customer waits between changes of their billing day.
+`max_profile_picture_mb` (Int, 5, created by spec 007). `max_access_notes_length` (Int, 500, spec 008): the most characters in a property's access notes. `card_check_amount` (Currency, 1, spec 009): what a card update charges to prove the card. It is a setting, not code, because prices are configuration. Spec 010 adds `referral_base_url` (`evergro.co.za/refer`), `referral_percent_per_friend` (10), `referral_percent_cap` (100) and `referral_item_group` (Link Item Group, no default: staff choose the group of the standard visit items). Spec 016 adds `billing_day_change_interval_days` (Int, 0 means no limit, the default since 2026-11-30): how many days a customer waits between changes of their billing day.
 
 ### Promo Campaign
 

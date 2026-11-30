@@ -217,13 +217,13 @@ export const getReferral = () =>
   wait<ReferralSummary>({
     code: "THANDI250",
     url: "evergro.co.za/refer/THANDI250",
-    goal: 5,
-    rewardPerReferral: 150,
-    bonus: 500,
+    percentPerFriend: 10,
+    maxPercent: 100,
+    currentPercent: 10,
     referrals: [
-      { name: "Priya Naidoo", month: "Sep 2024", status: "Signed up", reward: 150 },
-      { name: "David Chen", month: "Oct 2024", status: "Signed up", reward: 150 },
-      { name: "Sipho Dlamini", month: "Nov 2024", status: "Pending", reward: 150 },
+      { name: "Priya Naidoo", month: "Sep 2026", status: "Active", percent: 10 },
+      { name: "David Chen", month: "Oct 2026", status: "Paused", percent: 0 },
+      { name: "Sipho Dlamini", month: "Nov 2026", status: "Pending", percent: 0 },
     ],
   })
 export const getSupport = () =>

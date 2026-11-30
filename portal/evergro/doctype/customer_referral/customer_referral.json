@@ -1,0 +1,82 @@
+{
+ "actions": [],
+ "autoname": "format:REF-{#####}",
+ "creation": "2026-12-01 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "referrer",
+  "referred_name",
+  "referred_customer",
+  "status",
+  "referred_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "referrer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Referrer",
+   "options": "Customer",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "referred_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Friend's name",
+   "reqd": 1
+  },
+  {
+   "description": "Fill this in when the friend becomes a customer.",
+   "fieldname": "referred_customer",
+   "fieldtype": "Link",
+   "label": "Friend as a customer",
+   "options": "Customer",
+   "unique": 1
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Pending\nSigned up",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "referred_on",
+   "fieldtype": "Date",
+   "label": "Referred on"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-01 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Customer Referral",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Sales User",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

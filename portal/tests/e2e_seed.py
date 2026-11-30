@@ -5,6 +5,7 @@ For the profile and password tests: bench --site evergro.local execute portal.te
 For switching customer and the account screenshots: bench --site evergro.local execute portal.tests.e2e_seed.seed_accounts
 For the properties tests, after seed_schedule: bench --site evergro.local execute portal.tests.e2e_seed.seed_properties
 For the payments tests, after seed_schedule: bench --site evergro.local execute portal.tests.e2e_seed.seed_payments
+For the referral tests, after seed_schedule: bench --site evergro.local execute portal.tests.e2e_seed.seed_referrals
 To give an existing test customer demo visits as well:
 bench --site evergro.local execute portal.tests.e2e_seed.seed_customer_visits --kwargs "{'customer': 'Gomolemo'}"
 The logins' passwords come from E2E_CUSTOMER_PASSWORD and E2E_OTHER_PASSWORD, so none is stored in the repo.
@@ -437,4 +438,38 @@ def make_old_member(customer: str = "") -> None:
 	frappe.db.set_value(
 		"Customer", customer or CUSTOMER, "creation", frappe.utils.add_days(frappe.utils.now(), -60)
 	)
+	frappe.db.commit()
+
+
+def seed_referrals(customer: str = "") -> None:
+	"""Three referred friends for a demo customer: one active, one paused (overdue) and one who has not started."""
+	from portal.tests.payment_utils import make_invoice
+	from portal.tests.utils import make_customer_with_login
+
+	customer = customer or CUSTOMER
+	frappe.db.delete("Customer Referral", {"referrer": customer})
+	service = make_service_item(SERVICE)
+	frappe.db.set_single_value(
+		"Evergro Portal Settings", "referral_item_group", frappe.db.get_value("Item", service, "item_group")
+	)
+	plan = make_plan(PLAN_NAME, service, 800)
+	friends = {}
+	for label, status in (("Active", "Active"), ("Paused", "Paused"), ("Pending", "Pending")):
+		email = f"e2e-friend-{label.lower()}@example.com"
+		friends[status] = make_customer_with_login(email, f"E2E Friend {label}")
+		frappe.db.set_value("Customer", friends[status], "custom_referral_code", None)
+	for status in ("Active", "Paused"):
+		if not frappe.db.exists("Subscription", {"party": friends[status]}):
+			make_subscription(friends[status], plan)
+	if not frappe.db.exists("Sales Invoice", {"customer": friends["Paused"], "docstatus": 1}):
+		make_invoice(friends["Paused"], days_ago=30, due_in=7)
+	for status, friend in friends.items():
+		frappe.get_doc(
+			{
+				"doctype": "Customer Referral",
+				"referrer": customer,
+				"referred_name": f"E2E Friend {status}",
+				"referred_customer": friend if status != "Pending" else None,
+			}
+		).insert(ignore_permissions=True)
 	frappe.db.commit()

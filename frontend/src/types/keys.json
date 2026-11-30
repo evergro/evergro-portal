@@ -101,14 +101,14 @@
     "name",
     "month",
     "status",
-    "reward"
+    "percent"
   ],
   "ReferralSummary": [
     "code",
     "url",
-    "goal",
-    "rewardPerReferral",
-    "bonus",
+    "percentPerFriend",
+    "maxPercent",
+    "currentPercent",
     "referrals"
   ],
   "Campaign": [

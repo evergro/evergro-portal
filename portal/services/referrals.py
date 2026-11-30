@@ -1,0 +1,153 @@
+import random
+
+import frappe
+from frappe import _
+from frappe.utils import flt, getdate, nowdate
+
+SETTINGS = "Evergro Portal Settings"
+LIVE_SUBSCRIPTION_STATUSES = ("Active", "Past Due Date", "Unpaid")
+
+
+def get_or_create_code(customer: str) -> str:
+	code = frappe.db.get_value("Customer", customer, "custom_referral_code")
+	if code:
+		return code
+	code = make_unique_code(frappe.db.get_value("Customer", customer, "customer_name"))
+	frappe.db.set_value("Customer", customer, "custom_referral_code", code)
+	return code
+
+
+def make_unique_code(customer_name: str) -> str:
+	first_name = (
+		"".join(letter for letter in customer_name.split()[0].upper() if letter.isalpha()) or "FRIEND"
+	)
+	for _attempt in range(50):
+		code = f"{first_name}{random.randint(100, 999)}"
+		if not frappe.db.exists("Customer", {"custom_referral_code": code}):
+			return code
+	frappe.throw(_("Could not make a unique referral code."))
+
+
+def get_friend_status(referral: dict) -> str:
+	"""Pending, Active, Paused or Ended. Worked out each time, never stored, so it cannot drift."""
+	friend = referral.get("referred_customer")
+	if not friend:
+		return "Pending"
+	if not has_live_subscription(friend):
+		return "Pending" if not has_ever_subscribed(friend) else "Ended"
+	return "Paused" if has_overdue_invoice(friend) else "Active"
+
+
+def has_live_subscription(customer: str) -> bool:
+	return bool(
+		frappe.db.exists(
+			"Subscription",
+			{"party_type": "Customer", "party": customer, "status": ["in", LIVE_SUBSCRIPTION_STATUSES]},
+		)
+	)
+
+
+def has_ever_subscribed(customer: str) -> bool:
+	return bool(frappe.db.exists("Subscription", {"party_type": "Customer", "party": customer}))
+
+
+def has_overdue_invoice(customer: str) -> bool:
+	return bool(
+		frappe.db.exists(
+			"Sales Invoice",
+			{
+				"customer": customer,
+				"docstatus": 1,
+				"outstanding_amount": [">", 0],
+				"due_date": ["<", nowdate()],
+			},
+		)
+	)
+
+
+def get_referrals(referrer: str) -> list[dict]:
+	return frappe.get_all(
+		"Customer Referral",
+		filters={"referrer": referrer},
+		fields=["referred_name", "referred_customer", "referred_on"],
+		order_by="referred_on desc, creation desc",
+	)
+
+
+def get_percent_per_friend() -> float:
+	return flt(frappe.db.get_single_value(SETTINGS, "referral_percent_per_friend"))
+
+
+def get_discount_percent(referrer: str) -> float:
+	active = sum(1 for referral in get_referrals(referrer) if get_friend_status(referral) == "Active")
+	cap = flt(frappe.db.get_single_value(SETTINGS, "referral_percent_cap"))
+	return min(cap, get_percent_per_friend() * active)
+
+
+def get_referral(customer: str) -> dict:
+	percent_per_friend = get_percent_per_friend()
+	friends = []
+	for referral in get_referrals(customer):
+		status = get_friend_status(referral)
+		friends.append(
+			{
+				"name": referral.referred_name,
+				"month": getdate(referral.referred_on).strftime("%B %Y"),
+				"status": status,
+				"percent": percent_per_friend if status == "Active" else 0,
+			}
+		)
+	code = get_or_create_code(customer)
+	return {
+		"code": code,
+		"url": f"{frappe.db.get_single_value(SETTINGS, 'referral_base_url')}/{code}",
+		"percentPerFriend": percent_per_friend,
+		"maxPercent": flt(frappe.db.get_single_value(SETTINGS, "referral_percent_cap")),
+		"currentPercent": get_discount_percent(customer),
+		"referrals": friends,
+	}
+
+
+def get_standard_visit_total(subscription) -> float:
+	"""What the standard visit costs on this subscription. Add-on lines are left out."""
+	item_group = frappe.db.get_single_value(SETTINGS, "referral_item_group")
+	total = 0.0
+	for line in subscription.plans:
+		plan = frappe.get_cached_doc("Subscription Plan", line.plan)
+		if frappe.db.get_value("Item", plan.item, "item_group") == item_group:
+			total += flt(plan.cost) * flt(line.qty)
+	return total
+
+
+def sync_discount(referrer: str) -> None:
+	"""Put the referral discount on each live subscription of the referrer. This owns `additional_discount_amount`."""
+	if not frappe.db.get_single_value(SETTINGS, "referral_item_group"):
+		frappe.log_error(
+			"Referral discount not applied",
+			_("Set the standard visit item group in Evergro Portal Settings."),
+		)
+		return
+	if is_commercial_customer(referrer):
+		return
+	percent = get_discount_percent(referrer)
+	for name in frappe.get_all(
+		"Subscription",
+		{"party_type": "Customer", "party": referrer, "status": ["in", LIVE_SUBSCRIPTION_STATUSES]},
+		pluck="name",
+	):
+		subscription = frappe.get_doc("Subscription", name)
+		amount = flt(percent / 100 * get_standard_visit_total(subscription), 2)
+		if flt(subscription.additional_discount_amount) != amount:
+			subscription.db_set("additional_discount_amount", amount)
+
+
+def is_commercial_customer(customer: str) -> bool:
+	from frappe_paystack.utils.customer_kind import is_commercial
+
+	return is_commercial(customer, frappe.defaults.get_global_default("company"))
+
+
+def sync_discounts() -> None:
+	"""Daily: a friend who paid, went overdue or left changes the referrer's discount."""
+	for referrer in frappe.get_all("Customer Referral", pluck="referrer", distinct=True):
+		sync_discount(referrer)
