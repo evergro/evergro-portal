@@ -1,7 +1,7 @@
 # Support
 
 Date: 2026-11-23, changed 2026-11-27
-Status: **In progress** (Phases 0 and 1 done). Small. Contact details only, as in the mockup.
+Status: **In progress** (Phases 0 to 2 done). Small. Contact details only, as in the mockup.
 
 ## Problem
 
@@ -98,5 +98,6 @@ None. Decided 2026-11-27: the numbers come from the default company.
 - 2026-11-30: Phase 1 done. Fixture `Company-custom_whatsapp` (hand-appended to `custom_field.json` and listed in `hooks.py`), `services/support.py`, `get_support` (the API calls `get_customer_for_session` first, so a guest or staff user with no customer is refused when called directly, not only over HTTP), `Support` type and `keys.json`, `useSupport`, `SupportView` hides a button with no number and adds `rel="noopener"`. On `evergro.local` the numbers are filled (082 925 4447, 27829254447). Production: staff must fill both on the Evergro company in Desk after deploy. Tests: 4 backend, 2 Vitest, 2 Playwright (`e2e/support.spec.ts`, numbers set through `portal.tests.e2e_seed.set_support_numbers`).
 - [x] Phase 0
 - [x] Phase 1
-- [ ] Phase 2
+- 2026-11-30: Phase 2 done. `portal/api/promo.py` with `get_public_support` (`allow_guest`, GET only, 30 calls a minute for each IP), `usePublicSupport`, and the three promo views (`PromoShell`, `PromoLandingView`, `QuoteRequestedView`) read it instead of the mock; a link with no number is hidden. Tests: 3 more backend (guest allowed, two keys only, the 31st call refused; the limiter counts by `form_dict.cmd`, which `set_user` resets, so the test sets it after) and one Playwright for `/promo`. Backend tests now run on `test-portal.local`.
+- [x] Phase 2
 - [ ] Phase 3

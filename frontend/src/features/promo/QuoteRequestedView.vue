@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
 import AppIcon from "@/components/AppIcon.vue";
-import { getSupport } from "@/services/api";
+import { usePublicSupport } from "@/data/useSupport";
 import PromoShell from "./components/PromoShell.vue";
 import { usePromoFlow } from "./usePromoFlow";
 
 const { state } = usePromoFlow();
-const support = ref({ phone: "", whatsapp: "" });
-onMounted(async () => (support.value = await getSupport()));
+const support = usePublicSupport();
 </script>
 
 <template>
@@ -24,8 +22,8 @@ onMounted(async () => (support.value = await getSupport()));
         </div>
       </div>
       <div class="mt-8 space-y-3">
-        <a :href="`https://wa.me/${support.whatsapp}`" target="_blank" class="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-primary px-5 font-bold text-white"><AppIcon name="message" />Message us on WhatsApp</a>
-        <a :href="`tel:${support.phone.replace(/ /g, '')}`" class="flex min-h-14 items-center justify-center gap-3 rounded-2xl border border-primary/15 bg-white px-5 font-bold text-primary"><AppIcon name="phone" />Call {{ support.phone }}</a>
+        <a v-if="support.whatsapp" :href="`https://wa.me/${support.whatsapp}`" target="_blank" class="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-primary px-5 font-bold text-white"><AppIcon name="message" />Message us on WhatsApp</a>
+        <a v-if="support.phone" :href="`tel:${support.phone.replace(/ /g, '')}`" class="flex min-h-14 items-center justify-center gap-3 rounded-2xl border border-primary/15 bg-white px-5 font-bold text-primary"><AppIcon name="phone" />Call {{ support.phone }}</a>
       </div>
     </div>
   </PromoShell>
