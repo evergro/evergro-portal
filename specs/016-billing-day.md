@@ -1,7 +1,7 @@
 # Billing day
 
 Date: 2026-11-30
-Status: **Draft.**
+Status: **In progress (Phases 0 and 1 done).**
 
 ## Problem
 
@@ -27,7 +27,9 @@ Every customer has one billing day. All their subscription invoices fall due on 
 | 10 | Limit: how often | At most one change by the customer every **Billing day change interval** days (Evergro Portal Settings, 30). The date of the last change is `custom_billing_day_changed_on` on `Customer`, set only by `update_billing_day`, so an agent's Desk change does not use up the customer's change |
 | 11 | Limit: card | The customer needs a saved card (the one card of spec 009) to choose a day, because the day only matters when the card is charged on it |
 | 12 | Wording | The portal calls it **Payment date**: "The 25th of every month". Desk calls it **Billing day** |
+
 | 13 | Combined charge | Later, nice to have: see Phase 5. For now each invoice is its own charge, so three plans are three charges on the same day |
+| 14 | No day yet | A customer with no billing day can choose one in the portal under the same limits (card, no overdue invoice). The interval limit does not apply to the first choice, because `custom_billing_day_changed_on` is empty (owner, 2026-11-30) |
 
 ## Data
 
@@ -115,9 +117,11 @@ Not built with this spec. When the owner asks: a customer with several invoices 
 
 ## Open questions
 
-1. A customer whose agent has not set a day yet: can they choose one in the portal (with a card and no overdue invoice), or is the row read only until an agent sets it? Proposed: they can choose.
+1. Answered by the owner 2026-11-30: a customer whose agent has not set a day can choose one in the portal, with a saved card and no overdue invoice (Decision 14).
 2. Production: which billing day should each of the 17 customers get? The agent sets them in Desk after Phase 1 is live.
 
 ## Progress
 
 - 2026-11-30: Spec written with the owner. Decided: one billing day per customer on `Customer`, subscriptions unchanged, an agent sets it first and the customer may change it in the portal, the five limits (Decisions 7 to 11), `frappe_paystack`'s daily collection charges on the due date (`frappe_paystack` spec 005), and a combined charge later as a nice to have (Phase 5). Must not reach production before `frappe_paystack` spec 005.
+- 2026-11-30: Phase 0 on `evergro.local` (ERPNext 15.127). `before_validate` on a new `Sales Invoice` runs before `validate`, so `due_date` and the `payment_schedule` set there survive `set_payment_schedule` (it only builds a row when none exists, and fills the amount from `invoice_portion`) and `validate_due_date`. The hook replaces any row `Subscription.create_invoice` added for `days_until_due` with one row of 100%. `frappe_paystack` spec 005 is not merged into `version-15` yet (branch `feat/005-charge-on-due-date`), so the Phase 1 hand check "card charged on the due date" waits for it. Production days: still the owner's question.
+- 2026-11-30: Phase 1 done. Fixtures `Customer-custom_billing_day` and `Customer-custom_billing_day_changed_on` (hand-appended to `custom_field.json`, because `export-fixtures` reorders the whole file), `portal/services/billing_day.py`, `Sales Invoice` `before_validate` hook, `portal/tests/test_billing_day.py` (10 tests, pass). Tests set Subscription Settings `prorate` to 0 because ERPNext's pro rata makes a negative total for a period in the future. Hand check done through the same `create_invoice` call the subscription job makes.
