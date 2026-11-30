@@ -1,0 +1,81 @@
+{
+ "actions": [],
+ "autoname": "field:band_label",
+ "creation": "2026-12-01 13:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "band_label",
+  "from_area",
+  "to_area",
+  "prices_section",
+  "plans"
+ ],
+ "fields": [
+  {
+   "description": "For example 100 to 150 m².",
+   "fieldname": "band_label",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Band",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "description": "The smallest lawn in this band, in m². Included.",
+   "fieldname": "from_area",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "From (m²)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "description": "The band ends here, in m². A lawn of exactly this size is in the next band.",
+   "fieldname": "to_area",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "To (m²)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "prices_section",
+   "fieldtype": "Section Break",
+   "label": "Prices"
+  },
+  {
+   "description": "One Subscription Plan for each frequency. The plan's cost is the price. Leave a row out until the band is priced.",
+   "fieldname": "plans",
+   "fieldtype": "Table",
+   "label": "Plans",
+   "options": "Lawn Area Band Plan"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-01 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Lawn Area Band",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Sales User"
+  }
+ ],
+ "sort_field": "from_area",
+ "sort_order": "ASC",
+ "states": []
+}

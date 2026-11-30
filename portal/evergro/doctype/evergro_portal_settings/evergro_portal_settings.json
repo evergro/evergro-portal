@@ -16,7 +16,9 @@
   "referral_base_url",
   "referral_percent_per_friend",
   "referral_percent_cap",
-  "referral_item_group"
+  "referral_item_group",
+  "lawns_section",
+  "max_lawn_area"
  ],
  "fields": [
   {
@@ -107,6 +109,20 @@
    "fieldtype": "Link",
    "label": "Standard visit item group",
    "options": "Item Group"
+  },
+  {
+   "fieldname": "lawns_section",
+   "fieldtype": "Section Break",
+   "label": "Lawns"
+  },
+  {
+   "default": "5000",
+   "description": "The largest lawn area a customer may draw, in m\u00b2. It stops a slipped click from pricing a farm.",
+   "fieldname": "max_lawn_area",
+   "fieldtype": "Int",
+   "label": "Largest lawn (m\u00b2)",
+   "non_negative": 1,
+   "reqd": 1
   }
  ],
  "issingle": 1,
