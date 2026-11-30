@@ -4,10 +4,11 @@ defineProps<{ card: PaymentCard }>();
 </script>
 
 <template>
-  <div class="relative aspect-[1.58/1] min-h-52 w-full overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-emerald-900 to-primary p-5 md:p-6 text-white shadow-2xl shadow-primary/20">
+  <!-- No aspect ratio: Safari keeps an aspect-ratio box at its ratio height and clips the expiry row, so the card grows with its content -->
+  <div class="relative flex min-h-56 w-full flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-emerald-900 to-primary p-5 md:min-h-64 md:p-6 text-white shadow-2xl shadow-primary/20">
     <div class="absolute -top-16 -right-12 size-48 rounded-full border border-white/10" />
     <div class="absolute -right-5 -bottom-24 size-56 rounded-full bg-accent/10" />
-    <div class="relative flex h-full flex-col">
+    <div class="relative flex flex-1 flex-col">
       <div class="flex items-start justify-between gap-3">
         <span class="h-9 w-12 shrink-0 rounded-lg bg-gradient-to-br from-accent to-amber-200 shadow-inner" />
         <svg v-if="card.type === 'Visa'" viewBox="0 0 80 28" class="w-16 fill-white" aria-label="Visa"><text x="2" y="22" font-size="25" font-weight="900" font-style="italic">VISA</text></svg>
