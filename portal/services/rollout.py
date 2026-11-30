@@ -120,7 +120,8 @@ def invite_customer(customer: str, row: dict | None, resend: bool) -> dict:
 	"""One customer in a savepoint, so a failure leaves nothing half done and the others carry on."""
 	if not row:
 		return {"customer": customer, "outcome": OUTCOME_NOT_FOUND}
-	savepoint = frappe.db.savepoint(f"invite_{frappe.generate_hash(length=8)}")
+	savepoint = f"invite_{frappe.generate_hash(length=8)}"
+	frappe.db.savepoint(savepoint)
 	try:
 		outcome = get_invite_outcome(row, resend)
 	except Exception as error:
