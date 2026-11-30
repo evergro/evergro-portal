@@ -1,0 +1,65 @@
+# Area pricing and the property pin
+
+Date: 2026-12-01
+Status: **In progress.** Phases 1 and 2. Self-serve signup (spec 013) is later.
+
+## Problem
+
+Every plan is priced by hand. The owner wants narrow m² bands, each priced from the minutes the crew app measures, so a price follows the size of the lawn. Nothing records where a property is or how big its lawn is, so the crew app cannot route stops and the office cannot re-zone.
+
+## Goal
+
+A property (`Address`) has a map pin and a drawn lawn area in m². The area puts the property in a band. A band has a Subscription Plan for each frequency (weekly, fortnightly), and the plan holds the price. Staff fill the prices later. The portal property screen lets the customer set the pin and draw the lawn.
+
+## Decisions
+
+| # | Decision | Choice |
+| :--- | :--- | :--- |
+| 1 | Where the pin lives | Three custom fields on `Address`: `custom_latitude`, `custom_longitude` (Float, precision 9) and `custom_lawn_area` (Float, m²). `Address` has no coordinates in standard ERPNext. The crew app (`evergro_field`) reads the same fields |
+| 2 | Bands | New doctype `Lawn Area Band`: `from_area` and `to_area` in m² (`from_area` inclusive, `to_area` exclusive) and a table of plans. Bands are records staff edit, never code. No band is shipped: staff create them. A save is refused if the range is empty or overlaps another band |
+| 3 | Price for a band and frequency | A row of the table: `frequency` (`Weekly`, `Fortnightly`) and `plan` (Link Subscription Plan, empty until staff price it). The price is the plan's `cost`, so ERPNext's standard Subscription Plan holds the money and `custom_visits_per_month` already holds the frequency. One row for each frequency in a band. Prices are never in code |
+| 4 | Which band an address is in | `Address.custom_area_band` (Link Lawn Area Band, read only), set when the Address is saved from `custom_lawn_area`. It is empty when there is no area or no band covers it, and then the office quotes by hand. The band shown is always recalculated from the area, so a changed band range reaches an address when it is next saved. A patch is not needed: no band exists yet |
+| 5 | Annual increase | A new price on 1 March is a new cost on the band's plans (spec of its own). Nothing here blocks it |
+| 6 | Google Maps | The Maps JavaScript API with the `geometry` library, and the area from `google.maps.geometry.spherical.computeArea`. The drawing is our own: clicks add the corners of a polygon, because Google's Drawing library is retired. The browser key is read from the site config `google_maps_api_key` (shared with `frappe_paystack`) by `get_map_config`. It is never in the repo. The map code lives in one composable used by the property screen and, later, the promo flow |
+| 7 | Who may set the pin | The customer for their own property, through `set_property_location`, with ownership checked (spec 003). Staff may also type the three fields in Desk |
+| 8 | Bounds | Latitude -90 to 90, longitude -180 to 180, area above 0 and at most `max_lawn_area` (Evergro Portal Settings, 5000 m²), refused with a plain message. It stops a slipped click from pricing a farm |
+| 9 | Not built here | A price shown to the customer, a Desk map editor, bulk import of pins, routes |
+
+## Data
+
+- `Address`: `custom_latitude`, `custom_longitude`, `custom_lawn_area` (editable), `custom_area_band` (read only).
+- `Lawn Area Band`: autoname by `band_label` (Data, unique, for example `100 to 150 m²`), `from_area`, `to_area`, `plans` (child `Lawn Area Band Plan`: `frequency`, `plan`).
+- `Evergro Portal Settings`: `max_lawn_area` (Int, 5000).
+- API `get_map_config()` returns `{ apiKey }` or fails with a clear message when the key is missing. `Property` gains `latitude`, `longitude`, `lawnArea` (numbers or null) and `areaBand` (label or null). `set_property_location(property_id, latitude, longitude, lawn_area)` returns the `Property`.
+
+## Phases
+
+### Phase 1: bands, fields and the lookup
+
+Build: the three doctypes and fields, `portal.services.area_pricing` with `get_band(area)`, `get_band_price(band, frequency)` and the Address `validate` hook, the setting.
+Check automatically: a band with an empty range or an overlap is refused; the lower bound is inside and the upper outside; no band gives none; the band follows a changed area; a band with no plan gives no price and one with a plan gives its cost; the hook sets `custom_area_band`.
+Check by hand: in Desk create two bands, open an Address, type an area and see the band fill in.
+
+### Phase 2: the pin and the area in the portal
+
+Build: `get_map_config`, `set_property_location`, the `Property` fields, `useMapLocation` (loads Maps, places the pin, draws the lawn) and a **Lawn and pin** card on `PropertyView`.
+Check automatically: the owner saves a location and the band follows; someone else's property looks missing; bad coordinates or an area over the limit are refused and nothing is saved; `get_map_config` fails when the key is missing; the types match `keys.json`. Playwright: the card shows the saved area and band; saving through the form changes it.
+Check by hand on `evergro.local`: open a property, drop the pin, draw four corners, see the area.
+
+## Tests
+
+`portal/tests/test_area_pricing.py`, `test_property_location.py`, `frontend/e2e/property-location.spec.ts`, Vitest for the area helpers.
+
+## Out of scope
+
+Self-serve signup and prices on screen (spec 013), a Desk map, the 1 March increase, routes (`evergro_field`).
+
+## Open questions
+
+1. The owner's examples (100 to 150 and 200 to 300 m²) leave 150 to 200 uncovered. Staff define the bands, and an uncovered area is quoted by hand. Confirm that is wanted rather than gap-free bands.
+
+## Progress
+
+- [x] Spec written (2026-12-01).
+- [ ] Phase 1
+- [ ] Phase 2
