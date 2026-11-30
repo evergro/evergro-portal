@@ -343,6 +343,20 @@ When the logged-in user is a contact of the invoice's customer (ERPNext's `get_p
 | `frappe_paystack.api.confirm_payment_attempt(reference)` | POST, guest. Called when Paystack reports success. Books the payment at once if Paystack confirms it, so a saved card or a paid invoice does not wait for the webhook. Never books twice |
 | `frappe_paystack.api.update_payer_details(reference, email, mobile, address_line1, city, pincode)` | POST. Saves the email and mobile on the customer's primary `Contact` (and its copy on `Customer`) and the billing `Address`. An address that is also the preferred shipping address gets a new billing address instead. Refuses a bad email or an empty street or city with `InvalidPayerDetails` |
 
+### get_support
+
+`portal.api.portal.get_support()`
+
+Returns the office phone and WhatsApp numbers for the **Support** tab. GET. The caller must be a customer.
+
+Response: `Support` in `frontend/src/types/index.ts`: `phone` (the default company's `phone_no`) and `whatsapp` (`custom_whatsapp`, digits with the country code). Either is `""` when staff have not filled it.
+
+### get_public_support (guest)
+
+`portal.api.promo.get_public_support()`
+
+The same two numbers for guests on the promo pages. GET, open to guests because the pages are public, limited to 30 calls a minute for each IP address. It returns only `phone` and `whatsapp`.
+
 ## Other methods today
 
 These exist but the screens do not use them yet. They return their own shapes, not the types, and later specs replace them.

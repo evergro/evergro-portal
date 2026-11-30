@@ -1,7 +1,7 @@
 # Support
 
 Date: 2026-11-23, changed 2026-11-27
-Status: **In progress** (Phases 0 to 2 done). Small. Contact details only, as in the mockup.
+Status: **Done.** Small. Contact details only, as in the mockup.
 
 ## Problem
 
@@ -101,3 +101,5 @@ None. Decided 2026-11-27: the numbers come from the default company.
 - 2026-11-30: Phase 2 done. `portal/api/promo.py` with `get_public_support` (`allow_guest`, GET only, 30 calls a minute for each IP), `usePublicSupport`, and the three promo views (`PromoShell`, `PromoLandingView`, `QuoteRequestedView`) read it instead of the mock; a link with no number is hidden. Tests: 3 more backend (guest allowed, two keys only, the 31st call refused; the limiter counts by `form_dict.cmd`, which `set_user` resets, so the test sets it after) and one Playwright for `/promo`. Backend tests now run on `test-portal.local`.
 - [x] Phase 2
 - [ ] Phase 3
+- 2026-11-30: Phase 3 done. Guide `docs/guides/get-help.md` with a phone screenshot (`support-phone-light.webp`, light only as the portal has no dark mode), `docs/reference/api.md`, `ARCHITECTURE.md`, `docs/index.md`, the tree. Statements checked in the running app. Production: after the deploy, staff fill **Phone No** and **WhatsApp number** on the Evergro company (the fixture adds the field on migrate).
+- [x] Phase 3

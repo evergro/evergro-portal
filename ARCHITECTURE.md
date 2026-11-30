@@ -61,7 +61,7 @@ Styling is Tailwind 3 with the `frappe-ui` preset (`tailwind.config.js`). Brand 
 | Pages | `portal/www/` | Landing, login and the host page for the Vue app |
 | API | `portal/api/portal.py` | Thin whitelisted methods for logged-in customers |
 | Guest API | `portal/api/promo.py` (planned, spec 013) | Rate-limited methods for the promo flow |
-| Services | `portal/services/<topic>.py` | The logic behind each method, one file per topic. `visits.py` lists and reads visits, `visit_budget.py` (`VisitBudget`) works out budgeted and actual man-hours for the `Service Visit` controller, `billing_day.py` holds the customer's payment date: the next billing date, the limits on changing it, and the `Sales Invoice` `before_validate` hook that sets the due date of a new subscription invoice (spec 016) |
+| Services | `portal/services/<topic>.py` | The logic behind each method, one file per topic. `visits.py` lists and reads visits, `visit_budget.py` (`VisitBudget`) works out budgeted and actual man-hours for the `Service Visit` controller, `billing_day.py` holds the customer's payment date: the next billing date, the limits on changing it, and the `Sales Invoice` `before_validate` hook that sets the due date of a new subscription invoice (spec 016). `support.py` reads the office phone and WhatsApp numbers of the default company for `get_support` and the guest method `get_public_support` in `portal/api/promo.py` (spec 012) |
 | Overrides | `portal/overrides/subscription.py` | Fixes **Cancel Subscription** on ERPNext v15 (it compared a text date with a date). Remove when ERPNext fixes it |
 | Permissions | `portal/permissions.py` | A customer reads only their own `Service Visit` records, and so only their own visit photos |
 | Fixtures | `portal/fixtures/custom_field.json` | Custom fields on standard doctypes |
@@ -138,6 +138,7 @@ portal/
 │   │   ├── change-your-password.md
 │   │   ├── choose-your-payment-date.md
 │   │   ├── find-your-way-around.md
+│   │   ├── get-help.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── pay-an-invoice.md
@@ -195,6 +196,7 @@ portal/
 │   │       ├── schedule-visit-laptop-light.webp
 │   │       ├── service-visit-desk-light.webp
 │   │       ├── subscription-service-address-desk-light.webp
+│   │       ├── support-phone-light.webp
 │   │       ├── switch-customer-menu-laptop-light.webp
 │   │       ├── switch-customer-phone-light.webp
 │   │       ├── transactions-laptop-light.webp
@@ -221,6 +223,7 @@ portal/
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
+│   │   ├── docs-screenshots-support.spec.ts
 │   │   ├── docs-screenshots.spec.ts
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts

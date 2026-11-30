@@ -4,7 +4,6 @@ from frappe.tests.utils import FrappeTestCase
 from portal.api.portal import get_support
 from portal.tests.utils import get_type_keys, make_customer_with_login
 
-
 COMMAND = "portal.api.promo.get_public_support"
 
 
