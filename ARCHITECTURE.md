@@ -248,6 +248,9 @@ portal/
 │   ├── public/
 │   │   └── favicon.svg
 │   ├── src/
+│   │   ├── assets/
+│   │   │   ├── logo-icon.svg
+│   │   │   └── logo-wordmark-white.png
 │   │   ├── components/
 │   │   │   ├── AccountMenu.vue
 │   │   │   ├── AppButton.vue
@@ -407,6 +410,8 @@ portal/
 │   │   ├── visit_budget.py
 │   │   └── visits.py
 │   ├── templates/
+│   │   ├── emails/
+│   │   │   └── standard.html
 │   │   ├── includes/
 │   │   ├── pages/
 │   │   │   └── __init__.py
@@ -423,6 +428,7 @@ portal/
 │   │   ├── test_card_update.py
 │   │   ├── test_checkout_owner.py
 │   │   ├── test_customer_lookup.py
+│   │   ├── test_email_dark_mode.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_home.py
 │   │   ├── test_notifications.py
