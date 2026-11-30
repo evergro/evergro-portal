@@ -121,3 +121,23 @@ class TestCardCheckPaid(CardUpdateTestCase):
 		self.paystack.record(log, "failed", 1, {"reference": log}, card_last4="1111")
 		self.assertEqual(confirm_payment_attempt(log), {"paid": 0})
 		self.assertEqual(get_payment_method()["last4"], "4242")
+
+
+class TestFailedBooking(CardUpdateTestCase):
+	"""A booking that fails part-way leaves nothing booked, so the retry books it once."""
+
+	def test_a_failed_booking_leaves_no_payment_entry_and_the_retry_books_once(self):
+		log = self.start()
+		group = frappe.db.get_value(
+			"Account",
+			{"company": frappe.defaults.get_global_default("company"), "is_group": 1, "root_type": "Asset"},
+		)
+		with patch("frappe_paystack.utils.card_check.receiving_account", return_value=group):
+			self.pay(log)
+		frappe.set_user("Administrator")
+		self.assertIn("failed", frappe.db.get_value("Paystack Payment Log", log, "errors"))
+		self.assertEqual(frappe.db.count("Payment Entry", {"party": self.customer, "docstatus": 1}), 0)
+
+		create_payment_entry_from_log(log)
+		self.assertEqual(frappe.db.count("Payment Entry", {"party": self.customer, "docstatus": 1}), 1)
+		self.assertTrue(frappe.db.get_value("Paystack Payment Log", log, "payment_entry"))
