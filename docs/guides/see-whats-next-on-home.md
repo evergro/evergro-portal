@@ -41,9 +41,22 @@ The **Last visit** card shows your latest completed visit: its date, the before 
 
 <img src="../images/guides/home-nothing-booked-phone-light.webp" alt="Home on a phone for a customer with no visit coming up: Hi Other and the Next visit card saying Nothing booked yet">
 
-> **Note:** The offer banner and the **Refer a friend** card on Home still show sample content. They get real data in specs 013 and 010. The getting-started checklist for new customers is **Planned** (spec 005, Phase 4).
+> **Note:** The offer banner and the **Refer a friend** card on Home still show sample content. They get real data in specs 013 and 010.
 
-## 6. Related pages
+## 6. The getting started checklist
+
+For the first 14 days after your account is made, a dark green card at the top of Home lists four things to set up, with a progress bar:
+
+1. **Account created**, always done.
+2. **Choose how we contact you**, done once you save your choices under [Account > Notifications](choose-your-notifications.md). Only opening the page does not count.
+3. **Add gate or access notes**, done once any of your properties has access notes ([See your properties](see-your-properties.md)).
+4. **Review your payment card**, done once you have a saved card ([Update your card](update-your-card.md)).
+
+Select an item to go to its screen. The card goes away when all four are done or when you are 14 days past sign-up. The cross hides it on this device only.
+
+<img src="../images/guides/home-checklist-phone-light.webp" alt="Home on a phone with the getting started card: Finish setting up your account, a progress bar a quarter full, Account created ticked and three items still to do">
+
+## 7. Related pages
 
 - [See your visits](see-your-visits.md)
 - [Find your way around](find-your-way-around.md)

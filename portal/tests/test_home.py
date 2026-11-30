@@ -3,6 +3,8 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
 from portal.api.portal import get_home
+from portal.services import notifications
+from portal.tests.payment_utils import make_card
 from portal.tests.utils import get_type_keys, make_customer_with_login
 from portal.tests.visit_utils import make_address, make_visit
 
@@ -179,3 +181,79 @@ class TestHomeNotice(FrappeTestCase):
 		self.reschedule("owner", 2, 9)
 		self.make_customer("stranger")
 		self.assertIsNone(self.get_notice_as("stranger"))
+
+
+class TestHomeChecklist(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.email = "home-checklist@example.com"
+		cls.customer = make_customer_with_login(cls.email, "Home Checklist Customer")
+		cls.other = make_customer_with_login("home-checklist-other@example.com", "Home Checklist Other")
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		frappe.db.delete("Customer Notification Setting")
+		frappe.db.set_value(
+			"Address", {"address_title": ["like", "Home Checklist%"]}, "custom_access_notes", ""
+		)
+		frappe.db.delete("Paystack Customer Authorization", {"customer": ["in", [self.customer, self.other]]})
+
+	def get_checklist(self) -> dict:
+		frappe.set_user(self.email)
+		return get_home()["checklist"]
+
+	def test_a_new_customer_has_only_the_account(self):
+		self.assertEqual(
+			self.get_checklist(), {"account": True, "contact": False, "accessNotes": False, "card": False}
+		)
+
+	def test_the_response_has_the_keys_of_the_checklist_type(self):
+		self.assertEqual(sorted(self.get_checklist()), sorted(get_type_keys("HomeChecklist")))
+
+	def test_opening_a_channel_does_not_tick_the_contact_method(self):
+		notifications.get_settings(self.customer, "email")
+		self.assertFalse(self.get_checklist()["contact"])
+
+	def test_saving_a_channel_ticks_the_contact_method(self):
+		notifications.get_settings(self.customer, "email")
+		notifications.save_settings(self.customer, "email", {"promotions": True})
+		self.assertTrue(self.get_checklist()["contact"])
+
+	def test_another_customers_saved_settings_do_not_tick_it(self):
+		notifications.save_settings(self.other, "email", {"promotions": True})
+		self.assertFalse(self.get_checklist()["contact"])
+
+	def test_access_notes_on_a_property_tick_the_item(self):
+		address = make_address(self.customer, "9 Notes Road")
+		frappe.db.set_value("Address", address, "custom_access_notes", "Gate code 1234")
+		self.assertTrue(self.get_checklist()["accessNotes"])
+
+	def test_access_notes_on_another_customers_property_do_not(self):
+		address = make_address(self.other, "10 Notes Road")
+		frappe.db.set_value("Address", address, "custom_access_notes", "Gate code 1234")
+		self.assertFalse(self.get_checklist()["accessNotes"])
+
+	def test_an_active_card_ticks_the_item_and_an_inactive_one_does_not(self):
+		make_card(self.customer, "1111", active=0)
+		self.assertFalse(self.get_checklist()["card"])
+		make_card(self.customer, "2222", active=1)
+		self.assertTrue(self.get_checklist()["card"])
+
+	def test_a_customer_made_today_is_new(self):
+		frappe.set_user(self.email)
+		self.assertTrue(get_home()["isNewMember"])
+
+	def test_a_customer_of_20_days_is_not_new(self):
+		frappe.db.set_value("Customer", self.customer, "creation", add_days(nowdate(), -20))
+		frappe.set_user(self.email)
+		self.assertFalse(get_home()["isNewMember"])
+
+	def test_a_new_customer_with_everything_done_is_not_new(self):
+		notifications.save_settings(self.customer, "email", {"promotions": True})
+		frappe.db.set_value(
+			"Address", make_address(self.customer, "11 Notes Road"), "custom_access_notes", "Gate"
+		)
+		make_card(self.customer, "3333")
+		frappe.set_user(self.email)
+		self.assertFalse(get_home()["isNewMember"])

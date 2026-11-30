@@ -1,5 +1,5 @@
 import frappe
-from frappe.utils import add_days, getdate, nowdate
+from frappe.utils import add_days, date_diff, getdate, nowdate
 
 from portal.services import visits
 from portal.services.profile import get_first_name
@@ -8,17 +8,70 @@ from portal.services.profile import get_first_name
 RESCHEDULE_NOTICE_DAYS = 7
 # A skipped visit shows until this many days after its date
 SKIPPED_NOTICE_DAYS = 2
+# A customer is new for this many days after their account was made
+NEW_MEMBER_DAYS = 14
 
 
 def get_home(customer: str) -> dict:
 	"""Everything Home shows, in one request. The greeting names the person (the User), not the customer."""
 	user = frappe.db.get_value("User", frappe.session.user, ["first_name", "full_name"], as_dict=True)
+	checklist = get_checklist(customer)
 	return {
 		"firstName": get_first_name(user),
 		"nextVisit": get_next_visit(customer),
 		"lastVisit": get_last_visit(customer),
 		"notice": get_notice(customer),
+		"checklist": checklist,
+		"isNewMember": is_new_member(customer, checklist),
 	}
+
+
+def get_checklist(customer: str) -> dict:
+	"""What the customer has set up, read from the data and not remembered on the device."""
+	return {
+		"account": True,
+		"contact": has_chosen_contact_method(customer),
+		"accessNotes": has_access_notes(customer),
+		"card": has_active_card(customer),
+	}
+
+
+def has_chosen_contact_method(customer: str) -> bool:
+	"""A row is made when a channel is first opened, so only a saved one (changed after it was made) counts."""
+	setting = frappe.qb.DocType("Customer Notification Setting")
+	query = (
+		frappe.qb.from_(setting)
+		.select(setting.name)
+		.where(setting.customer == customer)
+		.where(setting.modified > setting.creation)
+		.limit(1)
+	)
+	return bool(query.run())
+
+
+def has_access_notes(customer: str) -> bool:
+	linked = frappe.get_all(
+		"Dynamic Link",
+		filters={"parenttype": "Address", "link_doctype": "Customer", "link_name": customer},
+		pluck="parent",
+	)
+	return bool(
+		linked
+		and frappe.db.exists(
+			"Address", {"name": ["in", linked], "disabled": 0, "custom_access_notes": ["!=", ""]}
+		)
+	)
+
+
+def has_active_card(customer: str) -> bool:
+	# Only the existence is checked, so the card's authorization code is never read
+	return bool(frappe.db.exists("Paystack Customer Authorization", {"customer": customer, "active": 1}))
+
+
+def is_new_member(customer: str, checklist: dict) -> bool:
+	created = frappe.db.get_value("Customer", customer, "creation")
+	is_recent = date_diff(nowdate(), getdate(created)) < NEW_MEMBER_DAYS
+	return is_recent and not all(checklist.values())
 
 
 def get_next_visit(customer: str) -> dict | None:

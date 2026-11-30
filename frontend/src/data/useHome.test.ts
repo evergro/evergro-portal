@@ -3,7 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import type { HomeData } from "@/types";
 import { useHome } from "./useHome";
 
-const home: HomeData = { firstName: "Eve", nextVisit: null, lastVisit: null, notice: null };
+const home: HomeData = {
+  firstName: "Eve",
+  nextVisit: null,
+  lastVisit: null,
+  notice: null,
+  checklist: { account: true, contact: false, accessNotes: false, card: false },
+  isNewMember: true,
+};
 
 describe("useHome", () => {
   it("reads Home from get_home with GET", async () => {

@@ -1,7 +1,7 @@
 # Home
 
 Date: 2026-11-23
-Status: **In progress.** Phases 0 to 3 and 5 done. Phase 4 waits until specs 008 and 011 are done.
+Status: **Done (2026-11-30).**
 
 ## Problem
 
@@ -107,7 +107,7 @@ None.
 - [x] Phase 1 (2026-11-28)
 - [x] Phase 2 (2026-11-28)
 - [x] Phase 3 (2026-11-28)
-- [ ] Phase 4 (after specs 008 and 011)
+- [x] Phase 4 (2026-11-30)
 - [x] Phase 5 (2026-11-29)
 
 ### Phase 0 facts
@@ -186,3 +186,12 @@ Differences from the plan:
 - The line above "Hi <name>" was always "Good morning". It now comes from `getGreeting()` in `frontend/src/features/home/greeting.ts`, using the browser's clock. It picks one line at random, once per visit to Home, from lines that fit the hour: morning 06:00 to 11:59, afternoon 12:00 to 16:59, evening 17:00 to 21:59, late night 22:00 to 03:59, early bird 04:00 to 05:59. It also uses lines for the day ("Happy Saturday", "Enjoy the weekend", "The weekend is nearly here" on Friday afternoon, "Hope your week is off to a good start" on Monday morning), but only from 06:00 to 21:59. "Welcome back" and two similar lines can show at any time.
 - The browser's clock is used, not the server's, because the greeting is about the customer's own time of day.
 - Checks: `greeting.test.ts` (5 tests) checks every hour of five days and fails when a wrong-time line is added (checked by putting "Good morning" in the evening lines). Vitest 79 passed, `vue-tsc` clean. On `evergro.local` on a Sunday at 06:36, Home showed "Enjoy the weekend" and "Rise and shine".
+
+### Phase 4 notes
+
+- `get_home()` returns `checklist` (`HomeChecklist`: `account`, `contact`, `accessNotes`, `card`, all booleans) and `isNewMember`. The labels and links stay in `HomeView`, because they are screen text, not data.
+- Changed from the plan: "contact method chosen" counts a `Customer Notification Setting` that was changed after it was made (`modified > creation`). Spec 011 makes the row on first read, so merely opening a channel must not tick the item. The Save button is disabled until a switch changes, so a saved row always differs.
+- The card item checks that an active `Paystack Customer Authorization` exists. It never reads the authorization code.
+- `HomeView` no longer reads the `evergro-new-member` flag, and `PromoSuccessView` no longer sets it. The welcome line uses the first name from `get_home`. Dismissing the card is a per-device `localStorage` flag (decision 6).
+- New e2e seeds `make_new_member` and `make_old_member` (demo customers only). New screenshot `home-checklist-phone-light.webp` and a section in the Home guide.
+- Checks: `test_home.py` 30 tests (11 new for the checklist and new member, including the 20 day customer), `useHome.test.ts`, `e2e/home.spec.ts` 7 tests (a new customer sees four items, saving notification settings ticks the second, dismiss, a 60 day customer), `ruff` and `vue-tsc` clean.

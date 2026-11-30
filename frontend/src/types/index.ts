@@ -47,6 +47,17 @@ export interface HomeData {
   lastVisit: Visit | null;
   // A rescheduled or skipped visit to tell the customer about, or null
   notice: Visit | null;
+  checklist: HomeChecklist;
+  // Made in the last 14 days and the checklist is not complete
+  isNewMember: boolean;
+}
+
+// What the customer has set up, true when done
+export interface HomeChecklist {
+  account: boolean;
+  contact: boolean;
+  accessNotes: boolean;
+  card: boolean;
 }
 
 export type PlanStatus = "Trialling" | "Active" | "Past Due Date" | "Unpaid";

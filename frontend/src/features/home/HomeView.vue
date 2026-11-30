@@ -18,18 +18,33 @@ const greeting = getGreeting();
 const nextVisit = computed(() => home.data?.nextVisit);
 const lastVisit = computed(() => home.data?.lastVisit);
 const notice = computed(() => home.data?.notice);
-// Set by the onboarding success page for brand-new members.
-const newMember = ref(localStorage.getItem("evergro-new-member"));
-const checklist = ref([
-  { id: "account", label: "Account created", done: true, to: "/portal/account/profile" },
-  { id: "notify", label: "Choose how we contact you", done: false, to: "/portal/account/notifications" },
-  { id: "photos", label: "Add gate or access notes", done: false, to: "/portal/account/properties" },
-  { id: "card", label: "Review your payment card", done: false, to: "/portal/account/payments" },
-]);
+// Per device, as decided in spec 005: dismissing is not data worth keeping on the server
+const DISMISSED_KEY = "evergro-checklist-dismissed";
+const isDismissed = ref(readDismissed());
+const items = [
+  { id: "account", label: "Account created", to: "/portal/account/profile" },
+  { id: "contact", label: "Choose how we contact you", to: "/portal/account/notifications" },
+  { id: "accessNotes", label: "Add gate or access notes", to: "/portal/account/properties" },
+  { id: "card", label: "Review your payment card", to: "/portal/account/payments" },
+] as const;
+const checklist = computed(() => items.map((item) => ({ ...item, done: !!home.data?.checklist[item.id] })));
 const progress = computed(() => Math.round((checklist.value.filter((i) => i.done).length / checklist.value.length) * 100));
+const isChecklistShown = computed(() => !!home.data?.isNewMember && !isDismissed.value);
+
+function readDismissed() {
+  try {
+    return localStorage.getItem(DISMISSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 function dismissWelcome() {
-  localStorage.removeItem("evergro-new-member");
-  newMember.value = null;
+  try {
+    localStorage.setItem(DISMISSED_KEY, "1");
+  } catch {
+    // Dismissed for this visit only
+  }
+  isDismissed.value = true;
 }
 </script>
 
@@ -46,10 +61,10 @@ function dismissWelcome() {
       </div>
     </AsyncState>
 
-    <AppCard v-if="newMember" class="mb-5 !border-0 !bg-primary text-white">
+    <AppCard v-if="isChecklistShown" data-testid="checklist" class="mb-5 !border-0 !bg-primary text-white">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <p class="text-xs font-extrabold tracking-[0.16em] text-accent uppercase">Welcome, {{ newMember }}</p>
+          <p class="text-xs font-extrabold tracking-[0.16em] text-accent uppercase">Welcome, {{ home.data?.firstName }}</p>
           <p class="mt-1 text-xl font-black">Finish setting up your account</p>
         </div>
         <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full bg-white/10" aria-label="Dismiss" @click="dismissWelcome"><AppIcon name="close" :size="18" /></button>
@@ -57,7 +72,7 @@ function dismissWelcome() {
       <div class="mt-4 h-2 overflow-hidden rounded-full bg-white/15"><div class="h-full rounded-full bg-accent transition-all duration-700" :style="{ width: `${progress}%` }" /></div>
       <ul class="mt-3 divide-y divide-white/10">
         <li v-for="item in checklist" :key="item.id">
-          <router-link :to="item.to" class="flex min-h-12 items-center gap-3 text-sm font-bold">
+          <router-link :to="item.to" :data-testid="`checklist-${item.id}`" :data-done="item.done" class="flex min-h-12 items-center gap-3 text-sm font-bold">
             <span class="grid size-6 place-items-center rounded-full" :class="item.done ? 'bg-accent text-primary' : 'border-2 border-white/30'"><AppIcon v-if="item.done" name="check" :size="13" /></span>
             <span class="flex-1" :class="item.done ? 'text-white/60' : ''">{{ item.label }}</span>
             <AppIcon v-if="!item.done" name="chevron" :size="16" class="text-white/50" />

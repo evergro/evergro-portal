@@ -98,6 +98,8 @@ Response: `HomeData` in `frontend/src/types/index.ts`.
 | `nextVisit` | The earliest `Upcoming` visit from today, as a `Visit`, or `null` |
 | `lastVisit` | The latest `Completed` visit, as a `Visit`, or `null` |
 | `notice` | A `Rescheduled` visit from 7 days before its date until its new visit's date has passed, or a `Skipped` visit until 2 days after its date, as a `Visit`, or `null`. With several, the soonest date |
+| `checklist` | `HomeChecklist`: `account` (always true), `contact` (a `Customer Notification Setting` was saved, not merely opened), `accessNotes` (a property has `custom_access_notes`), `card` (an active `Paystack Customer Authorization`; only its existence is checked) |
+| `isNewMember` | The customer was made in the last 14 days and the checklist is not complete |
 
 ```ts
 // frontend/src/data/useHome.ts

@@ -415,3 +415,26 @@ def clear_notification_settings(customer: str = "") -> None:
 	"""A customer who has never opened Notifications: no rows, so the defaults apply."""
 	frappe.db.delete("Customer Notification Setting", {"customer": customer or CUSTOMER})
 	frappe.db.commit()
+
+
+def make_new_member(customer: str = "") -> None:
+	"""A demo customer made today who has set up nothing: no saved choice, access notes or card."""
+	customer = customer or CUSTOMER
+	frappe.db.delete("Customer Notification Setting", {"customer": customer})
+	frappe.db.delete("Paystack Customer Authorization", {"customer": customer})
+	linked = frappe.get_all(
+		"Dynamic Link",
+		filters={"parenttype": "Address", "link_doctype": "Customer", "link_name": customer},
+		pluck="parent",
+	)
+	for address in linked:
+		frappe.db.set_value("Address", address, "custom_access_notes", "")
+	frappe.db.set_value("Customer", customer, "creation", frappe.utils.now())
+	frappe.db.commit()
+
+
+def make_old_member(customer: str = "") -> None:
+	frappe.db.set_value(
+		"Customer", customer or CUSTOMER, "creation", frappe.utils.add_days(frappe.utils.now(), -60)
+	)
+	frappe.db.commit()

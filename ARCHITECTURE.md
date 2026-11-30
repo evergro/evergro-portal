@@ -168,6 +168,7 @@ portal/
 │   │       ├── checkout-phone-light.webp
 │   │       ├── checkout-subscription-phone-light.webp
 │   │       ├── customer-portal-users-desk-light.webp
+│   │       ├── home-checklist-phone-light.webp
 │   │       ├── home-laptop-light.webp
 │   │       ├── home-last-visit-phone-light.webp
 │   │       ├── home-nothing-booked-phone-light.webp

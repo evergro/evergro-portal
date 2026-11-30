@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import type { HomeData } from '../src/types'
 import { customer, login, otherCustomer, type Account } from './helpers'
@@ -60,4 +62,53 @@ test('the other demo customer has nothing to be told', async ({ page }) => {
   const home = await openHome(page, otherCustomer)
   expect(home.notice).toBeNull()
   await expect(page.getByTestId('visit-notice')).toHaveCount(0)
+})
+
+// What the checklist test needs set on the site, done on the site directly
+function seed(name: string) {
+  execFileSync(
+    'bench',
+    ['--site', process.env.E2E_SITE ?? 'evergro.local', 'execute', `portal.tests.e2e_seed.${name}`, '--kwargs', JSON.stringify({ customer: customer.customerName })],
+    { cwd: join(import.meta.dirname, '..', '..', '..', '..'), stdio: 'ignore' },
+  )
+}
+
+test.describe('the getting started checklist', () => {
+  test.afterAll(() => seed('make_old_member'))
+
+  test('a new customer sees four items and saving notification settings ticks the second', async ({ page }) => {
+    seed('make_new_member')
+    await login(page, customer)
+    await page.goto('/portal')
+    const checklist = page.getByTestId('checklist')
+    await expect(checklist).toBeVisible()
+    await expect(checklist.getByRole('link')).toHaveCount(4)
+    await expect(page.getByTestId('checklist-account')).toHaveAttribute('data-done', 'true')
+    await expect(page.getByTestId('checklist-contact')).toHaveAttribute('data-done', 'false')
+
+    await page.getByTestId('checklist-contact').click()
+    await page.getByText('Emails').click()
+    await page.getByText('Promotions').click()
+    await page.getByTestId('notifications-save').click()
+    await expect(page.getByText('Preference saved')).toBeVisible()
+
+    await page.goto('/portal')
+    await expect(page.getByTestId('checklist-contact')).toHaveAttribute('data-done', 'true')
+    await expect(page.getByTestId('checklist-card')).toHaveAttribute('data-done', 'false')
+  })
+
+  test('the checklist can be dismissed and a customer of 60 days does not see it', async ({ page }) => {
+    seed('make_new_member')
+    await login(page, customer)
+    await page.goto('/portal')
+    await page.getByRole('button', { name: 'Dismiss' }).click()
+    await expect(page.getByTestId('checklist')).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByTestId('checklist')).toHaveCount(0)
+    await page.evaluate(() => localStorage.clear())
+    seed('make_old_member')
+    await page.reload()
+    await expect(page.getByTestId('greeting')).toBeVisible()
+    await expect(page.getByTestId('checklist')).toHaveCount(0)
+  })
 })

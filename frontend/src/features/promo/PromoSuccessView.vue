@@ -16,7 +16,6 @@ const timeline = [
 ] as const;
 
 function toPortal() {
-  localStorage.setItem("evergro-new-member", state.details.name.split(" ")[0] || "there");
   reset();
   router.push("/portal");
 }

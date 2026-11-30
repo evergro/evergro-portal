@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { test, type Page } from '@playwright/test'
@@ -45,4 +46,19 @@ test('home with visits on a phone', async ({ page }) => {
 test('home with nothing booked on a phone', async ({ page }) => {
   await openHome(page, otherCustomer, phone)
   await shot(page, 'home-nothing-booked-phone')
+})
+
+test('home with the getting started checklist on a phone', async ({ page }) => {
+  const seed = (name: string) =>
+    execFileSync('bench', ['--site', process.env.E2E_SITE ?? 'evergro.local', 'execute', `portal.tests.e2e_seed.${name}`, '--kwargs', JSON.stringify({ customer: customer.customerName })], {
+      cwd: join(import.meta.dirname, '..', '..', '..', '..'),
+      stdio: 'ignore',
+    })
+  seed('make_new_member')
+  await page.setViewportSize(phone)
+  await login(page, customer)
+  await page.goto('/portal')
+  await page.getByTestId('checklist').waitFor()
+  await shot(page, 'home-checklist-phone')
+  seed('make_old_member')
 })

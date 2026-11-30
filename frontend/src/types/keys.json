@@ -37,7 +37,15 @@
     "firstName",
     "nextVisit",
     "lastVisit",
-    "notice"
+    "notice",
+    "checklist",
+    "isNewMember"
+  ],
+  "HomeChecklist": [
+    "account",
+    "contact",
+    "accessNotes",
+    "card"
   ],
   "PropertyPlan": [
     "id",
