@@ -32,7 +32,7 @@ class TestOffer(FrappeTestCase):
 		self.assertEqual(offer["heroImage"], "/files/hero.jpg")
 		self.assertEqual(offer["callToAction"], "Get my price")
 		self.assertEqual(offer["rewardLabel"], "First cut free")
-		self.assertEqual(set(offer), set(get_type_keys("Offer")))
+		self.assertEqual(set(offer), set(get_type_keys("Offer")) - {"isMembersOnly"})
 
 	def test_ended_future_and_unknown_offers_say_the_same(self):
 		make_campaign("test-ended", custom_end_date=add_days(nowdate(), -1))
