@@ -14,6 +14,7 @@ Running it again deletes the demo visits and makes them afresh, with dates aroun
 """
 
 import io
+import json
 import os
 
 import frappe
@@ -498,7 +499,20 @@ def seed_lawn(customer: str = "") -> None:
 		order_by="creation asc",
 	)
 	doc = frappe.get_doc("Address", address)
-	doc.update({"custom_latitude": -26.1076, "custom_longitude": 28.0567, "custom_lawn_area": 120})
+	# A lawn of about 120 m² around the pin: 12 m by 10 m
+	north, east = 0.000108, 0.000100
+	outline = [
+		{"lat": -26.1076 + sign_lat * north / 2, "lng": 28.0567 + sign_lng * east / 2}
+		for sign_lat, sign_lng in ((1, -1), (1, 1), (-1, 1), (-1, -1))
+	]
+	doc.update(
+		{
+			"custom_latitude": -26.1076,
+			"custom_longitude": 28.0567,
+			"custom_lawn_area": 120,
+			"custom_lawn_outline": json.dumps(outline),
+		}
+	)
 	doc.save()
 	frappe.db.commit()
 
@@ -513,7 +527,13 @@ def clear_lawn(customer: str = "") -> None:
 		frappe.db.set_value(
 			"Address",
 			address,
-			{"custom_latitude": 0, "custom_longitude": 0, "custom_lawn_area": 0, "custom_area_band": None},
+			{
+				"custom_latitude": 0,
+				"custom_longitude": 0,
+				"custom_lawn_area": 0,
+				"custom_area_band": None,
+				"custom_lawn_outline": None,
+			},
 		)
 	frappe.db.commit()
 
@@ -535,3 +555,64 @@ def run_refer_friend_check(step: str) -> None:
 		"Customer Referral", {"crm_lead": lead, "referrer": CUSTOMER, "status": "Pending"}
 	)
 	print("lead and pending referral found" if lead and pending else "missing")
+
+
+def seed_owner_review_screens() -> None:
+	"""Demo records for the Desk screenshots: a second band with prices, a quote follow-up ToDo and a referrer named Lindiwe."""
+	from frappe.utils import add_days, nowdate
+
+	from portal.services import quote_follow_up, referrals
+	from portal.tests.test_quote_follow_up import make_item
+	from portal.tests.utils import make_customer_with_login
+
+	if not frappe.db.exists("Lawn Area Band", "150 to 200 m²"):
+		frappe.get_doc(
+			{
+				"doctype": "Lawn Area Band",
+				"band_label": "150 to 200 m²",
+				"from_area": 150,
+				"to_area": 200,
+				"plans": [
+					{"frequency": "Weekly", "plan": "Weekly Lawn Care R800"},
+					{"frequency": "Fortnightly", "plan": "Monthly Garden Care R600"},
+				],
+			}
+		).insert()
+	quotation = frappe.get_doc(
+		{
+			"doctype": "Quotation",
+			"quotation_to": "Customer",
+			"party_name": CUSTOMER,
+			"company": frappe.db.get_single_value("Global Defaults", "default_company"),
+			"transaction_date": add_days(nowdate(), -3),
+			"valid_till": add_days(nowdate(), 30),
+			"items": [{"item_code": make_item(), "qty": 1, "rate": 450}],
+		}
+	).insert(ignore_permissions=True)
+	quotation.submit()
+	quote_follow_up.add_todo(quotation, 3, "e2e-staff@example.com")
+	frappe.db.set_single_value("Evergro Portal Settings", "quote_follow_up_agent", "e2e-staff@example.com")
+	make_customer_with_login("demo-referrer@example.com", "Lindiwe Demo")
+	print(referrals.get_or_create_code("Lindiwe Demo"))
+	frappe.db.commit()
+
+
+def clear_owner_review_screens() -> None:
+	"""Remove what `seed_owner_review_screens` made."""
+	from frappe.utils import add_days, nowdate
+
+	frappe.db.set_single_value("Evergro Portal Settings", "quote_follow_up_agent", None)
+	for todo in frappe.get_all(
+		"ToDo", {"reference_type": "Quotation", "allocated_to": "e2e-staff@example.com"}, pluck="name"
+	):
+		frappe.delete_doc("ToDo", todo, force=True)
+	for quotation in frappe.get_all(
+		"Quotation",
+		{"party_name": CUSTOMER, "docstatus": 1, "transaction_date": add_days(nowdate(), -3)},
+		pluck="name",
+	):
+		doc = frappe.get_doc("Quotation", quotation)
+		doc.cancel()
+		frappe.delete_doc("Quotation", quotation, force=True)
+	frappe.delete_doc("Lawn Area Band", "150 to 200 m²", force=True, ignore_missing=True)
+	frappe.db.commit()

@@ -2,7 +2,7 @@ import { toValue, type MaybeRefOrGetter } from "vue";
 import { createResource } from "frappe-ui";
 import { config } from "@/config/env";
 import { getProperties, getProperty } from "@/services/api";
-import type { Property } from "@/types";
+import type { LatLng, Property } from "@/types";
 
 // A new resource each time the list opens, so a plan staff just added shows.
 // No `cache` option: the browser cache is not keyed by customer, and a login can switch customers
@@ -43,11 +43,12 @@ export function useSetPropertyLocation() {
     method: "POST",
     ...(config.useMockApi
       ? {
-          resourceFetcher: async (params: { property_id: string; latitude: number; longitude: number; lawn_area: number }) => ({
+          resourceFetcher: async (params: { property_id: string; latitude: number; longitude: number; lawn_area: number; outline?: LatLng[] }) => ({
             ...(await getProperty(params.property_id))!,
             latitude: params.latitude,
             longitude: params.longitude,
             lawnArea: params.lawn_area,
+            lawnOutline: params.outline ?? null,
           }),
         }
       : {}),

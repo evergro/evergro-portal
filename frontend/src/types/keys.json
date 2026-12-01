@@ -63,7 +63,12 @@
     "latitude",
     "longitude",
     "lawnArea",
-    "areaBand"
+    "areaBand",
+    "lawnOutline"
+  ],
+  "LatLng": [
+    "lat",
+    "lng"
   ],
   "Transaction": [
     "id",
@@ -77,6 +82,16 @@
     "last4",
     "expiry",
     "cardholder"
+  ],
+  "BillingDay": [
+    "day",
+    "canChange",
+    "reason",
+    "nextChangeOn"
+  ],
+  "Support": [
+    "phone",
+    "whatsapp"
   ],
   "NotificationSettings": [
     "reminders",
@@ -207,15 +222,5 @@
     "text",
     "cta",
     "confirmation"
-  ],
-  "BillingDay": [
-    "day",
-    "canChange",
-    "reason",
-    "nextChangeOn"
-  ],
-  "Support": [
-    "phone",
-    "whatsapp"
   ]
 }

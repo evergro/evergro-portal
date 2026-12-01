@@ -119,6 +119,9 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Address` | `custom_latitude`, `custom_longitude` | Float | The map pin. Address has no coordinates in standard ERPNext. The crew app reads them | 019 |
 | `Address` | `custom_lawn_area` | Float | The drawn lawn in m², the input of the size band | 019 |
 | `Address` | `custom_area_band` | Link Lawn Area Band, read only | The band the area falls in, so the price lookup and reports do not recompute it | 019 |
+| `Address` | `custom_lawn_outline` | JSON, hidden | The corners of the lawn the customer drew, as `[{lat, lng}]`, so staff can check the shape. No standard field holds a shape | 019 |
+| `Address` | `custom_lawn_verified` | Check | **Verified by staff**: staff checked the pin and outline. Cleared when the customer saves a new one. No standard field records this check | 019 |
+| `Address` | `custom_lawn_map` | HTML | Where the Desk form draws the map of the pin and outline. Holds no data | 019 |
 | `Subscription` | `custom_service_address` | Link Address | Ties a plan to one property | 008 |
 | `Subscription Plan` | `custom_visits_per_month` | Int, required, at least 1 | Gives the frequency customers see and the budgeted hours | 006, 008 |
 | `Item` | `custom_target_hourly_rate` | Currency | Target revenue for each man-hour for that service | 006 |

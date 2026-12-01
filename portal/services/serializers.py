@@ -1,3 +1,4 @@
+import json
 from datetime import date, datetime
 
 import frappe
@@ -113,6 +114,7 @@ def serialize_property(
 	longitude: float | None = None,
 	lawn_area: float | None = None,
 	area_band: str | None = None,
+	lawn_outline: str | list | None = None,
 ) -> dict:
 	return {
 		"id": id,
@@ -125,6 +127,9 @@ def serialize_property(
 		"longitude": longitude or None,
 		"lawnArea": lawn_area or None,
 		"areaBand": area_band or None,
+		"lawnOutline": json.loads(lawn_outline)
+		if isinstance(lawn_outline, str) and lawn_outline
+		else lawn_outline or None,
 	}
 
 

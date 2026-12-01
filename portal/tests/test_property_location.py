@@ -1,5 +1,7 @@
 """The pin and the lawn on a property (spec 019, Phase 2)."""
 
+import json
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
@@ -54,6 +56,34 @@ class TestSetPropertyLocation(FrappeTestCase):
 		with self.assertRaises(property_location.InvalidLocation):
 			self.call(latitude=95)
 		self.assertIsNone(frappe.db.get_value("Address", self.address, "custom_lawn_area") or None)
+
+	def test_the_outline_is_stored_returned_and_clears_the_staff_check(self):
+		corners = [
+			{"lat": -26.1, "lng": 28.0},
+			{"lat": -26.1, "lng": 28.001},
+			{"lat": -26.101, "lng": 28.001},
+		]
+		frappe.db.set_value("Address", self.address, "custom_lawn_verified", 1)
+		saved = self.call(outline=corners)
+		self.assertEqual(saved["lawnOutline"], corners)
+		self.assertEqual(
+			json.loads(frappe.db.get_value("Address", self.address, "custom_lawn_outline")), corners
+		)
+		self.assertEqual(frappe.db.get_value("Address", self.address, "custom_lawn_verified"), 0)
+
+	def test_a_bad_outline_is_refused_and_nothing_is_saved(self):
+		for outline in ([{"lat": 1, "lng": 1}], [{"lat": 99, "lng": 1}] * 3, [{"x": 1}] * 3, "nonsense"):
+			with (
+				self.subTest(outline=outline),
+				self.assertRaises((property_location.InvalidLocation, ValueError)),
+			):
+				self.call(outline=outline)
+		self.assertIsNone(frappe.db.get_value("Address", self.address, "custom_lawn_area") or None)
+
+	def test_only_staff_get_the_desk_map_key(self):
+		frappe.set_user("pin-mine@example.com")
+		with self.assertRaises(frappe.PermissionError):
+			portal_api.get_desk_map_key()
 
 	def test_a_lawn_over_the_limit_is_refused(self):
 		with self.assertRaises(property_location.InvalidLocation):

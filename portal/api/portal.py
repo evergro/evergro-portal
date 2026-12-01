@@ -241,8 +241,13 @@ def get_map_config() -> dict:
 	return property_location.get_map_config()
 
 
+@frappe.whitelist(methods=["GET"])
+def get_desk_map_key() -> str:
+	return property_location.get_desk_map_key()
+
+
 @frappe.whitelist(methods=["POST"])
-def set_property_location(property_id, latitude, longitude, lawn_area):
+def set_property_location(property_id, latitude, longitude, lawn_area, outline=None):
 	customer = get_customer_for_session()
 	properties.assert_owns_property(property_id, customer)
-	return property_location.set_location(property_id, latitude, longitude, lawn_area, customer)
+	return property_location.set_location(property_id, latitude, longitude, lawn_area, customer, outline)

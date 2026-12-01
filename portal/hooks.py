@@ -43,7 +43,8 @@ app_license = "agpl-3.0"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+# Staff see the pin and the lawn outline on the Address form (spec 019, phase 3)
+doctype_js = {"Address": "public/js/address.js"}
 doctype_list_js = {"Customer": "public/js/customer_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -158,6 +159,9 @@ fixtures = [
 					"Address-custom_longitude",
 					"Address-custom_lawn_area",
 					"Address-custom_area_band",
+					"Address-custom_lawn_outline",
+					"Address-custom_lawn_verified",
+					"Address-custom_lawn_map",
 					"Company-custom_whatsapp",
 				],
 			]

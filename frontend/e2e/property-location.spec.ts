@@ -45,3 +45,38 @@ test('Measure opens the map with the corner count and a Save button that waits f
   await expect(page.getByTestId('lawn-live-area')).toHaveText('0 of 3 corners')
   await expect(page.getByTestId('lawn-save')).toBeDisabled()
 })
+
+// A regression: an empty Polygon has no path, so the first tap on the map failed and the card stayed at 0 of 3 corners
+test('Tapping the map adds corners, undo and clear work, and three corners can be saved with the outline', async ({ page }) => {
+  const pageErrors: string[] = []
+  page.on('pageerror', (error) => pageErrors.push(error.message))
+  seed('clear_lawn')
+  await openFirstProperty(page)
+  await page.getByTestId('lawn-edit').click()
+  const canvas = page.getByTestId('lawn-canvas')
+  await expect(canvas).toBeVisible()
+  await page.getByText('Report a map error').waitFor({ timeout: 30_000 })
+  await canvas.scrollIntoViewIfNeeded()
+  const box = (await canvas.boundingBox())!
+  // A pause between taps, or Google reads two quick taps as a double tap and zooms
+  const tap = async (x: number, y: number) => {
+    await page.mouse.click(box.x + box.width * x, box.y + box.height * y)
+    await page.waitForTimeout(600)
+  }
+  await tap(0.4, 0.4)
+  await expect(page.getByTestId('lawn-live-area')).toHaveText('1 of 3 corners')
+  await tap(0.6, 0.4)
+  await page.getByTestId('lawn-undo').click()
+  await expect(page.getByTestId('lawn-live-area')).toHaveText('1 of 3 corners')
+  await page.getByTestId('lawn-clear').click()
+  await expect(page.getByTestId('lawn-live-area')).toHaveText('0 of 3 corners')
+  await tap(0.4, 0.4)
+  await tap(0.6, 0.4)
+  await tap(0.5, 0.6)
+  await expect(page.getByTestId('lawn-live-area')).toHaveText(/m²$/)
+  await expect(page.getByRole('alert').filter({ hasText: 'could not load' })).toHaveCount(0)
+  expect(pageErrors).toEqual([])
+  await page.getByTestId('lawn-save').click()
+  await expect(page.getByTestId('lawn-area')).toHaveText(/m²$/)
+  await expect(page.getByTestId('lawn-area')).not.toHaveText('Not measured yet')
+})
