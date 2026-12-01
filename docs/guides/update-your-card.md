@@ -26,7 +26,9 @@ The card shows its brand, the last four digits and the expiry date. Paystack doe
 
 <img src="../images/guides/card-check-notice-phone-light.webp" alt="A quick card check on a phone: R1 in a yellow tile, the line We charge R1 to check your card. It comes off your next invoice, and a Continue button">
 
-<img src="../images/guides/card-check-phone-light.webp" alt="The card check page on a phone: Check your new card, Your card check with one line Card check for R 1.00 and the note that it comes off your next invoice, Your details, Add a new card with the note about Paystack's secure window, and Pay R 1.00">
+<img src="../images/guides/card-check-phone-light.webp" alt="The card check page on a phone: Check your new card, Your card check with one line Card check for R 1.00 and the note that it comes off your next invoice, Your details, Add a new card with the note about Paystack's secure window, the tick box I authorise Evergro to charge this card automatically for my subscription invoices on their due date, and for any invoice or order that becomes overdue, until I remove the card or cancel, and Pay R 1.00">
+
+You must tick the box before **Pay R 1.00** works. By ticking it you authorise Evergro to charge the card automatically for your subscription invoices on their due date and for any invoice or order that becomes overdue, until you remove the card or cancel. Without the tick the card is not saved. The page is `frappe_paystack`'s, so the words are the same on a pay link ([frappe_paystack spec 007](../../../frappe_paystack/specs/007-charge-overdue-with-consent.md)).
 
 ## 4. What happens next
 

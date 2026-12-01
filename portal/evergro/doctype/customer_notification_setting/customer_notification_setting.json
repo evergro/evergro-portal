@@ -54,7 +54,7 @@
    "default": "1",
    "fieldname": "invoices",
    "fieldtype": "Check",
-   "label": "Invoices and payments"
+   "label": "Payment receipts and reminders"
   },
   {
    "default": "0",

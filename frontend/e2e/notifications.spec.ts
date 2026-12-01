@@ -24,7 +24,7 @@ test('Both channels open with the default switches', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: 'Visit reminders' })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Promotions' })).not.toBeChecked()
   await page.goto('/portal/account/notifications/whatsapp')
-  await expect(page.getByRole('checkbox', { name: 'Invoices and payments' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Payment receipts and reminders' })).toBeChecked()
   await expect(page.getByTestId('notifications-save')).toBeDisabled()
 })
 

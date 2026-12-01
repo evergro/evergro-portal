@@ -109,6 +109,10 @@ def serialize_property(
 	last_visit: str | None,
 	plans: list[dict],
 	access_notes: str | None,
+	latitude: float | None = None,
+	longitude: float | None = None,
+	lawn_area: float | None = None,
+	area_band: str | None = None,
 ) -> dict:
 	return {
 		"id": id,
@@ -117,6 +121,10 @@ def serialize_property(
 		"lastVisit": last_visit,
 		"plans": plans,
 		"accessNotes": access_notes or None,
+		"latitude": latitude or None,
+		"longitude": longitude or None,
+		"lawnArea": lawn_area or None,
+		"areaBand": area_band or None,
 	}
 
 

@@ -18,6 +18,7 @@ OWNERSHIP_TESTED = {
 	"get_visit",
 	"get_property",
 	"update_access_notes",
+	"set_property_location",
 }
 RECORD_ARGUMENTS = {"name", "id", "customer", "invoice"}
 

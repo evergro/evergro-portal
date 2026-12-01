@@ -10,6 +10,10 @@ const property: Property = {
   lastVisit: null,
   plans: [],
   accessNotes: null,
+  latitude: null,
+  longitude: null,
+  lawnArea: null,
+  areaBand: null,
 };
 
 describe("useProperties", () => {

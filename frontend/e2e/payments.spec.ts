@@ -191,6 +191,9 @@ test('Update card runs a card check in the portal and says the card was updated'
   // A card check is for a new card, so the saved one is not offered and the card is always kept
   await expect(check.getByText('•••• 4242')).toHaveCount(0)
   await expect(check.getByText('Save my card details')).toHaveCount(0)
+  // Saving a card needs the owner's consent wording ticked (frappe_paystack spec 007)
+  await expect(check.getByRole('button', { name: /^Pay R/ })).toBeDisabled()
+  await check.getByRole('checkbox', { name: /charge this card automatically.*overdue/s }).check()
   await check.getByRole('button', { name: /^Pay R/ }).click()
   await expect(page.getByText('Card updated')).toBeVisible()
 })

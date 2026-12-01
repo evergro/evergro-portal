@@ -13,6 +13,7 @@ from portal.services import (
 	profile,
 	profile_picture,
 	properties,
+	property_location,
 	referrals,
 	serializers,
 	support,
@@ -230,3 +231,17 @@ def get_support():
 @frappe.whitelist()
 def get_referral() -> dict:
 	return referrals.get_referral(get_customer_for_session())
+
+
+@frappe.whitelist()
+def get_map_config() -> dict:
+	# Only a customer gets the key, and the key is restricted to the site's domains in Google Cloud
+	get_customer_for_session()
+	return property_location.get_map_config()
+
+
+@frappe.whitelist(methods=["POST"])
+def set_property_location(property_id, latitude, longitude, lawn_area):
+	customer = get_customer_for_session()
+	properties.assert_owns_property(property_id, customer)
+	return property_location.set_location(property_id, latitude, longitude, lawn_area, customer)

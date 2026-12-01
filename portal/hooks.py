@@ -152,6 +152,10 @@ fixtures = [
 					"Customer-custom_billing_day",
 					"Customer-custom_billing_day_changed_on",
 					"Customer-custom_referral_code",
+					"Address-custom_latitude",
+					"Address-custom_longitude",
+					"Address-custom_lawn_area",
+					"Address-custom_area_band",
 					"Company-custom_whatsapp",
 				],
 			]
@@ -305,3 +309,5 @@ doc_events["Paystack Customer Authorization"] = {"on_update": "portal.services.p
 # Every plan says how often the crew comes, for the visit budget and the portal's frequency (spec 008)
 doc_events["Subscription Plan"] = {"validate": "portal.services.visit_budget.validate_visits_per_month"}
 doc_events["Sales Invoice"] = {"before_validate": "portal.services.billing_day.apply_billing_day"}
+# The address is in the band its lawn area falls in (spec 019)
+doc_events["Address"] = {"validate": "portal.services.area_pricing.set_area_band"}

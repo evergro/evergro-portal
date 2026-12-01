@@ -184,6 +184,18 @@ Returns one property for **Property Details**, the same `Property` as in the lis
 const property = useProperty(() => route.params.id);
 ```
 
+### get_map_config
+
+`portal.api.portal.get_map_config()`
+
+Returns `{apiKey}`, the Google Maps browser key from the site config `google_maps_api_key`. GET. Fails with a plain message when the key is not set.
+
+### set_property_location
+
+`portal.api.portal.set_property_location(property_id, latitude, longitude, lawn_area)`
+
+Saves the pin and the drawn lawn (m²) of one property and returns the `Property`, whose `areaBand` follows the area. POST. `property_id` is checked like `get_property`. A pin off the map, no area or an area above **Largest lawn** in `Evergro Portal Settings` is refused with `InvalidLocation` (HTTP 417) and nothing is saved.
+
 ### update_access_notes
 
 `portal.api.portal.update_access_notes(property_id, notes)`
