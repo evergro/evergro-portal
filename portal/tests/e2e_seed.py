@@ -723,6 +723,7 @@ def seed_offer():
 		"custom_offer_text": "Sign up before the end of the month.",
 		"custom_reward_type": "Discount %",
 		"custom_reward_value": 15,
+		"custom_terms": "<h3>Who this is for</h3><p>Terms for the e2e offer.</p>",
 		"custom_start_date": None,
 		"custom_end_date": add_days(nowdate(), 30),
 	}

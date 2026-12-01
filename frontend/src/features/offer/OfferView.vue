@@ -20,7 +20,7 @@ const isPublic = computed(() => !!offer.data?.isActive && !offer.data.isMembersO
 onMounted(() => (document.documentElement.style.overflow = "hidden"));
 onBeforeUnmount(() => (document.documentElement.style.overflow = ""));
 const buttonClass =
-  "flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-8 text-lg font-extrabold text-primary shadow-lg shadow-black/25 focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none active:scale-[0.98] md:w-auto md:min-w-80";
+  "flex h-12 w-full max-w-sm items-center justify-center gap-2 rounded-xl bg-accent px-6 text-base font-bold text-primary shadow-md shadow-black/25 focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none active:scale-[0.98] md:w-auto md:min-w-64";
 </script>
 
 <template>
@@ -72,7 +72,7 @@ const buttonClass =
         <a v-else-if="offer.data?.isMembersOnly" href="/login?redirect-to=/portal" data-testid="offer-login" :class="buttonClass">Log in<AppIcon name="arrow" :size="18" /></a>
         <router-link v-else-if="offer.data" to="/offer/standard/address" data-testid="offer-standard" :class="buttonClass">Get your price without the offer<AppIcon name="arrow" :size="18" /></router-link>
         <p class="mt-2 flex flex-wrap items-center gap-x-3 text-sm text-white/65">
-          <button v-if="isPublic" type="button" class="min-h-11 font-bold underline underline-offset-4" data-testid="offer-details-open" @click="isDetailsOpen = true">Offer details</button>
+          <button v-if="isPublic && offer.data?.terms" type="button" class="min-h-11 font-bold underline underline-offset-4" data-testid="offer-details-open" @click="isDetailsOpen = true">Terms</button>
           <template v-else-if="support.whatsapp">
             <a :href="`https://wa.me/${support.whatsapp}`" target="_blank" rel="noopener" class="flex min-h-11 items-center font-bold underline underline-offset-4">WhatsApp us</a>
           </template>
@@ -81,16 +81,21 @@ const buttonClass =
       </div>
     </footer>
 
-    <div v-if="isDetailsOpen && offer.data" class="absolute inset-0 z-20 flex items-end bg-black/60 md:items-center md:justify-center" role="dialog" aria-modal="true" aria-label="Offer details" data-testid="offer-details" @click.self="isDetailsOpen = false">
+    <div v-if="isDetailsOpen && offer.data" class="absolute inset-0 z-20 flex items-end bg-black/60 md:items-center md:justify-center" role="dialog" aria-modal="true" aria-label="Terms" data-testid="offer-details" @click.self="isDetailsOpen = false">
       <div class="safe-bottom max-h-[80dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 text-primary md:max-w-lg md:rounded-3xl">
         <div class="flex items-start justify-between gap-3">
-          <h2 class="text-xl font-black">{{ offer.data.name }}</h2>
+          <h2 class="text-xl font-black">Terms: {{ offer.data.name }}</h2>
           <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft" aria-label="Close" @click="isDetailsOpen = false"><AppIcon name="close" :size="18" /></button>
         </div>
-        <p v-if="offer.data.rewardLabel" class="mt-2 font-bold">{{ offer.data.rewardLabel }}</p>
-        <p v-if="offer.data.offerText" class="mt-3 text-sm leading-6 whitespace-pre-line text-primary/80">{{ offer.data.offerText }}</p>
-        <p class="mt-3 text-sm text-primary/70">No contract · Cancel any time<template v-if="offer.data.endsOn"> · {{ formatEndsOn(offer.data.endsOn) }}</template></p>
+        <p v-if="offer.data.endsOn" class="mt-1 text-sm text-primary/70">{{ formatEndsOn(offer.data.endsOn) }}</p>
+        <!-- Cleaned on the server before it is sent -->
+        <div class="terms mt-3 text-sm leading-6 text-primary/85" data-testid="offer-terms" v-html="offer.data.terms" />
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.terms :deep(h3) { margin-top: 1rem; font-weight: 800; color: var(--color-primary); }
+.terms :deep(p) { margin-top: 0.25rem; }
+</style>

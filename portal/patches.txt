@@ -20,3 +20,4 @@ portal.patches.seed_spring_special_questions
 portal.patches.replace_guessable_offer_slugs
 portal.patches.seed_offer_catalogue #2026-12-02 benefit items
 portal.patches.set_desk_brand_assets
+portal.patches.seed_spring_special_terms

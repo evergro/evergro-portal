@@ -32,3 +32,12 @@ Every email ends with Frappe's **Unsubscribe from this campaign** link. People w
 ## Offers for existing clients
 
 Set **Audience** on the Campaign (under **Offer page**) to **Existing clients**. The offer then shows once, as a popup on Home, to a logged-in customer who switched on **Promotions** in their notification settings, inside the campaign's dates, and after they finished the first-login guide or closed it. **Not now** and the action button are both remembered for that person and offer. When a customer accepts, the **Quote follow-up agent** gets a ToDo to add the deal to the plan. A guest who opens the offer's page sees only "Log in to see this offer".
+
+## Terms of an offer
+
+Write the offer's full terms in the Campaign's **Terms** field (Desk > **Campaign** > **Offer page**). The offer page shows a **Terms** link that opens them, and the sign-up asks the visitor to tick **I accept the terms**. Each acceptance is saved as a note on the lead with the version, the date and the exact words. Editing the terms makes a new version, so a visitor with an old page open must reload before they can accept. The Spring special has draft terms that a lawyer must review before they go live. The ended-offer page shows no terms.
+
+![The offer page on a phone, light theme. It has the real Evergro logo, the offer headline, one button and a Terms link, and it does not scroll.](../images/guides/offer-landing-phone-light.webp)
+![The offer page on a phone, dark theme. It has the real Evergro logo, the offer headline, one button and a Terms link, and it does not scroll.](../images/guides/offer-landing-phone-dark.webp)
+![The ended-offer page on a phone, light theme, with the button Get your price without the offer.](../images/guides/offer-ended-phone-light.webp)
+![The ended-offer page on a phone, dark theme, with the button Get your price without the offer.](../images/guides/offer-ended-phone-dark.webp)

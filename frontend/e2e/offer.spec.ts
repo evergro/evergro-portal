@@ -50,5 +50,5 @@ for (const [width, height] of [[360, 640], [414, 896], [768, 1024], [1440, 900]]
 test('the offer details open behind a link', async ({ page }) => {
   await page.goto('/offer/e2e-offer')
   await page.getByTestId('offer-details-open').click()
-  await expect(page.getByTestId('offer-details')).toContainText('Sign up before the end of the month')
+  await expect(page.getByTestId('offer-details')).toContainText('Terms for the e2e offer')
 })

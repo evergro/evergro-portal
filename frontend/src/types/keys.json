@@ -243,6 +243,8 @@
     "offerText",
     "heroImage",
     "callToAction",
+    "terms",
+    "termsVersion",
     "rewardLabel",
     "endsOn"
   ],

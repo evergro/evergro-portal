@@ -307,6 +307,9 @@ export interface Offer {
   offerText?: string;
   heroImage?: string | null;
   callToAction?: string;
+  // The campaign's full terms as safe HTML, and a short hash that names this wording
+  terms?: string;
+  termsVersion?: string | null;
   rewardLabel?: string | null;
   endsOn?: string | null;
 }

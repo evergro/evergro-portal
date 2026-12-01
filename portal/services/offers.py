@@ -1,10 +1,12 @@
 """The public offer page of a Campaign (spec 024)."""
 
+import hashlib
 import secrets
 
 import frappe
 from frappe import _
 from frappe.utils import fmt_money, getdate, nowdate
+from frappe.utils.html_utils import clean_html
 
 FIELDS = (
 	"name",
@@ -17,6 +19,7 @@ FIELDS = (
 	"custom_offer_text",
 	"custom_hero_image",
 	"custom_call_to_action",
+	"custom_terms",
 	"custom_reward_type",
 	"custom_reward_value",
 )
@@ -54,6 +57,8 @@ def get_offer(slug: str) -> dict:
 		"offerText": campaign.custom_offer_text or "",
 		"heroImage": get_public_image(campaign.custom_hero_image),
 		"callToAction": campaign.custom_call_to_action or _("Get my price"),
+		"terms": get_terms(campaign.custom_terms),
+		"termsVersion": get_terms_version(campaign.custom_terms),
 		"rewardLabel": get_reward_label(campaign.custom_reward_type, campaign.custom_reward_value),
 		"endsOn": str(campaign.custom_end_date) if campaign.custom_end_date else None,
 	}
@@ -91,3 +96,13 @@ def set_slug(campaign, method=None) -> None:
 	"""Campaign validate hook: a campaign with no page address gets one when it is saved. Staff may change it."""
 	if not campaign.get("custom_slug"):
 		campaign.custom_slug = generate_slug()
+
+
+def get_terms(html: str | None) -> str:
+	"""The terms as safe HTML: scripts, styles and event handlers are removed before a guest's browser sees them."""
+	return clean_html(html) if html else ""
+
+
+def get_terms_version(html: str | None) -> str | None:
+	"""Which terms were shown: a short hash of the cleaned text, so an acceptance names the exact wording."""
+	return hashlib.sha256(get_terms(html).encode()).hexdigest()[:16] if html else None

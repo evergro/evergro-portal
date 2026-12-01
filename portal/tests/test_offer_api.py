@@ -6,7 +6,7 @@ from werkzeug.test import EnvironBuilder
 from werkzeug.wrappers import Request
 
 from portal.api import promo as promo_api
-from portal.services import lawn_shapes, offer_catalogue, offer_quote
+from portal.services import lawn_shapes, offer_catalogue, offer_quote, offers
 from portal.tests.test_offer_flow import make_question
 from portal.tests.test_offer_pricing import use_notes_rates
 from portal.tests.test_offers import make_campaign
@@ -159,6 +159,34 @@ class TestRequest(OfferTestCase):
 		frappe.set_user("Administrator")
 		frappe.local.request = None
 		frappe.cache.delete(frappe.cache.make_key(f"rl:{frappe.form_dict.cmd}:{frappe.local.request_ip}"))
+
+	def test_a_campaign_with_terms_needs_the_current_version_accepted(self):
+		campaign = frappe.get_doc("Campaign", frappe.db.get_value("Campaign", {"custom_slug": self.slug}))
+		campaign.custom_terms = "<p>Terms one</p><script>alert(1)</script>"
+		campaign.save(ignore_permissions=True)
+		offer = offers.get_offer(self.slug)
+		self.assertIn("Terms one", offer["terms"])
+		self.assertNotIn("<script", offer["terms"])
+		with self.assertRaises(frappe.ValidationError):
+			self.submit()
+		with self.assertRaises(frappe.ValidationError):
+			self.submit(selection=self.selection(terms_version="stale"))
+		self.submit(selection=self.selection(terms_version=offer["termsVersion"]))
+		lead = frappe.db.get_value("CRM Lead", {"email": DETAILS["email"]})
+		notes = frappe.get_all(
+			"FCRM Note",
+			filters={"reference_docname": lead, "title": ["like", "Terms accepted%"]},
+			fields=["content"],
+		)
+		self.assertEqual(len(notes), 1)
+		self.assertIn("Terms one", notes[0].content)
+		campaign.custom_terms = "<p>Terms two</p>"
+		campaign.save(ignore_permissions=True)
+		self.assertNotEqual(offers.get_offer(self.slug)["termsVersion"], offer["termsVersion"])
+		self.submit(selection=self.selection(terms_version=offers.get_offer(self.slug)["termsVersion"]))
+		self.assertEqual(
+			frappe.db.count("FCRM Note", {"reference_docname": lead, "title": ["like", "Terms accepted%"]}), 2
+		)
 
 	def selection(self, **changes):
 		return {

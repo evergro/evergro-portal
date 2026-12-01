@@ -146,6 +146,7 @@ def submit_request(slug: str, details: dict, selection: dict) -> dict:
 		frappe.throw(_("Please tick the box so we may contact you."), InvalidOfferRequest)
 	if not frappe.db.exists("DocType", "CRM Lead"):
 		frappe.throw(_("We cannot take your details right now. Please phone us."))
+	assert_terms_accepted(slug, selection)
 	friend = referral_signup.get_valid_details(
 		{**details, "frequency": selection.get("frequency") or "Weekly"}
 	)
@@ -153,6 +154,7 @@ def submit_request(slug: str, details: dict, selection: dict) -> dict:
 		slug, selection.get("answers") or {}, selection.get("shapes"), selection.get("pin") or {}
 	)
 	lead = referral_signup.find_lead(friend) or referral_signup.make_lead(friend, LEAD_SOURCE)
+	add_terms_note(lead, slug, selection)
 	referral_signup.add_note(
 		lead, _("Offer: {0}").format(slug), get_note(slug, friend, selection, quote, details.get("birthday"))
 	)
@@ -188,3 +190,24 @@ def get_birthday_line(birthday: str | None) -> str:
 		return f"Birthday month: {getdate(birthday):%B}" if birthday else ""
 	except Exception:
 		return ""
+
+
+def get_current_terms(slug: str) -> tuple[str, str | None]:
+	html = frappe.db.get_value("Campaign", offers.find_campaign_name(slug), "custom_terms")
+	return offers.get_terms(html), offers.get_terms_version(html)
+
+
+def assert_terms_accepted(slug: str, selection: dict) -> None:
+	"""A campaign with terms needs the visitor to accept the version on screen now, so an old tab cannot accept new words."""
+	terms, version = get_current_terms(slug)
+	if terms and selection.get("terms_version") != version:
+		frappe.throw(_("Please read and accept the terms."), InvalidOfferRequest)
+
+
+def add_terms_note(lead: str, slug: str, selection: dict) -> None:
+	"""One more note for every acceptance, with the version, the date and the words. Earlier ones are never changed."""
+	terms, version = get_current_terms(slug)
+	if terms:
+		referral_signup.add_note(
+			lead, _("Terms accepted: {0}").format(version), f"<p>{now_datetime():%Y-%m-%d %H:%M}</p>{terms}"
+		)

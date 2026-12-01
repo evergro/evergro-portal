@@ -10,7 +10,7 @@ withDefaults(defineProps<{ on?: "dark" | "light"; iconOnly?: boolean }>(), { on:
 
 <template>
   <span class="inline-flex items-center gap-2.5" role="img" aria-label="Evergro Landscapers" data-testid="brand-logo">
-    <img :src="logoIcon" alt="" class="size-9 shrink-0 rounded-xl ring-1 ring-black/10" />
-    <img v-if="!iconOnly" :src="on === 'dark' ? wordmarkWhite : wordmarkBlack" alt="" class="h-5 w-auto" />
+    <img :src="logoIcon" alt="" class="size-11 shrink-0 rounded-xl ring-1 ring-black/10" />
+    <img v-if="!iconOnly" :src="on === 'dark' ? wordmarkWhite : wordmarkBlack" alt="" class="h-6 w-auto" />
   </span>
 </template>

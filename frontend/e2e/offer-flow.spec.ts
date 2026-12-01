@@ -42,6 +42,9 @@ test('a guest answers the questions, sees priced packages and asks for the offer
   await expect(page.getByTestId('offer-error')).toContainText('tick the box')
   await page.getByTestId('offer-consent').check()
   await page.getByTestId('offer-send').click()
+  await expect(page.getByTestId('offer-error')).toContainText('accept the terms')
+  await page.getByTestId('offer-accept-terms').check()
+  await page.getByTestId('offer-send').click()
   await expect(page.getByTestId('offer-done')).toBeVisible()
 })
 
