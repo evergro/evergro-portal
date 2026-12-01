@@ -164,3 +164,92 @@ class TestAddressBand(AreaPricingTestCase):
 	def test_no_area_means_no_band(self):
 		make_band("100 to 150", 100, 150)
 		self.assertIsNone(frappe.db.get_value("Address", self.make_address(None), "custom_area_band"))
+
+
+SETTINGS = "Evergro Portal Settings"
+RATES = {
+	"weekly_rate_per_square_metre": 1.5,
+	"weekly_minimum_per_visit": 200,
+	"fortnightly_rate_per_square_metre": 2,
+	"fortnightly_minimum_per_visit": 250,
+	"weed_control_rate_per_square_metre": 0.8,
+}
+
+
+def set_rates(method: str = "Per m²", **rates) -> None:
+	frappe.db.set_single_value(SETTINGS, "pricing_method", method)
+	for field, value in {**{field: None for field in RATES}, **rates}.items():
+		frappe.db.set_single_value(SETTINGS, field, value)
+
+
+class TestPricePerSquareMetre(AreaPricingTestCase):
+	def test_the_rate_times_the_grass_is_the_price_of_a_visit(self):
+		set_rates(**RATES)
+		price = area_pricing.get_area_price(300, 0)
+		self.assertEqual(price["method"], "Per m²")
+		self.assertEqual(
+			price["plans"],
+			[
+				{"frequency": "Weekly", "visitsPerMonth": 4, "perVisit": 450, "perMonth": 1800},
+				{"frequency": "Fortnightly", "visitsPerMonth": 2, "perVisit": 600, "perMonth": 1200},
+			],
+		)
+
+	def test_the_minimum_wins_for_a_small_lawn(self):
+		set_rates(**RATES)
+		weekly = area_pricing.get_area_price(50, 0)["plans"][0]
+		self.assertEqual((weekly["perVisit"], weekly["perMonth"]), (200, 800))
+
+	def test_a_frequency_without_a_rate_is_not_offered(self):
+		set_rates(weekly_rate_per_square_metre=1.5, weekly_minimum_per_visit=200)
+		self.assertEqual(
+			[plan["frequency"] for plan in area_pricing.get_area_price(300, 0)["plans"]], ["Weekly"]
+		)
+
+	def test_no_rates_or_no_grass_means_a_quote_by_hand(self):
+		set_rates()
+		self.assertEqual(area_pricing.get_area_price(300, 40)["plans"], [])
+		self.assertIsNone(area_pricing.get_area_price(300, 40)["weedControl"])
+		set_rates(**RATES)
+		self.assertEqual(area_pricing.get_area_price(0, 40)["plans"], [])
+
+	def test_weed_control_is_priced_on_the_paving(self):
+		set_rates(**RATES)
+		self.assertEqual(area_pricing.get_area_price(300, 50)["weedControl"], 40)
+		self.assertIsNone(area_pricing.get_area_price(300, 0)["weedControl"])
+
+
+class TestPriceByBand(AreaPricingTestCase):
+	def test_bands_price_from_the_plan_cost(self):
+		set_rates("Bands", **RATES)
+		plan = make_plan("Band weekly plan", make_service_item("Band test item"), 640)
+		make_band("100 to 150", 100, 150, {"Weekly": plan})
+		price = area_pricing.get_area_price(120, 0)
+		self.assertEqual(price["method"], "Bands")
+		self.assertEqual(
+			price["plans"], [{"frequency": "Weekly", "visitsPerMonth": 4, "perVisit": 160, "perMonth": 640}]
+		)
+
+	def test_no_band_means_a_quote_by_hand(self):
+		set_rates("Bands")
+		self.assertEqual(area_pricing.get_area_price(120, 0)["plans"], [])
+
+	def test_is_band_pricing_follows_the_setting(self):
+		set_rates("Bands")
+		self.assertTrue(area_pricing.is_band_pricing())
+		set_rates("Per m²")
+		self.assertFalse(area_pricing.is_band_pricing())
+
+
+class TestPricingMethodDefault(AreaPricingTestCase):
+	def test_saved_settings_get_per_square_metre_and_a_chosen_method_stays(self):
+		from portal.patches.fill_portal_settings_defaults import execute
+
+		frappe.db.set_single_value(SETTINGS, "max_lawn_area", 5000)
+		frappe.db.delete("Singles", {"doctype": SETTINGS, "field": "pricing_method"})
+		execute()
+		execute()
+		self.assertEqual(frappe.db.get_single_value(SETTINGS, "pricing_method"), "Per m²")
+		frappe.db.set_single_value(SETTINGS, "pricing_method", "Bands")
+		execute()
+		self.assertEqual(frappe.db.get_single_value(SETTINGS, "pricing_method"), "Bands")

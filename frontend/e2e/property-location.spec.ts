@@ -37,12 +37,13 @@ async function openMeasuring(page: Page) {
   }
 }
 
-test('A measured property shows its grass, paving and size band', async ({ page }) => {
+// Lawns are priced per m² (the default), so no size band shows
+test('A measured property shows its grass and paving, and no size band', async ({ page }) => {
   seed('seed_lawn')
   await openFirstProperty(page)
   await expect(page.getByTestId('lawn-area')).toHaveText('120 m²')
   await expect(page.getByTestId('paving-area')).toHaveText('Not measured yet')
-  await expect(page.getByTestId('lawn-band')).toHaveText('100 to 150 m²')
+  await expect(page.getByTestId('lawn-band')).toHaveCount(0)
   await expect(page.getByTestId('lawn-edit')).toHaveText(/Change/)
 })
 
@@ -50,7 +51,6 @@ test('A property with no lawn says so and offers to measure it full screen', asy
   seed('clear_lawn')
   await openFirstProperty(page)
   await expect(page.getByTestId('lawn-area')).toHaveText('Not measured yet')
-  await expect(page.getByTestId('lawn-band')).toHaveText('We will quote you by hand')
   await page.getByTestId('lawn-edit').click()
   await expect(page).toHaveURL(/\/measure$/)
   await expect(page.getByTestId('measure-screen')).toBeVisible()

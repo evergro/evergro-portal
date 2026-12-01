@@ -12,3 +12,4 @@ portal.patches.set_password_link_expiry
 portal.patches.fill_portal_settings_defaults
 portal.patches.remove_referral_base_url
 portal.patches.move_lawn_outline_to_shapes
+portal.patches.fill_portal_settings_defaults #2026-12-01 pricing method

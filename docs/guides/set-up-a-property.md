@@ -35,13 +35,28 @@ The property now shows the plan, with how often the crew comes and the subscript
 > **Warning:** The address must be linked to the same customer as the subscription. Another customer's address stops the save with "Service Address … is not an address of …". Link the address to the customer first.
 
 
-## 4. Set the lawn size bands
+## 4. Set the lawn prices
 
-A plan's price follows the size of the lawn. Staff define the size bands once.
+A plan's price follows the size of the lawn. For now the price is per m² of grass; size bands stay ready for later. Choose which in **Evergro Portal Settings** (`/app/evergro-portal-settings`) > **Area pricing** > **Pricing method**: **Per m²** (the default) or **Bands**.
+
+### Per m²
+
+1. Open **Evergro Portal Settings** and go to **Area pricing**.
+2. Fill in **Weekly rate per m² (per visit)** and **Weekly minimum per visit**, and the same for fortnightly. A visit costs the grass area times the rate, but never less than the minimum. A month is 4 weekly or 2 fortnightly visits. Leave a rate empty and that frequency has no set price: the office quotes it by hand.
+3. Fill in **Weed control rate per m² of paving**: the price of one weed control treatment is the paving area times this rate.
+4. Select **Save**.
+
+<img src="../images/guides/area-pricing-settings-desk-light.webp" alt="Evergro Portal Settings in Desk scrolled to Area pricing, under Referrals and Lawns and quotes: the section help text, Pricing method Per m², Weed control rate per m² of paving 0.00, and on the right Weekly rate per m² (per visit), Weekly minimum per visit and Fortnightly rate per m² (per visit), all 0.00, with their help text">
+
+For example, at a weekly rate of R1.50 and a minimum of R200, a 300 m² lawn costs R450 a visit, R1,800 a month; a 100 m² lawn costs the minimum, R200 a visit.
+
+### Bands
+
+With **Pricing method** set to **Bands**, the price comes from size bands instead, and the customer's property card shows its **Size band**.
 
 1. Open **Lawn Area Band** > **Add Lawn Area Band**.
 2. Give it a **Band** name such as `100 to 150 m²`, set **From** (included) and **To** (excluded), in square metres. Bands may not overlap and may not leave a gap: the next band starts where the last one ends, and Save names any gap ("Nothing covers 150 to 200 m²."). A lawn smaller than the smallest band or larger than the largest is quoted by hand.
-3. In **Plans**, add a row for each frequency, **Weekly** and **Fortnightly**, with the **Subscription Plan** to sell. Create the Subscription Plan first. Its cost is the price. Leave the rows out until the band is priced.
+3. In **Plans**, add a row for each frequency, **Weekly** and **Fortnightly**, with the **Subscription Plan** to sell. Create the Subscription Plan first. Its cost is the monthly price. Leave the rows out until the band is priced.
 4. Select **Save**.
 
 <img src="../images/guides/lawn-area-band-list-desk-light.webp" alt="The Lawn Area Band list in Desk with two bands, 100 to 150 m² and 150 to 200 m²">

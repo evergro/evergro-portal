@@ -61,6 +61,7 @@ test('a verified measurement on a phone', async ({ page }) => {
 })
 
 test('Desk forms', async ({ page }) => {
+  test.setTimeout(120_000)
   seed('seed_measure_demo', { shapes })
   await page.setViewportSize({ width: 1280, height: 1000 })
   await login(page, staff)
@@ -80,4 +81,7 @@ test('Desk forms', async ({ page }) => {
   await page.goto('/app/evergro-portal-settings')
   await page.locator('[data-fieldname="quote_follow_up_agent"]').first().waitFor({ timeout: 30_000 })
   await shot(page, 'portal-settings-desk')
+  await page.locator('[data-fieldname="area_pricing_section"]').first().scrollIntoViewIfNeeded()
+  await page.evaluate(() => window.scrollBy(0, -60))
+  await shot(page, 'area-pricing-settings-desk')
 })

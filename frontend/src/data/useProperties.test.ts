@@ -17,6 +17,7 @@ const property: Property = {
   pavingArea: null,
     lawnShapes: [],
     isLawnVerified: false,
+    isBandPricing: false,
 };
 
 describe("useProperties", () => {

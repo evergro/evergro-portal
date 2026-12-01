@@ -35,7 +35,7 @@ const tiles = computed(() => [
         <!-- Nothing measured reads as a quiet note, not a figure -->
         <dd :data-testid="tile.testId" class="mt-1 text-primary" :class="tile.area ? 'text-lg font-black' : 'text-sm font-semibold text-primary/60'">{{ formatArea(tile.area) }}</dd>
       </div>
-      <div class="col-span-2 rounded-2xl bg-primary-soft p-4">
+      <div v-if="property.isBandPricing" class="col-span-2 rounded-2xl bg-primary-soft p-4">
         <dt class="text-xs font-bold text-primary/60">Size band</dt>
         <dd data-testid="lawn-band" class="mt-1 text-lg leading-tight font-black text-primary">{{ getBandText(property.areaBand) }}</dd>
       </div>

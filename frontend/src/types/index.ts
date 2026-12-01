@@ -88,6 +88,8 @@ export interface Property {
   lawnShapes: MeasureShape[];
   // Staff checked the measurement. The customer then sees it read only and the server refuses a change
   isLawnVerified: boolean;
+  // The lawn is priced by size band (Evergro Portal Settings), so the band means something to the customer
+  isBandPricing: boolean;
 }
 
 export interface MeasureShape {

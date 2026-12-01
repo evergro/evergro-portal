@@ -21,7 +21,15 @@
   "lawns_section",
   "max_lawn_area",
   "column_break_lawns",
-  "quote_follow_up_agent"
+  "quote_follow_up_agent",
+  "area_pricing_section",
+  "pricing_method",
+  "weed_control_rate_per_square_metre",
+  "column_break_area_pricing",
+  "weekly_rate_per_square_metre",
+  "weekly_minimum_per_visit",
+  "fortnightly_rate_per_square_metre",
+  "fortnightly_minimum_per_visit"
  ],
  "fields": [
   {
@@ -136,11 +144,57 @@
    "fieldtype": "Link",
    "label": "Quote follow-up agent",
    "options": "User"
+  },
+  {
+   "fieldname": "area_pricing_section",
+   "fieldtype": "Section Break",
+   "label": "Area pricing",
+   "description": "How a lawn's price is worked out. Per m²: the grass area times the rate, never below the minimum per visit. Bands: the Subscription Plan of the Lawn Area Band."
+  },
+  {
+   "fieldname": "pricing_method",
+   "fieldtype": "Select",
+   "label": "Pricing method",
+   "options": "Per m²\nBands",
+   "default": "Per m²",
+   "reqd": 1
+  },
+  {
+   "fieldname": "weed_control_rate_per_square_metre",
+   "fieldtype": "Currency",
+   "label": "Weed control rate per m² of paving",
+   "description": "A price for each treatment. Empty: weed control is quoted by hand."
+  },
+  {
+   "fieldname": "column_break_area_pricing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "weekly_rate_per_square_metre",
+   "fieldtype": "Currency",
+   "label": "Weekly rate per m² (per visit)",
+   "description": "Empty: weekly is not offered at a set price."
+  },
+  {
+   "fieldname": "weekly_minimum_per_visit",
+   "fieldtype": "Currency",
+   "label": "Weekly minimum per visit"
+  },
+  {
+   "fieldname": "fortnightly_rate_per_square_metre",
+   "fieldtype": "Currency",
+   "label": "Fortnightly rate per m² (per visit)",
+   "description": "Empty: fortnightly is not offered at a set price."
+  },
+  {
+   "fieldname": "fortnightly_minimum_per_visit",
+   "fieldtype": "Currency",
+   "label": "Fortnightly minimum per visit"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-01 18:00:00.000000",
+ "modified": "2026-12-01 15:16:04.009198",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

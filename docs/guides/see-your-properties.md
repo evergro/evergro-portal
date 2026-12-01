@@ -40,15 +40,15 @@ On a phone each property is a card with:
 
 A property without a plan says **No plan on this property**, with a **Contact us** link to Support. To change a plan, contact us.
 
-<img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, the last visit date, Your plans with Weekly Lawn Care R800 and Monthly Garden Care R600 both Active, the Access notes card with an Edit button, and the Lawn and paving card with the tiles Grass 120 m², Paving Not measured yet and Size band 100 to 150 m², and a Change button">
+<img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, the last visit date, Your plans with Weekly Lawn Care R800 and Monthly Garden Care R600 both Active, the Access notes card with an Edit button, and the Lawn and paving card with the tiles Grass 120 m² and Paving Not measured yet, and a Change button">
 
-<img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop: the lawn photo across the top, 24 Jacaranda Lane over Johannesburg, Your plans on the left with both plans Active, and on the right the Access notes card and the Lawn and paving card with the tiles Grass 120 m², Paving Not measured yet and Size band 100 to 150 m²">
+<img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop: the lawn photo across the top, 24 Jacaranda Lane over Johannesburg, Your plans on the left with both plans Active, and on the right the Access notes card and the Lawn and paving card with the tiles Grass 120 m² and Paving Not measured yet">
 
 > **Note:** A property you cannot open says **We couldn’t find that property.** This also shows for a link to someone else's property.
 
 ## 4. Tell the crew how to get in
 
-**Lawn and paving** shows how much grass and paving the property has. The grass puts the property in a size band, which sets the price of a plan; the paving prices weed control. Staff define the bands, see [Set up a property](set-up-a-property.md).
+**Lawn and paving** shows how much grass and paving the property has. The grass sets the price of a plan and the paving prices weed control. When Evergro prices lawns by size band, the card also shows the property's **Size band**. Staff set the prices, see [Set up a property](set-up-a-property.md#4-set-the-lawn-prices).
 
 1. Select **Measure** (or **Change** when something is already drawn) on **Lawn and paving**. The map opens full screen (`/portal/account/properties/<address>/measure`), with **Search for an address** at the top and the tools at the bottom.
 2. Type the street in **Search for an address** and pick it from the list. The satellite map jumps there and, when the property has no pin yet, puts the pin on it.
@@ -56,7 +56,7 @@ A property without a plan says **No plan on this property**, with a **Contact us
 4. Draw the back lawn the same way. Then select **Paving** and draw the driveway and paths, also where they sit inside the lawn. Paving is brown, grass is green, and each has its own total.
 5. To change a shape, tap its size on the map: drag a corner, select **Grass** or **Paving** to change its type, or **Delete** it. Tap the size again to let it go.
 6. If the pin is not on your house, tap **Move pin**, move the map until the pin is on the house, and tap **Done**. The pin never moves by accident: it stays put until you tap **Move pin**. The **+** and **−** buttons zoom.
-7. Select **Save**. You are back on the property with **Lawn saved**, both areas and the size band. With no band for that size the card says **We will quote you by hand**.
+7. Select **Save**. You are back on the property with **Lawn saved** and both areas. When lawns are priced by size band the card shows the band too, or **We will quote you by hand** when no band fits.
 
 On a laptop the keys work too: **Enter** finishes a shape, **Backspace** takes the last point off and **Esc** drops the shape you are drawing.
 

@@ -2,6 +2,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
+from portal.services.area_pricing import is_band_pricing
 from portal.services.profile import get_image_url
 from portal.services.serializers import get_date_fields, serialize_property, serialize_property_plan
 from portal.services.visit_budget import VISITS_FIELD
@@ -109,6 +110,7 @@ def build_property(address, customer: str) -> dict:
 		paving_area=address.custom_paving_area,
 		lawn_shapes=address.custom_lawn_shapes,
 		is_lawn_verified=address.custom_lawn_verified,
+		is_band_pricing=is_band_pricing(),
 	)
 
 
