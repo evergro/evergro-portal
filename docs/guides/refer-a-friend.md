@@ -14,6 +14,9 @@ To find it: **Account** > **Refer a Friend** (`/portal/account/refer`).
 1. Select **Account**, then **Refer a Friend**.
 2. The ring shows your discount now. Each friend's status is listed under **People you've referred**.
 3. Select the copy button to copy your code, or **Share your referral link**. On a phone this opens the phone's own share sheet, so you can pick WhatsApp, SMS, Instagram and so on. On a computer, which has no share sheet, the link is copied and you see **Referral link copied**. Closing the share sheet does nothing.
+4. Or select **WhatsApp** or **SMS** under it. These open WhatsApp or the messages app with the message and the link filled in, on every phone and computer, even where there is no share sheet.
+
+> **Note:** **Referral link copied** shows only when the copy really worked. If the browser refuses to copy, the link appears in a field under the button, already selected, with **Press and hold to copy**. Copy it from there by hand. The share sheet and the browser's clipboard need a secure (https) page, so on the plain http dev site (`http://evergro.local:8000`) Share always copies instead.
 
 <img src="../images/guides/refer-phone-light.webp" alt="Refer a Friend on a phone: a ring showing 10% off your visits, three friends who are pending, paused and active, the referral code with a copy button, how it works, and the yellow Share your referral link button">
 

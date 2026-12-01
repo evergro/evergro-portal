@@ -1,6 +1,6 @@
 import { setConfig } from "frappe-ui";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getFriendBadgeClass, getFriendNote, getRemainingFriends, shareReferral, useReferral } from "./useReferral";
+import { getFriendBadgeClass, getFriendNote, getRemainingFriends, getSmsShareUrl, getWhatsAppShareUrl, shareReferral, useReferral } from "./useReferral";
 
 const summary = { url: "evergro.co.za/refer/EVE123", code: "EVE123" };
 
@@ -53,5 +53,35 @@ describe("shareReferral", () => {
     vi.stubGlobal("navigator", { clipboard: { writeText } });
     expect(await shareReferral(summary)).toBe("copied");
     expect(writeText).toHaveBeenCalledWith("https://evergro.co.za/refer/EVE123");
+  });
+
+  it("copies through the page on plain http, where there is neither share sheet nor clipboard", async () => {
+    vi.stubGlobal("navigator", {});
+    const execCommand = vi.fn().mockReturnValue(true);
+    document.execCommand = execCommand;
+    expect(await shareReferral(summary)).toBe("copied");
+    expect(execCommand).toHaveBeenCalledWith("copy");
+  });
+
+  it("says failed, never copied, when no way of copying works", async () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) } });
+    document.execCommand = vi.fn().mockReturnValue(false);
+    expect(await shareReferral(summary)).toBe("failed");
+  });
+});
+
+describe("share links", () => {
+  it("opens WhatsApp with the message and the link", () => {
+    const url = getWhatsAppShareUrl(summary);
+    expect(url.startsWith("https://wa.me/?text=")).toBe(true);
+    const text = decodeURIComponent(url.split("text=")[1]);
+    expect(text).toContain("EVE123 and your first cut is free");
+    expect(text.endsWith("https://evergro.co.za/refer/EVE123")).toBe(true);
+  });
+
+  it("opens SMS with the message and the link as the body", () => {
+    const url = getSmsShareUrl(summary);
+    expect(url.startsWith("sms:?&body=")).toBe(true);
+    expect(decodeURIComponent(url.split("body=")[1])).toContain("https://evergro.co.za/refer/EVE123");
   });
 });
