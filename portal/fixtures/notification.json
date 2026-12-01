@@ -1,0 +1,71 @@
+[
+ {
+  "doctype": "Notification",
+  "name": "Quote Follow-up Day 3",
+  "enabled": 1,
+  "channel": "Email",
+  "document_type": "Quotation",
+  "event": "Days After",
+  "date_changed": "transaction_date",
+  "days_in_advance": 3,
+  "condition": "doc.docstatus == 1 and doc.status == \"Open\"",
+  "subject": "Your Evergro quote {{ doc.name }}",
+  "message_type": "HTML",
+  "message": "<p>Hi {{ doc.customer_name or doc.party_name }},</p>\n<p>Thank you for asking us for a quote. We hope it is what you were looking for.</p>\n<p>Your quote {{ doc.name }} is {{ doc.get_formatted('grand_total') }} and the PDF is attached.</p>\n<p>If you have any questions, or would like a different size or day, just tell us and we will sort it out.</p>\n{% set company = frappe.db.get_value('Company', doc.company, ['company_name', 'phone_no', 'custom_whatsapp'], as_dict=True) %}\n<p>You can reply to this email{% if company.phone_no %}, call us on {{ company.phone_no }}{% endif %}{% if company.custom_whatsapp %} or WhatsApp us on {{ company.custom_whatsapp }}{% endif %}.</p>\n<p>{{ company.company_name }}</p>",
+  "attach_print": 1,
+  "recipients": [
+   {
+    "receiver_by_document_field": "contact_email"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-01 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Quote Follow-up Day 7",
+  "enabled": 1,
+  "channel": "Email",
+  "document_type": "Quotation",
+  "event": "Days After",
+  "date_changed": "transaction_date",
+  "days_in_advance": 7,
+  "condition": "doc.docstatus == 1 and doc.status == \"Open\"",
+  "subject": "Any questions about quote {{ doc.name }}?",
+  "message_type": "HTML",
+  "message": "<p>Hi {{ doc.customer_name or doc.party_name }},</p>\n<p>We are checking in on the quote we sent you last week.</p>\n<p>Your quote {{ doc.name }} is {{ doc.get_formatted('grand_total') }} and the PDF is attached.</p>\n<p>Is there anything we can explain or change? We are happy to adjust it for you.</p>\n{% set company = frappe.db.get_value('Company', doc.company, ['company_name', 'phone_no', 'custom_whatsapp'], as_dict=True) %}\n<p>You can reply to this email{% if company.phone_no %}, call us on {{ company.phone_no }}{% endif %}{% if company.custom_whatsapp %} or WhatsApp us on {{ company.custom_whatsapp }}{% endif %}.</p>\n<p>{{ company.company_name }}</p>",
+  "attach_print": 1,
+  "recipients": [
+   {
+    "receiver_by_document_field": "contact_email"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-01 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Quote Follow-up Day 14",
+  "enabled": 1,
+  "channel": "Email",
+  "document_type": "Quotation",
+  "event": "Days After",
+  "date_changed": "transaction_date",
+  "days_in_advance": 14,
+  "condition": "doc.docstatus == 1 and doc.status == \"Open\"",
+  "subject": "Your Evergro quote {{ doc.name }} is still open",
+  "message_type": "HTML",
+  "message": "<p>Hi {{ doc.customer_name or doc.party_name }},</p>\n<p>A last note from us about the quote we sent you two weeks ago.</p>\n<p>Your quote {{ doc.name }} is {{ doc.get_formatted('grand_total') }} and the PDF is attached.</p>\n<p>If you would still like us to look after your garden, let us know and we will book you in. If not, no problem at all.</p>\n{% set company = frappe.db.get_value('Company', doc.company, ['company_name', 'phone_no', 'custom_whatsapp'], as_dict=True) %}\n<p>You can reply to this email{% if company.phone_no %}, call us on {{ company.phone_no }}{% endif %}{% if company.custom_whatsapp %} or WhatsApp us on {{ company.custom_whatsapp }}{% endif %}.</p>\n<p>{{ company.company_name }}</p>",
+  "attach_print": 1,
+  "recipients": [
+   {
+    "receiver_by_document_field": "contact_email"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-01 14:00:00.000000",
+  "docstatus": 0
+ }
+]

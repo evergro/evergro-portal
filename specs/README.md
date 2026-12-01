@@ -27,6 +27,7 @@ The goal of every spec is the one in `AGENTS.md`: a customer sees when the crew 
 | 017 | [Portal rollout](017-portal-rollout.md) | none (Desk) | 003, 006, 009 | Done |
 | 018 | [Senders obey notification settings](018-senders-obey-notification-settings.md) | none | 011, `frappe_paystack` | Done |
 | 019 | [Area pricing and the property pin](019-area-pricing-and-property-pin.md) | **Lawn and pin** card on `PropertyView` | 008 | Done (phases 1 and 2) |
+| 020 | [Quote follow-up](020-quote-follow-up.md) | none (Desk) | none | Done |
 
 Spec 006 comes before 005 because Home reads visits.
 

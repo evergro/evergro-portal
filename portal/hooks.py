@@ -163,6 +163,8 @@ fixtures = [
 	},
 	# Evergro's words for the portal invite email (spec 017)
 	{"doctype": "Email Template", "filters": [["name", "in", ["Portal Invite"]]]},
+	# Customer emails on days 3, 7 and 14 of an Open quote (spec 020)
+	{"doctype": "Notification", "filters": [["name", "like", "Quote Follow-up Day%"]]},
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
 	{
 		"doctype": "Property Setter",
@@ -188,7 +190,12 @@ fixtures = [
 # Scheduled Tasks
 # ---------------
 
-scheduler_events = {"daily": ["portal.services.referrals.sync_discounts"]}
+scheduler_events = {
+	"daily": [
+		"portal.services.referrals.sync_discounts",
+		"portal.services.quote_follow_up.assign_follow_ups",
+	]
+}
 # scheduler_events = {
 # 	"all": [
 # 		"portal.tasks.all"

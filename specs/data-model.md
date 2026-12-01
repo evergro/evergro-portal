@@ -30,7 +30,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Service Visit Crew Member` | Child of Service Visit, shared | One row for each person on the visit, with allocated and actual hours | 006 |
 | `Customer Notification Setting` | Normal, one row per customer and channel | Ten switches would need ten custom fields on `Contact` | 011 |
 | `Customer Referral` | Normal | Nothing standard records a referred person, status and reward | 010 |
-| `Evergro Portal Settings` | Single | Largest profile picture (spec 007), longest access notes (spec 008), referral link, discount for each friend, most discount and the standard visit item group (spec 010), billing day change interval (spec 016), largest lawn (spec 019, `max_lawn_area`, 5000). (`Portal Settings` already exists in Frappe, so this name is different. Frappe's own `max_file_size` is 25 MB, too big for a picture. Support numbers live on `Company`, spec 012) | 007, 008, 010, 016 |
+| `Evergro Portal Settings` | Single | Largest profile picture (spec 007), longest access notes (spec 008), referral link, discount for each friend, most discount and the standard visit item group (spec 010), billing day change interval (spec 016), largest lawn (spec 019, `max_lawn_area`, 5000). Spec 020 adds `quote_follow_up_agent` (Link User, no default): who gets the ToDo to phone a customer about an Open quote. (`Portal Settings` already exists in Frappe, so this name is different. Frappe's own `max_file_size` is 25 MB, too big for a picture. Support numbers live on `Company`, spec 012) | 007, 008, 010, 016 |
 | `Lawn Area Band` | Normal, with child `Lawn Area Band Plan` | A range of lawn sizes in m² and the Subscription Plan for each frequency. No standard doctype holds a size range. The price stays on the standard Subscription Plan | 019 |
 | `Promo Campaign` | Normal | Campaign copy, dates, discount and the link to a `Coupon Code` | 013 |
 | `Service Area` | Normal | Which addresses are priced automatically, quoted by hand, or waitlisted | 013 |
@@ -94,6 +94,12 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 ### Service Bundle and Promo Plan
 
 `Service Bundle`: `bundle_name`, `tagline`, `includes` (child, `text`), `prices` (child: `tier` Select `Essential`, `Standard`, `Complete`, and `item` Link Item). `Promo Plan`: `plan_name`, `tagline`, `cadence` (`Weekly`, `Fortnightly`), `bundle` (Link Service Bundle), `includes_fertiliser` (Check), `sort_order` (Int).
+
+## Notifications (fixtures)
+
+| Notification | Why | Spec |
+| :--- | :--- | :--- |
+| `Quote Follow-up Day 3`, `Day 7`, `Day 14` | Standard ERPNext Notifications on `Quotation`, event Days After `transaction_date`, only while the status is Open. They email the customer the quote PDF. Shipped from the portal, the only app installed for customer-facing ERPNext behaviour | 020 |
 
 ## Property setters (fixtures)
 
