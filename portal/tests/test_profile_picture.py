@@ -110,3 +110,15 @@ class TestProfilePicture(FrappeTestCase):
 		save_profile_picture(make_picture(size=(30, 30)))
 		save_profile_picture(make_picture(size=(30, 30)))
 		self.assertEqual(get_stored_image(self.user).size, (30, 30))
+
+	def test_a_portal_picture_fills_the_linked_records_that_have_none(self):
+		contact = frappe.get_doc({"doctype": "Contact", "first_name": "Pip", "user": self.user}).insert(
+			ignore_permissions=True
+		)
+		frappe.db.set_value("Contact", contact.name, "image", None)
+		customer = frappe.db.get_value("Portal User", {"user": self.user}, "parent")
+		frappe.db.set_value("Customer", customer, "image", None)
+		save_profile_picture(make_picture(size=(35, 35)))
+		url = frappe.db.get_value("User", self.user, "user_image")
+		self.assertEqual(frappe.db.get_value("Contact", contact.name, "image"), url)
+		self.assertEqual(frappe.db.get_value("Customer", customer, "image"), url)

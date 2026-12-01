@@ -109,6 +109,14 @@ class TestReferralCode(ReferralTestCase):
 		self.assertNotEqual(summary["code"], theirs)
 		self.assertTrue(summary["url"].endswith(f"/{summary['code']}"))
 
+	def test_two_reads_return_the_same_code(self):
+		frappe.set_user("ref-owner@example.com")
+		self.assertEqual(portal_api.get_referral()["code"], portal_api.get_referral()["code"])
+
+	def test_the_read_is_a_post_so_the_new_code_is_committed(self):
+		# Frappe rolls back a GET, which made a new code on every refresh
+		self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[portal_api.get_referral], ["POST"])
+
 
 class TestFriendStatusAndPercent(ReferralTestCase):
 	def make_friend(self, email: str, with_subscription: bool = True) -> str:

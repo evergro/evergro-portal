@@ -228,7 +228,8 @@ def get_support():
 	return support.get_support()
 
 
-@frappe.whitelist()
+# POST, because the first read saves the customer's code and Frappe commits only on a POST
+@frappe.whitelist(methods=["POST"])
 def get_referral() -> dict:
 	return referrals.get_referral(get_customer_for_session())
 

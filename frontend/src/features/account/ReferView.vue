@@ -4,7 +4,7 @@ import AppCard from "@/components/AppCard.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import ThumbPage from "@/components/ThumbPage.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
-import { getFriendBadgeClass, getFriendNote, getRemainingFriends, useReferral } from "@/data/useReferral";
+import { getFriendBadgeClass, getFriendNote, getRemainingFriends, shareReferral, useReferral } from "@/data/useReferral";
 
 const resource = useReferral();
 const referral = computed(() => resource.data ?? undefined);
@@ -25,11 +25,7 @@ async function copy() {
 }
 async function share() {
   if (!referral.value) return;
-  if (navigator.share) await navigator.share({ title: "Evergro Landscapers", url: `https://${referral.value.url}` });
-  else {
-    await navigator.clipboard?.writeText(referral.value.url);
-    flash("Referral link copied");
-  }
+  if ((await shareReferral(referral.value)) === "copied") flash("Referral link copied");
 }
 </script>
 
