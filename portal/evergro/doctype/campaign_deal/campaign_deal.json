@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 19:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "deal_type",
+  "label",
+  "value",
+  "item",
+  "coupon_code",
+  "package",
+  "requires_answer"
+ ],
+ "fields": [
+  {
+   "fieldname": "deal_type",
+   "fieldtype": "Select",
+   "label": "Deal",
+   "in_list_view": 1,
+   "options": "Free first cut\nPercent off first month\nFree add-on\nCoupon Code",
+   "reqd": 1
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Shown to the customer",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "value",
+   "fieldtype": "Float",
+   "label": "Percent"
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Add-on item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "coupon_code",
+   "fieldtype": "Link",
+   "label": "Coupon Code",
+   "options": "Coupon Code"
+  },
+  {
+   "fieldname": "package",
+   "fieldtype": "Link",
+   "label": "Only for package",
+   "options": "Item",
+   "description": "Empty: every package."
+  },
+  {
+   "fieldname": "requires_answer",
+   "fieldtype": "Data",
+   "label": "Only when answered",
+   "description": "question key and answer key with a colon, for example goal:green. Empty: always."
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-01 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Campaign Deal",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

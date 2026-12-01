@@ -56,6 +56,81 @@ RATES = [
 CALL_OUT_MINIMUM = 250
 
 
+SPRING_SLUG = "spring-special"
+# question key, question, why, [answer key, label, hint, effect, value]
+SPRING_QUESTIONS = [
+	(
+		"goal",
+		"What do you want most?",
+		"It tells us which package fits you.",
+		[
+			("tidy", "A tidy lawn", "Mowed, edged and blown clean", "Suggest package", "PKG-ESSENTIAL"),
+			(
+				"beds",
+				"A tidy lawn and neat beds",
+				"Plus turning and weeding",
+				"Suggest package",
+				"PKG-STANDARD",
+			),
+			(
+				"green",
+				"A thick green lawn all year",
+				"Plus feeding and aeration",
+				"Suggest package",
+				"PKG-PREMIUM",
+			),
+		],
+	),
+	(
+		"frequency",
+		"How often should we come?",
+		"Weekly keeps grass short and strong. Fortnightly costs less a month.",
+		[
+			("weekly", "Every week", "4 visits a month", "Set frequency", "Weekly"),
+			("fortnightly", "Every two weeks", "2 visits a month", "Set frequency", "Fortnightly"),
+		],
+	),
+	(
+		"beds",
+		"Do you have garden beds we should look after?",
+		"Beds are priced by their size, so we ask you to draw them.",
+		[
+			("yes", "Yes", "You draw them on the map", "Ask to measure", "beds"),
+			("no", "No", "", "Nothing", ""),
+		],
+	),
+	(
+		"paving",
+		"Do you have paving or a driveway to blow clean?",
+		"Hard surfaces are priced by their size, so we ask you to draw them.",
+		[
+			("yes", "Yes", "You draw them on the map", "Ask to measure", "paving"),
+			("no", "No", "", "Nothing", ""),
+		],
+	),
+	(
+		"dog",
+		"Do you have a dog?",
+		"We can scoop the poop before we mow.",
+		[("yes", "Yes", "", "Add add-on", "SVC-POOP"), ("no", "No", "", "Nothing", "")],
+	),
+	(
+		"pool",
+		"Do you have a pool?",
+		"We can look after it on the same day.",
+		[("yes", "Yes", "", "Add add-on", "SVC-POOL"), ("no", "No", "", "Nothing", "")],
+	),
+]
+SPRING_DEALS = [
+	{
+		"deal_type": "Free add-on",
+		"label": "GreenCare free for your first month",
+		"item": "SVC-GREENCARE-SM",
+		"requires_answer": "goal:green",
+	}
+]
+
+
 def seed() -> None:
 	for group in ("Offer Packages", "Offer Add-ons"):
 		make_item_group(group)
@@ -65,6 +140,7 @@ def seed() -> None:
 		make_item(code, name, "Nos", "Offer Packages", tagline, weight)
 		make_bundle(code, children)
 	seed_settings()
+	seed_spring_special()
 
 
 def make_item_group(name: str) -> None:
@@ -124,3 +200,31 @@ def seed_settings() -> None:
 	if settings.pricing_method == "Per m²" and not settings.weekly_rate_per_square_metre:
 		settings.pricing_method = "Sliced per m²"
 	settings.save(ignore_permissions=True)
+
+
+def seed_spring_special() -> None:
+	"""The questions and deal of the Spring special, only while the campaign has none."""
+	name = frappe.db.get_value("Campaign", {"custom_slug": SPRING_SLUG}, "name")
+	if not name:
+		return
+	campaign = frappe.get_doc("Campaign", name)
+	if campaign.custom_questions or campaign.custom_deals:
+		return
+	for key, question, why, answers in SPRING_QUESTIONS:
+		for answer_key, label, hint, effect, value in answers:
+			campaign.append(
+				"custom_questions",
+				{
+					"question_key": key,
+					"question": question,
+					"why": why,
+					"answer_key": answer_key,
+					"answer_label": label,
+					"answer_hint": hint,
+					"effect": effect,
+					"effect_value": value,
+				},
+			)
+	for deal in SPRING_DEALS:
+		campaign.append("custom_deals", deal)
+	campaign.save(ignore_permissions=True)

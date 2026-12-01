@@ -1,0 +1,108 @@
+"""A campaign's own questions, effects and deals (spec 025, Phase 2)."""
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, nowdate
+
+from portal.services import offer_catalogue, offer_flow
+from portal.tests.test_offer_pricing import use_notes_rates
+from portal.tests.test_offers import make_campaign
+
+
+def make_question(key, answer, effect="Nothing", value="", **values):
+	return {
+		"question_key": key,
+		"question": f"{key}?",
+		"answer_key": answer,
+		"answer_label": answer.title(),
+		"effect": effect,
+		"effect_value": value,
+		**values,
+	}
+
+
+class TestFlow(FrappeTestCase):
+	def setUp(self):
+		use_notes_rates()
+
+	def test_questions_group_their_answers_in_order(self):
+		campaign = make_campaign(
+			"flow-order",
+			custom_questions=[
+				make_question("dog", "yes", "Add add-on", "SVC-POOP"),
+				make_question("pool", "yes", "Add add-on", "SVC-POOL"),
+				make_question("dog", "no"),
+			],
+		)
+		flow = offer_flow.get_flow("flow-order")
+		self.assertEqual([question["key"] for question in flow["questions"]], ["dog", "pool"])
+		self.assertEqual([answer["key"] for answer in flow["questions"][0]["answers"]], ["yes", "no"])
+		self.assertEqual(campaign.name, offer_flow.get_campaign_name("Flow-Order "))
+
+	def test_an_answer_asking_to_measure_names_the_measure(self):
+		make_campaign(
+			"flow-measure", custom_questions=[make_question("beds", "yes", "Ask to measure", "beds")]
+		)
+		answer = offer_flow.get_flow("flow-measure")["questions"][0]["answers"][0]
+		self.assertEqual(answer["measure"], "beds")
+
+	def test_unknown_and_ended_campaigns_have_no_questions(self):
+		make_campaign("flow-ended", custom_end_date=add_days(nowdate(), -1))
+		for slug in ("flow-ended", "no-such-flow"):
+			self.assertEqual(offer_flow.get_flow(slug)["questions"], [])
+			self.assertFalse(offer_flow.get_flow(slug)["offer"]["isActive"])
+
+	def test_effects_follow_the_answers_and_ignore_strangers(self):
+		campaign = make_campaign(
+			"flow-effects",
+			custom_questions=[
+				make_question("goal", "green", "Suggest package", "PKG-PREMIUM"),
+				make_question("frequency", "fortnightly", "Set frequency", "Fortnightly"),
+				make_question("dog", "yes", "Add add-on", "SVC-POOP"),
+				make_question("paving", "yes", "Ask to measure", "paving"),
+			],
+		)
+		effects = offer_flow.get_effects(
+			campaign.name,
+			{"goal": "green", "frequency": "fortnightly", "dog": "yes", "paving": "no", "other": "yes"},
+		)
+		self.assertEqual(effects["packages"], ["PKG-PREMIUM"])
+		self.assertEqual(effects["frequency"], "Fortnightly")
+		self.assertEqual(effects["addOns"], ["SVC-POOP"])
+		self.assertEqual(effects["measures"], [])
+
+	def test_a_bad_effect_is_refused_when_staff_save(self):
+		for question in (
+			make_question("dog", "yes", "Add add-on", "SVC-PAVE"),
+			make_question("goal", "x", "Suggest package", "SVC-POOP"),
+			make_question("frequency", "x", "Set frequency", "Monthly"),
+			make_question("beds", "yes", "Ask to measure", "roof"),
+		):
+			with self.assertRaises(frappe.ValidationError):
+				make_campaign(f"flow-bad-{frappe.generate_hash(length=4)}", custom_questions=[question])
+
+	def test_the_same_answer_twice_is_refused(self):
+		with self.assertRaises(frappe.ValidationError):
+			make_campaign(
+				"flow-twice", custom_questions=[make_question("dog", "yes"), make_question("dog", "yes")]
+			)
+
+	def test_a_deal_needs_what_its_type_needs(self):
+		for deal in (
+			{"deal_type": "Free add-on", "label": "Free"},
+			{"deal_type": "Coupon Code", "label": "Code"},
+			{"deal_type": "Percent off first month", "label": "Off", "value": 0},
+			{"deal_type": "Free first cut", "label": "Cut", "requires_answer": "goal"},
+		):
+			with self.assertRaises(frappe.ValidationError):
+				make_campaign(f"flow-deal-{frappe.generate_hash(length=4)}", custom_deals=[deal])
+
+	def test_the_spring_special_seed_twice_leaves_one_copy(self):
+		if not frappe.db.exists("Campaign", {"custom_slug": "spring-special"}):
+			make_campaign("spring-special")
+		offer_catalogue.seed_spring_special()
+		offer_catalogue.seed_spring_special()
+		name = offer_flow.get_campaign_name("spring-special")
+		keys = [question["key"] for question in offer_flow.get_questions(name)]
+		self.assertEqual(keys, ["goal", "frequency", "beds", "paving", "dog", "pool"])
+		self.assertEqual(frappe.db.count("Campaign Deal", {"parent": name}), 1)

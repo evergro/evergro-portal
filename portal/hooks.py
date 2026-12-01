@@ -178,6 +178,10 @@ fixtures = [
 					"Company-custom_portal_section",
 					"Company-custom_portal_column",
 					"Company-custom_whatsapp",
+					"Campaign-custom_questions_section",
+					"Campaign-custom_questions",
+					"Campaign-custom_deals",
+					"Address-custom_beds_area",
 					"Campaign-custom_offer_section",
 					"Campaign-custom_slug",
 					"Campaign-custom_start_date",
@@ -353,6 +357,8 @@ doc_events["User"]["validate"] = "portal.routing.validate_user"
 # A newly saved card becomes the customer's one card (spec 009, Decisions 1 and 2)
 doc_events["Paystack Customer Authorization"] = {"on_update": "portal.services.payments.keep_one_card"}
 # Every plan says how often the crew comes, for the visit budget and the portal's frequency (spec 008)
+# A campaign's questions and deals are checked when staff save it (spec 025)
+doc_events["Campaign"] = {"validate": "portal.services.offer_flow.validate_campaign"}
 doc_events["Subscription Plan"] = {"validate": "portal.services.visit_budget.validate_visits_per_month"}
 doc_events["Sales Invoice"] = {"before_validate": "portal.services.billing_day.apply_billing_day"}
 # The drawn shapes give the lawn and paving areas, and the lawn area gives the band (spec 019)
