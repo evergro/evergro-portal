@@ -44,7 +44,7 @@ The visit keeps the revenue and rate it was saved with. Changing a price or rate
 4. Fill in **Actual hours** for each crew member. A row left blank counts the time on site (finish minus arrival).
 5. Select **Save**.
 
-<img src="../images/guides/service-visit-desk-light.webp" alt="A completed Service Visit in Desk with the tasks, the private before and after photos, crew Sipho and Thabo at 0.50 allocated hours each, visit revenue R200, target rate R200, actual man-hours 1.84, hours variance -0.84 and revenue per man-hour R108.70">
+<img src="../images/guides/service-visit-desk-light.webp" alt="A Service Visit in Desk with the tabs Details, Photos and Crew and budget. Details shows Customer, Property, Subscription and Service on the left, Scheduled date, Window start and end and Status Upcoming on the right, and the Outcome section under them">
 
 **Actual man-hours**, **Hours variance** (budgeted minus actual; below 0 means it took longer) and **Revenue per man-hour** then show how the visit went. The customer never sees these fields.
 

@@ -11,8 +11,8 @@ const props = defineProps<{ property: Property }>();
 const hasShapes = computed(() => props.property.lawnShapes.length > 0);
 const action = computed(() => (props.property.isLawnVerified ? "View" : hasShapes.value || props.property.lawnArea ? "Change" : "Measure"));
 const tiles = computed(() => [
-  { label: "Grass", value: formatArea(props.property.lawnArea), swatch: MEASURE_PALETTE.grass.fill, testId: "lawn-area" },
-  { label: "Paving", value: formatArea(props.property.pavingArea), swatch: MEASURE_PALETTE.paving.fill, testId: "paving-area" },
+  { label: "Grass", area: props.property.lawnArea, swatch: MEASURE_PALETTE.grass.fill, testId: "lawn-area" },
+  { label: "Paving", area: props.property.pavingArea, swatch: MEASURE_PALETTE.paving.fill, testId: "paving-area" },
 ]);
 </script>
 
@@ -32,7 +32,8 @@ const tiles = computed(() => [
     <dl class="mt-3 grid grid-cols-2 gap-3">
       <div v-for="tile in tiles" :key="tile.label" class="rounded-2xl bg-primary-soft p-4">
         <dt class="flex items-center gap-2 text-xs font-bold text-primary/60"><span class="size-3 rounded-sm" :style="{ background: tile.swatch }" aria-hidden="true" />{{ tile.label }}</dt>
-        <dd :data-testid="tile.testId" class="mt-1 text-lg font-black text-primary">{{ tile.value }}</dd>
+        <!-- Nothing measured reads as a quiet note, not a figure -->
+        <dd :data-testid="tile.testId" class="mt-1 text-primary" :class="tile.area ? 'text-lg font-black' : 'text-sm font-semibold text-primary/60'">{{ formatArea(tile.area) }}</dd>
       </div>
       <div class="col-span-2 rounded-2xl bg-primary-soft p-4">
         <dt class="text-xs font-bold text-primary/60">Size band</dt>

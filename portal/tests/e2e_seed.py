@@ -15,6 +15,7 @@ Running it again deletes the demo visits and makes them afresh, with dates aroun
 
 import io
 import json
+import math
 import os
 
 import frappe
@@ -515,6 +516,54 @@ def seed_lawn(customer: str = "") -> None:
 	)
 	doc.save()
 	frappe.db.commit()
+
+
+# A public park (Zoo Lake, Johannesburg), never a home: the measuring screenshots are published
+DEMO_PARK = (-26.15712, 28.03110)
+
+
+def seed_measure_demo(
+	verified: int = 0, latitude: float = DEMO_PARK[0], longitude: float = DEMO_PARK[1], shapes: str = ""
+) -> None:
+	"""The demo property with two grass shapes and a paving shape, for the measuring screenshots (spec 019, phase 4).
+	`shapes` is a JSON list of [type, north, east, height, width] in metres from the pin; empty draws nothing."""
+	address = get_demo_address()
+	doc = frappe.get_doc("Address", address)
+	doc.custom_latitude, doc.custom_longitude = latitude, longitude
+	doc.custom_lawn_shapes = (
+		json.dumps([make_rectangle(latitude, longitude, *row) for row in json.loads(shapes)])
+		if shapes
+		else None
+	)
+	if not shapes:
+		doc.custom_lawn_area = doc.custom_paving_area = 0
+	doc.custom_lawn_verified = verified
+	doc.save()
+	frappe.db.commit()
+
+
+def make_rectangle(latitude, longitude, kind, north, east, height, width) -> dict:
+	to_lat, to_lng = 1 / 111320, 1 / (111320 * math.cos(math.radians(latitude)))
+	south, west = latitude + north * to_lat, longitude + east * to_lng
+	north_edge, east_edge = south + height * to_lat, west + width * to_lng
+	return {
+		"type": kind,
+		"path": [
+			{"lat": south, "lng": west},
+			{"lat": north_edge, "lng": west},
+			{"lat": north_edge, "lng": east_edge},
+			{"lat": south, "lng": east_edge},
+		],
+	}
+
+
+def get_demo_address(customer: str = "") -> str:
+	return frappe.db.get_value(
+		"Dynamic Link",
+		{"parenttype": "Address", "link_doctype": "Customer", "link_name": customer or CUSTOMER},
+		"parent",
+		order_by="creation asc",
+	)
 
 
 def clear_lawn(customer: str = "") -> None:

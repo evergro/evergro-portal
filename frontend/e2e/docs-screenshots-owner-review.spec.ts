@@ -22,7 +22,6 @@ function seed(method: string, args: string[] = []): string {
 }
 
 test.beforeAll(() => {
-  seed('seed_lawn')
   referrerCode = seed('seed_owner_review_screens')
 })
 test.afterAll(() => {
@@ -38,19 +37,6 @@ async function shot(page: Page, name: string, fullPage = false) {
 }
 
 for (const [name, size] of [['phone', phone], ['laptop', laptop]] as const) {
-  test(`the lawn map on a ${name}`, async ({ page }) => {
-    await page.setViewportSize(size)
-    await login(page, customer)
-    await page.goto('/portal/account/properties/E2E%20Schedule%20Customer-Billing')
-    await page.getByText('Maybe later').click({ timeout: 1000 }).catch(() => {})
-    await page.getByTestId('lawn-edit').click()
-    await page.getByTestId('lawn-canvas').waitFor()
-    await page.getByTestId('lawn-canvas').scrollIntoViewIfNeeded()
-    await page.getByText('Report a map error').waitFor({ timeout: 30_000 })
-    await page.getByTestId('lawn-hint').scrollIntoViewIfNeeded()
-    await shot(page, `property-lawn-map-${name}`)
-  })
-
   test(`the referral page after the fix on a ${name}`, async ({ page }) => {
     await page.setViewportSize(size)
     await login(page, customer)
@@ -100,16 +86,6 @@ test('Desk pages', async ({ page }) => {
   }
   await desk('/app/lawn-area-band', 'lawn-area-band-list-desk', '.list-row-container')
   await desk('/app/lawn-area-band/150%20to%20200%20m%C2%B2', 'lawn-area-band-desk', '.form-layout')
-  await desk('/app/address/E2E%20Schedule%20Customer-Billing', 'address-lawn-fields-desk', '[data-fieldname="custom_lawn_area"]')
-  await page.getByText('Report a map error').waitFor({ timeout: 30_000 })
-  await page.locator('[data-fieldname="custom_lawn_area"]').first().scrollIntoViewIfNeeded()
-  await shot(page, 'address-lawn-fields-desk')
-  await page.locator('.portal-lawn-map').scrollIntoViewIfNeeded()
-  await page.evaluate(() => window.scrollBy(0, 200))
-  await shot(page, 'address-lawn-map-desk')
-  await desk('/app/evergro-portal-settings', 'portal-settings-desk', '[data-fieldname="quote_follow_up_agent"]')
-  await page.locator('[data-fieldname="quote_follow_up_agent"]').first().scrollIntoViewIfNeeded()
-  await shot(page, 'portal-settings-desk')
   await desk('/app/notification?name=%5B%22like%22%2C%22Quote%20Follow-up%25%22%5D', 'quote-follow-up-notifications-desk', '.list-row-container')
   await desk('/app/todo?allocated_to=e2e-staff%40example.com', 'quote-follow-up-todo-desk', '.list-row-container')
 })

@@ -162,8 +162,8 @@ portal/
 │   │       ├── account-menu-laptop-light.webp
 │   │       ├── account-menu-phone-light.webp
 │   │       ├── account-phone-light.webp
-│   │       ├── address-lawn-fields-desk-light.webp
-│   │       ├── address-lawn-map-desk-light.webp
+│   │       ├── address-measure-desk-light.webp
+│   │       ├── address-property-desk-light.webp
 │   │       ├── billing-date-phone-light.webp
 │   │       ├── billing-date-picker-phone-light.webp
 │   │       ├── card-check-notice-phone-light.webp
@@ -189,6 +189,9 @@ portal/
 │   │       ├── log-out-confirm-laptop-light.webp
 │   │       ├── login-laptop-light.webp
 │   │       ├── login-phone-light.webp
+│   │       ├── measure-laptop-light.webp
+│   │       ├── measure-phone-light.webp
+│   │       ├── measure-verified-phone-light.webp
 │   │       ├── not-found-phone-light.webp
 │   │       ├── not-linked-phone-light.webp
 │   │       ├── notifications-email-phone-light.webp
@@ -203,8 +206,6 @@ portal/
 │   │       ├── properties-laptop-light.webp
 │   │       ├── properties-phone-light.webp
 │   │       ├── property-laptop-light.webp
-│   │       ├── property-lawn-map-laptop-light.webp
-│   │       ├── property-lawn-map-phone-light.webp
 │   │       ├── property-notes-phone-light.webp
 │   │       ├── property-phone-light.webp
 │   │       ├── quote-follow-up-notifications-desk-light.webp
@@ -245,6 +246,7 @@ portal/
 │   │   ├── customers.spec.ts
 │   │   ├── dialog-no-shift.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
+│   │   ├── docs-screenshots-measure.spec.ts
 │   │   ├── docs-screenshots-notifications.spec.ts
 │   │   ├── docs-screenshots-owner-review.spec.ts
 │   │   ├── docs-screenshots-payments.spec.ts
@@ -368,7 +370,7 @@ portal/
 │   ├── .mise.toml
 │   ├── auto-imports.d.ts
 │   ├── components.d.ts
-│   ├── desk-tmp.mjs
+│   ├── forms-tmp.mjs
 │   ├── index.html
 │   ├── package-lock.json
 │   ├── package.json

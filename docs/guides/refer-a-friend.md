@@ -18,7 +18,7 @@ To find it: **Account** > **Refer a Friend** (`/portal/account/refer`).
 
 > **Note:** **Referral link copied** shows only when the copy really worked. If the browser refuses to copy, the link appears in a field under the button, already selected, with **Press and hold to copy**. Copy it from there by hand. The share sheet and the browser's clipboard need a secure (https) page, so on the plain http dev site (`http://evergro.local:8000`) Share always copies instead.
 
-<img src="../images/guides/refer-phone-light.webp" alt="Refer a Friend on a phone: a ring showing 10% off your visits, three friends who are pending, paused and active, the referral code with a copy button, how it works, and the yellow Share your referral link button">
+<img src="../images/guides/refer-phone-light.webp" alt="Refer a Friend on a phone: a ring showing 10% off your visits, three friends who are pending, paused and active, the referral code with a copy button, how it works, the yellow Share your referral link button, and under it the WhatsApp and SMS buttons">
 
 <img src="../images/guides/refer-share-fallback-laptop-light.webp" alt="Refer a Friend on a laptop after selecting Share your referral link: a green toast at the bottom says Referral link copied, because a computer has no share sheet">
 
