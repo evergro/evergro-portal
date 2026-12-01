@@ -83,6 +83,13 @@ export interface Property {
   longitude: number | null;
   lawnArea: number | null;
   areaBand: string | null;
+  // The corners of the lawn the customer drew, so a change starts from them
+  lawnOutline: LatLng[] | null;
+}
+
+export interface LatLng {
+  lat: number;
+  lng: number;
 }
 
 export interface Transaction {

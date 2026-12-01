@@ -1,7 +1,7 @@
 # Photos stay in step
 
 Date: 2026-11-28
-Status: **Done** (2026-11-28), waiting for the owner's check. Asked by the owner on 2026-11-28, built on the spec 006 branch.
+Status: **Done** (2026-11-28). Fixed 2026-12-01 (`fix/owner-review-2026-12-01`): a photo the customer uploads in the portal now spreads too. Asked by the owner on 2026-11-28, built on the spec 006 branch.
 
 ## Problem
 
@@ -33,7 +33,7 @@ When a photo is added to one of these records, every linked record that has no p
 ## Out of scope
 
 - Replacing a photo that is already there, and removing photos.
-- Customers changing their photo in the portal (spec 007).
+- Replacing a photo that a customer changes later in the portal: the linked records keep the first one (Decision 2).
 
 ## Progress
 
@@ -42,3 +42,4 @@ When a photo is added to one of these records, every linked record that has no p
   - The private-copy helper `attach_private_copy` is shared: the spec 003 patch `copy_contact_profile_to_user` now uses it instead of its own copy. Its 5 tests still pass.
   - Tests: `test_photo_sync.py` 7 tests (a User photo fills Contact, Customer and Lead; it works from the Lead too; a photo that is there is kept; a person's photo skips the business and the colleague; a business logo fills its people with no photo and not the person's own customer; clearing spreads nothing; a private photo gets a File row on each record). Mutation checks: with the hook removed 8 checks fail; without the business-customer guard the colleague test fails. Backend suite 119 passed.
   - Hand check: a photo saved on the demo Customer filled the person's User and Contact, and the other demo customer stayed empty (then cleared again, because the demo photo address has no file). The demo staff login has no write access to Customer, so the save was run as Administrator through `doc.save()`, the same server path Desk uses.
+- 2026-12-01 (owner review: "photo sync does not work"). Reproduced on `evergro.local`: a Customer photo saved in Desk still spreads, but the owner's photo uploaded in the portal (User `gomolemomsayi@gmail.com`, 08:03) reached neither the Contact nor the customers. Root cause: `save_profile_picture` writes `User.user_image` with `frappe.db.set_value`, which runs no `on_update` hook, so `sync_photo` never ran for portal uploads. The Error Log's "Error Attaching File" rows are from the backend tests' made-up file paths, not from this. Fix: the spreading moved to `spread_photo(doctype, name, file_url)`, which the hook and the portal upload both call. Test: `test_profile_picture.test_a_portal_picture_fills_the_linked_records_that_have_none` (fails without the fix). Nothing depends on production. The owner's own Contact stays empty until the photo is uploaded again (the fix does not back-fill).

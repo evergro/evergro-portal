@@ -19,6 +19,8 @@ const address = computed(() => splitAddress(property.value?.address ?? ""));
 // Someone else's property and a missing one look the same: not found
 const isNotFound = computed(() => (resource.error as { exc_type?: string } | null)?.exc_type === "DoesNotExistError");
 const toast = ref("");
+// The map needs room, so on a laptop the card spans the page while the customer draws
+const isEditingLawn = ref(false);
 
 function saved(saved: Property, message = "Access notes saved") {
   resource.setData(saved);
@@ -68,9 +70,9 @@ function saved(saved: Property, message = "Access notes saved") {
           </div>
         </section>
 
-        <aside class="space-y-4 lg:sticky lg:top-8 lg:self-start">
+        <aside class="space-y-4" :class="isEditingLawn ? 'lg:col-span-2' : 'lg:sticky lg:top-8 lg:self-start'">
           <AccessNotes :property="property" @saved="saved" />
-          <LawnMap :property="property" @saved="(updated) => saved(updated, 'Lawn saved')" />
+          <LawnMap :property="property" @editing="(value) => (isEditingLawn = value)" @saved="(updated) => saved(updated, 'Lawn saved')" />
           <p v-if="property.plans.length" class="hidden px-1 text-sm leading-6 text-primary/60 lg:block">
             To change a plan, <router-link to="/portal/support" class="font-bold text-primary underline">contact us</router-link>.
           </p>

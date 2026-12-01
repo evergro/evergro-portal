@@ -1,7 +1,7 @@
 # Area pricing and the property pin
 
 Date: 2026-12-01
-Status: **Done (2026-12-01).** Phases 1 and 2. Self-serve signup (spec 013) is later.
+Status: **Phases 1 and 2 done (2026-12-01). Phase 3 (owner review, 2026-12-01) done on `fix/owner-review-2026-12-01`.** Self-serve signup (spec 013) is later.
 
 ## Problem
 
@@ -47,6 +47,13 @@ Build: `get_map_config`, `set_property_location`, the `Property` fields, `useMap
 Check automatically: the owner saves a location and the band follows; someone else's property looks missing; bad coordinates or an area over the limit are refused and nothing is saved; `get_map_config` fails when the key is missing; the types match `keys.json`. Playwright: the card shows the saved area and band; saving through the form changes it.
 Check by hand on `evergro.local`: open a property, drop the pin, draw four corners, see the area.
 
+### Phase 3: the map loads, staff check the lawn, and a clearer card (owner, 2026-12-01)
+
+- **The map could not load.** Root cause in code, not the Google key: the lawn was made with `new Polygon({ paths: [] })`, which has no path, so `lawn.getPath().addListener` threw, the card showed "The map could not load" and a tap never added a corner (stuck at 0 of 3). Passing an `MVCArray` instead breaks Google's polygon code (`a.forEach is not a function`). Fix: make the polygon with `paths: [corners]` and read the path back with `getPath()`. A rejected key is now caught through Google's `gm_authFailure`: the console names the Google Cloud settings to check and the customer sees "The map is not available right now. Please contact us."
+- **Outline for staff.** `Address.custom_lawn_outline` (JSON, hidden: the corners as `[{lat, lng}]`), saved by `set_property_location(..., outline)` with the area, and returned as `Property.lawnOutline` so **Change** starts from the saved lawn. 3 to 200 corners, each on the map, or the save is refused. `Address.custom_lawn_verified` (Check, **Verified by staff**) is cleared whenever the customer saves a new pin or outline. `Address.custom_lawn_map` (HTML) holds a map that `public/js/address.js` draws on the Address form in Desk: the pin and the outline on the satellite view. Staff may drag the pin, drag or add corners (a click adds one), which updates latitude, longitude, outline and area on the form; saving the Address sets the band as before. The key comes from `get_desk_map_key`, for Sales User and System Manager only.
+- **Card redesign.** Edit mode has three steps (Place the pin, Tap the corners, Save) with the current one marked, a hint for the step, a large map (26 rem on a phone, 32 rem on a laptop, where the card spans the page while drawing), the live area on the map, **Undo last corner** and **Clear all** with icons, and **Save lawn**. Polygon colours come from the brand variables. View mode shows Lawn and Size band as two tiles.
+- **Checks:** backend tests for the outline (stored, returned, clears Verified by staff), a bad outline and the staff-only key; Playwright: tapping the map adds corners, undo and clear work, three corners save, and no page error (fails on the old code), and the Address form in Desk shows the map and the check box. By hand: the screenshots on a phone and a laptop.
+
 ## Tests
 
 `portal/tests/test_area_pricing.py`, `test_property_location.py`, `frontend/e2e/property-location.spec.ts`, Vitest for the area helpers.
@@ -66,3 +73,4 @@ None. Answered by the owner on 2026-12-01: bands are gap-free between the smalle
 - [x] Phase 2 (2026-12-01): 10 tests in `test_property_location.py`, 4 Vitest tests, 3 Playwright tests (`property-location.spec.ts`). The map itself (Google, tapping corners) was not driven in a browser: the test checks the card, the corner count and that Save waits for three corners. Check by hand on a device with the key.
 - Changed from the plan: no Desk map editor (staff type the three fields). `Property` carries four flat keys instead of a nested object. Settings patch `fill_portal_settings_defaults` fills every unsaved field, because a Single saved by code stops serving the defaults of its others.
 - 2026-12-01: Owner answer applied (`fix/010-019-owner-answers`): gap check in `lawn_area_band.py` (`assert_no_gap`, on save and on delete), 5 new tests in `test_area_pricing.py`.
+- 2026-12-01: Phase 3 built (`fix/owner-review-2026-12-01`). The map error was a code bug, not the Google key: the key loads Maps JavaScript on `evergro.local:8000`. Production's key must still allow the production domain and Maps JavaScript and Geocoding (unchanged from Phase 2).

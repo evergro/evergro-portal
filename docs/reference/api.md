@@ -383,9 +383,15 @@ Response: `Support` in `frontend/src/types/index.ts`: `phone` (the default compa
 
 `portal.api.portal.get_referral()`
 
-Returns the session customer's referral code, link, discount and friends. GET. The first call makes the code.
+Returns the session customer's referral code, link, discount and friends. POST, because the first call saves the code and Frappe keeps a change only on a POST (a GET made a new code on every refresh). The link is `<site URL>/refer/<code>`.
 
 Response: `ReferralSummary` in `frontend/src/types/index.ts`: `code`, `url`, `percentPerFriend`, `maxPercent`, `currentPercent` and `referrals`, each `{name, month, status, percent}`. `status` is `Pending`, `Active`, `Paused` or `Ended`, worked out on each call. `percent` is what that friend adds, 0 unless `Active`.
+
+### submit_referral (guest)
+
+`portal.api.referral.submit_referral(code, name, phone, email, address, suburb, frequency)`
+
+Called by the `/refer/<code>` page. POST, open to guests because the page is public, limited to 10 calls an hour for each IP address, and it needs Frappe's CSRF token. It checks every field, finds a CRM Lead with the same phone or email or makes one (source **Referral**), adds a CRM Note with the code, address and visit frequency, and makes a Pending **Customer Referral** when the code is a customer's. It returns nothing, and the answer is the same for a code that does not exist.
 
 ### get_public_support (guest)
 

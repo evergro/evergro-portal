@@ -10,8 +10,13 @@ def sync_photo(doc, method=None):
 	file_url = doc.get(field)
 	if not file_url or not doc.has_value_changed(field):
 		return
-	for doctype, name in get_linked_records(doc.doctype, doc.name):
-		fill_empty_photo(doctype, name, file_url, doc)
+	spread_photo(doc.doctype, doc.name, file_url)
+
+
+def spread_photo(doctype: str, name: str, file_url: str) -> None:
+	"""Also called by the portal's picture upload, which writes the User with set_value and so runs no hook."""
+	for linked_doctype, linked_name in get_linked_records(doctype, name):
+		fill_empty_photo(linked_doctype, linked_name, file_url, (doctype, name))
 
 
 def is_company(customer: str) -> bool:
@@ -87,11 +92,11 @@ def get_linked_contacts(link_doctype: str, link_name: str) -> list[str]:
 	)
 
 
-def fill_empty_photo(doctype: str, name: str, file_url: str, source) -> None:
+def fill_empty_photo(doctype: str, name: str, file_url: str, source: tuple[str, str]) -> None:
 	field = IMAGE_FIELDS[doctype]
 	if frappe.db.get_value(doctype, name, field):
 		return
-	attach_private_copy(file_url, (source.doctype, source.name), (doctype, name), field)
+	attach_private_copy(file_url, source, (doctype, name), field)
 	# set_value runs no hooks, so this copy does not start another sync
 	frappe.db.set_value(doctype, name, field, file_url, update_modified=False)
 

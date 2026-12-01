@@ -38,7 +38,7 @@ A wrong value is explained under its field and nothing is saved:
 1. Select the pen button on the bottom right of your photo or initials. It is called **Add a photo**, or **Change photo** when you have one.
 2. Pick a JPEG, PNG or WebP picture.
 
-You see **Photo saved**, and the photo replaces your initials here, in the side menu and on **Account**. The old photo is deleted. The portal makes the photo smaller and removes its hidden details, such as where it was taken. A file that is not a picture shows **Choose a JPEG, PNG or WebP picture.**, and one that is too big shows **That picture is too big.** with the limit. Staff set the limit (5 MB at first) in **Evergro Portal Settings**, see [Doctypes and fields](../reference/doctypes.md#evergro-portal-settings).
+You see **Photo saved**, and the photo replaces your initials here, in the side menu and on **Account**. The old photo is deleted. The photo also fills your Contact, your customer and your lead in Desk when they have no photo yet (a photo already there is kept, spec 015). The portal makes the photo smaller and removes its hidden details, such as where it was taken. A file that is not a picture shows **Choose a JPEG, PNG or WebP picture.**, and one that is too big shows **That picture is too big.** with the limit. Staff set the limit (5 MB at first) in **Evergro Portal Settings**, see [Doctypes and fields](../reference/doctypes.md#evergro-portal-settings).
 
 ## 4. Change your name or email
 

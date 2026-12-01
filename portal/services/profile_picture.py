@@ -5,6 +5,7 @@ import frappe
 from frappe import _
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from portal.services.photo_sync import spread_photo
 from portal.services.profile import get_image_url
 
 # The image's real content decides, not its name. HEIC is left out because browsers cannot show it.
@@ -34,6 +35,7 @@ def save_profile_picture(stream: BinaryIO) -> str:
 	).insert(ignore_permissions=True)
 	delete_old_picture(user, keep=picture.name)
 	frappe.db.set_value("User", user, "user_image", picture.file_url)
+	spread_photo("User", user, picture.file_url)
 	return get_image_url(picture.file_url)
 
 

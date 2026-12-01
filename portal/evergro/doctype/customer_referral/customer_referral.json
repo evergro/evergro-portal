@@ -8,6 +8,7 @@
   "referrer",
   "referred_name",
   "referred_customer",
+  "crm_lead",
   "status",
   "referred_on"
  ],
@@ -35,6 +36,13 @@
    "label": "Friend as a customer",
    "options": "Customer",
    "unique": 1
+  },
+  {
+   "description": "The CRM Lead the friend filled in on the referral page. When the lead becomes a customer, set Friend as a customer.",
+   "fieldname": "crm_lead",
+   "fieldtype": "Data",
+   "label": "CRM Lead",
+   "read_only": 1
   },
   {
    "default": "Pending",

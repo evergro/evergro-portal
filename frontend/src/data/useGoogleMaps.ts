@@ -27,6 +27,11 @@ function addScript(key: string): Promise<any> {
     const script = document.createElement("script");
     script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=geometry&v=weekly`;
     script.async = true;
+    // Google reports a rejected key (referrer not allowed, API not enabled) here, not as an error in the script
+    (window as any).gm_authFailure = () => {
+      console.error("Google Maps rejected the key. In Google Cloud, allow this website under the key's website restrictions and enable the Maps JavaScript and Geocoding APIs.");
+      window.dispatchEvent(new CustomEvent("maps-key-rejected"));
+    };
     script.onload = () => resolve((window as any).google.maps);
     script.onerror = () => reject(new Error("The map could not load."));
     document.head.appendChild(script);

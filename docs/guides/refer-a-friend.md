@@ -13,9 +13,11 @@ To find it: **Account** > **Refer a Friend** (`/portal/account/refer`).
 
 1. Select **Account**, then **Refer a Friend**.
 2. The ring shows your discount now. Each friend's status is listed under **People you've referred**.
-3. Select the copy button to copy your code, or **Share your referral link** to send the link.
+3. Select the copy button to copy your code, or **Share your referral link**. On a phone this opens the phone's own share sheet, so you can pick WhatsApp, SMS, Instagram and so on. On a computer, which has no share sheet, the link is copied and you see **Referral link copied**. Closing the share sheet does nothing.
 
-<img src="../images/guides/refer-phone-light.webp" alt="Refer a Friend on a phone: a ring showing 10% off, three friends who are pending, paused and active, the referral code and how it works">
+<img src="../images/guides/refer-phone-light.webp" alt="Refer a Friend on a phone: a ring showing 10% off your visits, three friends who are pending, paused and active, the referral code with a copy button, how it works, and the yellow Share your referral link button">
+
+<img src="../images/guides/refer-share-fallback-laptop-light.webp" alt="Refer a Friend on a laptop after selecting Share your referral link: a green toast at the bottom says Referral link copied, because a computer has no share sheet">
 
 | A friend shows | It means | Discount |
 | :--- | :--- | :--- |
@@ -29,14 +31,21 @@ The discount is only on the standard visit. Add-ons such as weed control and fer
 ## 3. For staff: set it up
 
 1. In Desk, open **Evergro Portal Settings**, section **Referrals**. Set **Standard visit item group** to the Item Group of the standard visit items (the sync does nothing until this is set). **Discount for each friend** is 10 and **Most discount** is 100.
-2. Until the promo flow exists, make each referral by hand: open **Customer Referral**, set **Referrer** and **Friend's name**, and set **Friend as a customer** once the friend is a customer. Give the new neighbour's first cut free on their first invoice, unless the lawn needs a clean-up first.
-3. Each night, and when a referral is saved, the portal sets **Additional Discount Amount** on the referrer's live subscriptions. ERPNext copies it to every invoice it makes. Do not type a discount on those subscriptions yourself.
+2. The link a customer shares is `<site URL>/refer/<code>`. A friend who opens it sees "<first name> invited you to Evergro Landscapers", fills in their name, phone, email, street address, suburb and weekly or fortnightly, and sees "Thanks! We'll be in touch soon." The friend never sees more than the referrer's first name. An unknown code shows the same page with no name.
+<img src="../images/guides/refer-friend-phone-light.webp" alt="The referral page on a phone: a dark green header saying Lindiwe invited you to Evergro Landscapers and, in yellow, Your first cut is free (unless the lawn needs a clean-up first), then a form with Your name, Cell phone number, Email, Street address, Suburb, How often should we cut set to Weekly, and a yellow Claim my free first cut button">
+
+<img src="../images/guides/refer-friend-laptop-light.webp" alt="The same referral page on a laptop, with the form in a centred white card under the green header">
+
+<img src="../images/guides/refer-friend-thanks-phone-light.webp" alt="The referral page on a phone after sending: the card now says Thanks! We'll be in touch soon.">
+
+3. Each friend becomes a **CRM Lead** with source **Referral** (an existing lead with the same phone or email is reused), with a note holding the code, address and frequency, and a Pending **Customer Referral** that shows its **CRM Lead**. Nobody gets an email or a ToDo yet, so look at the CRM leads. When the lead becomes a customer, open the **Customer Referral** and set **Friend as a customer**. Give the new neighbour's first cut free on their first invoice, unless the lawn needs a clean-up first.
+4. Each night, and when a referral is saved, the portal sets **Additional Discount Amount** on the referrer's live subscriptions. ERPNext copies it to every invoice it makes. Do not type a discount on those subscriptions yourself.
 
 ## 4. If it does not work
 
 | You see | Reason | What to do |
 | :--- | :--- | :--- |
-| No discount on the invoice | **Standard visit item group** is empty, or the plan's item is in another group | Set it as in section 3. The Error Log shows **Referral discount not applied** |
+| No discount on the invoice | **Standard visit item group** is empty, or the plan's item is in another group | Set it as in section 3, step 1. The Error Log shows **Referral discount not applied** |
 | A friend stays Pending | **Friend as a customer** is empty, they have no live subscription, or they have not paid an invoice yet | Fill it in, start their subscription, or wait for their first payment |
 | A friend is Paused | They have an overdue invoice | The discount returns the night after they pay |
 

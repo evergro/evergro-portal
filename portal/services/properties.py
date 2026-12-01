@@ -21,6 +21,7 @@ ADDRESS_FIELDS = [
 	"custom_longitude",
 	"custom_lawn_area",
 	"custom_area_band",
+	"custom_lawn_outline",
 ]
 
 
@@ -103,6 +104,7 @@ def build_property(address, customer: str) -> dict:
 		longitude=address.custom_longitude,
 		lawn_area=address.custom_lawn_area,
 		area_band=address.custom_area_band,
+		lawn_outline=address.custom_lawn_outline,
 	)
 
 

@@ -154,13 +154,16 @@ portal/
 │   │   ├── set-up-a-property.md
 │   │   ├── switch-customer.md
 │   │   ├── update-your-card.md
-│   │   └── update-your-profile.md
+│   │   ├── update-your-profile.md
+│   │   └── where-to-find-it.md
 │   ├── images/
 │   │   └── guides/
 │   │       ├── account-laptop-light.webp
 │   │       ├── account-menu-laptop-light.webp
 │   │       ├── account-menu-phone-light.webp
 │   │       ├── account-phone-light.webp
+│   │       ├── address-lawn-fields-desk-light.webp
+│   │       ├── address-lawn-map-desk-light.webp
 │   │       ├── billing-date-phone-light.webp
 │   │       ├── billing-date-picker-phone-light.webp
 │   │       ├── card-check-notice-phone-light.webp
@@ -181,6 +184,8 @@ portal/
 │   │       ├── home-phone-light.webp
 │   │       ├── home-visits-laptop-light.webp
 │   │       ├── home-visits-phone-light.webp
+│   │       ├── lawn-area-band-desk-light.webp
+│   │       ├── lawn-area-band-list-desk-light.webp
 │   │       ├── log-out-confirm-laptop-light.webp
 │   │       ├── login-laptop-light.webp
 │   │       ├── login-phone-light.webp
@@ -190,6 +195,7 @@ portal/
 │   │       ├── notifications-phone-light.webp
 │   │       ├── password-phone-light.webp
 │   │       ├── portal-rollout-report-light.webp
+│   │       ├── portal-settings-desk-light.webp
 │   │       ├── profile-birthday-phone-light.webp
 │   │       ├── profile-laptop-light.webp
 │   │       ├── profile-phone-error-light.webp
@@ -197,10 +203,18 @@ portal/
 │   │       ├── properties-laptop-light.webp
 │   │       ├── properties-phone-light.webp
 │   │       ├── property-laptop-light.webp
+│   │       ├── property-lawn-map-laptop-light.webp
+│   │       ├── property-lawn-map-phone-light.webp
 │   │       ├── property-notes-phone-light.webp
 │   │       ├── property-phone-light.webp
+│   │       ├── quote-follow-up-notifications-desk-light.webp
+│   │       ├── quote-follow-up-todo-desk-light.webp
+│   │       ├── refer-friend-laptop-light.webp
+│   │       ├── refer-friend-phone-light.webp
+│   │       ├── refer-friend-thanks-phone-light.webp
 │   │       ├── refer-laptop-light.webp
 │   │       ├── refer-phone-light.webp
+│   │       ├── refer-share-fallback-laptop-light.webp
 │   │       ├── schedule-calendar-phone-light.webp
 │   │       ├── schedule-laptop-light.webp
 │   │       ├── schedule-list-phone-light.webp
@@ -227,10 +241,12 @@ portal/
 │   │   └── extensions.json
 │   ├── e2e/
 │   │   ├── access.spec.ts
+│   │   ├── address-lawn-map.spec.ts
 │   │   ├── billing-day.spec.ts
 │   │   ├── customers.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-notifications.spec.ts
+│   │   ├── docs-screenshots-owner-review.spec.ts
 │   │   ├── docs-screenshots-payments.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
@@ -246,6 +262,7 @@ portal/
 │   │   ├── profile.spec.ts
 │   │   ├── properties.spec.ts
 │   │   ├── property-location.spec.ts
+│   │   ├── refer-friend.spec.ts
 │   │   ├── refer.spec.ts
 │   │   ├── root.spec.ts
 │   │   ├── schedule.spec.ts
@@ -282,6 +299,7 @@ portal/
 │   │   │   ├── ThumbPage.vue
 │   │   │   ├── ToastMessage.vue
 │   │   │   ├── ToggleSwitch.vue
+│   │   │   ├── UserAvatar.test.ts
 │   │   │   └── UserAvatar.vue
 │   │   ├── config/
 │   │   │   ├── boot.ts
@@ -361,6 +379,7 @@ portal/
 │   │   ├── __init__.py
 │   │   ├── portal.py
 │   │   ├── promo.py
+│   │   ├── referral.py
 │   │   └── rollout.py
 │   ├── config/
 │   │   └── __init__.py
@@ -391,6 +410,7 @@ portal/
 │   │   ├── __init__.py
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── fill_portal_settings_defaults.py
+│   │   ├── remove_referral_base_url.py
 │   │   ├── set_access_notes_limit.py
 │   │   ├── set_card_check_amount.py
 │   │   ├── set_no_billing_day_limit.py
@@ -401,6 +421,7 @@ portal/
 │   │   │   ├── Logo Landscape Black.png
 │   │   │   └── Logo Landscape White.png
 │   │   ├── js/
+│   │   │   ├── address.js
 │   │   │   └── customer_list.js
 │   │   └── portal/
 │   │       ├── .vite/
@@ -422,6 +443,7 @@ portal/
 │   │   ├── properties.py
 │   │   ├── property_location.py
 │   │   ├── quote_follow_up.py
+│   │   ├── referral_signup.py
 │   │   ├── referrals.py
 │   │   ├── rollout.py
 │   │   ├── serializers.py
@@ -461,6 +483,7 @@ portal/
 │   │   ├── test_properties.py
 │   │   ├── test_property_location.py
 │   │   ├── test_quote_follow_up.py
+│   │   ├── test_refer_friend.py
 │   │   ├── test_referrals.py
 │   │   ├── test_rollout.py
 │   │   ├── test_rollout_api.py
@@ -482,7 +505,9 @@ portal/
 │   │   ├── index.html
 │   │   ├── index.py
 │   │   ├── login.html
-│   │   └── login.py
+│   │   ├── login.py
+│   │   ├── refer.html
+│   │   └── refer.py
 │   ├── __init__.py
 │   ├── hooks.py
 │   ├── install.py
