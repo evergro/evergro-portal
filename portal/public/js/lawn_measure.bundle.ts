@@ -40,6 +40,8 @@ function bindTools(wrapper: HTMLElement, editor: MeasureEditor, search: PlaceSea
 	on(".pm-undo", () => editor.undo());
 	on(".pm-finish", () => editor.finish());
 	on(".pm-delete", () => editor.deleteSelected());
+	on(".pm-pin", () => editor.setPinMovable(!editor.getState().isPinMovable));
+	on(".pm-add", () => editor.addCentrePoint());
 	on(".pm-full", () => {
 		wrapper.querySelector(".pm-root")!.classList.toggle("pm-fullscreen");
 		updateFullScreenLabel(wrapper);
@@ -92,6 +94,10 @@ function render(wrapper: HTMLElement, state: EditorState, frm: any, editor: Meas
 	setDisabled(wrapper, ".pm-undo", !state.drawing);
 	setDisabled(wrapper, ".pm-finish", !state.drawing?.isClosable);
 	setDisabled(wrapper, ".pm-delete", state.selected === null);
+	const pin = wrapper.querySelector(".pm-pin");
+	if (pin) pin.textContent = state.isPinMovable ? __("Done") : state.hasPin ? __("Move pin") : __("Place pin");
+	pin?.classList.toggle("btn-primary", state.isPinMovable);
+	wrapper.querySelector(".pm-root")?.classList.toggle("pm-moving-pin", state.isPinMovable);
 	saveToForm(frm, editor, state);
 }
 
@@ -130,15 +136,17 @@ function template(): string {
 		<div class="pm-search-box"><input class="form-control pm-search" type="search" placeholder="${__("Search for an address")}" autocomplete="off"><div class="pm-suggestions dropdown-menu"></div></div>
 		<button type="button" class="btn btn-default btn-sm pm-full">${__("Open full screen")}</button>
 	</div>
-	<div class="pm-map" tabindex="0"></div>
+	<div class="pm-map-box"><div class="pm-map" tabindex="0"></div><span class="pm-crosshair" aria-hidden="true"></span></div>
 	<div class="pm-tools">
 		${MEASURE_TYPES.map(typeButton).join("")}
 		<span class="pm-gap"></span>
+		<button type="button" class="btn btn-default btn-sm pm-pin">${__("Move pin")}</button>
+		<button type="button" class="btn btn-default btn-sm pm-add">${__("Add point")}</button>
 		<button type="button" class="btn btn-default btn-sm pm-undo">${__("Undo")}</button>
 		<button type="button" class="btn btn-default btn-sm pm-finish">${__("Finish")}</button>
 		<button type="button" class="btn btn-default btn-sm pm-delete">${__("Delete shape")}</button>
 	</div>
-	<p class="text-muted small pm-help">${__("Click the map to add points. Click the first point, Finish or Enter to close a shape. Backspace undoes a point, Esc cancels. Click a shape to reshape, retype or delete it.")}</p>
+	<p class="text-muted small pm-help">${__("Click the map to add points, or put the crosshair on a corner and press Add point. Click the first point, Finish or Enter to close a shape. Backspace undoes a point, Esc cancels. Click a shape's size to reshape, retype or delete it. Move pin, then move the map, then Done moves the pin.")}</p>
 </div>`;
 }
 

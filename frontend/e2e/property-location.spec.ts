@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { devices, expect, test, type Page } from '@playwright/test'
 import { customer, login, staff } from './helpers'
 
 test.skip(!customer.email, 'E2E_CUSTOMER_* is not set')
@@ -150,4 +150,67 @@ test('The Address form has the measuring map, its totals, full screen and the st
   // Opening the form changes nothing, so it is not marked unsaved
   await expect(page.locator('.indicator-pill').filter({ hasText: 'Not Saved' })).toHaveCount(0)
   expect(pageErrors).toEqual([])
+})
+
+// The owner's bug: grass closed, Paving chosen, then a click that lands on the grass turned the drawing back to grass
+test('After grass, Paving stays chosen even when a click lands on the grass', async ({ page }) => {
+  seed('clear_lawn')
+  const tap = await openMeasuring(page)
+  for (const [x, y] of [[0.2, 0.2], [0.6, 0.2], [0.6, 0.6], [0.2, 0.6]]) await tap(x, y)
+  await page.getByTestId('measure-finish').click()
+  await page.getByTestId('measure-type-paving').click()
+  // Inside the grass, away from its size label in the middle (a tap on the label selects the shape)
+  await tap(0.27, 0.27)
+  await expect(page.getByTestId('measure-type-paving')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('measure-hint')).toHaveText(/2 more to make a shape/)
+  await tap(0.34, 0.27)
+  await tap(0.3, 0.33)
+  await page.getByTestId('measure-finish').click()
+  await expect(page.getByTestId('measure-total-paving')).not.toHaveText('0 m²')
+})
+
+test.describe('On a phone', () => {
+  const { defaultBrowserType: _browser, ...pixel } = devices['Pixel 7']
+  test.use(pixel)
+
+  // QuoteIQ style: the map moves under a fixed crosshair and Add point adds its spot; a tap on the map adds nothing
+  test('Add point draws at the crosshair, and the pin moves only between Move pin and Done', async ({ page }) => {
+    test.setTimeout(90_000)
+    seed('clear_lawn')
+    await login(page, customer)
+    await page.goto(measurePath)
+    await page.getByTestId('measure-crosshair').waitFor({ timeout: 30_000 })
+    await page.waitForTimeout(2000)
+    const box = (await page.getByTestId('measure-map').boundingBox())!
+    const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    await page.touchscreen.tap(centre.x - 60, centre.y - 60)
+    await page.waitForTimeout(600)
+    await expect(page.getByTestId('measure-undo')).toBeDisabled()
+
+    // Three corners: add, move the map with the zoom out and back, add again
+    const add = page.getByTestId('measure-add-point')
+    await add.click()
+    await expect(page.getByTestId('measure-hint')).toHaveText(/2 more to make a shape/)
+    for (const offset of [[80, 0], [0, 80]]) {
+      await page.mouse.move(centre.x, centre.y)
+      await page.mouse.down()
+      await page.mouse.move(centre.x - offset[0], centre.y - offset[1], { steps: 8 })
+      await page.mouse.up()
+      await page.waitForTimeout(600)
+      await add.click()
+    }
+    await page.getByTestId('measure-finish').click()
+    await expect(page.getByTestId('measure-total-grass')).not.toHaveText('0 m²')
+
+    // The pin: Move pin unlocks it, Save waits until Done
+    await page.getByTestId('measure-move-pin').click()
+    await expect(page.getByTestId('measure-move-pin')).toHaveText(/Done/)
+    await expect(page.getByTestId('measure-save')).toBeDisabled()
+    await expect(add).toBeDisabled()
+    await page.getByTestId('measure-move-pin').click()
+    await expect(page.getByTestId('measure-move-pin')).toHaveText(/Move pin/)
+    await expect(page.getByTestId('measure-save')).toBeEnabled()
+    // No Google controls: Street View, map type, zoom and full screen are all off
+    await expect(page.locator('.gm-svpc:visible, .gm-style-mtc:visible, .gm-fullscreen-control:visible, .gm-bundled-control button:visible')).toHaveCount(0)
+  })
 })

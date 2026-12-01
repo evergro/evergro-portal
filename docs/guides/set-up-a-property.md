@@ -52,13 +52,13 @@ An Address gets its band when it is saved, from **Lawn area (m²)**. The custome
 
 ## 5. Measure or check the lawn and paving
 
-The Address form in Desk has a **Lawn and property** section with the same measuring map as the portal: an address search, **Grass** and **Paving** with their totals, **Undo**, **Finish** and **Delete shape**, across the whole form.
+The Address form in Desk has a **Lawn and property** section with the same measuring map as the portal: an address search, a crosshair in the middle of the map, **Grass** and **Paving** with their totals, **Move pin**, **Add point**, **Undo**, **Finish** and **Delete shape**, across the whole form.
 
 1. Open the customer's **Address** and scroll to **Lawn and property**, under the address. It holds the property photo and access notes, then **Lawn area**, **Paving area**, **Area band** and **Verified by staff**. **Lawn map** follows across the whole form, and **Map pin** (folded) holds the latitude and longitude.
 
 <img src="../images/guides/address-property-desk-light.webp" alt="The Lawn and property section of an Address in Desk: Access Notes on the left; Lawn area 296, Paving area 120, Area band and the unticked Verified by staff check box on the right, with their help text">
 
-2. Check the shapes the customer drew, or draw them yourself: click the map at each corner, then click the first point, **Finish** or press **Enter**. Select **Grass** or **Paving** first. Click a shape to drag its corners, change its type or delete it. **Backspace** takes the last point off and **Esc** drops the shape you are drawing.
+2. Check the shapes the customer drew, or draw them yourself: click the map at each corner (or put the crosshair on it and select **Add point**), then click the first point, **Finish** or press **Enter**. Select **Grass** or **Paving** first. Click a shape's size label to drag its corners, change its type or delete it. To move the pin, select **Move pin**, move the map until the pin is on the house, and select **Done**. **Backspace** takes the last point off and **Esc** drops the shape you are drawing.
 3. Select **Open full screen** for more room, and **Close full screen** to go back.
 4. Tick **Verified by staff** and select **Save**. **Lawn area** and **Paving area** are worked out from the shapes and the band follows the grass.
 

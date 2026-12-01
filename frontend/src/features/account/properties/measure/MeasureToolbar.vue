@@ -5,10 +5,11 @@ import type { EditorState } from "@/services/measure/editor";
 import { MEASURE_PALETTE } from "@/services/measure/palette";
 import { formatSquareMetres, MEASURE_TYPES, MINIMUM_POINTS, type MeasureType } from "@/services/measure/shapes";
 
-// The tools under the map: what to draw (each type with its running total), undo, finish, delete and save.
+// The tools under the map: what to draw (each type with its running total), Add point, undo, finish, delete and save.
 // A bottom sheet with big targets on a phone; a floating bar with the keyboard keys on a laptop.
-const props = defineProps<{ state: EditorState; isVerified: boolean; isSaving: boolean }>();
-defineEmits<{ type: [type: MeasureType]; undo: []; finish: []; delete: []; save: [] }>();
+// isTapToAdd: a mouse can also click corners; a touch screen only uses Add point at the crosshair.
+const props = defineProps<{ state: EditorState; isVerified: boolean; isSaving: boolean; isTapToAdd: boolean }>();
+defineEmits<{ type: [type: MeasureType]; add: []; undo: []; finish: []; delete: []; save: [] }>();
 
 const drawing = computed(() => props.state.drawing);
 const isSelected = computed(() => props.state.selected !== null);
@@ -18,14 +19,15 @@ const noun = computed(() => (props.state.type === "grass" ? "grass" : "paving"))
 const getTotal = (type: MeasureType) => props.state.totals[type] + (drawing.value?.isClosable && drawing.value.type === type ? drawing.value.area : 0);
 
 const hint = computed(() => {
-  if (drawing.value?.isClosable) return "Tap the first point, or Finish, to close the shape.";
-  if (drawing.value) return `Keep tapping the corners. ${MINIMUM_POINTS - drawing.value.points} more to make a shape.`;
+  if (props.state.isPinMovable) return "Move the map until the pin is on your house, then tap Done.";
+  if (drawing.value?.isClosable) return "Add the first point again, or tap Finish, to close the shape.";
+  if (drawing.value) return `Move the map to the next corner and add it. ${MINIMUM_POINTS - drawing.value.points} more to make a shape.`;
   if (isSelected.value) return "Drag a corner to adjust this shape, change its type, or delete it.";
-  if (props.state.shapes.length) return `Tap the map to draw more ${noun.value}, or save.`;
-  return `Tap the map at each corner of your ${noun.value}.`;
+  if (props.state.shapes.length) return `Add points to draw more ${noun.value}, or save. Tap a size to change that shape.`;
+  return props.isTapToAdd ? `Click each corner of your ${noun.value}, or put the crosshair on it and tap Add point.` : `Move the map so the crosshair sits on a corner of your ${noun.value}, then tap Add point.`;
 });
 
-const canSave = computed(() => !props.isSaving && (drawing.value ? drawing.value.isClosable : props.state.shapes.length > 0));
+const canSave = computed(() => !props.isSaving && !props.state.isPinMovable && (drawing.value ? drawing.value.isClosable : props.state.shapes.length > 0));
 </script>
 
 <template>
@@ -61,6 +63,15 @@ const canSave = computed(() => !props.isSaving && (drawing.value ? drawing.value
 
     <template v-else>
       <p class="mt-2.5 min-h-5 text-center text-sm text-primary/70 md:text-left" data-testid="measure-hint" aria-live="polite">{{ hint }}</p>
+      <button
+        type="button"
+        data-testid="measure-add-point"
+        class="mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent text-base font-black text-primary shadow-lg shadow-primary/10 active:scale-[0.98] disabled:opacity-45 md:hidden"
+        :disabled="state.isPinMovable"
+        @click="$emit('add')"
+      >
+        <AppIcon name="plus" :size="22" />Add point
+      </button>
       <div class="mt-2 grid grid-cols-[1fr_1fr_1fr_1.4fr] gap-2 md:flex md:items-center">
         <button type="button" data-testid="measure-undo" class="tool" :disabled="!drawing" @click="$emit('undo')"><AppIcon name="undo" :size="18" />Undo</button>
         <button type="button" data-testid="measure-finish" class="tool" :disabled="!drawing?.isClosable" @click="$emit('finish')"><AppIcon name="check" :size="18" />Finish</button>
@@ -68,7 +79,16 @@ const canSave = computed(() => !props.isSaving && (drawing.value ? drawing.value
         <p class="hidden flex-1 text-center text-xs text-primary/50 lg:block">
           <kbd>Enter</kbd> finishes, <kbd>Backspace</kbd> undoes, <kbd>Esc</kbd> cancels
         </p>
-        <button type="button" data-testid="measure-save" class="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-sm font-extrabold text-white shadow-lg shadow-primary/15 disabled:opacity-45 md:ml-auto" :disabled="!canSave" @click="$emit('save')">
+        <button
+          type="button"
+          data-testid="measure-add-point-wide"
+          class="hidden min-h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-black text-primary disabled:opacity-45 md:ml-auto md:flex lg:ml-0"
+          :disabled="state.isPinMovable"
+          @click="$emit('add')"
+        >
+          <AppIcon name="plus" :size="18" />Add point
+        </button>
+        <button type="button" data-testid="measure-save" class="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-sm font-extrabold text-white shadow-lg shadow-primary/15 disabled:opacity-45" :disabled="!canSave" @click="$emit('save')">
           {{ isSaving ? "Saving…" : "Save" }}
         </button>
       </div>
