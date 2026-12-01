@@ -2,7 +2,7 @@ import random
 
 import frappe
 from frappe import _
-from frappe.utils import flt, getdate, nowdate
+from frappe.utils import flt, get_url, getdate, nowdate
 
 SETTINGS = "Evergro Portal Settings"
 LIVE_SUBSCRIPTION_STATUSES = ("Active", "Past Due Date", "Unpaid")
@@ -108,7 +108,7 @@ def get_referral(customer: str) -> dict:
 	code = get_or_create_code(customer)
 	return {
 		"code": code,
-		"url": f"{frappe.db.get_single_value(SETTINGS, 'referral_base_url')}/{code}",
+		"url": f"{get_url()}/refer/{code}",
 		"percentPerFriend": percent_per_friend,
 		"maxPercent": flt(frappe.db.get_single_value(SETTINGS, "referral_percent_cap")),
 		"currentPercent": get_discount_percent(customer),

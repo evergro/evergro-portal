@@ -13,7 +13,6 @@
   "card_check_amount",
   "billing_day_change_interval_days",
   "referrals_section",
-  "referral_base_url",
   "referral_percent_per_friend",
   "referral_percent_cap",
   "referral_item_group",
@@ -80,14 +79,6 @@
    "label": "Referrals"
   },
   {
-   "default": "evergro.co.za/refer",
-   "description": "The link a customer shares. Their code is added at the end.",
-   "fieldname": "referral_base_url",
-   "fieldtype": "Data",
-   "label": "Referral link",
-   "reqd": 1
-  },
-  {
    "default": "10",
    "description": "The discount a customer gets on their standard visit for each active friend they referred.",
    "fieldname": "referral_percent_per_friend",
@@ -119,10 +110,10 @@
   },
   {
    "default": "5000",
-   "description": "The largest lawn area a customer may draw, in m\u00b2. It stops a slipped click from pricing a farm.",
+   "description": "The largest lawn area a customer may draw, in m². It stops a slipped click from pricing a farm.",
    "fieldname": "max_lawn_area",
    "fieldtype": "Int",
-   "label": "Largest lawn (m\u00b2)",
+   "label": "Largest lawn (m²)",
    "non_negative": 1,
    "reqd": 1
   },

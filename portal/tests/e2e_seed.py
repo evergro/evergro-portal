@@ -516,3 +516,22 @@ def clear_lawn(customer: str = "") -> None:
 			{"custom_latitude": 0, "custom_longitude": 0, "custom_lawn_area": 0, "custom_area_band": None},
 		)
 	frappe.db.commit()
+
+
+def run_refer_friend_check(step: str) -> None:
+	"""Playwright's refer-friend test: `prepare` clears the friend and prints the demo customer's code, `check` finds what the form made."""
+	from portal.services import referrals
+
+	email = "e2e-referred-friend@example.com"
+	if step == "prepare":
+		for lead in frappe.get_all("CRM Lead", {"email": email}, pluck="name"):
+			frappe.db.delete("Customer Referral", {"crm_lead": lead})
+			frappe.delete_doc("CRM Lead", lead, force=True)
+		frappe.db.commit()
+		print(referrals.get_or_create_code(CUSTOMER))
+		return
+	lead = frappe.db.get_value("CRM Lead", {"email": email}, "name")
+	pending = frappe.db.get_value(
+		"Customer Referral", {"crm_lead": lead, "referrer": CUSTOMER, "status": "Pending"}
+	)
+	print("lead and pending referral found" if lead and pending else "missing")

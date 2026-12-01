@@ -122,6 +122,8 @@ website_route_rules = [
 	{"from_route": "/start/<path:app_path>", "to_route": "portal"},
 	# Only the bare /promo, because frappe_paystack serves /promo/summer-special until spec 013
 	{"from_route": "/promo", "to_route": "portal"},
+	# The page a friend opens from a shared referral link (spec 010, phase 5)
+	{"from_route": "/refer/<code>", "to_route": "refer"},
 ]
 # permission_query_conditions = {
 # 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",

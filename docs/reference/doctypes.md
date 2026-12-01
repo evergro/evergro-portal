@@ -47,7 +47,7 @@ Settings for the portal, in Desk at `/app/evergro-portal-settings`. One record (
 | `max_profile_picture_mb` | The largest profile picture a customer may upload, in MB | 5 until someone saves another value. Frappe's own **Max File Size** (25 MB) is too big for a photo |
 | `max_access_notes_length` | The most characters in a property's access notes | 500 until someone saves another value |
 | `max_lawn_area` | The largest lawn a customer may draw, in m² | 5000 (spec 019) |
-| `referral_base_url`, `referral_percent_per_friend`, `referral_percent_cap`, `referral_item_group` | The referral link, the discount for each active friend (10), the most discount (100) and the Item Group of the standard visit items | The group has no default: until staff set it, no referral discount is applied (spec 010) |
+| `referral_percent_per_friend`, `referral_percent_cap`, `referral_item_group` | The discount for each active friend (10), the most discount (100) and the Item Group of the standard visit items | The group has no default: until staff set it, no referral discount is applied (spec 010) |
 
 ### Lawn Area Band
 
@@ -55,7 +55,7 @@ A range of lawn sizes in m², with the Subscription Plan to sell for each freque
 
 ### Customer Referral
 
-One friend a customer referred: `referrer`, `referred_name`, `referred_customer` (a friend can be referred once) and `status` (`Pending` or `Signed up`, set from `referred_customer`). The friend's current state and the discount are worked out, not stored (spec 010).
+One friend a customer referred: `referrer`, `referred_name`, `referred_customer` (a friend can be referred once), `crm_lead` (read only, the CRM Lead the friend made on the referral page) and `status` (`Pending` or `Signed up`, set from `referred_customer`). The friend's current state and the discount are worked out, not stored (spec 010).
 
 ### Customer Notification Setting
 

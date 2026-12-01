@@ -279,4 +279,3 @@ class TestSettingsDefaultsPatch(ReferralTestCase):
 		self.assertEqual(frappe.db.get_single_value(SETTINGS, "referral_percent_per_friend"), 10)
 		self.assertEqual(frappe.db.get_single_value(SETTINGS, "referral_percent_cap"), 50)
 		self.assertEqual(frappe.db.get_single_value(SETTINGS, "max_access_notes_length"), 500)
-		self.assertEqual(frappe.db.get_single_value(SETTINGS, "referral_base_url"), "evergro.co.za/refer")
