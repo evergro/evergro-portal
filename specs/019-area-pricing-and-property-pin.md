@@ -26,6 +26,11 @@ A property (`Address`) has a map pin and a drawn lawn area in m². The area puts
 | 8 | Bounds | Latitude -90 to 90, longitude -180 to 180, area above 0 and at most `max_lawn_area` (Evergro Portal Settings, 5000 m²), refused with a plain message. It stops a slipped click from pricing a farm |
 | 9 | Not built here | A price shown to the customer, a Desk map editor, bulk import of pins, routes |
 | 10 | Deliberate pin move (Phase 5) | A **Move pin** button, then **Done**, rather than a long-press: a long-press on a map that also pans fires by accident and shows no state. Assumed, confirm |
+| 11 | Pricing method (Phase 6, owner 2026-12-01 afternoon) | **Per m²** for now, so a rate can be tuned from data. **Bands** stay in the code and are chosen by one setting, `pricing_method` (`Per m²` or `Bands`, default `Per m²`) |
+| 12 | The per m² price | Per visit: grass m² × the frequency's rate, but never below the frequency's minimum per visit. Per month: per visit × visits a month. Rates and minimums are settings with no value: staff fill them. A frequency with no rate is not offered, and with no rate at all the office quotes by hand |
+| 13 | Visits a month | Weekly 4, fortnightly 2, in code: it is what the words mean, and the owner's fee pays 4 visits a month (48 a year). The Subscription Plans keep their own `custom_visits_per_month`. Assumed, confirm |
+| 14 | Weed control | Paving m² × `weed_control_rate_per_square_metre`, a price per treatment, shown as an add-on beside the plan and never in the plan's monthly price; no minimum. Assumed, confirm |
+| 15 | The customer's card | Still no price on the property card (Decision 9: an existing customer's plan has its own price). Under Per m² the **Size band** tile is hidden, because no band prices anything. The price is shown to a new customer in the referral sign-up (spec 010 Phase 6) |
 
 ## Data
 
@@ -77,6 +82,13 @@ The owner's reference is QuoteIQ's map (`.claude/quoteiq/QuoteIQ Map.jpeg`): mov
 - **Controls.** Google's controls are all off (`disableDefaultUI`: no Street View, map type, zoom, camera or full screen). The screen draws its own zoom in and out buttons and the pin button, white with the brand ink, 44 px targets.
 - **Bug: Paving went back to Grass.** Root cause: closed shapes were clickable, a click on one selected it, and `select()` overwrote the drawing type with that shape's type. Paving often sits inside or against the grass, so the next tap after choosing Paving landed on the grass and the paving was drawn as grass. Fix: the type of the next shape (`drawType`) is separate from a selected shape's type; selecting no longer changes it, and **Grass** or **Paving** with a shape selected retypes only that shape. Shapes no longer take taps (only the selected one, for its corner handles): a shape is selected by tapping its area label, so a tap over a shape is a point like any other.
 - **Checks:** Vitest `editor.test.ts` with a fake Google Maps (`fakeMaps.ts`, which routes a tap to the topmost clickable polygon like Google): Paving stays Paving after a tap on the grass (fails on the old code with `expected 'grass' to be 'paving'`), a selected shape shows and retypes its own type, Add point adds the centre and closes on the first corner, taps add nothing on touch, the pin follows the crosshair only between Move pin and Done, a search does not move a placed pin, no default controls. Playwright: the desktop paving flow over the grass; on a phone (Pixel 7) a tap adds nothing, Add point draws, Move pin holds Save until Done, and no Google control is on the map.
+
+### Phase 6: price per m² for now (owner, 2026-12-01 afternoon)
+
+- **Settings.** Evergro Portal Settings gets a section **Area pricing**: `pricing_method` (Select `Per m²`, `Bands`, default `Per m²`), `weekly_rate_per_square_metre`, `weekly_minimum_per_visit`, `fortnightly_rate_per_square_metre`, `fortnightly_minimum_per_visit` and `weed_control_rate_per_square_metre` (Currency, no default). `fill_portal_settings_defaults` runs once more (a second line in `patches.txt`), so a site whose settings were saved before gets `Per m²`.
+- **Price.** `area_pricing.get_area_price(grass_area, paving_area)` returns `{method, plans: [{frequency, visitsPerMonth, perVisit, perMonth}], weedControl}`. Per m² as Decisions 12 to 14. Bands: the band's plan cost is per month, per visit is the cost over the plan's `custom_visits_per_month`. A frequency with no rate (or no band plan) is left out; no grass area or an empty `plans` means the office quotes by hand. `get_band` and `get_band_price` stay as they are.
+- **Portal.** `Property.isBandPricing`; the **Lawn and paving** card shows **Size band** only when it is true.
+- **Checks:** backend tests: the rate times the area; the minimum wins for a small lawn; a frequency with no rate is left out; no rates gives no plans; weed control from the paving and none without paving or rate; under Bands the plan cost and per visit; `isBandPricing` follows the setting; the patch fills `Per m²` and keeps a chosen `Bands`. Vitest: the card hides the band tile under Per m². By hand: the settings section in Desk.
 
 ## Tests
 
