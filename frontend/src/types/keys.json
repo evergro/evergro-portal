@@ -234,6 +234,19 @@
     "cta",
     "confirmation"
   ],
+  "OfferPackage": [
+    "id",
+    "name",
+    "tagline",
+    "frequency",
+    "visitsPerMonth",
+    "includes",
+    "lines",
+    "perVisit",
+    "perMonth",
+    "monthlyExtra",
+    "isQuote"
+  ],
   "Offer": [
     "slug",
     "isActive",
@@ -246,6 +259,7 @@
     "terms",
     "termsVersion",
     "rewardLabel",
+    "packages",
     "endsOn"
   ],
   "OfferAnswer": [
@@ -263,19 +277,6 @@
   "OfferFlow": [
     "offer",
     "questions"
-  ],
-  "OfferPackage": [
-    "id",
-    "name",
-    "tagline",
-    "frequency",
-    "visitsPerMonth",
-    "includes",
-    "lines",
-    "perVisit",
-    "perMonth",
-    "monthlyExtra",
-    "isQuote"
   ],
   "OfferAddOn": [
     "id",

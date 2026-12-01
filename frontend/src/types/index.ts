@@ -297,6 +297,11 @@ export interface MemberPromo {
 }
 
 // A Campaign's public offer page (spec 024). An unknown or ended offer has only slug and isActive.
+export interface OfferPackage {
+  name: string;
+  summary: string;
+}
+
 export interface Offer {
   slug: string;
   isActive: boolean;
@@ -311,6 +316,8 @@ export interface Offer {
   terms?: string;
   termsVersion?: string | null;
   rewardLabel?: string | null;
+  // The packages in the order they climb, each with what it holds
+  packages?: OfferPackage[];
   endsOn?: string | null;
 }
 

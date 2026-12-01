@@ -60,8 +60,16 @@ def get_offer(slug: str) -> dict:
 		"terms": get_terms(campaign.custom_terms),
 		"termsVersion": get_terms_version(campaign.custom_terms),
 		"rewardLabel": get_reward_label(campaign.custom_reward_type, campaign.custom_reward_value),
+		"packages": get_packages(),
 		"endsOn": str(campaign.custom_end_date) if campaign.custom_end_date else None,
 	}
+
+
+def get_packages() -> list[dict]:
+	"""The packages in the order they climb, so the page shows what every plan holds before any price."""
+	from portal.services.offer_pricing import get_package_items
+
+	return [{"name": row.item_name, "summary": row.description or ""} for row in get_package_items()]
 
 
 def is_running(campaign) -> bool:

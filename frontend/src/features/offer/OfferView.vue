@@ -17,15 +17,16 @@ const support = usePublicSupport();
 const isDetailsOpen = ref(false);
 const isPublic = computed(() => !!offer.data?.isActive && !offer.data.isMembersOnly);
 // The page never scrolls, so the document takes no scrollbar either
-onMounted(() => (document.documentElement.style.overflow = "hidden"));
-onBeforeUnmount(() => (document.documentElement.style.overflow = ""));
+// and the page behind it takes the brand colour, so no white strip shows where a scrollbar would be
+onMounted(() => Object.assign(document.documentElement.style, { overflow: "hidden", background: "var(--color-primary)", scrollbarGutter: "auto" }));
+onBeforeUnmount(() => Object.assign(document.documentElement.style, { overflow: "", background: "", scrollbarGutter: "" }));
 const buttonClass =
   "flex h-12 w-full max-w-sm items-center justify-center gap-2 rounded-xl bg-accent px-6 text-base font-bold text-primary shadow-md shadow-black/25 focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none active:scale-[0.98] md:w-auto md:min-w-64";
 </script>
 
 <template>
   <div class="relative flex h-dvh flex-col overflow-hidden bg-primary text-white" data-testid="offer">
-    <svg class="pointer-events-none absolute -right-48 -bottom-12 w-[46rem] max-w-none opacity-80 md:-right-24" viewBox="0 0 700 300" fill="none" aria-hidden="true">
+    <svg class="pointer-events-none absolute -right-48 -bottom-24 w-[46rem] max-w-none opacity-50 md:-right-24 md:-bottom-12 md:opacity-80" viewBox="0 0 700 300" fill="none" aria-hidden="true">
       <path d="M0 220C150 150 300 290 480 190S650 120 700 150" stroke="#E5D403" stroke-width="10" stroke-linecap="round" />
     </svg>
 
@@ -48,9 +49,24 @@ const buttonClass =
           <p v-if="offer.data.rewardLabel" class="mt-[min(2vh,1rem)] inline-block -rotate-1 rounded-2xl bg-accent px-4 py-1.5 text-[clamp(1.25rem,5.5vw,2.25rem)] font-black text-primary" data-testid="offer-reward">{{ offer.data.rewardLabel }}</p>
           <p v-if="offer.data.offerText" class="mt-[min(2vh,1.25rem)] line-clamp-3 max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-white/80">{{ offer.data.offerText }}</p>
         </div>
-        <div v-if="offer.data.heroImage" class="hidden h-[min(52vh,32rem)] overflow-hidden rounded-[2.5rem] rounded-tl-[6rem] border-4 border-white/15 shadow-2xl shadow-black/30 md:block">
-          <img :src="offer.data.heroImage" :alt="offer.data.headline" class="size-full object-cover" />
+        <div class="hidden md:block" data-testid="offer-packages">
+          <div class="relative overflow-hidden rounded-[2.5rem] rounded-tl-[6rem] border-4 border-white/15 bg-white/[0.06] p-8 shadow-2xl shadow-black/30">
+            <img v-if="offer.data.heroImage" :src="offer.data.heroImage" alt="" class="absolute inset-0 size-full object-cover opacity-25" />
+            <p class="relative text-lg font-black text-accent">Pick the care that fits your lawn</p>
+            <ol class="relative mt-5 space-y-4">
+              <li v-for="(item, index) in offer.data.packages" :key="item.name" class="rounded-2xl bg-primary/70 p-4 ring-1 ring-white/10 backdrop-blur-sm">
+                <div class="flex items-center gap-3">
+                  <span class="h-2 rounded-full bg-accent" :style="{ width: `${2.5 + index * 1.75}rem` }" aria-hidden="true" />
+                  <h2 class="text-xl font-black">{{ item.name }}</h2>
+                </div>
+                <p class="mt-1.5 text-sm leading-5 text-white/75">{{ item.summary }}</p>
+              </li>
+            </ol>
+          </div>
         </div>
+        <ul v-if="offer.data.packages?.length" class="flex flex-wrap gap-2 md:hidden" aria-label="Packages">
+          <li v-for="item in offer.data.packages" :key="item.name" class="rounded-full bg-white/10 px-3 py-1 text-sm font-bold ring-1 ring-white/15">{{ item.name }}</li>
+        </ul>
       </div>
 
       <div v-else-if="offer.data?.isMembersOnly" class="max-w-xl" data-testid="offer-members-only">
@@ -66,8 +82,8 @@ const buttonClass =
       </div>
     </main>
 
-    <footer class="safe-bottom relative z-10 shrink-0 px-4 pt-3 pb-3 md:px-8 md:pb-8">
-      <div class="mx-auto max-w-6xl">
+    <footer class="safe-bottom relative z-10 shrink-0 pt-3 pb-3 md:pb-8">
+      <div class="mx-auto max-w-6xl px-4 md:px-8">
         <router-link v-if="offer.data?.isActive && !offer.data.isMembersOnly" :to="`/offer/${offer.data.slug}/address`" data-testid="offer-cta" :class="buttonClass">{{ offer.data.callToAction }}<AppIcon name="arrow" :size="18" /></router-link>
         <a v-else-if="offer.data?.isMembersOnly" href="/login?redirect-to=/portal" data-testid="offer-login" :class="buttonClass">Log in<AppIcon name="arrow" :size="18" /></a>
         <router-link v-else-if="offer.data" to="/offer/standard/address" data-testid="offer-standard" :class="buttonClass">Get your price without the offer<AppIcon name="arrow" :size="18" /></router-link>
@@ -76,7 +92,8 @@ const buttonClass =
           <template v-else-if="support.whatsapp">
             <a :href="`https://wa.me/${support.whatsapp}`" target="_blank" rel="noopener" class="flex min-h-11 items-center font-bold underline underline-offset-4">WhatsApp us</a>
           </template>
-          <span v-if="isPublic">No contract · Cancel any time</span>
+          <span v-if="isPublic">No contract, cancel any time</span>
+          <span v-if="isPublic && offer.data?.endsOn" class="font-bold text-accent">{{ formatEndsOn(offer.data.endsOn) }}</span>
         </p>
       </div>
     </footer>
