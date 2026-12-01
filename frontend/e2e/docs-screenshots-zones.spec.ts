@@ -24,7 +24,10 @@ function seed(method: string, kwargs: Record<string, unknown> = {}) {
   execFileSync('bench', ['--site', process.env.E2E_SITE ?? 'evergro.local', 'execute', `portal.tests.e2e_seed.${method}`, '--kwargs', JSON.stringify(kwargs)], { cwd: bench, stdio: 'ignore' })
 }
 
-test.afterAll(() => seed('seed_lawn'))
+test.afterAll(() => {
+  seed('clear_route_zone')
+  seed('seed_lawn')
+})
 
 async function shot(page: Page, name: string) {
   mkdirSync(directory, { recursive: true })
