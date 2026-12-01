@@ -29,12 +29,16 @@ def make_unique_code(customer_name: str) -> str:
 
 
 def get_friend_status(referral: dict) -> str:
-	"""Pending, Active, Paused or Ended. Worked out each time, never stored, so it cannot drift."""
+	"""Pending, Active, Paused or Ended. Worked out each time, never stored, so it cannot drift.
+
+	A friend is Active only after paying an invoice and while nothing is overdue (owner, 2026-12-01)."""
 	friend = referral.get("referred_customer")
 	if not friend:
 		return "Pending"
 	if not has_live_subscription(friend):
-		return "Pending" if not has_ever_subscribed(friend) else "Ended"
+		return "Ended" if has_ever_subscribed(friend) else "Pending"
+	if not has_paid_invoice(friend):
+		return "Pending"
 	return "Paused" if has_overdue_invoice(friend) else "Active"
 
 
@@ -49,6 +53,10 @@ def has_live_subscription(customer: str) -> bool:
 
 def has_ever_subscribed(customer: str) -> bool:
 	return bool(frappe.db.exists("Subscription", {"party_type": "Customer", "party": customer}))
+
+
+def has_paid_invoice(customer: str) -> bool:
+	return bool(frappe.db.exists("Sales Invoice", {"customer": customer, "docstatus": 1, "status": "Paid"}))
 
 
 def has_overdue_invoice(customer: str) -> bool:

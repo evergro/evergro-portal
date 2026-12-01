@@ -51,7 +51,7 @@ Settings for the portal, in Desk at `/app/evergro-portal-settings`. One record (
 
 ### Lawn Area Band
 
-A range of lawn sizes in m², with the Subscription Plan to sell for each frequency. `band_label` (the name), `from_area` (included), `to_area` (excluded) and a table `plans` of `frequency` (`Weekly` or `Fortnightly`) and `plan` (Subscription Plan). The plan's cost is the price, so a band with no plan row has no price yet. Bands may not overlap. An Address's `custom_area_band` is the band its `custom_lawn_area` falls in, set when the Address is saved (spec 019).
+A range of lawn sizes in m², with the Subscription Plan to sell for each frequency. `band_label` (the name), `from_area` (included), `to_area` (excluded) and a table `plans` of `frequency` (`Weekly` or `Fortnightly`) and `plan` (Subscription Plan). The plan's cost is the price, so a band with no plan row has no price yet. Bands may not overlap or leave a gap between the smallest and the largest band (the error names the gap), and a band that would open a gap cannot be deleted. Areas outside all bands are quoted by hand. An Address's `custom_area_band` is the band its `custom_lawn_area` falls in, set when the Address is saved (spec 019).
 
 ### Customer Referral
 

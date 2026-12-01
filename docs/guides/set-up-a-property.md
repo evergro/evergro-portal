@@ -40,7 +40,7 @@ The property now shows the plan, with how often the crew comes and the subscript
 A plan's price follows the size of the lawn. Staff define the size bands once.
 
 1. Open **Lawn Area Band** > **Add Lawn Area Band**.
-2. Give it a **Band** name such as `100 to 150 m²`, set **From** (included) and **To** (excluded), in square metres. Bands may not overlap. A lawn no band covers is quoted by hand.
+2. Give it a **Band** name such as `100 to 150 m²`, set **From** (included) and **To** (excluded), in square metres. Bands may not overlap and may not leave a gap: the next band starts where the last one ends, and Save names any gap ("Nothing covers 150 to 200 m²."). A lawn smaller than the smallest band or larger than the largest is quoted by hand.
 3. In **Plans**, add a row for each frequency, **Weekly** and **Fortnightly**, with the **Subscription Plan** to sell. Create the Subscription Plan first. Its cost is the price. Leave the rows out until the band is priced.
 4. Select **Save**.
 
