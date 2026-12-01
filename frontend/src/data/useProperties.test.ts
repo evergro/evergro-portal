@@ -15,6 +15,7 @@ const property: Property = {
   lawnArea: null,
   areaBand: null,
   pavingArea: null,
+  bedsArea: null,
     lawnShapes: [],
     isLawnVerified: false,
     isBandPricing: false,

@@ -1,7 +1,7 @@
 import frappe
 from frappe.rate_limiter import rate_limit
 
-from portal.services import offer_flow, offers, support
+from portal.services import offer_flow, offer_quote, offers, support
 
 
 # Guests see these numbers on the promo pages, so the method is public by design
@@ -23,3 +23,24 @@ def get_offer(slug: str):
 @rate_limit(limit=30, seconds=60)
 def get_offer_flow(slug: str):
 	return offer_flow.get_flow(slug)
+
+
+# The next three are public by design: a guest on a campaign's page checks their area, sees prices and asks us to call
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=30, seconds=60)
+def check_service_area(latitude: float, longitude: float):
+	return offer_quote.check_service_area(latitude, longitude)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=30, seconds=60)
+def get_offer_quote(slug: str, answers, shapes, latitude: float, longitude: float):
+	return offer_quote.get_quote(slug, answers, shapes, {"lat": latitude, "lng": longitude})
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=5, seconds=3600)
+def submit_offer_request(slug: str, details, selection):
+	details = frappe.parse_json(details)
+	selection = frappe.parse_json(selection)
+	return offer_quote.submit_request(slug, details, selection)

@@ -84,6 +84,7 @@ export interface Property {
   lawnArea: number | null;
   areaBand: string | null;
   pavingArea: number | null;
+  bedsArea: number | null;
   // Every shape drawn, so a change starts from them and staff can check them
   lawnShapes: MeasureShape[];
   // Staff checked the measurement. The customer then sees it read only and the server refuses a change
@@ -93,7 +94,7 @@ export interface Property {
 }
 
 export interface MeasureShape {
-  type: "grass" | "paving";
+  type: "grass" | "paving" | "beds";
   path: LatLng[];
 }
 

@@ -23,6 +23,7 @@ ADDRESS_FIELDS = [
 	"custom_lawn_area",
 	"custom_area_band",
 	"custom_paving_area",
+	"custom_beds_area",
 	"custom_lawn_shapes",
 	"custom_lawn_verified",
 ]
@@ -108,6 +109,7 @@ def build_property(address, customer: str) -> dict:
 		lawn_area=address.custom_lawn_area,
 		area_band=address.custom_area_band,
 		paving_area=address.custom_paving_area,
+		beds_area=address.custom_beds_area,
 		lawn_shapes=address.custom_lawn_shapes,
 		is_lawn_verified=address.custom_lawn_verified,
 		is_band_pricing=is_band_pricing(),

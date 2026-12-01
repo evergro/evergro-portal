@@ -15,6 +15,7 @@ const property: Property = {
   lawnArea: 296,
   areaBand: "200 to 300 m²",
   pavingArea: 120,
+  bedsArea: null,
   lawnShapes: [],
   isLawnVerified: false,
   isBandPricing: true,

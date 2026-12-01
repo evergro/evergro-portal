@@ -46,7 +46,7 @@ export function useSetPropertyLocation() {
       ? {
           resourceFetcher: async (params: { property_id: string; latitude: number; longitude: number; shapes: MeasureShape[] }) => {
             const totals = getTotals(params.shapes);
-            return { ...(await getProperty(params.property_id))!, latitude: params.latitude, longitude: params.longitude, lawnShapes: params.shapes, lawnArea: totals.grass || null, pavingArea: totals.paving || null };
+            return { ...(await getProperty(params.property_id))!, latitude: params.latitude, longitude: params.longitude, lawnShapes: params.shapes, lawnArea: totals.grass || null, pavingArea: totals.paving || null, bedsArea: totals.beds || null };
           },
         }
       : {}),

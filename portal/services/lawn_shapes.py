@@ -12,7 +12,7 @@ from frappe import _
 from frappe.utils import flt
 
 SETTINGS = "Evergro Portal Settings"
-TYPES = ("grass", "paving")
+TYPES = ("grass", "paving", "beds")
 MINIMUM_POINTS = 3
 MAXIMUM_POINTS = 200
 MAXIMUM_SHAPES = 50
@@ -53,7 +53,10 @@ def get_totals(shapes: list[dict]) -> dict:
 
 def get_valid_shapes(value) -> list[dict]:
 	"""The shapes as a clean list, or a plain refusal. Each has a type and 3 to 200 points on the map."""
-	shapes = json.loads(value) if isinstance(value, str) else value
+	try:
+		shapes = json.loads(value) if isinstance(value, str) else value
+	except ValueError:
+		shapes = None
 	if not isinstance(shapes, list) or not 1 <= len(shapes) <= MAXIMUM_SHAPES:
 		frappe.throw(_("Draw at least one shape on the map."), InvalidShapes)
 	return [get_valid_shape(shape) for shape in shapes]
@@ -90,3 +93,4 @@ def set_areas_from_shapes(address, method=None) -> None:
 	address.custom_lawn_shapes = json.dumps(shapes)
 	address.custom_lawn_area = totals["grass"]
 	address.custom_paving_area = totals["paving"]
+	address.custom_beds_area = totals["beds"]

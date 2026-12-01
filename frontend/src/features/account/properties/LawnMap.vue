@@ -13,6 +13,7 @@ const action = computed(() => (props.property.isLawnVerified ? "View" : hasShape
 const tiles = computed(() => [
   { label: "Grass", area: props.property.lawnArea, swatch: MEASURE_PALETTE.grass.fill, testId: "lawn-area" },
   { label: "Paving", area: props.property.pavingArea, swatch: MEASURE_PALETTE.paving.fill, testId: "paving-area" },
+  { label: "Garden beds", area: props.property.bedsArea, swatch: MEASURE_PALETTE.beds.fill, testId: "beds-area" },
 ]);
 </script>
 
@@ -29,7 +30,7 @@ const tiles = computed(() => [
       </router-link>
     </div>
 
-    <dl class="mt-3 grid grid-cols-2 gap-3">
+    <dl class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
       <div v-for="tile in tiles" :key="tile.label" class="rounded-2xl bg-primary-soft p-4">
         <dt class="flex items-center gap-2 text-xs font-bold text-primary/60"><span class="size-3 rounded-sm" :style="{ background: tile.swatch }" aria-hidden="true" />{{ tile.label }}</dt>
         <!-- Nothing measured reads as a quiet note, not a figure -->

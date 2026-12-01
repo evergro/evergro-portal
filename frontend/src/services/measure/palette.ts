@@ -6,6 +6,7 @@ import type { MeasureType } from "./shapes";
 export const MEASURE_PALETTE: Record<MeasureType, { label: string; fill: string; stroke: string }> = {
   grass: { label: "Grass", fill: "#3fbf4a", stroke: "#d9ff66" },
   paving: { label: "Paving", fill: "#a8896b", stroke: "#f1e3cf" },
+  beds: { label: "Garden beds", fill: "#b8613a", stroke: "#ffd9c2" },
 };
 
 // The point being drawn and the shape label use the portal's brand colours (index.css --color-primary and --color-accent)

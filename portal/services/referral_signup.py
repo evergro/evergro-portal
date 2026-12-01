@@ -76,11 +76,9 @@ def find_lead(friend: dict) -> str | None:
 	return None
 
 
-def make_lead(friend: dict) -> str:
-	if not frappe.db.exists("CRM Lead Source", LEAD_SOURCE):
-		frappe.get_doc({"doctype": "CRM Lead Source", "source_name": LEAD_SOURCE}).insert(
-			ignore_permissions=True
-		)
+def make_lead(friend: dict, source: str = LEAD_SOURCE) -> str:
+	if not frappe.db.exists("CRM Lead Source", source):
+		frappe.get_doc({"doctype": "CRM Lead Source", "source_name": source}).insert(ignore_permissions=True)
 	first_name, _separator, last_name = friend["name"].partition(" ")
 	lead = frappe.get_doc(
 		{
@@ -89,7 +87,7 @@ def make_lead(friend: dict) -> str:
 			"last_name": last_name,
 			"email": friend["email"],
 			"mobile_no": friend["phone"],
-			"source": LEAD_SOURCE,
+			"source": source,
 		}
 	)
 	lead.insert(ignore_permissions=True)
@@ -102,10 +100,14 @@ def add_lead_note(lead: str, friend: dict, code: str | None) -> None:
 		f"<p>Address: {frappe.utils.escape_html(friend['address'])}, {frappe.utils.escape_html(friend['suburb'])}</p>"
 		f"<p>Visits: {friend['frequency']}</p>"
 	)
+	add_note(lead, _("Referral page"), content)
+
+
+def add_note(lead: str, title: str, content: str) -> None:
 	frappe.get_doc(
 		{
 			"doctype": "FCRM Note",
-			"title": _("Referral page"),
+			"title": title,
 			"content": content,
 			"reference_doctype": "CRM Lead",
 			"reference_docname": lead,

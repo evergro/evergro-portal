@@ -8,12 +8,12 @@ import { formatSquareMetres, MEASURE_TYPES, MINIMUM_POINTS, type MeasureType } f
 // The tools under the map: what to draw (each type with its running total), Add point, undo, finish, delete and save.
 // A bottom sheet with big targets on a phone; a floating bar with the keyboard keys on a laptop.
 // isTapToAdd: a mouse can also click corners; a touch screen only uses Add point at the crosshair.
-const props = defineProps<{ state: EditorState; isVerified: boolean; isSaving: boolean; isTapToAdd: boolean }>();
+const props = withDefaults(defineProps<{ state: EditorState; isVerified: boolean; isSaving: boolean; isTapToAdd: boolean; types?: MeasureType[] }>(), { types: () => MEASURE_TYPES });
 defineEmits<{ type: [type: MeasureType]; add: []; undo: []; finish: []; delete: []; save: [] }>();
 
 const drawing = computed(() => props.state.drawing);
 const isSelected = computed(() => props.state.selected !== null);
-const noun = computed(() => (props.state.type === "grass" ? "grass" : "paving"));
+const noun = computed(() => ({ grass: "grass", paving: "paving", beds: "garden beds" })[props.state.type]);
 
 // The totals include a shape still being drawn once it can close, so the number moves as the customer taps
 const getTotal = (type: MeasureType) => props.state.totals[type] + (drawing.value?.isClosable && drawing.value.type === type ? drawing.value.area : 0);
@@ -36,10 +36,10 @@ const canSave = computed(() => !props.isSaving && !props.state.isPinMovable && (
     aria-label="Measuring tools"
     data-testid="measure-toolbar"
   >
-    <div class="grid grid-cols-2 gap-2 md:gap-3" :role="isVerified ? undefined : 'group'" aria-label="What you are drawing">
+    <div class="grid gap-2 md:gap-3" :class="types.length > 2 ? 'grid-cols-3' : 'grid-cols-2'" :role="isVerified ? undefined : 'group'" aria-label="What you are drawing">
       <component
         :is="isVerified ? 'div' : 'button'"
-        v-for="type in MEASURE_TYPES"
+        v-for="type in types"
         :key="type"
         :type="isVerified ? undefined : 'button'"
         :data-testid="`measure-type-${type}`"
