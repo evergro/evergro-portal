@@ -15,7 +15,7 @@ When a quote is still Open 3, 7 and 14 days after its date, the customer gets a 
 2. In **Quotes**, set **Quote follow-up agent** to the user who phones customers.
 3. Save.
 
-<img src="../images/guides/portal-settings-desk-light.webp" alt="Evergro Portal Settings in Desk scrolled to the Quotes section, with Quote follow-up agent set to e2e-staff@example.com and the help text Gets a ToDo to phone the customer when a quote is still Open 3, 7 and 14 days after its date">
+<img src="../images/guides/portal-settings-desk-light.webp" alt="Evergro Portal Settings in Desk in four sections of two columns: Profile and properties, Payments, Referrals, and Lawns and quotes with Largest lawn 5000 and an empty Quote follow-up agent with its help text Gets a ToDo to phone the customer when a quote is still Open 3, 7 and 14 days after its date">
 
 > **Warning:** With no agent set, no ToDo is made and an Error Log called "Quote follow-up has no agent" appears on each day a quote is due. The emails still go out.
 

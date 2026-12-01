@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatArea, getBandText, hasEnoughCorners } from "./lawnText";
+import { formatArea, getBandText } from "./lawnText";
 
 describe("lawn text", () => {
   it("rounds the area to whole square metres", () => {
@@ -15,10 +15,5 @@ describe("lawn text", () => {
   it("says a hand quote when no band covers the lawn", () => {
     expect(getBandText(null)).toBe("We will quote you by hand");
     expect(getBandText("100 to 150 m²")).toBe("100 to 150 m²");
-  });
-
-  it("needs three corners", () => {
-    expect(hasEnoughCorners(2)).toBe(false);
-    expect(hasEnoughCorners(3)).toBe(true);
   });
 });

@@ -79,7 +79,11 @@ A person's photo never goes to a `Company` customer or through one to a colleagu
 | `Address` | `image` | Attach Image | The property photo. It was on the site before the `custom_` naming rule, so it keeps its name |
 | `Address` | `custom_access_notes` | Small Text | Gate codes, pets, parking. The customer edits it, the crew reads it |
 | `Address` | `custom_latitude`, `custom_longitude` | Float | The map pin of the property |
-| `Address` | `custom_lawn_area` | Float | The drawn lawn, in m² |
+| `Address` | `custom_lawn_area` | Float | All the grass drawn, in m². Worked out from the shapes on save when there are shapes; staff may type it when nothing is drawn |
+| `Address` | `custom_paving_area` | Float, read only | All the paving drawn, in m², for weed control priced per m² of paving |
+| `Address` | `custom_lawn_shapes` | JSON, hidden | Every shape drawn, `[{type, path: [{lat, lng}]}]` with type `grass` or `paving` |
+| `Address` | `custom_lawn_verified` | Check | **Verified by staff**. Once ticked the customer sees the measurement read only and the API refuses their change |
+| `Address` | `custom_lawn_map` | HTML | Where the Address form draws the measuring map. Holds no data |
 | `Address` | `custom_area_band` | Link Lawn Area Band, read only | The size band of the lawn |
 | `Customer` | `custom_referral_code` | Data, unique, read only | The code a customer shares |
 | `Subscription` | `custom_service_address` | Link Address | The property a plan is for. Must be one of the customer's addresses |

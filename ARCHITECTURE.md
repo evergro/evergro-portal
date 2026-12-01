@@ -162,8 +162,8 @@ portal/
 │   │       ├── account-menu-laptop-light.webp
 │   │       ├── account-menu-phone-light.webp
 │   │       ├── account-phone-light.webp
-│   │       ├── address-lawn-fields-desk-light.webp
-│   │       ├── address-lawn-map-desk-light.webp
+│   │       ├── address-measure-desk-light.webp
+│   │       ├── address-property-desk-light.webp
 │   │       ├── billing-date-phone-light.webp
 │   │       ├── billing-date-picker-phone-light.webp
 │   │       ├── card-check-notice-phone-light.webp
@@ -189,6 +189,9 @@ portal/
 │   │       ├── log-out-confirm-laptop-light.webp
 │   │       ├── login-laptop-light.webp
 │   │       ├── login-phone-light.webp
+│   │       ├── measure-laptop-light.webp
+│   │       ├── measure-phone-light.webp
+│   │       ├── measure-verified-phone-light.webp
 │   │       ├── not-found-phone-light.webp
 │   │       ├── not-linked-phone-light.webp
 │   │       ├── notifications-email-phone-light.webp
@@ -203,8 +206,6 @@ portal/
 │   │       ├── properties-laptop-light.webp
 │   │       ├── properties-phone-light.webp
 │   │       ├── property-laptop-light.webp
-│   │       ├── property-lawn-map-laptop-light.webp
-│   │       ├── property-lawn-map-phone-light.webp
 │   │       ├── property-notes-phone-light.webp
 │   │       ├── property-phone-light.webp
 │   │       ├── quote-follow-up-notifications-desk-light.webp
@@ -241,10 +242,11 @@ portal/
 │   │   └── extensions.json
 │   ├── e2e/
 │   │   ├── access.spec.ts
-│   │   ├── address-lawn-map.spec.ts
 │   │   ├── billing-day.spec.ts
 │   │   ├── customers.spec.ts
+│   │   ├── dialog-no-shift.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
+│   │   ├── docs-screenshots-measure.spec.ts
 │   │   ├── docs-screenshots-notifications.spec.ts
 │   │   ├── docs-screenshots-owner-review.spec.ts
 │   │   ├── docs-screenshots-payments.spec.ts
@@ -342,7 +344,10 @@ portal/
 │   │   ├── router/
 │   │   │   └── index.ts
 │   │   ├── services/
+│   │   │   ├── measure/
 │   │   │   ├── api.ts
+│   │   │   ├── clipboard.test.ts
+│   │   │   ├── clipboard.ts
 │   │   │   ├── mockApi.ts
 │   │   │   ├── noMockImports.test.ts
 │   │   │   └── promoApi.ts
@@ -365,12 +370,14 @@ portal/
 │   ├── .mise.toml
 │   ├── auto-imports.d.ts
 │   ├── components.d.ts
+│   ├── forms-tmp.mjs
 │   ├── index.html
 │   ├── package-lock.json
 │   ├── package.json
 │   ├── playwright.config.ts
 │   ├── postcss.config.js
 │   ├── README.md
+│   ├── shot-tmp.mjs
 │   ├── tailwind.config.js
 │   ├── tsconfig.json
 │   └── vite.config.ts
@@ -410,6 +417,7 @@ portal/
 │   │   ├── __init__.py
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── fill_portal_settings_defaults.py
+│   │   ├── move_lawn_outline_to_shapes.py
 │   │   ├── remove_referral_base_url.py
 │   │   ├── set_access_notes_limit.py
 │   │   ├── set_card_check_amount.py
@@ -417,12 +425,14 @@ portal/
 │   │   └── set_password_link_expiry.py
 │   ├── public/
 │   │   ├── css/
+│   │   │   └── lawn_measure.bundle.css
 │   │   ├── images/
 │   │   │   ├── Logo Landscape Black.png
 │   │   │   └── Logo Landscape White.png
 │   │   ├── js/
 │   │   │   ├── address.js
-│   │   │   └── customer_list.js
+│   │   │   ├── customer_list.js
+│   │   │   └── lawn_measure.bundle.ts
 │   │   └── portal/
 │   │       ├── .vite/
 │   │       ├── assets/
@@ -434,6 +444,7 @@ portal/
 │   │   ├── billing_day.py
 │   │   ├── customer.py
 │   │   ├── home.py
+│   │   ├── lawn_shapes.py
 │   │   ├── notifications.py
 │   │   ├── password.py
 │   │   ├── payments.py

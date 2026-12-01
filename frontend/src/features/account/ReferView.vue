@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import AppCard from "@/components/AppCard.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import ThumbPage from "@/components/ThumbPage.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
-import { getFriendBadgeClass, getFriendNote, getRemainingFriends, shareReferral, useReferral } from "@/data/useReferral";
+import { getFriendBadgeClass, getFriendNote, getReferralLink, getRemainingFriends, getSmsShareUrl, getWhatsAppShareUrl, shareReferral, useReferral } from "@/data/useReferral";
+import { copyText } from "@/services/clipboard";
 
 const resource = useReferral();
 const referral = computed(() => resource.data ?? undefined);
 const toast = ref("");
+// Shown only when a copy failed: the link, selected, so the person can copy it by hand
+const manualLink = ref("");
+const manualLinkField = ref<HTMLInputElement>();
 
 const remaining = computed(() => (referral.value ? getRemainingFriends(referral.value) : 0));
 const RADIUS = 52;
@@ -20,12 +24,20 @@ function flash(message: string) {
   window.setTimeout(() => (toast.value = ""), 2000);
 }
 async function copy() {
-  await navigator.clipboard?.writeText(referral.value?.code ?? "");
-  flash("Referral code copied");
+  if (await copyText(referral.value?.code ?? "")) flash("Referral code copied");
+  else showManualCopy(referral.value?.code ?? "");
 }
 async function share() {
   if (!referral.value) return;
-  if ((await shareReferral(referral.value)) === "copied") flash("Referral link copied");
+  const result = await shareReferral(referral.value);
+  if (result === "copied") flash("Referral link copied");
+  if (result === "failed") showManualCopy(getReferralLink(referral.value));
+}
+async function showManualCopy(text: string) {
+  manualLink.value = text;
+  await nextTick();
+  manualLinkField.value?.focus();
+  manualLinkField.value?.select();
 }
 </script>
 
@@ -79,7 +91,17 @@ async function share() {
           <li>It adds up to {{ referral.maxPercent }}% and shows on your next invoice. For homes, not businesses.</li>
         </ul>
       </div>
-      <button type="button" class="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent font-extrabold text-primary active:scale-[0.98]" @click="share"><AppIcon name="arrow" :size="18" />Share your referral link</button>
+      <div class="space-y-2">
+        <button type="button" class="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent font-extrabold text-primary active:scale-[0.98]" @click="share"><AppIcon name="arrow" :size="18" />Share your referral link</button>
+        <div v-if="manualLink" data-testid="refer-manual-copy" class="rounded-2xl border border-primary/10 bg-white p-3">
+          <label for="refer-manual-link" class="text-xs font-bold text-primary">Press and hold to copy</label>
+          <input id="refer-manual-link" ref="manualLinkField" :value="manualLink" readonly class="mt-1 min-h-12 w-full rounded-xl border-primary/15 bg-primary-soft px-3 font-mono text-sm text-primary" @focus="($event.target as HTMLInputElement).select()" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <a data-testid="refer-whatsapp" :href="getWhatsAppShareUrl(referral)" target="_blank" rel="noopener" class="flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-primary/15 bg-white font-bold text-primary"><AppIcon name="message" :size="18" />WhatsApp</a>
+          <a data-testid="refer-sms" :href="getSmsShareUrl(referral)" class="flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-primary/15 bg-white font-bold text-primary"><AppIcon name="phone" :size="18" />SMS</a>
+        </div>
+      </div>
     </div>
     <ToastMessage :message="toast" />
   </ThumbPage>

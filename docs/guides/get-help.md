@@ -22,7 +22,7 @@ A button shows only when its number is filled in. With no WhatsApp number, only 
 
 1. In Desk, open **Company** and select the default company (**Global Defaults** > **Default Company**).
 2. Set **Phone No** for the call button.
-3. Set **WhatsApp number** for the message button, as digits with the country code and no plus or spaces, for example `27829254447`.
+3. Set **WhatsApp number** for the message button, in the **Customer portal** section, as digits with the country code and no plus or spaces, for example `27829254447`.
 4. Save. The portal shows the new numbers on the next page load.
 
 ## 4. If it does not work

@@ -78,13 +78,21 @@ export interface Property {
   lastVisit: string | null;
   plans: PropertyPlan[];
   accessNotes: string | null;
-  // The pin and the lawn drawn on the map, in m². The band is the price band that area falls in
+  // The pin, and the grass and paving drawn on the map, in m². The band is the price band the grass falls in
   latitude: number | null;
   longitude: number | null;
   lawnArea: number | null;
   areaBand: string | null;
-  // The corners of the lawn the customer drew, so a change starts from them
-  lawnOutline: LatLng[] | null;
+  pavingArea: number | null;
+  // Every shape drawn, so a change starts from them and staff can check them
+  lawnShapes: MeasureShape[];
+  // Staff checked the measurement. The customer then sees it read only and the server refuses a change
+  isLawnVerified: boolean;
+}
+
+export interface MeasureShape {
+  type: "grass" | "paving";
+  path: LatLng[];
 }
 
 export interface LatLng {

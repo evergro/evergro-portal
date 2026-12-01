@@ -11,3 +11,4 @@ portal.patches.set_no_billing_day_limit
 portal.patches.set_password_link_expiry
 portal.patches.fill_portal_settings_defaults
 portal.patches.remove_referral_base_url
+portal.patches.move_lawn_outline_to_shapes

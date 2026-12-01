@@ -7,25 +7,27 @@
  "field_order": [
   "profile_section",
   "max_profile_picture_mb",
-  "properties_section",
+  "column_break_profile",
   "max_access_notes_length",
   "payments_section",
   "card_check_amount",
+  "column_break_payments",
   "billing_day_change_interval_days",
   "referrals_section",
   "referral_percent_per_friend",
   "referral_percent_cap",
+  "column_break_referrals",
   "referral_item_group",
   "lawns_section",
   "max_lawn_area",
-  "quotes_section",
+  "column_break_lawns",
   "quote_follow_up_agent"
  ],
  "fields": [
   {
    "fieldname": "profile_section",
    "fieldtype": "Section Break",
-   "label": "Profile"
+   "label": "Profile and properties"
   },
   {
    "default": "5",
@@ -37,9 +39,8 @@
    "reqd": 1
   },
   {
-   "fieldname": "properties_section",
-   "fieldtype": "Section Break",
-   "label": "Properties"
+   "fieldname": "column_break_profile",
+   "fieldtype": "Column Break"
   },
   {
    "default": "500",
@@ -63,6 +64,10 @@
    "label": "Card check amount",
    "non_negative": 1,
    "reqd": 1
+  },
+  {
+   "fieldname": "column_break_payments",
+   "fieldtype": "Column Break"
   },
   {
    "default": "0",
@@ -97,6 +102,10 @@
    "reqd": 1
   },
   {
+   "fieldname": "column_break_referrals",
+   "fieldtype": "Column Break"
+  },
+  {
    "description": "Items in this group are the standard visit (mow, edge, blow). Only they are discounted. Add-ons are not.",
    "fieldname": "referral_item_group",
    "fieldtype": "Link",
@@ -106,7 +115,7 @@
   {
    "fieldname": "lawns_section",
    "fieldtype": "Section Break",
-   "label": "Lawns"
+   "label": "Lawns and quotes"
   },
   {
    "default": "5000",
@@ -118,9 +127,8 @@
    "reqd": 1
   },
   {
-   "fieldname": "quotes_section",
-   "fieldtype": "Section Break",
-   "label": "Quotes"
+   "fieldname": "column_break_lawns",
+   "fieldtype": "Column Break"
   },
   {
    "description": "Gets a ToDo to phone the customer when a quote is still Open 3, 7 and 14 days after its date.",
@@ -132,7 +140,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-01 14:00:00.000000",
+ "modified": "2026-12-01 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

@@ -159,9 +159,20 @@ fixtures = [
 					"Address-custom_longitude",
 					"Address-custom_lawn_area",
 					"Address-custom_area_band",
-					"Address-custom_lawn_outline",
+					"Address-custom_paving_area",
+					"Address-custom_lawn_shapes",
 					"Address-custom_lawn_verified",
 					"Address-custom_lawn_map",
+					"Address-custom_property_section",
+					"Address-custom_property_column",
+					"Address-custom_lawn_map_section",
+					"Address-custom_pin_section",
+					"Address-custom_pin_column",
+					"Customer-custom_portal_section",
+					"Customer-custom_portal_column",
+					"Customer-custom_portal_users_section",
+					"Company-custom_portal_section",
+					"Company-custom_portal_column",
 					"Company-custom_whatsapp",
 				],
 			]
@@ -322,5 +333,10 @@ doc_events["Paystack Customer Authorization"] = {"on_update": "portal.services.p
 # Every plan says how often the crew comes, for the visit budget and the portal's frequency (spec 008)
 doc_events["Subscription Plan"] = {"validate": "portal.services.visit_budget.validate_visits_per_month"}
 doc_events["Sales Invoice"] = {"before_validate": "portal.services.billing_day.apply_billing_day"}
-# The address is in the band its lawn area falls in (spec 019)
-doc_events["Address"] = {"validate": "portal.services.area_pricing.set_area_band"}
+# The drawn shapes give the lawn and paving areas, and the lawn area gives the band (spec 019)
+doc_events["Address"] = {
+	"validate": [
+		"portal.services.lawn_shapes.set_areas_from_shapes",
+		"portal.services.area_pricing.set_area_band",
+	]
+}

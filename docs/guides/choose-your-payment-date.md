@@ -37,7 +37,7 @@ The picker is disabled and a short note shows under it:
 
 ## 5. For staff
 
-On the **Customer** form in Desk, the field **Billing day** (1 to 28, or 31 for the last day of the month) sets the day, with no limits, and does not use up the customer's one change. When a subscription raises a new **Sales Invoice** for a customer with a billing day, the invoice's **Due Date** and its payment schedule are the next billing day on or after the posting date, whatever the **Days Until Due** of the subscription says. Subscriptions keep their own periods and invoice dates. Without a billing day nothing changes.
+On the **Customer** form in Desk, on the **Portal Users** tab under **Portal**, the field **Billing day** (1 to 28, or 31 for the last day of the month) sets the day, with no limits, and does not use up the customer's one change. When a subscription raises a new **Sales Invoice** for a customer with a billing day, the invoice's **Due Date** and its payment schedule are the next billing day on or after the posting date, whatever the **Days Until Due** of the subscription says. Subscriptions keep their own periods and invoice dates. Without a billing day nothing changes.
 
 ## 6. Related pages
 

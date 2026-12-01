@@ -40,27 +40,36 @@ On a phone each property is a card with:
 
 A property without a plan says **No plan on this property**, with a **Contact us** link to Support. To change a plan, contact us.
 
-<img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, the last visit date, Your plans with Weekly Lawn Care R800 and Monthly Garden Care R600 both Active, the Access notes card with an Edit button, and the Lawn and pin card with two tiles, Lawn 120 m² and Size band 100 to 150 m², and a Change button">
+<img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, the last visit date, Your plans with Weekly Lawn Care R800 and Monthly Garden Care R600 both Active, the Access notes card with an Edit button, and the Lawn and paving card with the tiles Grass 120 m², Paving Not measured yet and Size band 100 to 150 m², and a Change button">
 
-<img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop: the lawn photo across the top, 24 Jacaranda Lane over Johannesburg, Your plans on the left with both plans Active, and on the right the Access notes card and the Lawn and pin card with the tiles Lawn 120 m² and Size band 100 to 150 m²">
+<img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop: the lawn photo across the top, 24 Jacaranda Lane over Johannesburg, Your plans on the left with both plans Active, and on the right the Access notes card and the Lawn and paving card with the tiles Grass 120 m², Paving Not measured yet and Size band 100 to 150 m²">
 
 > **Note:** A property you cannot open says **We couldn’t find that property.** This also shows for a link to someone else's property.
 
 ## 4. Tell the crew how to get in
 
-**Lawn and pin** records where the property is and how big its lawn is. The area puts the property in a size band, which sets the price of a plan. Staff define the bands, see [Set up a property](set-up-a-property.md).
+**Lawn and paving** shows how much grass and paving the property has. The grass puts the property in a size band, which sets the price of a plan; the paving prices weed control. Staff define the bands, see [Set up a property](set-up-a-property.md).
 
-1. Select **Measure** (or **Change** when a lawn is already saved, which opens the map with the saved lawn drawn) on **Lawn and pin**. Three steps show at the top, **Place the pin**, **Tap the corners** and **Save**, with the one you are on marked in yellow and a hint under them.
-2. Drag the pin onto the property. Tap each corner of the lawn on the satellite map, one after another, with a short pause between taps (two quick taps zoom the map). The badge on the map counts the corners, then shows the area as you draw. **Undo last corner** removes the last corner and **Clear all** starts again. You can also drag a corner to move it.
-3. Select **Save lawn**. You see **Lawn saved**, the area and the size band. With no band for that size the card says **We will quote you by hand**. On a laptop the card spans the page while you draw.
+1. Select **Measure** (or **Change** when something is already drawn) on **Lawn and paving**. The map opens full screen (`/portal/account/properties/<address>/measure`), with **Search for an address** at the top and the tools at the bottom.
+2. Type the street in **Search for an address** and pick it from the list. The satellite map jumps there and puts the pin on it.
+3. **Grass** is selected. Tap the map at each corner of a lawn, one after another, with a short pause between taps (two quick taps zoom the map). Tap the first point again, or select **Finish**, to close the shape. Its area shows on the map and in the **Grass** total. **Undo** takes the last point off.
+4. Draw the back lawn the same way. Then select **Paving** and draw the driveway and paths. Paving is brown, grass is green, and each has its own total.
+5. To change a shape, tap it: drag a corner, select **Grass** or **Paving** to change its type, or **Delete** it.
+6. Select **Save**. You are back on the property with **Lawn saved**, both areas and the size band. With no band for that size the card says **We will quote you by hand**.
 
-<img src="../images/guides/property-lawn-map-phone-light.webp" alt="The Lawn and pin card on a phone while drawing: the steps Place the pin and Tap the corners ticked and Save marked in yellow, the hint Looks right? Save your lawn., a satellite map with the red pin inside a green lawn outline with a yellow edge, and a badge saying 120 m² in the top left corner">
+On a laptop the keys work too: **Enter** finishes a shape, **Backspace** takes the last point off and **Esc** drops the shape you are drawing.
 
-<img src="../images/guides/property-lawn-map-laptop-light.webp" alt="The Lawn and pin card on a laptop, across the whole page while drawing: the three steps, a large satellite map with the pin and the outlined lawn and the badge 120 m², and under it the buttons Undo last corner, Clear all, Cancel and Save lawn">
+<img src="../images/guides/measure-phone-light.webp" alt="Measuring full screen on a phone: the close button, Measure your lawn and an address search at the top, a satellite map with a green grass shape and a brown paving shape, each with its area in a white label, and at the bottom the Grass and Paving totals, a hint, Undo, Finish, Delete and Save">
 
-> **Note:** If the map does not load, the card says **The map could not load. Please try again.** If Google refuses the site's key it says **The map is not available right now. Please contact us.**, and the browser console names the Google Cloud setting to check (the key's website restrictions, and the Maps JavaScript and Geocoding APIs). Staff check the lawn on the Address in Desk, see [Set up a property](set-up-a-property.md#5-check-the-lawn-the-customer-drew).
+<img src="../images/guides/measure-laptop-light.webp" alt="Measuring full screen on a laptop: the address search at the top right, two grass shapes and a paving shape on the satellite map, and a floating toolbar with the Grass and Paving totals, Undo, Finish, Delete, the keys Enter, Backspace and Esc, and Save">
 
-An area above the limit in **Evergro Portal Settings** (**Largest lawn**, 5,000 m² to start) is refused.
+Once staff have checked the measurement it is locked. The card says **Verified by Evergro** and **View** opens the map read only with "Verified by Evergro. Contact us to change it."
+
+<img src="../images/guides/measure-verified-phone-light.webp" alt="A verified measurement on a phone: the shapes on the satellite map with their areas, the Grass and Paving totals, and the note Verified by Evergro. Contact us to change it.">
+
+> **Note:** If the map does not load, the screen says **The map could not load. Please try again.** If Google refuses the site's key it says **The map is not available right now. Please contact us.**, and the browser console names the Google Cloud setting to check (the key's website restrictions, and Maps JavaScript API, Places API (New) and Geocoding API).
+
+More than the limit in **Evergro Portal Settings** (**Largest lawn**, 5,000 m² to start) of grass or of paving is refused.
 
 **Access notes** are for gate codes, pets and where to park. The crew reads them before every visit.
 

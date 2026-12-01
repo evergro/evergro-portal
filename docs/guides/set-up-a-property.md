@@ -48,21 +48,23 @@ A plan's price follows the size of the lawn. Staff define the size bands once.
 
 <img src="../images/guides/lawn-area-band-desk-light.webp" alt="The Lawn Area Band 150 to 200 m² in Desk: From 150, To 200, and under Prices a Plans table with Weekly set to Weekly Lawn Care R800 and Fortnightly set to Monthly Garden Care R600">
 
-An Address gets its band when it is saved, from **Lawn area (m²)**. The customer sets the pin and the lawn in the portal, see [See your properties](see-your-properties.md). Staff may also type **Latitude**, **Longitude** and **Lawn area** on the Address.
+An Address gets its band when it is saved, from **Lawn area (m²)**. The customer draws the grass and paving in the portal, see [See your properties](see-your-properties.md), or staff draw them on the Address. With shapes drawn, **Lawn area** and **Paving area** are worked out from them on save. With nothing drawn, staff may type **Lawn area**.
 
-## 5. Check the lawn the customer drew
+## 5. Measure or check the lawn and paving
 
-The Address form in Desk shows the lawn fields under **Access Notes**: **Latitude**, **Longitude**, **Lawn area (m²)**, **Area band** (worked out on save) and **Verified by staff**. Under them a satellite map shows the customer's pin and the outline of the lawn they drew.
+The Address form in Desk has a **Lawn and property** section with the same measuring map as the portal: an address search, **Grass** and **Paving** with their totals, **Undo**, **Finish** and **Delete shape**, across the whole form.
 
-1. Open the customer's **Address**.
-2. Look at the map. If the pin or the outline is wrong, drag the pin, drag a corner, or click the map to add a corner. **Latitude**, **Longitude** and **Lawn area** change to match.
-3. Tick **Verified by staff** and select **Save**. The band follows the area.
+1. Open the customer's **Address** and scroll to **Lawn and property**, under the address. It holds the property photo and access notes, then **Lawn area**, **Paving area**, **Area band** and **Verified by staff**. **Lawn map** follows across the whole form, and **Map pin** (folded) holds the latitude and longitude.
 
-<img src="../images/guides/address-lawn-fields-desk-light.webp" alt="The Address E2E Schedule Customer-Billing in Desk with Access Notes, Latitude -26.1076, Longitude 28.0567, Lawn area 120.0, Area band 100 to 150 m² and an unticked Verified by staff check box">
+<img src="../images/guides/address-property-desk-light.webp" alt="The Lawn and property section of an Address in Desk: Access Notes on the left; Lawn area 296, Paving area 120, Area band and the unticked Verified by staff check box on the right, with their help text">
 
-<img src="../images/guides/address-lawn-map-desk-light.webp" alt="Further down the same Address: the Verified by staff check box and its help text, then a satellite map with the red pin inside the rectangular lawn outline, its corners shown as handles">
+2. Check the shapes the customer drew, or draw them yourself: click the map at each corner, then click the first point, **Finish** or press **Enter**. Select **Grass** or **Paving** first. Click a shape to drag its corners, change its type or delete it. **Backspace** takes the last point off and **Esc** drops the shape you are drawing.
+3. Select **Open full screen** for more room, and **Close full screen** to go back.
+4. Tick **Verified by staff** and select **Save**. **Lawn area** and **Paving area** are worked out from the shapes and the band follows the grass.
 
-When the customer saves a new pin or lawn in the portal, **Verified by staff** is cleared, so check it again. With no pin yet the map says **The customer has not placed a pin yet.** Only Sales Users and System Managers get the map key.
+<img src="../images/guides/address-measure-desk-light.webp" alt="The Lawn and property section of an Address in Desk: the address search and Open full screen, a satellite map with a green grass shape and a brown paving shape and their areas, and under it Grass and Paving with their totals, Undo, Finish and Delete shape">
+
+Once **Verified by staff** is ticked the customer sees the measurement read only, and the portal refuses a change with "Verified by Evergro. Contact us to change it." Staff can still change it here, and saving keeps it verified. Untick it to let the customer measure again. Only Sales Users and System Managers get the map key.
 
 ## 6. Related pages
 

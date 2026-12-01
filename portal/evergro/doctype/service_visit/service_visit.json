@@ -5,6 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "details_tab",
   "customer",
   "address",
   "subscription",
@@ -25,12 +26,15 @@
   "team_note",
   "tasks_section",
   "tasks",
+  "photos_tab",
   "photos_section",
   "before_photo",
   "column_break_photos",
   "after_photo",
+  "crew_tab",
   "crew_section",
   "crew",
+  "budget_section",
   "visit_revenue",
   "target_rate",
   "budgeted_hours",
@@ -40,6 +44,11 @@
   "revenue_per_man_hour"
  ],
  "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
   {
    "fieldname": "customer",
    "fieldtype": "Link",
@@ -54,7 +63,9 @@
    "fieldtype": "Link",
    "label": "Property",
    "options": "Address",
-   "reqd": 1
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
   },
   {
    "description": "Ties the visit to what the customer buys. Used for the budgeted hours.",
@@ -109,14 +120,14 @@
    "label": "Outcome"
   },
   {
-   "depends_on": "eval:['Skipped','Rescheduled'].includes(doc.status)",
+   "depends_on": "eval:[\"Skipped\", \"Rescheduled\"].includes(doc.status)",
    "fieldname": "reason",
    "fieldtype": "Small Text",
    "label": "Reason",
    "mandatory_depends_on": "eval:['Skipped','Rescheduled'].includes(doc.status)"
   },
   {
-   "depends_on": "eval:doc.status=='Rescheduled'",
+   "depends_on": "eval:doc.status == \"Rescheduled\"",
    "fieldname": "rescheduled_to",
    "fieldtype": "Link",
    "label": "Rescheduled to",
@@ -167,9 +178,14 @@
    "options": "Service Visit Task"
   },
   {
+   "fieldname": "photos_tab",
+   "fieldtype": "Tab Break",
+   "label": "Photos"
+  },
+  {
    "fieldname": "photos_section",
    "fieldtype": "Section Break",
-   "label": "Photos"
+   "label": "Before and after"
   },
   {
    "fieldname": "before_photo",
@@ -186,15 +202,26 @@
    "label": "After photo"
   },
   {
+   "fieldname": "crew_tab",
+   "fieldtype": "Tab Break",
+   "label": "Crew and budget"
+  },
+  {
    "fieldname": "crew_section",
    "fieldtype": "Section Break",
-   "label": "Crew and budget"
+   "label": "Crew"
   },
   {
    "fieldname": "crew",
    "fieldtype": "Table",
    "label": "Crew",
    "options": "Service Visit Crew Member"
+  },
+  {
+   "fieldname": "budget_section",
+   "fieldtype": "Section Break",
+   "label": "Budget",
+   "description": "Worked out from the plan and the crew hours. Staff only: the customer never sees these."
   },
   {
    "description": "The price of one visit: the plan's rate times quantity, divided by its visits per month.",
@@ -244,7 +271,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-28 12:00:00.000000",
+ "modified": "2026-12-01 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Service Visit",
@@ -270,7 +297,7 @@
  ],
  "row_format": "Dynamic",
  "show_title_field_in_link": 0,
- "sort_field": "modified",
+ "sort_field": "scheduled_date",
  "sort_order": "DESC",
  "states": [],
  "title_field": "customer",

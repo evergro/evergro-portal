@@ -1,0 +1,52 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { PlaceSearch } from "./places";
+
+const location = (lat: number, lng: number) => ({ toJSON: () => ({ lat, lng }) });
+// Google's Geocoder is a class, so the fake is one too
+const geocoder = (result: unknown) =>
+  class {
+    geocode = () => (result instanceof Error ? Promise.reject(result) : Promise.resolve(result));
+  };
+
+function fakeMaps({ suggestions = vi.fn(), searchByText = vi.fn(), geocode = geocoder({ results: [] }) } = {}) {
+  return { places: { AutocompleteSessionToken: vi.fn(), AutocompleteSuggestion: { fetchAutocompleteSuggestions: suggestions }, Place: { searchByText } }, Geocoder: geocode };
+}
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("PlaceSearch", () => {
+  it("suggests South African addresses from Places", async () => {
+    const suggestions = vi.fn().mockResolvedValue({ suggestions: [{ placePrediction: { text: { toString: () => "12 Main Road, Fourways" } } }] });
+    const search = new PlaceSearch(fakeMaps({ suggestions }));
+    expect((await search.getSuggestions("12 Main"))[0].text).toBe("12 Main Road, Fourways");
+    expect(suggestions.mock.calls[0][0]).toMatchObject({ input: "12 Main", includedRegionCodes: ["za"] });
+  });
+
+  it("waits for three letters", async () => {
+    const suggestions = vi.fn();
+    expect(await new PlaceSearch(fakeMaps({ suggestions })).getSuggestions("12")).toEqual([]);
+    expect(suggestions).not.toHaveBeenCalled();
+  });
+
+  it("finds typed text with Places Text Search", async () => {
+    const searchByText = vi.fn().mockResolvedValue({ places: [{ location: location(-26.0, 28.0), viewport: null }] });
+    expect(await new PlaceSearch(fakeMaps({ searchByText })).findPlace("Fourways")).toEqual({ location: { lat: -26.0, lng: 28.0 }, viewport: null });
+  });
+
+  it("falls back to geocoding when Places is not enabled, and stops asking Places", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const suggestions = vi.fn().mockRejectedValue(new Error("API not enabled"));
+    const searchByText = vi.fn();
+    const geocode = geocoder({ results: [{ geometry: { location: location(-26.1, 28.1), viewport: null } }] });
+    const search = new PlaceSearch(fakeMaps({ suggestions, searchByText, geocode }));
+    expect(await search.getSuggestions("Fourways")).toEqual([]);
+    expect(await search.findPlace("Fourways")).toEqual({ location: { lat: -26.1, lng: 28.1 }, viewport: null });
+    expect(searchByText).not.toHaveBeenCalled();
+  });
+
+  it("finds nothing, without throwing, when neither service answers", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const search = new PlaceSearch(fakeMaps({ searchByText: vi.fn().mockRejectedValue(new Error("no")), geocode: geocoder(new Error("REQUEST_DENIED")) }));
+    expect(await search.findPlace("Nowhere")).toBeNull();
+  });
+});
