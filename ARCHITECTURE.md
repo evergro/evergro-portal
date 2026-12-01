@@ -413,6 +413,7 @@ portal/
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── fill_portal_settings_defaults.py
 │   │   ├── move_lawn_outline_to_shapes.py
+│   │   ├── queue_front_images.py
 │   │   ├── remove_referral_base_url.py
 │   │   ├── set_access_notes_limit.py
 │   │   ├── set_card_check_amount.py
@@ -435,6 +436,7 @@ portal/
 │   │   ├── area_pricing.py
 │   │   ├── billing_day.py
 │   │   ├── customer.py
+│   │   ├── front_image.py
 │   │   ├── home.py
 │   │   ├── lawn_shapes.py
 │   │   ├── naming.py
@@ -477,6 +479,7 @@ portal/
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_email_dark_mode.py
 │   │   ├── test_fixtures.py
+│   │   ├── test_front_image.py
 │   │   ├── test_home.py
 │   │   ├── test_naming.py
 │   │   ├── test_notifications.py
@@ -550,6 +553,7 @@ portal/
 │   ├── 020-quote-follow-up.md
 │   ├── 021-route-zones-and-visits.md
 │   ├── 022-record-naming.md
+│   ├── 023-property-front-image.md
 │   ├── _template.md
 │   ├── data-model.md
 │   └── README.md

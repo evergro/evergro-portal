@@ -350,3 +350,5 @@ doc_events["Customer"]["autoname"] = "portal.services.naming.name_customer"
 doc_events["Lead"]["autoname"] = "portal.services.naming.name_lead"
 doc_events["CRM Lead"] = {"autoname": "portal.services.naming.name_crm_lead"}
 doc_events["Address"]["autoname"] = "portal.services.naming.name_address"
+# A picture of the front of the property, refreshed when its location changes (spec 023)
+doc_events["Address"]["on_update"] = "portal.services.front_image.queue_front_image"

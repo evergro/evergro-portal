@@ -30,6 +30,7 @@ The goal of every spec is the one in `AGENTS.md`: a customer sees when the crew 
 | 020 | [Quote follow-up](020-quote-follow-up.md) | none (Desk) | none | Done |
 | 021 | [Route zones and visits from subscriptions](021-route-zones-and-visits.md) | none (Desk); visits show on `ScheduleView` | 006, 019 | Done (Phase 1) |
 | 022 | [Record naming](022-record-naming.md) | none (Desk) | none | Done (Phase 1, dev) |
+| 023 | [Property front image](023-property-front-image.md) | the photo on `PropertiesView` and `PropertyView` | 008, 019 | Done (Phase 1); needs Google billing |
 
 Spec 006 comes before 005 because Home reads visits.
 
