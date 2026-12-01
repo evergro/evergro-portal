@@ -22,6 +22,7 @@ FIELDS = (
 	"custom_terms",
 	"custom_reward_type",
 	"custom_reward_value",
+	"custom_referral_percent",
 )
 
 
@@ -59,7 +60,7 @@ def get_offer(slug: str) -> dict:
 		"callToAction": campaign.custom_call_to_action or _("Get my price"),
 		"terms": get_terms(campaign.custom_terms),
 		"termsVersion": get_terms_version(campaign.custom_terms),
-		"rewardLabel": get_reward_label(campaign.custom_reward_type, campaign.custom_reward_value),
+		"rewardLabel": get_campaign_reward_label(campaign),
 		"packages": get_packages(),
 		"endsOn": str(campaign.custom_end_date) if campaign.custom_end_date else None,
 	}
@@ -83,11 +84,23 @@ def get_public_image(url: str | None) -> str | None:
 	return url if url and not url.startswith("/private/") else None
 
 
+REFERRAL_DISCOUNT = "Referral discount"
+
+
+def get_campaign_reward_label(campaign) -> str | None:
+	"""A referral campaign's reward is its percent per friend, the others use the reward value."""
+	if campaign.custom_reward_type == REFERRAL_DISCOUNT:
+		return get_reward_label(REFERRAL_DISCOUNT, campaign.custom_referral_percent)
+	return get_reward_label(campaign.custom_reward_type, campaign.custom_reward_value)
+
+
 def get_reward_label(reward_type: str | None, value: float | None) -> str | None:
 	if reward_type == "Discount %" and value:
 		return _("{0}% off").format(f"{value:g}")
 	if reward_type == "Fixed price" and value:
 		return _("{0} a visit").format(fmt_money(value, precision=0, currency="ZAR"))
+	if reward_type == REFERRAL_DISCOUNT and value:
+		return _("{0}% off for every friend who joins").format(f"{value:g}")
 	if reward_type == "Free first cut":
 		return _("First cut free")
 	if reward_type == "Customer group":

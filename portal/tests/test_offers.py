@@ -2,7 +2,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
-from portal.services.offers import get_offer, get_reward_label
+from portal.services.offers import get_campaign_reward_label, get_offer, get_reward_label
 from portal.tests.utils import get_type_keys
 
 
@@ -60,3 +60,17 @@ class TestOffer(FrappeTestCase):
 			self.assertTrue(api_get_offer("test-guest")["isActive"])
 		finally:
 			frappe.set_user("Administrator")
+
+
+class TestReferralReward(FrappeTestCase):
+	def test_a_referral_campaign_labels_its_percent_per_friend(self):
+		campaign = frappe._dict(
+			custom_reward_type="Referral discount", custom_referral_percent=10, custom_reward_value=0
+		)
+		self.assertEqual(get_campaign_reward_label(campaign), "10% off for every friend who joins")
+
+	def test_another_reward_type_ignores_the_referral_percent(self):
+		campaign = frappe._dict(
+			custom_reward_type="Discount %", custom_referral_percent=10, custom_reward_value=25
+		)
+		self.assertEqual(get_campaign_reward_label(campaign), "25% off")

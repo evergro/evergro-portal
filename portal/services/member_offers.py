@@ -47,7 +47,7 @@ def get_card(campaign: str) -> dict:
 		"name": values.campaign_name or campaign,
 		"headline": values.custom_headline or values.campaign_name or campaign,
 		"offerText": values.custom_offer_text or "",
-		"rewardLabel": offers.get_reward_label(values.custom_reward_type, values.custom_reward_value),
+		"rewardLabel": offers.get_campaign_reward_label(values),
 		"callToAction": values.custom_call_to_action or _("Yes please"),
 		"deals": [
 			row.label

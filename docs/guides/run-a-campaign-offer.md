@@ -7,7 +7,7 @@ Staff set up an offer on an ERPNext **Campaign**. It gets its own public page, `
 
 1. In Desk open **Campaign** (the readable name stays in Desk; only the page address is random) (`/app/campaign`) and click **+ Add Campaign**.
 2. Under **Offer page** fill **Page address** (leave it empty: a long random address is made when you save, so nobody can guess the offer's page from its name. You can type your own, but anyone who guesses it can open the page), **Starts on** and **Ends on** (empty means always on), **Headline**, **Offer text**, a public **Hero image** and the **Button text** ("Get my price" when empty).
-3. Under **Reward** choose the **Reward type** and its value. **Referral discount per friend** and **Referral discount cap** apply to friends who sign up through this campaign.
+3. Under **Reward** choose the **Reward type** and its value. For a referral campaign choose **Referral discount**: **Referral discount per friend** and **Referral discount cap** then appear, and apply to friends who sign up through this campaign. Make one campaign for referrals and set them there. Other reward types do not show these two fields.
 4. Save and open `/offer/<page address>`. The button opens WhatsApp with the offer named, or phones the office when no WhatsApp number is set.
 
 ![The offer page on a phone: the campaign name, a big headline, the reward in yellow, the offer text and a yellow Get my price button](../images/guides/offer-phone-light.webp)
