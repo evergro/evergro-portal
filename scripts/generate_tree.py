@@ -2,6 +2,7 @@
 """Print the file tree, write it into ARCHITECTURE.md, or check that it is current."""
 
 import argparse
+import subprocess
 import sys
 from pathlib import Path
 
@@ -13,28 +14,45 @@ TEMPLATE_ONLY = {"init_app.py", "TEMPLATE.md"}
 MAX_DEPTH = 4
 
 
-def get_entries(directory: Path) -> list[Path]:
+def get_paths_git_keeps() -> set[Path]:
+	"""Every file git tracks or would add, and their folders, so runtime files that git ignores (locks, caches, build output) stay out of the tree."""
+	output = subprocess.run(
+		["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+		cwd=ROOT,
+		capture_output=True,
+		check=True,
+		text=True,
+	).stdout
+	paths = set()
+	for name in filter(None, output.split("\0")):
+		path = ROOT / name
+		paths.add(path)
+		paths.update(path.parents)
+	return paths
+
+
+def get_entries(directory: Path, kept_paths: set[Path]) -> list[Path]:
 	entries = [
 		path
 		for path in directory.iterdir()
-		if path.name not in IGNORED | TEMPLATE_ONLY and path.name != ".gitkeep"
+		if path in kept_paths and path.name not in IGNORED | TEMPLATE_ONLY and path.name != ".gitkeep"
 	]
 	return sorted(entries, key=lambda path: (path.is_file(), path.name.lower()))
 
 
-def build_lines(directory: Path, prefix: str = "", depth: int = 1) -> list[str]:
+def build_lines(directory: Path, kept_paths: set[Path], prefix: str = "", depth: int = 1) -> list[str]:
 	lines = []
-	entries = get_entries(directory)
+	entries = get_entries(directory, kept_paths)
 	for index, path in enumerate(entries):
 		is_last = index == len(entries) - 1
 		lines.append(f"{prefix}{'└── ' if is_last else '├── '}{path.name}{'/' if path.is_dir() else ''}")
 		if path.is_dir() and depth < MAX_DEPTH:
-			lines += build_lines(path, prefix + ("    " if is_last else "│   "), depth + 1)
+			lines += build_lines(path, kept_paths, prefix + ("    " if is_last else "│   "), depth + 1)
 	return lines
 
 
 def get_tree() -> str:
-	return "\n".join([f"{ROOT.name}/", *build_lines(ROOT)])
+	return "\n".join([f"{ROOT.name}/", *build_lines(ROOT, get_paths_git_keeps())])
 
 
 def get_architecture_with_tree() -> str:
