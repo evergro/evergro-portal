@@ -46,6 +46,16 @@ Settings for the portal, in Desk at `/app/evergro-portal-settings`. One record (
 | :--- | :--- | :--- |
 | `max_profile_picture_mb` | The largest profile picture a customer may upload, in MB | 5 until someone saves another value. Frappe's own **Max File Size** (25 MB) is too big for a photo |
 | `max_access_notes_length` | The most characters in a property's access notes | 500 until someone saves another value |
+| `max_lawn_area` | The largest lawn a customer may draw, in m² | 5000 (spec 019) |
+| `referral_base_url`, `referral_percent_per_friend`, `referral_percent_cap`, `referral_item_group` | The referral link, the discount for each active friend (10), the most discount (100) and the Item Group of the standard visit items | The group has no default: until staff set it, no referral discount is applied (spec 010) |
+
+### Lawn Area Band
+
+A range of lawn sizes in m², with the Subscription Plan to sell for each frequency. `band_label` (the name), `from_area` (included), `to_area` (excluded) and a table `plans` of `frequency` (`Weekly` or `Fortnightly`) and `plan` (Subscription Plan). The plan's cost is the price, so a band with no plan row has no price yet. Bands may not overlap. An Address's `custom_area_band` is the band its `custom_lawn_area` falls in, set when the Address is saved (spec 019).
+
+### Customer Referral
+
+One friend a customer referred: `referrer`, `referred_name`, `referred_customer` (a friend can be referred once) and `status` (`Pending` or `Signed up`, set from `referred_customer`). The friend's current state and the discount are worked out, not stored (spec 010).
 
 ### Customer Notification Setting
 
@@ -68,6 +78,10 @@ A person's photo never goes to a `Company` customer or through one to a colleagu
 | `Subscription Plan` | `custom_visits_per_month` | Int, required, at least 1 | Visits one unit of the plan gives each month: the visit budget and the frequency customers see. Checked on save (`validate_visits_per_month` in `visit_budget.py`), because Frappe's required check lets 0 through |
 | `Address` | `image` | Attach Image | The property photo. It was on the site before the `custom_` naming rule, so it keeps its name |
 | `Address` | `custom_access_notes` | Small Text | Gate codes, pets, parking. The customer edits it, the crew reads it |
+| `Address` | `custom_latitude`, `custom_longitude` | Float | The map pin of the property |
+| `Address` | `custom_lawn_area` | Float | The drawn lawn, in m² |
+| `Address` | `custom_area_band` | Link Lawn Area Band, read only | The size band of the lawn |
+| `Customer` | `custom_referral_code` | Data, unique, read only | The code a customer shares |
 | `Subscription` | `custom_service_address` | Link Address | The property a plan is for. Must be one of the customer's addresses |
 
 They ship in `portal/fixtures/custom_field.json` and reach a site on `bench migrate`.

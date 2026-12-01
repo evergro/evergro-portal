@@ -8,6 +8,7 @@ import ToastMessage from "@/components/ToastMessage.vue";
 import { useProperty } from "@/data/useProperties";
 import type { Property } from "@/types";
 import AccessNotes from "./AccessNotes.vue";
+import LawnMap from "./LawnMap.vue";
 import PropertyPhoto from "./PropertyPhoto.vue";
 import { getStatusLabel, getStatusTone, splitAddress } from "./propertyText";
 
@@ -19,9 +20,9 @@ const address = computed(() => splitAddress(property.value?.address ?? ""));
 const isNotFound = computed(() => (resource.error as { exc_type?: string } | null)?.exc_type === "DoesNotExistError");
 const toast = ref("");
 
-function saved(saved: Property) {
+function saved(saved: Property, message = "Access notes saved") {
   resource.setData(saved);
-  toast.value = "Access notes saved";
+  toast.value = message;
   window.setTimeout(() => (toast.value = ""), 2000);
 }
 </script>
@@ -69,6 +70,7 @@ function saved(saved: Property) {
 
         <aside class="space-y-4 lg:sticky lg:top-8 lg:self-start">
           <AccessNotes :property="property" @saved="saved" />
+          <LawnMap :property="property" @saved="(updated) => saved(updated, 'Lawn saved')" />
           <p v-if="property.plans.length" class="hidden px-1 text-sm leading-6 text-primary/60 lg:block">
             To change a plan, <router-link to="/portal/support" class="font-bold text-primary underline">contact us</router-link>.
           </p>

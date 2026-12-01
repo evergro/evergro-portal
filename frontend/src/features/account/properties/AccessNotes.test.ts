@@ -10,6 +10,10 @@ const property: Property = {
   lastVisit: null,
   plans: [],
   accessNotes: "Gate code 4521",
+  latitude: null,
+  longitude: null,
+  lawnArea: null,
+  areaBand: null,
 };
 
 async function mountNotes(result: () => Promise<unknown>) {

@@ -91,6 +91,7 @@ test('update the card with a card check', async ({ page }) => {
   await page.getByRole('button', { name: 'Continue' }).click()
   const check = page.frameLocator('[data-testid="card-check-frame"]')
   await check.getByText('Check your new card').waitFor()
+  await check.getByRole('checkbox', { name: /I authorise/ }).check()
   await shot(page, 'card-check-phone', true)
   await check.getByRole('button', { name: /^Pay R/ }).click()
   await page.getByText('Card updated').waitFor()

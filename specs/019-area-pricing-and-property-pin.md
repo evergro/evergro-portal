@@ -1,7 +1,7 @@
 # Area pricing and the property pin
 
 Date: 2026-12-01
-Status: **In progress.** Phases 1 and 2. Self-serve signup (spec 013) is later.
+Status: **Done (2026-12-01).** Phases 1 and 2. Self-serve signup (spec 013) is later.
 
 ## Problem
 
@@ -61,5 +61,6 @@ Self-serve signup and prices on screen (spec 013), a Desk map, the 1 March incre
 ## Progress
 
 - [x] Spec written (2026-12-01).
-- [ ] Phase 1
-- [ ] Phase 2
+- [x] Phase 1 (2026-12-01): 13 tests in `test_area_pricing.py`.
+- [x] Phase 2 (2026-12-01): 10 tests in `test_property_location.py`, 4 Vitest tests, 3 Playwright tests (`property-location.spec.ts`). The map itself (Google, tapping corners) was not driven in a browser: the test checks the card, the corner count and that Save waits for three corners. Check by hand on a device with the key.
+- Changed from the plan: no Desk map editor (staff type the three fields). `Property` carries four flat keys instead of a nested object. Settings patch `fill_portal_settings_defaults` fills every unsaved field, because a Single saved by code stops serving the defaults of its others.

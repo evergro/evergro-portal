@@ -36,3 +36,20 @@ export function useUpdateAccessNotes() {
       : {}),
   });
 }
+
+export function useSetPropertyLocation() {
+  return createResource<Property>({
+    url: `${config.apiPath}.set_property_location`,
+    method: "POST",
+    ...(config.useMockApi
+      ? {
+          resourceFetcher: async (params: { property_id: string; latitude: number; longitude: number; lawn_area: number }) => ({
+            ...(await getProperty(params.property_id))!,
+            latitude: params.latitude,
+            longitude: params.longitude,
+            lawnArea: params.lawn_area,
+          }),
+        }
+      : {}),
+  });
+}

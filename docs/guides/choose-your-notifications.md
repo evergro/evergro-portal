@@ -13,7 +13,7 @@ To find it: **Account** > **Notifications** (`/portal/account/notifications`).
 
 1. Select **Account**, then **Notifications**.
 2. Select **Emails** or **WhatsApp**.
-3. Switch each kind of message on or off: visit reminders, visit completed, invoices and payments, promotions, referral updates.
+3. Switch each kind of message on or off: visit reminders, visit completed, payment receipts and reminders, promotions, referral updates.
 4. Select **Save changes**. The page says **Preference saved**.
 
 <img src="../images/guides/notifications-phone-light.webp" alt="Notifications on a phone: two rows, Emails and WhatsApp">
@@ -24,7 +24,7 @@ A customer who has never opened a channel gets the defaults: everything on excep
 
 ## 3. For staff: what the choice does today
 
-The choice is stored on the **Customer Notification Setting** doctype, one record for each customer and channel, named `<customer>-<channel>`. The pay-link email, the plain invoice and the payment receipt (kind `invoices`, channel `Email`) read it, through `frappe_paystack` (spec 018). The card notice ("your card will be charged") and the portal invite are always sent, whatever the switches say. The code that sends any other message (a Frappe Notification, or n8n) must call `portal.services.notifications.is_message_allowed(customer, channel, kind)` first. It returns `True` or `False`, and a customer with no record gets the defaults. `channel` is `Email` or `WhatsApp`. `kind` is `reminders`, `completed`, `invoices`, `promotions` or `referrals`. Each new sender adds that call.
+The choice is stored on the **Customer Notification Setting** doctype, one record for each customer and channel, named `<customer>-<channel>`. Only the payment receipt (kind `invoices`, channel `Email`) reads it today, through `frappe_paystack` (spec 018), and payment reminders will. The customer sees this switch as **Payment receipts and reminders**. The invoice email (the pay link, the plain invoice for Commercial customers and the card notice, "your card will be charged") and the portal invite are always sent, whatever the switches say, because a customer must always be told what they owe and be able to get in. The code that sends any other message (a Frappe Notification, or n8n) must call `portal.services.notifications.is_message_allowed(customer, channel, kind)` first. It returns `True` or `False`, and a customer with no record gets the defaults. `channel` is `Email` or `WhatsApp`. `kind` is `reminders`, `completed`, `invoices`, `promotions` or `referrals`. Each new sender adds that call.
 
 Where the call goes (checked on 2026-11-30): the only customer email Notification on the site is **Payment Received - Thank You** (frappe_paystack), and `frappe_whatsapp` is installed but sends nothing to customers yet. Each sender's own spec adds the call.
 

@@ -30,7 +30,8 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Service Visit Crew Member` | Child of Service Visit, shared | One row for each person on the visit, with allocated and actual hours | 006 |
 | `Customer Notification Setting` | Normal, one row per customer and channel | Ten switches would need ten custom fields on `Contact` | 011 |
 | `Customer Referral` | Normal | Nothing standard records a referred person, status and reward | 010 |
-| `Evergro Portal Settings` | Single | Largest profile picture (spec 007), longest access notes (spec 008), referral link, discount for each friend, most discount and the standard visit item group (spec 010), billing day change interval (spec 016). (`Portal Settings` already exists in Frappe, so this name is different. Frappe's own `max_file_size` is 25 MB, too big for a picture. Support numbers live on `Company`, spec 012) | 007, 008, 010, 016 |
+| `Evergro Portal Settings` | Single | Largest profile picture (spec 007), longest access notes (spec 008), referral link, discount for each friend, most discount and the standard visit item group (spec 010), billing day change interval (spec 016), largest lawn (spec 019, `max_lawn_area`, 5000). (`Portal Settings` already exists in Frappe, so this name is different. Frappe's own `max_file_size` is 25 MB, too big for a picture. Support numbers live on `Company`, spec 012) | 007, 008, 010, 016 |
+| `Lawn Area Band` | Normal, with child `Lawn Area Band Plan` | A range of lawn sizes in m² and the Subscription Plan for each frequency. No standard doctype holds a size range. The price stays on the standard Subscription Plan | 019 |
 | `Promo Campaign` | Normal | Campaign copy, dates, discount and the link to a `Coupon Code` | 013 |
 | `Service Area` | Normal | Which addresses are priced automatically, quoted by hand, or waitlisted | 013 |
 | `Service Bundle` | Normal | A named bundle with what it includes | 013 |
@@ -109,6 +110,9 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Customer` | `custom_referral_code` | Data, unique, read only | The code a customer shares | 010 |
 | `Address` | `image` | Attach Image | The property photo on the card. Existed on the site (added by hand before the `custom_` rule) and served by `get_private_image`, so it is adopted into the fixtures, not renamed | 008 |
 | `Address` | `custom_access_notes` | Small Text | Gate and access notes the crew sees | 008 |
+| `Address` | `custom_latitude`, `custom_longitude` | Float | The map pin. Address has no coordinates in standard ERPNext. The crew app reads them | 019 |
+| `Address` | `custom_lawn_area` | Float | The drawn lawn in m², the input of the size band | 019 |
+| `Address` | `custom_area_band` | Link Lawn Area Band, read only | The band the area falls in, so the price lookup and reports do not recompute it | 019 |
 | `Subscription` | `custom_service_address` | Link Address | Ties a plan to one property | 008 |
 | `Subscription Plan` | `custom_visits_per_month` | Int, required, at least 1 | Gives the frequency customers see and the budgeted hours | 006, 008 |
 | `Item` | `custom_target_hourly_rate` | Currency | Target revenue for each man-hour for that service | 006 |

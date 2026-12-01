@@ -245,14 +245,15 @@ class TestReferralShape(ReferralTestCase):
 		self.assertEqual(sorted(summary["referrals"][0]), sorted(get_type_keys("Referral")))
 
 
-class TestReferralDefaultsPatch(ReferralTestCase):
+class TestSettingsDefaultsPatch(ReferralTestCase):
 	def test_unsaved_fields_take_the_defaults_and_saved_ones_stay(self):
-		from portal.patches.set_referral_defaults import execute
+		from portal.patches.fill_portal_settings_defaults import execute
 
-		frappe.db.sql("delete from tabSingles where doctype = %s and field like 'referral_%%'", (SETTINGS,))
+		frappe.db.sql("delete from tabSingles where doctype = %s and field != 'modified'", (SETTINGS,))
 		frappe.db.set_single_value(SETTINGS, "referral_percent_cap", 50)
 		execute()
 		execute()
 		self.assertEqual(frappe.db.get_single_value(SETTINGS, "referral_percent_per_friend"), 10)
 		self.assertEqual(frappe.db.get_single_value(SETTINGS, "referral_percent_cap"), 50)
+		self.assertEqual(frappe.db.get_single_value(SETTINGS, "max_access_notes_length"), 500)
 		self.assertEqual(frappe.db.get_single_value(SETTINGS, "referral_base_url"), "evergro.co.za/refer")

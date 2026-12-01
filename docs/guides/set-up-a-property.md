@@ -35,7 +35,18 @@ The property now shows the plan, with how often the crew comes and the subscript
 > **Warning:** The address must be linked to the same customer as the subscription. Another customer's address stops the save with "Service Address … is not an address of …". Link the address to the customer first.
 
 
-## 4. Related pages
+## 4. Set the lawn size bands
+
+A plan's price follows the size of the lawn. Staff define the size bands once.
+
+1. Open **Lawn Area Band** > **Add Lawn Area Band**.
+2. Give it a **Band** name such as `100 to 150 m²`, set **From** (included) and **To** (excluded), in square metres. Bands may not overlap. A lawn no band covers is quoted by hand.
+3. In **Plans**, add a row for each frequency, **Weekly** and **Fortnightly**, with the **Subscription Plan** to sell. Create the Subscription Plan first. Its cost is the price. Leave the rows out until the band is priced.
+4. Select **Save**.
+
+An Address gets its band when it is saved, from **Lawn area (m²)**. The customer sets the pin and the lawn in the portal, see [See your properties](see-your-properties.md). Staff may also type **Latitude**, **Longitude** and **Lawn area** on the Address.
+
+## 5. Related pages
 
 - [See your properties](see-your-properties.md)
 - [Add a service visit](add-a-service-visit.md)

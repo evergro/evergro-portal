@@ -244,6 +244,7 @@ portal/
 │   │   ├── payments.spec.ts
 │   │   ├── profile.spec.ts
 │   │   ├── properties.spec.ts
+│   │   ├── property-location.spec.ts
 │   │   ├── refer.spec.ts
 │   │   ├── root.spec.ts
 │   │   ├── schedule.spec.ts
@@ -293,6 +294,7 @@ portal/
 │   │   │   ├── useBillingDay.ts
 │   │   │   ├── useCustomers.test.ts
 │   │   │   ├── useCustomers.ts
+│   │   │   ├── useGoogleMaps.ts
 │   │   │   ├── useHome.test.ts
 │   │   │   ├── useHome.ts
 │   │   │   ├── useNotificationSettings.test.ts
@@ -366,6 +368,8 @@ portal/
 │   │   │   ├── customer_notification_setting/
 │   │   │   ├── customer_referral/
 │   │   │   ├── evergro_portal_settings/
+│   │   │   ├── lawn_area_band/
+│   │   │   ├── lawn_area_band_plan/
 │   │   │   ├── service_visit/
 │   │   │   ├── service_visit_crew_member/
 │   │   │   ├── service_visit_task/
@@ -384,11 +388,11 @@ portal/
 │   ├── patches/
 │   │   ├── __init__.py
 │   │   ├── copy_contact_profile_to_user.py
+│   │   ├── fill_portal_settings_defaults.py
 │   │   ├── set_access_notes_limit.py
 │   │   ├── set_card_check_amount.py
 │   │   ├── set_no_billing_day_limit.py
-│   │   ├── set_password_link_expiry.py
-│   │   └── set_referral_defaults.py
+│   │   └── set_password_link_expiry.py
 │   ├── public/
 │   │   ├── css/
 │   │   ├── images/
@@ -403,6 +407,7 @@ portal/
 │   │       └── index.html
 │   ├── services/
 │   │   ├── __init__.py
+│   │   ├── area_pricing.py
 │   │   ├── billing_day.py
 │   │   ├── customer.py
 │   │   ├── home.py
@@ -413,6 +418,7 @@ portal/
 │   │   ├── profile.py
 │   │   ├── profile_picture.py
 │   │   ├── properties.py
+│   │   ├── property_location.py
 │   │   ├── referrals.py
 │   │   ├── rollout.py
 │   │   ├── serializers.py
@@ -432,6 +438,7 @@ portal/
 │   │   ├── payment_utils.py
 │   │   ├── rollout_utils.py
 │   │   ├── test_api_guard.py
+│   │   ├── test_area_pricing.py
 │   │   ├── test_billing_day.py
 │   │   ├── test_billing_day_api.py
 │   │   ├── test_boot.py
@@ -449,6 +456,7 @@ portal/
 │   │   ├── test_profile.py
 │   │   ├── test_profile_picture.py
 │   │   ├── test_properties.py
+│   │   ├── test_property_location.py
 │   │   ├── test_referrals.py
 │   │   ├── test_rollout.py
 │   │   ├── test_rollout_api.py
@@ -500,6 +508,7 @@ portal/
 │   ├── 016-billing-day.md
 │   ├── 017-portal-rollout.md
 │   ├── 018-senders-obey-notification-settings.md
+│   ├── 019-area-pricing-and-property-pin.md
 │   ├── _template.md
 │   ├── data-model.md
 │   └── README.md

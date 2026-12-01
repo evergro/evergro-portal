@@ -17,6 +17,10 @@ ADDRESS_FIELDS = [
 	"city",
 	"image",
 	"custom_access_notes",
+	"custom_latitude",
+	"custom_longitude",
+	"custom_lawn_area",
+	"custom_area_band",
 ]
 
 
@@ -95,6 +99,10 @@ def build_property(address, customer: str) -> dict:
 		last_visit=get_last_visit_date(address.name, customer),
 		plans=get_plans(address.name, customer),
 		access_notes=address.custom_access_notes,
+		latitude=address.custom_latitude,
+		longitude=address.custom_longitude,
+		lawn_area=address.custom_lawn_area,
+		area_band=address.custom_area_band,
 	)
 
 

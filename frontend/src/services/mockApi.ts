@@ -116,6 +116,10 @@ const properties: Property[] = [
     lastVisit: "04 June 2025",
     plans: [{ id: "plan-1", name: "Garden Care", frequency: "Every 2 weeks", status: "Active" }],
     accessNotes: "Gate code 4521. The dog is friendly.",
+    latitude: null,
+    longitude: null,
+    lawnArea: null,
+    areaBand: null,
   },
   {
     id: "rosebank",
@@ -124,6 +128,10 @@ const properties: Property[] = [
     lastVisit: "21 May 2025",
     plans: [{ id: "plan-2", name: "Lawn Essentials", frequency: "Monthly", status: "Unpaid" }],
     accessNotes: null,
+    latitude: null,
+    longitude: null,
+    lawnArea: null,
+    areaBand: null,
   },
 ]
 

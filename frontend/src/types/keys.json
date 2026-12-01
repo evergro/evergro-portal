@@ -59,7 +59,11 @@
     "photo",
     "lastVisit",
     "plans",
-    "accessNotes"
+    "accessNotes",
+    "latitude",
+    "longitude",
+    "lawnArea",
+    "areaBand"
   ],
   "Transaction": [
     "id",

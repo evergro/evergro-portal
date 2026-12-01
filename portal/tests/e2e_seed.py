@@ -4,6 +4,7 @@ Run: bench --site evergro.local execute portal.tests.e2e_seed.seed_schedule
 For the profile and password tests: bench --site evergro.local execute portal.tests.e2e_seed.seed_profile
 For switching customer and the account screenshots: bench --site evergro.local execute portal.tests.e2e_seed.seed_accounts
 For the properties tests, after seed_schedule: bench --site evergro.local execute portal.tests.e2e_seed.seed_properties
+For the lawn tests, after seed_schedule: bench --site evergro.local execute portal.tests.e2e_seed.seed_lawn
 For the payments tests, after seed_schedule: bench --site evergro.local execute portal.tests.e2e_seed.seed_payments
 For the referral tests, after seed_schedule: bench --site evergro.local execute portal.tests.e2e_seed.seed_referrals
 To give an existing test customer demo visits as well:
@@ -472,4 +473,38 @@ def seed_referrals(customer: str = "") -> None:
 				"referred_customer": friend if status != "Pending" else None,
 			}
 		).insert(ignore_permissions=True)
+	frappe.db.commit()
+
+
+def seed_lawn(customer: str = "") -> None:
+	"""A band for 100 to 150 m² (no prices) and a 120 m² lawn on the demo customer's first property."""
+	customer = customer or CUSTOMER
+	if not frappe.db.exists("Lawn Area Band", "100 to 150 m²"):
+		frappe.get_doc(
+			{"doctype": "Lawn Area Band", "band_label": "100 to 150 m²", "from_area": 100, "to_area": 150}
+		).insert()
+	address = frappe.db.get_value(
+		"Dynamic Link",
+		{"parenttype": "Address", "link_doctype": "Customer", "link_name": customer},
+		"parent",
+		order_by="creation asc",
+	)
+	doc = frappe.get_doc("Address", address)
+	doc.update({"custom_latitude": -26.1076, "custom_longitude": 28.0567, "custom_lawn_area": 120})
+	doc.save()
+	frappe.db.commit()
+
+
+def clear_lawn(customer: str = "") -> None:
+	"""A property with no pin and no lawn."""
+	for address in frappe.get_all(
+		"Dynamic Link",
+		{"parenttype": "Address", "link_doctype": "Customer", "link_name": customer or CUSTOMER},
+		pluck="parent",
+	):
+		frappe.db.set_value(
+			"Address",
+			address,
+			{"custom_latitude": 0, "custom_longitude": 0, "custom_lawn_area": 0, "custom_area_band": None},
+		)
 	frappe.db.commit()

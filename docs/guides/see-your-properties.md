@@ -40,13 +40,21 @@ On a phone each property is a card with:
 
 A property without a plan says **No plan on this property**, with a **Contact us** link to Support. To change a plan, contact us.
 
-<img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, Last visit 23 November 2026, Your plans with Weekly Lawn Care R800 (Weekly, Active) and Monthly Garden Care R600 (Monthly, Active), and the Access notes card with an Edit button">
+<img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, Last visit 23 November 2026, Your plans with Weekly Lawn Care R800 (Weekly, Active) and Monthly Garden Care R600 (Monthly, Active), the Access notes card with an Edit button, and the Lawn and pin card showing 120 m² and the size band 100 to 150 m²">
 
-<img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop: the lawn photo across the top, 24 Jacaranda Lane in large type over Johannesburg with Last visit 23 November 2026 on the right, Your plans on the left with both plans marked Active, and the Access notes card on the right with To change a plan, contact us under it">
+<img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop: the lawn photo across the top, 24 Jacaranda Lane in large type over Johannesburg with Last visit 23 November 2026 on the right, Your plans on the left with both plans marked Active, and the Access notes card on the right with To change a plan, contact us under it, and the Lawn and pin card below the notes">
 
 > **Note:** A property you cannot open says **We couldn’t find that property.** This also shows for a link to someone else's property.
 
 ## 4. Tell the crew how to get in
+
+**Lawn and pin** records where the property is and how big its lawn is. The area puts the property in a size band, which sets the price of a plan. Staff define the bands, see [Set up a property](set-up-a-property.md).
+
+1. Select **Measure** (or **Change** when a lawn is already saved) on **Lawn and pin**.
+2. Drag the pin to the property. Tap each corner of the lawn on the satellite map. The area shows under the map once there are three corners. **Undo corner** and **Start again** fix a slip.
+3. Select **Save lawn**. You see **Lawn saved**, the area and the size band. With no band for that size the card says **We will quote you by hand**.
+
+An area above the limit in **Evergro Portal Settings** (**Largest lawn**, 5,000 m² to start) is refused.
 
 **Access notes** are for gate codes, pets and where to park. The crew reads them before every visit.
 

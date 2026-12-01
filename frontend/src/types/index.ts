@@ -78,6 +78,11 @@ export interface Property {
   lastVisit: string | null;
   plans: PropertyPlan[];
   accessNotes: string | null;
+  // The pin and the lawn drawn on the map, in m². The band is the price band that area falls in
+  latitude: number | null;
+  longitude: number | null;
+  lawnArea: number | null;
+  areaBand: string | null;
 }
 
 export interface Transaction {

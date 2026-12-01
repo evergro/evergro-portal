@@ -23,7 +23,7 @@ let resolveLeave: (leave: boolean) => void = () => {};
 const labels: { key: keyof NotificationSettings; label: string }[] = [
   { key: "reminders", label: "Visit reminders" },
   { key: "completed", label: "Visit completed" },
-  { key: "invoices", label: "Invoices and payments" },
+  { key: "invoices", label: "Payment receipts and reminders" },
   { key: "promotions", label: "Promotions" },
   { key: "referrals", label: "Referral updates" },
 ];
