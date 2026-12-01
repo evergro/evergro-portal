@@ -44,7 +44,7 @@ app_license = "agpl-3.0"
 
 # include js in doctype views
 # Staff see the pin and the lawn outline on the Address form (spec 019, phase 3)
-doctype_js = {"Address": "public/js/address.js"}
+doctype_js = {"Address": "public/js/address.js", "Subscription": "public/js/subscription.js"}
 doctype_list_js = {"Customer": "public/js/customer_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -163,6 +163,8 @@ fixtures = [
 					"Address-custom_lawn_shapes",
 					"Address-custom_lawn_verified",
 					"Address-custom_lawn_map",
+					"Address-custom_route_zone",
+					"Subscription-custom_create_service_visits",
 					"Address-custom_property_section",
 					"Address-custom_property_column",
 					"Address-custom_lawn_map_section",
@@ -211,6 +213,7 @@ scheduler_events = {
 	"daily": [
 		"portal.services.referrals.sync_discounts",
 		"portal.services.quote_follow_up.assign_follow_ups",
+		"portal.services.visit_schedule.create_visits",
 	]
 }
 # scheduler_events = {
@@ -338,5 +341,6 @@ doc_events["Address"] = {
 	"validate": [
 		"portal.services.lawn_shapes.set_areas_from_shapes",
 		"portal.services.area_pricing.set_area_band",
+		"portal.services.route_zones.set_address_zone",
 	]
 }

@@ -26,8 +26,9 @@ The goal of every spec is the one in `AGENTS.md`: a customer sees when the crew 
 | 016 | [Billing day](016-billing-day.md) | **Billing date** card on `PaymentsView` | 009, `frappe_paystack` spec 005 | Done (Phase 5 later) |
 | 017 | [Portal rollout](017-portal-rollout.md) | none (Desk) | 003, 006, 009 | Done |
 | 018 | [Senders obey notification settings](018-senders-obey-notification-settings.md) | none | 011, `frappe_paystack` | Done |
-| 019 | [Area pricing and the property pin](019-area-pricing-and-property-pin.md) | **Lawn and pin** card on `PropertyView` | 008 | Done (phases 1 and 2) |
+| 019 | [Area pricing and the property pin](019-area-pricing-and-property-pin.md) | **Lawn and paving** card on `PropertyView`, the measuring screen | 008 | Done (phases 1 to 6) |
 | 020 | [Quote follow-up](020-quote-follow-up.md) | none (Desk) | none | Done |
+| 021 | [Route zones and visits from subscriptions](021-route-zones-and-visits.md) | none (Desk); visits show on `ScheduleView` | 006, 019 | Done (Phase 1) |
 
 Spec 006 comes before 005 because Home reads visits.
 
@@ -67,5 +68,5 @@ Spec 006 comes before 005 because Home reads visits.
 ## Open questions across all specs
 
 1. Where is consent for contact recorded for a promo lead (spec 013, POPIA)? Default: the lead's notes, with the date and the exact wording shown.
-2. Should visits be generated from each Subscription automatically (spec 006)? Default: no.
+2. Should visits be generated from each Subscription automatically (spec 006)? Answered 2026-12-01: yes, when staff tick **Create service visits** on it (spec 021).
 3. Can one login have two customers (spec 003)? Default: no.

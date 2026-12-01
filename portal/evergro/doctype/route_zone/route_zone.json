@@ -1,0 +1,119 @@
+{
+ "actions": [],
+ "autoname": "field:zone_name",
+ "creation": "2026-12-01 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "zone_name",
+  "weekday",
+  "is_active",
+  "column_break_zone",
+  "crew",
+  "capacity_per_day",
+  "map_section",
+  "boundary_map",
+  "boundary"
+ ],
+ "fields": [
+  {
+   "fieldname": "zone_name",
+   "fieldtype": "Data",
+   "label": "Zone",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "description": "A short name the crew and the office know, for example Sky City North."
+  },
+  {
+   "fieldname": "weekday",
+   "fieldtype": "Select",
+   "label": "Weekday",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "The day the crew works this zone. Visits are created on this day."
+  },
+  {
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1",
+   "in_list_view": 1,
+   "description": "An inactive zone takes no new addresses from the pin."
+  },
+  {
+   "fieldname": "column_break_zone",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "crew",
+   "fieldtype": "Link",
+   "label": "Crew",
+   "options": "Employee Group",
+   "in_list_view": 1,
+   "description": "Optional. Each employee in the group goes on every visit made for this zone."
+  },
+  {
+   "fieldname": "capacity_per_day",
+   "fieldtype": "Int",
+   "label": "Capacity per day",
+   "default": "0",
+   "non_negative": 1,
+   "description": "How many visits one zone-day holds. A new customer is offered the first day with room. 0 means no limit."
+  },
+  {
+   "fieldname": "map_section",
+   "fieldtype": "Section Break",
+   "label": "Area",
+   "description": "Click the map at each corner of the zone, then the first corner or Finish. An address whose pin is inside gets this zone when it is saved."
+  },
+  {
+   "fieldname": "boundary_map",
+   "fieldtype": "HTML",
+   "label": "Map"
+  },
+  {
+   "fieldname": "boundary",
+   "fieldtype": "JSON",
+   "label": "Boundary",
+   "hidden": 1,
+   "description": "The corners of the zone, [{lat, lng}]."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-01 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Route Zone",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Sales Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Sales User"
+  }
+ ],
+ "sort_field": "weekday",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "zone_name"
+}

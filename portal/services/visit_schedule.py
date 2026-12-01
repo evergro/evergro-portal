@@ -1,0 +1,114 @@
+"""Service Visits made from subscriptions, on the zone's weekday, a few weeks ahead (spec 021).
+
+Safe to run twice: a week (Monday to Sunday) in which the subscription already has a visit, whatever its status, gets none.
+"""
+
+import frappe
+from frappe import _
+from frappe.utils import add_days, getdate
+
+from portal.services.properties import RUNNING_STATUSES
+from portal.services.route_zones import get_first_zone_day
+from portal.services.visit_budget import VISITS_FIELD
+
+SETTINGS = "Evergro Portal Settings"
+# Visits a month to the weeks between visits (spec 021 Decision 7)
+WEEKS_BETWEEN = {4: 1, 2: 2, 1: 4}
+
+
+def create_visits() -> None:
+	"""Daily job. One subscription's failure is logged and the others go on."""
+	subscriptions = frappe.get_all(
+		"Subscription",
+		filters={"custom_create_service_visits": 1, "status": ["in", RUNNING_STATUSES]},
+		pluck="name",
+	)
+	for subscription in subscriptions:
+		frappe.db.savepoint("visit_schedule")
+		try:
+			create_visits_for_subscription(subscription)
+		except Exception:
+			frappe.db.rollback(save_point="visit_schedule")
+			frappe.log_error(title=f"Service visits not created for {subscription}")
+
+
+def create_visits_for_subscription(name: str) -> list[str]:
+	"""Makes the missing visits for one subscription and returns their names."""
+	subscription = frappe.get_doc("Subscription", name)
+	zone = get_zone(subscription)
+	weekday = frappe.db.get_value("Route Zone", zone, "weekday")
+	# A week that has any visit of this subscription, made by hand or moved, gets no second one
+	taken = {
+		get_week(day)
+		for day in frappe.get_all("Service Visit", filters={"subscription": name}, pluck="scheduled_date")
+	}
+	crew = get_crew(zone)
+	return [
+		make_visit(subscription, day, crew).name
+		for day in get_visit_dates(subscription, weekday)
+		if get_week(day) not in taken
+	]
+
+
+def get_week(day) -> tuple[int, int]:
+	return getdate(day).isocalendar()[:2]
+
+
+def get_zone(subscription) -> str:
+	address = subscription.get("custom_service_address")
+	if not address:
+		frappe.throw(_("Subscription {0} has no Service Address.").format(subscription.name))
+	zone = frappe.db.get_value("Address", address, "custom_route_zone")
+	if not zone:
+		frappe.throw(_("Address {0} has no route zone.").format(address))
+	return zone
+
+
+def get_visit_dates(subscription, weekday: str) -> list:
+	"""Every visit day from today (or the start) to the horizon, counted from the first zone-day of the subscription."""
+	weeks_ahead = frappe.db.get_single_value(SETTINGS, "service_visit_weeks_ahead") or 0
+	step = 7 * get_weeks_between(subscription)
+	day = get_first_zone_day(weekday, subscription.start_date)
+	last = add_days(getdate(), 7 * weeks_ahead)
+	if subscription.end_date:
+		last = min(last, getdate(subscription.end_date))
+	dates = []
+	while day <= last:
+		if day >= getdate():
+			dates.append(day)
+		day = add_days(day, step)
+	return dates
+
+
+def get_weeks_between(subscription) -> int:
+	visits = max(
+		frappe.db.get_value("Subscription Plan", row.plan, VISITS_FIELD) or 0 for row in subscription.plans
+	)
+	if visits not in WEEKS_BETWEEN:
+		frappe.throw(
+			_("Subscription {0}: {1} visits a month cannot be put on a weekday. Use 4, 2 or 1.").format(
+				subscription.name, visits
+			)
+		)
+	return WEEKS_BETWEEN[visits]
+
+
+def get_crew(zone: str) -> list[str]:
+	group = frappe.db.get_value("Route Zone", zone, "crew")
+	if not group:
+		return []
+	return frappe.get_all("Employee Group Table", filters={"parent": group}, pluck="employee", order_by="idx")
+
+
+def make_visit(subscription, day, crew: list[str]):
+	return frappe.get_doc(
+		{
+			"doctype": "Service Visit",
+			"customer": subscription.party,
+			"address": subscription.custom_service_address,
+			"subscription": subscription.name,
+			"scheduled_date": day,
+			"status": "Upcoming",
+			"crew": [{"employee": employee} for employee in crew],
+		}
+	).insert(ignore_permissions=True)

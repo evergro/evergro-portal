@@ -1,7 +1,7 @@
 # Route zones and visits from subscriptions
 
 Date: 2026-12-01
-Status: **In progress.** Creates `Route Zone`, `Address.custom_route_zone`, `Subscription.custom_create_service_visits` and a daily job that writes `Service Visit`s.
+Status: **Phase 1 done (2026-12-01).** Creates `Route Zone`, `Address.custom_route_zone`, `Subscription.custom_create_service_visits` and a daily job that writes `Service Visit`s.
 
 ## Problem
 
@@ -26,7 +26,7 @@ Every Service Visit is typed by hand in Desk (spec 017 Decision 12), so the Sche
 | 6 | Turning it on | `Subscription.custom_create_service_visits` (Check, default off), so the office turns it on one subscription at a time and nothing is created for a customer by surprise |
 | 7 | Frequency | From the plan's `custom_visits_per_month`: 4 is every week, 2 every second week, 1 every fourth week. Any other number is refused with a message naming the plan. With several plans the most visits a month wins (the crew comes once and does all) |
 | 8 | Which dates | Every zone weekday from the later of today and the subscription's `start_date`, up to `service_visit_weeks_ahead` weeks ahead (Evergro Portal Settings, Int, default 4), never after the subscription's `end_date`. Fortnightly counts from the first zone weekday on or after `start_date`, so the same dates come out on every run |
-| 9 | Safe to run twice | A date is skipped when the subscription already has a Service Visit on it, whatever its status (a Rescheduled or Skipped visit is not made again). Visits the job made are ordinary Service Visits: staff move, skip or delete them as before |
+| 9 | Safe to run twice | A week (Monday to Sunday) is skipped when the subscription already has a Service Visit in it, whatever its status and day: a Rescheduled or Skipped visit is not made again, and a visit staff typed by hand on another day of that week is not doubled (found on dev, where the demo customer's hand-made visits are on Thursdays). Visits the job made are ordinary Service Visits: staff move, skip or delete them as before |
 | 10 | Which subscriptions | Status `Active`, `Past Due Date`, `Unpaid` or `Trialling`, with the check on and a `custom_service_address` whose zone is set. One without an address or a zone is skipped and named in the Error Log once a run (no personal data) |
 | 11 | One failure | Each subscription runs in a savepoint. A failure (for example no target rate for the budget, spec 006 Decision 7) rolls back that subscription only, goes to the Error Log with the subscription name, and the others go on |
 | 12 | When | Daily (`scheduler_events`), and **Create visits now** on the Subscription form for staff (System Manager, Accounts Manager) |
@@ -45,7 +45,7 @@ Every Service Visit is typed by hand in Desk (spec 017 Decision 12), so the Sche
 ### Phase 1: zones, the Address's zone, visits from a subscription (tracer bullet)
 
 - Build: the doctype with its Desk map (`route_zone.js` + `route_zone_map.bundle.ts`, the measuring engine with one shape), `portal.services.route_zones` (`get_zone_for_point`, `set_address_zone`, `get_next_open_day`), `portal.services.visit_schedule` (`create_visits`, `create_visits_for_subscription`), the fields, the setting, the daily hook and the form button.
-- Check automatically: point inside, outside and on a concave polygon; an inactive zone is ignored; a zone set by hand stays; weekly makes one visit each zone weekday for N weeks; fortnightly every second one with the same dates on a later run; a second run adds nothing; an existing Rescheduled visit on a date is not made again; nothing after `end_date`; a subscription without the check, address or zone gets nothing; a failing subscription does not stop the next; the crew rows come from the Employee Group; the next open day skips a full day.
+- Check automatically: point inside, outside and on a concave polygon; an inactive zone is ignored; a zone set by hand stays; weekly makes one visit each zone weekday for N weeks; fortnightly every second one with the same dates on a later run; a second run adds nothing; an existing Rescheduled visit on a date is not made again; a week with a hand-made visit on another day gets none; nothing after `end_date`; a subscription without the check, address or zone gets nothing; a failing subscription does not stop the next; the crew rows come from the Employee Group; the next open day skips a full day.
 - Check by hand on `evergro.local`: draw a zone in Desk, save an Address with a pin inside, tick the check on its subscription, **Create visits now**, see the visits on the customer's Schedule.
 
 ## Tests
@@ -65,3 +65,4 @@ None blocking. Decisions 3, 4 and 13 are assumed and wait for the owner.
 ## Progress
 
 - 2026-12-01: Spec written.
+- 2026-12-01: Phase 1 built (`feat/021-route-zones-and-visits`). 10 tests in `test_route_zones.py`, 11 in `test_visit_schedule.py`. Found on dev and fixed with a failing test first: the first rule (skip a date that has a visit) would have added a Tuesday next to the demo customer's hand-made Thursday visits, so a week with any visit now gets none (Decision 9). Also found: the visit budget refuses a visit with no target rate per man-hour, so staff set one before ticking the check (in the guide). Screenshots `route-zone-desk-light.webp`, `subscription-create-visits-desk-light.webp`, `address-property-desk-light.webp`; guide `set-up-route-zones.md`. Changed from the plan: the zone map has no address search (the Desk map key is enough; staff scroll and drag), and the demo seed `seed_route_zone` draws a zone round the public park used by the measuring screenshots.

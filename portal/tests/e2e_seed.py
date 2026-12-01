@@ -667,3 +667,45 @@ def clear_owner_review_screens() -> None:
 		frappe.delete_doc("Quotation", quotation, force=True)
 	frappe.delete_doc("Lawn Area Band", "150 to 200 m²", force=True, ignore_missing=True)
 	frappe.db.commit()
+
+
+def seed_route_zone() -> None:
+	"""A Tuesday zone around the demo property's pin, and its first subscription making visits (spec 021 screenshots).
+
+	The subscription starts in 2027, so the visits are made 10 weeks ahead here; the setting goes back to 4."""
+	from portal.services.visit_schedule import create_visits_for_subscription
+
+	latitude, longitude = DEMO_PARK
+	boundary = [
+		{"lat": latitude + north, "lng": longitude + east}
+		for north, east in ((0.006, -0.008), (0.006, 0.009), (-0.005, 0.01), (-0.007, -0.006))
+	]
+	if not frappe.db.exists("Route Zone", "Demo Tuesday zone"):
+		frappe.get_doc(
+			{
+				"doctype": "Route Zone",
+				"zone_name": "Demo Tuesday zone",
+				"weekday": "Tuesday",
+				"capacity_per_day": 8,
+			}
+		).insert()
+	zone = frappe.get_doc("Route Zone", "Demo Tuesday zone")
+	zone.boundary = json.dumps(boundary)
+	zone.save()
+	address = frappe.get_doc("Address", f"{CUSTOMER}-Billing")
+	address.custom_route_zone = None
+	address.save()
+	subscription = frappe.get_all(
+		"Subscription",
+		{"party": CUSTOMER, "custom_service_address": address.name},
+		pluck="name",
+		order_by="name",
+	)[0]
+	frappe.db.set_value("Subscription", subscription, "custom_create_service_visits", 1)
+	# The visit budget needs a target rate (spec 006 Decision 7); the demo item gets one if it has none
+	if not frappe.db.get_value("Item", SERVICE, "custom_target_hourly_rate"):
+		frappe.db.set_value("Item", SERVICE, "custom_target_hourly_rate", 200)
+	frappe.db.set_single_value("Evergro Portal Settings", "service_visit_weeks_ahead", 10)
+	create_visits_for_subscription(subscription)
+	frappe.db.set_single_value("Evergro Portal Settings", "service_visit_weeks_ahead", 4)
+	frappe.db.commit()
