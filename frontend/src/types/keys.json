@@ -65,6 +65,7 @@
     "lawnArea",
     "areaBand",
     "pavingArea",
+    "bedsArea",
     "lawnShapes",
     "isLawnVerified",
     "isBandPricing"

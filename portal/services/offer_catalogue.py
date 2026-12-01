@@ -20,11 +20,13 @@ ITEMS = [
 	("SVC-GREENCARE-SM", "GreenCare: fertiliser and aeration", "Nos", None),
 	("SVC-GREENCARE-MED", "GreenCare: fertiliser and aeration, medium lawn", "Nos", None),
 	("SVC-GREENCARE-LG", "GreenCare: fertiliser and aeration, large lawn", "Nos", None),
-	("SVC-WEED-PAVE", "Free pavement weed control in winter", "Nos", None),
+	("SRV-PAVE-WEED", "Free pavement weed control in winter", "Nos", None),
 	("SVC-FERT-LAWN", "Free lawn fertilisation before spring", "Nos", None),
-	("SVC-POOP", "Poop scoop (dog waste)", "Nos", "Offer Add-ons"),
-	("SVC-POOL", "Pool care", "Nos", "Offer Add-ons"),
-	("SVC-CLEANUP", "Once-off clean-up", "Nos", "Offer Add-ons"),
+	("SRV-POOP-SCOOP-ADDON", "Weekly Dog Poop Scoop - Monthly Add-On", "Nos", "Offer Add-ons"),
+	("SRV-POOL-SKIM-ADDON", "Weekly Pool Surface Skim - Monthly Add-On", "Nos", "Offer Add-ons"),
+	("SRV-BUNDLE-POOP-POOL-ADDON", "Poop Scoop and Pool Skim - Monthly Add-On", "Nos", "Offer Add-ons"),
+	("SRV-PAVE-WEED-ADDON", "Pavement Weed Control - Monthly Add-On", "Nos", "Offer Add-ons"),
+	("SRV-CLEANUP", "Standard Yard Clean Up", "Nos", "Offer Add-ons"),
 ]
 LAWN = ["SVC-LAWN-SM", "SVC-LAWN-MED", "SVC-LAWN-LG", "SVC-LAWN-XL"]
 GREENCARE = ["SVC-GREENCARE-SM", "SVC-GREENCARE-MED", "SVC-GREENCARE-LG"]
@@ -37,7 +39,7 @@ PACKAGES = [
 		"PKG-PREMIUM",
 		"Premium",
 		"Standard, plus GreenCare feeding and aeration, and the free weed control and fertilising.",
-		[*STANDARD, *GREENCARE, "SVC-WEED-PAVE", "SVC-FERT-LAWN"],
+		[*STANDARD, *GREENCARE, "SRV-PAVE-WEED", "SVC-FERT-LAWN"],
 	),
 ]
 # item, measure, from m², to m², rate, flat monthly. VAT exclusive, rand (the notes, section 6)
@@ -54,6 +56,15 @@ RATES = [
 	("SVC-GREENCARE-LG", "Lawn", 600, 1200, 540, 1),
 ]
 CALL_OUT_MINIMUM = 250
+# Prices already on production (read 2026-12-02): rand a month, once-off for the clean-up. Pool and poop prices were
+# thought unknown; production has them. Made only when the item has no price, so staff edits stay
+ADD_ON_PRICES = {
+	"SRV-POOP-SCOOP-ADDON": 250,
+	"SRV-POOL-SKIM-ADDON": 250,
+	"SRV-BUNDLE-POOP-POOL-ADDON": 400,
+	"SRV-PAVE-WEED-ADDON": 60,
+	"SRV-CLEANUP": 650,
+}
 
 
 SPRING_SLUG = "spring-special"
@@ -112,13 +123,13 @@ SPRING_QUESTIONS = [
 		"dog",
 		"Do you have a dog?",
 		"We can scoop the poop before we mow.",
-		[("yes", "Yes", "", "Add add-on", "SVC-POOP"), ("no", "No", "", "Nothing", "")],
+		[("yes", "Yes", "", "Add add-on", "SRV-POOP-SCOOP-ADDON"), ("no", "No", "", "Nothing", "")],
 	),
 	(
 		"pool",
 		"Do you have a pool?",
 		"We can look after it on the same day.",
-		[("yes", "Yes", "", "Add add-on", "SVC-POOL"), ("no", "No", "", "Nothing", "")],
+		[("yes", "Yes", "", "Add add-on", "SRV-POOL-SKIM-ADDON"), ("no", "No", "", "Nothing", "")],
 	),
 ]
 SPRING_DEALS = [
@@ -140,6 +151,7 @@ def seed() -> None:
 		make_item(code, name, "Nos", "Offer Packages", tagline, weight)
 		make_bundle(code, children)
 	seed_settings()
+	seed_add_on_prices()
 	seed_spring_special()
 
 
@@ -228,3 +240,18 @@ def seed_spring_special() -> None:
 	for deal in SPRING_DEALS:
 		campaign.append("custom_deals", deal)
 	campaign.save(ignore_permissions=True)
+
+
+def seed_add_on_prices() -> None:
+	for code, price in ADD_ON_PRICES.items():
+		if frappe.db.exists("Item Price", {"item_code": code, "price_list": "Standard Selling"}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": code,
+				"price_list": "Standard Selling",
+				"price_list_rate": price,
+				"currency": "ZAR",
+			}
+		).insert()

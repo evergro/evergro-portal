@@ -22,7 +22,7 @@ A guest opens `/offer/<campaign>`, gives an address, answers that campaign's own
 | 5 | Items | Standard `Item` records with the owner's codes (table below), in item group `Services`, unit `Square Meter` where the price is per m². Seeded by a patch that is safe to run twice. Only what does not exist is created |
 | 6 | Packages | A standard `Product Bundle` for each package: parent item `PKG-ESSENTIAL`, `PKG-STANDARD`, `PKG-PREMIUM`, children are the service items. An included item with a rate row is charged; an included item with no rate (the winter weed control and spring fertiliser benefit) is included free and listed |
 | 7 | Frequencies | Weekly (4 visits a month) and Fortnightly (2), from `area_pricing.VISITS_PER_MONTH` (spec 019 Decision 13). Fortnightly uses the weekly per-visit price times `1 + fortnightly_uplift_percent / 100`, a new setting that is 0 until the owner decides |
-| 8 | Add-ons and upsells | Add-ons are the items in item group `Offer Add-ons` (a record, so staff add one). A priced one has an `Item Price` on `Standard Selling`; an unpriced one shows "We confirm the price" and is left empty for staff (pool, poop scoop). Upsells are worked out, not stored: GreenCare when the package lacks it, and weekly when the visitor chose fortnightly |
+| 8 | Add-ons and upsells | Add-ons are the items in item group `Offer Add-ons` (a record, so staff add one). Add-on prices are per month, as on production: an `Item Price` on `Standard Selling` (poop scoop R250, pool skim R250, both R400, pavement weed control R60, clean-up R650 once-off, read from production on 2026-12-02). An add-on with no price shows "We confirm the price" (hedge trim). Upsells are worked out, not stored: GreenCare when the package lacks it, and weekly when the visitor chose fortnightly |
 | 9 | Measures | Beds join grass and paving as a third shape type on the measure screen (`beds`, `Address.custom_beds_area`). Hedge is not measured online: it is an add-on priced per m² and confirmed by the office. The server works every area out from the shapes, never from the browser's number |
 | 10 | Questions are the campaign's own | Child table `Campaign Question` on `Campaign` (`custom_questions`). One row for each answer: the question's key, text and "why we ask", the answer's key, label and hint, and its effect. Frappe has no nested child tables, so the question's text repeats on its answer rows; staff edit a question by editing its rows |
 | 11 | Effect of an answer | `effect` is one of: `Suggest package` (an item), `Add add-on` (an item), `Set frequency` (Weekly or Fortnightly), `Ask to measure` (grass, paving or beds) or `Nothing`. The effect is data; the engine has no campaign names |
@@ -30,6 +30,9 @@ A guest opens `/offer/<campaign>`, gives an address, answers that campaign's own
 | 13 | Guests | New guest methods in `portal.api.promo`: `get_offer_flow`, `get_offer_quote`, `check_service_area`, `submit_offer_request`. Each is rate limited, reads nothing private and answers an unknown or ended campaign like spec 024 |
 | 14 | Final step | The guest ends with a **CRM Lead** carrying the chosen package, frequency, add-ons, areas and price in a note (the lead path of spec 010 Phase 5, same consent wording), or on the waitlist or quote list. Creating the account, subscription and the R1 card check is Phase 6 and waits for the owner (Open question 5) |
 | 15 | First login | The Home checklist (spec 005 Phase 4) grows into a dismissible guide: profile, property pin and lawn, card, billing day, notification settings. A close button hides it. The choice is a standard per user default (`frappe.defaults`), so it follows the person to another device and needs no custom field |
+| 17 | Birthday month (owner, 2026-12-01) | Premium carries a benefit for the customer's birthday month. What it is waits for the owner (Open question 8). The sign-up asks for the birthday, optional, with a line saying why and that it is kept only for this (POPIA). It is stored on the `User` (`birth_date`, which exists and spec 007 edits), never on the lead note in full: the note keeps day and month only |
+| 18 | Garden beds on the map (owner, 2026-12-01) | Built in Phase 3: `beds` shape on the measure screen, `Address.custom_beds_area` (read only, worked out from the shapes), locked with the other areas once staff tick **Verified by staff** (spec 019). Standard and Premium use it |
+| 19 | Questions and their options | The owner asked for a child table of questions with a child table of options. Frappe cannot nest a child table in a child table, so one table holds one row for each option and rows with the same question key form a question. Staff add as many questions and options as they like in Desk |
 | 16 | Complexity surcharge | The 10% complexity surcharge (`CHG-COMPLEX`) is a staff decision after a visit. It is not shown to a guest and not built here (Open question 4) |
 
 ### Items
@@ -45,24 +48,26 @@ A guest opens `/offer/<campaign>`, gives an address, answers that campaign's own
 | `SVC-EDGE` | Hedge and brush trim | Square Meter | add-on (R1.20, per m², confirmed by the office) |
 | `MAT-WASTE` | Green waste up to 200 kg a visit | Nos | all packages, included, no rate |
 | `SVC-GREENCARE-SM`, `-MED`, `-LG` | GreenCare monthly: fertiliser and aeration | Nos | Premium; upsell on Essential and Standard (R180, R330, R540 a month for 0 to 200, 200 to 600, 600 to 1,200 m²; over 1,200 m² is quoted) |
-| `SVC-WEED-PAVE` | Winter pavement weed control | Nos | Premium benefit, free after 6 months (SLA); paid add-on price unknown |
+| `SRV-PAVE-WEED` | Pavement Weed Control (production item, R3.22 per m² once-off) | Nos | Premium benefit, free in winter after 6 months; also offered once-off |
+| `SRV-PAVE-WEED-ADDON` | Pavement weed control, monthly add-on (production, R60 a month) | Nos | add-on |
 | `SVC-FERT-LAWN` | Spring lawn fertilisation | Nos | Premium benefit, free after 6 months (SLA) |
-| `SVC-POOP` | Poop scoop (dog waste) | Nos | add-on, price empty |
-| `SVC-POOL` | Pool care | Nos | add-on, price empty |
-| `SVC-CLEANUP` | Once-off clean-up | Nos | add-on, price empty (defined per job) |
+| `SRV-POOP-SCOOP-ADDON` | Weekly Dog Poop Scoop - Monthly Add-On (production, R250 a month) | Nos | add-on |
+| `SRV-POOL-SKIM-ADDON` | Weekly Pool Surface Skim - Monthly Add-On (production, R250 a month) | Nos | add-on |
+| `SRV-BUNDLE-POOP-POOL-ADDON` | Poop scoop and pool skim together (production, R400 a month) | Nos | add-on |
+| `SRV-CLEANUP` | Standard Yard Clean Up (production, R650 once-off) | Nos | add-on |
 | `CHG-CALLOUT` | Minimum call-out | Nos | the R250 minimum per visit (stored in the settings) |
 | `CHG-COMPLEX` | Complexity surcharge, 10% | Nos | staff only |
 | `PKG-ESSENTIAL`, `PKG-STANDARD`, `PKG-PREMIUM` | The three packages | Nos | the Product Bundle parents |
 
-The notes' `SVC-LAWN-*` codes were flat size bands; they now name the four slices. `SVC-EDGE` is the notes' code for hedge trim. The `SVC-GREENCARE-*`, `SVC-WEED-PAVE`, `SVC-FERT-LAWN`, `SVC-POOP`, `SVC-POOL`, `SVC-CLEANUP` and `PKG-*` codes are new, chosen to match the pattern. Confirm.
+The notes' `SVC-LAWN-*` codes were flat size bands; they now name the four slices. `SVC-EDGE` is the notes' code for hedge trim. The `SVC-GREENCARE-*`, `SRV-PAVE-WEED`, `SVC-FERT-LAWN`, `SRV-POOP-SCOOP-ADDON`, `SRV-POOL-SKIM-ADDON`, `SRV-CLEANUP` and `PKG-*` codes are new, chosen to match the pattern. Confirm.
 
 ### Packages
 
 | Package | Contains | Needs measured | Weekly (4 visits) | Fortnightly (2 visits) |
 | :--- | :--- | :--- | :--- | :--- |
 | Essential | mow, edge, hard surface blowing, green waste up to 200 kg a visit | grass, paving | yes | yes |
-| Standard | Essential, garden bed turning and weeding of beds | grass, paving, beds | yes | yes |
-| Premium | Standard, GreenCare (fertiliser and aeration), and the SLA benefits: free pavement weed control in winter and free lawn fertilisation before spring | grass, paving, beds | yes | yes |
+| Standard | Essential, garden bed turning, and weed control of the beds | grass, paving, beds | yes | yes |
+| Premium | Standard, GreenCare (fertiliser and aeration), the SLA benefits (free pavement weed control in winter, free lawn fertilisation before spring) and a birthday-month benefit (proposed, Open question 8) | grass, paving, beds | yes | yes |
 
 Add-ons: poop scoop, pool, hedge trim, extra beds, once-off clean-up. Upsells: GreenCare on Essential and Standard, and fortnightly to weekly.
 
@@ -76,7 +81,7 @@ New doctypes: child `Area Rate Slice` (on the settings), child `Campaign Questio
 2. An item's amount = the sum over its measure's slices of `rate` x the part of the area inside the slice (`min(area, to_area) - from_area` when above `from_area`). Lawn slices are tied to the lawn only, paving and beds have one slice each.
 3. Per visit, fortnightly = per visit, weekly x `(1 + fortnightly_uplift_percent / 100)`.
 4. Per month = per visit x visits a month + the package's flat monthly items (GreenCare for the lawn size).
-5. A priced add-on adds its `Item Price` per visit. Nothing is added for an unpriced one.
+5. A priced add-on adds its `Item Price` per month (the clean-up once). Nothing is added for an unpriced one.
 6. Prices are VAT-exclusive and in rand (the business is not VAT registered). Rounded to the cent at the end.
 
 Worked example. Lawn 700 m², paving 150 m², beds 80 m², weekly.
@@ -158,14 +163,16 @@ Each phase is a thin slice: data, API, UI where it has one, tests, a check by ha
 
 ## Open questions
 
-1. Prices of **pool care** and **poop scoop**: left empty for staff in `Item Price`. Per visit or per month? Assumed per visit.
-2. Price of **pavement weed control** and **spring fertilisation** as paid add-ons for Essential and Standard (they are free benefits on Premium after six months). Left empty.
+1. ~~Lawn rate.~~ Answered by the owner (2026-12-02): start from the notes' matrix (R0.80, R0.55, R0.40, R0.30 per m² in slices, pavement R0.10, beds R0.55, hedge R1.20, minimum R250, complexity surcharge 10%). Production's current R0.25 per m² per visit (`SRV-MAINT-WEEKLY` plans, "Standard Yard Maintenance" R285, `SRV-MAINT-BIWEEKLY` R400 a month) stays on existing subscriptions; the offer flow prices new customers from the rows in Evergro Portal Settings, which staff edit in Desk.
+2. **Pavement weed control** as a paid add-on exists on production (`SRV-PAVE-WEED` R3.22 per m² once-off, `SRV-PAVE-WEED-ADDON` R60 a month) and is offered with the R60 price. **Spring fertilisation** has only `MAT-FERT-BAG` with no price, so the free benefit uses a new item `SVC-FERT-LAWN`.
 3. Should **Essential** offer weekly only? Built with both frequencies, as decided.
 4. **Fortnightly** price: the notes say it is defined per job. Built as the weekly per-visit price with an uplift of 0%. What is the uplift? And is the 10% complexity surcharge only ever added by staff?
 5. At the end of the flow, should a visitor get an account and a subscription straight away (Phase 6), or is a lead for the office enough until spring?
 6. Should the new item codes (`SVC-GREENCARE-*`, `PKG-*` and so on) follow your pattern?
+8. What is Premium's **birthday-month benefit** (a free extra visit, a discount, a free add-on)? Until you decide, the plan card shows no birthday text.
 7. Does the SLA's "after 6 consecutive months" benefit need to be shown on the plan card as a note? Built as a note.
 
 ## Progress
 
 - 2026-12-01: Spec written. Spec 013 points here.
+- 2026-12-01: Owner corrections applied (Standard weed control, beds measure, birthday month, nested options explained, a clearer message when Google rejects the Maps key). Dev key shows "Maps Demo Key limit reached": the owner must enable billing on the Google Cloud project; the key was not touched.

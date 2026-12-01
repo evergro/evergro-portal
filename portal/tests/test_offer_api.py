@@ -42,7 +42,7 @@ class OfferTestCase(FrappeTestCase):
 				make_question("goal", "green", "Suggest package", "PKG-PREMIUM"),
 				make_question("goal", "tidy", "Suggest package", "PKG-ESSENTIAL"),
 				make_question("frequency", "fortnightly", "Set frequency", "Fortnightly"),
-				make_question("dog", "yes", "Add add-on", "SVC-POOP"),
+				make_question("dog", "yes", "Add add-on", "SRV-POOP-SCOOP-ADDON"),
 			],
 			custom_deals=[
 				{"deal_type": "Free first cut", "label": "First cut free"},
@@ -101,11 +101,11 @@ class TestQuote(OfferTestCase):
 		self.assertEqual(upsells["greenCarePackages"], ["PKG-ESSENTIAL", "PKG-STANDARD"])
 		self.assertEqual(upsells["greenCarePerMonth"], 540)
 
-	def test_the_dog_answer_suggests_the_poop_scoop_with_no_price(self):
+	def test_the_dog_answer_suggests_the_poop_scoop_with_its_monthly_price(self):
 		add_ons = {row["id"]: row for row in self.quote({"dog": "yes"})["addOns"]}
-		self.assertTrue(add_ons["SVC-POOP"]["isSuggested"])
-		self.assertIsNone(add_ons["SVC-POOP"]["perVisit"])
-		self.assertFalse(add_ons["SVC-POOL"]["isSuggested"])
+		self.assertTrue(add_ons["SRV-POOP-SCOOP-ADDON"]["isSuggested"])
+		self.assertEqual(add_ons["SRV-POOP-SCOOP-ADDON"]["perMonth"], 250)
+		self.assertFalse(add_ons["SRV-POOL-SKIM-ADDON"]["isSuggested"])
 
 	def test_a_deal_that_needs_an_answer_shows_only_with_it(self):
 		self.assertEqual(
@@ -161,7 +161,7 @@ class TestRequest(OfferTestCase):
 			"pin": PIN,
 			"package": "PKG-PREMIUM",
 			"frequency": "Weekly",
-			"add_ons": ["SVC-POOP"],
+			"add_ons": ["SRV-POOP-SCOOP-ADDON"],
 			**changes,
 		}
 
@@ -175,7 +175,7 @@ class TestRequest(OfferTestCase):
 		note = frappe.get_all("FCRM Note", filters={"reference_docname": lead.name}, fields=["content"])[
 			0
 		].content
-		for text in ("Premium", "SVC-POOP", "Consent given", "Rosebank"):
+		for text in ("Premium", "SRV-POOP-SCOOP-ADDON", "Consent given", "Rosebank"):
 			self.assertIn(text, note)
 
 	def test_the_same_person_twice_adds_a_note_not_a_lead(self):

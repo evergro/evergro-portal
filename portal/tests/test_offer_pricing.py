@@ -110,7 +110,8 @@ class TestPackages(FrappeTestCase):
 		self.assertEqual(frappe.db.count("Product Bundle", {"new_item_code": "PKG-PREMIUM"}), 1)
 		self.assertEqual(frappe.db.count("Area Rate Slice", {"parent": SETTINGS, "item": "SVC-PAVE"}), 1)
 
-	def test_add_ons_without_a_price_are_listed_empty(self):
+	def test_add_ons_carry_the_production_monthly_prices(self):
 		add_ons = {row["id"]: row for row in offer_pricing.get_add_ons()}
-		self.assertIsNone(add_ons["SVC-POOL"]["perVisit"])
+		self.assertEqual(add_ons["SRV-POOL-SKIM-ADDON"]["perMonth"], 250)
+		self.assertIsNone(add_ons["SVC-EDGE"]["perMonth"])
 		self.assertEqual(add_ons["SVC-EDGE"]["ratePerSquareMetre"], 1.2)

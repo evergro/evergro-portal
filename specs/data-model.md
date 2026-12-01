@@ -33,12 +33,10 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Evergro Portal Settings` | Single | Largest profile picture (spec 007), longest access notes (spec 008), discount for each friend, most discount and the standard visit item group (spec 010), billing day change interval (spec 016), largest lawn (spec 019, `max_lawn_area`, 5000), the pricing method and the per m² rates (spec 019 Phase 6). Spec 020 adds `quote_follow_up_agent` (Link User, no default): who gets the ToDo to phone a customer about an Open quote. (`Portal Settings` already exists in Frappe, so this name is different. Frappe's own `max_file_size` is 25 MB, too big for a picture. Support numbers live on `Company`, spec 012) | 007, 008, 010, 016 |
 | `Lawn Area Band` | Normal, with child `Lawn Area Band Plan` | A range of lawn sizes in m² and the Subscription Plan for each frequency. No standard doctype holds a size range. The price stays on the standard Subscription Plan | 019 |
 | `Route Zone` | Normal | An area on the map worked on one weekday, with an optional crew (`Employee Group`) and a capacity per day. `Territory` sits on the Customer, and one customer's properties can be in different zones; the owner's diagram names it (route zone) | 021 |
-| `Promo Campaign` | Normal | Campaign copy, dates, discount and the link to a `Coupon Code` | 013 |
-| `Service Area` | Normal | Which addresses are priced automatically, quoted by hand, or waitlisted | 013 |
-| `Service Bundle` | Normal | A named bundle with what it includes | 013 |
-| `Service Bundle Include` | Child of Service Bundle | One included service per row | 013 |
-| `Service Bundle Price` | Child of Service Bundle | Tier to `Item` link. The price itself is read from `Item Price` | 013 |
-| `Promo Plan` | Normal | The ordered plan ladder the recommender picks from | 013 |
+| `Area Rate Slice` | Child of Evergro Portal Settings (`area_rates`) | A rate for the part of an area inside a size slice, or a flat monthly price for a size range. `Item Price` has one rate per item and `Pricing Rule` slabs price the whole quantity at the slab rate, so neither gives tax-bracket slices | 025 |
+| `Campaign Question` | Child of Campaign (`custom_questions`) | One row for each answer option of a question, with its effect on package, add-on, frequency or measuring. Campaign has no questions. Frappe has no child of a child, so options share the table | 025 |
+| `Campaign Deal` | Child of Campaign (`custom_deals`) | Answer-driven deals (free add-on, percent off, coupon). Campaign has only the reward fields of spec 024 | 025 |
+| ~~`Promo Campaign`~~ | Not built | Replaced by the standard Campaign (spec 025) | 013 |
 
 ### Service Visit
 
@@ -88,17 +86,9 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 `zone_name` (Data, unique, the name), `weekday` (Select Monday to Saturday, required), `is_active` (Check, 1), `crew` (Link Employee Group), `capacity_per_day` (Int, 0 = no limit), `boundary` (JSON, hidden, the polygon `[{lat, lng}]`, checked like a lawn shape), `boundary_map` (HTML, the Desk map). Permissions: System Manager and Sales Manager write, Sales User read. Spec 021 also adds `Evergro Portal Settings.service_visit_weeks_ahead` (Int, 4).
 
-### Promo Campaign
+### Area Rate Slice, Campaign Question, Campaign Deal (spec 025)
 
-`slug` (unique), `campaign_name`, `headline`, `highlight`, `tagline`, `terms`, `badges` (Small Text, one per line), `discount_percent`, `hero_image` (Attach Image), `banner_title`, `banner_text`, `coupon_code` (Link Coupon Code), `valid_from`, `valid_to`, `max_new_customers`, `is_active`.
-
-### Service Area
-
-`area_name`, `keywords` (Small Text, one per line, matched against the typed address), `pricing_mode` (`Automatic`, `Manual quote`), `is_active`. An address that matches no area is waitlisted.
-
-### Service Bundle and Promo Plan
-
-`Service Bundle`: `bundle_name`, `tagline`, `includes` (child, `text`), `prices` (child: `tier` Select `Essential`, `Standard`, `Complete`, and `item` Link Item). `Promo Plan`: `plan_name`, `tagline`, `cadence` (`Weekly`, `Fortnightly`), `bundle` (Link Service Bundle), `includes_fertiliser` (Check), `sort_order` (Int).
+`Area Rate Slice` rows sit in `Evergro Portal Settings.area_rates`: `item` (Link Item), `measure` (Lawn, Paving, Garden beds, Hedge), `from_area`, `to_area` (0 = no limit), `rate` and `is_flat_monthly_price`. Settings also gets `fortnightly_uplift_percent` (Percent, 0) and a third `pricing_method`, `Sliced per m²`. `Campaign Question` rows hold `question_key`, `question`, `why`, `answer_key`, `answer_label`, `answer_hint`, `effect` (Nothing, Suggest package, Add add-on, Set frequency, Ask to measure) and `effect_value`. `Campaign Deal` rows hold `deal_type`, `label`, `value`, `item`, `coupon_code`, `package` and `requires_answer`. The items, the three Product Bundles and the item groups `Offer Packages` and `Offer Add-ons` are records, seeded by a patch.
 
 ## Notifications (fixtures)
 
@@ -128,6 +118,8 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Address` | `custom_area_band` | Link Lawn Area Band, read only | The band the area falls in, so the price lookup and reports do not recompute it | 019 |
 | `Address` | `custom_lawn_verified` | Check | **Verified by staff**: staff checked the pin and the shapes. It locks the measurement for the customer: the portal shows it read only and `set_property_location` refuses a change. Staff still edit in Desk and a Desk save keeps it (owner review 2, 2026-12-01; it used to be cleared by a customer save). No standard field records this check | 019 |
 | `Address` | `custom_lawn_map` | HTML | Where the Desk form draws the measuring map (the portal's drawing engine). Holds no data | 019 |
+| `Address` | `custom_beds_area` | Float, read only | All the garden beds drawn, in m². Standard and Premium are priced per m² of beds. Worked out from the shapes on save; locked by **Verified by staff** | 025 |
+| `Campaign` | `custom_questions_section`, `custom_questions`, `custom_deals` | Section, Table, Table | **Questions and deals** on the Campaign form | 025 |
 | `Subscription` | `custom_service_address` | Link Address | Ties a plan to one property | 008 |
 | `Subscription` | `custom_create_service_visits` | Check, default 0 | **Create service visits**: the daily job makes this plan's Service Visits on the zone's weekday. No standard field turns visit making on | 021 |
 | `Address` | `custom_route_zone` | Link Route Zone | The zone the property is in. Set by hand, or filled from the pin on save when empty. Address has no zone or territory field | 021 |

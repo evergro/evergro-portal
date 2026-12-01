@@ -29,8 +29,8 @@ class TestFlow(FrappeTestCase):
 		campaign = make_campaign(
 			"flow-order",
 			custom_questions=[
-				make_question("dog", "yes", "Add add-on", "SVC-POOP"),
-				make_question("pool", "yes", "Add add-on", "SVC-POOL"),
+				make_question("dog", "yes", "Add add-on", "SRV-POOP-SCOOP-ADDON"),
+				make_question("pool", "yes", "Add add-on", "SRV-POOL-SKIM-ADDON"),
 				make_question("dog", "no"),
 			],
 		)
@@ -58,7 +58,7 @@ class TestFlow(FrappeTestCase):
 			custom_questions=[
 				make_question("goal", "green", "Suggest package", "PKG-PREMIUM"),
 				make_question("frequency", "fortnightly", "Set frequency", "Fortnightly"),
-				make_question("dog", "yes", "Add add-on", "SVC-POOP"),
+				make_question("dog", "yes", "Add add-on", "SRV-POOP-SCOOP-ADDON"),
 				make_question("paving", "yes", "Ask to measure", "paving"),
 			],
 		)
@@ -68,13 +68,13 @@ class TestFlow(FrappeTestCase):
 		)
 		self.assertEqual(effects["packages"], ["PKG-PREMIUM"])
 		self.assertEqual(effects["frequency"], "Fortnightly")
-		self.assertEqual(effects["addOns"], ["SVC-POOP"])
+		self.assertEqual(effects["addOns"], ["SRV-POOP-SCOOP-ADDON"])
 		self.assertEqual(effects["measures"], [])
 
 	def test_a_bad_effect_is_refused_when_staff_save(self):
 		for question in (
 			make_question("dog", "yes", "Add add-on", "SVC-PAVE"),
-			make_question("goal", "x", "Suggest package", "SVC-POOP"),
+			make_question("goal", "x", "Suggest package", "SRV-POOP-SCOOP-ADDON"),
 			make_question("frequency", "x", "Set frequency", "Monthly"),
 			make_question("beds", "yes", "Ask to measure", "roof"),
 		):

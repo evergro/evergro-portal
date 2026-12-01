@@ -81,7 +81,7 @@ function onKey(event: KeyboardEvent) {
 }
 
 function onKeyRejected() {
-  error.value = "The map is not available right now. Please contact us.";
+  error.value = "The map is not working right now. Please try again later, or contact us and we will measure your lawn for you.";
   isLoading.value = false;
 }
 

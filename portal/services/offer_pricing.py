@@ -110,7 +110,7 @@ def get_add_ons() -> list[dict]:
 			"id": item.name,
 			"name": item.item_name,
 			"description": item.description or "",
-			"perVisit": get_add_on_price(item.name),
+			"perMonth": get_add_on_price(item.name),
 			"ratePerSquareMetre": get_add_on_rate(item.name, rows),
 		}
 		for item in items
