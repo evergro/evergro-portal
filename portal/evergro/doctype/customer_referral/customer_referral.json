@@ -6,11 +6,14 @@
  "engine": "InnoDB",
  "field_order": [
   "referrer",
-  "referred_name",
-  "referred_customer",
-  "crm_lead",
+  "referred_on",
+  "column_break_referral",
   "status",
-  "referred_on"
+  "friend_section",
+  "referred_name",
+  "crm_lead",
+  "column_break_friend",
+  "referred_customer"
  ],
  "fields": [
   {
@@ -20,7 +23,34 @@
    "label": "Referrer",
    "options": "Customer",
    "reqd": 1,
-   "set_only_once": 1
+   "set_only_once": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "referred_on",
+   "fieldtype": "Date",
+   "label": "Referred on",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_referral",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Pending\nSigned up",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "friend_section",
+   "fieldtype": "Section Break",
+   "label": "Friend"
   },
   {
    "fieldname": "referred_name",
@@ -30,14 +60,6 @@
    "reqd": 1
   },
   {
-   "description": "Fill this in when the friend becomes a customer.",
-   "fieldname": "referred_customer",
-   "fieldtype": "Link",
-   "label": "Friend as a customer",
-   "options": "Customer",
-   "unique": 1
-  },
-  {
    "description": "The CRM Lead the friend filled in on the referral page. When the lead becomes a customer, set Friend as a customer.",
    "fieldname": "crm_lead",
    "fieldtype": "Data",
@@ -45,23 +67,20 @@
    "read_only": 1
   },
   {
-   "default": "Pending",
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Status",
-   "options": "Pending\nSigned up",
-   "read_only": 1
+   "fieldname": "column_break_friend",
+   "fieldtype": "Column Break"
   },
   {
-   "default": "Today",
-   "fieldname": "referred_on",
-   "fieldtype": "Date",
-   "label": "Referred on"
+   "description": "Fill this in when the friend becomes a customer.",
+   "fieldname": "referred_customer",
+   "fieldtype": "Link",
+   "label": "Friend as a customer",
+   "options": "Customer",
+   "unique": 1
   }
  ],
  "links": [],
- "modified": "2026-12-01 12:00:00.000000",
+ "modified": "2026-12-01 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Customer Referral",
@@ -84,7 +103,8 @@
    "write": 1
   }
  ],
- "sort_field": "modified",
+ "sort_field": "referred_on",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "referred_name"
 }

@@ -131,6 +131,18 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Customer` | `custom_billing_day` | Select, 1 to 28, 31 or blank. 31 means the last day of the month (owner, 2026-11-30; the customer picking the 29th, 30th or 31st gets it) | The one day of the month all the customer's subscription invoices fall due. ERPNext has no per-customer billing day: Payment Terms count days after the invoice, not a day of the month | 016 |
 | `Customer` | `custom_billing_day_changed_on` | Date, read only | When the customer last changed the billing day in the portal, for the change limit. Set by `update_billing_day` only, so an agent's Desk change does not count | 016 |
 
+### Desk layout (owner review 2, 2026-12-01)
+
+Layout only: no fieldname or type of a data field changed. Each standard doctype's portal fields sit in one labelled section, made of Section and Column Break custom fields that hold no data:
+
+| Doctype | Section | What is in it |
+| :--- | :--- | :--- |
+| `Address` | **Lawn and property** (`custom_property_section`, after the address), then **Lawn map** (`custom_lawn_map_section`, full width) and **Map pin** (`custom_pin_section`, collapsed) | Photo and access notes; lawn area, paving area, band and **Verified by staff**; the measuring map; latitude and longitude |
+| `Customer` | **Portal** (`custom_portal_section`) at the top of the **Portal Users** tab, then **Portal users** (`custom_portal_users_section`) over the standard table | Billing day and when the customer changed it; the referral code |
+| `Company` | **Customer portal** (`custom_portal_section`, after the company details) | WhatsApp number and Google review link; default target rate per man-hour |
+
+`Subscription.custom_service_address`, `Subscription Plan.custom_visits_per_month`, `Item.custom_target_hourly_rate` and `Paystack Customer Authorization.custom_default` stay next to the standard field they belong with: a section for one field adds clutter, not order. The app's own doctypes got the same treatment: Service Visit has three tabs (Details, Photos, Crew and budget) and shows **Reason** and **Rescheduled to** only for the statuses that need them; Customer Referral, Customer Notification Setting, Lawn Area Band and Evergro Portal Settings have labelled sections in two columns, a title field where it helps (the friend's name, the band) and list sorting and filters.
+
 ## Roles and permissions
 
 - `Customer` is a standard role. Customers are `Website User` accounts, so Desk (`/app`) refuses them.

@@ -20,7 +20,7 @@ To find it: Desk (`/app`) > **Service Visit** > **Add Service Visit**.
 2. Select the **Subscription** the visit belongs to. **Service** fills itself in when the subscription sells one service.
 3. Set the **Scheduled date** and the **Window start** and **Window end** the customer sees.
 4. Leave **Status** at **Upcoming**.
-5. Under **Crew and budget**, add a row for each **Employee** on the visit.
+5. On the **Crew and budget** tab, add a row for each **Employee** on the visit.
 6. Select **Save**.
 
 The budget fields fill in when you save:
@@ -40,7 +40,7 @@ The visit keeps the revenue and rate it was saved with. Changing a price or rate
 
 1. Set **Status** to **Completed**.
 2. Fill in **Arrival time** and **Finish time**, the **Summary**, **Notes** and **Team note**, and add the **Tasks**.
-3. Attach the **Before photo** and **After photo**. They are private: only staff and this customer can open them.
+3. On the **Photos** tab, attach the **Before photo** and **After photo**. They are private: only staff and this customer can open them.
 4. Fill in **Actual hours** for each crew member. A row left blank counts the time on site (finish minus arrival).
 5. Select **Save**.
 
