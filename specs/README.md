@@ -20,7 +20,7 @@ The goal of every spec is the one in `AGENTS.md`: a customer sees when the crew 
 | 010 | [Referrals](010-referrals.md) | `ReferView` | 003 | Done |
 | 011 | [Notification settings](011-notification-settings.md) | `NotificationsView`, `ChannelView` | 003 | Done |
 | 012 | [Support](012-support.md) | `SupportView` | 003 | Done |
-| 013 | [Promo onboarding](013-promo-onboarding.md) | `/promo`, `/start/*` | all above | Nice to have. Build last |
+| 013 | [Promo onboarding](013-promo-onboarding.md) | `/offer/<slug>/*` | all above, 025 | In progress (owner, 2026-12-01) |
 | 014 | [Keep the app name](014-rename-app.md) | none | none | Done. Not renamed |
 | 015 | [Photos stay in step](015-photo-sync.md) | none (Desk) | 003 | Done |
 | 016 | [Billing day](016-billing-day.md) | **Billing date** card on `PaymentsView` | 009, `frappe_paystack` spec 005 | Done (Phase 5 later) |
@@ -31,6 +31,7 @@ The goal of every spec is the one in `AGENTS.md`: a customer sees when the crew 
 | 021 | [Route zones and visits from subscriptions](021-route-zones-and-visits.md) | none (Desk); visits show on `ScheduleView` | 006, 019 | Done (Phase 1) |
 | 022 | [Record naming](022-record-naming.md) | none (Desk) | none | Done (Phase 1, dev) |
 | 023 | [Property front image](023-property-front-image.md) | the photo on `PropertiesView` and `PropertyView` | 008, 019 | Done (Phase 1); needs Google billing |
+| 025 | [Offer packages, questions and sliced pricing](025-offer-packages-and-questions.md) | `/offer/<slug>/*`, Home guide | 013, 019, 021, 024 | In progress |
 | 024 | [Campaign offers and campaign emails](024-campaign-offers.md) | `/offer/<slug>` | 012 | Done (Phase 1) |
 
 Spec 006 comes before 005 because Home reads visits.

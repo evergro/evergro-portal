@@ -1,0 +1,171 @@
+# Offer packages, questions and sliced pricing
+
+Date: 2026-12-01
+Status: **In progress.** Written first, then built as thin phases. It makes spec 013 real: the `/offer/<campaign>` steps stop using mock data.
+
+## Problem
+
+The steps after `/offer/<campaign>` read mock data (`promoApi.ts`): a fixed price ladder, three house layouts and guide questions in code. Production runs without mocks, so the offer page can only open WhatsApp. Prices cannot follow a measured lawn, every campaign would ask the same questions, and nothing records which package a visitor chose.
+
+## Goal
+
+A guest opens `/offer/<campaign>`, gives an address, answers that campaign's own questions, draws the lawn (and paving and beds when they matter) on the map, and sees three packages priced from the real rates, with the add-ons and upsells that fit their answers and the campaign's deals. A property outside every Route Zone lands on the waitlist, a size nobody has a price for lands on a quote request. Staff change rates, packages, questions and deals in Desk, never in code.
+
+## Decisions
+
+| # | Decision | Choice |
+| :--- | :--- | :--- |
+| 1 | One flow | `/offer/<campaign>` with real data (owner, 2026-12-01). The standard `Campaign` (spec 024), per m² pricing and `Route Zone` (spec 021, the zone comes from the pin). The mockup steps are reused. No `Promo Campaign`, `Service Area` or `Service Bundle` doctype (this replaces Decisions 2 to 5 of spec 013) |
+| 2 | Sliced rates | A rate applies to the part of the area inside its slice, like tax brackets. 700 m² of lawn is 200 m² at the first rate, 400 m² at the second and 100 m² at the third. Rates are rows, never code |
+| 3 | Where the rates live | Child table `Area Rate Slice` on `Evergro Portal Settings` (`area_rates`). One row: `item`, `measure` (Lawn, Paving, Garden beds, Hedge), `from_area`, `to_area` (0 = no limit), `rate` and `is_flat_monthly_price`. The lawn slices point at `SVC-LAWN-SM`, `-MED`, `-LG`, `-XL`; GreenCare rows are flat monthly prices for a lawn size. No standard doctype holds a slice: `Item Price` has one rate for one item and `Pricing Rule` slabs price a whole quantity at the slab's rate, not the part inside it |
+| 4 | Extend, do not duplicate | `pricing_method` (spec 019) gets a third value, `Sliced per m²`, which becomes the default. The old single rate settings stay for `Per m²`. The call-out minimum is the existing `weekly_minimum_per_visit` and `fortnightly_minimum_per_visit` (R250). `area_pricing.py` gets the slice maths; one place prices a lawn |
+| 5 | Items | Standard `Item` records with the owner's codes (table below), in item group `Services`, unit `Square Meter` where the price is per m². Seeded by a patch that is safe to run twice. Only what does not exist is created |
+| 6 | Packages | A standard `Product Bundle` for each package: parent item `PKG-ESSENTIAL`, `PKG-STANDARD`, `PKG-PREMIUM`, children are the service items. An included item with a rate row is charged; an included item with no rate (the winter weed control and spring fertiliser benefit) is included free and listed |
+| 7 | Frequencies | Weekly (4 visits a month) and Fortnightly (2), from `area_pricing.VISITS_PER_MONTH` (spec 019 Decision 13). Fortnightly uses the weekly per-visit price times `1 + fortnightly_uplift_percent / 100`, a new setting that is 0 until the owner decides |
+| 8 | Add-ons and upsells | Add-ons are the items in item group `Offer Add-ons` (a record, so staff add one). A priced one has an `Item Price` on `Standard Selling`; an unpriced one shows "We confirm the price" and is left empty for staff (pool, poop scoop). Upsells are worked out, not stored: GreenCare when the package lacks it, and weekly when the visitor chose fortnightly |
+| 9 | Measures | Beds join grass and paving as a third shape type on the measure screen (`beds`, `Address.custom_beds_area`). Hedge is not measured online: it is an add-on priced per m² and confirmed by the office. The server works every area out from the shapes, never from the browser's number |
+| 10 | Questions are the campaign's own | Child table `Campaign Question` on `Campaign` (`custom_questions`). One row for each answer: the question's key, text and "why we ask", the answer's key, label and hint, and its effect. Frappe has no nested child tables, so the question's text repeats on its answer rows; staff edit a question by editing its rows |
+| 11 | Effect of an answer | `effect` is one of: `Suggest package` (an item), `Add add-on` (an item), `Set frequency` (Weekly or Fortnightly), `Ask to measure` (grass, paving or beds) or `Nothing`. The effect is data; the engine has no campaign names |
+| 12 | Deals | Child table `Campaign Deal` on `Campaign` (`custom_deals`): `deal_type` (Free first cut, Percent off first month, Free add-on, Coupon Code), `label`, `value`, `item`, `coupon_code` (Link Coupon Code), `package` (optional, the deal applies to that package only) and `requires_answer` (`question:answer`, optional). The existing reward fields (spec 024) stay the headline reward on the offer page; deal rows are the extra, answer-driven ones. Applying a deal to an invoice belongs to the subscription phase (013 Phase 6) |
+| 13 | Guests | New guest methods in `portal.api.promo`: `get_offer_flow`, `get_offer_quote`, `check_service_area`, `submit_offer_request`. Each is rate limited, reads nothing private and answers an unknown or ended campaign like spec 024 |
+| 14 | Final step | The guest ends with a **CRM Lead** carrying the chosen package, frequency, add-ons, areas and price in a note (the lead path of spec 010 Phase 5, same consent wording), or on the waitlist or quote list. Creating the account, subscription and the R1 card check is Phase 6 and waits for the owner (Open question 5) |
+| 15 | First login | The Home checklist (spec 005 Phase 4) grows into a dismissible guide: profile, property pin and lawn, card, billing day, notification settings. A close button hides it. The choice is a standard per user default (`frappe.defaults`), so it follows the person to another device and needs no custom field |
+| 16 | Complexity surcharge | The 10% complexity surcharge (`CHG-COMPLEX`) is a staff decision after a visit. It is not shown to a guest and not built here (Open question 4) |
+
+### Items
+
+| Code | Name | Unit | Used by |
+| :--- | :--- | :--- | :--- |
+| `SVC-LAWN-SM` | Lawn mowing, first 200 m² | Square Meter | Essential, Standard, Premium (slice 0 to 200, R0.80) |
+| `SVC-LAWN-MED` | Lawn mowing, 200 to 600 m² | Square Meter | all packages (R0.55) |
+| `SVC-LAWN-LG` | Lawn mowing, 600 to 1,200 m² | Square Meter | all packages (R0.40) |
+| `SVC-LAWN-XL` | Lawn mowing, over 1,200 m² | Square Meter | all packages (R0.30) |
+| `SVC-PAVE` | Hard surface blowing | Square Meter | all packages (R0.10) |
+| `SVC-BEDS` | Garden bed turning and weeding | Square Meter | Standard, Premium (R0.55); add-on "extra beds" |
+| `SVC-EDGE` | Hedge and brush trim | Square Meter | add-on (R1.20, per m², confirmed by the office) |
+| `MAT-WASTE` | Green waste up to 200 kg a visit | Nos | all packages, included, no rate |
+| `SVC-GREENCARE-SM`, `-MED`, `-LG` | GreenCare monthly: fertiliser and aeration | Nos | Premium; upsell on Essential and Standard (R180, R330, R540 a month for 0 to 200, 200 to 600, 600 to 1,200 m²; over 1,200 m² is quoted) |
+| `SVC-WEED-PAVE` | Winter pavement weed control | Nos | Premium benefit, free after 6 months (SLA); paid add-on price unknown |
+| `SVC-FERT-LAWN` | Spring lawn fertilisation | Nos | Premium benefit, free after 6 months (SLA) |
+| `SVC-POOP` | Poop scoop (dog waste) | Nos | add-on, price empty |
+| `SVC-POOL` | Pool care | Nos | add-on, price empty |
+| `SVC-CLEANUP` | Once-off clean-up | Nos | add-on, price empty (defined per job) |
+| `CHG-CALLOUT` | Minimum call-out | Nos | the R250 minimum per visit (stored in the settings) |
+| `CHG-COMPLEX` | Complexity surcharge, 10% | Nos | staff only |
+| `PKG-ESSENTIAL`, `PKG-STANDARD`, `PKG-PREMIUM` | The three packages | Nos | the Product Bundle parents |
+
+The notes' `SVC-LAWN-*` codes were flat size bands; they now name the four slices. `SVC-EDGE` is the notes' code for hedge trim. The `SVC-GREENCARE-*`, `SVC-WEED-PAVE`, `SVC-FERT-LAWN`, `SVC-POOP`, `SVC-POOL`, `SVC-CLEANUP` and `PKG-*` codes are new, chosen to match the pattern. Confirm.
+
+### Packages
+
+| Package | Contains | Needs measured | Weekly (4 visits) | Fortnightly (2 visits) |
+| :--- | :--- | :--- | :--- | :--- |
+| Essential | mow, edge, hard surface blowing, green waste up to 200 kg a visit | grass, paving | yes | yes |
+| Standard | Essential, garden bed turning and weeding of beds | grass, paving, beds | yes | yes |
+| Premium | Standard, GreenCare (fertiliser and aeration), and the SLA benefits: free pavement weed control in winter and free lawn fertilisation before spring | grass, paving, beds | yes | yes |
+
+Add-ons: poop scoop, pool, hedge trim, extra beds, once-off clean-up. Upsells: GreenCare on Essential and Standard, and fortnightly to weekly.
+
+## Data
+
+New doctypes: child `Area Rate Slice` (on the settings), child `Campaign Question` and child `Campaign Deal` (on Campaign). No new normal doctype. New fields: `Evergro Portal Settings.area_rates` (Table), `fortnightly_uplift_percent` (Percent, 0); `Address.custom_beds_area` (Float, read only); `Campaign.custom_questions`, `custom_deals` (Tables) in a section **Questions and deals**. Records: the items, three Product Bundles, item group `Offer Add-ons`, the slices and the Spring special's questions and deal, all by one idempotent patch. All of it goes into `data-model.md`.
+
+### Price formula
+
+1. Per visit for a package = the sum, over its charged items, of the amount for that item's measured area; then not less than the minimum call-out for the frequency.
+2. An item's amount = the sum over its measure's slices of `rate` x the part of the area inside the slice (`min(area, to_area) - from_area` when above `from_area`). Lawn slices are tied to the lawn only, paving and beds have one slice each.
+3. Per visit, fortnightly = per visit, weekly x `(1 + fortnightly_uplift_percent / 100)`.
+4. Per month = per visit x visits a month + the package's flat monthly items (GreenCare for the lawn size).
+5. A priced add-on adds its `Item Price` per visit. Nothing is added for an unpriced one.
+6. Prices are VAT-exclusive and in rand (the business is not VAT registered). Rounded to the cent at the end.
+
+Worked example. Lawn 700 m², paving 150 m², beds 80 m², weekly.
+
+| Line | Working | Per visit |
+| :--- | :--- | :--- |
+| Lawn, first 200 m² | 200 x R0.80 | R160.00 |
+| Lawn, next 400 m² | 400 x R0.55 | R220.00 |
+| Lawn, last 100 m² | 100 x R0.40 | R40.00 |
+| Paving | 150 x R0.10 | R15.00 |
+| **Essential** | | **R435.00**, so R1,740.00 a month |
+| Beds | 80 x R0.55 | R44.00 |
+| **Standard** | | **R479.00**, so R1,916.00 a month |
+| **Premium** | Standard per visit, plus GreenCare large (600 to 1,200 m²) R540 a month | R479.00, so **R2,456.00** a month |
+
+A lawn of 100 m² and nothing else: 100 x R0.80 = R80, below the R250 minimum, so R250 a visit.
+
+### Spring special questions
+
+| Key | Question | Answers and effects |
+| :--- | :--- | :--- |
+| `goal` | What do you want most? | Tidy: suggest Essential. Tidy with neat beds: suggest Standard, ask to measure beds. A thick green lawn all year: suggest Premium, ask to measure beds |
+| `frequency` | How often should we come? | Every week: set Weekly. Every two weeks: set Fortnightly |
+| `beds` | Do you have garden beds we should look after? | Yes: ask to measure beds, suggest Standard. No: nothing |
+| `paving` | Do you have paving or a driveway to blow clean? | Yes: ask to measure paving. No: nothing |
+| `dog` | Do you have a dog? | Yes: add Poop scoop. No: nothing |
+| `pool` | Do you have a pool? | Yes: add Pool care. No: nothing |
+
+The lawn is always measured. Deal row: free GreenCare first month when the visitor chose a thick green lawn (`goal:green`), on Essential and Standard (Free add-on). The reward from spec 024 (first cut free) stays as it is.
+
+## Phases
+
+Each phase is a thin slice: data, API, UI where it has one, tests, a check by hand.
+
+### Phase 1: sliced prices and the package price
+
+- Build: `Area Rate Slice` and the two settings, the third `pricing_method` value, the seed patch (items, bundles, group, slices, minimum R250), `area_pricing.get_sliced_amount` and `offer_pricing.get_package_prices(areas, frequency)`.
+- Automatic: the worked example above to the cent, a lawn exactly on a slice edge, the minimum wins, a lawn over 1,200 m² with no GreenCare price is quoted, an empty rate table gives no price, the patch twice leaves one copy of each row.
+- By hand: the settings page in Desk shows the slice table with the owner's rates.
+
+### Phase 2: the campaign's questions and deals
+
+- Build: `Campaign Question` and `Campaign Deal`, the Desk section on Campaign, the Spring special seed, `offer_flow.get_questions(slug)`.
+- Automatic: the seed twice leaves one copy, a question's answers group in order, an unknown or ended campaign answers like spec 024, an invalid effect or a missing item is refused on save.
+- By hand: edit an answer in Desk and see it in the next response.
+
+### Phase 3: the guest API
+
+- Build: `get_offer_flow`, `get_offer_quote`, `check_service_area`, `submit_offer_request`; the beds shape type end to end (`lawn_shapes`, `Address.custom_beds_area`, measure palette and toolbar).
+- Automatic: shapes to areas on the server, a zone from the pin (inside, outside, no zone defined), packages priced from the answers with the suggested one first, add-ons and upsells from the answers, a deal that needs an answer, rate limits, nothing private in the answers, a lead with the consent text and no duplicate for the same phone.
+- By hand: curl the four methods as a guest.
+
+### Phase 4: the steps with real data
+
+- Build: the address, questions, measure (the property measure editor, as a guest), plan (three packages, add-on switches, upsell cards, deals), details and finish steps bound to the API. `promoApi.ts` is no longer imported by the flow; the mock-only parts (layouts, house plot diagram) leave the flow.
+- Automatic: Vitest for the flow state and the effect helpers; Playwright as a guest through the Spring special to the end.
+- By hand: WebKit at 414 px and a laptop, light and dark, screenshots in `docs/`.
+
+### Phase 5: the first-login guide on Home
+
+- Build: the checklist becomes the guide (profile, property, card, billing day, notifications), `dismiss_home_guide`, remembered per user.
+- Automatic: each item turns done from the data, the dismissal is per user and survives a new session, another user is unaffected.
+- By hand: log in as a new customer, close the guide, log in again.
+
+### Phase 6: account, subscription and the R1 card check
+
+- Waits for the owner's answers (Open question 5). Spec 013 Phases 5 and 6 apply, with this spec's package as the plan.
+
+## Tests
+
+`portal/tests/test_offer_pricing.py`, `test_offer_flow.py`, `test_offer_api.py`, `test_home_guide.py`; Vitest next to the helpers; `frontend/e2e/offer-flow.spec.ts`. Backend tests run on `test-portal.local`.
+
+## Out of scope
+
+- Account creation, the subscription, the R1 card check and applying a deal to an invoice (Phase 6).
+- Hedge measuring on the map, the complexity surcharge, VAT.
+- A page for staff to edit the packages (Desk is enough).
+- Spec 010 Phase 6 (referral through the same steps) follows after this spec.
+
+## Open questions
+
+1. Prices of **pool care** and **poop scoop**: left empty for staff in `Item Price`. Per visit or per month? Assumed per visit.
+2. Price of **pavement weed control** and **spring fertilisation** as paid add-ons for Essential and Standard (they are free benefits on Premium after six months). Left empty.
+3. Should **Essential** offer weekly only? Built with both frequencies, as decided.
+4. **Fortnightly** price: the notes say it is defined per job. Built as the weekly per-visit price with an uplift of 0%. What is the uplift? And is the 10% complexity surcharge only ever added by staff?
+5. At the end of the flow, should a visitor get an account and a subscription straight away (Phase 6), or is a lead for the office enough until spring?
+6. Should the new item codes (`SVC-GREENCARE-*`, `PKG-*` and so on) follow your pattern?
+7. Does the SLA's "after 6 consecutive months" benefit need to be shown on the plan card as a note? Built as a note.
+
+## Progress
+
+- 2026-12-01: Spec written. Spec 013 points here.

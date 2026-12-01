@@ -1,7 +1,7 @@
 # Promo onboarding
 
 Date: 2026-11-23
-Status: **Draft. Nice to have. Build it last**, after every other spec (decided 2026-11-27). The portal owns promo onboarding. It replaces the `/promo/summer-special` page in `frappe_paystack`.
+Status: **In progress (owner, 2026-12-01: build now). The data model, packages, questions and pricing are in [spec 025](025-offer-packages-and-questions.md), which replaces Decisions 2 to 5, 7 and the Phase 1 to 4 plan below.** Was: Draft. Nice to have. Build it last, after every other spec (decided 2026-11-27). The portal owns promo onboarding. It replaces the `/promo/summer-special` page in `frappe_paystack`.
 
 ## Problem
 
@@ -23,12 +23,12 @@ A guest opens `/offer/<campaign>`, enters an address, and ends with an active su
 | # | Decision | Choice |
 | :--- | :--- | :--- |
 | 1 | Public API | `portal/api/promo.py`. Read-only config methods and lead capture allow guests. Each guest write is rate limited |
-| 2 | Campaign | `Promo Campaign`, with the slug as the URL part and a link to a `Coupon Code`, so every signup is tracked on the invoice |
-| 3 | Areas | `Service Area` rows with keywords. An address that matches none is waitlisted. Classification is on the server |
-| 4 | Prices | `Service Bundle` rows link a tier to an `Item`. The price is read from `Item Price`, so billing and the page can never disagree |
-| 5 | Recommendation | A Python function with unit tests, using `Promo Plan` rows, replacing the logic in the browser |
+| 2 | Campaign | The standard `Campaign` (spec 024), slug in `custom_slug`, deals and a `Coupon Code` link in `Campaign Deal` rows (spec 025). No `Promo Campaign` |
+| 3 | Areas | `Route Zone` (spec 021): the zone comes from the pin the visitor drops on the map. A pin in no zone is waitlisted. No `Service Area` |
+| 4 | Prices | Sliced per m² rates and three packages as `Product Bundle` items (spec 025). No `Service Bundle` |
+| 5 | Recommendation | The campaign's questions carry the effect of each answer (spec 025); a Python function sorts the packages. No `Promo Plan` |
 | 6 | Leads | Standard `Lead` with `Lead Source` "Promo Quote Request" or "Promo Waitlist". Consent text is stored in the lead's notes |
-| 7 | Static content | Guide questions, intro slides, FAQs, how it works, analysis steps, house layouts, map config and member promos stay in `src/config/promo/*.json` for now |
+| 7 | Static content | Guide questions now live on the Campaign (spec 025). Still static: intro slides, FAQs, how it works, analysis steps, house layouts, map config and member promos stay in `src/config/promo/*.json` for now |
 | 8 | Account and subscription | One call, `start_subscription`, does everything in one database transaction, so a failure leaves no orphan account |
 | 9 | Passwords | Sent once over HTTPS in that call and never stored in the browser |
 | 10 | Referral link | `?ref=CODE` on the landing page is kept in the flow state. `start_subscription` creates a `Customer Referral` as `Pending`. The first successful payment sets `Signed up` |
@@ -117,7 +117,11 @@ What `start_subscription` does, inside one transaction: refuse a duplicate email
 - Record whether `frappe_paystack` charges a due invoice with the saved card on its due date, and how. Record the billing date the subscriptions use today.
 - Confirm `frappe.conf.google_maps_api_key` is set on `evergro.local` (check that it exists, never print it) and that the key has the Maps JavaScript API enabled.
 
-### Phase 1: doctypes and seed data
+### Phase 1 to 4: replaced by spec 025 Phases 1 to 4
+
+The doctypes `Promo Campaign`, `Service Area`, `Service Bundle` and `Promo Plan` are not built. Spec 025 builds the sliced prices, the Campaign's questions and deals, the guest API and the steps. The text below is the old plan, kept for the history.
+
+### Old Phase 1: doctypes and seed data
 
 - Create `Promo Campaign`, `Service Area`, `Service Bundle` (with children) and `Promo Plan` as in `data-model.md`. Seed them with a patch (safe to run twice): the campaign, three areas, three bundles with nine tier items and the monthly fertiliser item, and the plan ladder.
 - Backend tests: the patch twice leaves one copy of each row, every bundle tier has an `Item Price`.
@@ -180,3 +184,4 @@ What `start_subscription` does, inside one transaction: refuse a duplicate email
 - [ ] Phase 6
 - [ ] Phase 7
 - 2026-12-01 (owner): `/offer` is the only public route for offers and promotions. The Campaign (spec 024) drives the offer page, and this spec's steps run under it: offer `/offer/<campaign>`, address `/offer/<campaign>/address` (the old landing view), then `locate`, `details`, `guide`, `plan`, `checkout`, `analysing`, `quote-requested`, `waitlist`, `success`, all reusing the views in `features/promo`. `/promo` and `/promo/<campaign>` redirect to `/offer/<campaign>` (default `spring-special`, assumed, confirm), and `/start/<step>` to `/offer/<campaign>/<step>`. Not changed here: frappe_paystack still serves `/promo/summer-special` server side; it should later redirect to the matching `/offer/<campaign>` (a frappe_paystack change). Referrals keep `/refer/<code>` and will use the same step components (spec 010 Phase 6). Still to build (this spec's phases): the steps read mock data and production runs without mocks, so the offer page's button keeps opening WhatsApp until the steps have real data; then it goes to `/offer/<campaign>/address`. Assumed, confirm.
+- 2026-12-01 (owner): build now, with real data, on the standard `Campaign`, per m² sliced pricing and Route Zones, with no new normal doctypes. See [spec 025](025-offer-packages-and-questions.md). Phases 5 to 7 above remain: account and subscription, payment, hardening.
