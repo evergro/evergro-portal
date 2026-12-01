@@ -277,6 +277,8 @@ def seed_standard_prices() -> None:
 
 
 def seed_questions(campaign_name: str, deals: list[dict]) -> None:
+	# a migrate on a new site made the Campaign fields in this same run, so read its fields again
+	frappe.clear_cache(doctype="Campaign")
 	name = frappe.db.get_value("Campaign", {"campaign_name": campaign_name}, "name")
 	if not name:
 		return
