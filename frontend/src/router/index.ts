@@ -23,6 +23,7 @@ const router = createRouter({
     { path: "/portal/account/refer", component: () => import("@/features/account/ReferView.vue"), meta: deeper("Refer a Friend") },
     { path: "/portal/account/properties", component: () => import("@/features/account/properties/PropertiesView.vue"), meta: deeper("My Properties") },
     { path: "/portal/account/properties/:id", component: () => import("@/features/account/properties/PropertyView.vue"), meta: deeper("Property Details") },
+    { path: "/portal/account/properties/:id/measure", component: () => import("@/features/account/properties/measure/MeasureView.vue"), meta: { bare: true, title: "Measure your lawn" } },
     { path: "/portal/account/notifications", component: () => import("@/features/account/notifications/NotificationsView.vue"), meta: deeper("Notification Settings") },
     { path: "/portal/account/notifications/email", component: () => import("@/features/account/notifications/ChannelView.vue"), props: { channel: "Email" }, meta: deeper("Email Notifications") },
     { path: "/portal/account/notifications/whatsapp", component: () => import("@/features/account/notifications/ChannelView.vue"), props: { channel: "WhatsApp" }, meta: deeper("WhatsApp Notifications") },

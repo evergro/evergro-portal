@@ -192,9 +192,21 @@ Returns `{apiKey}`, the Google Maps browser key from the site config `google_map
 
 ### set_property_location
 
-`portal.api.portal.set_property_location(property_id, latitude, longitude, lawn_area)`
+`portal.api.portal.set_property_location(property_id, latitude, longitude, shapes)`
 
-Saves the pin and the drawn lawn (m²) of one property and returns the `Property`, whose `areaBand` follows the area. POST. `property_id` is checked like `get_property`. A pin off the map, no area or an area above **Largest lawn** in `Evergro Portal Settings` is refused with `InvalidLocation` (HTTP 417) and nothing is saved.
+Saves the pin and the grass and paving shapes of one property and returns the `Property`. POST. The server works out `lawnArea` (all grass) and `pavingArea` (all paving) from the shapes with the same formula as Google's `computeArea`, and `areaBand` follows the grass. It never takes an area from the browser.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `property_id` | string | Checked like `get_property` |
+| `latitude`, `longitude` | number | The pin. Off the map is refused with `InvalidLocation` (HTTP 417) |
+| `shapes` | `MeasureShape[]` | 1 to 50 shapes, each `{type: "grass" \| "paving", path: [{lat, lng}]}` with 3 to 200 points. Anything else, or more than **Largest lawn** in `Evergro Portal Settings` of grass or of paving, is refused with `InvalidShapes` (HTTP 417) |
+
+When staff ticked **Verified by staff** on the Address, the save is refused with `PermissionError` (HTTP 403) and the message "Verified by Evergro. Contact us to change it." Nothing is saved on any refusal.
+
+```ts
+await useSetPropertyLocation().submit({ property_id, latitude, longitude, shapes });
+```
 
 ### update_access_notes
 

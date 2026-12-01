@@ -1,7 +1,7 @@
 # Area pricing and the property pin
 
 Date: 2026-12-01
-Status: **Phases 1 and 2 done (2026-12-01). Phase 3 (owner review, 2026-12-01) done on `fix/owner-review-2026-12-01`.** Self-serve signup (spec 013) is later.
+Status: **Phases 1 to 3 done (2026-12-01). Phase 4 (owner review 2, 2026-12-01) done on `fix/owner-review-2-2026-12-01`.** Self-serve signup (spec 013) is later.
 
 ## Problem
 
@@ -54,9 +54,22 @@ Check by hand on `evergro.local`: open a property, drop the pin, draw four corne
 - **Card redesign.** Edit mode has three steps (Place the pin, Tap the corners, Save) with the current one marked, a hint for the step, a large map (26 rem on a phone, 32 rem on a laptop, where the card spans the page while drawing), the live area on the map, **Undo last corner** and **Clear all** with icons, and **Save lawn**. Polygon colours come from the brand variables. View mode shows Lawn and Size band as two tiles.
 - **Checks:** backend tests for the outline (stored, returned, clears Verified by staff), a bad outline and the staff-only key; Playwright: tapping the map adds corners, undo and clear work, three corners save, and no page error (fails on the old code), and the Address form in Desk shows the map and the check box. By hand: the screenshots on a phone and a laptop.
 
+### Phase 4: measuring grass and paving, full screen, locked once verified (owner review 2, 2026-12-01)
+
+The owner's direction, in the style of QuoteIQ's MapPro.
+
+- **Full screen.** Measuring is its own screen, `/portal/account/properties/<id>/measure` (a real URL, so a refresh keeps it), with no portal chrome: a slim top bar (close, title, address search) and the tools at the bottom: a bottom sheet with 48 px targets on a phone, a floating bar with the keys (Enter, Backspace, Esc) on a laptop. The property screen keeps a **Lawn and paving** card with the Grass, Paving and Size band tiles and **Measure**, **Change** or **View**.
+- **Search.** Google Places API (New) `AutocompleteSuggestion`, limited to South Africa (`includedRegionCodes: ["za"]`). The legacy `places.Autocomplete` widget is closed to keys made after March 2025 and is not enabled on ours. Enter without a pick, and the start position of a property with no pin, use Places Text Search, then the Geocoding API. On dev the key has Places API (New) but **not** the Geocoding API (`REQUEST_DENIED`), so the geocoder is only a fallback.
+- **Drawing.** One engine, `frontend/src/services/measure/` (no Vue, no aliases), used by the portal and by the Address form through the Desk bundle `portal/public/js/lawn_measure.bundle.ts`. A tap adds a point; tapping the first point (shown large and yellow once three points exist), **Finish** or Enter closes the shape; **Undo** or Backspace takes the last point off; Esc drops the shape being drawn. A closed shape can be selected to drag its corners, change its type or delete it. Each shape shows its area in a label on the map.
+- **Two types.** Grass (green) and paving (brown) from one map palette (`services/measure/palette.ts`), used by the portal and Desk. Several shapes of each; a total for each type.
+- **Data.** `Address.custom_lawn_shapes` (JSON) holds all shapes; `custom_lawn_area` (grass, drives the band as before) and the new `custom_paving_area` are worked out from them on every Address save by `lawn_shapes.set_areas_from_shapes` (Address `validate`, before the band), with the same formula as Google's `computeArea`, so the browser never sets an area. Patch `move_lawn_outline_to_shapes` turns each `custom_lawn_outline` into one grass shape and removes the old field; safe to run twice.
+- **Verified locks it.** `set_property_location(property_id, latitude, longitude, shapes)` refuses a save when **Verified by staff** is ticked (`PermissionError`, "Verified by Evergro. Contact us to change it."), and the portal shows the shapes read only with that line. A customer save no longer clears the tick. Staff edit in Desk and a Desk save keeps it.
+- **Desk.** The `custom_lawn_map` field draws the same engine full width, with the address search, Grass and Paving totals, Undo, Finish, Delete shape and **Open full screen**. A change sets the shapes and both areas on the form; opening the form changes nothing.
+- **Checks:** backend tests for the server areas (and the exact 123.92 m² of a 0.0001° square at the equator, which Vitest checks too), several shapes, bad shapes, the limit, the verified refusal (fails without the check), a Desk save keeping it verified and recomputing, the patch twice; Vitest for shapes and search; Playwright: draw grass (closed on its first point) and paving (closed with Finish), both totals, save, staff tick Verified in Desk, the portal shows it locked and the API answers 403; undo, Backspace and Esc; the Desk map with full screen.
+
 ## Tests
 
-`portal/tests/test_area_pricing.py`, `test_property_location.py`, `frontend/e2e/property-location.spec.ts`, Vitest for the area helpers.
+`portal/tests/test_area_pricing.py`, `test_property_location.py`, `frontend/e2e/property-location.spec.ts` (also the Desk map since phase 4), Vitest for the area helpers and `services/measure/*.test.ts`.
 
 ## Out of scope
 
@@ -74,3 +87,4 @@ None. Answered by the owner on 2026-12-01: bands are gap-free between the smalle
 - Changed from the plan: no Desk map editor (staff type the three fields). `Property` carries four flat keys instead of a nested object. Settings patch `fill_portal_settings_defaults` fills every unsaved field, because a Single saved by code stops serving the defaults of its others.
 - 2026-12-01: Owner answer applied (`fix/010-019-owner-answers`): gap check in `lawn_area_band.py` (`assert_no_gap`, on save and on delete), 5 new tests in `test_area_pricing.py`.
 - 2026-12-01: Phase 3 built (`fix/owner-review-2026-12-01`). The map error was a code bug, not the Google key: the key loads Maps JavaScript on `evergro.local:8000`. Production's key must still allow the production domain and Maps JavaScript and Geocoding (unchanged from Phase 2).
+- 2026-12-01: Phase 4 built (`fix/owner-review-2-2026-12-01`), see the phase. Changed from the owner's list: the start position and Enter use Places Text Search before the geocoder, because the key has no Geocoding API. **Owner:** in Google Cloud, enable **Geocoding API** on the key (and add it to the key's API restrictions) for the fallback; check the production key has **Maps JavaScript API** and **Places API (New)** and allows `https://erp.landscapers.evergro.co.za/*` (this lane could not read production).

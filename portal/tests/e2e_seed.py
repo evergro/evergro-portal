@@ -509,8 +509,8 @@ def seed_lawn(customer: str = "") -> None:
 		{
 			"custom_latitude": -26.1076,
 			"custom_longitude": 28.0567,
-			"custom_lawn_area": 120,
-			"custom_lawn_outline": json.dumps(outline),
+			"custom_lawn_shapes": json.dumps([{"type": "grass", "path": outline}]),
+			"custom_lawn_verified": 0,
 		}
 	)
 	doc.save()
@@ -531,8 +531,10 @@ def clear_lawn(customer: str = "") -> None:
 				"custom_latitude": 0,
 				"custom_longitude": 0,
 				"custom_lawn_area": 0,
+				"custom_paving_area": 0,
 				"custom_area_band": None,
-				"custom_lawn_outline": None,
+				"custom_lawn_shapes": None,
+				"custom_lawn_verified": 0,
 			},
 		)
 	frappe.db.commit()

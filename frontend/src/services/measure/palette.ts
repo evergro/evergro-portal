@@ -1,0 +1,12 @@
+import type { MeasureType } from "./shapes";
+
+// The map palette: the one place the measuring colours live. Google draws shapes from colours given in code,
+// and the Desk form has no portal stylesheet, so these are tokens in code rather than CSS variables.
+// Grass is a bright lawn green and paving a warm stone, both chosen to read on a satellite photo.
+export const MEASURE_PALETTE: Record<MeasureType, { label: string; fill: string; stroke: string }> = {
+  grass: { label: "Grass", fill: "#3fbf4a", stroke: "#d9ff66" },
+  paving: { label: "Paving", fill: "#a8896b", stroke: "#f1e3cf" },
+};
+
+// The point being drawn and the shape label use the portal's brand colours (index.css --color-primary and --color-accent)
+export const MEASURE_INK = { label: "#073b24", highlight: "#e5d403", vertex: "#ffffff" };

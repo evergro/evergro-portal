@@ -64,7 +64,13 @@
     "longitude",
     "lawnArea",
     "areaBand",
-    "lawnOutline"
+    "pavingArea",
+    "lawnShapes",
+    "isLawnVerified"
+  ],
+  "MeasureShape": [
+    "type",
+    "path"
   ],
   "LatLng": [
     "lat",

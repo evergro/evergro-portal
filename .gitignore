@@ -10,3 +10,4 @@ frontend/components.d.ts
 frontend/test-results
 frontend/playwright-report
 portal/public/portal
+portal/public/dist

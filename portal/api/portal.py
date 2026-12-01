@@ -247,7 +247,7 @@ def get_desk_map_key() -> str:
 
 
 @frappe.whitelist(methods=["POST"])
-def set_property_location(property_id, latitude, longitude, lawn_area, outline=None):
+def set_property_location(property_id, latitude, longitude, shapes):
 	customer = get_customer_for_session()
 	properties.assert_owns_property(property_id, customer)
-	return property_location.set_location(property_id, latitude, longitude, lawn_area, customer, outline)
+	return property_location.set_location(property_id, latitude, longitude, shapes, customer)

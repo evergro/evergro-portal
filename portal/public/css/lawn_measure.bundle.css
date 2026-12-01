@@ -1,0 +1,14 @@
+/* The measuring map on the Address form in Desk. Colours of the shapes come from the shared map palette in code. */
+.pm-root { display: flex; flex-direction: column; gap: var(--padding-sm); width: 100%; }
+.pm-root.pm-fullscreen { position: fixed; inset: 0; z-index: 1050; padding: var(--padding-md); background: var(--bg-color); }
+.pm-bar, .pm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--padding-sm); }
+.pm-search-box { position: relative; flex: 1; min-width: 14rem; }
+.pm-suggestions { width: 100%; }
+.pm-suggestions:not(:empty) { display: block; }
+.pm-map { height: 480px; width: 100%; border-radius: var(--border-radius-md); background: var(--subtle-fg); }
+.pm-fullscreen .pm-map { flex: 1; height: auto; }
+.pm-type { display: inline-flex; align-items: center; gap: var(--padding-xs); }
+.pm-type.pm-active { box-shadow: 0 0 0 2px var(--text-color) inset; }
+.pm-swatch { width: 14px; height: 14px; border: 2px solid; border-radius: 3px; }
+.pm-gap { flex: 1; }
+.pm-help { margin: 0; }

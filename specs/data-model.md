@@ -117,11 +117,12 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Address` | `image` | Attach Image | The property photo on the card. Existed on the site (added by hand before the `custom_` rule) and served by `get_private_image`, so it is adopted into the fixtures, not renamed | 008 |
 | `Address` | `custom_access_notes` | Small Text | Gate and access notes the crew sees | 008 |
 | `Address` | `custom_latitude`, `custom_longitude` | Float | The map pin. Address has no coordinates in standard ERPNext. The crew app reads them | 019 |
-| `Address` | `custom_lawn_area` | Float | The drawn lawn in m², the input of the size band | 019 |
+| `Address` | `custom_lawn_area` | Float | All the grass drawn, in m², the input of the size band. Worked out from `custom_lawn_shapes` on save when shapes exist (one owner: the shapes), typed by staff otherwise | 019 |
+| `Address` | `custom_paving_area` | Float, read only | All the paving drawn, in m². Weed control is priced per m² of paving; no standard field holds a paved area. Worked out from the shapes on save | 019 |
+| `Address` | `custom_lawn_shapes` | JSON, hidden | Every shape drawn, `[{type: "grass" or "paving", path: [{lat, lng}]}]`, so both areas can be worked out again and staff can check the shapes. No standard field holds a shape. Replaces `custom_lawn_outline` (one lawn, no type), which the patch `move_lawn_outline_to_shapes` turned into one grass shape and removed (owner review 2, 2026-12-01) | 019 |
 | `Address` | `custom_area_band` | Link Lawn Area Band, read only | The band the area falls in, so the price lookup and reports do not recompute it | 019 |
-| `Address` | `custom_lawn_outline` | JSON, hidden | The corners of the lawn the customer drew, as `[{lat, lng}]`, so staff can check the shape. No standard field holds a shape | 019 |
-| `Address` | `custom_lawn_verified` | Check | **Verified by staff**: staff checked the pin and outline. Cleared when the customer saves a new one. No standard field records this check | 019 |
-| `Address` | `custom_lawn_map` | HTML | Where the Desk form draws the map of the pin and outline. Holds no data | 019 |
+| `Address` | `custom_lawn_verified` | Check | **Verified by staff**: staff checked the pin and the shapes. It locks the measurement for the customer: the portal shows it read only and `set_property_location` refuses a change. Staff still edit in Desk and a Desk save keeps it (owner review 2, 2026-12-01; it used to be cleared by a customer save). No standard field records this check | 019 |
+| `Address` | `custom_lawn_map` | HTML | Where the Desk form draws the measuring map (the portal's drawing engine). Holds no data | 019 |
 | `Subscription` | `custom_service_address` | Link Address | Ties a plan to one property | 008 |
 | `Subscription Plan` | `custom_visits_per_month` | Int, required, at least 1 | Gives the frequency customers see and the budgeted hours | 006, 008 |
 | `Item` | `custom_target_hourly_rate` | Currency | Target revenue for each man-hour for that service | 006 |
