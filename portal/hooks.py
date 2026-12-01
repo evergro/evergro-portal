@@ -123,7 +123,7 @@ website_route_rules = [
 	{"from_route": "/start/<path:app_path>", "to_route": "portal"},
 	# A Campaign's public offer page (spec 024)
 	{"from_route": "/offer/<path:app_path>", "to_route": "portal"},
-	# Only the bare /promo, because frappe_paystack serves /promo/summer-special until spec 013
+	# Only the bare /promo, which redirects to /offer; frappe_paystack still serves /promo/summer-special (spec 013)
 	{"from_route": "/promo", "to_route": "portal"},
 	# The page a friend opens from a shared referral link (spec 010, phase 5)
 	{"from_route": "/refer/<code>", "to_route": "refer"},

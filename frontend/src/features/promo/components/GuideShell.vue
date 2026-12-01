@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { offerStep } from "../usePromoFlow";
 import AppIcon from "@/components/AppIcon.vue";
 
 defineProps<{ step?: number; steps?: number; wide?: boolean; backTo?: string }>();
@@ -17,7 +18,7 @@ defineProps<{ step?: number; steps?: number; wide?: boolean; backTo?: string }>(
           <span v-for="n in steps" :key="n" class="h-1 flex-1 rounded-full transition-colors duration-500" :class="n <= step ? 'bg-accent' : 'bg-white/20'" />
         </div>
         <span v-else class="flex-1" />
-        <router-link to="/promo" class="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/15" aria-label="Close"><AppIcon name="close" :size="20" /></router-link>
+        <router-link :to="offerStep('address')" class="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/15" aria-label="Close"><AppIcon name="close" :size="20" /></router-link>
       </div>
     </header>
     <main class="relative z-10 mx-auto flex w-full flex-1 flex-col px-4 pb-4 md:px-8" :class="wide ? 'max-w-5xl' : 'max-w-md'">

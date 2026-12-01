@@ -2,11 +2,11 @@
 import { useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
 import GuideShell from "./components/GuideShell.vue";
-import { usePromoFlow } from "./usePromoFlow";
+import { offerStep, usePromoFlow } from "./usePromoFlow";
 
 const router = useRouter();
 const { state, reset } = usePromoFlow();
-if (!state.paid) router.replace("/start/plan");
+if (!state.paid) router.replace(offerStep("plan"));
 
 const timeline = [
   { icon: "check", title: "Today", text: "Your account is created and your first month is paid." },

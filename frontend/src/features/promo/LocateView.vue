@@ -5,7 +5,7 @@ import AppButton from "@/components/AppButton.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import { getMapConfig } from "@/services/api";
 import PromoShell from "./components/PromoShell.vue";
-import { usePromoFlow } from "./usePromoFlow";
+import { offerStep, usePromoFlow } from "./usePromoFlow";
 
 const router = useRouter();
 const { state } = usePromoFlow();
@@ -48,7 +48,7 @@ function addPoint(event: PointerEvent) {
 function finish(method: "traced" | "auto") {
   state.areaMethod = method;
   state.lawnArea = method === "traced" ? area.value : config.value.autoAreaM2;
-  router.push("/start/details");
+  router.push(offerStep("details"));
 }
 </script>
 
@@ -92,7 +92,7 @@ function finish(method: "traced" | "auto") {
 
       <div v-if="mode === 'confirm'" class="space-y-3">
         <AppButton @click="mode = 'trace'">Yes, that’s my home</AppButton>
-        <router-link to="/promo" class="block"><AppButton variant="secondary">Change address</AppButton></router-link>
+        <router-link :to="offerStep('address')" class="block"><AppButton variant="secondary">Change address</AppButton></router-link>
       </div>
       <div v-else class="space-y-3">
         <div class="grid grid-cols-2 gap-3">

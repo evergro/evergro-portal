@@ -15,7 +15,7 @@ describe("getActiveTab", () => {
     "/portal/account/notifications/email": "/portal/account",
     "/portal/scheduled-things": null,
     "/promo": null,
-    "/start/locate": null,
+    "/offer/spring-special/locate": null,
   };
 
   it.each(Object.entries(expected))("%s lights %s", (path, tab) => {
@@ -32,8 +32,8 @@ describe("getActiveTab", () => {
     }
   });
 
-  it("lights no tab for the public promo routes", () => {
-    for (const route of staticRoutes.filter((route) => /^\/(promo|start)/.test(route.path))) {
+  it("lights no tab for the public offer routes", () => {
+    for (const route of staticRoutes.filter((route) => /^\/(offer|promo|start)/.test(route.path))) {
       expect(getActiveTab(route.path), route.path).toBeNull();
     }
   });

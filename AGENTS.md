@@ -18,7 +18,8 @@ A minimal customer app on Frappe/ERPNext v15: few screens, big clear cards, noth
 | `/login` | Everyone | The only login. A logged-in user is sent to their dashboard |
 | `/portal/*` | Customers | The Vue app. A guest is sent to `/login` and back |
 | `/app` | Staff | Frappe Desk. Not changed by this app. Customers are refused |
-| `/promo`, `/start/*` | Guests | Promo onboarding in the same Vue app (spec 013, built last) |
+| `/offer/<campaign>`, `/offer/<campaign>/*` | Guests | The only public route for offers and promotions: the Campaign's offer page (spec 024), then the step-by-step onboarding (spec 013, built last). The old `/promo` and `/start/*` redirect here |
+| `/refer/<code>` | Guests | A friend's referral page (spec 010), using the same step components |
 
 Business facts: ZAR, about 17 recurring customers, weekly maintenance billed monthly in advance, not VAT-registered. Customers are `Website User` accounts with the `Customer` role.
 
@@ -43,7 +44,7 @@ Business facts: ZAR, about 17 recurring customers, weekly maintenance billed mon
 - Use a `frappe-ui` component when we have no component for the job, or when its component does more than ours, fits the Evergro theme and makes the responsive layout easier. Otherwise keep the mockup component.
 - The API returns the exact shape of `src/types/index.ts`. The types are the contract.
 - The customer comes from the session, never from the client. Every `name` or `id` argument is checked for ownership (spec 003).
-- Customers use `/portal`. Staff use `/app`. Guests see `/`, `/login`, `/promo` and `/start/*`.
+- Customers use `/portal`. Staff use `/app`. Guests see `/`, `/login`, `/offer/*` and `/refer/<code>`.
 - Never return, log or fetch with `get_all` the card `authorization_code`. It is a Password field.
 - Use standard doctypes first. A new doctype or custom field is allowed only when `specs/data-model.md` lists it with the reason no standard one works.
 - Fixtures hold custom fields. Doctypes live in the app. Patches are safe to run twice.
@@ -52,7 +53,7 @@ Business facts: ZAR, about 17 recurring customers, weekly maintenance billed mon
 
 ## Related apps
 
-- `frappe_paystack`: payment pages, saved cards, charging a saved card. The portal and it share the site config key `google_maps_api_key`. Its `/promo/summer-special` page is replaced by spec 013.
+- `frappe_paystack`: payment pages, saved cards, charging a saved card. The portal and it share the site config key `google_maps_api_key`. Its `/promo/summer-special` page should later redirect to the matching `/offer/<campaign>` (spec 013; not changed from this repo).
 - `evergro_core` (planned): brand tokens, the quote link page.
 - `evergro_field` (planned): the crew app. It writes `Service Visit` records.
 

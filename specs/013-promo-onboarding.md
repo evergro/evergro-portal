@@ -9,11 +9,11 @@ A visitor from a flyer or an ad should be able to check their address, see a pri
 
 ## Goal
 
-A guest opens `/promo/<campaign>`, enters an address, and ends with an active subscription, a login for the portal, and a payment, or lands in the right alternative: a manual quote request or the waitlist.
+A guest opens `/offer/<campaign>`, enters an address, and ends with an active subscription, a login for the portal, and a payment, or lands in the right alternative: a manual quote request or the waitlist.
 
 ## What the mockup has
 
-- Routes: `/promo/:campaign?` (landing), then `/start/*` screens: locate, analysing, guide, plan, checkout, success, waitlist, quote requested.
+- Routes (owner, 2026-12-01: `/offer` is the only public route for offers and promotions): `/offer/:campaign` (the Campaign's offer page, spec 024), then `/offer/:campaign/*` screens: address, locate, analysing, guide, plan, checkout, success, waitlist, quote requested.
 - State: `usePromoFlow` keeps the answers in `sessionStorage`. The password is never saved.
 - Functions in `promoApi.ts`: campaign, active promo, pricing, house layouts, FAQs, how it works, analysis steps, map config, address classification, quote request, waitlist, guide questions, intro slides, plan recommendation, member promos, create account and start subscription.
 - Three outcomes for an address: priced automatically (Sky City and Milano and Leopards Rest type stands), quote by hand (Nigel, Heidelberg, Alberton), or waitlist.
@@ -179,3 +179,4 @@ What `start_subscription` does, inside one transaction: refuse a duplicate email
 - [ ] Phase 5
 - [ ] Phase 6
 - [ ] Phase 7
+- 2026-12-01 (owner): `/offer` is the only public route for offers and promotions. The Campaign (spec 024) drives the offer page, and this spec's steps run under it: offer `/offer/<campaign>`, address `/offer/<campaign>/address` (the old landing view), then `locate`, `details`, `guide`, `plan`, `checkout`, `analysing`, `quote-requested`, `waitlist`, `success`, all reusing the views in `features/promo`. `/promo` and `/promo/<campaign>` redirect to `/offer/<campaign>` (default `spring-special`, assumed, confirm), and `/start/<step>` to `/offer/<campaign>/<step>`. Not changed here: frappe_paystack still serves `/promo/summer-special` server side; it should later redirect to the matching `/offer/<campaign>` (a frappe_paystack change). Referrals keep `/refer/<code>` and will use the same step components (spec 010 Phase 6). Still to build (this spec's phases): the steps read mock data and production runs without mocks, so the offer page's button keeps opening WhatsApp until the steps have real data; then it goes to `/offer/<campaign>/address`. Assumed, confirm.

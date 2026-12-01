@@ -7,7 +7,7 @@ import { getHouseLayouts } from "@/services/api";
 import type { HouseLayout } from "@/types";
 import PlotDiagram from "./components/PlotDiagram.vue";
 import PromoShell from "./components/PromoShell.vue";
-import { usePromoFlow } from "./usePromoFlow";
+import { offerStep, usePromoFlow } from "./usePromoFlow";
 
 const router = useRouter();
 const { state } = usePromoFlow();
@@ -32,7 +32,7 @@ function submit() {
     error.value = "Pick the layout that looks most like your home.";
     return;
   }
-  router.push(state.addressClass === "quote" ? "/start/analysing" : "/start/guide");
+  router.push(state.addressClass === "quote" ? offerStep("analysing") : offerStep("guide"));
 }
 </script>
 
@@ -97,7 +97,7 @@ function submit() {
         <div class="space-y-2 border-t border-primary/8 px-6 pt-4">
           <AppButton type="submit">{{ section === 1 ? "Continue" : state.addressClass === "quote" ? "Get my quote" : "Start my plan questions" }}</AppButton>
           <button v-if="section === 2" type="button" class="min-h-11 w-full text-sm font-bold text-primary/60" @click="section = 1">Back</button>
-          <router-link v-else to="/start/locate" class="flex min-h-11 items-center justify-center text-sm font-bold text-primary/60">Back to map</router-link>
+          <router-link v-else :to="offerStep('locate')" class="flex min-h-11 items-center justify-center text-sm font-bold text-primary/60">Back to map</router-link>
         </div>
       </form>
     </div>

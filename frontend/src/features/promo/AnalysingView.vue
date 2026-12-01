@@ -5,7 +5,7 @@ import AppIcon from "@/components/AppIcon.vue";
 import { getAnalysisSteps, submitQuoteRequest } from "@/services/api";
 import type { PromoStep } from "@/types";
 import PromoShell from "./components/PromoShell.vue";
-import { usePromoFlow } from "./usePromoFlow";
+import { offerStep, usePromoFlow } from "./usePromoFlow";
 
 const router = useRouter();
 const { state } = usePromoFlow();
@@ -20,7 +20,7 @@ onMounted(async () => {
     if (current.value < steps.value.length) current.value++;
     else {
       window.clearInterval(timer);
-      router.replace("/start/quote-requested");
+      router.replace(offerStep("quote-requested"));
     }
   }, 1100);
 });
