@@ -211,7 +211,10 @@ RETIRED_CHILDREN = (
 def make_bundle(code: str, children: list[str]) -> None:
 	"""Makes the bundle, or on a second run adds the children it lacks and drops the retired ones."""
 	if not frappe.db.exists("Product Bundle", code):
-		frappe.get_doc({"doctype": "Product Bundle", "new_item_code": code}).insert()
+		# a Product Bundle cannot be saved without items, so a new one is made with them
+		items = [{"item_code": child, "qty": 1} for child in children]
+		frappe.get_doc({"doctype": "Product Bundle", "new_item_code": code, "items": items}).insert()
+		return
 	bundle = frappe.get_doc("Product Bundle", code)
 	have = {row.item_code for row in bundle.items}
 	retired = [

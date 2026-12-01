@@ -123,3 +123,14 @@ class TestPackages(FrappeTestCase):
 		self.assertEqual(add_ons["SRV-POOL-SKIM-ADDON"]["perMonth"], 250)
 		self.assertIsNone(add_ons["SVC-EDGE"]["perMonth"])
 		self.assertEqual(add_ons["SVC-EDGE"]["ratePerSquareMetre"], 1.2)
+
+
+class TestBundleSeed(FrappeTestCase):
+	def test_a_missing_bundle_is_made_with_its_items(self):
+		"""On a site without the bundle (a fresh install, production) the seed made it empty and failed."""
+		code = "PKG-ESSENTIAL"
+		children = [row.item_code for row in frappe.get_doc("Product Bundle", code).items]
+		frappe.delete_doc("Product Bundle", code, force=True)
+		offer_catalogue.make_bundle(code, children)
+		made = frappe.get_doc("Product Bundle", code)
+		self.assertEqual([row.item_code for row in made.items], children)
