@@ -19,8 +19,8 @@ To find it: **Account** > **Refer a Friend** (`/portal/account/refer`).
 
 | A friend shows | It means | Discount |
 | :--- | :--- | :--- |
-| Pending | Not started yet | None |
-| Active | Has a plan and their invoices are paid | 10% each |
+| Pending | Not started yet, or no invoice paid yet | None |
+| Active | Has a plan, has paid an invoice and has nothing overdue | 10% each |
 | Paused | An invoice is overdue | None until they pay |
 | Left | No longer a customer | None |
 
@@ -37,7 +37,7 @@ The discount is only on the standard visit. Add-ons such as weed control and fer
 | You see | Reason | What to do |
 | :--- | :--- | :--- |
 | No discount on the invoice | **Standard visit item group** is empty, or the plan's item is in another group | Set it as in section 3. The Error Log shows **Referral discount not applied** |
-| A friend stays Pending | **Friend as a customer** is empty, or they have no live subscription | Fill it in, or start their subscription |
+| A friend stays Pending | **Friend as a customer** is empty, they have no live subscription, or they have not paid an invoice yet | Fill it in, start their subscription, or wait for their first payment |
 | A friend is Paused | They have an overdue invoice | The discount returns the night after they pay |
 
 ## 5. Related pages

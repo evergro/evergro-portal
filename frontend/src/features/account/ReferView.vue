@@ -79,7 +79,7 @@ async function share() {
         <p class="font-bold text-primary">How it works</p>
         <ul class="mt-1 list-disc space-y-1 pl-4">
           <li>The discount is on your standard visit (mow, edge and blow). Add-ons such as weed control and fertiliser are not discounted.</li>
-          <li>A friend counts while they have an active plan and their invoices are paid. It is paused while one is overdue and returns when they pay.</li>
+          <li>A friend counts once they have an active plan and have paid an invoice. It is paused while one of their invoices is overdue and returns when they pay.</li>
           <li>It adds up to {{ referral.maxPercent }}% and shows on your next invoice. For homes, not businesses.</li>
         </ul>
       </div>

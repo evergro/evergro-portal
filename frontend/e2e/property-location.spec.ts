@@ -13,6 +13,9 @@ function seed(method: 'seed_lawn' | 'clear_lawn') {
   })
 }
 
+// Each test ends with the demo lawn back, even when it fails, so no test depends on the order they run in
+test.afterEach(() => seed('seed_lawn'))
+
 async function openFirstProperty(page: import('@playwright/test').Page) {
   await login(page, customer)
   await page.goto('/portal/account/properties')
@@ -32,7 +35,6 @@ test('A property with no lawn says so and offers to measure it', async ({ page }
   await openFirstProperty(page)
   await expect(page.getByTestId('lawn-area')).toHaveText('Not measured yet')
   await expect(page.getByTestId('lawn-band')).toHaveText('We will quote you by hand')
-  seed('seed_lawn')
 })
 
 test('Measure opens the map with the corner count and a Save button that waits for three corners', async ({ page }) => {
@@ -42,5 +44,4 @@ test('Measure opens the map with the corner count and a Save button that waits f
   await expect(page.getByTestId('lawn-canvas')).toBeVisible()
   await expect(page.getByTestId('lawn-live-area')).toHaveText('0 of 3 corners')
   await expect(page.getByTestId('lawn-save')).toBeDisabled()
-  seed('seed_lawn')
 })

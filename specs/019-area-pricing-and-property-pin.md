@@ -16,9 +16,10 @@ A property (`Address`) has a map pin and a drawn lawn area in m². The area puts
 | # | Decision | Choice |
 | :--- | :--- | :--- |
 | 1 | Where the pin lives | Three custom fields on `Address`: `custom_latitude`, `custom_longitude` (Float, precision 9) and `custom_lawn_area` (Float, m²). `Address` has no coordinates in standard ERPNext. The crew app (`evergro_field`) reads the same fields |
-| 2 | Bands | New doctype `Lawn Area Band`: `from_area` and `to_area` in m² (`from_area` inclusive, `to_area` exclusive) and a table of plans. Bands are records staff edit, never code. No band is shipped: staff create them. A save is refused if the range is empty or overlaps another band |
+| 2 | Bands | New doctype `Lawn Area Band`: `from_area` and `to_area` in m² (`from_area` inclusive, `to_area` exclusive) and a table of plans. Bands are records staff edit, never code. No band is shipped: staff create them. A save is refused if the range is empty, overlaps another band or leaves a gap |
 | 3 | Price for a band and frequency | A row of the table: `frequency` (`Weekly`, `Fortnightly`) and `plan` (Link Subscription Plan, empty until staff price it). The price is the plan's `cost`, so ERPNext's standard Subscription Plan holds the money and `custom_visits_per_month` already holds the frequency. One row for each frequency in a band. Prices are never in code |
 | 4 | Which band an address is in | `Address.custom_area_band` (Link Lawn Area Band, read only), set when the Address is saved from `custom_lawn_area`. It is empty when there is no area or no band covers it, and then the office quotes by hand. The band shown is always recalculated from the area, so a changed band range reaches an address when it is next saved. A patch is not needed: no band exists yet |
+| 4a | No gaps | Between the smallest and the largest band every area has a band (owner, 2026-12-01). The band doctype's `validate` checks all bands together and names the gap ("Nothing covers 150 to 200 m²."). Deleting a band that would open a gap is refused too. Below the smallest and above the largest band the office quotes by hand |
 | 5 | Annual increase | A new price on 1 March is a new cost on the band's plans (spec of its own). Nothing here blocks it |
 | 6 | Google Maps | The Maps JavaScript API with the `geometry` library, and the area from `google.maps.geometry.spherical.computeArea`. The drawing is our own: clicks add the corners of a polygon, because Google's Drawing library is retired. The browser key is read from the site config `google_maps_api_key` (shared with `frappe_paystack`) by `get_map_config`. It is never in the repo. The map code lives in one composable used by the property screen and, later, the promo flow |
 | 7 | Who may set the pin | The customer for their own property, through `set_property_location`, with ownership checked (spec 003). Staff may also type the three fields in Desk |
@@ -56,7 +57,7 @@ Self-serve signup and prices on screen (spec 013), a Desk map, the 1 March incre
 
 ## Open questions
 
-1. The owner's examples (100 to 150 and 200 to 300 m²) leave 150 to 200 uncovered. Staff define the bands, and an uncovered area is quoted by hand. Confirm that is wanted rather than gap-free bands.
+None. Answered by the owner on 2026-12-01: bands are gap-free between the smallest and the largest.
 
 ## Progress
 
@@ -64,3 +65,4 @@ Self-serve signup and prices on screen (spec 013), a Desk map, the 1 March incre
 - [x] Phase 1 (2026-12-01): 13 tests in `test_area_pricing.py`.
 - [x] Phase 2 (2026-12-01): 10 tests in `test_property_location.py`, 4 Vitest tests, 3 Playwright tests (`property-location.spec.ts`). The map itself (Google, tapping corners) was not driven in a browser: the test checks the card, the corner count and that Save waits for three corners. Check by hand on a device with the key.
 - Changed from the plan: no Desk map editor (staff type the three fields). `Property` carries four flat keys instead of a nested object. Settings patch `fill_portal_settings_defaults` fills every unsaved field, because a Single saved by code stops serving the defaults of its others.
+- 2026-12-01: Owner answer applied (`fix/010-019-owner-answers`): gap check in `lawn_area_band.py` (`assert_no_gap`, on save and on delete), 5 new tests in `test_area_pricing.py`.

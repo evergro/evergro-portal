@@ -443,8 +443,8 @@ def make_old_member(customer: str = "") -> None:
 
 
 def seed_referrals(customer: str = "") -> None:
-	"""Three referred friends for a demo customer: one active, one paused (overdue) and one who has not started."""
-	from portal.tests.payment_utils import make_invoice
+	"""Three referred friends for a demo customer: one active (has paid), one paused (paid once, now overdue) and one who has not started."""
+	from portal.tests.payment_utils import make_invoice, pay_invoice
 	from portal.tests.utils import make_customer_with_login
 
 	customer = customer or CUSTOMER
@@ -462,7 +462,15 @@ def seed_referrals(customer: str = "") -> None:
 	for status in ("Active", "Paused"):
 		if not frappe.db.exists("Subscription", {"party": friends[status]}):
 			make_subscription(friends[status], plan)
-	if not frappe.db.exists("Sales Invoice", {"customer": friends["Paused"], "docstatus": 1}):
+	# Active and Paused friends have paid an invoice. The paused one has a later invoice that is overdue
+	for status in ("Active", "Paused"):
+		if not frappe.db.exists(
+			"Sales Invoice", {"customer": friends[status], "docstatus": 1, "status": "Paid"}
+		):
+			pay_invoice(make_invoice(friends[status], days_ago=60, due_in=7))
+	if not frappe.db.exists(
+		"Sales Invoice", {"customer": friends["Paused"], "docstatus": 1, "status": "Overdue"}
+	):
 		make_invoice(friends["Paused"], days_ago=30, due_in=7)
 	for status, friend in friends.items():
 		frappe.get_doc(

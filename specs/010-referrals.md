@@ -29,7 +29,7 @@ A customer sees their own code and link, each friend's status, and the discount 
 | 1 | Code | `Customer.custom_referral_code`, created the first time the customer opens Refer a friend. Same code every time. First name in capitals plus three digits, checked unique (`LINDIWE284`) |
 | 2 | Link | `referral_base_url` from `Evergro Portal Settings` plus `/` plus the code |
 | 3 | Referral row | One `Customer Referral` per friend. Staff create it by hand until spec 013 does (see the guide). Stored status is `Pending` or `Signed up` (a customer is linked) |
-| 4 | Friend status shown | Worked out, never stored: `Pending` (not signed up, or no live subscription yet), `Active` (live subscription and nothing overdue), `Paused` (overdue invoice), `Ended` (signed up, no live subscription any more). A live subscription has status `Active`, `Past Due Date` or `Unpaid`. Overdue means a submitted Sales Invoice with an outstanding amount and a due date before today |
+| 4 | Friend status shown | Worked out, never stored: `Pending` (not signed up, no live subscription, or no invoice paid yet), `Active` (live subscription, at least one paid invoice and nothing overdue), `Paused` (paid before, now an invoice overdue), `Ended` (signed up, no live subscription any more). A live subscription has status `Active`, `Past Due Date` or `Unpaid`. Overdue means a submitted Sales Invoice with an outstanding amount and a due date before today |
 | 5 | Discount | `percent = min(cap, per_friend x number of Active friends)`. Settings: `referral_percent_per_friend` (10), `referral_percent_cap` (100) |
 | 6 | Where the discount lives | Standard ERPNext: `additional_discount_amount` on the referrer's live `Subscription`, which ERPNext copies to each invoice it raises. No custom pricing logic and no Pricing Rule, because a Pricing Rule is not applied to subscription invoices |
 | 7 | Standard visit only | The amount is `percent x` the plan cost of the subscription's standard-visit lines. A line is standard when its Item is in the Item Group named by `referral_item_group` (setting). Add-on lines are left out. An empty setting means no discount and the sync says so in the Error Log |
@@ -81,7 +81,7 @@ The API returns `ReferralSummary { code, url, percentPerFriend, maxPercent, curr
 
 ## Open questions
 
-1. Does "active" need the friend to have paid their first invoice, or is a live subscription enough? This spec uses a live subscription with nothing overdue, so the discount starts with the friend's first invoice.
+None. Answered by the owner on 2026-12-01: a friend is Active only after paying at least one invoice and with nothing overdue now.
 
 ## Progress
 
@@ -89,3 +89,4 @@ The API returns `ReferralSummary { code, url, percentPerFriend, maxPercent, curr
 - [x] Phases 1 to 4 built together, because the thin slice is one screen over one service (2026-12-01). 23 backend tests (`test_referrals.py`), 4 Vitest tests, 3 Playwright tests and the screenshots `refer-phone-light.webp` and `refer-laptop-light.webp` pass on `evergro.local`.
 - Changed from the plan: patch `fill_portal_settings_defaults` (it replaces an earlier `set_referral_defaults`), because a Single saved by code stops serving the defaults of its other fields (the dev settings read 0 and the access notes limit read empty). The invoice test captures the invoice before it is saved, because a subscription that starts in the future is pro-rated to a negative rate in tests. WebKit at 414 px was not checked: Playwright's WebKit does not install on this server (missing host libraries).
 - After deploy: staff set **Standard visit item group** in Evergro Portal Settings, or no discount is applied.
+- 2026-12-01: Owner answer applied (`fix/010-019-owner-answers`): `get_friend_status` needs a paid Sales Invoice before Active, and Pending until then, even when overdue. Tests and the demo seed now give active and paused friends a paid invoice.

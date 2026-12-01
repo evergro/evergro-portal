@@ -118,6 +118,11 @@ class TestFriendStatusAndPercent(ReferralTestCase):
 			make_subscription(friend, self.standard_plan)
 		return friend
 
+	def make_paying_friend(self, email: str) -> str:
+		friend = self.make_friend(email)
+		pay_invoice(make_invoice(friend, days_ago=40, due_in=7))
+		return friend
+
 	def status_of(self, friend: str) -> str:
 		row = frappe.db.get_value("Customer Referral", {"referred_customer": friend}, "*", as_dict=True)
 		return referrals.get_friend_status(row)
@@ -126,34 +131,43 @@ class TestFriendStatusAndPercent(ReferralTestCase):
 		friend = self.make_friend("ref-f1@example.com", with_subscription=False)
 		self.assertEqual(self.status_of(friend), "Pending")
 
-	def test_a_live_subscription_is_active(self):
+	def test_a_live_subscription_with_no_paid_invoice_is_pending(self):
 		friend = self.make_friend("ref-f2@example.com")
+		self.assertEqual(self.status_of(friend), "Pending")
+
+	def test_an_unpaid_overdue_first_invoice_is_still_pending(self):
+		friend = self.make_friend("ref-f2b@example.com")
+		make_invoice(friend, days_ago=20, due_in=7)
+		self.assertEqual(self.status_of(friend), "Pending")
+
+	def test_a_paid_invoice_makes_the_friend_active(self):
+		friend = self.make_paying_friend("ref-f2c@example.com")
 		self.assertEqual(self.status_of(friend), "Active")
 
 	def test_an_overdue_invoice_pauses_and_paying_resumes(self):
-		friend = self.make_friend("ref-f3@example.com")
+		friend = self.make_paying_friend("ref-f3@example.com")
 		invoice = make_invoice(friend, days_ago=20, due_in=7)
 		self.assertEqual(self.status_of(friend), "Paused")
 		pay_invoice(invoice)
 		self.assertEqual(self.status_of(friend), "Active")
 
 	def test_a_cancelled_subscription_is_ended(self):
-		friend = self.make_friend("ref-f4@example.com")
+		friend = self.make_paying_friend("ref-f4@example.com")
 		frappe.db.set_value("Subscription", {"party": friend}, "status", "Cancelled")
 		self.assertEqual(self.status_of(friend), "Ended")
 
 	def test_each_active_friend_adds_the_percent(self):
 		for number in range(3):
-			self.make_friend(f"ref-p{number}@example.com")
+			self.make_paying_friend(f"ref-p{number}@example.com")
 		self.assertEqual(referrals.get_discount_percent(self.referrer), 30)
 
 	def test_the_discount_stops_at_the_cap(self):
 		for number in range(12):
-			self.make_friend(f"ref-c{number}@example.com")
+			self.make_paying_friend(f"ref-c{number}@example.com")
 		self.assertEqual(referrals.get_discount_percent(self.referrer), 100)
 
 	def test_the_summary_lists_only_own_friends(self):
-		self.make_friend("ref-s1@example.com")
+		self.make_paying_friend("ref-s1@example.com")
 		other = make_customer_with_login("ref-s-other@example.com", "Other Referrer")
 		link_friend(other, make_customer_with_login("ref-s2@example.com", "Elsewhere Friend"))
 		summary = referrals.get_referral(self.referrer)
@@ -175,6 +189,7 @@ class TestSyncDiscount(ReferralTestCase):
 		friend = make_customer_with_login(email, "Sync " + email.split("@")[0])
 		link_friend(self.referrer, friend)
 		make_subscription(friend, self.standard_plan)
+		pay_invoice(make_invoice(friend, days_ago=40, due_in=7))
 		return friend
 
 	def test_ten_percent_of_the_standard_visit(self):

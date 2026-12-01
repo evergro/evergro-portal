@@ -40,6 +40,40 @@ class TestBandRules(AreaPricingTestCase):
 		make_band("100 to 150", 100, 150)
 		make_band("150 to 200", 150, 200)
 
+	def test_a_gap_between_bands_is_refused_and_named(self):
+		make_band("100 to 150", 100, 150)
+		with self.assertRaises(frappe.ValidationError) as caught:
+			make_band("200 to 300", 200, 300)
+		self.assertIn("150", str(caught.exception))
+		self.assertIn("200", str(caught.exception))
+
+	def test_a_band_that_fills_the_gap_is_allowed(self):
+		make_band("100 to 150", 100, 150)
+		make_band("150 to 200", 150, 200)
+		make_band("200 to 300", 200, 300)
+
+	def test_bands_below_or_above_the_set_need_no_filler(self):
+		make_band("150 to 200", 150, 200)
+		make_band("100 to 150", 100, 150)
+		make_band("200 to 300", 200, 300)
+
+	def test_changing_a_band_so_it_opens_a_gap_is_refused(self):
+		make_band("100 to 150", 100, 150)
+		middle = make_band("150 to 200", 150, 200)
+		make_band("200 to 300", 200, 300)
+		middle.to_area = 180
+		with self.assertRaises(frappe.ValidationError):
+			middle.save(ignore_permissions=True)
+
+	def test_deleting_a_middle_band_is_refused_and_an_end_band_is_allowed(self):
+		first = make_band("100 to 150", 100, 150)
+		middle = make_band("150 to 200", 150, 200)
+		last = make_band("200 to 300", 200, 300)
+		with self.assertRaises(frappe.ValidationError):
+			frappe.delete_doc("Lawn Area Band", middle.name, ignore_permissions=True)
+		frappe.delete_doc("Lawn Area Band", last.name, ignore_permissions=True)
+		frappe.delete_doc("Lawn Area Band", first.name, ignore_permissions=True)
+
 	def test_one_plan_for_each_frequency(self):
 		plan = make_plan("Band test plan", make_service_item("Band test item"), 500)
 		with self.assertRaises(frappe.ValidationError):
