@@ -28,3 +28,7 @@ Before **Starts on**, after **Ends on**, or for an address that does not exist, 
 Every email ends with Frappe's **Unsubscribe from this campaign** link. People who unsubscribe are skipped from then on.
 
 ![The campaign email on a phone: green header with the Evergro name, Spring special pill, the headline, a short paragraph, one yellow Get my price button, and the unsubscribe link at the bottom](../images/guides/campaign-email-phone-light.webp)
+
+## Offers for existing clients
+
+Set **Audience** on the Campaign (under **Offer page**) to **Existing clients**. The offer then shows once, as a popup on Home, to a logged-in customer who switched on **Promotions** in their notification settings, inside the campaign's dates, and after they finished the first-login guide or closed it. **Not now** and the action button are both remembered for that person and offer. When a customer accepts, the **Quote follow-up agent** gets a ToDo to add the deal to the plan. A guest who opens the offer's page sees only "Log in to see this offer".

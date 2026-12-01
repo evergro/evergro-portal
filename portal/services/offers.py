@@ -10,6 +10,7 @@ FIELDS = (
 	"name",
 	"campaign_name",
 	"custom_slug",
+	"custom_audience",
 	"custom_start_date",
 	"custom_end_date",
 	"custom_headline",
@@ -22,6 +23,7 @@ FIELDS = (
 
 
 # The neutral flow behind "Get your price without the offer": a Campaign with the same questions and no deals
+EXISTING_CLIENTS = "Existing clients"
 STANDARD_SLUG = "standard"
 STANDARD_NAME = "Standard prices"
 
@@ -41,6 +43,9 @@ def get_offer(slug: str) -> dict:
 	campaign = frappe.db.get_value("Campaign", name, FIELDS, as_dict=True) if name else None
 	if not campaign or not is_running(campaign):
 		return {"slug": slug, "isActive": False}
+	if campaign.custom_audience == EXISTING_CLIENTS:
+		# Only the fact that it is for members: a guest learns nothing else (no name, text or reward)
+		return {"slug": slug, "isActive": True, "isMembersOnly": True}
 	return {
 		"slug": slug,
 		"isActive": True,

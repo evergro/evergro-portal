@@ -7,6 +7,7 @@ from frappe import _
 from portal.services import (
 	billing_day,
 	home,
+	member_offers,
 	notifications,
 	password,
 	payments,
@@ -70,6 +71,16 @@ def get_home():
 def dismiss_home_guide():
 	get_customer_for_session()
 	home.dismiss_guide()
+
+
+@frappe.whitelist(methods=["GET"])
+def get_member_offer():
+	return member_offers.get_member_offer(get_customer_for_session())
+
+
+@frappe.whitelist(methods=["POST"])
+def respond_to_member_offer(campaign: str, action: str):
+	member_offers.respond(get_customer_for_session(), campaign, action)
 
 
 @frappe.whitelist()

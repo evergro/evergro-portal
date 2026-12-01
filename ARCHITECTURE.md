@@ -254,6 +254,8 @@ portal/
 │   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-measure.spec.ts
 │   │   ├── docs-screenshots-notifications.spec.ts
+│   │   ├── docs-screenshots-offer-landing.spec.ts
+│   │   ├── docs-screenshots-offer.spec.ts
 │   │   ├── docs-screenshots-owner-review.spec.ts
 │   │   ├── docs-screenshots-payments.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
@@ -285,6 +287,7 @@ portal/
 │   ├── src/
 │   │   ├── assets/
 │   │   │   ├── logo-icon.svg
+│   │   │   ├── logo-wordmark-black.png
 │   │   │   └── logo-wordmark-white.png
 │   │   ├── components/
 │   │   │   ├── AccountMenu.vue
@@ -297,6 +300,8 @@ portal/
 │   │   │   ├── BeforeAfter.test.ts
 │   │   │   ├── BeforeAfter.vue
 │   │   │   ├── BottomTabBar.vue
+│   │   │   ├── brandLogo.test.ts
+│   │   │   ├── BrandLogo.vue
 │   │   │   ├── ConfirmDialog.vue
 │   │   │   ├── CustomerLine.vue
 │   │   │   ├── CustomerSelect.vue
@@ -327,6 +332,7 @@ portal/
 │   │   │   ├── useGoogleMaps.ts
 │   │   │   ├── useHome.test.ts
 │   │   │   ├── useHome.ts
+│   │   │   ├── useMemberOffer.ts
 │   │   │   ├── useNotificationSettings.test.ts
 │   │   │   ├── useNotificationSettings.ts
 │   │   │   ├── useOffer.test.ts
@@ -436,6 +442,7 @@ portal/
 │   │   ├── seed_spring_special_questions.py
 │   │   ├── set_access_notes_limit.py
 │   │   ├── set_card_check_amount.py
+│   │   ├── set_desk_brand_assets.py
 │   │   ├── set_no_billing_day_limit.py
 │   │   └── set_password_link_expiry.py
 │   ├── public/
@@ -459,6 +466,7 @@ portal/
 │   │   ├── front_image.py
 │   │   ├── home.py
 │   │   ├── lawn_shapes.py
+│   │   ├── member_offers.py
 │   │   ├── naming.py
 │   │   ├── notifications.py
 │   │   ├── offer_catalogue.py
@@ -499,6 +507,7 @@ portal/
 │   │   ├── test_billing_day.py
 │   │   ├── test_billing_day_api.py
 │   │   ├── test_boot.py
+│   │   ├── test_brand_assets.py
 │   │   ├── test_card_update.py
 │   │   ├── test_checkout_owner.py
 │   │   ├── test_customer_lookup.py
@@ -506,6 +515,7 @@ portal/
 │   │   ├── test_fixtures.py
 │   │   ├── test_front_image.py
 │   │   ├── test_home.py
+│   │   ├── test_member_offers.py
 │   │   ├── test_naming.py
 │   │   ├── test_notifications.py
 │   │   ├── test_offer_api.py

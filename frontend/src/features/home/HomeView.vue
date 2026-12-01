@@ -4,7 +4,7 @@ import AppButton from "@/components/AppButton.vue";
 import AppCard from "@/components/AppCard.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import BeforeAfter from "@/components/BeforeAfter.vue";
-import PromoBanner from "@/features/promo/components/PromoBanner.vue";
+import MemberOfferDialog from "./MemberOfferDialog.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import { useDismissHomeGuide, useHome } from "@/data/useHome";
 import AsyncState from "@/components/AsyncState.vue";
@@ -73,7 +73,7 @@ function dismissWelcome() {
       </ul>
     </AppCard>
 
-    <PromoBanner />
+    <MemberOfferDialog :is-blocked="isChecklistShown || !home.data" />
 
     <AppCard v-if="notice" data-testid="visit-notice" class="mb-5 !border-accent/50 !bg-accent-soft">
       <div class="flex gap-3">

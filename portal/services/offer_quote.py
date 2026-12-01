@@ -64,7 +64,8 @@ def get_quote(slug: str, answers: dict, shapes, pin: dict) -> dict:
 
 def get_running_campaign(slug: str) -> str:
 	name = offer_flow.get_campaign_name(slug)
-	if not name or not offers.get_offer(slug)["isActive"]:
+	offer = offers.get_offer(slug)
+	if not name or not offer["isActive"] or offer.get("isMembersOnly"):
 		frappe.throw(_("This offer has ended."), InvalidOfferRequest)
 	return name
 

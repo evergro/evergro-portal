@@ -1,68 +1,96 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
+import BrandLogo from "@/components/BrandLogo.vue";
 import { formatEndsOn, useOffer } from "@/data/useOffer";
 import { usePublicSupport } from "@/data/useSupport";
-import PromoShell from "@/features/promo/components/PromoShell.vue";
 import { usePromoFlow } from "@/features/promo/usePromoFlow";
 
+// One screen, never scrolled: header, headline, a short line and the button pinned at the bottom (owner, 2026-12-02).
+// The details sit behind a link, so nothing is below the fold.
 const route = useRoute();
 const campaign = String(route.params.campaign ?? "");
 usePromoFlow().state.campaign = campaign;
 const offer = useOffer(campaign);
 const support = usePublicSupport();
-const current = computed(() => offer.data);
+const isDetailsOpen = ref(false);
+const isPublic = computed(() => !!offer.data?.isActive && !offer.data.isMembersOnly);
+// The page never scrolls, so the document takes no scrollbar either
+onMounted(() => (document.documentElement.style.overflow = "hidden"));
+onBeforeUnmount(() => (document.documentElement.style.overflow = ""));
+const buttonClass =
+  "flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-8 text-lg font-extrabold text-primary shadow-lg shadow-black/25 focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none active:scale-[0.98] md:w-auto md:min-w-80";
 </script>
 
 <template>
-  <PromoShell dark>
-    <section class="relative min-h-[calc(100dvh-4rem)] overflow-hidden bg-primary text-white md:min-h-[calc(100dvh-5rem)]" data-testid="offer">
-      <svg class="pointer-events-none absolute -right-48 -bottom-12 w-[46rem] max-w-none md:-right-24 md:-bottom-10" viewBox="0 0 700 300" fill="none" aria-hidden="true">
-        <path d="M0 220C150 150 300 290 480 190S650 120 700 150" stroke="#E5D403" stroke-width="10" stroke-linecap="round" />
-        <path d="M0 260C150 190 300 330 480 230S650 160 700 190" stroke="#E5D403" stroke-opacity=".28" stroke-width="26" stroke-linecap="round" />
-      </svg>
+  <div class="relative flex h-dvh flex-col overflow-hidden bg-primary text-white" data-testid="offer">
+    <svg class="pointer-events-none absolute -right-48 -bottom-12 w-[46rem] max-w-none opacity-80 md:-right-24" viewBox="0 0 700 300" fill="none" aria-hidden="true">
+      <path d="M0 220C150 150 300 290 480 190S650 120 700 150" stroke="#E5D403" stroke-width="10" stroke-linecap="round" />
+    </svg>
 
-      <p v-if="offer.loading && !current" class="relative mx-auto max-w-6xl px-4 py-24 text-white/70 md:px-8">Loading the offer…</p>
+    <header class="safe-top relative z-10 shrink-0">
+      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:h-20 md:px-8">
+        <router-link to="/" aria-label="Evergro home"><BrandLogo on="dark" /></router-link>
+        <a v-if="support.phone" data-testid="promo-call" :href="`tel:${support.phone.replace(/ /g, '')}`" class="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold hover:bg-white/10">
+          <AppIcon name="phone" :size="18" /><span class="hidden sm:inline">{{ support.phone }}</span><span class="sm:hidden">Call</span>
+        </a>
+      </div>
+    </header>
 
-      <div v-else-if="current?.isActive" class="relative mx-auto grid max-w-6xl gap-10 px-4 pt-6 pb-28 md:grid-cols-[1.1fr_0.9fr] md:items-center md:gap-14 md:px-8 md:pt-12 md:pb-36">
-        <div>
-          <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-bold text-accent ring-1 ring-white/15">
-            <AppIcon name="leaf" :size="15" />{{ current.name }}
-          </p>
-          <h1 class="mt-5 text-[2.75rem] leading-[0.95] font-black tracking-tight uppercase md:text-[4.75rem]">{{ current.headline }}</h1>
-          <p v-if="current.rewardLabel" class="mt-4 inline-block -rotate-1 rounded-2xl bg-accent px-4 py-2 text-[1.75rem] font-black text-primary md:text-[2.25rem]" data-testid="offer-reward">{{ current.rewardLabel }}</p>
-          <p v-if="current.offerText" class="mt-6 max-w-md text-lg leading-7 whitespace-pre-line text-white/80">{{ current.offerText }}</p>
-          <router-link
-            :to="`/offer/${current.slug}/address`"
-            data-testid="offer-cta"
-            class="mt-8 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-8 text-lg font-extrabold text-primary shadow-lg sm:inline-flex sm:w-auto shadow-black/25 focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none active:scale-[0.98]"
-          >{{ current.callToAction }}<AppIcon name="arrow" :size="18" /></router-link>
-          <p class="mt-4 text-sm text-white/55">No contract · Cancel any time<template v-if="current.endsOn"> · {{ formatEndsOn(current.endsOn) }}</template></p>
+    <main class="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col justify-center px-4 md:px-8">
+      <p v-if="offer.loading && !offer.data" class="text-white/70">Loading the offer…</p>
+
+      <div v-else-if="offer.data?.isActive && !offer.data.isMembersOnly" class="grid items-center gap-[min(4vh,2.5rem)] md:grid-cols-[1.1fr_0.9fr] md:gap-14">
+        <div class="min-w-0">
+          <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-bold text-accent ring-1 ring-white/15"><AppIcon name="leaf" :size="15" />{{ offer.data.name }}</p>
+          <h1 class="mt-[min(2.5vh,1.25rem)] text-[clamp(2rem,9vw,4.75rem)] leading-[0.95] font-black tracking-tight uppercase md:text-[clamp(2.5rem,6vh,4.75rem)]">{{ offer.data.headline }}</h1>
+          <p v-if="offer.data.rewardLabel" class="mt-[min(2vh,1rem)] inline-block -rotate-1 rounded-2xl bg-accent px-4 py-1.5 text-[clamp(1.25rem,5.5vw,2.25rem)] font-black text-primary" data-testid="offer-reward">{{ offer.data.rewardLabel }}</p>
+          <p v-if="offer.data.offerText" class="mt-[min(2vh,1.25rem)] line-clamp-3 max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-white/80">{{ offer.data.offerText }}</p>
         </div>
-        <div v-if="current.heroImage" class="relative max-md:-mx-1">
-          <div class="overflow-hidden rounded-[2.5rem] rounded-tl-[6rem] border-4 border-white/15 shadow-2xl shadow-black/30">
-            <img :src="current.heroImage" :alt="current.headline" class="aspect-[4/3] w-full object-cover md:aspect-[4/5]" />
-          </div>
+        <div v-if="offer.data.heroImage" class="hidden h-[min(52vh,32rem)] overflow-hidden rounded-[2.5rem] rounded-tl-[6rem] border-4 border-white/15 shadow-2xl shadow-black/30 md:block">
+          <img :src="offer.data.heroImage" :alt="offer.data.headline" class="size-full object-cover" />
         </div>
       </div>
 
-      <div v-else class="relative mx-auto grid max-w-6xl gap-10 px-4 pt-6 pb-28 md:px-8 md:pt-12 md:pb-36" data-testid="offer-ended">
-        <div class="max-w-xl">
-          <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-bold text-accent ring-1 ring-white/15"><AppIcon name="leaf" :size="15" />Evergro Landscapers</p>
-          <h1 class="mt-5 text-[2.75rem] leading-[0.95] font-black tracking-tight uppercase md:text-[4.75rem]">This offer has ended</h1>
-          <p class="mt-6 text-lg leading-7 text-white/80">We still look after lawns across Gauteng. Measure your lawn on the map and see your price in a minute, at our standard rates.</p>
-          <router-link
-            to="/offer/standard/address"
-            data-testid="offer-standard"
-            class="mt-8 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-8 text-lg font-extrabold text-primary shadow-lg shadow-black/25 focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none active:scale-[0.98] sm:inline-flex sm:w-auto"
-          >Get your price without the offer<AppIcon name="arrow" :size="18" /></router-link>
-          <div class="mt-4 flex flex-wrap gap-3">
-            <a v-if="support.phone" :href="`tel:${support.phone.replace(/ /g, '')}`" data-testid="offer-ended-call" class="flex min-h-12 items-center gap-2 rounded-2xl border border-white/25 px-5 font-bold"><AppIcon name="phone" :size="18" />Call {{ support.phone }}</a>
-            <a v-if="support.whatsapp" :href="`https://wa.me/${support.whatsapp}`" target="_blank" rel="noopener" class="flex min-h-12 items-center gap-2 rounded-2xl border border-white/25 px-5 font-bold"><AppIcon name="message" :size="18" />WhatsApp</a>
-          </div>
-        </div>
+      <div v-else-if="offer.data?.isMembersOnly" class="max-w-xl" data-testid="offer-members-only">
+        <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-bold text-accent ring-1 ring-white/15"><AppIcon name="leaf" :size="15" />Evergro Landscapers</p>
+        <h1 class="mt-[min(2.5vh,1.25rem)] text-[clamp(2.25rem,11vw,4.75rem)] leading-[0.95] font-black tracking-tight uppercase md:text-[clamp(2.5rem,7vh,4.75rem)]">Log in to see this offer</h1>
+        <p class="mt-[min(2.5vh,1.5rem)] max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-white/80">This offer is for our customers. Log in to your portal and it will be waiting on Home.</p>
       </div>
-    </section>
-  </PromoShell>
+
+      <div v-else class="max-w-xl" data-testid="offer-ended">
+        <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-bold text-accent ring-1 ring-white/15"><AppIcon name="leaf" :size="15" />Evergro Landscapers</p>
+        <h1 class="mt-[min(2.5vh,1.25rem)] text-[clamp(2.25rem,11vw,4.75rem)] leading-[0.95] font-black tracking-tight uppercase md:text-[clamp(2.5rem,7vh,4.75rem)]">This offer has ended</h1>
+        <p class="mt-[min(2.5vh,1.5rem)] max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-white/80">We still look after lawns across Gauteng. Measure your lawn on the map and see your price in a minute, at our standard rates.</p>
+      </div>
+    </main>
+
+    <footer class="safe-bottom relative z-10 shrink-0 px-4 pt-3 pb-3 md:px-8 md:pb-8">
+      <div class="mx-auto max-w-6xl">
+        <router-link v-if="offer.data?.isActive && !offer.data.isMembersOnly" :to="`/offer/${offer.data.slug}/address`" data-testid="offer-cta" :class="buttonClass">{{ offer.data.callToAction }}<AppIcon name="arrow" :size="18" /></router-link>
+        <a v-else-if="offer.data?.isMembersOnly" href="/login?redirect-to=/portal" data-testid="offer-login" :class="buttonClass">Log in<AppIcon name="arrow" :size="18" /></a>
+        <router-link v-else-if="offer.data" to="/offer/standard/address" data-testid="offer-standard" :class="buttonClass">Get your price without the offer<AppIcon name="arrow" :size="18" /></router-link>
+        <p class="mt-2 flex flex-wrap items-center gap-x-3 text-sm text-white/65">
+          <button v-if="isPublic" type="button" class="min-h-11 font-bold underline underline-offset-4" data-testid="offer-details-open" @click="isDetailsOpen = true">Offer details</button>
+          <template v-else-if="support.whatsapp">
+            <a :href="`https://wa.me/${support.whatsapp}`" target="_blank" rel="noopener" class="flex min-h-11 items-center font-bold underline underline-offset-4">WhatsApp us</a>
+          </template>
+          <span v-if="isPublic">No contract · Cancel any time</span>
+        </p>
+      </div>
+    </footer>
+
+    <div v-if="isDetailsOpen && offer.data" class="absolute inset-0 z-20 flex items-end bg-black/60 md:items-center md:justify-center" role="dialog" aria-modal="true" aria-label="Offer details" data-testid="offer-details" @click.self="isDetailsOpen = false">
+      <div class="safe-bottom max-h-[80dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 text-primary md:max-w-lg md:rounded-3xl">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="text-xl font-black">{{ offer.data.name }}</h2>
+          <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft" aria-label="Close" @click="isDetailsOpen = false"><AppIcon name="close" :size="18" /></button>
+        </div>
+        <p v-if="offer.data.rewardLabel" class="mt-2 font-bold">{{ offer.data.rewardLabel }}</p>
+        <p v-if="offer.data.offerText" class="mt-3 text-sm leading-6 whitespace-pre-line text-primary/80">{{ offer.data.offerText }}</p>
+        <p class="mt-3 text-sm text-primary/70">No contract · Cancel any time<template v-if="offer.data.endsOn"> · {{ formatEndsOn(offer.data.endsOn) }}</template></p>
+      </div>
+    </div>
+  </div>
 </template>

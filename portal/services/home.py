@@ -22,7 +22,7 @@ def get_home(customer: str) -> dict:
 		"lastVisit": get_last_visit(customer),
 		"notice": get_notice(customer),
 		"checklist": checklist,
-		"isGuideShown": not all(checklist.values()) and not is_guide_dismissed(),
+		"isGuideShown": is_guide_open(checklist),
 	}
 
 
@@ -37,6 +37,14 @@ def get_checklist(customer: str) -> dict:
 		"card": has_active_card(customer),
 		"billingDay": bool(frappe.db.get_value("Customer", customer, "custom_billing_day")),
 	}
+
+
+def is_guide_shown(customer: str) -> bool:
+	return is_guide_open(get_checklist(customer))
+
+
+def is_guide_open(checklist: dict) -> bool:
+	return not all(checklist.values()) and not is_guide_dismissed()
 
 
 def has_profile() -> bool:

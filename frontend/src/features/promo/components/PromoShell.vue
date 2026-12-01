@@ -2,7 +2,7 @@
 import { offerStep } from "../usePromoFlow";
 import AppIcon from "@/components/AppIcon.vue";
 import { usePublicSupport } from "@/data/useSupport";
-import EvergroLogo from "./EvergroLogo.vue";
+import BrandLogo from "@/components/BrandLogo.vue";
 
 defineProps<{ dark?: boolean; step?: number; steps?: number; appOnMobile?: boolean }>();
 const support = usePublicSupport();
@@ -12,7 +12,7 @@ const support = usePublicSupport();
   <div class="min-h-dvh" :class="dark ? 'bg-primary' : ''">
     <header class="safe-top relative z-20" :class="[dark ? '' : 'border-b border-primary/8 bg-white/85 backdrop-blur-xl', appOnMobile ? 'max-md:hidden' : '']">
       <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:h-20 md:px-8">
-        <router-link :to="offerStep()" aria-label="Evergro home"><EvergroLogo :light="dark" /></router-link>
+        <router-link :to="offerStep()" aria-label="Evergro home"><BrandLogo :on="dark ? 'dark' : 'light'" /></router-link>
         <a
           v-if="support.phone"
           data-testid="promo-call"

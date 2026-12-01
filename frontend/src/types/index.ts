@@ -300,6 +300,8 @@ export interface MemberPromo {
 export interface Offer {
   slug: string;
   isActive: boolean;
+  // For existing clients: a guest sees only this, and is asked to log in
+  isMembersOnly?: boolean;
   name?: string;
   headline?: string;
   offerText?: string;
@@ -334,6 +336,8 @@ export interface OfferPackage {
   frequency: "Weekly" | "Fortnightly";
   visitsPerMonth: number;
   includes: string[];
+  // One line for each measured area: the area in m² and its price a visit. An area of 0 was not drawn
+  lines: { measure: string; label: string; area: number; perVisit: number }[];
   perVisit: number | null;
   perMonth: number | null;
   monthlyExtra: number;
@@ -365,4 +369,15 @@ export interface OfferQuote {
   upsells?: { greenCarePerMonth: number | null; greenCarePackages: string[]; weeklyPerMonth: Record<string, number | null> };
   addOns: OfferAddOn[];
   deals: OfferDeal[];
+}
+
+// An offer for existing clients, shown once as a popup on Home (spec 025)
+export interface MemberOffer {
+  id: string;
+  name: string;
+  headline: string;
+  offerText: string;
+  rewardLabel: string | null;
+  callToAction: string;
+  deals: string[];
 }

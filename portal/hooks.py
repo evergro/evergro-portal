@@ -178,6 +178,7 @@ fixtures = [
 					"Company-custom_portal_section",
 					"Company-custom_portal_column",
 					"Company-custom_whatsapp",
+					"Campaign-custom_audience",
 					"Campaign-custom_questions_section",
 					"Campaign-custom_questions",
 					"Campaign-custom_deals",

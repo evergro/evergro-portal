@@ -237,6 +237,7 @@
   "Offer": [
     "slug",
     "isActive",
+    "isMembersOnly",
     "name",
     "headline",
     "offerText",
@@ -268,6 +269,7 @@
     "frequency",
     "visitsPerMonth",
     "includes",
+    "lines",
     "perVisit",
     "perMonth",
     "monthlyExtra",
@@ -298,6 +300,15 @@
     "recommendedId",
     "upsells",
     "addOns",
+    "deals"
+  ],
+  "MemberOffer": [
+    "id",
+    "name",
+    "headline",
+    "offerText",
+    "rewardLabel",
+    "callToAction",
     "deals"
   ]
 }

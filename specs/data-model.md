@@ -119,6 +119,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Address` | `custom_lawn_verified` | Check | **Verified by staff**: staff checked the pin and the shapes. It locks the measurement for the customer: the portal shows it read only and `set_property_location` refuses a change. Staff still edit in Desk and a Desk save keeps it (owner review 2, 2026-12-01; it used to be cleared by a customer save). No standard field records this check | 019 |
 | `Address` | `custom_lawn_map` | HTML | Where the Desk form draws the measuring map (the portal's drawing engine). Holds no data | 019 |
 | `Address` | `custom_beds_area` | Float, read only | All the garden beds drawn, in m². Standard and Premium are priced per m² of beds. Worked out from the shapes on save; locked by **Verified by staff** | 025 |
+| `Campaign` | `custom_audience` | Select | **Audience**: New clients (public offer flow) or Existing clients (a popup on Home). Campaign has no audience field | 025 |
 | `Campaign` | `custom_questions_section`, `custom_questions`, `custom_deals` | Section, Table, Table | **Questions and deals** on the Campaign form | 025 |
 | `Subscription` | `custom_service_address` | Link Address | Ties a plan to one property | 008 |
 | `Subscription` | `custom_create_service_visits` | Check, default 0 | **Create service visits**: the daily job makes this plan's Service Visits on the zone's weekday. No standard field turns visit making on | 021 |

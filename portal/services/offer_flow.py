@@ -13,7 +13,7 @@ DEAL_TYPES_WITH_ITEM = ("Free add-on",)
 def get_flow(slug: str) -> dict:
 	"""The offer and its questions in order. An unknown or ended campaign answers like the offer page does."""
 	offer = offers.get_offer(slug)
-	if not offer["isActive"]:
+	if not offer["isActive"] or offer.get("isMembersOnly"):
 		return {"offer": offer, "questions": []}
 	return {"offer": offer, "questions": get_questions(get_campaign_name(slug))}
 
