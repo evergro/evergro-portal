@@ -46,7 +46,7 @@ A plan's price follows the size of the lawn. For now the price is per m² of gra
 3. Fill in **Weed control rate per m² of paving**: the price of one weed control treatment is the paving area times this rate.
 4. Select **Save**.
 
-<img src="../images/guides/area-pricing-settings-desk-light.webp" alt="Evergro Portal Settings in Desk, Area pricing section: Pricing method Per m², Weed control rate per m² of paving, and the weekly and fortnightly rates per m² and minimums per visit, each with its help text">
+<img src="../images/guides/area-pricing-settings-desk-light.webp" alt="Evergro Portal Settings in Desk scrolled to Area pricing, under Referrals and Lawns and quotes: the section help text, Pricing method Per m², Weed control rate per m² of paving 0.00, and on the right Weekly rate per m² (per visit), Weekly minimum per visit and Fortnightly rate per m² (per visit), all 0.00, with their help text">
 
 For example, at a weekly rate of R1.50 and a minimum of R200, a 300 m² lawn costs R450 a visit, R1,800 a month; a 100 m² lawn costs the minimum, R200 a visit.
 

@@ -40,9 +40,9 @@ On a phone each property is a card with:
 
 A property without a plan says **No plan on this property**, with a **Contact us** link to Support. To change a plan, contact us.
 
-<img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, the last visit date, Your plans with Weekly Lawn Care R800 and Monthly Garden Care R600 both Active, the Access notes card with an Edit button, and the Lawn and paving card with the tiles Grass 120 m², Paving Not measured yet and Size band 100 to 150 m², and a Change button">
+<img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, the last visit date, Your plans with Weekly Lawn Care R800 and Monthly Garden Care R600 both Active, the Access notes card with an Edit button, and the Lawn and paving card with the tiles Grass 120 m² and Paving Not measured yet, and a Change button">
 
-<img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop: the lawn photo across the top, 24 Jacaranda Lane over Johannesburg, Your plans on the left with both plans Active, and on the right the Access notes card and the Lawn and paving card with the tiles Grass 120 m², Paving Not measured yet and Size band 100 to 150 m²">
+<img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop: the lawn photo across the top, 24 Jacaranda Lane over Johannesburg, Your plans on the left with both plans Active, and on the right the Access notes card and the Lawn and paving card with the tiles Grass 120 m² and Paving Not measured yet">
 
 > **Note:** A property you cannot open says **We couldn’t find that property.** This also shows for a link to someone else's property.
 
