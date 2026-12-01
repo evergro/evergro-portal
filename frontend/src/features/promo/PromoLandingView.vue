@@ -6,7 +6,7 @@ import { usePublicSupport } from "@/data/useSupport";
 import { classifyAddress, getCampaign, getFaqs, getHowItWorks, getIntroSlides, getPricing } from "@/services/api";
 import type { Campaign, FaqItem, IntroSlide, PricingBundle, PromoStep } from "@/types";
 import PromoShell from "./components/PromoShell.vue";
-import { usePromoFlow } from "./usePromoFlow";
+import { offerStep, usePromoFlow } from "./usePromoFlow";
 
 const route = useRoute();
 const router = useRouter();
@@ -51,7 +51,7 @@ async function seePrice() {
   state.address = address.value.trim();
   state.addressClass = await classifyAddress(state.address);
   busy.value = false;
-  router.push(state.addressClass === "waitlist" ? "/start/waitlist" : "/start/locate");
+  router.push(state.addressClass === "waitlist" ? offerStep("waitlist") : offerStep("locate"));
 }
 
 const toTop = () => window.scrollTo({ top: 0, behavior: "smooth" });

@@ -5,7 +5,7 @@ import AppIcon from "@/components/AppIcon.vue";
 import { createAccount, getCampaign, recommendPlans, startSubscription } from "@/services/api";
 import type { Campaign, PlanOffer } from "@/types";
 import GuideShell from "./components/GuideShell.vue";
-import { usePromoFlow } from "./usePromoFlow";
+import { offerStep, usePromoFlow } from "./usePromoFlow";
 
 const router = useRouter();
 const { state } = usePromoFlow();
@@ -37,12 +37,12 @@ async function subscribe() {
   state.paid = { reference: sub.reference, amount: offer.value.firstMonth, planName: offer.value.name, monthly: offer.value.monthly };
   state.password = "";
   paying.value = false;
-  router.replace("/start/success");
+  router.replace(offerStep("success"));
 }
 </script>
 
 <template>
-  <GuideShell wide back-to="/start/plan">
+  <GuideShell wide :back-to="offerStep('plan')">
     <div v-if="offer && campaign" class="pb-4 md:pb-10">
       <div class="max-w-xl pt-2">
         <p class="text-xs font-extrabold tracking-[0.16em] text-accent uppercase">Last step</p>

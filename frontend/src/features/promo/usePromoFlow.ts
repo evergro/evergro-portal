@@ -1,6 +1,9 @@
 import { reactive, watch } from "vue"
 import type { AddressClass, TierId } from "@/types"
 
+// The campaign the old /promo address opens. Assumed, confirm (spec 013)
+export const DEFAULT_CAMPAIGN = "spring-special"
+
 interface PromoState {
   campaign: string
   address: string
@@ -19,7 +22,7 @@ interface PromoState {
 
 const KEY = "evergro-promo-flow"
 const blank = (): PromoState => ({
-  campaign: "spring-special",
+  campaign: DEFAULT_CAMPAIGN,
   address: "",
   addressClass: null,
   lawnArea: null,
@@ -46,6 +49,12 @@ function load(): PromoState {
 // Module-level so every step of the onboarding shares one state.
 const state = reactive<PromoState>(load())
 watch(state, (value) => sessionStorage.setItem(KEY, JSON.stringify({ ...value, password: "" })), { deep: true })
+
+// A step of the offer flow, under the campaign the visitor came from
+export const offerStep = (step = ""): string => {
+  const campaign = state.campaign || DEFAULT_CAMPAIGN
+  return step ? `/offer/${campaign}/${step}` : `/offer/${campaign}`
+}
 
 export function usePromoFlow() {
   function reset() {

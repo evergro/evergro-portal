@@ -8,15 +8,16 @@ const routerSource = readFileSync(join(import.meta.dirname, '..', 'src', 'router
 const routes = [...routerSource.matchAll(/\{ path: "([^"]+)"/g)]
   .map((match) => match[1])
   .filter((path) => !path.includes('(') && path !== '/')
-  .map((path) => path.replace('/:campaign?', '').replace('/:id', '/x').replace('/:channel', '/email'))
+  .filter((path) => !path.startsWith('/promo') && !path.endsWith('/pricing'))
+  .map((path) => path.replace('/:campaign', '/spring-special').replace('/:id', '/x').replace('/:channel', '/email'))
 const portalRoutes = routes.filter((path) => path.startsWith('/portal'))
-const publicRoutes = routes.filter((path) => !path.startsWith('/portal') && !path.startsWith('/start/pricing'))
+const publicRoutes = routes.filter((path) => !path.startsWith('/portal'))
 
 const needsCustomer = () => test.skip(!customer.email || !customer.name, 'E2E_CUSTOMER_EMAIL and E2E_CUSTOMER_NAME are not set')
 
 test('the router declares the routes this spec checks', () => {
   expect(portalRoutes.length).toBeGreaterThan(15)
-  expect(publicRoutes).toContain('/promo')
+  expect(publicRoutes).toContain('/offer/spring-special')
 })
 
 test('every portal route opens directly and survives a refresh, as a customer', async ({ page }) => {

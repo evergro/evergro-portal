@@ -6,7 +6,7 @@ import { getGuideQuestions, getHouseLayouts, getPricing } from "@/services/api";
 import type { GuideQuestion, HouseLayout, PricingTier, ZoneId } from "@/types";
 import GuideShell from "./components/GuideShell.vue";
 import PlotDiagram from "./components/PlotDiagram.vue";
-import { usePromoFlow } from "./usePromoFlow";
+import { offerStep, usePromoFlow } from "./usePromoFlow";
 
 const router = useRouter();
 const { state } = usePromoFlow();
@@ -39,7 +39,7 @@ function advance() {
     index.value++;
     picked.value = "";
     window.scrollTo({ top: 0 });
-  } else router.push("/start/plan");
+  } else router.push(offerStep("plan"));
 }
 
 function choose(id: string) {
@@ -51,7 +51,7 @@ function choose(id: string) {
 
 function back() {
   if (index.value > 0) index.value--;
-  else router.push("/start/details");
+  else router.push(offerStep("details"));
 }
 </script>
 

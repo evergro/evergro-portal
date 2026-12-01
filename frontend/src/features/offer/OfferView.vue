@@ -5,9 +5,12 @@ import AppIcon from "@/components/AppIcon.vue";
 import { formatEndsOn, getOfferContactUrl, useOffer } from "@/data/useOffer";
 import { usePublicSupport } from "@/data/useSupport";
 import PromoShell from "@/features/promo/components/PromoShell.vue";
+import { usePromoFlow } from "@/features/promo/usePromoFlow";
 
 const route = useRoute();
-const offer = useOffer(String(route.params.slug ?? ""));
+const campaign = String(route.params.campaign ?? "");
+usePromoFlow().state.campaign = campaign;
+const offer = useOffer(campaign);
 const support = usePublicSupport();
 const current = computed(() => offer.data);
 const contactUrl = computed(() => (current.value ? getOfferContactUrl(current.value, support.value) : ""));

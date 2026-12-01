@@ -6,7 +6,7 @@ import { getCampaign, recommendPlans } from "@/services/api";
 import type { Campaign, PlanRecommendation } from "@/types";
 import AnimatedPrice from "./components/AnimatedPrice.vue";
 import GuideShell from "./components/GuideShell.vue";
-import { usePromoFlow } from "./usePromoFlow";
+import { offerStep, usePromoFlow } from "./usePromoFlow";
 
 const router = useRouter();
 const { state } = usePromoFlow();
@@ -33,13 +33,13 @@ onBeforeUnmount(() => window.clearInterval(timer));
 
 function choose() {
   state.planId = selected.value;
-  router.push("/start/checkout");
+  router.push(offerStep("checkout"));
 }
 const cadenceLabel = (c: string) => (c === "weekly" ? "Weekly cuts" : "Fortnightly cuts");
 </script>
 
 <template>
-  <GuideShell wide back-to="/start/guide">
+  <GuideShell wide :back-to="offerStep('guide')">
     <!-- Building -->
     <div v-if="building" class="mx-auto flex flex-1 max-w-sm flex-col items-center justify-center text-center">
       <div class="relative grid size-28 place-items-center">

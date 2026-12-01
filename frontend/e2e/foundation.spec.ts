@@ -31,16 +31,16 @@ test('a deep link and a refresh load the scripts and the right name', async ({ p
   expect(failedAssets).toEqual([])
 })
 
-test('a guest can open /promo', async ({ page }) => {
+test('a guest at the old /promo is sent to the offer page', async ({ page }) => {
   const response = await page.goto('/promo')
   expect(response?.status()).toBe(200)
-  await expect(page).toHaveURL(/\/promo$/)
+  await expect(page).toHaveURL(/\/offer\/spring-special$/)
   await expect(page.locator('#root')).not.toBeEmpty()
 })
 
-test('a guest at /start/locate without an address is sent to /promo', async ({ page }) => {
+test('a guest at a flow step without an address is sent to the address step', async ({ page }) => {
   await page.goto('/start/locate')
-  await expect(page).toHaveURL(/\/promo$/)
+  await expect(page).toHaveURL(/\/offer\/spring-special\/address$/)
 })
 
 test('the existing summer special page is still served', async ({ page }) => {

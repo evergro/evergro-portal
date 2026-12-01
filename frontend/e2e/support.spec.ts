@@ -35,7 +35,7 @@ test('The Support tab hides the WhatsApp button when the company has no number',
 
 test('The promo page shows the company numbers to a guest', async ({ page }) => {
   setNumbers('082 925 4447', '27829254447')
-  await page.goto('/promo')
+  await page.goto('/offer/spring-special')
   await expect(page.getByTestId('promo-call')).toHaveAttribute('href', 'tel:0829254447')
   await expect(page.getByTestId('promo-call')).toContainText('082 925 4447')
 })

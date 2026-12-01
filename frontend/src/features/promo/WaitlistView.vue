@@ -3,7 +3,7 @@ import { onMounted, ref } from "vue";
 import AppIcon from "@/components/AppIcon.vue";
 import { joinWaitlist } from "@/services/api";
 import PromoShell from "./components/PromoShell.vue";
-import { usePromoFlow } from "./usePromoFlow";
+import { offerStep, usePromoFlow } from "./usePromoFlow";
 
 const { state } = usePromoFlow();
 const saved = ref(false);
@@ -21,7 +21,7 @@ onMounted(async () => {
         <h1 class="mt-6 text-3xl font-black tracking-tight text-primary">You’re on the waitlist.</h1>
         <p class="mx-auto mt-3 max-w-sm text-sm leading-6 text-stone-600">We don’t service <strong class="text-primary">{{ state.address }}</strong> just yet, but we’ve added you to our waitlist and will let you know as soon as we reach your area.</p>
       </div>
-      <router-link to="/promo" class="mt-8 flex min-h-14 items-center justify-center rounded-2xl border border-primary/15 bg-white px-5 font-bold text-primary">Try a different address</router-link>
+      <router-link :to="offerStep('address')" class="mt-8 flex min-h-14 items-center justify-center rounded-2xl border border-primary/15 bg-white px-5 font-bold text-primary">Try a different address</router-link>
     </div>
   </PromoShell>
 </template>
