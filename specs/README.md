@@ -29,6 +29,7 @@ The goal of every spec is the one in `AGENTS.md`: a customer sees when the crew 
 | 019 | [Area pricing and the property pin](019-area-pricing-and-property-pin.md) | **Lawn and paving** card on `PropertyView`, the measuring screen | 008 | Done (phases 1 to 6) |
 | 020 | [Quote follow-up](020-quote-follow-up.md) | none (Desk) | none | Done |
 | 021 | [Route zones and visits from subscriptions](021-route-zones-and-visits.md) | none (Desk); visits show on `ScheduleView` | 006, 019 | Done (Phase 1) |
+| 022 | [Record naming](022-record-naming.md) | none (Desk) | none | Done (Phase 1, dev) |
 
 Spec 006 comes before 005 because Home reads visits.
 

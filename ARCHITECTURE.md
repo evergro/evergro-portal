@@ -437,6 +437,7 @@ portal/
 │   │   ├── customer.py
 │   │   ├── home.py
 │   │   ├── lawn_shapes.py
+│   │   ├── naming.py
 │   │   ├── notifications.py
 │   │   ├── password.py
 │   │   ├── payments.py
@@ -477,6 +478,7 @@ portal/
 │   │   ├── test_email_dark_mode.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_home.py
+│   │   ├── test_naming.py
 │   │   ├── test_notifications.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
@@ -547,6 +549,7 @@ portal/
 │   ├── 019-area-pricing-and-property-pin.md
 │   ├── 020-quote-follow-up.md
 │   ├── 021-route-zones-and-visits.md
+│   ├── 022-record-naming.md
 │   ├── _template.md
 │   ├── data-model.md
 │   └── README.md

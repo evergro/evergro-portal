@@ -345,3 +345,8 @@ doc_events["Address"] = {
 		"portal.services.route_zones.set_address_zone",
 	]
 }
+# New Customers, leads and addresses get readable names by the owner's code (spec 022)
+doc_events["Customer"]["autoname"] = "portal.services.naming.name_customer"
+doc_events["Lead"]["autoname"] = "portal.services.naming.name_lead"
+doc_events["CRM Lead"] = {"autoname": "portal.services.naming.name_crm_lead"}
+doc_events["Address"]["autoname"] = "portal.services.naming.name_address"

@@ -30,3 +30,4 @@ A quick map of the features added or changed in the owner's reviews of 2026-12-0
 - [Find your way around](find-your-way-around.md)
 - [Set up a property](set-up-a-property.md)
 - [Refer a friend and get a discount](refer-a-friend.md)
+| Customer code, lead and address names for new records | Staff | Desk > **Customer** > **+ Add Customer** with the address in the quick entry: the name becomes the code (`FN5235SI`), the address `<line 1> - <code>`. CRM Leads made by the referral sign-up are `CRM-LD-<code>` | | Spec 022 |
