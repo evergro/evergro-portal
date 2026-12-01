@@ -1,0 +1,119 @@
+import frappe
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, nowdate
+
+from portal.services.quote_follow_up import assign_follow_ups, get_due_follow_ups
+from portal.tests.utils import make_customer_with_login
+
+SETTINGS = "Evergro Portal Settings"
+AGENT = "quote-agent@example.com"
+CUSTOMER_EMAIL = "quote-customer@example.com"
+
+
+def make_item() -> str:
+	if not frappe.db.exists("Item", "Quote Follow-up Test Item"):
+		frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": "Quote Follow-up Test Item",
+				"item_group": frappe.db.get_value("Item Group", {"is_group": 0}),
+				"stock_uom": "Nos",
+				"is_stock_item": 0,
+			}
+		).insert()
+	return "Quote Follow-up Test Item"
+
+
+def make_quotation(customer: str, age_in_days: int):
+	doc = frappe.get_doc(
+		{
+			"doctype": "Quotation",
+			"quotation_to": "Customer",
+			"party_name": customer,
+			"company": frappe.db.get_single_value("Global Defaults", "default_company"),
+			"transaction_date": add_days(nowdate(), -age_in_days),
+			"valid_till": add_days(nowdate(), 30),
+			"contact_email": CUSTOMER_EMAIL,
+			"items": [{"item_code": make_item(), "qty": 1, "rate": 450}],
+		}
+	).insert(ignore_permissions=True)
+	doc.submit()
+	return doc
+
+
+class TestQuoteFollowUp(FrappeTestCase):
+	def setUp(self):
+		self.customer = make_customer_with_login(CUSTOMER_EMAIL, "Quote Follow-up Customer")
+		self.agent = AGENT
+		if not frappe.db.exists("User", AGENT):
+			frappe.get_doc(
+				{"doctype": "User", "email": AGENT, "first_name": "Agent", "send_welcome_email": 0}
+			).insert(ignore_permissions=True)
+		frappe.db.set_single_value(SETTINGS, "quote_follow_up_agent", AGENT)
+
+	def due_names(self) -> set:
+		return {quotation.name for quotation, _day in get_due_follow_ups()}
+
+	def test_three_notifications_ship_with_the_app(self):
+		days = frappe.get_all(
+			"Notification",
+			filters={"name": ("like", "Quote Follow-up Day%"), "enabled": 1, "event": "Days After"},
+			pluck="days_in_advance",
+		)
+		self.assertEqual(sorted(days), [3, 7, 14])
+
+	def test_open_quotes_are_due_on_days_3_7_and_14_only(self):
+		due = {age: make_quotation(self.customer, age).name for age in (2, 3, 7, 14, 15)}
+		names = self.due_names()
+		for age in (3, 7, 14):
+			self.assertIn(due[age], names)
+		for age in (2, 15):
+			self.assertNotIn(due[age], names)
+
+	def test_ordered_lost_and_expired_quotes_are_not_due(self):
+		for status in ("Ordered", "Lost", "Expired"):
+			quotation = make_quotation(self.customer, 7)
+			frappe.db.set_value("Quotation", quotation.name, "status", status)
+			self.assertNotIn(quotation.name, self.due_names(), status)
+
+	def test_a_draft_quote_is_not_due(self):
+		quotation = make_quotation(self.customer, 7)
+		frappe.db.set_value("Quotation", quotation.name, {"docstatus": 0, "status": "Draft"})
+		self.assertNotIn(quotation.name, self.due_names())
+
+	def test_agent_gets_one_todo_and_a_second_run_adds_none(self):
+		quotation = make_quotation(self.customer, 3)
+		assign_follow_ups()
+		assign_follow_ups()
+		todos = frappe.get_all(
+			"ToDo", {"reference_type": "Quotation", "reference_name": quotation.name}, ["allocated_to"]
+		)
+		self.assertEqual([todo.allocated_to for todo in todos], [AGENT])
+
+	def test_no_agent_makes_no_todo_and_logs_an_error(self):
+		frappe.db.set_single_value(SETTINGS, "quote_follow_up_agent", None)
+		quotation = make_quotation(self.customer, 7)
+		assign_follow_ups()
+		self.assertFalse(frappe.db.exists("ToDo", {"reference_name": quotation.name}))
+		self.assertTrue(frappe.db.exists("Error Log", {"method": "Quote follow-up has no agent"}))
+
+	def test_each_email_names_the_quote_and_the_contact_details(self):
+		company = frappe.db.get_single_value("Global Defaults", "default_company")
+		frappe.db.set_value(
+			"Company", company, {"phone_no": "082 000 1111", "custom_whatsapp": "27820002222"}
+		)
+		quotation = make_quotation(self.customer, 3)
+		for day in (3, 7, 14):
+			notification = frappe.get_doc("Notification", f"Quote Follow-up Day {day}")
+			message = frappe.render_template(
+				notification.message, {"doc": quotation, "alert": notification}, restrict_globals=True
+			)
+			for text in (quotation.name, "082 000 1111", "27820002222", "Quote Follow-up Customer"):
+				self.assertIn(text, message)
+			self.assertEqual(notification.recipients[0].receiver_by_document_field, "contact_email")
+			self.assertEqual(notification.attach_print, 1)
+
+	def test_emails_have_no_colour_block_for_dark_mode_to_recolour(self):
+		for day in (3, 7, 14):
+			message = frappe.db.get_value("Notification", f"Quote Follow-up Day {day}", "message")
+			self.assertNotIn("background", message)

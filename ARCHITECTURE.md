@@ -140,6 +140,7 @@ portal/
 │   │   ├── choose-your-notifications.md
 │   │   ├── choose-your-payment-date.md
 │   │   ├── find-your-way-around.md
+│   │   ├── follow-up-open-quotes.md
 │   │   ├── get-help.md
 │   │   ├── invite-customers-to-the-portal.md
 │   │   ├── link-a-login-to-a-customer.md
@@ -381,6 +382,7 @@ portal/
 │   ├── fixtures/
 │   │   ├── custom_field.json
 │   │   ├── email_template.json
+│   │   ├── notification.json
 │   │   └── property_setter.json
 │   ├── overrides/
 │   │   ├── __init__.py
@@ -419,6 +421,7 @@ portal/
 │   │   ├── profile_picture.py
 │   │   ├── properties.py
 │   │   ├── property_location.py
+│   │   ├── quote_follow_up.py
 │   │   ├── referrals.py
 │   │   ├── rollout.py
 │   │   ├── serializers.py
@@ -457,6 +460,7 @@ portal/
 │   │   ├── test_profile_picture.py
 │   │   ├── test_properties.py
 │   │   ├── test_property_location.py
+│   │   ├── test_quote_follow_up.py
 │   │   ├── test_referrals.py
 │   │   ├── test_rollout.py
 │   │   ├── test_rollout_api.py
@@ -509,6 +513,7 @@ portal/
 │   ├── 017-portal-rollout.md
 │   ├── 018-senders-obey-notification-settings.md
 │   ├── 019-area-pricing-and-property-pin.md
+│   ├── 020-quote-follow-up.md
 │   ├── _template.md
 │   ├── data-model.md
 │   └── README.md

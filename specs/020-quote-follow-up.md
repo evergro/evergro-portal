@@ -1,7 +1,7 @@
 # Quote follow-up
 
 Date: 2026-12-01
-Status: **Draft.** Owner decisions of 2026-12-01 are in the table. Roadmap workstream 5, order item 13.
+Status: **Done (2026-12-01).** Owner decisions of 2026-12-01 are in the table. Roadmap workstream 5, order item 13.
 
 ## Problem
 
@@ -62,3 +62,33 @@ None.
 ## Progress
 
 - 2026-12-01: Spec written.
+- 2026-12-01: Phase 1 done. Fixtures `portal/fixtures/notification.json`, the setting, `portal/services/quote_follow_up.py` and the daily hook, the guide `docs/guides/follow-up-open-quotes.md`. 8 tests in `test_quote_follow_up.py` pass on `test-portal.local`, with the fixtures, patches, dark mode, notifications, support and boot modules. The full-suite run hung (a database wait, 1 minute of CPU in 35), so it was stopped and the related modules run one by one. Both sites migrated. Gomolemo's user exists on production (read only check): Gomolemo Msayi, enabled, System User, Sales User and Sales Manager.
+- Rendered on `evergro.local` with a test quote (rolled back, nothing sent):
+
+```
+Day 3. Subject: Your Evergro quote SAL-QTN-2026-00001
+Hi Thandi Nkosi,
+Thank you for asking us for a quote. We hope it is what you were looking for.
+Your quote SAL-QTN-2026-00001 is R 450.00 and the PDF is attached.
+If you have any questions, or would like a different size or day, just tell us and we will sort it out.
+You can reply to this email, call us on 082 925 4447 or WhatsApp us on 27829254447.
+Evergro
+
+Day 7. Subject: Any questions about quote SAL-QTN-2026-00001?
+Hi Thandi Nkosi,
+We are checking in on the quote we sent you last week.
+Your quote SAL-QTN-2026-00001 is R 450.00 and the PDF is attached.
+Is there anything we can explain or change? We are happy to adjust it for you.
+You can reply to this email, call us on 082 925 4447 or WhatsApp us on 27829254447.
+Evergro
+
+Day 14. Subject: Your Evergro quote SAL-QTN-2026-00001 is still open
+Hi Thandi Nkosi,
+A last note from us about the quote we sent you two weeks ago.
+Your quote SAL-QTN-2026-00001 is R 450.00 and the PDF is attached.
+If you would still like us to look after your garden, let us know and we will book you in. If not, no problem at all.
+You can reply to this email, call us on 082 925 4447 or WhatsApp us on 27829254447.
+Evergro
+```
+
+- Change from the plan: none.

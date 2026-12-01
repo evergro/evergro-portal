@@ -18,7 +18,9 @@
   "referral_percent_cap",
   "referral_item_group",
   "lawns_section",
-  "max_lawn_area"
+  "max_lawn_area",
+  "quotes_section",
+  "quote_follow_up_agent"
  ],
  "fields": [
   {
@@ -123,11 +125,23 @@
    "label": "Largest lawn (m\u00b2)",
    "non_negative": 1,
    "reqd": 1
+  },
+  {
+   "fieldname": "quotes_section",
+   "fieldtype": "Section Break",
+   "label": "Quotes"
+  },
+  {
+   "description": "Gets a ToDo to phone the customer when a quote is still Open 3, 7 and 14 days after its date.",
+   "fieldname": "quote_follow_up_agent",
+   "fieldtype": "Link",
+   "label": "Quote follow-up agent",
+   "options": "User"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-01 12:00:00.000000",
+ "modified": "2026-12-01 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",
