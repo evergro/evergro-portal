@@ -145,6 +145,7 @@ portal/
 │   │   ├── log-in-and-out.md
 │   │   ├── pay-an-invoice.md
 │   │   ├── refer-a-friend.md
+│   │   ├── run-a-campaign-offer.md
 │   │   ├── see-and-download-your-invoices.md
 │   │   ├── see-whats-next-on-home.md
 │   │   ├── see-your-properties.md
@@ -166,6 +167,7 @@ portal/
 │   │       ├── area-pricing-settings-desk-light.webp
 │   │       ├── billing-date-phone-light.webp
 │   │       ├── billing-date-picker-phone-light.webp
+│   │       ├── campaign-email-phone-light.webp
 │   │       ├── card-check-notice-phone-light.webp
 │   │       ├── card-check-phone-light.webp
 │   │       ├── card-phone-light.webp
@@ -196,6 +198,9 @@ portal/
 │   │       ├── not-linked-phone-light.webp
 │   │       ├── notifications-email-phone-light.webp
 │   │       ├── notifications-phone-light.webp
+│   │       ├── offer-ended-phone-light.webp
+│   │       ├── offer-laptop-light.webp
+│   │       ├── offer-phone-light.webp
 │   │       ├── password-phone-light.webp
 │   │       ├── portal-rollout-report-light.webp
 │   │       ├── portal-settings-desk-light.webp
@@ -261,6 +266,7 @@ portal/
 │   │   ├── helpers.ts
 │   │   ├── home.spec.ts
 │   │   ├── notifications.spec.ts
+│   │   ├── offer.spec.ts
 │   │   ├── payments.spec.ts
 │   │   ├── profile.spec.ts
 │   │   ├── properties.spec.ts
@@ -321,6 +327,8 @@ portal/
 │   │   │   ├── useHome.ts
 │   │   │   ├── useNotificationSettings.test.ts
 │   │   │   ├── useNotificationSettings.ts
+│   │   │   ├── useOffer.test.ts
+│   │   │   ├── useOffer.ts
 │   │   │   ├── usePayments.test.ts
 │   │   │   ├── usePayments.ts
 │   │   │   ├── useProfile.test.ts
@@ -336,6 +344,7 @@ portal/
 │   │   ├── features/
 │   │   │   ├── account/
 │   │   │   ├── home/
+│   │   │   ├── offer/
 │   │   │   ├── promo/
 │   │   │   ├── schedule/
 │   │   │   ├── shell/
@@ -441,6 +450,7 @@ portal/
 │   │   ├── lawn_shapes.py
 │   │   ├── naming.py
 │   │   ├── notifications.py
+│   │   ├── offers.py
 │   │   ├── password.py
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
@@ -483,6 +493,7 @@ portal/
 │   │   ├── test_home.py
 │   │   ├── test_naming.py
 │   │   ├── test_notifications.py
+│   │   ├── test_offers.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
 │   │   ├── test_payments.py
@@ -554,6 +565,7 @@ portal/
 │   ├── 021-route-zones-and-visits.md
 │   ├── 022-record-naming.md
 │   ├── 023-property-front-image.md
+│   ├── 024-campaign-offers.md
 │   ├── _template.md
 │   ├── data-model.md
 │   └── README.md

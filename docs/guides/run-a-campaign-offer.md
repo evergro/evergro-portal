@@ -1,0 +1,30 @@
+---
+title: Run a campaign offer
+---
+Staff set up an offer on an ERPNext **Campaign**. It gets its own public page, `/offer/<page address>`, and can be emailed with an **Email Campaign**.
+
+## 1. Make the offer page
+
+1. In Desk open **Campaign** (`/app/campaign`) and click **+ Add Campaign**.
+2. Under **Offer page** fill **Page address** (lowercase and hyphens, for example `spring-special`), **Starts on** and **Ends on** (empty means always on), **Headline**, **Offer text**, a public **Hero image** and the **Button text** ("Get my price" when empty).
+3. Under **Reward** choose the **Reward type** and its value. **Referral discount per friend** and **Referral discount cap** apply to friends who sign up through this campaign.
+4. Save and open `/offer/<page address>`. The button opens WhatsApp with the offer named, or phones the office when no WhatsApp number is set.
+
+![The offer page on a phone: the campaign name, a big headline, the reward in yellow, the offer text and a yellow Get my price button](../images/guides/offer-phone-light.webp)
+
+![The offer page on a laptop with the headline, reward and button on the left](../images/guides/offer-laptop-light.webp)
+
+Before **Starts on**, after **Ends on**, or for an address that does not exist, the page says the offer has ended and offers a call.
+
+![The ended offer page: This offer has ended, and a Call us button](../images/guides/offer-ended-phone-light.webp)
+
+## 2. Email the offer
+
+1. Open **Email Template** **Evergro Campaign Offer** (`/app/email-template`) and click **Duplicate**. Name the copy after the campaign.
+2. In the copy change the subject, the pill text, the headline, the paragraph and the button link (`https://erp.landscapers.evergro.co.za/offer/<page address>`). Keep the layout: it is built to stay readable on phones and in dark mode.
+3. On the Campaign add a row under **Email Schedule** with the template and the day to send.
+4. Make an **Email Campaign** for a Lead, a Contact or an Email Group. ERPNext sends on the schedule.
+
+Every email ends with Frappe's **Unsubscribe from this campaign** link. People who unsubscribe are skipped from then on.
+
+![The campaign email on a phone: green header with the Evergro name, Spring special pill, the headline, a short paragraph, one yellow Get my price button, and the unsubscribe link at the bottom](../images/guides/campaign-email-phone-light.webp)

@@ -711,3 +711,21 @@ def get_zone_demo_subscription() -> str:
 		pluck="name",
 		order_by="name",
 	)[0]
+
+
+def seed_offer():
+	"""A running Campaign offer at /offer/e2e-offer (spec 024). Safe to run twice."""
+	values = {
+		"custom_slug": "e2e-offer",
+		"custom_headline": "Your first cut is on us",
+		"custom_offer_text": "Sign up before the end of the month.",
+		"custom_reward_type": "Discount %",
+		"custom_reward_value": 15,
+		"custom_start_date": None,
+		"custom_end_date": add_days(nowdate(), 30),
+	}
+	name = frappe.db.get_value("Campaign", {"custom_slug": "e2e-offer"})
+	doc = frappe.get_doc("Campaign", name) if name else frappe.new_doc("Campaign")
+	doc.update({"campaign_name": "E2E offer", "naming_series": "SAL-CAM-.YYYY.-", **values})
+	doc.save(ignore_permissions=True)
+	frappe.db.commit()

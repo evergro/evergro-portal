@@ -121,6 +121,8 @@ home_page = "index"
 website_route_rules = [
 	{"from_route": "/portal/<path:app_path>", "to_route": "portal"},
 	{"from_route": "/start/<path:app_path>", "to_route": "portal"},
+	# A Campaign's public offer page (spec 024)
+	{"from_route": "/offer/<path:app_path>", "to_route": "portal"},
 	# Only the bare /promo, because frappe_paystack serves /promo/summer-special until spec 013
 	{"from_route": "/promo", "to_route": "portal"},
 	# The page a friend opens from a shared referral link (spec 010, phase 5)
@@ -176,12 +178,28 @@ fixtures = [
 					"Company-custom_portal_section",
 					"Company-custom_portal_column",
 					"Company-custom_whatsapp",
+					"Campaign-custom_offer_section",
+					"Campaign-custom_slug",
+					"Campaign-custom_start_date",
+					"Campaign-custom_end_date",
+					"Campaign-custom_offer_column",
+					"Campaign-custom_headline",
+					"Campaign-custom_offer_text",
+					"Campaign-custom_hero_image",
+					"Campaign-custom_call_to_action",
+					"Campaign-custom_reward_section",
+					"Campaign-custom_reward_type",
+					"Campaign-custom_reward_value",
+					"Campaign-custom_reward_customer_group",
+					"Campaign-custom_reward_column",
+					"Campaign-custom_referral_percent",
+					"Campaign-custom_referral_cap",
 				],
 			]
 		],
 	},
-	# Evergro's words for the portal invite email (spec 017)
-	{"doctype": "Email Template", "filters": [["name", "in", ["Portal Invite"]]]},
+	# Evergro's words for the portal invite email (spec 017) and the campaign email staff copy (spec 024)
+	{"doctype": "Email Template", "filters": [["name", "in", ["Portal Invite", "Evergro Campaign Offer"]]]},
 	# Customer emails on days 3, 7 and 14 of an Open quote (spec 020)
 	{"doctype": "Notification", "filters": [["name", "like", "Quote Follow-up Day%"]]},
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)

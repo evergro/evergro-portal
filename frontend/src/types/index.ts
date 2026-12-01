@@ -291,3 +291,16 @@ export interface MemberPromo {
   cta: string;
   confirmation: string;
 }
+
+// A Campaign's public offer page (spec 024). An unknown or ended offer has only slug and isActive.
+export interface Offer {
+  slug: string;
+  isActive: boolean;
+  name?: string;
+  headline?: string;
+  offerText?: string;
+  heroImage?: string | null;
+  callToAction?: string;
+  rewardLabel?: string | null;
+  endsOn?: string | null;
+}
