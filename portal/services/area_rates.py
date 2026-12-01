@@ -25,7 +25,9 @@ def get_part_in_slice(row: dict, area: float) -> float:
 
 def get_sliced_amount(rows: list[dict], area: float) -> float:
 	"""Per visit: the sum of rate times the part of the area in each slice. Flat monthly rows are not included."""
-	return sum(flt(row["rate"]) * get_part_in_slice(row, area) for row in rows if not row["is_flat_monthly_price"])
+	return sum(
+		flt(row["rate"]) * get_part_in_slice(row, area) for row in rows if not row["is_flat_monthly_price"]
+	)
 
 
 def get_flat_monthly_price(rows: list[dict], area: float) -> float | None:

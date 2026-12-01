@@ -1,5 +1,7 @@
 """Sliced rates and the package prices (spec 025, Phase 1). The rates are the business notes' rates."""
 
+from typing import ClassVar
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
@@ -26,7 +28,11 @@ def get_package(areas: dict, package: str, frequency: str = "Weekly") -> dict:
 class TestSlices(FrappeTestCase):
 	def setUp(self):
 		use_notes_rates()
-		self.lawn = [row for row in area_rates.get_rate_rows() if row["measure"] == "Lawn" and not row["is_flat_monthly_price"]]
+		self.lawn = [
+			row
+			for row in area_rates.get_rate_rows()
+			if row["measure"] == "Lawn" and not row["is_flat_monthly_price"]
+		]
 
 	def test_a_700_square_metre_lawn_is_priced_in_slices(self):
 		self.assertAlmostEqual(area_rates.get_sliced_amount(self.lawn, 700), 160 + 220 + 40)
@@ -50,7 +56,7 @@ class TestSlices(FrappeTestCase):
 
 
 class TestPackages(FrappeTestCase):
-	areas = {"Lawn": 700, "Paving": 150, "Garden beds": 80}
+	areas: ClassVar[dict] = {"Lawn": 700, "Paving": 150, "Garden beds": 80}
 
 	def setUp(self):
 		use_notes_rates()

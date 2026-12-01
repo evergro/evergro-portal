@@ -69,7 +69,9 @@ def seed() -> None:
 
 def make_item_group(name: str) -> None:
 	if not frappe.db.exists("Item Group", name):
-		frappe.get_doc({"doctype": "Item Group", "item_group_name": name, "parent_item_group": SERVICES}).insert()
+		frappe.get_doc(
+			{"doctype": "Item Group", "item_group_name": name, "parent_item_group": SERVICES}
+		).insert()
 
 
 def make_item(code, name, unit, group, description="", weightage=0) -> None:

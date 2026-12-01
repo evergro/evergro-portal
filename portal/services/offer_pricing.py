@@ -100,7 +100,9 @@ def get_flat_labels(flat_rows: list[dict]) -> list[str]:
 def get_add_ons() -> list[dict]:
 	"""Items staff put in the Offer Add-ons group. A price is shown only when staff entered one."""
 	items = frappe.get_all(
-		"Item", filters={"item_group": ADD_ON_GROUP, "disabled": 0}, fields=["name", "item_name", "description"]
+		"Item",
+		filters={"item_group": ADD_ON_GROUP, "disabled": 0},
+		fields=["name", "item_name", "description"],
 	)
 	rows = area_rates.get_rate_rows()
 	return [
