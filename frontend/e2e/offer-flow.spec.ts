@@ -1,0 +1,53 @@
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
+import { expect, test } from '@playwright/test'
+
+// A guest goes through a Campaign's steps with real data (spec 025). The map needs a Google key with billing, so
+// the drawn shapes are put in the flow state, as the measure step would leave them.
+const site = process.env.E2E_SITE ?? 'evergro.local'
+const metres = (north: number, east: number) => [north / 111320, east / 99960]
+const rectangle = (lat: number, lng: number, north: number, east: number) => {
+  const [dLat, dLng] = metres(north, east)
+  return [{ lat, lng }, { lat: lat + dLat, lng }, { lat: lat + dLat, lng: lng + dLng }, { lat, lng: lng + dLng }]
+}
+
+test.beforeAll(() => {
+  execFileSync('bench', ['--site', site, 'execute', 'portal.tests.e2e_seed.seed_offer_flow'], { cwd: join(import.meta.dirname, '..', '..', '..', '..'), stdio: 'ignore' })
+})
+
+test('a guest answers the questions, sees priced packages and asks for the offer', async ({ page }) => {
+  await page.goto('/offer/e2e-offer/address')
+  await page.getByTestId('offer-street').fill('12 Acacia Road')
+  await page.getByTestId('offer-suburb').fill('Rosebank')
+  await page.getByTestId('offer-address-next').click()
+  await page.getByTestId('offer-answer-goal-green').click()
+  await page.getByTestId('offer-answer-dog-yes').click()
+  await expect(page).toHaveURL(/\/offer\/e2e-offer\/measure/)
+
+  await page.evaluate((shapes) => {
+    const state = JSON.parse(sessionStorage.getItem('evergro-offer-flow')!)
+    sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ ...state, shapes, pin: { lat: -26.205, lng: 28.005 } }))
+  }, [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }])
+  await page.goto('/offer/e2e-offer/plan')
+  await expect(page.getByTestId('offer-plan')).toBeVisible()
+  await expect(page.getByTestId('offer-package-PKG-PREMIUM')).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByTestId('offer-package-PKG-ESSENTIAL').getByTestId('offer-package-price')).toContainText('R1')
+  await expect(page.getByTestId('offer-addon-SRV-POOP-SCOOP-ADDON')).toHaveAttribute('aria-checked', 'true')
+  await page.getByTestId('offer-plan-next').click()
+
+  await page.getByTestId('offer-name').fill('E2E Guest')
+  await page.getByTestId('offer-phone').fill('082 555 0177')
+  await page.getByTestId('offer-email').fill('e2e-offer-guest@example.com')
+  await page.getByTestId('offer-send').click()
+  await expect(page.getByTestId('offer-error')).toContainText('tick the box')
+  await page.getByTestId('offer-consent').check()
+  await page.getByTestId('offer-send').click()
+  await expect(page.getByTestId('offer-done')).toBeVisible()
+})
+
+test('a pin outside every zone goes to the waitlist', async ({ page }) => {
+  await page.goto('/offer/e2e-offer/address')
+  await page.evaluate((shapes) => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'e2e-offer', street: '1 Far Road', suburb: 'Nowhere', shapes, pin: { lat: -26.5, lng: 28.5 } })), [{ type: 'grass', path: rectangle(-26.5, 28.5, 28, 25) }])
+  await page.goto('/offer/e2e-offer/plan')
+  await expect(page.getByTestId('offer-waitlist')).toBeVisible()
+})

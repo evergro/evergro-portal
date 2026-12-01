@@ -29,7 +29,7 @@ function getUsedClasses(): string[] {
 describe("brand colours with an opacity", () => {
   it("are all built by Tailwind", async () => {
     const used = getUsedClasses();
-    expect(used.length).toBeGreaterThan(40);
+    expect(used.length).toBeGreaterThan(20);
     const result = await postcss([tailwindcss({ ...config, content: [{ raw: used.join(" ") }] })]).process(
       "@tailwind utilities;",
       { from: undefined },

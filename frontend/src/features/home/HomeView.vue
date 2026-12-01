@@ -6,7 +6,7 @@ import AppIcon from "@/components/AppIcon.vue";
 import BeforeAfter from "@/components/BeforeAfter.vue";
 import PromoBanner from "@/features/promo/components/PromoBanner.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
-import { useHome } from "@/data/useHome";
+import { useDismissHomeGuide, useHome } from "@/data/useHome";
 import AsyncState from "@/components/AsyncState.vue";
 import CustomerLine from "@/components/CustomerLine.vue";
 import AccountMenu from "@/components/AccountMenu.vue";
@@ -18,33 +18,25 @@ const greeting = getGreeting();
 const nextVisit = computed(() => home.data?.nextVisit);
 const lastVisit = computed(() => home.data?.lastVisit);
 const notice = computed(() => home.data?.notice);
-// Per device, as decided in spec 005: dismissing is not data worth keeping on the server
-const DISMISSED_KEY = "evergro-checklist-dismissed";
-const isDismissed = ref(readDismissed());
+const dismissGuide = useDismissHomeGuide();
+const isClosed = ref(false);
 const items = [
   { id: "account", label: "Account created", to: "/portal/account/profile" },
-  { id: "contact", label: "Choose how we contact you", to: "/portal/account/notifications" },
+  { id: "profile", label: "Add your mobile number", to: "/portal/account/profile" },
+  { id: "property", label: "Drop your pin and measure your lawn", to: "/portal/account/properties" },
   { id: "accessNotes", label: "Add gate or access notes", to: "/portal/account/properties" },
-  { id: "card", label: "Review your payment card", to: "/portal/account/payments" },
+  { id: "card", label: "Add your payment card", to: "/portal/account/payments" },
+  { id: "billingDay", label: "Choose your billing day", to: "/portal/account/payments" },
+  { id: "contact", label: "Choose how we contact you", to: "/portal/account/notifications" },
 ] as const;
 const checklist = computed(() => items.map((item) => ({ ...item, done: !!home.data?.checklist[item.id] })));
 const progress = computed(() => Math.round((checklist.value.filter((i) => i.done).length / checklist.value.length) * 100));
-const isChecklistShown = computed(() => !!home.data?.isNewMember && !isDismissed.value);
+const isChecklistShown = computed(() => !!home.data?.isGuideShown && !isClosed.value);
 
-function readDismissed() {
-  try {
-    return localStorage.getItem(DISMISSED_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
+// Hidden at once, then remembered for this person on the server, so another device keeps it closed
 function dismissWelcome() {
-  try {
-    localStorage.setItem(DISMISSED_KEY, "1");
-  } catch {
-    // Dismissed for this visit only
-  }
-  isDismissed.value = true;
+  isClosed.value = true;
+  dismissGuide.submit().catch(() => undefined);
 }
 </script>
 

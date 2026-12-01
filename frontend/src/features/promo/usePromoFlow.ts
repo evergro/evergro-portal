@@ -1,40 +1,29 @@
 import { reactive, watch } from "vue"
-import type { AddressClass, TierId } from "@/types"
-
-// The campaign the old /promo address opens. Assumed, confirm (spec 013)
-export const DEFAULT_CAMPAIGN = "spring-special"
+import type { MeasureShape } from "@/types"
 
 interface PromoState {
   campaign: string
-  address: string
-  addressClass: AddressClass | null
-  lawnArea: number | null
-  areaMethod: "traced" | "auto" | null
-  details: { name: string; email: string; phone: string }
-  layoutId: string
-  tierId: TierId
-  bundleId: string
+  street: string
+  suburb: string
   answers: Record<string, string>
-  planId: string
-  password: string
-  paid: { reference: string; amount: number; planName: string; monthly: number } | null
+  shapes: MeasureShape[]
+  pin: { lat: number; lng: number } | null
+  packageId: string
+  addOns: string[]
+  details: { name: string; email: string; phone: string; birthday: string }
 }
 
-const KEY = "evergro-promo-flow"
+const KEY = "evergro-offer-flow"
 const blank = (): PromoState => ({
-  campaign: DEFAULT_CAMPAIGN,
-  address: "",
-  addressClass: null,
-  lawnArea: null,
-  areaMethod: null,
-  details: { name: "", email: "", phone: "" },
-  layoutId: "",
-  tierId: "standard",
-  bundleId: "full",
+  campaign: "",
+  street: "",
+  suburb: "",
   answers: {},
-  planId: "",
-  password: "",
-  paid: null,
+  shapes: [],
+  pin: null,
+  packageId: "",
+  addOns: [],
+  details: { name: "", email: "", phone: "", birthday: "" },
 })
 
 function load(): PromoState {
@@ -46,19 +35,21 @@ function load(): PromoState {
   }
 }
 
-// Module-level so every step of the onboarding shares one state.
+// Module-level so every step of the offer shares one state.
 const state = reactive<PromoState>(load())
-watch(state, (value) => sessionStorage.setItem(KEY, JSON.stringify({ ...value, password: "" })), { deep: true })
+watch(state, (value) => sessionStorage.setItem(KEY, JSON.stringify(value)), { deep: true })
 
-// A step of the offer flow, under the campaign the visitor came from
+// A step of the offer flow, under the campaign the visitor came from. The address of an offer is a long random
+// token (spec 025), so there is no default campaign: without one the visitor goes to the start page.
 export const offerStep = (step = ""): string => {
-  const campaign = state.campaign || DEFAULT_CAMPAIGN
-  return step ? `/offer/${campaign}/${step}` : `/offer/${campaign}`
+  if (!state.campaign) return "/"
+  return step ? `/offer/${state.campaign}/${step}` : `/offer/${state.campaign}`
 }
 
 export function usePromoFlow() {
   function reset() {
-    Object.assign(state, blank())
+    const campaign = state.campaign
+    Object.assign(state, blank(), { campaign })
   }
   return { state, reset }
 }

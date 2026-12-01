@@ -1,5 +1,7 @@
 """The public offer page of a Campaign (spec 024)."""
 
+import secrets
+
 import frappe
 from frappe import _
 from frappe.utils import fmt_money, getdate, nowdate
@@ -19,10 +21,24 @@ FIELDS = (
 )
 
 
+# The neutral flow behind "Get your price without the offer": a Campaign with the same questions and no deals
+STANDARD_SLUG = "standard"
+STANDARD_NAME = "Standard prices"
+
+
+def find_campaign_name(slug: str) -> str | None:
+	"""The Campaign behind a page address. The reserved address `standard` is the one with no deals."""
+	slug = (slug or "").strip()
+	if slug == STANDARD_SLUG:
+		return frappe.db.get_value("Campaign", {"campaign_name": STANDARD_NAME}, "name")
+	return frappe.db.get_value("Campaign", {"custom_slug": slug}, "name") if slug else None
+
+
 def get_offer(slug: str) -> dict:
 	"""An unknown, ended or future offer all answer the same, so guests learn nothing about drafts."""
-	slug = (slug or "").strip().lower()
-	campaign = frappe.db.get_value("Campaign", {"custom_slug": slug}, FIELDS, as_dict=True) if slug else None
+	slug = (slug or "").strip()
+	name = find_campaign_name(slug)
+	campaign = frappe.db.get_value("Campaign", name, FIELDS, as_dict=True) if name else None
 	if not campaign or not is_running(campaign):
 		return {"slug": slug, "isActive": False}
 	return {
@@ -59,3 +75,14 @@ def get_reward_label(reward_type: str | None, value: float | None) -> str | None
 	if reward_type == "Customer group":
 		return _("Member prices")
 	return None
+
+
+def generate_slug() -> str:
+	"""A long random address, so nobody can guess an offer's page from its name (spec 025)."""
+	return secrets.token_hex(20)
+
+
+def set_slug(campaign, method=None) -> None:
+	"""Campaign validate hook: a campaign with no page address gets one when it is saved. Staff may change it."""
+	if not campaign.get("custom_slug"):
+		campaign.custom_slug = generate_slug()

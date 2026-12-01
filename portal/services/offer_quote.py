@@ -4,7 +4,7 @@ import json
 
 import frappe
 from frappe import _
-from frappe.utils import cint, escape_html, flt, now_datetime
+from frappe.utils import cint, escape_html, flt, getdate, now_datetime
 
 from portal.services import (
 	lawn_shapes,
@@ -152,11 +152,13 @@ def submit_request(slug: str, details: dict, selection: dict) -> dict:
 		slug, selection.get("answers") or {}, selection.get("shapes"), selection.get("pin") or {}
 	)
 	lead = referral_signup.find_lead(friend) or referral_signup.make_lead(friend, LEAD_SOURCE)
-	referral_signup.add_note(lead, _("Offer: {0}").format(slug), get_note(slug, friend, selection, quote))
+	referral_signup.add_note(
+		lead, _("Offer: {0}").format(slug), get_note(slug, friend, selection, quote, details.get("birthday"))
+	)
 	return {"outcome": quote["outcome"]}
 
 
-def get_note(slug: str, friend: dict, selection: dict, quote: dict) -> str:
+def get_note(slug: str, friend: dict, selection: dict, quote: dict, birthday: str | None = None) -> str:
 	package = next((row for row in quote["packages"] if row["id"] == selection.get("package")), None)
 	lines = [
 		f"Offer: {slug}",
@@ -166,6 +168,7 @@ def get_note(slug: str, friend: dict, selection: dict, quote: dict) -> str:
 		f"Areas m2: {quote.get('areas', 'not worked out')}",
 		get_package_line(package),
 		f"Add-ons: {', '.join(selection.get('add_ons') or []) or 'none'}",
+		get_birthday_line(birthday),
 		f"Consent given {now_datetime():%Y-%m-%d %H:%M}: {CONSENT_TEXT}",
 	]
 	return "".join(f"<p>{escape_html(str(line))}</p>" for line in lines if line)
@@ -176,3 +179,11 @@ def get_package_line(package: dict | None) -> str:
 		return "Package: none chosen"
 	price = f"R{package['perMonth']:,.2f} a month" if package["perMonth"] else "price on request"
 	return f"Package: {package['name']}, {package['frequency']}, {price}"
+
+
+def get_birthday_line(birthday: str | None) -> str:
+	"""Only the month is kept (POPIA: the least that serves the birthday-month benefit)."""
+	try:
+		return f"Birthday month: {getdate(birthday):%B}" if birthday else ""
+	except Exception:
+		return ""

@@ -98,10 +98,18 @@ class TestPackages(FrappeTestCase):
 		settings.save(ignore_permissions=True)
 		self.assertTrue(get_package(self.areas, "PKG-ESSENTIAL")["isQuote"])
 
-	def test_premium_lists_the_free_benefits(self):
+	def test_premium_has_only_the_two_owner_benefits(self):
 		includes = get_package(self.areas, "PKG-PREMIUM")["includes"]
-		self.assertIn("Free pavement weed control in winter", includes)
-		self.assertIn("Free lawn fertilisation before spring", includes)
+		self.assertIn("50% off the fee of your birthday month, after 6 months with us", includes)
+		self.assertIn(
+			"Free labour for over-seeding, lawn dressing and mulching when you buy the materials from Evergro",
+			includes,
+		)
+		self.assertFalse(
+			[line for line in includes if "winter" in line or "Privilege" in line or "Fifth" in line]
+		)
+		standard = get_package(self.areas, "PKG-STANDARD")["includes"]
+		self.assertFalse([line for line in standard if "birthday" in line])
 
 	def test_the_catalogue_twice_leaves_one_copy(self):
 		offer_catalogue.seed()

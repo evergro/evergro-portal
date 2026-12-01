@@ -17,3 +17,5 @@ portal.patches.fill_portal_settings_defaults #2026-12-01 visit weeks ahead
 portal.patches.queue_front_images
 portal.patches.seed_offer_catalogue
 portal.patches.seed_spring_special_questions
+portal.patches.replace_guessable_offer_slugs
+portal.patches.seed_offer_catalogue #2026-12-02 benefit items

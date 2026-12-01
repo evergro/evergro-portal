@@ -6,7 +6,7 @@ from werkzeug.test import EnvironBuilder
 from werkzeug.wrappers import Request
 
 from portal.api import promo as promo_api
-from portal.services import lawn_shapes, offer_quote
+from portal.services import lawn_shapes, offer_catalogue, offer_quote
 from portal.tests.test_offer_flow import make_question
 from portal.tests.test_offer_pricing import use_notes_rates
 from portal.tests.test_offers import make_campaign
@@ -126,6 +126,12 @@ class TestQuote(OfferTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			self.quote({}, shapes=huge)
 
+	def test_the_standard_flow_applies_no_deal_even_with_the_same_answers(self):
+		offer_catalogue.seed_standard_prices()
+		quote = offer_quote.get_quote("standard", {"goal": "green"}, SHAPES, PIN)
+		self.assertEqual(quote["deals"], [])
+		self.assertEqual(quote["outcome"], "priced")
+
 	def test_an_ended_or_unknown_offer_is_refused(self):
 		with self.assertRaises(frappe.ValidationError):
 			offer_quote.get_quote("no-such-offer", {}, SHAPES, PIN)
@@ -177,6 +183,16 @@ class TestRequest(OfferTestCase):
 		].content
 		for text in ("Premium", "SRV-POOP-SCOOP-ADDON", "Consent given", "Rosebank"):
 			self.assertIn(text, note)
+
+	def test_only_the_birthday_month_is_kept(self):
+		self.submit(details={**DETAILS, "birthday": "1990-07-23"})
+		note = frappe.get_all(
+			"FCRM Note",
+			filters={"reference_docname": frappe.db.get_value("CRM Lead", {"email": DETAILS["email"]})},
+			fields=["content"],
+		)[0].content
+		self.assertIn("Birthday month: July", note)
+		self.assertNotIn("1990", note)
 
 	def test_the_same_person_twice_adds_a_note_not_a_lead(self):
 		self.submit()

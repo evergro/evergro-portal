@@ -39,13 +39,16 @@
     "lastVisit",
     "notice",
     "checklist",
-    "isNewMember"
+    "isGuideShown"
   ],
   "HomeChecklist": [
     "account",
+    "profile",
+    "property",
     "contact",
     "accessNotes",
-    "card"
+    "card",
+    "billingDay"
   ],
   "PropertyPlan": [
     "id",
@@ -241,5 +244,60 @@
     "callToAction",
     "rewardLabel",
     "endsOn"
+  ],
+  "OfferAnswer": [
+    "key",
+    "label",
+    "hint",
+    "measure"
+  ],
+  "OfferQuestion": [
+    "key",
+    "title",
+    "why",
+    "answers"
+  ],
+  "OfferFlow": [
+    "offer",
+    "questions"
+  ],
+  "OfferPackage": [
+    "id",
+    "name",
+    "tagline",
+    "frequency",
+    "visitsPerMonth",
+    "includes",
+    "perVisit",
+    "perMonth",
+    "monthlyExtra",
+    "isQuote"
+  ],
+  "OfferAddOn": [
+    "id",
+    "name",
+    "description",
+    "perMonth",
+    "ratePerSquareMetre",
+    "isSuggested"
+  ],
+  "OfferDeal": [
+    "type",
+    "label",
+    "value",
+    "item",
+    "couponCode",
+    "package"
+  ],
+  "OfferQuote": [
+    "outcome",
+    "weekday",
+    "frequency",
+    "areas",
+    "packages",
+    "recommendedId",
+    "upsells",
+    "addOns",
+    "deals"
   ]
 }

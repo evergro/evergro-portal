@@ -46,6 +46,16 @@ class TestFlow(FrappeTestCase):
 		answer = offer_flow.get_flow("flow-measure")["questions"][0]["answers"][0]
 		self.assertEqual(answer["measure"], "beds")
 
+	def test_a_campaign_with_no_address_gets_a_long_random_one(self):
+		first = make_campaign(None, campaign_name=f"Slug one {frappe.generate_hash(length=5)}")
+		second = make_campaign(None, campaign_name=f"Slug two {frappe.generate_hash(length=5)}")
+		self.assertGreaterEqual(len(first.custom_slug), 32)
+		self.assertNotEqual(first.custom_slug, second.custom_slug)
+		self.assertTrue(offer_flow.get_flow(first.custom_slug)["offer"]["isActive"])
+
+	def test_a_chosen_address_is_kept(self):
+		self.assertEqual(make_campaign("my-chosen-address").custom_slug, "my-chosen-address")
+
 	def test_unknown_and_ended_campaigns_have_no_questions(self):
 		make_campaign("flow-ended", custom_end_date=add_days(nowdate(), -1))
 		for slug in ("flow-ended", "no-such-flow"):
@@ -97,12 +107,22 @@ class TestFlow(FrappeTestCase):
 			with self.assertRaises(frappe.ValidationError):
 				make_campaign(f"flow-deal-{frappe.generate_hash(length=4)}", custom_deals=[deal])
 
+	def test_the_standard_flow_has_the_questions_and_no_deals(self):
+		offer_catalogue.seed_standard_prices()
+		offer_catalogue.seed_standard_prices()
+		flow = offer_flow.get_flow("standard")
+		self.assertTrue(flow["offer"]["isActive"])
+		self.assertEqual(frappe.db.count("Campaign", {"campaign_name": "Standard prices"}), 1)
+		self.assertEqual(
+			frappe.db.count("Campaign Deal", {"parent": offer_flow.get_campaign_name("standard")}), 0
+		)
+
 	def test_the_spring_special_seed_twice_leaves_one_copy(self):
-		if not frappe.db.exists("Campaign", {"custom_slug": "spring-special"}):
-			make_campaign("spring-special")
+		if not frappe.db.exists("Campaign", {"campaign_name": "Spring special"}):
+			make_campaign("flow-spring", campaign_name="Spring special")
 		offer_catalogue.seed_spring_special()
 		offer_catalogue.seed_spring_special()
-		name = offer_flow.get_campaign_name("spring-special")
+		name = frappe.db.get_value("Campaign", {"campaign_name": "Spring special"})
 		keys = [question["key"] for question in offer_flow.get_questions(name)]
 		self.assertEqual(keys, ["goal", "frequency", "beds", "paving", "dog", "pool"])
 		self.assertEqual(frappe.db.count("Campaign Deal", {"parent": name}), 1)

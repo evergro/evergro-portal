@@ -19,7 +19,7 @@ def get_flow(slug: str) -> dict:
 
 
 def get_campaign_name(slug: str) -> str | None:
-	return frappe.db.get_value("Campaign", {"custom_slug": (slug or "").strip().lower()}, "name")
+	return offers.find_campaign_name(slug)
 
 
 def get_questions(campaign: str) -> list[dict]:

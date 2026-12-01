@@ -66,6 +66,12 @@ def get_home():
 	return home.get_home(get_customer_for_session())
 
 
+@frappe.whitelist(methods=["POST"])
+def dismiss_home_guide():
+	get_customer_for_session()
+	home.dismiss_guide()
+
+
 @frappe.whitelist()
 def get_schedule_options():
 	return visits.get_options(get_customer_for_session())

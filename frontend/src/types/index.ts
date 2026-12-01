@@ -48,16 +48,19 @@ export interface HomeData {
   // A rescheduled or skipped visit to tell the customer about, or null
   notice: Visit | null;
   checklist: HomeChecklist;
-  // Made in the last 14 days and the checklist is not complete
-  isNewMember: boolean;
+  // Something is still to do and the customer has not closed the guide (remembered for that person)
+  isGuideShown: boolean;
 }
 
 // What the customer has set up, true when done
 export interface HomeChecklist {
   account: boolean;
+  profile: boolean;
+  property: boolean;
   contact: boolean;
   accessNotes: boolean;
   card: boolean;
+  billingDay: boolean;
 }
 
 export type PlanStatus = "Trialling" | "Active" | "Past Due Date" | "Unpaid";
@@ -304,4 +307,62 @@ export interface Offer {
   callToAction?: string;
   rewardLabel?: string | null;
   endsOn?: string | null;
+}
+
+// A Campaign's own questions and the priced packages of a measured property (spec 025)
+export interface OfferAnswer {
+  key: string;
+  label: string;
+  hint: string;
+  // grass, paving or beds when this answer asks the visitor to draw that area
+  measure: MeasureShape["type"] | null;
+}
+export interface OfferQuestion {
+  key: string;
+  title: string;
+  why: string;
+  answers: OfferAnswer[];
+}
+export interface OfferFlow {
+  offer: Offer;
+  questions: OfferQuestion[];
+}
+export interface OfferPackage {
+  id: string;
+  name: string;
+  tagline: string;
+  frequency: "Weekly" | "Fortnightly";
+  visitsPerMonth: number;
+  includes: string[];
+  perVisit: number | null;
+  perMonth: number | null;
+  monthlyExtra: number;
+  isQuote: boolean;
+}
+export interface OfferAddOn {
+  id: string;
+  name: string;
+  description: string;
+  perMonth: number | null;
+  ratePerSquareMetre: number | null;
+  isSuggested: boolean;
+}
+export interface OfferDeal {
+  type: string;
+  label: string;
+  value: number | null;
+  item: string | null;
+  couponCode: string | null;
+  package: string | null;
+}
+export interface OfferQuote {
+  outcome: "priced" | "quote" | "waitlist";
+  weekday?: string;
+  frequency?: "Weekly" | "Fortnightly";
+  areas?: Record<string, number>;
+  packages: OfferPackage[];
+  recommendedId?: string | null;
+  upsells?: { greenCarePerMonth: number | null; greenCarePackages: string[]; weeklyPerMonth: Record<string, number | null> };
+  addOns: OfferAddOn[];
+  deals: OfferDeal[];
 }

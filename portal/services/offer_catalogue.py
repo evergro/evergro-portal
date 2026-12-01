@@ -3,6 +3,8 @@ each record is made only when missing, and an edit by staff is never overwritten
 
 import frappe
 
+from portal.services import offers
+
 SETTINGS = "Evergro Portal Settings"
 SERVICES = "Services"
 SQUARE_METRE = "Square Meter"
@@ -20,8 +22,14 @@ ITEMS = [
 	("SVC-GREENCARE-SM", "GreenCare: fertiliser and aeration", "Nos", None),
 	("SVC-GREENCARE-MED", "GreenCare: fertiliser and aeration, medium lawn", "Nos", None),
 	("SVC-GREENCARE-LG", "GreenCare: fertiliser and aeration, large lawn", "Nos", None),
-	("SRV-PAVE-WEED", "Free pavement weed control in winter", "Nos", None),
-	("SVC-FERT-LAWN", "Free lawn fertilisation before spring", "Nos", None),
+	("SRV-PAVE-WEED", "Pavement Weed Control", "Nos", None),
+	("BEN-BIRTHDAY", "50% off the fee of your birthday month, after 6 months with us", "Nos", None),
+	(
+		"BEN-LOYALTY-LABOUR",
+		"Free labour for over-seeding, lawn dressing and mulching when you buy the materials from Evergro",
+		"Nos",
+		None,
+	),
 	("SRV-POOP-SCOOP-ADDON", "Weekly Dog Poop Scoop - Monthly Add-On", "Nos", "Offer Add-ons"),
 	("SRV-POOL-SKIM-ADDON", "Weekly Pool Surface Skim - Monthly Add-On", "Nos", "Offer Add-ons"),
 	("SRV-BUNDLE-POOP-POOL-ADDON", "Poop Scoop and Pool Skim - Monthly Add-On", "Nos", "Offer Add-ons"),
@@ -39,7 +47,12 @@ PACKAGES = [
 		"PKG-PREMIUM",
 		"Premium",
 		"Standard, plus GreenCare feeding and aeration, and the free weed control and fertilising.",
-		[*STANDARD, *GREENCARE, "SRV-PAVE-WEED", "SVC-FERT-LAWN"],
+		[
+			*STANDARD,
+			*GREENCARE,
+			"BEN-BIRTHDAY",
+			"BEN-LOYALTY-LABOUR",
+		],
 	),
 ]
 # item, measure, from m², to m², rate, flat monthly. VAT exclusive, rand (the notes, section 6)
@@ -67,7 +80,7 @@ ADD_ON_PRICES = {
 }
 
 
-SPRING_SLUG = "spring-special"
+SPRING_NAME = "Spring special"
 # question key, question, why, [answer key, label, hint, effect, value]
 SPRING_QUESTIONS = [
 	(
@@ -164,6 +177,8 @@ def make_item_group(name: str) -> None:
 
 def make_item(code, name, unit, group, description="", weightage=0) -> None:
 	if frappe.db.exists("Item", code):
+		if code.startswith("BEN-"):
+			frappe.db.set_value("Item", code, "item_name", name, update_modified=False)
 		if weightage and not frappe.db.get_value("Item", code, "idx"):
 			frappe.db.set_value("Item", code, "idx", weightage, update_modified=False)
 		return
@@ -181,13 +196,35 @@ def make_item(code, name, unit, group, description="", weightage=0) -> None:
 	).insert()
 
 
+# Children an earlier seed put in a package and the owner's benefit list replaced (2026-12-02)
+RETIRED_CHILDREN = (
+	"SVC-FERT-LAWN",
+	"SVC-WEED-PAVE",
+	"SRV-PAVE-WEED",
+	"BEN-WEED-WINTER",
+	"BEN-FERT-SPRING",
+	"BEN-PRIVILEGE",
+	"BEN-FIFTH-WEEK",
+)
+
+
 def make_bundle(code: str, children: list[str]) -> None:
-	if frappe.db.exists("Product Bundle", code):
+	"""Makes the bundle, or on a second run adds the children it lacks and drops the retired ones."""
+	if not frappe.db.exists("Product Bundle", code):
+		frappe.get_doc({"doctype": "Product Bundle", "new_item_code": code}).insert()
+	bundle = frappe.get_doc("Product Bundle", code)
+	have = {row.item_code for row in bundle.items}
+	retired = [
+		row for row in bundle.items if row.item_code in RETIRED_CHILDREN and row.item_code not in children
+	]
+	missing = [child for child in children if child not in have]
+	if not retired and not missing:
 		return
-	bundle = frappe.get_doc({"doctype": "Product Bundle", "new_item_code": code})
-	for child in children:
+	for row in retired:
+		bundle.remove(row)
+	for child in missing:
 		bundle.append("items", {"item_code": child, "qty": 1})
-	bundle.insert()
+	bundle.save()
 
 
 def seed_settings() -> None:
@@ -216,7 +253,27 @@ def seed_settings() -> None:
 
 def seed_spring_special() -> None:
 	"""The questions and deal of the Spring special, only while the campaign has none."""
-	name = frappe.db.get_value("Campaign", {"custom_slug": SPRING_SLUG}, "name")
+	seed_questions(SPRING_NAME, SPRING_DEALS)
+	seed_standard_prices()
+
+
+def seed_standard_prices() -> None:
+	"""The neutral flow of the ended-offer page: the Spring questions and no deals. It is made once (spec 025)."""
+	if not frappe.db.exists("Campaign", {"campaign_name": offers.STANDARD_NAME}):
+		frappe.get_doc(
+			{
+				"doctype": "Campaign",
+				"campaign_name": offers.STANDARD_NAME,
+				"naming_series": "SAL-CAM-.YYYY.-",
+				"custom_headline": "Your lawn, priced",
+				"custom_call_to_action": "Get my price",
+			}
+		).insert(ignore_permissions=True)
+	seed_questions(offers.STANDARD_NAME, [])
+
+
+def seed_questions(campaign_name: str, deals: list[dict]) -> None:
+	name = frappe.db.get_value("Campaign", {"campaign_name": campaign_name}, "name")
 	if not name:
 		return
 	campaign = frappe.get_doc("Campaign", name)
@@ -237,7 +294,7 @@ def seed_spring_special() -> None:
 					"effect_value": value,
 				},
 			)
-	for deal in SPRING_DEALS:
+	for deal in deals:
 		campaign.append("custom_deals", deal)
 	campaign.save(ignore_permissions=True)
 

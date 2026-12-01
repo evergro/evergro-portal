@@ -218,8 +218,8 @@ export const getHome = (): Promise<HomeData> =>
     nextVisit: visits[1],
     lastVisit: visits.find((visit) => visit.status === "Completed")!,
     notice: visits.find((visit) => visit.status === "Rescheduled") ?? null,
-    checklist: { account: true, contact: false, accessNotes: false, card: true },
-    isNewMember: true,
+    checklist: { account: true, profile: true, property: false, contact: false, accessNotes: false, card: true, billingDay: false },
+    isGuideShown: true,
   })
 export const getProperties = () => wait(properties)
 export const getProperty = (id: string) =>

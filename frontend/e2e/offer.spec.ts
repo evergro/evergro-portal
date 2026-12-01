@@ -14,11 +14,19 @@ test('a guest sees a running offer with its reward and a contact button', async 
   await page.goto('/offer/e2e-offer')
   await expect(page.getByRole('heading', { name: 'Your first cut is on us' })).toBeVisible()
   await expect(page.getByTestId('offer-reward')).toHaveText('15% off')
-  await expect(page.getByTestId('offer-cta')).toHaveAttribute('href', /^(https:\/\/wa\.me\/|tel:)/)
+  await expect(page.getByTestId('offer-cta')).toHaveAttribute('href', /\/offer\/e2e-offer\/address$/)
 })
 
 test('an unknown offer says it has ended and offers a call', async ({ page }) => {
   await page.goto('/offer/no-such-offer')
   await expect(page.getByRole('heading', { name: 'This offer has ended' })).toBeVisible()
   await expect(page.getByTestId('offer-ended')).toBeVisible()
+  await expect(page.getByTestId('offer-standard')).toHaveAttribute('href', /\/offer\/standard\/address$/)
+})
+
+test('the ended page starts the flow with no deal', async ({ page }) => {
+  await page.goto('/offer/no-such-offer')
+  await page.getByTestId('offer-standard').click()
+  await expect(page).toHaveURL(/\/offer\/standard\/address$/)
+  await expect(page.getByTestId('offer-street')).toBeVisible()
 })

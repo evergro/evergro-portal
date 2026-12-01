@@ -9,7 +9,7 @@ How the three packages are priced from the rates in Evergro Portal Settings, and
 | :--- | :--- | :--- |
 | **Essential** | Mowing and edging, hard surface blowing, green waste up to 200 kg a visit | Grass, paving |
 | **Standard** | Essential, garden bed turning and weed control of the beds | Grass, paving, garden beds |
-| **Premium** | Standard, GreenCare (fertiliser and aeration), free pavement weed control in winter, free lawn fertilising before spring | Grass, paving, garden beds |
+| **Premium** | Standard, GreenCare (fertiliser and aeration), 50% off the fee of your birthday month after 6 months with us, and free labour for over-seeding, lawn dressing and mulching when you buy the materials from Evergro | Grass, paving, garden beds |
 
 Each package comes weekly (4 visits a month) or fortnightly (2 visits a month). The packages are standard **Product Bundle** records (Desk > **Product Bundle**), so the contents are the items listed in each one.
 
@@ -71,7 +71,7 @@ Seeded add-ons: weekly dog poop scoop R250, weekly pool surface skim R250, both 
 
 ## 5. Add a question to a Campaign
 
-1. Open Desk > **Campaign** > the offer, section **Questions and deals**.
+1. Open Desk > **Campaign** > the offer, section **Questions and deals**. Share the offer's **Page address** (a long random token) only in your own emails and adverts.
 2. In **Questions**, add one row for each answer of a question. Rows with the same **Question key** are one question; type the same **Question** text on each, and a short **Answer key** and **Answer** on each row.
 3. Choose the **Effect** of the answer:
 
@@ -86,7 +86,11 @@ Seeded add-ons: weekly dog poop scoop R250, weekly pool surface skim R250, both 
 4. In **Deals**, add a row to show a deal. **Only when answered** (for example `goal:green`) shows it only for that answer.
 5. Save. A wrong item or value is refused with the row number.
 
-## 6. Related pages
+## 6. The ended-offer page
+
+A visitor on an ended or unknown offer address sees "This offer has ended" with the button **Get your price without the offer**. It opens the same questions under the reserved address `standard`, which uses the Campaign **Standard prices**: no deals, no reward, no coupon. Edit its questions like any Campaign. Do not give it a reward or deals.
+
+## 7. Related pages
 
 - [Run a campaign offer](run-a-campaign-offer.md)
 - [Set up route zones](set-up-route-zones.md)

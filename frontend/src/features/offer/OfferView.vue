@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
-import { formatEndsOn, getOfferContactUrl, useOffer } from "@/data/useOffer";
+import { formatEndsOn, useOffer } from "@/data/useOffer";
 import { usePublicSupport } from "@/data/useSupport";
 import PromoShell from "@/features/promo/components/PromoShell.vue";
 import { usePromoFlow } from "@/features/promo/usePromoFlow";
@@ -13,7 +13,6 @@ usePromoFlow().state.campaign = campaign;
 const offer = useOffer(campaign);
 const support = usePublicSupport();
 const current = computed(() => offer.data);
-const contactUrl = computed(() => (current.value ? getOfferContactUrl(current.value, support.value) : ""));
 </script>
 
 <template>
@@ -34,14 +33,11 @@ const contactUrl = computed(() => (current.value ? getOfferContactUrl(current.va
           <h1 class="mt-5 text-[2.75rem] leading-[0.95] font-black tracking-tight uppercase md:text-[4.75rem]">{{ current.headline }}</h1>
           <p v-if="current.rewardLabel" class="mt-4 inline-block -rotate-1 rounded-2xl bg-accent px-4 py-2 text-[1.75rem] font-black text-primary md:text-[2.25rem]" data-testid="offer-reward">{{ current.rewardLabel }}</p>
           <p v-if="current.offerText" class="mt-6 max-w-md text-lg leading-7 whitespace-pre-line text-white/80">{{ current.offerText }}</p>
-          <a
-            v-if="contactUrl"
-            :href="contactUrl"
-            target="_blank"
-            rel="noopener"
+          <router-link
+            :to="`/offer/${current.slug}/address`"
             data-testid="offer-cta"
             class="mt-8 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-8 text-lg font-extrabold text-primary shadow-lg sm:inline-flex sm:w-auto shadow-black/25 focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none active:scale-[0.98]"
-          >{{ current.callToAction }}<AppIcon name="arrow" :size="18" /></a>
+          >{{ current.callToAction }}<AppIcon name="arrow" :size="18" /></router-link>
           <p class="mt-4 text-sm text-white/55">No contract · Cancel any time<template v-if="current.endsOn"> · {{ formatEndsOn(current.endsOn) }}</template></p>
         </div>
         <div v-if="current.heroImage" class="relative max-md:-mx-1">
@@ -51,14 +47,21 @@ const contactUrl = computed(() => (current.value ? getOfferContactUrl(current.va
         </div>
       </div>
 
-      <div v-else class="relative mx-auto max-w-xl px-4 pt-10 pb-32 md:px-8 md:pt-20" data-testid="offer-ended">
-        <h1 class="text-[2.5rem] leading-none font-black tracking-tight uppercase md:text-[3.5rem]">This offer has ended</h1>
-        <p class="mt-4 text-lg leading-7 text-white/80">We still look after lawns across Gauteng. Ask us for a price.</p>
-        <a
-          v-if="support.phone"
-          :href="`tel:${support.phone.replace(/ /g, '')}`"
-          class="mt-8 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent px-8 text-lg font-extrabold text-primary focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none sm:inline-flex"
-        ><AppIcon name="phone" :size="18" />Call us</a>
+      <div v-else class="relative mx-auto grid max-w-6xl gap-10 px-4 pt-6 pb-28 md:px-8 md:pt-12 md:pb-36" data-testid="offer-ended">
+        <div class="max-w-xl">
+          <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-bold text-accent ring-1 ring-white/15"><AppIcon name="leaf" :size="15" />Evergro Landscapers</p>
+          <h1 class="mt-5 text-[2.75rem] leading-[0.95] font-black tracking-tight uppercase md:text-[4.75rem]">This offer has ended</h1>
+          <p class="mt-6 text-lg leading-7 text-white/80">We still look after lawns across Gauteng. Measure your lawn on the map and see your price in a minute, at our standard rates.</p>
+          <router-link
+            to="/offer/standard/address"
+            data-testid="offer-standard"
+            class="mt-8 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-8 text-lg font-extrabold text-primary shadow-lg shadow-black/25 focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none active:scale-[0.98] sm:inline-flex sm:w-auto"
+          >Get your price without the offer<AppIcon name="arrow" :size="18" /></router-link>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <a v-if="support.phone" :href="`tel:${support.phone.replace(/ /g, '')}`" data-testid="offer-ended-call" class="flex min-h-12 items-center gap-2 rounded-2xl border border-white/25 px-5 font-bold"><AppIcon name="phone" :size="18" />Call {{ support.phone }}</a>
+            <a v-if="support.whatsapp" :href="`https://wa.me/${support.whatsapp}`" target="_blank" rel="noopener" class="flex min-h-12 items-center gap-2 rounded-2xl border border-white/25 px-5 font-bold"><AppIcon name="message" :size="18" />WhatsApp</a>
+          </div>
+        </div>
       </div>
     </section>
   </PromoShell>

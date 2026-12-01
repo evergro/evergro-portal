@@ -1,5 +1,5 @@
 import frappe
-from frappe.utils import add_days, date_diff, getdate, nowdate
+from frappe.utils import add_days, getdate, nowdate
 
 from portal.services import visits
 from portal.services.profile import get_first_name
@@ -8,8 +8,8 @@ from portal.services.profile import get_first_name
 RESCHEDULE_NOTICE_DAYS = 7
 # A skipped visit shows until this many days after its date
 SKIPPED_NOTICE_DAYS = 2
-# A customer is new for this many days after their account was made
-NEW_MEMBER_DAYS = 14
+# The guide on Home is closed for good by a standard per user default, so it follows the person to any device
+GUIDE_DISMISSED_DEFAULT = "portal_home_guide_dismissed"
 
 
 def get_home(customer: str) -> dict:
@@ -22,7 +22,7 @@ def get_home(customer: str) -> dict:
 		"lastVisit": get_last_visit(customer),
 		"notice": get_notice(customer),
 		"checklist": checklist,
-		"isNewMember": is_new_member(customer, checklist),
+		"isGuideShown": not all(checklist.values()) and not is_guide_dismissed(),
 	}
 
 
@@ -30,10 +30,47 @@ def get_checklist(customer: str) -> dict:
 	"""What the customer has set up, read from the data and not remembered on the device."""
 	return {
 		"account": True,
+		"profile": has_profile(),
+		"property": has_measured_property(customer),
 		"contact": has_chosen_contact_method(customer),
 		"accessNotes": has_access_notes(customer),
 		"card": has_active_card(customer),
+		"billingDay": bool(frappe.db.get_value("Customer", customer, "custom_billing_day")),
 	}
+
+
+def has_profile() -> bool:
+	"""The person's mobile number is what the crew and the office phone."""
+	return bool(frappe.db.get_value("User", frappe.session.user, "mobile_no"))
+
+
+def has_measured_property(customer: str) -> bool:
+	"""A property with a map pin and a lawn area, which the price and the route need."""
+	linked = frappe.get_all(
+		"Dynamic Link",
+		filters={"parenttype": "Address", "link_doctype": "Customer", "link_name": customer},
+		pluck="parent",
+	)
+	return bool(
+		linked
+		and frappe.db.exists(
+			"Address",
+			{
+				"name": ["in", linked],
+				"disabled": 0,
+				"custom_latitude": ["!=", 0],
+				"custom_lawn_area": [">", 0],
+			},
+		)
+	)
+
+
+def is_guide_dismissed() -> bool:
+	return bool(frappe.defaults.get_user_default(GUIDE_DISMISSED_DEFAULT, frappe.session.user))
+
+
+def dismiss_guide() -> None:
+	frappe.defaults.set_user_default(GUIDE_DISMISSED_DEFAULT, 1, frappe.session.user)
 
 
 def has_chosen_contact_method(customer: str) -> bool:
@@ -66,12 +103,6 @@ def has_access_notes(customer: str) -> bool:
 def has_active_card(customer: str) -> bool:
 	# Only the existence is checked, so the card's authorization code is never read
 	return bool(frappe.db.exists("Paystack Customer Authorization", {"customer": customer, "active": 1}))
-
-
-def is_new_member(customer: str, checklist: dict) -> bool:
-	created = frappe.db.get_value("Customer", customer, "creation")
-	is_recent = date_diff(nowdate(), getdate(created)) < NEW_MEMBER_DAYS
-	return is_recent and not all(checklist.values())
 
 
 def get_next_visit(customer: str) -> dict | None:

@@ -5,6 +5,9 @@ import type { HomeData } from "@/types";
 
 // A new resource each time Home opens, so it shows fresh visits.
 // No `cache` option: the browser cache is not keyed by customer, and a login can switch customers
+// Closing the guide is remembered on the server for this person (spec 025 Decision 15)
+export const useDismissHomeGuide = () => createResource({ url: `${config.apiPath}.dismiss_home_guide`, method: "POST" });
+
 export function useHome() {
   return createResource<HomeData>({
     url: `${config.apiPath}.get_home`,

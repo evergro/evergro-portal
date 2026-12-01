@@ -434,6 +434,8 @@ def make_new_member(customer: str = "") -> None:
 	for address in linked:
 		frappe.db.set_value("Address", address, "custom_access_notes", "")
 	frappe.db.set_value("Customer", customer, "creation", frappe.utils.now())
+	frappe.db.delete("DefaultValue", {"defkey": "portal_home_guide_dismissed"})
+	frappe.clear_cache()
 	frappe.db.commit()
 
 
@@ -728,4 +730,51 @@ def seed_offer():
 	doc = frappe.get_doc("Campaign", name) if name else frappe.new_doc("Campaign")
 	doc.update({"campaign_name": "E2E offer", "naming_series": "SAL-CAM-.YYYY.-", **values})
 	doc.save(ignore_permissions=True)
+	frappe.db.commit()
+
+
+def seed_offer_flow():
+	"""The e2e-offer campaign with questions, the notes' rates and a Route Zone round -26.205, 28.005 (spec 025)."""
+	from portal.services import offer_catalogue
+	from portal.tests.test_route_zones import SQUARE
+
+	seed_offer()
+	offer_catalogue.seed()
+	if not frappe.db.exists("Route Zone", "E2E offer zone"):
+		frappe.get_doc(
+			{
+				"doctype": "Route Zone",
+				"zone_name": "E2E offer zone",
+				"weekday": "Tuesday",
+				"is_active": 1,
+				"boundary": json.dumps(SQUARE),
+			}
+		).insert(ignore_permissions=True)
+	campaign = frappe.get_doc("Campaign", frappe.db.get_value("Campaign", {"custom_slug": "e2e-offer"}))
+	if not campaign.custom_questions:
+		for key, question, answers in (
+			(
+				"goal",
+				"What do you want most?",
+				[("tidy", "Suggest package", "PKG-ESSENTIAL"), ("green", "Suggest package", "PKG-PREMIUM")],
+			),
+			(
+				"dog",
+				"Do you have a dog?",
+				[("yes", "Add add-on", "SRV-POOP-SCOOP-ADDON"), ("no", "Nothing", "")],
+			),
+		):
+			for answer, effect, value in answers:
+				campaign.append(
+					"custom_questions",
+					{
+						"question_key": key,
+						"question": question,
+						"answer_key": answer,
+						"answer_label": answer.title(),
+						"effect": effect,
+						"effect_value": value,
+					},
+				)
+		campaign.save(ignore_permissions=True)
 	frappe.db.commit()

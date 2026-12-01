@@ -144,6 +144,7 @@ portal/
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── pay-an-invoice.md
+│   │   ├── price-packages-and-offer-questions.md
 │   │   ├── refer-a-friend.md
 │   │   ├── run-a-campaign-offer.md
 │   │   ├── see-and-download-your-invoices.md
@@ -266,6 +267,7 @@ portal/
 │   │   ├── helpers.ts
 │   │   ├── home.spec.ts
 │   │   ├── notifications.spec.ts
+│   │   ├── offer-flow.spec.ts
 │   │   ├── offer.spec.ts
 │   │   ├── payments.spec.ts
 │   │   ├── profile.spec.ts
@@ -329,6 +331,8 @@ portal/
 │   │   │   ├── useNotificationSettings.ts
 │   │   │   ├── useOffer.test.ts
 │   │   │   ├── useOffer.ts
+│   │   │   ├── useOfferFlow.test.ts
+│   │   │   ├── useOfferFlow.ts
 │   │   │   ├── usePayments.test.ts
 │   │   │   ├── usePayments.ts
 │   │   │   ├── useProfile.test.ts
@@ -395,6 +399,9 @@ portal/
 │   │   └── __init__.py
 │   ├── evergro/
 │   │   ├── doctype/
+│   │   │   ├── area_rate_slice/
+│   │   │   ├── campaign_deal/
+│   │   │   ├── campaign_question/
 │   │   │   ├── customer_notification_setting/
 │   │   │   ├── customer_referral/
 │   │   │   ├── evergro_portal_settings/
@@ -424,6 +431,9 @@ portal/
 │   │   ├── move_lawn_outline_to_shapes.py
 │   │   ├── queue_front_images.py
 │   │   ├── remove_referral_base_url.py
+│   │   ├── replace_guessable_offer_slugs.py
+│   │   ├── seed_offer_catalogue.py
+│   │   ├── seed_spring_special_questions.py
 │   │   ├── set_access_notes_limit.py
 │   │   ├── set_card_check_amount.py
 │   │   ├── set_no_billing_day_limit.py
@@ -443,6 +453,7 @@ portal/
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── area_pricing.py
+│   │   ├── area_rates.py
 │   │   ├── billing_day.py
 │   │   ├── customer.py
 │   │   ├── front_image.py
@@ -450,6 +461,10 @@ portal/
 │   │   ├── lawn_shapes.py
 │   │   ├── naming.py
 │   │   ├── notifications.py
+│   │   ├── offer_catalogue.py
+│   │   ├── offer_flow.py
+│   │   ├── offer_pricing.py
+│   │   ├── offer_quote.py
 │   │   ├── offers.py
 │   │   ├── password.py
 │   │   ├── payments.py
@@ -493,6 +508,9 @@ portal/
 │   │   ├── test_home.py
 │   │   ├── test_naming.py
 │   │   ├── test_notifications.py
+│   │   ├── test_offer_api.py
+│   │   ├── test_offer_flow.py
+│   │   ├── test_offer_pricing.py
 │   │   ├── test_offers.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
@@ -566,6 +584,7 @@ portal/
 │   ├── 022-record-naming.md
 │   ├── 023-property-front-image.md
 │   ├── 024-campaign-offers.md
+│   ├── 025-offer-packages-and-questions.md
 │   ├── _template.md
 │   ├── data-model.md
 │   └── README.md

@@ -30,9 +30,11 @@ A guest opens `/offer/<campaign>`, gives an address, answers that campaign's own
 | 13 | Guests | New guest methods in `portal.api.promo`: `get_offer_flow`, `get_offer_quote`, `check_service_area`, `submit_offer_request`. Each is rate limited, reads nothing private and answers an unknown or ended campaign like spec 024 |
 | 14 | Final step | The guest ends with a **CRM Lead** carrying the chosen package, frequency, add-ons, areas and price in a note (the lead path of spec 010 Phase 5, same consent wording), or on the waitlist or quote list. Creating the account, subscription and the R1 card check is Phase 6 and waits for the owner (Open question 5) |
 | 15 | First login | The Home checklist (spec 005 Phase 4) grows into a dismissible guide: profile, property pin and lawn, card, billing day, notification settings. A close button hides it. The choice is a standard per user default (`frappe.defaults`), so it follows the person to another device and needs no custom field |
-| 17 | Birthday month (owner, 2026-12-01) | Premium carries a benefit for the customer's birthday month. What it is waits for the owner (Open question 8). The sign-up asks for the birthday, optional, with a line saying why and that it is kept only for this (POPIA). It is stored on the `User` (`birth_date`, which exists and spec 007 edits), never on the lead note in full: the note keeps day and month only |
+| 20 | Offer address is a secret token (owner, 2026-12-02) | A Campaign's public slug is a random 40 character token (`secrets.token_hex(20)`), generated once when the Campaign is saved without one, unique and editable. The Campaign keeps its readable name in Desk. There is no default campaign: `/promo` and `/start/*` with no offer go to `/`. An unknown slug shows the same "offer has ended" page as an ended one. The patch `replace_guessable_offer_slugs` replaces `spring-special`. Never logged |
+| 17 | Birthday month (owner, 2026-12-01 and 2026-12-02) | Premium gives 50% off the fee of the customer's birthday month, after 6 consecutive months of active service (decided; the notes said 12 months). The sign-up asks for the birthday, optional, with a line saying why and that it is kept only for this (POPIA). It is stored on the `User` (`birth_date`, which exists and spec 007 edits), never on the lead note in full: the note keeps day and month only |
 | 18 | Garden beds on the map (owner, 2026-12-01) | Built in Phase 3: `beds` shape on the measure screen, `Address.custom_beds_area` (read only, worked out from the shapes), locked with the other areas once staff tick **Verified by staff** (spec 019). Standard and Premium use it |
 | 19 | Questions and their options | The owner asked for a child table of questions with a child table of options. Frappe cannot nest a child table in a child table, so one table holds one row for each option and rows with the same question key form a question. Staff add as many questions and options as they like in Desk |
+| 21 | The ended-offer page (owner, 2026-12-02) | An unknown, inactive or expired address shows a page as good as the offer page: brand, heading, a short friendly text, the support phone and WhatsApp, and the button **Get your price without the offer**. The button opens the same flow at `/offer/standard/address` with no deal. `standard` is a reserved address that maps to a seeded Campaign named **Standard prices**: the same questions, no deals, no reward and no coupon (a campaign, not a campaign-less path, so questions stay configuration). The page does not say whether the address ever existed |
 | 16 | Complexity surcharge | The 10% complexity surcharge (`CHG-COMPLEX`) is a staff decision after a visit. It is not shown to a guest and not built here (Open question 4) |
 
 ### Items
@@ -67,7 +69,9 @@ The notes' `SVC-LAWN-*` codes were flat size bands; they now name the four slice
 | :--- | :--- | :--- | :--- | :--- |
 | Essential | mow, edge, hard surface blowing, green waste up to 200 kg a visit | grass, paving | yes | yes |
 | Standard | Essential, garden bed turning, and weed control of the beds | grass, paving, beds | yes | yes |
-| Premium | Standard, GreenCare (fertiliser and aeration), the SLA benefits (free pavement weed control in winter, free lawn fertilisation before spring) and a birthday-month benefit (proposed, Open question 8) | grass, paving, beds | yes | yes |
+| Premium | Standard, GreenCare (fertiliser and aeration), and two benefits (owner, 2026-12-02): 50% off the fee of the customer's birthday month after 6 consecutive months of active service, and free labour for over-seeding, lawn dressing and mulching when the customer buys the materials from Evergro |
+
+Not included now (the owner's first list, dropped on 2026-12-02): free winter pavement weed control and free spring lawn fertilising (SLA, after 6 months), gravel top-up labour, Evergro Group Privilege (priority, no call-out fees) and the free fifth week of a five-week month. They may return later.
 
 Add-ons: poop scoop, pool, hedge trim, extra beds, once-off clean-up. Upsells: GreenCare on Essential and Standard, and fortnightly to weekly.
 
@@ -169,7 +173,7 @@ Each phase is a thin slice: data, API, UI where it has one, tests, a check by ha
 4. **Fortnightly** price: the notes say it is defined per job. Built as the weekly per-visit price with an uplift of 0%. What is the uplift? And is the 10% complexity surcharge only ever added by staff?
 5. At the end of the flow, should a visitor get an account and a subscription straight away (Phase 6), or is a lead for the office enough until spring?
 6. Should the new item codes (`SVC-GREENCARE-*`, `PKG-*` and so on) follow your pattern?
-8. What is Premium's **birthday-month benefit** (a free extra visit, a discount, a free add-on)? Until you decide, the plan card shows no birthday text.
+8. ~~Birthday month~~ Decided: 50% off after 6 consecutive months of active service. The invoice discount is **not built yet**: it needs a Premium subscription (Phase 6). It will be a discount on that month's invoice line driven by `User.birth_date` (exists, no new field). The referral discount already uses `additional_discount_amount` on the Subscription (one owner), so the birthday discount needs your choice: share that field, or use a Pricing Rule. Which?
 7. Does the SLA's "after 6 consecutive months" benefit need to be shown on the plan card as a note? Built as a note.
 
 ## Progress

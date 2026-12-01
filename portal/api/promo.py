@@ -1,7 +1,7 @@
 import frappe
 from frappe.rate_limiter import rate_limit
 
-from portal.services import offer_flow, offer_quote, offers, support
+from portal.services import offer_flow, offer_quote, offers, property_location, support
 
 
 # Guests see these numbers on the promo pages, so the method is public by design
@@ -44,3 +44,10 @@ def submit_offer_request(slug: str, details, selection):
 	details = frappe.parse_json(details)
 	selection = frappe.parse_json(selection)
 	return offer_quote.submit_request(slug, details, selection)
+
+
+# The measure step needs the map key as a guest. The key is restricted to the site's domains in Google Cloud
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+@rate_limit(limit=30, seconds=60)
+def get_offer_map_key():
+	return property_location.get_map_config()
