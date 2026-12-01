@@ -40,9 +40,9 @@ On a phone each property is a card with:
 
 A property without a plan says **No plan on this property**, with a **Contact us** link to Support. To change a plan, contact us.
 
-<img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, Last visit 23 November 2026, Your plans with Weekly Lawn Care R800 (Weekly, Active) and Monthly Garden Care R600 (Monthly, Active), the Access notes card with an Edit button, and the Lawn and pin card showing 120 m² and the size band 100 to 150 m²">
+<img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, the last visit date, Your plans with Weekly Lawn Care R800 and Monthly Garden Care R600 both Active, the Access notes card with an Edit button, and the Lawn and pin card with two tiles, Lawn 120 m² and Size band 100 to 150 m², and a Change button">
 
-<img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop: the lawn photo across the top, 24 Jacaranda Lane in large type over Johannesburg with Last visit 23 November 2026 on the right, Your plans on the left with both plans marked Active, and the Access notes card on the right with To change a plan, contact us under it, and the Lawn and pin card below the notes">
+<img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop: the lawn photo across the top, 24 Jacaranda Lane over Johannesburg, Your plans on the left with both plans Active, and on the right the Access notes card and the Lawn and pin card with the tiles Lawn 120 m² and Size band 100 to 150 m²">
 
 > **Note:** A property you cannot open says **We couldn’t find that property.** This also shows for a link to someone else's property.
 
@@ -50,9 +50,15 @@ A property without a plan says **No plan on this property**, with a **Contact us
 
 **Lawn and pin** records where the property is and how big its lawn is. The area puts the property in a size band, which sets the price of a plan. Staff define the bands, see [Set up a property](set-up-a-property.md).
 
-1. Select **Measure** (or **Change** when a lawn is already saved) on **Lawn and pin**.
-2. Drag the pin to the property. Tap each corner of the lawn on the satellite map. The area shows under the map once there are three corners. **Undo corner** and **Start again** fix a slip.
-3. Select **Save lawn**. You see **Lawn saved**, the area and the size band. With no band for that size the card says **We will quote you by hand**.
+1. Select **Measure** (or **Change** when a lawn is already saved, which opens the map with the saved lawn drawn) on **Lawn and pin**. Three steps show at the top, **Place the pin**, **Tap the corners** and **Save**, with the one you are on marked in yellow and a hint under them.
+2. Drag the pin onto the property. Tap each corner of the lawn on the satellite map, one after another, with a short pause between taps (two quick taps zoom the map). The badge on the map counts the corners, then shows the area as you draw. **Undo last corner** removes the last corner and **Clear all** starts again. You can also drag a corner to move it.
+3. Select **Save lawn**. You see **Lawn saved**, the area and the size band. With no band for that size the card says **We will quote you by hand**. On a laptop the card spans the page while you draw.
+
+<img src="../images/guides/property-lawn-map-phone-light.webp" alt="The Lawn and pin card on a phone while drawing: the steps Place the pin and Tap the corners ticked and Save marked in yellow, the hint Looks right? Save your lawn., a satellite map with the red pin inside a green lawn outline with a yellow edge, and a badge saying 120 m² in the top left corner">
+
+<img src="../images/guides/property-lawn-map-laptop-light.webp" alt="The Lawn and pin card on a laptop, across the whole page while drawing: the three steps, a large satellite map with the pin and the outlined lawn and the badge 120 m², and under it the buttons Undo last corner, Clear all, Cancel and Save lawn">
+
+> **Note:** If the map does not load, the card says **The map could not load. Please try again.** If Google refuses the site's key it says **The map is not available right now. Please contact us.**, and the browser console names the Google Cloud setting to check (the key's website restrictions, and the Maps JavaScript and Geocoding APIs). Staff check the lawn on the Address in Desk, see [Set up a property](set-up-a-property.md#5-check-the-lawn-the-customer-drew).
 
 An area above the limit in **Evergro Portal Settings** (**Largest lawn**, 5,000 m² to start) is refused.
 

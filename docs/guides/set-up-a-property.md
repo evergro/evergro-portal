@@ -44,9 +44,27 @@ A plan's price follows the size of the lawn. Staff define the size bands once.
 3. In **Plans**, add a row for each frequency, **Weekly** and **Fortnightly**, with the **Subscription Plan** to sell. Create the Subscription Plan first. Its cost is the price. Leave the rows out until the band is priced.
 4. Select **Save**.
 
+<img src="../images/guides/lawn-area-band-list-desk-light.webp" alt="The Lawn Area Band list in Desk with two bands, 100 to 150 m² and 150 to 200 m²">
+
+<img src="../images/guides/lawn-area-band-desk-light.webp" alt="The Lawn Area Band 150 to 200 m² in Desk: From 150, To 200, and under Prices a Plans table with Weekly set to Weekly Lawn Care R800 and Fortnightly set to Monthly Garden Care R600">
+
 An Address gets its band when it is saved, from **Lawn area (m²)**. The customer sets the pin and the lawn in the portal, see [See your properties](see-your-properties.md). Staff may also type **Latitude**, **Longitude** and **Lawn area** on the Address.
 
-## 5. Related pages
+## 5. Check the lawn the customer drew
+
+The Address form in Desk shows the lawn fields under **Access Notes**: **Latitude**, **Longitude**, **Lawn area (m²)**, **Area band** (worked out on save) and **Verified by staff**. Under them a satellite map shows the customer's pin and the outline of the lawn they drew.
+
+1. Open the customer's **Address**.
+2. Look at the map. If the pin or the outline is wrong, drag the pin, drag a corner, or click the map to add a corner. **Latitude**, **Longitude** and **Lawn area** change to match.
+3. Tick **Verified by staff** and select **Save**. The band follows the area.
+
+<img src="../images/guides/address-lawn-fields-desk-light.webp" alt="The Address E2E Schedule Customer-Billing in Desk with Access Notes, Latitude -26.1076, Longitude 28.0567, Lawn area 120.0, Area band 100 to 150 m² and an unticked Verified by staff check box">
+
+<img src="../images/guides/address-lawn-map-desk-light.webp" alt="Further down the same Address: the Verified by staff check box and its help text, then a satellite map with the red pin inside the rectangular lawn outline, its corners shown as handles">
+
+When the customer saves a new pin or lawn in the portal, **Verified by staff** is cleared, so check it again. With no pin yet the map says **The customer has not placed a pin yet.** Only Sales Users and System Managers get the map key.
+
+## 6. Related pages
 
 - [See your properties](see-your-properties.md)
 - [Add a service visit](add-a-service-visit.md)

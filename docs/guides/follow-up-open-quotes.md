@@ -15,11 +15,19 @@ When a quote is still Open 3, 7 and 14 days after its date, the customer gets a 
 2. In **Quotes**, set **Quote follow-up agent** to the user who phones customers.
 3. Save.
 
+<img src="../images/guides/portal-settings-desk-light.webp" alt="Evergro Portal Settings in Desk scrolled to the Quotes section, with Quote follow-up agent set to e2e-staff@example.com and the help text Gets a ToDo to phone the customer when a quote is still Open 3, 7 and 14 days after its date">
+
 > **Warning:** With no agent set, no ToDo is made and an Error Log called "Quote follow-up has no agent" appears on each day a quote is due. The emails still go out.
 
 ## 3. What happens
 
-Every day Frappe checks the three Notifications **Quote Follow-up Day 3**, **Day 7** and **Day 14**. A quote gets an email only while it is submitted and its status is Open. Once it is Ordered, Lost or Expired it gets nothing more. The same day the portal's daily job adds a ToDo for the agent, once for each quote and day. Staff change the wording or switch a day off by editing its Notification.
+Every day Frappe checks the three Notifications **Quote Follow-up Day 3**, **Day 7** and **Day 14**. A quote gets an email only while it is submitted and its status is Open. Once it is Ordered, Lost or Expired it gets nothing more. The same day the portal's daily job adds a ToDo for the agent, once for each quote and day. Staff change the wording or switch a day off by editing its Notification: Desk > **Notification**, search for `Quote Follow-up`.
+
+<img src="../images/guides/quote-follow-up-notifications-desk-light.webp" alt="The Notification list in Desk filtered to Quote Follow-up, showing three enabled notifications sent Days After, with the subjects Your Evergro quote, Any questions about quote, and Your Evergro quote again">
+
+The agent finds the calls in their **ToDo** list (Desk > **ToDo**, or the bell).
+
+<img src="../images/guides/quote-follow-up-todo-desk-light.webp" alt="The ToDo list in Desk for e2e-staff@example.com with one open ToDo: Phone E2E Schedule Customer about quote SAL-QTN, Medium priority">
 
 ## 4. Related pages
 
