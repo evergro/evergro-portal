@@ -1,7 +1,7 @@
 # Area pricing and the property pin
 
 Date: 2026-12-01
-Status: **Phases 1 to 4 done (2026-12-01). Phase 5 (QuoteIQ-style measuring, owner 2026-12-01 afternoon) done on `fix/019-measuring-crosshair`.** Self-serve signup (spec 013) is later.
+Status: **Phases 1 to 4 done (2026-12-01). Phase 5 (QuoteIQ-style measuring) and Phase 6 (price per m²), owner 2026-12-01 afternoon, done.** Self-serve signup (spec 013) is later.
 
 ## Problem
 
@@ -112,3 +112,4 @@ None. Answered by the owner on 2026-12-01: bands are gap-free between the smalle
 - 2026-12-01: Phase 3 built (`fix/owner-review-2026-12-01`). The map error was a code bug, not the Google key: the key loads Maps JavaScript on `evergro.local:8000`. Production's key must still allow the production domain and Maps JavaScript and Geocoding (unchanged from Phase 2).
 - 2026-12-01: Phase 4 built (`fix/owner-review-2-2026-12-01`), see the phase. Changed from the owner's list: the start position and Enter use Places Text Search before the geocoder, because the key has no Geocoding API. **Owner:** in Google Cloud, enable **Geocoding API** on the key (and add it to the key's API restrictions) for the fallback; check the production key has **Maps JavaScript API** and **Places API (New)** and allows `https://erp.landscapers.evergro.co.za/*` (this lane could not read production).
 - 2026-12-01: Phase 5 built (`fix/019-measuring-crosshair`), see the phase. 10 Vitest tests in `editor.test.ts` with a fake Google Maps (`fakeMaps.ts`); the Paving test fails on the old editor (`expected 'grass' to be 'paving'`) and passes now. Two Playwright tests added to `property-location.spec.ts` (the desktop paving flow, and a Pixel 7 phone for the crosshair and the pin). Changed from the owner's list: the pin unlocks with a **Move pin** button rather than a long-press, because a long-press on a map that also pans is easy to trigger by accident and has no visible state; the button shows **Done** while the pin is free (assumed, confirm).
+- 2026-12-01: Phase 6 built (`feat/019-price-per-square-metre`). 9 new backend tests in `test_area_pricing.py` (27 in all), 2 Vitest tests in `LawnMap.test.ts` (the per m² one failed before the card change), the property Playwright tests updated (no band tile under Per m²). Screenshots: `area-pricing-settings-desk-light.webp`, `property-phone-light.webp`, `property-laptop-light.webp`, `portal-settings-desk-light.webp`. The rates on dev are empty, as on production: staff fill them. Decisions 13 and 14 are assumed and wait for the owner. Changed from the plan: no new patch file; `fill_portal_settings_defaults` (safe to run twice) is listed again in `patches.txt` with a comment so it runs once more.
