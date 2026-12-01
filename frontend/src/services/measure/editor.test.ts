@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest";
+import { MeasureEditor, type EditorState } from "./editor";
+import { createFakeMaps, type FakeMap, type FakeMarker } from "./fakeMaps";
+
+const CENTRE = { lat: -26.1, lng: 28.0 };
+const GRASS = [
+  { lat: -26.1, lng: 28.0 },
+  { lat: -26.1, lng: 28.0002 },
+  { lat: -26.1002, lng: 28.0002 },
+  { lat: -26.1002, lng: 28.0 },
+];
+const INSIDE_GRASS = { lat: -26.1001, lng: 28.0001 };
+
+function makeEditor(options: Partial<ConstructorParameters<typeof MeasureEditor>[2]> = {}) {
+  const maps = createFakeMaps();
+  let state: EditorState | null = null;
+  const editor = new MeasureEditor(maps, {} as HTMLElement, { centre: CENTRE, shapes: [], pin: CENTRE, isTapToAdd: true, onChange: (next) => (state = next), ...options });
+  const map = (editor as any).map as FakeMap;
+  return { editor, map, getState: () => state!, pin: () => (editor as any).pin as FakeMarker };
+}
+
+function drawGrass(map: FakeMap, editor: MeasureEditor) {
+  GRASS.forEach((point) => map.tap(point));
+  editor.finish();
+}
+
+describe("the type being drawn", () => {
+  // The owner's bug: grass closed, Paving chosen, then a tap that lands on the grass turned the drawing back to grass
+  it("stays Paving after a tap on a grass shape", () => {
+    const { editor, map, getState } = makeEditor();
+    drawGrass(map, editor);
+    editor.setType("paving");
+    map.tap(INSIDE_GRASS);
+    map.tap({ lat: -26.1003, lng: 28.0003 });
+    expect(getState().type).toBe("paving");
+    expect(getState().drawing?.type).toBe("paving");
+    expect(getState().totals.grass).toBeGreaterThan(0);
+  });
+
+  it("shows a selected shape's type, retypes only that shape, and goes back to the chosen type after", () => {
+    const { editor, map, getState } = makeEditor();
+    drawGrass(map, editor);
+    editor.setType("paving");
+    editor.select(0);
+    expect(getState().type).toBe("grass");
+    editor.select(null);
+    expect(getState().type).toBe("paving");
+  });
+
+  it("retypes a selected shape when a type is picked", () => {
+    const { editor, map, getState } = makeEditor();
+    drawGrass(map, editor);
+    editor.select(0);
+    editor.setType("paving");
+    expect(getState().shapes[0].type).toBe("paving");
+  });
+});
+
+describe("Add point", () => {
+  it("adds the map centre as the next corner", () => {
+    const { editor, map, getState } = makeEditor({ isTapToAdd: false });
+    map.setCenter({ lat: -26.1, lng: 28.0001 });
+    editor.addCentrePoint();
+    expect(getState().drawing?.points).toBe(1);
+    expect((editor as any).drawing.points[0]).toEqual({ lat: -26.1, lng: 28.0001 });
+  });
+
+  it("closes the shape when the centre is back on the first corner", () => {
+    const { editor, map, getState } = makeEditor({ isTapToAdd: false });
+    GRASS.forEach((point) => {
+      map.setCenter(point);
+      editor.addCentrePoint();
+    });
+    map.setCenter({ lat: GRASS[0].lat + 0.000005, lng: GRASS[0].lng });
+    editor.addCentrePoint();
+    expect(getState().drawing).toBeNull();
+    expect(getState().shapes).toHaveLength(1);
+  });
+
+  it("ignores taps on the map when tap-to-add is off (phones move the map instead)", () => {
+    const { map, getState } = makeEditor({ isTapToAdd: false });
+    map.tap(INSIDE_GRASS);
+    expect(getState().drawing).toBeNull();
+  });
+});
+
+describe("the pin", () => {
+  it("never drags, and follows the crosshair only between Move pin and Done", () => {
+    const moved: unknown[] = [];
+    const { editor, map, pin, getState } = makeEditor({ onPinMoved: (point) => moved.push(point) });
+    expect(pin().getDraggable()).toBe(false);
+    map.setCenter({ lat: -26.3, lng: 28.3 });
+    expect(pin().getPosition().toJSON()).toEqual(CENTRE);
+    editor.setPinMovable(true);
+    expect(getState().isPinMovable).toBe(true);
+    expect(map.centre).toEqual(CENTRE);
+    map.setCenter({ lat: -26.11, lng: 28.01 });
+    expect(pin().getPosition().toJSON()).toEqual({ lat: -26.11, lng: 28.01 });
+    editor.setPinMovable(false);
+    expect(moved).toEqual([{ lat: -26.11, lng: 28.01 }]);
+    map.setCenter({ lat: -26.5, lng: 28.5 });
+    expect(pin().getPosition().toJSON()).toEqual({ lat: -26.11, lng: 28.01 });
+  });
+
+  it("stays where it is when the search finds an address, once it has been placed", () => {
+    const { editor, pin } = makeEditor();
+    editor.goTo({ lat: -26.2, lng: 28.1 }, null);
+    expect(pin().getPosition().toJSON()).toEqual(CENTRE);
+  });
+
+  it("is placed by the search when the property has none yet", () => {
+    const { editor, pin } = makeEditor({ pin: null });
+    editor.goTo({ lat: -26.2, lng: 28.1 }, null);
+    expect(pin().getPosition().toJSON()).toEqual({ lat: -26.2, lng: 28.1 });
+  });
+});
+
+describe("the map", () => {
+  it("hides every default Google control", () => {
+    const { map } = makeEditor();
+    expect(map.options.disableDefaultUI).toBe(true);
+  });
+});

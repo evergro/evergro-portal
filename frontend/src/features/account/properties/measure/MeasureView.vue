@@ -23,6 +23,8 @@ const search = shallowRef<PlaceSearch | null>(null);
 const state = ref<EditorState | null>(null);
 const error = ref("");
 const isLoading = ref(true);
+// A mouse may click corners straight onto the map; a finger moves the map under the crosshair and taps Add point
+const isTapToAdd = window.matchMedia?.("(pointer: fine)").matches ?? true;
 
 const property = computed(() => resource.data);
 const isVerified = computed(() => Boolean(property.value?.isLawnVerified));
@@ -39,7 +41,7 @@ async function start() {
     const centre = await getStartCentre();
     const shapes = property.value!.lawnShapes;
     const pin = property.value!.latitude ? { lat: property.value!.latitude, lng: property.value!.longitude! } : isVerified.value ? null : centre;
-    editor.value = new MeasureEditor(maps, mapElement.value!, { centre, shapes, pin, isReadOnly: isVerified.value, onChange: (next) => (state.value = next) });
+    editor.value = new MeasureEditor(maps, mapElement.value!, { centre, shapes, pin, isReadOnly: isVerified.value, isTapToAdd, onChange: (next) => (state.value = next) });
   } catch (failure) {
     // The cause (a rejected key, a blocked script) is in the console for staff. The customer gets a plain line.
     console.error("The measuring map failed to load", failure);
@@ -108,6 +110,28 @@ onBeforeUnmount(() => {
 
     <main class="relative flex-1">
       <div ref="mapElement" data-testid="measure-map" class="absolute inset-0 bg-primary-soft" />
+      <template v-if="state && !isVerified">
+        <!-- The crosshair: the spot Add point uses. It never takes a tap. -->
+        <div class="pointer-events-none absolute top-1/2 left-1/2 z-[1] size-11 -translate-x-1/2 -translate-y-1/2" data-testid="measure-crosshair" aria-hidden="true">
+          <span class="absolute inset-0 rounded-full border-[3px] border-white shadow-[0_0_0_1.5px_rgb(7_59_36/0.55),inset_0_0_0_1.5px_rgb(7_59_36/0.55)]" />
+          <span class="absolute top-1/2 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_0_2px_rgb(7_59_36/0.8)]" />
+        </div>
+        <button
+          type="button"
+          data-testid="measure-move-pin"
+          class="map-control absolute top-3 left-3 gap-2 px-4"
+          :class="state.isPinMovable && 'map-control-on'"
+          :aria-pressed="state.isPinMovable"
+          @click="editor?.setPinMovable(!state.isPinMovable)"
+        >
+          <AppIcon :name="state.isPinMovable ? 'check' : 'pin'" :size="18" />{{ state.isPinMovable ? "Done" : state.hasPin ? "Move pin" : "Place pin" }}
+        </button>
+      </template>
+      <div v-if="state" class="absolute top-3 right-3 flex flex-col overflow-hidden rounded-2xl shadow-lg" role="group" aria-label="Zoom">
+        <button type="button" class="map-control rounded-none" aria-label="Zoom in" data-testid="measure-zoom-in" @click="editor?.zoomBy(1)"><AppIcon name="plus" :size="20" /></button>
+        <span class="h-px bg-primary/10" />
+        <button type="button" class="map-control rounded-none" aria-label="Zoom out" data-testid="measure-zoom-out" @click="editor?.zoomBy(-1)"><AppIcon name="minus" :size="20" /></button>
+      </div>
       <p v-if="isLoading" class="absolute inset-0 grid place-items-center bg-primary-soft text-sm font-semibold text-primary/60">Loading the map…</p>
       <p v-if="error" role="alert" class="absolute inset-x-3 top-3 z-10 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-red-700 shadow-lg md:inset-x-auto md:left-1/2 md:-translate-x-1/2">{{ error }}</p>
     </main>
@@ -117,7 +141,9 @@ onBeforeUnmount(() => {
       :state="state"
       :is-verified="isVerified"
       :is-saving="save.loading"
+      :is-tap-to-add="isTapToAdd"
       @type="(type) => editor?.setType(type)"
+      @add="editor?.addCentrePoint()"
       @undo="editor?.undo()"
       @finish="editor?.finish()"
       @delete="editor?.deleteSelected()"
@@ -125,3 +151,30 @@ onBeforeUnmount(() => {
     />
   </div>
 </template>
+
+<style scoped>
+/* The map's own buttons, in the Evergro theme instead of Google's */
+.map-control {
+  display: flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  background: white;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.22);
+}
+.map-control:hover {
+  background: var(--color-primary-soft);
+}
+.map-control-on {
+  background: var(--color-primary);
+  color: white;
+}
+.map-control-on:hover {
+  background: var(--color-primary);
+}
+</style>

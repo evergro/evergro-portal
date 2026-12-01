@@ -51,11 +51,12 @@ A property without a plan says **No plan on this property**, with a **Contact us
 **Lawn and paving** shows how much grass and paving the property has. The grass puts the property in a size band, which sets the price of a plan; the paving prices weed control. Staff define the bands, see [Set up a property](set-up-a-property.md).
 
 1. Select **Measure** (or **Change** when something is already drawn) on **Lawn and paving**. The map opens full screen (`/portal/account/properties/<address>/measure`), with **Search for an address** at the top and the tools at the bottom.
-2. Type the street in **Search for an address** and pick it from the list. The satellite map jumps there and puts the pin on it.
-3. **Grass** is selected. Tap the map at each corner of a lawn, one after another, with a short pause between taps (two quick taps zoom the map). Tap the first point again, or select **Finish**, to close the shape. Its area shows on the map and in the **Grass** total. **Undo** takes the last point off.
-4. Draw the back lawn the same way. Then select **Paving** and draw the driveway and paths. Paving is brown, grass is green, and each has its own total.
-5. To change a shape, tap it: drag a corner, select **Grass** or **Paving** to change its type, or **Delete** it.
-6. Select **Save**. You are back on the property with **Lawn saved**, both areas and the size band. With no band for that size the card says **We will quote you by hand**.
+2. Type the street in **Search for an address** and pick it from the list. The satellite map jumps there and, when the property has no pin yet, puts the pin on it.
+3. **Grass** is selected. Move the map with your finger until the crosshair in the middle sits on a corner of the lawn, then tap **Add point**. Move to the next corner and add it, and so on round the lawn. A thin line shows where the next edge goes. Add the first corner again, or select **Finish**, to close the shape. Its area shows on the map and in the **Grass** total. **Undo** takes the last point off. On a laptop you can also click each corner straight on the map.
+4. Draw the back lawn the same way. Then select **Paving** and draw the driveway and paths, also where they sit inside the lawn. Paving is brown, grass is green, and each has its own total.
+5. To change a shape, tap its size on the map: drag a corner, select **Grass** or **Paving** to change its type, or **Delete** it. Tap the size again to let it go.
+6. If the pin is not on your house, tap **Move pin**, move the map until the pin is on the house, and tap **Done**. The pin never moves by accident: it stays put until you tap **Move pin**. The **+** and **−** buttons zoom.
+7. Select **Save**. You are back on the property with **Lawn saved**, both areas and the size band. With no band for that size the card says **We will quote you by hand**.
 
 On a laptop the keys work too: **Enter** finishes a shape, **Backspace** takes the last point off and **Esc** drops the shape you are drawing.
 

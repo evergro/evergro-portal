@@ -69,3 +69,10 @@ export function getCentre(path: LatLngLiteral[]): LatLngLiteral {
   const sum = path.reduce((total, point) => ({ lat: total.lat + point.lat, lng: total.lng + point.lng }), { lat: 0, lng: 0 });
   return { lat: sum.lat / path.length, lng: sum.lng / path.length };
 }
+
+// The distance between two points in metres, flat-earth: exact enough over the few metres of a garden
+export function getDistance(from: LatLngLiteral, to: LatLngLiteral): number {
+  const x = toRadians(to.lng - from.lng) * Math.cos(toRadians((from.lat + to.lat) / 2));
+  const y = toRadians(to.lat - from.lat);
+  return Math.hypot(x, y) * EARTH_RADIUS;
+}

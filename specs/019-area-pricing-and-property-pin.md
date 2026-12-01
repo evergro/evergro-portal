@@ -1,7 +1,7 @@
 # Area pricing and the property pin
 
 Date: 2026-12-01
-Status: **Phases 1 to 3 done (2026-12-01). Phase 4 (owner review 2, 2026-12-01) done on `fix/owner-review-2-2026-12-01`.** Self-serve signup (spec 013) is later.
+Status: **Phases 1 to 4 done (2026-12-01). Phase 5 (QuoteIQ-style measuring, owner 2026-12-01 afternoon) done on `fix/019-measuring-crosshair`.** Self-serve signup (spec 013) is later.
 
 ## Problem
 
@@ -25,6 +25,7 @@ A property (`Address`) has a map pin and a drawn lawn area in m². The area puts
 | 7 | Who may set the pin | The customer for their own property, through `set_property_location`, with ownership checked (spec 003). Staff may also type the three fields in Desk |
 | 8 | Bounds | Latitude -90 to 90, longitude -180 to 180, area above 0 and at most `max_lawn_area` (Evergro Portal Settings, 5000 m²), refused with a plain message. It stops a slipped click from pricing a farm |
 | 9 | Not built here | A price shown to the customer, a Desk map editor, bulk import of pins, routes |
+| 10 | Deliberate pin move (Phase 5) | A **Move pin** button, then **Done**, rather than a long-press: a long-press on a map that also pans fires by accident and shows no state. Assumed, confirm |
 
 ## Data
 
@@ -67,9 +68,19 @@ The owner's direction, in the style of QuoteIQ's MapPro.
 - **Desk.** The `custom_lawn_map` field draws the same engine full width, with the address search, Grass and Paving totals, Undo, Finish, Delete shape and **Open full screen**. A change sets the shapes and both areas on the form; opening the form changes nothing.
 - **Checks:** backend tests for the server areas (and the exact 123.92 m² of a 0.0001° square at the equator, which Vitest checks too), several shapes, bad shapes, the limit, the verified refusal (fails without the check), a Desk save keeping it verified and recomputing, the patch twice; Vitest for shapes and search; Playwright: draw grass (closed on its first point) and paving (closed with Finish), both totals, save, staff tick Verified in Desk, the portal shows it locked and the API answers 403; undo, Backspace and Esc; the Desk map with full screen.
 
+### Phase 5: crosshair and Add point, a locked pin, Evergro controls, Paving stays Paving (owner, 2026-12-01 afternoon)
+
+The owner's reference is QuoteIQ's map (`.claude/quoteiq/QuoteIQ Map.jpeg`): moving the map under a fixed dot is easier on a phone than tapping a dot.
+
+- **Crosshair and Add point.** A fixed crosshair sits in the middle of the map (it never takes a tap). A big **Add point** button (accent yellow, full width in the phone's bottom sheet, in the floating bar on a laptop) adds the crosshair's spot as the next corner (`MeasureEditor.addCentrePoint`). Add point within about 28 screen pixels of the first corner closes the shape. While drawing, a thin white line runs from the last corner to the crosshair. On a mouse (`pointer: fine`) a click on the map still adds a corner; on a touch screen a tap adds nothing, so moving the map never adds a point (`isTapToAdd`).
+- **Pin.** The pin is never draggable. **Move pin** (top left of the map) brings the map to the pin; the pin then follows the crosshair until **Done**, which saves its spot. Save and Add point wait until Done. An address search places the pin only when the property has none. Desk has the same **Move pin** and **Add point** buttons and the crosshair.
+- **Controls.** Google's controls are all off (`disableDefaultUI`: no Street View, map type, zoom, camera or full screen). The screen draws its own zoom in and out buttons and the pin button, white with the brand ink, 44 px targets.
+- **Bug: Paving went back to Grass.** Root cause: closed shapes were clickable, a click on one selected it, and `select()` overwrote the drawing type with that shape's type. Paving often sits inside or against the grass, so the next tap after choosing Paving landed on the grass and the paving was drawn as grass. Fix: the type of the next shape (`drawType`) is separate from a selected shape's type; selecting no longer changes it, and **Grass** or **Paving** with a shape selected retypes only that shape. Shapes no longer take taps (only the selected one, for its corner handles): a shape is selected by tapping its area label, so a tap over a shape is a point like any other.
+- **Checks:** Vitest `editor.test.ts` with a fake Google Maps (`fakeMaps.ts`, which routes a tap to the topmost clickable polygon like Google): Paving stays Paving after a tap on the grass (fails on the old code with `expected 'grass' to be 'paving'`), a selected shape shows and retypes its own type, Add point adds the centre and closes on the first corner, taps add nothing on touch, the pin follows the crosshair only between Move pin and Done, a search does not move a placed pin, no default controls. Playwright: the desktop paving flow over the grass; on a phone (Pixel 7) a tap adds nothing, Add point draws, Move pin holds Save until Done, and no Google control is on the map.
+
 ## Tests
 
-`portal/tests/test_area_pricing.py`, `test_property_location.py`, `frontend/e2e/property-location.spec.ts` (also the Desk map since phase 4), Vitest for the area helpers and `services/measure/*.test.ts`.
+`portal/tests/test_area_pricing.py`, `test_property_location.py`, `frontend/e2e/property-location.spec.ts` (also the Desk map since phase 4), Vitest for the area helpers and `services/measure/*.test.ts` (the editor itself since phase 5, `editor.test.ts`).
 
 ## Out of scope
 
@@ -88,3 +99,4 @@ None. Answered by the owner on 2026-12-01: bands are gap-free between the smalle
 - 2026-12-01: Owner answer applied (`fix/010-019-owner-answers`): gap check in `lawn_area_band.py` (`assert_no_gap`, on save and on delete), 5 new tests in `test_area_pricing.py`.
 - 2026-12-01: Phase 3 built (`fix/owner-review-2026-12-01`). The map error was a code bug, not the Google key: the key loads Maps JavaScript on `evergro.local:8000`. Production's key must still allow the production domain and Maps JavaScript and Geocoding (unchanged from Phase 2).
 - 2026-12-01: Phase 4 built (`fix/owner-review-2-2026-12-01`), see the phase. Changed from the owner's list: the start position and Enter use Places Text Search before the geocoder, because the key has no Geocoding API. **Owner:** in Google Cloud, enable **Geocoding API** on the key (and add it to the key's API restrictions) for the fallback; check the production key has **Maps JavaScript API** and **Places API (New)** and allows `https://erp.landscapers.evergro.co.za/*` (this lane could not read production).
+- 2026-12-01: Phase 5 built (`fix/019-measuring-crosshair`), see the phase. 10 Vitest tests in `editor.test.ts` with a fake Google Maps (`fakeMaps.ts`); the Paving test fails on the old editor (`expected 'grass' to be 'paving'`) and passes now. Two Playwright tests added to `property-location.spec.ts` (the desktop paving flow, and a Pixel 7 phone for the crosshair and the pin). Changed from the owner's list: the pin unlocks with a **Move pin** button rather than a long-press, because a long-press on a map that also pans is easy to trigger by accident and has no visible state; the button shows **Done** while the pin is free (assumed, confirm).
