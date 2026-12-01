@@ -101,7 +101,7 @@
   color: var(--color-stone-700);
 }
 
-/* Keeps the page still when a dialog or menu locks the scroll and the scrollbar would disappear */
+/* Keeps the page still when a dialog or menu locks the scroll and the scrollbar would disappear. The only compensation: App.vue turns off reka-ui's body padding. Phones have overlay scrollbars that take no room. */
 @media (min-width: 48rem) {
   html {
     scrollbar-gutter: stable;
