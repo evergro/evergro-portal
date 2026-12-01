@@ -670,11 +670,9 @@ def clear_owner_review_screens() -> None:
 
 
 def seed_route_zone() -> None:
-	"""A Tuesday zone around the demo property's pin, and its first subscription making visits (spec 021 screenshots).
+	"""A Tuesday zone around the demo property's pin, and its first subscription ticked (spec 021 screenshots).
 
-	The subscription starts in 2027, so the visits are made 10 weeks ahead here; the setting goes back to 4."""
-	from portal.services.visit_schedule import create_visits_for_subscription
-
+	No visits are made: the demo customer's hand-made visits are what the Schedule tests read."""
 	latitude, longitude = DEMO_PARK
 	boundary = [
 		{"lat": latitude + north, "lng": longitude + east}
@@ -695,17 +693,21 @@ def seed_route_zone() -> None:
 	address = frappe.get_doc("Address", f"{CUSTOMER}-Billing")
 	address.custom_route_zone = None
 	address.save()
-	subscription = frappe.get_all(
+	frappe.db.set_value("Subscription", get_zone_demo_subscription(), "custom_create_service_visits", 1)
+	frappe.db.commit()
+
+
+def clear_route_zone() -> None:
+	"""Undoes seed_route_zone, so the daily job makes no visits for the demo customer."""
+	frappe.db.set_value("Subscription", get_zone_demo_subscription(), "custom_create_service_visits", 0)
+	frappe.db.set_value("Address", f"{CUSTOMER}-Billing", "custom_route_zone", None)
+	frappe.db.commit()
+
+
+def get_zone_demo_subscription() -> str:
+	return frappe.get_all(
 		"Subscription",
-		{"party": CUSTOMER, "custom_service_address": address.name},
+		{"party": CUSTOMER, "custom_service_address": f"{CUSTOMER}-Billing"},
 		pluck="name",
 		order_by="name",
 	)[0]
-	frappe.db.set_value("Subscription", subscription, "custom_create_service_visits", 1)
-	# The visit budget needs a target rate (spec 006 Decision 7); the demo item gets one if it has none
-	if not frappe.db.get_value("Item", SERVICE, "custom_target_hourly_rate"):
-		frappe.db.set_value("Item", SERVICE, "custom_target_hourly_rate", 200)
-	frappe.db.set_single_value("Evergro Portal Settings", "service_visit_weeks_ahead", 10)
-	create_visits_for_subscription(subscription)
-	frappe.db.set_single_value("Evergro Portal Settings", "service_visit_weeks_ahead", 4)
-	frappe.db.commit()
