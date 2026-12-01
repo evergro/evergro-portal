@@ -69,9 +69,9 @@ An Address gets its band when it is saved, from **Lawn area (m²)**. The custome
 
 The Address form in Desk has a **Lawn and property** section with the same measuring map as the portal: an address search, a crosshair in the middle of the map, **Grass** and **Paving** with their totals, **Move pin**, **Add point**, **Undo**, **Finish** and **Delete shape**, across the whole form.
 
-1. Open the customer's **Address** and scroll to **Lawn and property**, under the address. It holds the property photo and access notes, then **Lawn area**, **Paving area**, **Area band** and **Verified by staff**. **Lawn map** follows across the whole form, and **Map pin** (folded) holds the latitude and longitude.
+1. Open the customer's **Address** and scroll to **Lawn and property**, under the address. It holds the property photo, access notes and **Route zone** (see [Set up route zones](set-up-route-zones.md)), then **Lawn area**, **Paving area**, **Area band** and **Verified by staff**. **Lawn map** follows across the whole form, and **Map pin** (folded) holds the latitude and longitude.
 
-<img src="../images/guides/address-property-desk-light.webp" alt="The Lawn and property section of an Address in Desk: Access Notes on the left; Lawn area 296, Paving area 120, Area band and the unticked Verified by staff check box on the right, with their help text">
+<img src="../images/guides/address-property-desk-light.webp" alt="The Lawn and property section of an Address in Desk: Access Notes and, under it, Route zone set to Demo Tuesday zone with its help text; on the right Lawn area 296.0, Paving area 120 and the unticked Verified by staff check box; the Lawn map starts below">
 
 2. Check the shapes the customer drew, or draw them yourself: click the map at each corner (or put the crosshair on it and select **Add point**), then click the first point, **Finish** or press **Enter**. Select **Grass** or **Paving** first. Click a shape's size label to drag its corners, change its type or delete it. To move the pin, select **Move pin**, move the map until the pin is on the house, and select **Done**. **Backspace** takes the last point off and **Esc** drops the shape you are drawing.
 3. Select **Open full screen** for more room, and **Close full screen** to go back.

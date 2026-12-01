@@ -29,7 +29,9 @@
   "weekly_rate_per_square_metre",
   "weekly_minimum_per_visit",
   "fortnightly_rate_per_square_metre",
-  "fortnightly_minimum_per_visit"
+  "fortnightly_minimum_per_visit",
+  "visits_section",
+  "service_visit_weeks_ahead"
  ],
  "fields": [
   {
@@ -190,11 +192,24 @@
    "fieldname": "fortnightly_minimum_per_visit",
    "fieldtype": "Currency",
    "label": "Fortnightly minimum per visit"
+  },
+  {
+   "fieldname": "visits_section",
+   "fieldtype": "Section Break",
+   "label": "Visits from subscriptions"
+  },
+  {
+   "fieldname": "service_visit_weeks_ahead",
+   "fieldtype": "Int",
+   "label": "Weeks of visits ahead",
+   "default": "4",
+   "non_negative": 1,
+   "description": "How far ahead the daily job creates Service Visits for subscriptions with Create service visits ticked."
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-01 15:16:04.009198",
+ "modified": "2026-12-01 15:26:23.871616",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

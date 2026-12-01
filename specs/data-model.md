@@ -32,6 +32,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Customer Referral` | Normal | Nothing standard records a referred person, status and reward | 010 |
 | `Evergro Portal Settings` | Single | Largest profile picture (spec 007), longest access notes (spec 008), discount for each friend, most discount and the standard visit item group (spec 010), billing day change interval (spec 016), largest lawn (spec 019, `max_lawn_area`, 5000), the pricing method and the per m² rates (spec 019 Phase 6). Spec 020 adds `quote_follow_up_agent` (Link User, no default): who gets the ToDo to phone a customer about an Open quote. (`Portal Settings` already exists in Frappe, so this name is different. Frappe's own `max_file_size` is 25 MB, too big for a picture. Support numbers live on `Company`, spec 012) | 007, 008, 010, 016 |
 | `Lawn Area Band` | Normal, with child `Lawn Area Band Plan` | A range of lawn sizes in m² and the Subscription Plan for each frequency. No standard doctype holds a size range. The price stays on the standard Subscription Plan | 019 |
+| `Route Zone` | Normal | An area on the map worked on one weekday, with an optional crew (`Employee Group`) and a capacity per day. `Territory` sits on the Customer, and one customer's properties can be in different zones; the owner's diagram names it (route zone) | 021 |
 | `Promo Campaign` | Normal | Campaign copy, dates, discount and the link to a `Coupon Code` | 013 |
 | `Service Area` | Normal | Which addresses are priced automatically, quoted by hand, or waitlisted | 013 |
 | `Service Bundle` | Normal | A named bundle with what it includes | 013 |
@@ -83,6 +84,10 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 `max_profile_picture_mb` (Int, 5, created by spec 007). `max_access_notes_length` (Int, 500, spec 008): the most characters in a property's access notes. `card_check_amount` (Currency, 1, spec 009): what a card update charges to prove the card. It is a setting, not code, because prices are configuration. Spec 010 adds `referral_percent_per_friend` (10), `referral_percent_cap` (100) and `referral_item_group` (Link Item Group, no default: staff choose the group of the standard visit items). The referral link is `<site URL>/refer/<code>`, so there is no setting for it. Spec 016 adds `billing_day_change_interval_days` (Int, 0 means no limit, the default since 2026-11-30): how many days a customer waits between changes of their billing day. Spec 019 Phase 6 adds the section **Area pricing**: `pricing_method` (Select `Per m²`, `Bands`, default `Per m²`), `weekly_rate_per_square_metre`, `weekly_minimum_per_visit`, `fortnightly_rate_per_square_metre`, `fortnightly_minimum_per_visit` and `weed_control_rate_per_square_metre` (Currency, empty until staff fill them). Prices are configuration, and no standard doctype holds a price per m² with a minimum per visit: an `Item Price` is one rate per unit with no minimum and no link to a frequency.
 
+### Route Zone
+
+`zone_name` (Data, unique, the name), `weekday` (Select Monday to Saturday, required), `is_active` (Check, 1), `crew` (Link Employee Group), `capacity_per_day` (Int, 0 = no limit), `boundary` (JSON, hidden, the polygon `[{lat, lng}]`, checked like a lawn shape), `boundary_map` (HTML, the Desk map). Permissions: System Manager and Sales Manager write, Sales User read. Spec 021 also adds `Evergro Portal Settings.service_visit_weeks_ahead` (Int, 4).
+
 ### Promo Campaign
 
 `slug` (unique), `campaign_name`, `headline`, `highlight`, `tagline`, `terms`, `badges` (Small Text, one per line), `discount_percent`, `hero_image` (Attach Image), `banner_title`, `banner_text`, `coupon_code` (Link Coupon Code), `valid_from`, `valid_to`, `max_new_customers`, `is_active`.
@@ -124,6 +129,8 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Address` | `custom_lawn_verified` | Check | **Verified by staff**: staff checked the pin and the shapes. It locks the measurement for the customer: the portal shows it read only and `set_property_location` refuses a change. Staff still edit in Desk and a Desk save keeps it (owner review 2, 2026-12-01; it used to be cleared by a customer save). No standard field records this check | 019 |
 | `Address` | `custom_lawn_map` | HTML | Where the Desk form draws the measuring map (the portal's drawing engine). Holds no data | 019 |
 | `Subscription` | `custom_service_address` | Link Address | Ties a plan to one property | 008 |
+| `Subscription` | `custom_create_service_visits` | Check, default 0 | **Create service visits**: the daily job makes this plan's Service Visits on the zone's weekday. No standard field turns visit making on | 021 |
+| `Address` | `custom_route_zone` | Link Route Zone | The zone the property is in. Set by hand, or filled from the pin on save when empty. Address has no zone or territory field | 021 |
 | `Subscription Plan` | `custom_visits_per_month` | Int, required, at least 1 | Gives the frequency customers see and the budgeted hours | 006, 008 |
 | `Item` | `custom_target_hourly_rate` | Currency | Target revenue for each man-hour for that service | 006 |
 | `Company` | `custom_google_review_url` | Data (URL) | Where **Rate us** sends a customer after a completed visit. No standard field holds a review link | 006 |
