@@ -121,6 +121,8 @@ home_page = "index"
 website_route_rules = [
 	{"from_route": "/portal/<path:app_path>", "to_route": "portal"},
 	{"from_route": "/start/<path:app_path>", "to_route": "portal"},
+	# A Campaign's public offer page (spec 024)
+	{"from_route": "/offer/<path:app_path>", "to_route": "portal"},
 	# Only the bare /promo, because frappe_paystack serves /promo/summer-special until spec 013
 	{"from_route": "/promo", "to_route": "portal"},
 	# The page a friend opens from a shared referral link (spec 010, phase 5)
@@ -176,12 +178,28 @@ fixtures = [
 					"Company-custom_portal_section",
 					"Company-custom_portal_column",
 					"Company-custom_whatsapp",
+					"Campaign-custom_offer_section",
+					"Campaign-custom_slug",
+					"Campaign-custom_start_date",
+					"Campaign-custom_end_date",
+					"Campaign-custom_offer_column",
+					"Campaign-custom_headline",
+					"Campaign-custom_offer_text",
+					"Campaign-custom_hero_image",
+					"Campaign-custom_call_to_action",
+					"Campaign-custom_reward_section",
+					"Campaign-custom_reward_type",
+					"Campaign-custom_reward_value",
+					"Campaign-custom_reward_customer_group",
+					"Campaign-custom_reward_column",
+					"Campaign-custom_referral_percent",
+					"Campaign-custom_referral_cap",
 				],
 			]
 		],
 	},
-	# Evergro's words for the portal invite email (spec 017)
-	{"doctype": "Email Template", "filters": [["name", "in", ["Portal Invite"]]]},
+	# Evergro's words for the portal invite email (spec 017) and the campaign email staff copy (spec 024)
+	{"doctype": "Email Template", "filters": [["name", "in", ["Portal Invite", "Evergro Campaign Offer"]]]},
 	# Customer emails on days 3, 7 and 14 of an Open quote (spec 020)
 	{"doctype": "Notification", "filters": [["name", "like", "Quote Follow-up Day%"]]},
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
@@ -330,7 +348,8 @@ doc_events = {
 	doctype: {"on_update": "portal.services.photo_sync.sync_photo"}
 	for doctype in ("User", "Contact", "Customer", "Lead")
 }
-doc_events["User"]["validate"] = "portal.routing.set_portal_redirect"
+# A customer stays a Website User and lands in the portal (spec 017, Decisions 15 and 16)
+doc_events["User"]["validate"] = "portal.routing.validate_user"
 # A newly saved card becomes the customer's one card (spec 009, Decisions 1 and 2)
 doc_events["Paystack Customer Authorization"] = {"on_update": "portal.services.payments.keep_one_card"}
 # Every plan says how often the crew comes, for the visit budget and the portal's frequency (spec 008)
@@ -344,3 +363,10 @@ doc_events["Address"] = {
 		"portal.services.route_zones.set_address_zone",
 	]
 }
+# New Customers, leads and addresses get readable names by the owner's code (spec 022)
+doc_events["Customer"]["autoname"] = "portal.services.naming.name_customer"
+doc_events["Lead"]["autoname"] = "portal.services.naming.name_lead"
+doc_events["CRM Lead"] = {"autoname": "portal.services.naming.name_crm_lead"}
+doc_events["Address"]["autoname"] = "portal.services.naming.name_address"
+# A picture of the front of the property, refreshed when its location changes (spec 023)
+doc_events["Address"]["on_update"] = "portal.services.front_image.queue_front_image"

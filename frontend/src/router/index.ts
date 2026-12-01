@@ -27,6 +27,7 @@ const router = createRouter({
     { path: "/portal/account/notifications", component: () => import("@/features/account/notifications/NotificationsView.vue"), meta: deeper("Notification Settings") },
     { path: "/portal/account/notifications/email", component: () => import("@/features/account/notifications/ChannelView.vue"), props: { channel: "Email" }, meta: deeper("Email Notifications") },
     { path: "/portal/account/notifications/whatsapp", component: () => import("@/features/account/notifications/ChannelView.vue"), props: { channel: "WhatsApp" }, meta: deeper("WhatsApp Notifications") },
+    { path: "/offer/:slug", component: () => import("@/features/offer/OfferView.vue"), meta: { bare: true } },
     { path: "/promo/:campaign?", component: () => import("@/features/promo/PromoLandingView.vue"), meta: { bare: true } },
     { path: "/start/locate", component: () => import("@/features/promo/LocateView.vue"), meta: { bare: true, requiresAddress: true } },
     { path: "/start/details", component: () => import("@/features/promo/DetailsView.vue"), meta: { bare: true, requiresAddress: true } },

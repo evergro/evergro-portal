@@ -131,6 +131,13 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Subscription` | `custom_service_address` | Link Address | Ties a plan to one property | 008 |
 | `Subscription` | `custom_create_service_visits` | Check, default 0 | **Create service visits**: the daily job makes this plan's Service Visits on the zone's weekday. No standard field turns visit making on | 021 |
 | `Address` | `custom_route_zone` | Link Route Zone | The zone the property is in. Set by hand, or filled from the pin on save when empty. Address has no zone or territory field | 021 |
+| `Campaign` | `custom_offer_section`, `custom_offer_column` | Section and Column Break | **Offer page** on the Campaign form | 024 |
+| `Campaign` | `custom_slug` | Data, unique | **Page address**: the `<slug>` of `/offer/<slug>`. Campaign has no field for this, and its name usually comes from a series | 024 |
+| `Campaign` | `custom_start_date`, `custom_end_date` | Date | When the offer runs. Campaign has only email schedules, no dates | 024 |
+| `Campaign` | `custom_headline`, `custom_offer_text`, `custom_hero_image`, `custom_call_to_action` | Data, Small Text, Attach Image, Data | The landing page content. Campaign has only a description, which stays for staff | 024 |
+| `Campaign` | `custom_reward_section`, `custom_reward_column` | Section and Column Break | **Reward** on the Campaign form | 024 |
+| `Campaign` | `custom_reward_type`, `custom_reward_value`, `custom_reward_customer_group` | Select, Float, Link Customer Group | The offer's reward (Discount %, Fixed price, Customer group, Free first cut) and its value. Campaign has no fields for these | 024 |
+| `Campaign` | `custom_referral_percent`, `custom_referral_cap` | Percent | The referral discount per active friend and its cap for this campaign. Campaign has no fields for these; Evergro Portal Settings keeps the defaults | 024 |
 | `Subscription Plan` | `custom_visits_per_month` | Int, required, at least 1 | Gives the frequency customers see and the budgeted hours | 006, 008 |
 | `Item` | `custom_target_hourly_rate` | Currency | Target revenue for each man-hour for that service | 006 |
 | `Company` | `custom_google_review_url` | Data (URL) | Where **Rate us** sends a customer after a completed visit. No standard field holds a review link | 006 |

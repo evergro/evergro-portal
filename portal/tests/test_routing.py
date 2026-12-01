@@ -50,3 +50,36 @@ class TestSetPortalRedirect(FrappeTestCase):
 		key = user._reset_password(send_email=False).split("key=")[-1]
 		frappe.local.login_manager = type("Login", (), {"login_as": lambda self, user: None})()
 		self.assertEqual(update_password(new_password="Zx9#kLm2!qWe7Rt", key=key), "/portal")
+
+
+class TestCustomersStayWebsiteUsers(FrappeTestCase):
+	make_user = TestSetPortalRedirect.make_user
+
+	def add_role_the_way_wiki_does(self, user, role: str) -> None:
+		if frappe.db.exists("Has Role", {"parent": user.name, "role": role}):
+			return
+		frappe.get_doc(
+			{
+				"doctype": "Has Role",
+				"parent": user.name,
+				"parenttype": "User",
+				"parentfield": "roles",
+				"role": role,
+			}
+		).insert(ignore_permissions=True)
+
+	def test_a_customer_given_the_wiki_role_stays_a_website_user_on_save(self):
+		user = self.make_user("Website User", ["Customer"])
+		self.add_role_the_way_wiki_does(user, "Wiki User")
+		user = frappe.get_doc("User", user.name)
+		user.save(ignore_permissions=True)
+		self.assertEqual(user.user_type, "Website User")
+		self.assertNotIn("Wiki User", [row.role for row in user.roles])
+
+	def test_staff_keep_the_wiki_role(self):
+		user = self.make_user("System User", ["Customer", "System Manager"])
+		self.add_role_the_way_wiki_does(user, "Wiki User")
+		user = frappe.get_doc("User", user.name)
+		user.save(ignore_permissions=True)
+		self.assertEqual(user.user_type, "System User")
+		self.assertIn("Wiki User", [row.role for row in user.roles])

@@ -229,5 +229,16 @@
     "text",
     "cta",
     "confirmation"
+  ],
+  "Offer": [
+    "slug",
+    "isActive",
+    "name",
+    "headline",
+    "offerText",
+    "heroImage",
+    "callToAction",
+    "rewardLabel",
+    "endsOn"
   ]
 }
