@@ -15,3 +15,4 @@ portal.patches.move_lawn_outline_to_shapes
 portal.patches.fill_portal_settings_defaults #2026-12-01 pricing method
 portal.patches.fill_portal_settings_defaults #2026-12-01 visit weeks ahead
 portal.patches.queue_front_images
+portal.patches.seed_offer_catalogue

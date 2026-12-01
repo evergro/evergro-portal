@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 18:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item",
+  "measure",
+  "from_area",
+  "to_area",
+  "rate",
+  "is_flat_monthly_price"
+ ],
+ "fields": [
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "measure",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Measured area",
+   "options": "Lawn\nPaving\nGarden beds\nHedge",
+   "reqd": 1
+  },
+  {
+   "fieldname": "from_area",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "From m²",
+   "default": "0"
+  },
+  {
+   "description": "0 means no limit.",
+   "fieldname": "to_area",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "To m²"
+  },
+  {
+   "description": "Per m² inside the slice, or the whole monthly price when the box on the right is ticked.",
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Rate",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "description": "A fixed monthly price for any size from the From m² up to the To m², not a rate per m².",
+   "fieldname": "is_flat_monthly_price",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Flat monthly price"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-01 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Area Rate Slice",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

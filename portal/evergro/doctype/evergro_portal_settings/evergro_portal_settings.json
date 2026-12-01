@@ -30,6 +30,9 @@
   "weekly_minimum_per_visit",
   "fortnightly_rate_per_square_metre",
   "fortnightly_minimum_per_visit",
+  "fortnightly_uplift_percent",
+  "area_rates_section",
+  "area_rates",
   "visits_section",
   "service_visit_weeks_ahead"
  ],
@@ -157,8 +160,8 @@
    "fieldname": "pricing_method",
    "fieldtype": "Select",
    "label": "Pricing method",
-   "options": "Per m²\nBands",
-   "default": "Per m²",
+   "options": "Per m²\nSliced per m²\nBands",
+   "default": "Sliced per m²",
    "reqd": 1
   },
   {
@@ -192,6 +195,25 @@
    "fieldname": "fortnightly_minimum_per_visit",
    "fieldtype": "Currency",
    "label": "Fortnightly minimum per visit"
+  },
+  {
+   "fieldname": "fortnightly_uplift_percent",
+   "fieldtype": "Percent",
+   "label": "Fortnightly uplift on the weekly price per visit",
+   "default": "0",
+   "description": "0 means a fortnightly visit costs the same as a weekly one."
+  },
+  {
+   "fieldname": "area_rates_section",
+   "fieldtype": "Section Break",
+   "label": "Sliced rates",
+   "description": "Used when the pricing method is Sliced per m². A rate applies to the part of the area inside its slice."
+  },
+  {
+   "fieldname": "area_rates",
+   "fieldtype": "Table",
+   "label": "Rates by size",
+   "options": "Area Rate Slice"
   },
   {
    "fieldname": "visits_section",

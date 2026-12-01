@@ -2,12 +2,15 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from portal.services import area_rates
+
 BAND = "Lawn Area Band"
 SETTINGS = "Evergro Portal Settings"
 FREQUENCIES = ("Weekly", "Fortnightly")
 # What weekly and fortnightly mean: the monthly fee pays 4 visits a month, 48 a year (spec 019 Decision 13)
 VISITS_PER_MONTH = {"Weekly": 4, "Fortnightly": 2}
 PER_SQUARE_METRE = "Per m²"
+SLICED = "Sliced per m²"
 
 
 def get_band(area: float | None) -> str | None:
@@ -42,15 +45,36 @@ def get_area_price(grass_area: float | None, paving_area: float | None) -> dict:
 	"""The plans a lawn of this size can have and their prices, and weed control on the paving.
 
 	Empty plans mean the office quotes by hand (no grass, no rate or no band plan)."""
-	is_bands = is_band_pricing()
+	method = frappe.db.get_single_value(SETTINGS, "pricing_method")
 	plans = []
 	if flt(grass_area) > 0:
-		plans = get_band_plans(grass_area) if is_bands else get_square_metre_plans(grass_area)
+		plans = get_plans_for_method(method, grass_area)
 	return {
-		"method": "Bands" if is_bands else PER_SQUARE_METRE,
+		"method": method,
 		"plans": plans,
 		"weedControl": get_weed_control_price(paving_area),
 	}
+
+
+def get_plans_for_method(method: str, grass_area: float) -> list[dict]:
+	if method == "Bands":
+		return get_band_plans(grass_area)
+	return get_sliced_plans(grass_area) if method == SLICED else get_square_metre_plans(grass_area)
+
+
+def get_sliced_plans(grass_area: float) -> list[dict]:
+	"""The lawn alone, priced by slices, with the call-out minimum. Packages add more in offer_pricing."""
+	settings = frappe.db.get_singles_dict(SETTINGS)
+	rows = [row for row in area_rates.get_rate_rows() if row["measure"] == "Lawn"]
+	weekly = area_rates.get_sliced_amount(rows, grass_area)
+	uplift = 1 + flt(settings.get("fortnightly_uplift_percent")) / 100
+	plans = []
+	for frequency in FREQUENCIES:
+		per_visit = weekly * (uplift if frequency == "Fortnightly" else 1)
+		minimum = flt(settings.get(f"{frequency.lower()}_minimum_per_visit"))
+		if weekly > 0:
+			plans.append(make_plan_price(frequency, max(per_visit, minimum), VISITS_PER_MONTH[frequency]))
+	return plans
 
 
 def get_square_metre_plans(grass_area: float) -> list[dict]:
