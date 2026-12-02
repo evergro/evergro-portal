@@ -145,6 +145,8 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 78 | Sign-up makes the clean-up's Sales Order as Administrator for its insert and submit only | ERPNext's `get_item_details` checks Item read rights with no flag to skip them, and sign-up runs as Guest; every value is checked before | 029 Phase 3, `once_off_order.as_system_user` | Make the order in a background job |
 | 79 | The first visit days are two columns of buttons, the first chosen | One tap, all five days seen at once on a phone | 029 Phase 2, `SignUpFields.vue` | A select |
 | 80 | A verified drawing that now has no price for the signed package (a quote by hand) also makes a ToDo for the agent | The price cannot be compared, so a person must phone | 029 D10, `verified_price.check_subscription` | — |
+| 81 | The referral discount reads each line at `pricing.get_billed_rate`: the portal's price reader for a price-list plan, the plan cost for Fixed and Monthly Rate, else ERPNext's first Item Price read without its permission check | It is the rate the invoice bills since spec 028 (#57); ERPNext's `get_plan_rate` checks read permission on the plan, and a guest's sign-up runs the referral sync | 032 D6, Phase 1, `pricing.get_billed_rate` | Call ERPNext's `get_plan_rate` instead |
+| 82 | The patch sets `referral_item_group` only when it is empty; dev's value (Consumable, from the e2e seed) was changed by hand, and the e2e seed now moves its demo item into the set group instead of overwriting the setting | A group staff chose stays; the seed must not undo the setting on every run | 032 D7, `e2e_seed.seed_referrals` | Make the patch overwrite the group |
 
 ## Grill
 

@@ -4,6 +4,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, get_url, getdate, nowdate
 
+from portal.services import pricing
+
 SETTINGS = "Evergro Portal Settings"
 LIVE_SUBSCRIPTION_STATUSES = ("Active", "Past Due Date", "Unpaid")
 
@@ -148,13 +150,16 @@ def get_referral(customer: str) -> dict:
 
 
 def get_standard_visit_total(subscription) -> float:
-	"""What the standard visit costs on this subscription. Add-on lines are left out."""
+	"""What the standard visit costs on this subscription, at the rate the invoice bills, so a plan priced from the price
+	list (cost 0) counts too (spec 032 Decision 6). Add-on, beds and GreenCare lines are left out."""
 	item_group = frappe.db.get_single_value(SETTINGS, "referral_item_group")
+	on_date = subscription.current_invoice_start or nowdate()
 	total = 0.0
 	for line in subscription.plans:
-		plan = frappe.get_cached_doc("Subscription Plan", line.plan)
-		if frappe.db.get_value("Item", plan.item, "item_group") == item_group:
-			total += flt(plan.cost) * flt(line.qty)
+		item = frappe.db.get_value("Subscription Plan", line.plan, "item")
+		if frappe.db.get_value("Item", item, "item_group") == item_group:
+			rate = pricing.get_billed_rate(line.plan, line.qty, subscription.party, on_date)
+			total += rate * flt(line.qty)
 	return total
 
 

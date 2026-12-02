@@ -455,9 +455,10 @@ def seed_referrals(customer: str = "") -> None:
 	customer = customer or CUSTOMER
 	frappe.db.delete("Customer Referral", {"referrer": customer})
 	service = make_service_item(SERVICE)
-	frappe.db.set_single_value(
-		"Evergro Portal Settings", "referral_item_group", frappe.db.get_value("Item", service, "item_group")
-	)
+	# The demo plan is a standard visit, so it sits in the referral group staff set (spec 032 Decision 7)
+	group = frappe.db.get_single_value("Evergro Portal Settings", "referral_item_group")
+	if group:
+		frappe.db.set_value("Item", service, "item_group", group)
 	plan = make_plan(PLAN_NAME, service, 800)
 	friends = {}
 	for label, status in (("Active", "Active"), ("Paused", "Paused"), ("Pending", "Pending")):

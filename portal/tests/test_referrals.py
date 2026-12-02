@@ -278,6 +278,91 @@ class TestSyncDiscount(ReferralTestCase):
 		self.assertEqual(captured[0].discount_amount, 80)
 
 
+def make_price_list_plan(name: str, group: str, rate: float) -> str:
+	"""A plan priced from Standard Selling (spec 028), so its `cost` is 0, like the offer's sliced plans."""
+	item = make_service_item(f"{name} item")
+	frappe.db.set_value("Item", item, "item_group", group)
+	if not frappe.db.exists("Item Price", {"item_code": item, "price_list": "Standard Selling"}):
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": item,
+				"price_list": "Standard Selling",
+				"price_list_rate": rate,
+			}
+		).insert(ignore_permissions=True)
+	if not frappe.db.exists("Subscription Plan", name):
+		frappe.get_doc(
+			{
+				"doctype": "Subscription Plan",
+				"plan_name": name,
+				"item": item,
+				"price_determination": "Based On Price List",
+				"price_list": "Standard Selling",
+				"currency": "ZAR",
+				"billing_interval": "Month",
+				"billing_interval_count": 1,
+				"custom_visits_per_month": 4,
+			}
+		).insert(ignore_permissions=True)
+	return name
+
+
+class TestDiscountOnPriceListPlans(ReferralTestCase):
+	"""Spec 032 Phase 1: a sliced plan has cost 0, so the discount must read the rate the invoice bills."""
+
+	def test_ten_percent_of_the_lawn_and_paving_lines_only(self):
+		lawn = make_price_list_plan("Referral Sliced Lawn", self.group, 0.8)
+		paving = make_price_list_plan("Referral Sliced Paving", self.group, 0.1)
+		beds = make_price_list_plan("Referral Sliced Beds", self.other_group, 0.55)
+		subscription = frappe.get_doc("Subscription", make_subscription(self.referrer, lawn, qty=1200))
+		subscription.append("plans", {"plan": paving, "qty": 400})
+		subscription.append("plans", {"plan": beds, "qty": 800})
+		subscription.save(ignore_permissions=True)
+		friend = make_customer_with_login("ref-sliced@example.com", "Sliced Friend")
+		link_friend(self.referrer, friend)
+		make_subscription(friend, self.standard_plan)
+		pay_invoice(make_invoice(friend, days_ago=40, due_in=7))
+		referrals.sync_discount(self.referrer)
+		# 10% of (1,200 x R0.80 + 400 x R0.10) = R100; the beds' R440 is not counted
+		self.assertEqual(
+			frappe.db.get_value("Subscription", subscription.name, "additional_discount_amount"), 100
+		)
+
+
+class TestMoveStandardVisitItemsPatch(FrappeTestCase):
+	def test_twice_moves_each_item_once_and_leaves_an_item_staff_moved(self):
+		from portal.patches.move_standard_visit_items import execute
+		from portal.services import offer_catalogue
+
+		offer_catalogue.seed()
+		before = {code: frappe.db.get_value("Item", code, "item_group") for code in offer_catalogue.ESSENTIAL}
+		before_group = frappe.db.get_single_value(SETTINGS, "referral_item_group")
+		try:
+			for code in offer_catalogue.ESSENTIAL:
+				frappe.db.set_value("Item", code, "item_group", "Services")
+			frappe.db.set_value("Item", "MAT-WASTE", "item_group", "Consumable")
+			frappe.db.set_single_value(SETTINGS, "referral_item_group", None)
+			execute()
+			execute()
+			groups = {
+				code: frappe.db.get_value("Item", code, "item_group") for code in offer_catalogue.ESSENTIAL
+			}
+			self.assertEqual(groups.pop("MAT-WASTE"), "Consumable")
+			self.assertEqual(set(groups.values()), {"Maintenance Services"})
+			self.assertEqual(frappe.db.get_value("Item", "SVC-BEDS", "item_group"), "Services")
+			self.assertEqual(
+				frappe.db.get_single_value(SETTINGS, "referral_item_group"), "Maintenance Services"
+			)
+			frappe.db.set_single_value(SETTINGS, "referral_item_group", "Consumable")
+			execute()
+			self.assertEqual(frappe.db.get_single_value(SETTINGS, "referral_item_group"), "Consumable")
+		finally:
+			for code, group in before.items():
+				frappe.db.set_value("Item", code, "item_group", group)
+			frappe.db.set_single_value(SETTINGS, "referral_item_group", before_group)
+
+
 class TestReferralShape(ReferralTestCase):
 	def test_the_summary_has_the_keys_of_the_type(self):
 		from portal.tests.utils import get_type_keys

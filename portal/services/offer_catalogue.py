@@ -7,18 +7,20 @@ from portal.services import area_rates, offer_questions, offers, pricing
 
 SETTINGS = "Evergro Portal Settings"
 SERVICES = "Services"
+# Production's group for the weekly yard maintenance items; the referral discount covers this group (spec 032 Decision 7)
+MAINTENANCE = "Maintenance Services"
 SQUARE_METRE = "Square Meter"
 
-# code, name, unit, group (None: Services)
+# code, name, unit, group (None: Services). The standard visit is in Maintenance Services, so referrals discount it
 ITEMS = [
-	("SVC-LAWN-SM", "Lawn mowing, first 200 m²", SQUARE_METRE, None),
-	("SVC-LAWN-MED", "Lawn mowing, 200 to 600 m²", SQUARE_METRE, None),
-	("SVC-LAWN-LG", "Lawn mowing, 600 to 1,200 m²", SQUARE_METRE, None),
-	("SVC-LAWN-XL", "Lawn mowing, over 1,200 m²", SQUARE_METRE, None),
-	("SVC-PAVE", "Hard surface blowing", SQUARE_METRE, None),
+	("SVC-LAWN-SM", "Lawn mowing, first 200 m²", SQUARE_METRE, MAINTENANCE),
+	("SVC-LAWN-MED", "Lawn mowing, 200 to 600 m²", SQUARE_METRE, MAINTENANCE),
+	("SVC-LAWN-LG", "Lawn mowing, 600 to 1,200 m²", SQUARE_METRE, MAINTENANCE),
+	("SVC-LAWN-XL", "Lawn mowing, over 1,200 m²", SQUARE_METRE, MAINTENANCE),
+	("SVC-PAVE", "Hard surface blowing", SQUARE_METRE, MAINTENANCE),
 	("SVC-BEDS", "Garden bed turning and weeding", SQUARE_METRE, None),
 	("SVC-EDGE", "Hedge and brush trim", SQUARE_METRE, "Offer Add-ons"),
-	("MAT-WASTE", "Green waste up to 200 kg a visit", "Nos", None),
+	("MAT-WASTE", "Green waste up to 200 kg a visit", "Nos", MAINTENANCE),
 	("SVC-GREENCARE-SM", "GreenCare: fertiliser and aeration", "Nos", None),
 	("SVC-GREENCARE-MED", "GreenCare: fertiliser and aeration, medium lawn", "Nos", None),
 	("SVC-GREENCARE-LG", "GreenCare: fertiliser and aeration, large lawn", "Nos", None),
@@ -109,7 +111,7 @@ SPRING_DEALS = [
 
 
 def seed() -> None:
-	for group in ("Offer Packages", "Offer Add-ons"):
+	for group in ("Offer Packages", "Offer Add-ons", MAINTENANCE):
 		make_item_group(group)
 	make_uom(pricing.MONTH)
 	set_monthly_units()
@@ -155,6 +157,17 @@ def has_sales(code: str) -> bool:
 	return any(frappe.db.exists(doctype, {"item_code": code}) for doctype in SALES_ROWS) or bool(
 		frappe.db.exists("Subscription Plan", {"item": code})
 	)
+
+
+def move_standard_visit_items() -> None:
+	"""The mow, edge, blow and green waste items into Maintenance Services, only while they are still in Services, so
+	an item staff moved stays where they put it. The referral group is set when staff left it empty (spec 032)."""
+	make_item_group(MAINTENANCE)
+	for code in ESSENTIAL:
+		if frappe.db.get_value("Item", code, "item_group") == SERVICES:
+			frappe.db.set_value("Item", code, "item_group", MAINTENANCE)
+	if not frappe.db.get_single_value(SETTINGS, "referral_item_group"):
+		frappe.db.set_single_value(SETTINGS, "referral_item_group", MAINTENANCE)
 
 
 def make_item_group(name: str) -> None:

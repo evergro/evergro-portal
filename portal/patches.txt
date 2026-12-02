@@ -30,3 +30,4 @@ portal.patches.seed_offer_catalogue #2026-12-02 call-out item and monthly add-on
 portal.patches.fill_portal_settings_defaults #2026-12-02 first visit lead days
 portal.patches.seed_offer_subscription_plans
 portal.patches.fix_offer_terms_billing_day
+portal.patches.move_standard_visit_items
