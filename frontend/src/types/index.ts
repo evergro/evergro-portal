@@ -50,6 +50,8 @@ export interface HomeData {
   checklist: HomeChecklist;
   // Something is still to do and the customer has not closed the guide (remembered for that person)
   isGuideShown: boolean;
+  // Premium's birthday month, shown in the month before when the next invoice gets it (spec 033), else null
+  birthdayMonth: { month: string; percent: number } | null;
 }
 
 // What the customer has set up, true when done

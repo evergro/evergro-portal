@@ -4,6 +4,7 @@ import AppButton from "@/components/AppButton.vue";
 import AppCard from "@/components/AppCard.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import BeforeAfter from "@/components/BeforeAfter.vue";
+import BirthdayMonthCard from "./BirthdayMonthCard.vue";
 import MemberOfferDialog from "./MemberOfferDialog.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import { useDismissHomeGuide, useHome } from "@/data/useHome";
@@ -74,6 +75,8 @@ function dismissWelcome() {
     </AppCard>
 
     <MemberOfferDialog :is-blocked="isChecklistShown || !home.data" />
+
+    <BirthdayMonthCard :birthday-month="home.data?.birthdayMonth ?? null" />
 
     <AppCard v-if="notice" data-testid="visit-notice" class="mb-5 !border-accent/50 !bg-accent-soft">
       <div class="flex gap-3">

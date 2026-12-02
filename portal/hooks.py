@@ -389,6 +389,8 @@ doc_events["Sales Invoice"] = {
 	"before_validate": [
 		"portal.services.billing_day.apply_billing_day",
 		"portal.services.first_invoice_discount.apply_discounts",
+		# Premium's birthday month, combined with a first-invoice discount (spec 033 Decision 6)
+		"portal.services.birthday_month.apply_birthday_discount",
 	],
 	"after_insert": "portal.services.first_invoice_discount.clear_discounts",
 }

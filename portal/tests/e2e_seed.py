@@ -1076,7 +1076,8 @@ def seed_member_offer_plan() -> str:
 	campaign = frappe.get_doc("Campaign", {"custom_slug": "e2e-members-offer"})
 	campaign.custom_deals = []
 	campaign.append(
-		"custom_deals", {"deal_type": "Free add-on", "label": "A free poop scoop month", "item": MEMBER_OFFER_ADD_ON}
+		"custom_deals",
+		{"deal_type": "Free add-on", "label": "A free poop scoop month", "item": MEMBER_OFFER_ADD_ON},
 	)
 	campaign.save(ignore_permissions=True)
 	address = frappe.get_doc("Address", seed_property_price(verified=1))
@@ -1106,3 +1107,28 @@ def clear_member_offer_plan() -> None:
 	campaign.save(ignore_permissions=True)
 	end_referrer_sessions()
 	frappe.db.commit()
+
+
+def seed_birthday_month() -> str:
+	"""The member offer plan made Premium and seven months old, and the demo person's birthday next month, so Home shows
+	the birthday card (spec 033). The next invoice stays in the future, so the scheduler bills nothing early."""
+	subscription = seed_member_offer_plan()
+	doc = frappe.get_doc("Subscription", subscription)
+	for row in doc.plans:
+		if frappe.db.get_value("Subscription Plan", row.plan, "item") == "PKG-STANDARD":
+			premium = frappe.db.get_value(
+				"Subscription Plan", {"item": "PKG-PREMIUM", "custom_visits_per_month": 4}
+			)
+			frappe.db.set_value("Subscription Plan Detail", row.name, "plan", premium)
+	next_month = add_months(getdate(nowdate()), 1)
+	frappe.db.set_value("Subscription", subscription, "start_date", add_months(get_first_day(next_month), -7))
+	user = frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")
+	frappe.db.set_value("User", user, "birth_date", f"1988-{next_month.month:02d}-09")
+	frappe.db.commit()
+	return subscription
+
+
+def clear_birthday_month() -> None:
+	user = frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")
+	frappe.db.set_value("User", user, "birth_date", None)
+	clear_member_offer_plan()
