@@ -1,7 +1,7 @@
 # Zones in daily use
 
 Date: 2026-12-02
-Status: **Draft.** Follows spec 021 (Phase 1 done). Serves build order item 17f (re-zone existing customers).
+Status: **Building.** Follows spec 021 (Phase 1 done). Serves build order item 17f (re-zone existing customers).
 
 ## Problem
 
@@ -80,3 +80,5 @@ None blocking. Assumed: Decisions 4 (7 days' notice) and 5 (only untouched visit
 ## Progress
 
 - 2026-12-02: Spec written. Carries spec 021's follow-up and order item 17f's portal part.
+- 2026-12-02: Phase 0 facts. Production was not reachable for this agent (SSH not permitted); the facts of `decisions-2026-12-02.md` stand: 27 of 27 subscriptions have a service address, Address has no pin fields there (spec 019 not deployed), 0 Service Visits. Dev: Demo Tuesday zone serves one property (the demo customer's), E2E offer zone one sign-up.
+- 2026-12-02: Phases 1 and 2 built. `services/zone_properties.py` (rows, zone counts, pins), the Script Report **Properties by zone** (filters zone, no pin, no zone; the zone counts as the report summary, red when a zone has more properties than its capacity a day), `portal.api.portal.get_route_zone_pins(zone)` (Sales User, Sales Manager, System Manager; points only, no names), `MeasureEditor` `dots`, and the pins and counts on the Route Zone map. Changed from the plan: served properties are dark green dots, not green, because the zone itself is drawn in lawn green (decisions #104); the counts sit at the left of the map's tool row. Tests: `test_properties_by_zone.py` (6), Vitest `editor.test.ts` (dots), Playwright `route-zone-pins.spec.ts` (a staff session, because the walk-through staff user has no password; `route-zone-map.spec.ts` still needs `E2E_STAFF_*`). Screenshot `properties-by-zone-desk-light.webp` (filtered on the demo zone so no real customer shows); guide `docs/guides/re-zone-customers.md`. Known: the demo zone's area label sits over its one dot at the default zoom; zoom in to see it. The maps-have-search list needs no change: no new map, the Route Zone map already has search.

@@ -1137,3 +1137,36 @@ def clear_birthday_month() -> None:
 	user = frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")
 	frappe.db.set_value("User", user, "birth_date", None)
 	clear_member_offer_plan()
+
+
+STAFF_USER = "walkthrough-staff@example.com"
+
+
+def make_staff_session() -> str:
+	"""A Desk session for the walk-through staff user, who has no password; `end_staff_sessions` removes it."""
+	from frappe.auth import CookieManager
+	from frappe.sessions import Session
+	from werkzeug.test import EnvironBuilder
+	from werkzeug.wrappers import Request
+
+	frappe.local.request = Request(EnvironBuilder().get_environ())
+	frappe.local.request_ip = "127.0.0.1"
+	frappe.local.cookie_manager = CookieManager()
+	session = Session(STAFF_USER, resume=False, full_name="", user_type="System User")
+	frappe.db.commit()
+	return session.sid
+
+
+def end_staff_sessions() -> None:
+	frappe.db.delete("Sessions", {"user": STAFF_USER})
+	frappe.db.commit()
+
+
+def get_zone_pin_counts(zone: str = "Demo Tuesday zone") -> str:
+	"""The counts the zone map should show under the map (spec 034), worked out on the server."""
+	from portal.services import zone_properties
+
+	frappe.set_user("Administrator")
+	pins = zone_properties.get_pins(zone)
+	count = len(pins["properties"])
+	return f"{count} {'property' if count == 1 else 'properties'} · {len(pins['waiting'])} waiting"

@@ -1,0 +1,93 @@
+"""Properties by zone and the pins on the zone map (spec 034 Phases 1 and 2)."""
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, nowdate
+
+from portal.api import portal as portal_api
+from portal.evergro.report.properties_by_zone import properties_by_zone
+from portal.tests.test_route_zones import SQUARE, make_zone
+from portal.tests.utils import make_customer_with_login
+from portal.tests.visit_utils import make_address, make_plan, make_service_item, make_subscription, make_visit
+
+ITEM = "Zone Report Lawn"
+
+
+class TestPropertiesByZone(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.email = "zone-report@example.com"
+		cls.customer = make_customer_with_login(cls.email, "Zone Report")
+		make_service_item(ITEM, target_rate=200)
+		cls.plan = make_plan("Zone report weekly", ITEM, 800, 4)
+
+	def setUp(self):
+		frappe.db.delete("Route Zone")
+		self.zone = make_zone(
+			f"Report square {frappe.generate_hash(length=5)}", SQUARE, weekday="Tuesday", capacity_per_day=1
+		)
+		self.pinned = self.make_property("1 Pin Road", self.zone, pin=True)
+		self.unpinned = self.make_property("2 No Pin Road", None, pin=False)
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def make_property(self, line, zone, pin, status="Active"):
+		address = make_address(self.customer, line=line, address_type="Shipping")
+		values = {"custom_route_zone": zone}
+		if pin:
+			values.update({"custom_latitude": -26.205, "custom_longitude": 28.005})
+		frappe.db.set_value("Address", address, values)
+		subscription = make_subscription(self.customer, self.plan, service_address=address)
+		frappe.db.set_value("Subscription", subscription, "status", status)
+		return {"address": address, "subscription": subscription}
+
+	def run_report(self, **filters):
+		_columns, rows, _message, _chart, summary = properties_by_zone.execute(filters)
+		return {row["address"]: row for row in rows}, summary
+
+	def test_a_property_without_a_pin_shows_with_the_no_pin_filter(self):
+		rows, _summary = self.run_report(no_pin=1)
+		self.assertIn(self.unpinned["address"], rows)
+		self.assertNotIn(self.pinned["address"], rows)
+		rows, _summary = self.run_report(no_zone=1)
+		self.assertEqual(rows[self.unpinned["address"]]["zone"], None)
+
+	def test_a_property_in_a_zone_shows_its_weekday_and_next_visit(self):
+		visit = make_visit(
+			self.customer,
+			self.pinned["address"],
+			subscription=self.pinned["subscription"],
+			scheduled_date=add_days(nowdate(), 3),
+			status="Upcoming",
+		)
+		row = self.run_report(zone=self.zone)[0][self.pinned["address"]]
+		self.assertEqual((row["weekday"], row["has_pin"], row["visits_per_month"]), ("Tuesday", 1, 4))
+		self.assertEqual(str(row["next_visit"]), str(visit.scheduled_date))
+
+	def test_a_cancelled_subscription_is_left_out(self):
+		cancelled = self.make_property("3 Gone Road", self.zone, pin=True, status="Cancelled")
+		self.assertNotIn(cancelled["address"], self.run_report()[0])
+
+	def test_the_footer_counts_each_zone_against_its_capacity(self):
+		self.make_property("4 Second Road", self.zone, pin=True)
+		_rows, summary = self.run_report()
+		row = next(row for row in summary if row["label"].startswith(self.zone))
+		self.assertEqual(row["value"], "2 properties, 1 a day")
+		self.assertEqual(row["indicator"], "Red")
+
+	def test_the_pins_are_of_one_zone_only(self):
+		other = make_zone(
+			"Report other", [{"lat": p["lat"] - 1, "lng": p["lng"]} for p in SQUARE], weekday="Friday"
+		)
+		elsewhere = self.make_property("5 Far Road", other, pin=True)
+		frappe.db.set_value("Address", elsewhere["address"], "custom_latitude", -27.205)
+		pins = portal_api.get_route_zone_pins(self.zone)
+		self.assertEqual(pins["properties"], [{"lat": -26.205, "lng": 28.005}])
+		self.assertIsInstance(pins["waiting"], list)
+
+	def test_a_customer_gets_no_pins(self):
+		frappe.set_user(self.email)
+		with self.assertRaises(frappe.PermissionError):
+			portal_api.get_route_zone_pins(self.zone)

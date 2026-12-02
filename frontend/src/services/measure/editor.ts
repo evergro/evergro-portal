@@ -1,4 +1,4 @@
-import { MEASURE_INK, MEASURE_PALETTE, OUTLINE_INK } from "./palette";
+import { DOT_INK, MEASURE_INK, MEASURE_PALETTE, OUTLINE_INK } from "./palette";
 import { formatSquareMetres, getCentre, getDistance, getPathArea, getTotals, isClosable, MAXIMUM_POINTS, type LatLngLiteral, type MeasureShape, type MeasureTotals, type MeasureType } from "./shapes";
 
 // The drawing on the map, the same in the portal and on the Address form in Desk. It holds no UI of its own:
@@ -28,10 +28,14 @@ export type EditorState = {
 // A shape shown for reference only (another Route Zone): faint, never clickable, with a text label
 export type MapOutline = { path: LatLngLiteral[]; label: string };
 
+// A point shown for reference only (a property or a waitlisted lead on the zone map): a small dot, never clickable
+export type MapDot = { position: LatLngLiteral; kind: "property" | "waiting" };
+
 export type EditorOptions = {
   centre: LatLngLiteral;
   shapes: MeasureShape[];
   outlines?: MapOutline[];
+  dots?: MapDot[];
   pin?: LatLngLiteral | null;
   isReadOnly?: boolean;
   // A click on the map adds a point. Off on touch screens, where Add point does it, so moving the map never adds a point.
@@ -53,6 +57,7 @@ export class MeasureEditor {
   private isPinMovable = false;
   private pointer: LatLngLiteral | null = null;
   private outlines: { polygon: any; label: any }[] = [];
+  private dots: any[] = [];
   private Label: any;
 
   constructor(
@@ -65,6 +70,7 @@ export class MeasureEditor {
     this.map = new maps.Map(element, { center: options.centre, zoom: 20, mapTypeId: "satellite", tilt: 0, disableDefaultUI: true, gestureHandling: "greedy", clickableIcons: false, keyboardShortcuts: false });
     if (options.pin) this.placePin(options.pin);
     options.outlines?.forEach((outline) => this.addOutline(outline));
+    options.dots?.forEach((dot) => this.addDot(dot));
     options.shapes.forEach((shape) => this.addShape(shape.type, shape.path));
     if (!options.isReadOnly) this.map.addListener("click", (event: any) => this.tap(event.latLng.toJSON()));
     this.map.addListener("center_changed", () => this.followCentre());
@@ -230,6 +236,7 @@ export class MeasureEditor {
       outline.polygon.setMap(null);
       outline.label.setMap(null);
     });
+    this.dots.forEach((dot) => dot.setMap(null));
     this.pin?.setMap(null);
     this.maps.event.clearInstanceListeners(this.map);
   }
@@ -298,6 +305,11 @@ export class MeasureEditor {
     const note = new this.Label(this.map, null);
     note.showNote(getCentre(path), label);
     this.outlines.push({ polygon, label: note });
+  }
+
+  private addDot({ position, kind }: MapDot) {
+    const icon = { path: this.maps.SymbolPath.CIRCLE, scale: 6, fillColor: DOT_INK[kind], fillOpacity: 1, strokeColor: DOT_INK.ring, strokeWeight: 2 };
+    this.dots.push(new this.maps.Marker({ map: this.map, position, icon, clickable: false, zIndex: 900 }));
   }
 
   private startDrawing(): Drawing {
