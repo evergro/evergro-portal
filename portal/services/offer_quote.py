@@ -56,6 +56,7 @@ def get_quote(slug: str, answers: dict, shapes, pin: dict) -> dict:
 		"areas": {name.lower(): area for name, area in areas.items()},
 		"packages": packages,
 		"recommendedId": get_recommended_id(packages, effects["packages"]),
+		"reasons": effects["reasons"],
 		"upsells": get_upsells(packages, areas, frequency),
 		"addOns": get_add_ons(effects["addOns"]),
 		"deals": get_deals(campaign, answers),
@@ -148,7 +149,12 @@ def submit_request(slug: str, details: dict, selection: dict) -> dict:
 		frappe.throw(_("We cannot take your details right now. Please phone us."))
 	assert_terms_accepted(slug, selection)
 	friend = referral_signup.get_valid_details(
-		{**details, "frequency": selection.get("frequency") or "Weekly"}
+		{
+			**details,
+			"city": details.get("city") or "",
+			"postal_code": details.get("postal_code") or "",
+			"frequency": selection.get("frequency") or "Weekly",
+		}
 	)
 	quote = get_quote(
 		slug, selection.get("answers") or {}, selection.get("shapes"), selection.get("pin") or {}
@@ -166,7 +172,8 @@ def get_note(slug: str, friend: dict, selection: dict, quote: dict, birthday: st
 	lines = [
 		f"Offer: {slug}",
 		f"Outcome: {quote['outcome']}",
-		f"Address: {friend['address']}, {friend['suburb']}",
+		get_address_line(friend),
+		get_answer_lines(slug, selection),
 		f"Pin: {selection['pin'].get('lat')}, {selection['pin'].get('lng')}" if selection.get("pin") else "",
 		f"Areas m2: {quote.get('areas', 'not worked out')}",
 		get_package_line(package),
@@ -175,6 +182,24 @@ def get_note(slug: str, friend: dict, selection: dict, quote: dict, birthday: st
 		f"Consent given {now_datetime():%Y-%m-%d %H:%M}: {CONSENT_TEXT}",
 	]
 	return "".join(f"<p>{escape_html(str(line))}</p>" for line in lines if line)
+
+
+def get_address_line(friend: dict) -> str:
+	place = ", ".join(part for part in (friend["address"], friend["suburb"], friend.get("city")) if part)
+	return f"Address: {place} {friend.get('postal_code') or ''}".strip()
+
+
+def get_answer_lines(slug: str, selection: dict) -> str:
+	"""What the visitor told us, in their own words, so the crew and the office read the same story."""
+	answers = get_clean_answers(selection.get("answers") or {})
+	lines = []
+	for question in offer_flow.get_questions(offer_flow.get_campaign_name(slug)):
+		picked = next(
+			(row for row in question["answers"] if row["key"] == answers.get(question["key"])), None
+		)
+		if picked:
+			lines.append(f"{question['title']} {picked['label']}")
+	return "; ".join(lines) and "Answers: " + "; ".join(lines)
 
 
 def get_package_line(package: dict | None) -> str:

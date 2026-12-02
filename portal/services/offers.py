@@ -1,12 +1,13 @@
 """The public offer page of a Campaign (spec 024)."""
 
 import hashlib
+import re
 import secrets
 
+import bleach
 import frappe
 from frappe import _
 from frappe.utils import fmt_money, getdate, nowdate
-from frappe.utils.html_utils import clean_html
 
 FIELDS = (
 	"name",
@@ -25,6 +26,9 @@ FIELDS = (
 	"custom_referral_percent",
 )
 
+
+TERMS_TAGS = ["h2", "h3", "h4", "p", "br", "ul", "ol", "li", "b", "strong", "i", "em", "a"]
+TERMS_LINK = re.compile(r"(https?://|mailto:|tel:)", re.IGNORECASE)
 
 # The neutral flow behind "Get your price without the offer": a Campaign with the same questions and no deals
 EXISTING_CLIENTS = "Existing clients"
@@ -45,7 +49,7 @@ def get_offer(slug: str) -> dict:
 	slug = (slug or "").strip()
 	name = find_campaign_name(slug)
 	campaign = frappe.db.get_value("Campaign", name, FIELDS, as_dict=True) if name else None
-	if not campaign or not is_running(campaign):
+	if not campaign or (slug != STANDARD_SLUG and not is_running(campaign)):
 		return {"slug": slug, "isActive": False}
 	if campaign.custom_audience == EXISTING_CLIENTS:
 		# Only the fact that it is for members: a guest learns nothing else (no name, text or reward)
@@ -60,10 +64,18 @@ def get_offer(slug: str) -> dict:
 		"callToAction": campaign.custom_call_to_action or _("Get my price"),
 		"terms": get_terms(campaign.custom_terms),
 		"termsVersion": get_terms_version(campaign.custom_terms),
-		"rewardLabel": get_campaign_reward_label(campaign),
+		# The standard page is the business's own prices: no reward and no dates, whatever the Campaign holds
+		"rewardLabel": None if slug == STANDARD_SLUG else get_campaign_reward_label(campaign),
 		"packages": get_packages(),
-		"endsOn": str(campaign.custom_end_date) if campaign.custom_end_date else None,
+		"endsOn": str(campaign.custom_end_date)
+		if campaign.custom_end_date and slug != STANDARD_SLUG
+		else None,
 	}
+
+
+def is_live_page(slug: str) -> bool:
+	"""Whether /offer/<slug> shows a page. Unknown, ended, future and draft addresses all answer no, and the visitor lands on standard."""
+	return bool(get_offer(slug)["isActive"])
 
 
 def get_packages() -> list[dict]:
@@ -119,9 +131,14 @@ def set_slug(campaign, method=None) -> None:
 		campaign.custom_slug = generate_slug()
 
 
+def is_safe_link(tag: str, name: str, value: str) -> bool:
+	"""bleach lets some odd schemes such as `javascript:1` through its protocol list, so links are matched here."""
+	return name == "href" and bool(TERMS_LINK.match(value.strip()))
+
+
 def get_terms(html: str | None) -> str:
 	"""The terms as safe HTML: scripts, styles and event handlers are removed before a guest's browser sees them."""
-	return clean_html(html) if html else ""
+	return bleach.clean(html, tags=TERMS_TAGS, attributes={"a": is_safe_link}, strip=True) if html else ""
 
 
 def get_terms_version(html: str | None) -> str | None:

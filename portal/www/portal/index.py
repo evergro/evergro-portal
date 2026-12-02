@@ -4,6 +4,8 @@ import os
 import frappe
 from frappe import _
 
+from portal.services import offers
+
 no_cache = 1
 
 
@@ -17,8 +19,19 @@ def get_context(context):
 		frappe.local.flags.redirect_location = f"/login?redirect-to={path}"
 		raise frappe.Redirect
 
+	redirect_to_standard_offer(path)
 	context.boot = get_boot()
 	context.js_file, context.css_files = get_built_files()
+
+
+def redirect_to_standard_offer(path: str) -> None:
+	"""An offer address that is not running goes to the standard page, the same as the browser does (spec 025)."""
+	parts = path.strip("/").split("/")
+	if len(parts) < 2 or parts[0] != "offer" or parts[1] == offers.STANDARD_SLUG:
+		return
+	if not offers.is_live_page(parts[1]):
+		frappe.local.flags.redirect_location = "/".join(["", "offer", offers.STANDARD_SLUG, *parts[2:]])
+		raise frappe.Redirect
 
 
 def get_built_files():

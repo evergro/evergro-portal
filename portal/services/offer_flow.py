@@ -33,6 +33,9 @@ def get_questions(campaign: str) -> list[dict]:
 			"answer_key",
 			"answer_label",
 			"answer_hint",
+			"answer_reply",
+			"lead_in",
+			"image",
 			"effect",
 			"effect_value",
 		],
@@ -42,13 +45,21 @@ def get_questions(campaign: str) -> list[dict]:
 	for row in rows:
 		question = questions.setdefault(
 			row.question_key,
-			{"key": row.question_key, "title": row.question, "why": row.why or "", "answers": []},
+			{
+				"key": row.question_key,
+				"title": row.question,
+				"why": row.why or "",
+				"leadIn": row.lead_in or "",
+				"image": offers.get_public_image(row.image),
+				"answers": [],
+			},
 		)
 		question["answers"].append(
 			{
 				"key": row.answer_key,
 				"label": row.answer_label,
 				"hint": row.answer_hint or "",
+				"reply": row.answer_reply or "",
 				"measure": row.effect_value if row.effect == "Ask to measure" else None,
 			}
 		)
@@ -57,16 +68,18 @@ def get_questions(campaign: str) -> list[dict]:
 
 def get_effects(campaign: str, answers: dict) -> dict:
 	"""What the visitor's answers do. An answer that is not one of the campaign's is ignored."""
-	effects = {"packages": [], "addOns": [], "frequency": None, "measures": []}
+	effects = {"packages": [], "addOns": [], "frequency": None, "measures": [], "reasons": []}
 	rows = frappe.get_all(
 		"Campaign Question",
 		filters={"parent": campaign, "parenttype": "Campaign"},
-		fields=["question_key", "answer_key", "effect", "effect_value"],
+		fields=["question_key", "answer_key", "effect", "effect_value", "reason"],
 		order_by="idx",
 	)
 	for row in rows:
 		if answers.get(row.question_key) != row.answer_key:
 			continue
+		if row.reason:
+			effects["reasons"].append(row.reason)
 		if row.effect == "Suggest package":
 			effects["packages"].append(row.effect_value)
 		elif row.effect == "Add add-on":

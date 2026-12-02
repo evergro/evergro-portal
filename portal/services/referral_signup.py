@@ -58,9 +58,22 @@ def get_valid_details(details: dict) -> dict:
 		frappe.throw(_("Enter a valid email address."), InvalidReferralDetails)
 	if not friend["address"] or not friend["suburb"]:
 		frappe.throw(_("Please give your street address and suburb."), InvalidReferralDetails)
+	validate_place(details, friend)
 	if friend["frequency"] not in FREQUENCIES:
 		frappe.throw(_("Choose weekly or fortnightly."), InvalidReferralDetails)
 	return friend
+
+
+def validate_place(details: dict, friend: dict) -> None:
+	"""The offer flow also asks for city and a South African postal code (4 digits). Referrals do not send them."""
+	if "city" not in details and "postal_code" not in details:
+		return
+	friend["city"] = (details.get("city") or "").strip()
+	friend["postal_code"] = (details.get("postal_code") or "").strip()
+	if not friend["city"] or len(friend["city"]) > MAX_TEXT_LENGTH:
+		frappe.throw(_("Please give your city."), InvalidReferralDetails)
+	if not re.fullmatch(r"\d{4}", friend["postal_code"]):
+		frappe.throw(_("Enter a 4 digit postal code, like 2196."), InvalidReferralDetails)
 
 
 def find_lead(friend: dict) -> str | None:

@@ -2,6 +2,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
+from portal.services import offers
 from portal.services.offers import get_campaign_reward_label, get_offer, get_reward_label
 from portal.tests.utils import get_type_keys
 
@@ -74,3 +75,45 @@ class TestReferralReward(FrappeTestCase):
 			custom_reward_type="Discount %", custom_referral_percent=10, custom_reward_value=25
 		)
 		self.assertEqual(get_campaign_reward_label(campaign), "25% off")
+
+
+class TestStandardPage(FrappeTestCase):
+	def test_standard_is_a_public_page_with_no_reward_dates_or_deal(self):
+		from portal.services import offer_catalogue
+
+		offer_catalogue.seed_standard_prices()
+		name = frappe.db.get_value("Campaign", {"campaign_name": offers.STANDARD_NAME})
+		frappe.db.set_value(
+			"Campaign",
+			name,
+			{"custom_reward_type": "Discount %", "custom_reward_value": 10, "custom_end_date": "2020-01-01"},
+		)
+		offer = offers.get_offer("standard")
+		self.assertTrue(offer["isActive"])
+		self.assertIsNone(offer["rewardLabel"])
+		self.assertIsNone(offer["endsOn"])
+		self.assertIn("<h3>", offer["terms"])
+		self.assertNotIn("first cut", offer["terms"].lower())
+
+	def test_an_unknown_or_ended_address_is_not_a_live_page(self):
+		self.assertFalse(offers.is_live_page("no-such-offer"))
+		self.assertFalse(offers.is_live_page(""))
+
+	def test_terms_keep_headings_and_drop_scripts_and_bad_links(self):
+		html = offers.get_terms('<h3>A</h3><script>x()</script><a href="javascript:1" onclick="y()">l</a>')
+		self.assertIn("<h3>A</h3>", html)
+		self.assertNotIn("script", html.replace("x()", ""))
+		self.assertNotIn("javascript", html)
+		self.assertNotIn("onclick", html)
+
+	def test_the_server_sends_a_dead_offer_address_to_standard(self):
+		from portal.www.portal.index import redirect_to_standard_offer
+
+		with self.assertRaises(frappe.Redirect):
+			redirect_to_standard_offer("/offer/no-such-offer")
+		self.assertEqual(frappe.local.flags.redirect_location, "/offer/standard")
+		with self.assertRaises(frappe.Redirect):
+			redirect_to_standard_offer("/offer/no-such-offer/address")
+		self.assertEqual(frappe.local.flags.redirect_location, "/offer/standard/address")
+		redirect_to_standard_offer("/offer/standard")
+		redirect_to_standard_offer("/portal/home")

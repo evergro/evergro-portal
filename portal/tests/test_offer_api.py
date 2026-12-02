@@ -26,6 +26,8 @@ DETAILS = {
 	"email": "nomsa-offer@example.com",
 	"address": "4 Jacaranda Street",
 	"suburb": "Rosebank",
+	"city": "Johannesburg",
+	"postal_code": "2196",
 	"consent": 1,
 }
 
@@ -187,6 +189,17 @@ class TestRequest(OfferTestCase):
 		self.assertEqual(
 			frappe.db.count("FCRM Note", {"reference_docname": lead, "title": ["like", "Terms accepted%"]}), 2
 		)
+
+	def test_city_and_a_four_digit_postal_code_are_required(self):
+		for bad in ({"city": ""}, {"postal_code": ""}, {"postal_code": "21960"}, {"postal_code": "21a6"}):
+			with self.assertRaises(frappe.ValidationError):
+				self.submit(details={**DETAILS, **bad})
+		self.submit()
+		lead = frappe.db.get_value("CRM Lead", {"email": DETAILS["email"]})
+		note = frappe.get_all(
+			"FCRM Note", filters={"reference_docname": lead, "title": ["like", "Offer:%"]}, fields=["content"]
+		)[0]
+		self.assertIn("Johannesburg 2196", note.content)
 
 	def selection(self, **changes):
 		return {
