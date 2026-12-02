@@ -1105,6 +1105,11 @@ def clear_member_offer_plan() -> None:
 	campaign = frappe.get_doc("Campaign", {"custom_slug": "e2e-members-offer"})
 	campaign.custom_deals = []
 	campaign.save(ignore_permissions=True)
+	# Answered, so the popup does not cover Home in the other tests
+	from portal.services import member_offers
+
+	user = frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")
+	frappe.defaults.set_user_default(member_offers.get_answer_key(campaign.name), "dismissed", user)
 	end_referrer_sessions()
 	frappe.db.commit()
 
