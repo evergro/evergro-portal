@@ -61,6 +61,58 @@ test('a guest answers the questions, sees priced packages and asks for the offer
   await expect(page.getByTestId('offer-done')).toBeVisible()
 })
 
+// Spec 026: a natural conversation, then one recommended package with the visitor's reasons and the others beside it
+test('the conversation leads to Standard for drawn beds, and the visitor can pick another package', async ({ page }) => {
+  await page.goto('/offer/e2e-conversation/address')
+  await page.evaluate(() => sessionStorage.removeItem('evergro-offer-flow'))
+  await page.goto('/offer/e2e-conversation/address')
+  await page.getByTestId('offer-street').fill('12 Acacia Road')
+  await page.getByTestId('offer-suburb').fill('Rosebank')
+  await page.getByTestId('offer-city').fill('Johannesburg')
+  await page.getByTestId('offer-postal-code').fill('2196')
+  await page.getByTestId('offer-address-next').click()
+  await expect(page.getByTestId('offer-question')).toHaveText('What do you mostly use your garden for?')
+  const answers = ['goal-simple', 'today-self', 'lastcut-recent', 'bother-time', 'home-none', 'look-sharp', 'access-open', 'wow-done']
+  for (const answer of answers) {
+    const button = page.getByTestId(`offer-answer-${answer}`)
+    await expect(button).toBeVisible()
+    if (answer === 'look-sharp') await expect(button).toHaveText('Always sharp')
+    await button.click()
+    if (answer === 'look-sharp') await expect(page.getByTestId('offer-reply')).toContainText('every week')
+  }
+  await expect(page).toHaveURL(/\/offer\/e2e-conversation\/measure/)
+
+  await page.evaluate((shapes) => {
+    const state = JSON.parse(sessionStorage.getItem('evergro-offer-flow')!)
+    sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ ...state, shapes, pin: { lat: -26.205, lng: 28.005 } }))
+  }, [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }, { type: 'beds', path: rectangle(-26.2052, 28.005, 8, 10) }])
+  await page.goto('/offer/e2e-conversation/plan')
+  await expect(page.getByTestId('offer-plan-heading')).toHaveText('We recommend Standard.')
+  const standard = page.getByTestId('offer-package-PKG-STANDARD')
+  await expect(standard).toHaveAttribute('aria-checked', 'true')
+  await expect(standard.getByTestId('offer-recommended-badge')).toBeVisible()
+  await expect(standard.getByTestId('offer-reasons')).toContainText('of garden beds, so Standard looks after them')
+  await expect(standard.getByTestId('offer-reasons')).toContainText('always sharp, so we come every week')
+  await expect(standard.getByTestId('offer-package-measured')).toContainText('garden beds 80 m²')
+  await expect(page.getByTestId('offer-plan')).toContainText('No VAT is added')
+  await expect(page.getByTestId('offer-upsell-weekly')).toHaveCount(0)
+  await page.getByTestId('offer-package-PKG-PREMIUM').click()
+  await expect(page.getByTestId('offer-package-PKG-PREMIUM')).toHaveAttribute('aria-checked', 'true')
+  await page.getByTestId('offer-plan-next').click()
+  await expect(page).toHaveURL(/\/offer\/e2e-conversation\/details/)
+})
+
+test('a visitor who is fine with a little growth can choose every week on the plan', async ({ page }) => {
+  await page.goto('/offer/e2e-conversation/address')
+  await page.evaluate((shapes) => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'e2e-conversation', street: '1 Oak Road', suburb: 'Rosebank', city: 'Johannesburg', postalCode: '2196', answers: { look: 'relaxed' }, shapes, pin: { lat: -26.205, lng: 28.005 } })), [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }])
+  await page.goto('/offer/e2e-conversation/plan')
+  await expect(page.getByTestId('offer-plan')).toContainText('fortnightly plan')
+  await page.getByTestId('offer-weekly-instead').click()
+  await expect(page.getByTestId('offer-plan')).toContainText('weekly plan')
+  await expect(page.getByTestId('offer-upsell-weekly')).toHaveCount(0)
+  await expect(page.getByTestId('offer-package-PKG-ESSENTIAL')).toContainText('4 visits a month')
+})
+
 test('a pin outside every zone goes to the waitlist', async ({ page }) => {
   await page.goto('/offer/e2e-offer/address')
   await page.evaluate((shapes) => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'e2e-offer', street: '1 Far Road', suburb: 'Nowhere', shapes, pin: { lat: -26.5, lng: 28.5 } })), [{ type: 'grass', path: rectangle(-26.5, 28.5, 28, 25) }])

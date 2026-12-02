@@ -40,6 +40,8 @@ function advance() {
 function choose(key: string) {
   window.clearTimeout(timer);
   state.answers[question.value.key] = key;
+  // A new answer may change how often we come, so the plan's own choice starts again
+  state.frequency = "";
   // The friendly reply, or "Got it", stays long enough to read before the next question comes
   timer = window.setTimeout(advance, picked.value?.reply ? REPLY_MS : ACKNOWLEDGE_MS);
 }

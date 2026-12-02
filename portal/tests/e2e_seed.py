@@ -907,4 +907,24 @@ def seed_offer_flow():
 					},
 				)
 		campaign.save(ignore_permissions=True)
+	seed_conversation_offer()
 	frappe.db.commit()
+
+
+def seed_conversation_offer():
+	"""/offer/e2e-conversation with the seeded conversation and no terms (spec 026). Safe to run twice."""
+	from portal.services import offer_questions
+
+	name = frappe.db.get_value("Campaign", {"custom_slug": "e2e-conversation"})
+	doc = frappe.get_doc("Campaign", name) if name else frappe.new_doc("Campaign")
+	doc.update(
+		{
+			"campaign_name": "E2E conversation",
+			"naming_series": "SAL-CAM-.YYYY.-",
+			"custom_slug": "e2e-conversation",
+			"custom_headline": "Your lawn, priced",
+			"custom_end_date": add_days(nowdate(), 30),
+		}
+	)
+	doc.set("custom_questions", offer_questions.get_rows())
+	doc.save(ignore_permissions=True)

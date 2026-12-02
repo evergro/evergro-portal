@@ -18,8 +18,9 @@ export async function fetchGuestMapKey(): Promise<string> {
   return (await resource.fetch())!.apiKey;
 }
 
-export const getQuoteParams = (slug: string, answers: Record<string, string>, shapes: MeasureShape[], pin: { lat: number; lng: number }) => ({
+export const getQuoteParams = (slug: string, answers: Record<string, string>, shapes: MeasureShape[], pin: { lat: number; lng: number }, frequency = "") => ({
   slug,
+  frequency: frequency || undefined,
   answers: JSON.stringify(answers),
   shapes: JSON.stringify(shapes),
   latitude: pin.lat,

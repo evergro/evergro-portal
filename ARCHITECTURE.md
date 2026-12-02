@@ -232,8 +232,10 @@ portal/
 │   │       ├── offer-members-tablet-dark.webp
 │   │       ├── offer-members-tablet-light.webp
 │   │       ├── offer-phone-light.webp
-│   │       ├── offer-plan-phone-dark.webp
-│   │       ├── offer-plan-phone-light.webp
+│   │       ├── offer-plan-recommended-laptop-dark.webp
+│   │       ├── offer-plan-recommended-laptop-light.webp
+│   │       ├── offer-plan-recommended-phone-dark.webp
+│   │       ├── offer-plan-recommended-phone-light.webp
 │   │       ├── offer-question-desktop-dark.webp
 │   │       ├── offer-question-desktop-light.webp
 │   │       ├── offer-question-phone-dark.webp
@@ -490,6 +492,7 @@ portal/
 │   │   ├── remove_campaign_customer_group_reward.py
 │   │   ├── remove_referral_base_url.py
 │   │   ├── replace_guessable_offer_slugs.py
+│   │   ├── rewrite_offer_questions_as_conversation.py
 │   │   ├── seed_offer_catalogue.py
 │   │   ├── seed_spring_special_questions.py
 │   │   ├── seed_spring_special_terms.py
@@ -525,6 +528,7 @@ portal/
 │   │   ├── offer_catalogue.py
 │   │   ├── offer_flow.py
 │   │   ├── offer_pricing.py
+│   │   ├── offer_questions.py
 │   │   ├── offer_quote.py
 │   │   ├── offers.py
 │   │   ├── password.py

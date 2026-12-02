@@ -112,6 +112,11 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 45 | The Desk maps (map key, zone outlines) are open to Sales User, Sales Manager and System Manager | Sales Manager is the role that writes Route Zones; before, a Sales Manager without Sales User got no map key | 030 Phase 2, `property_location.DESK_MAP_ROLES` | Edit the set |
 | 46 | A refused search writes one console line per refused service (Places API (New), Geocoding API), at most two | When only Places is refused, search still works through geocoding but the key should still be fixed; one line per service names the exact API | 030 D5, `places.ts` | Log only when both are refused |
 | 47 | The customer's verified map (**Your measurement**) shows the address search too; it only moves the view | Spec 030 D3 says every map has search, and D2 says a read-only search changes nothing | 030 Phase 3, `MeasureView.vue` | Put back `v-if="!isVerified"` on the search |
+| 48 | `get_offer_quote` and `submit_offer_request` take an optional frequency, the visitor's **Every week instead** on the plan; a chosen frequency drops the answer's frequency reason | Spec 026 D9 asks for a re-price on the spot, and no answer can say "weekly after all" | 026 Phase 1, `offer_quote.get_quote` | Send the visitor back to the question instead |
+| 49 | No `measured` list on a package; the plan lists the `measures` above 0 m² | `measures` already holds each priced area (delete before adding) | 026 Phase 1, `features/promo/plan.ts` | Add the field the spec named |
+| 50 | Set frequency answers give their reason on the plan, as package and add-on answers do | The question table gives them reasons; Decision 7 only named packages and add-ons | 026 Phase 1, `get_answer_reasons` | Drop the `Set frequency` case |
+| 51 | The seeded questions live in `portal/services/offer_questions.py`, not `offer_catalogue.py` | The catalogue file was 658 lines; the questions are their own concern | 026 Phase 1 | — |
+| 52 | The question screenshots keep their names (`offer-question-phone`, `offer-question-desktop`) and are retaken; the plan's become `offer-plan-recommended-phone` and `-laptop`, and `offer-plan-phone` is deleted | One image per screen, no stale picture with hint lines | 026 Phase 2, the guide | Rename the files |
 
 ## Grill
 

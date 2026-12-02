@@ -30,7 +30,7 @@ A rate applies only to the part of the area inside its slice, like tax brackets.
 | GreenCare (flat, a month) | lawn 200 to 600 m² | R330 |
 | GreenCare (flat, a month) | lawn 600 to 1,200 m² | R540 |
 
-All prices are VAT exclusive. A lawn over 1,200 m² has no GreenCare price, so Premium is quoted by hand. The price for a visit is never below the minimum call-out (R250).
+All prices are in rand and no VAT is added, because Evergro is not VAT registered. A lawn over 1,200 m² has no GreenCare price, so Premium is quoted by hand. The price for a visit is never below the minimum call-out (R250).
 
 Worked example, a 700 m² lawn, 150 m² of paving and 80 m² of garden beds, weekly:
 
@@ -50,7 +50,7 @@ A fortnightly visit costs the weekly price per visit times the **Fortnightly upl
 ## 3. Change a rate
 
 1. Open Desk > **Price List** > **Standard Selling** and click **Item Price**, or open Desk > **Item Price** and filter on the item, for example `SVC-LAWN-MED`.
-2. Change **Rate** (rand per m², VAT exclusive). For GreenCare, the Item Price is the whole monthly price for that lawn size.
+2. Change **Rate** (rand per m²; no VAT is added). For GreenCare, the Item Price is the whole monthly price for that lawn size.
 3. To change a slice's size, open **Evergro Portal Settings**, section **Sliced rates**, and change **From m²** and **To m²** (0 means no limit). Slices of one measure should touch: 0 to 200, then 200 to 600. A row has no money, only the limits.
 
 ## 3a. Add a dated increase (for example 1 March)
@@ -86,19 +86,30 @@ Seeded add-ons: weekly dog poop scoop R250, weekly pool surface skim R250, both 
 | Effect | Effect value | What it does |
 | :--- | :--- | :--- |
 | Nothing | empty | Only recorded |
-| Suggest package | `PKG-ESSENTIAL`, `PKG-STANDARD` or `PKG-PREMIUM` | The fullest suggested package is marked Recommended |
+| Suggest package | `PKG-ESSENTIAL`, `PKG-STANDARD` or `PKG-PREMIUM` | A vote for that package (see below) |
 | Add add-on | An item in **Offer Add-ons** | The add-on is switched on |
 | Set frequency | `Weekly` or `Fortnightly` | Prices show for that frequency |
-| Ask to measure | `grass`, `paving` or `beds` | The visitor is asked to draw that area |
 
-Make the questions read like a chat, not a form. Ask about the household and the garden, never "what do you want from a menu". Four more fields on the row make it feel human:
+No question asks whether the visitor has paving or garden beds: every visitor can draw grass, paving and garden beds on the map, and only what they draw is priced. The old effect **Ask to measure** is gone; a migrate turned any row that used it into **Nothing**.
+
+Make the questions read like a chat, not a form. Ask about the household and the garden, never "what do you want from a menu". An answer should say what it means in the visitor's words: **Always sharp** sets weekly, **A little growth is fine** sets fortnightly, and no answer says "every week". There is no hint line under an answer; the plan explains each package. Four more fields on the row make it feel human:
 
 - **Line before the question** (on the first row of a question): a short human line, for example "Let's start with the fun part."
 - **Image beside the question (desktop)**: a picture that backs the question up, such as a real crew photo or a before and after. With none, the Campaign's **Hero image** is used, and with none of those the desktop shows three promises (photos after every visit, insured crew, no contract).
 - **Reply after this answer**: a friendly line shown for a moment after the visitor picks it.
-- **Why we suggest it**: shown on the plan step as "Why we suggest this", for example "You have a dog, so we added the weekly poop scoop." Fill it on every answer that moves a package or add-on.
+- **Why we suggest it**: shown on the plan step inside the recommended package under **Why we recommend it**, for example "You have a dog, so we added the weekly poop scoop." Fill it on every answer that suggests a package, adds an add-on or sets the frequency. A reason shows only when its answer shaped the plan: a vote for a package that was not recommended says nothing. At most four reasons show, in question order.
 
 Write the **Why we ask** line on the first row of a question too. Everything the visitor answers is saved in the lead's note, so the crew reads the same story.
+
+### How the recommended package is chosen
+
+1. The **floor** is the cheapest package that prices everything the visitor drew. Drawn garden beds need a package with `SVC-BEDS` in its Product Bundle, so Standard.
+2. Each **Suggest package** answer votes, and the fullest voted package wins. A vote is skipped when the package adds nothing for this drawing: Standard without drawn beds costs and does what Essential does.
+3. The recommendation is the larger of the floor and the vote. When the floor decided, its reason comes first, for example "You drew 80 m² of garden beds, so Standard looks after them."
+
+The other packages stand beside the recommended one on a laptop (in price order) and under it on a phone, under **Other packages**. Each package lists what it prices, for example "Lawn 700 m², paving 150 m²". When the answers meant fortnightly, the plan offers **Every week instead**, which prices the plan again on the spot.
+
+The seeded questions of **Spring special** and **Standard prices** are eight: what the garden is for, who looks after it today, when it was last cut, what bothers you most, a dog or a pool, how you like the lawn between visits, how the team gets in, and what would make you smile. A migrate rewrites them only while a campaign still has an untouched earlier seeded set, so your own edits are never overwritten.
 
 4. In **Deals**, add a row to show a deal. **Only when answered** (for example `goal:green`) shows it only for that answer.
 5. Save. A wrong item or value is refused with the row number.
@@ -113,9 +124,13 @@ An ended, not started, draft or unknown offer address no longer shows "ended". T
 
 ## 7. The questions on a phone and a laptop
 
-![A question on a laptop: the question and four big answers on the left, the promises on the right, a friendly reply under the answers](../images/guides/offer-question-desktop-light.webp)
+![A question on a laptop: A quick one about your home, Is there a dog or a pool we should plan for, four answers with A dog (or two) chosen, the reply Dogs are welcome and why we ask, and the promises on the right](../images/guides/offer-question-desktop-light.webp)
 
-![A question on a phone, with a short line before it, the answers, a reply and why we ask](../images/guides/offer-question-phone-light.webp)
+![The same question on a phone: the line before it, the question, four answers without hint lines, the reply and why we ask](../images/guides/offer-question-phone-light.webp)
+
+![The plan on a laptop: We recommend Premium, the three packages in price order, Premium marked Recommended for you with its price, the areas it prices and Why we recommend it with four reasons](../images/guides/offer-plan-recommended-laptop-light.webp)
+
+![The plan on a phone: We recommend Premium at the top with its price, the areas it prices and Why we recommend it, and a Continue button at the bottom](../images/guides/offer-plan-recommended-phone-light.webp)
 
 ![The address step on a laptop with street, suburb, city and a 4 digit postal code](../images/guides/offer-address-desktop-light.webp)
 
@@ -128,8 +143,6 @@ An ended, not started, draft or unknown offer address no longer shows "ended". T
 ## 9. How the steps behave
 
 Every step from the address on uses one shell: Back, one slim progress bar for the whole journey (it moves with each answer), and Close. The page never scrolls. A step that is really long (the plan and the details with their terms) scrolls only inside its own area. After every choice the visitor sees a reply or "Got it" for about a second, and a spinner shows for at least a moment while the price or the request is worked out. Nothing jumps ahead before it has been seen.
-
-![The plan step on a phone with the one progress bar, the Essential package and a Continue button that stays at the bottom](../images/guides/offer-plan-phone-light.webp)
 
 On the measure step, a mouse clicks each corner of the lawn and shows a dotted line from the last corner to the cursor, and a dotted closing line back to the first corner from three points. **Move pin** then means "click the new pin position". On a touch screen a crosshair sits in the middle of the map, you move the map under it and tap **Add point**; while the pin is being moved the crosshair is hidden and the pin sits in the middle of the map until you tap **Done**.
 

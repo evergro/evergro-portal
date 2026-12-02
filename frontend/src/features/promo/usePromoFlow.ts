@@ -11,6 +11,8 @@ interface PromoState {
   shapes: MeasureShape[]
   pin: { lat: number; lng: number } | null
   packageId: string
+  // "Weekly" when the visitor chose Every week instead on the plan; empty: the answers decide (spec 026)
+  frequency: "" | "Weekly"
   addOns: string[]
   details: { name: string; email: string; phone: string; birthday: string }
 }
@@ -26,6 +28,7 @@ const blank = (): PromoState => ({
   shapes: [],
   pin: null,
   packageId: "",
+  frequency: "",
   addOns: [],
   details: { name: "", email: "", phone: "", birthday: "" },
 })

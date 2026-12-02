@@ -9,7 +9,6 @@ import { MeasureEditor, type EditorState } from "@/services/measure/editor";
 import { KEY_REJECTED_EVENT, loadGoogleMaps } from "@/services/measure/loader";
 import { PlaceSearch, type FoundPlace } from "@/services/measure/places";
 import { getCentre } from "@/services/measure/shapes";
-import type { MeasureShape } from "@/types";
 import JourneyProgress from "./components/JourneyProgress.vue";
 import StepSpinner from "./components/StepSpinner.vue";
 import { ACKNOWLEDGE_MS, wait } from "./feedback";
@@ -18,8 +17,6 @@ import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
 // The property measure editor, for a guest: the same map, tools and areas as Account > My Properties (spec 025)
 const router = useRouter();
 const { state } = usePromoFlow();
-// Every visitor may draw paving and beds: what they draw decides what is priced (spec 026 Decision 1)
-const types: MeasureShape["type"][] = ["grass", "paving", "beds"];
 const mapElement = ref<HTMLElement>();
 const editor = shallowRef<MeasureEditor | null>(null);
 const search = shallowRef<PlaceSearch | null>(null);
@@ -97,8 +94,10 @@ async function next() {
       </button>
       <p v-if="isLoading" class="absolute inset-0 grid place-items-center bg-primary-soft text-sm font-semibold text-primary/60"><span class="flex items-center gap-3"><StepSpinner />Loading the map…</span></p>
       <p v-if="isMoving" role="status" class="absolute inset-x-3 top-16 z-20 flex items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-extrabold text-primary shadow-lg md:inset-x-auto md:left-1/2 md:-translate-x-1/2" data-testid="measure-got-it"><StepSpinner />Got it. Working out your price…</p>
+      <!-- Every visitor gets all three types: what they draw decides what is priced, so no question asks (spec 026) -->
+      <p v-if="editorState && !error && !isMoving && !editorState.shapes.length && !editorState.drawing" class="pointer-events-none absolute inset-x-3 top-16 z-10 rounded-2xl bg-white/95 px-4 py-3 text-sm font-semibold text-primary shadow-lg md:inset-x-auto md:left-1/2 md:-translate-x-1/2" data-testid="measure-intro">Draw your lawn. Add paving and garden beds if you want us to look after them.</p>
       <p v-if="error" role="alert" class="absolute inset-x-3 top-16 z-10 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-red-700 shadow-lg md:inset-x-auto md:left-1/2 md:-translate-x-1/2" data-testid="measure-error">{{ error }}</p>
     </main>
-    <MeasureToolbar v-if="editorState" :state="editorState" :is-verified="false" :is-saving="false" :is-tap-to-add="isTapToAdd" :types="types" @type="(type) => editor?.setType(type)" @add="editor?.addCentrePoint()" @undo="editor?.undo()" @finish="editor?.finish()" @delete="editor?.deleteSelected()" @save="next" />
+    <MeasureToolbar v-if="editorState" :state="editorState" :is-verified="false" :is-saving="false" :is-tap-to-add="isTapToAdd" @type="(type) => editor?.setType(type)" @add="editor?.addCentrePoint()" @undo="editor?.undo()" @finish="editor?.finish()" @delete="editor?.deleteSelected()" @save="next" />
   </div>
 </template>
