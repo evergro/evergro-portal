@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
+import { useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
 import MeasureToolbar from "@/features/account/properties/measure/MeasureToolbar.vue";
 import PlaceSearchBox from "@/features/account/properties/measure/PlaceSearchBox.vue";
-import { fetchGuestMapKey, getMeasureTypes, useOfferFlow } from "@/data/useOfferFlow";
+import { fetchGuestMapKey } from "@/data/useOfferFlow";
 import { MeasureEditor, type EditorState } from "@/services/measure/editor";
 import { KEY_REJECTED_EVENT, loadGoogleMaps } from "@/services/measure/loader";
 import { PlaceSearch, type FoundPlace } from "@/services/measure/places";
 import { getCentre } from "@/services/measure/shapes";
+import type { MeasureShape } from "@/types";
 import JourneyProgress from "./components/JourneyProgress.vue";
 import StepSpinner from "./components/StepSpinner.vue";
 import { ACKNOWLEDGE_MS, wait } from "./feedback";
@@ -17,8 +18,8 @@ import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
 // The property measure editor, for a guest: the same map, tools and areas as Account > My Properties (spec 025)
 const router = useRouter();
 const { state } = usePromoFlow();
-const flow = useOfferFlow(String(useRoute().params.campaign));
-const types = computed(() => getMeasureTypes(flow.data ?? undefined, state.answers));
+// Every visitor may draw paving and beds: what they draw decides what is priced (spec 026 Decision 1)
+const types: MeasureShape["type"][] = ["grass", "paving", "beds"];
 const mapElement = ref<HTMLElement>();
 const editor = shallowRef<MeasureEditor | null>(null);
 const search = shallowRef<PlaceSearch | null>(null);

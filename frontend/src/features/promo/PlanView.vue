@@ -23,7 +23,7 @@ onMounted(async () => {
   try {
     await withMinimumTime(quoteResource.submit(getQuoteParams(campaign, state.answers, state.shapes, state.pin)));
     const ids = quote.value!.packages.map((item) => item.id);
-    if (!ids.includes(state.packageId)) state.packageId = quote.value!.recommendedId ?? ids[0] ?? "";
+    if (!ids.includes(state.packageId)) state.packageId = quote.value!.recommendation?.packageId ?? ids[0] ?? "";
     state.addOns = state.addOns.length ? state.addOns : quote.value!.addOns.filter((item) => item.isSuggested).map((item) => item.id);
   } catch (caught) {
     failure.value = (caught as { messages?: string[] }).messages?.[0] ?? "We could not price your lawn. Please try again.";
@@ -51,12 +51,12 @@ const next = () => acknowledge(() => router.push(offerStep("details")));
       <div class="max-w-xl pt-2">
         <p class="text-xs font-extrabold tracking-[0.16em] text-accent uppercase">Your {{ quote.frequency?.toLowerCase() }} offer</p>
         <h1 class="mt-2 text-4xl leading-[1] font-black tracking-tight uppercase md:text-5xl">Pick your package.</h1>
-        <p class="mt-3 text-white/65">Priced from the size of your lawn{{ quote.weekday ? `. We work in your area on ${quote.weekday}s` : "" }}. Prices are in rand, VAT exclusive.</p>
+        <p class="mt-3 text-white/65">Priced from the size of your lawn{{ quote.weekday ? `. We work in your area on ${quote.weekday}s` : "" }}. Prices are in rand. No VAT is added.</p>
       </div>
-      <section v-if="quote.reasons?.length" class="mt-6 max-w-2xl rounded-2xl bg-white/8 p-4" data-testid="offer-reasons">
+      <section v-if="quote.recommendation?.reasons.length" class="mt-6 max-w-2xl rounded-2xl bg-white/8 p-4" data-testid="offer-reasons">
         <p class="flex items-center gap-2 font-black text-accent"><AppIcon name="spark" :size="16" />Why we suggest this</p>
         <ul class="mt-2 space-y-1.5 text-sm leading-6 text-white/85">
-          <li v-for="reason in quote.reasons" :key="reason" class="flex gap-2"><AppIcon name="check" :size="14" class="mt-1.5 shrink-0 text-accent" />{{ reason }}</li>
+          <li v-for="reason in quote.recommendation.reasons" :key="reason" class="flex gap-2"><AppIcon name="check" :size="14" class="mt-1.5 shrink-0 text-accent" />{{ reason }}</li>
         </ul>
       </section>
       <p v-if="quote.outcome === 'quote'" class="mt-6 rounded-2xl bg-white/10 p-4 text-white/85" data-testid="offer-quote-only">Your lawn needs a quote by hand. Leave your details and we will phone you with a price.</p>
@@ -73,7 +73,7 @@ const next = () => acknowledge(() => router.push(offerStep("details")));
           :class="state.packageId === item.id ? 'border-accent bg-white text-primary ring-2 ring-accent' : 'border-white/15 bg-white/7 hover:bg-white/12'"
           @click="state.packageId = item.id"
         >
-          <span v-if="item.id === quote.recommendedId" class="absolute -top-3 left-5 rounded-full bg-accent px-3 py-1 text-xs font-extrabold text-primary shadow">Recommended for you</span>
+          <span v-if="item.id === quote.recommendation?.packageId" class="absolute -top-3 left-5 rounded-full bg-accent px-3 py-1 text-xs font-extrabold text-primary shadow">Recommended for you</span>
           <span class="block text-xl font-black">{{ item.name }}</span>
           <span class="block text-sm" :class="state.packageId === item.id ? 'text-stone-500' : 'text-white/55'">{{ item.tagline }}</span>
           <span v-if="item.perMonth != null" class="mt-5 block text-4xl font-black tracking-tight" data-testid="offer-package-price">{{ formatRand(item.perMonth) }}<span class="text-sm font-bold" :class="state.packageId === item.id ? 'text-primary/45' : 'text-white/50'"> /month</span></span>

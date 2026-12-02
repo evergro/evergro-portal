@@ -1,4 +1,4 @@
-"""A Campaign's own questions and what each answer does (spec 025)."""
+"""A Campaign's own questions and what each answer does (specs 025, 026)."""
 
 import frappe
 from frappe import _
@@ -6,7 +6,6 @@ from frappe import _
 from portal.services import offers
 from portal.services.area_pricing import FREQUENCIES
 
-MEASURES = ("grass", "paving", "beds")
 DEAL_TYPES_WITH_ITEM = ("Free add-on",)
 
 
@@ -32,7 +31,6 @@ def get_questions(campaign: str) -> list[dict]:
 			"why",
 			"answer_key",
 			"answer_label",
-			"answer_hint",
 			"answer_reply",
 			"lead_in",
 			"image",
@@ -58,17 +56,16 @@ def get_questions(campaign: str) -> list[dict]:
 			{
 				"key": row.answer_key,
 				"label": row.answer_label,
-				"hint": row.answer_hint or "",
 				"reply": row.answer_reply or "",
-				"measure": row.effect_value if row.effect == "Ask to measure" else None,
 			}
 		)
 	return list(questions.values())
 
 
 def get_effects(campaign: str, answers: dict) -> dict:
-	"""What the visitor's answers do. An answer that is not one of the campaign's is ignored."""
-	effects = {"packages": [], "addOns": [], "frequency": None, "measures": [], "reasons": []}
+	"""What the visitor's answers do, in question order. An answer that is not one of the campaign's is ignored.
+	`answers` keeps each chosen answer's effect with its reason, so the plan can say why (spec 026 Decision 7)."""
+	effects = {"packages": [], "addOns": [], "frequency": None, "answers": []}
 	rows = frappe.get_all(
 		"Campaign Question",
 		filters={"parent": campaign, "parenttype": "Campaign"},
@@ -78,16 +75,15 @@ def get_effects(campaign: str, answers: dict) -> dict:
 	for row in rows:
 		if answers.get(row.question_key) != row.answer_key:
 			continue
-		if row.reason:
-			effects["reasons"].append(row.reason)
+		effects["answers"].append(
+			{"effect": row.effect, "value": row.effect_value, "reason": row.reason or ""}
+		)
 		if row.effect == "Suggest package":
 			effects["packages"].append(row.effect_value)
 		elif row.effect == "Add add-on":
 			effects["addOns"].append(row.effect_value)
 		elif row.effect == "Set frequency":
 			effects["frequency"] = row.effect_value
-		elif row.effect == "Ask to measure":
-			effects["measures"].append(row.effect_value)
 	return effects
 
 
@@ -114,8 +110,6 @@ def validate_effect(row) -> None:
 		)
 	if row.effect == "Set frequency" and row.effect_value not in FREQUENCIES:
 		frappe.throw(_("Row {0}: choose Weekly or Fortnightly.").format(row.idx))
-	if row.effect == "Ask to measure" and row.effect_value not in MEASURES:
-		frappe.throw(_("Row {0}: measure grass, paving or beds.").format(row.idx))
 
 
 def validate_deal(row) -> None:

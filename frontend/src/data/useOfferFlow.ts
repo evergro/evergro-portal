@@ -26,11 +26,5 @@ export const getQuoteParams = (slug: string, answers: Record<string, string>, sh
   longitude: pin.lng,
 });
 
-// Which areas the answers ask the visitor to draw. Grass is always drawn.
-export function getMeasureTypes(flow: OfferFlow | undefined, answers: Record<string, string>): MeasureShape["type"][] {
-  const asked = (flow?.questions ?? []).flatMap((question) => question.answers.filter((answer) => answers[question.key] === answer.key && answer.measure).map((answer) => answer.measure!));
-  return ["grass", ...(["paving", "beds"] as const).filter((type) => asked.includes(type))];
-}
-
 export const formatRand = (amount: number | null | undefined): string =>
   amount == null ? "" : `R${amount.toLocaleString("en-ZA", { minimumFractionDigits: amount % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;

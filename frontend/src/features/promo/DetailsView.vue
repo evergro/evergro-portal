@@ -45,7 +45,7 @@ async function send() {
     const answer = await withMinimumTime(submit.submit({
       slug: campaign,
       details: JSON.stringify({ ...state.details, address: state.street, suburb: state.suburb, city: state.city, postal_code: state.postalCode, consent: 1 }),
-      selection: JSON.stringify({ answers: state.answers, shapes: state.shapes, pin: state.pin, package: state.packageId, frequency: state.answers.frequency === "fortnightly" ? "Fortnightly" : "Weekly", add_ons: state.addOns, terms_version: offer.value?.termsVersion ?? null }),
+      selection: JSON.stringify({ answers: state.answers, shapes: state.shapes, pin: state.pin, package: state.packageId, frequency: null, add_ons: state.addOns, terms_version: offer.value?.termsVersion ?? null }),
     }));
     isAcknowledged.value = true;
     await wait(ACKNOWLEDGE_MS);

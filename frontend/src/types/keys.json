@@ -265,9 +265,7 @@
   "OfferAnswer": [
     "key",
     "label",
-    "hint",
-    "reply",
-    "measure"
+    "reply"
   ],
   "OfferQuestion": [
     "key",
@@ -297,14 +295,17 @@
     "couponCode",
     "package"
   ],
+  "OfferRecommendation": [
+    "packageId",
+    "reasons"
+  ],
   "OfferQuote": [
     "outcome",
     "weekday",
     "frequency",
     "areas",
     "packages",
-    "recommendedId",
-    "reasons",
+    "recommendation",
     "upsells",
     "addOns",
     "deals"

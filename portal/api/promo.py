@@ -34,8 +34,10 @@ def check_service_area(latitude: float, longitude: float):
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=30, seconds=60)
-def get_offer_quote(slug: str, answers, shapes, latitude: float, longitude: float):
-	return offer_quote.get_quote(slug, answers, shapes, {"lat": latitude, "lng": longitude})
+def get_offer_quote(
+	slug: str, answers, shapes, latitude: float, longitude: float, frequency: str | None = None
+):
+	return offer_quote.get_quote(slug, answers, shapes, {"lat": latitude, "lng": longitude}, frequency)
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])

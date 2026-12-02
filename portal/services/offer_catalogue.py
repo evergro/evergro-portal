@@ -3,7 +3,7 @@ each record is made only when missing, and an edit by staff is never overwritten
 
 import frappe
 
-from portal.services import area_rates, offers
+from portal.services import area_rates, offer_questions, offers
 
 SETTINGS = "Evergro Portal Settings"
 SERVICES = "Services"
@@ -55,7 +55,7 @@ PACKAGES = [
 		],
 	),
 ]
-# item, measure, from m², to m², rate, flat monthly. VAT exclusive, rand (the notes, section 6)
+# item, measure, from m², to m², rate, flat monthly. Rand; no VAT is added, Evergro is not VAT registered (the notes, section 6)
 RATES = [
 	("SVC-LAWN-SM", "Lawn", 0, 200, 0.80, 0),
 	("SVC-LAWN-MED", "Lawn", 200, 600, 0.55, 0),
@@ -81,301 +81,6 @@ ADD_ON_PRICES = {
 
 
 SPRING_NAME = "Spring special"
-OLD_QUESTION_KEYS = {"goal", "frequency", "beds", "paving", "dog", "pool"}
-NOTHING = ("Nothing", "")
-# Discovery questions, one at a time, like a chat with the crew lead (owner, 2026-12-02). Each answer may carry a reply
-# shown after it, a reason shown on the plan, and one effect. Staff edit all of it on the Campaign.
-# key, line before, question, why we ask, [answer key, label, hint, reply, reason, (effect, value)]
-SPRING_QUESTIONS = [
-	(
-		"goal",
-		"Let's start with the fun part.",
-		"What is your garden for?",
-		"A lawn the kids play on wears differently from one you entertain on, so the plan follows the job it has to do.",
-		[
-			(
-				"kids",
-				"Kids and play",
-				"Plenty of running about",
-				"Lovely. We will keep it soft and tidy.",
-				"Your garden is for family play, so we lean to Standard, which keeps the beds tidy too.",
-				("Suggest package", "PKG-STANDARD"),
-			),
-			(
-				"entertain",
-				"Entertaining",
-				"Friends, braais, parties",
-				"Then it should always be ready for guests.",
-				"You entertain, so we lean to Premium for a lawn that is always guest-ready.",
-				("Suggest package", "PKG-PREMIUM"),
-			),
-			(
-				"green",
-				"A thick, green lawn",
-				"The kind you notice from the street",
-				"A good lawn is fed as well as cut.",
-				"You want a thick green lawn, so Premium adds feeding and aeration.",
-				("Suggest package", "PKG-PREMIUM"),
-			),
-			(
-				"simple",
-				"Just looking after it",
-				"Neat, with no fuss",
-				"Simple is good. We do the work and you do not think about it.",
-				"",
-				("Suggest package", "PKG-ESSENTIAL"),
-			),
-		],
-	),
-	(
-		"today",
-		"Now, how does it get looked after at the moment?",
-		"Who looks after your garden today?",
-		"Most people tell us the biggest cost of doing it yourself is time, and of a casual gardener is never knowing if they will arrive.",
-		[
-			(
-				"self",
-				"I do it myself",
-				"",
-				"Then you know the work. We give you your weekends back.",
-				"",
-				NOTHING,
-			),
-			(
-				"gardener",
-				"A gardener, when they come",
-				"",
-				"We are steady: the same crew on the same day each week.",
-				"",
-				NOTHING,
-			),
-			(
-				"nobody",
-				"Nobody, honestly",
-				"",
-				"No judgement. Many of our customers started right here.",
-				"",
-				NOTHING,
-			),
-		],
-	),
-	(
-		"lastcut",
-		"Thanks. A little about the lawn itself.",
-		"When was it last properly cut?",
-		"Grass should never lose more than a third of its height in one cut. A long gap needs a clean-up before the weekly rhythm starts.",
-		[
-			("recent", "In the last two weeks", "", "Good, so it is easy to keep up.", "", NOTHING),
-			("month", "About a month ago", "", "Not too far gone.", "", NOTHING),
-			(
-				"long",
-				"Longer than that",
-				"We will tidy it first",
-				"Noted. We will get it back on track first.",
-				"It has been a while since the last cut, so we added a one-off yard clean-up to start fresh.",
-				("Add add-on", "SRV-CLEANUP"),
-			),
-		],
-	),
-	(
-		"bother",
-		"What do you see when you look out of the window?",
-		"What bothers you most about it?",
-		"Weeds steal water and food from grass, and mowing alone spreads their seeds. What bothers you tells us what to fix first.",
-		[
-			(
-				"weeds",
-				"Weeds",
-				"In the beds and along the paving",
-				"Thank you. Weeds are the first thing we deal with.",
-				"Weeds bother you, so we lean to Standard, which turns and weeds your beds.",
-				("Suggest package", "PKG-STANDARD"),
-			),
-			(
-				"patchy",
-				"Patchy, tired grass",
-				"Thin or yellow in places",
-				"That is very fixable.",
-				"Your lawn looks tired, so Premium adds feeding and aeration to bring it back.",
-				("Suggest package", "PKG-PREMIUM"),
-			),
-			(
-				"edges",
-				"Untidy edges",
-				"Where lawn meets beds and paving",
-				"Sharp edges make the biggest difference.",
-				"Untidy edges bother you, so Standard looks after the beds and borders too.",
-				("Suggest package", "PKG-STANDARD"),
-			),
-			(
-				"time",
-				"Finding the time",
-				"I would rather not think about it",
-				"Then leave it with us.",
-				"",
-				("Suggest package", "PKG-ESSENTIAL"),
-			),
-		],
-	),
-	(
-		"home",
-		"Who is at home, besides you?",
-		"Who shares the garden?",
-		"Dogs and pools change what a visit needs. We would rather plan for them than find out on the day.",
-		[
-			(
-				"dogs",
-				"A dog or two",
-				"We can scoop before we mow",
-				"Dogs are welcome. We will scoop before we mow.",
-				"You have a dog, so we added the weekly poop scoop.",
-				("Add add-on", "SRV-POOP-SCOOP-ADDON"),
-			),
-			(
-				"pool",
-				"A pool",
-				"We can skim it on the same day",
-				"We will skim it on the same visit.",
-				"You have a pool, so we added the weekly pool skim.",
-				("Add add-on", "SRV-POOL-SKIM-ADDON"),
-			),
-			(
-				"both",
-				"Dogs and a pool",
-				"Both on the same day",
-				"A full house. We will do both on the same visit.",
-				"You have dogs and a pool, so we added the poop scoop and pool skim together.",
-				("Add add-on", "SRV-BUNDLE-POOP-POOL-ADDON"),
-			),
-			(
-				"kids",
-				"Kids, no pets or pool",
-				"",
-				"Good to know, we keep gear off the lawn when we leave.",
-				"",
-				NOTHING,
-			),
-			("none", "Just us", "", "Quiet and easy.", "", NOTHING),
-		],
-	),
-	(
-		"beds",
-		"Now the details that decide your price.",
-		"Do you have garden beds we should look after?",
-		"Beds are priced by their size, so we ask you to draw them on the map.",
-		[
-			(
-				"yes",
-				"Yes",
-				"You draw them on the map",
-				"Good. You will draw them in a moment.",
-				"",
-				("Ask to measure", "beds"),
-			),
-			("no", "No", "", "Easy.", "", NOTHING),
-		],
-	),
-	(
-		"paving",
-		"And the hard surfaces.",
-		"Is there paving or a driveway to blow clean?",
-		"Hard surfaces are priced by their size, so we ask you to draw them on the map.",
-		[
-			(
-				"yes",
-				"Yes",
-				"You draw them on the map",
-				"Good. You will draw them in a moment.",
-				"",
-				("Ask to measure", "paving"),
-			),
-			("no", "No", "", "Easy.", "", NOTHING),
-		],
-	),
-	(
-		"frequency",
-		"Nearly there.",
-		"How tidy do you like it between visits?",
-		"Weekly keeps grass short and strong. Fortnightly costs less a month and suits a lawn that grows slowly.",
-		[
-			(
-				"weekly",
-				"Always sharp",
-				"We come every week",
-				"Weekly it is. That keeps the grass thick.",
-				"Always sharp means every week.",
-				("Set frequency", "Weekly"),
-			),
-			(
-				"fortnightly",
-				"A little growth is fine",
-				"We come every two weeks",
-				"Fortnightly then, which costs less a month.",
-				"A little growth is fine, so we price every two weeks.",
-				("Set frequency", "Fortnightly"),
-			),
-		],
-	),
-	(
-		"access",
-		"Last practical thing.",
-		"How do we get in?",
-		"Our crew cannot cut what they cannot reach. A locked gate or a dog outside is easy to plan for, a surprise is not.",
-		[
-			("open", "The gate is open", "", "Perfect.", "", NOTHING),
-			(
-				"code",
-				"It is locked, I will share the code",
-				"",
-				"Thank you. We will ask for it after you sign up.",
-				"",
-				NOTHING,
-			),
-			("dog", "There is a dog outside", "", "We will be careful and keep the gate shut.", "", NOTHING),
-			("home", "I will let you in", "", "Then we will agree a time with you.", "", NOTHING),
-		],
-	),
-	(
-		"wow",
-		"One last thing, just for you.",
-		"What would make you say wow?",
-		"We would rather aim at the thing you notice than the thing we like to do.",
-		[
-			(
-				"edges",
-				"Razor-sharp edges",
-				"",
-				"Edges are our favourite part too.",
-				"Sharp edges would wow you, so Standard looks after the borders.",
-				("Suggest package", "PKG-STANDARD"),
-			),
-			(
-				"lawn",
-				"A thick, green lawn",
-				"",
-				"That is the goal.",
-				"A thick green lawn would wow you, so Premium feeds it.",
-				("Suggest package", "PKG-PREMIUM"),
-			),
-			(
-				"beds",
-				"Beds without a single weed",
-				"",
-				"We will go bed by bed.",
-				"Weed-free beds would wow you, so Standard turns and weeds them.",
-				("Suggest package", "PKG-STANDARD"),
-			),
-			(
-				"done",
-				"Coming home and finding it done",
-				"",
-				"That is the whole idea.",
-				"",
-				("Suggest package", "PKG-ESSENTIAL"),
-			),
-		],
-	),
-]
 SPRING_DEALS = [
 	{
 		"deal_type": "Free add-on",
@@ -534,7 +239,7 @@ def seed_settings() -> None:
 
 def seed_spring_special() -> None:
 	"""The questions and deal of the Spring special, only while the campaign has none."""
-	seed_questions(SPRING_NAME, SPRING_DEALS)
+	offer_questions.seed_questions(SPRING_NAME, SPRING_DEALS)
 	seed_terms(SPRING_NAME)
 	seed_standard_prices()
 
@@ -563,42 +268,7 @@ def seed_standard_prices() -> None:
 	):
 		if not frappe.db.get_value("Campaign", name, field):
 			frappe.db.set_value("Campaign", name, field, value)
-	seed_questions(offers.STANDARD_NAME, [])
-
-
-def seed_questions(campaign_name: str, deals: list[dict]) -> None:
-	"""Only while the campaign has none, or still has the first six questions of the first version."""
-	# a migrate on a new site made the Campaign fields in this same run, so read its fields again
-	frappe.clear_cache(doctype="Campaign")
-	name = frappe.db.get_value("Campaign", {"campaign_name": campaign_name}, "name")
-	if not name:
-		return
-	campaign = frappe.get_doc("Campaign", name)
-	keys = {row.question_key for row in campaign.custom_questions}
-	if keys and keys != OLD_QUESTION_KEYS:
-		return
-	campaign.custom_questions = []
-	for key, lead_in, question, why, answers in SPRING_QUESTIONS:
-		for answer_key, label, hint, reply, reason, (effect, value) in answers:
-			campaign.append(
-				"custom_questions",
-				{
-					"question_key": key,
-					"lead_in": lead_in,
-					"question": question,
-					"why": why,
-					"answer_key": answer_key,
-					"answer_label": label,
-					"answer_hint": hint,
-					"answer_reply": reply,
-					"reason": reason,
-					"effect": effect,
-					"effect_value": value,
-				},
-			)
-	for deal in deals if not campaign.custom_deals else []:
-		campaign.append("custom_deals", deal)
-	campaign.save(ignore_permissions=True)
+	offer_questions.seed_questions(offers.STANDARD_NAME, [])
 
 
 def seed_add_on_prices() -> None:

@@ -323,11 +323,8 @@ export interface Offer {
 export interface OfferAnswer {
   key: string;
   label: string;
-  hint: string;
   // A friendly line shown after the visitor picks this answer
   reply: string;
-  // grass, paving or beds when this answer asks the visitor to draw that area
-  measure: MeasureShape["type"] | null;
 }
 export interface OfferQuestion {
   key: string;
@@ -349,7 +346,6 @@ export interface OfferPackage {
   frequency: "Weekly" | "Fortnightly";
   visitsPerMonth: number;
   includes: string[];
-  // One line for each measured area: the area in m² and its price a visit. An area of 0 was not drawn
   // One line for each slice item the areas reach, with its m² and amount: what an invoice shows
   lines: { item: string; label: string; measure: string; quantity: number; rate: number; amount: number }[];
   // The total of each measured area, an area of 0 was not drawn
@@ -375,15 +371,18 @@ export interface OfferDeal {
   couponCode: string | null;
   package: string | null;
 }
+export interface OfferRecommendation {
+  packageId: string | null;
+  reasons: string[];
+}
 export interface OfferQuote {
   outcome: "priced" | "quote" | "waitlist";
   weekday?: string;
   frequency?: "Weekly" | "Fortnightly";
   areas?: Record<string, number>;
   packages: OfferPackage[];
-  recommendedId?: string | null;
-  // Why the plan leans the way it does, one line for each answer that moved it
-  reasons?: string[];
+  // The one package we recommend and why, in the visitor's own words (spec 026)
+  recommendation?: OfferRecommendation;
   upsells?: { greenCarePerMonth: number | null; greenCarePackages: string[]; weeklyPerMonth: Record<string, number | null> };
   addOns: OfferAddOn[];
   deals: OfferDeal[];

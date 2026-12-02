@@ -24,3 +24,4 @@ portal.patches.seed_spring_special_terms
 portal.patches.refresh_offer_questions_and_standard_page
 portal.patches.remove_campaign_customer_group_reward
 portal.patches.move_slice_rates_to_item_prices
+portal.patches.rewrite_offer_questions_as_conversation

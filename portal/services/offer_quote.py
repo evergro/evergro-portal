@@ -7,6 +7,7 @@ from frappe import _
 from frappe.utils import cint, escape_html, flt, getdate, now_datetime
 
 from portal.services import (
+	area_rates,
 	lawn_shapes,
 	offer_flow,
 	offer_pricing,
@@ -38,8 +39,9 @@ def check_service_area(latitude: float, longitude: float) -> dict:
 	}
 
 
-def get_quote(slug: str, answers: dict, shapes, pin: dict) -> dict:
-	"""Everything the plan step shows. Areas are worked out here from the shapes, never taken from the browser."""
+def get_quote(slug: str, answers: dict, shapes, pin: dict, frequency: str | None = None) -> dict:
+	"""Everything the plan step shows. Areas are worked out here from the shapes, never taken from the browser.
+	`frequency` is the visitor's own choice on the plan (Every week instead), over what the answers implied."""
 	campaign = get_running_campaign(slug)
 	answers = get_clean_answers(answers)
 	service = check_service_area(pin.get("lat"), pin.get("lng"))
@@ -47,18 +49,22 @@ def get_quote(slug: str, answers: dict, shapes, pin: dict) -> dict:
 		return {"outcome": "waitlist", "packages": [], "addOns": [], "deals": []}
 	areas = get_areas(shapes)
 	effects = offer_flow.get_effects(campaign, answers)
+	if frequency and frequency not in FREQUENCIES:
+		frappe.throw(_("Choose weekly or fortnightly."), InvalidOfferRequest)
+	if frequency and frequency != effects["frequency"]:
+		effects = {**effects, "frequency": frequency, "isFrequencyChosen": True}
 	frequency = effects["frequency"] or FREQUENCIES[0]
 	packages = offer_pricing.get_packages(areas, frequency)
+	add_ons = get_add_ons(effects["addOns"])
 	return {
 		"outcome": "priced" if any(not package["isQuote"] for package in packages) else "quote",
 		"weekday": service["weekday"],
 		"frequency": frequency,
 		"areas": {name.lower(): area for name, area in areas.items()},
 		"packages": packages,
-		"recommendedId": get_recommended_id(packages, effects["packages"]),
-		"reasons": effects["reasons"],
+		"recommendation": get_recommendation(packages, areas, effects, add_ons),
 		"upsells": get_upsells(packages, areas, frequency),
-		"addOns": get_add_ons(effects["addOns"]),
+		"addOns": add_ons,
 		"deals": get_deals(campaign, answers),
 	}
 
@@ -89,11 +95,78 @@ def get_areas(shapes) -> dict:
 	return {name: totals[kind] for kind, name in MEASURE_NAMES.items()}
 
 
-def get_recommended_id(packages: list[dict], suggested: list[str]) -> str | None:
-	"""The fullest package any answer suggested. Packages come in order from the smallest."""
+MAX_REASONS = 4
+
+
+def get_recommendation(packages: list[dict], areas: dict, effects: dict, add_ons: list[dict]) -> dict:
+	"""One package and why, from data only (spec 026 Decisions 6 and 7). Packages come cheapest first. The floor is the
+	smallest package that prices everything drawn; each answer votes, and a vote for a package that adds nothing for
+	this drawing is skipped; the larger of the floor and the fullest vote wins."""
+	if not packages:
+		return {"packageId": None, "reasons": []}
 	ids = [package["id"] for package in packages]
-	picked = [ids.index(code) for code in suggested if code in ids]
-	return ids[max(picked)] if picked else (ids[0] if ids else None)
+	drawn = {measure for measure, area in areas.items() if flt(area) > 0}
+	floor = get_floor(packages, drawn)
+	votes = [
+		ids.index(code)
+		for code in effects["packages"]
+		if code in ids and adds_something(ids, ids.index(code), drawn)
+	]
+	vote = max(votes, default=0)
+	chosen = max(floor, vote)
+	floor_reason = get_floor_reason(packages, floor, drawn, areas) if floor > vote else ""
+	reasons = [floor_reason] if floor_reason else []
+	reasons += get_answer_reasons(effects, ids[chosen], {add_on["id"] for add_on in add_ons})
+	return {"packageId": ids[chosen], "reasons": reasons[:MAX_REASONS]}
+
+
+def get_floor(packages: list[dict], drawn: set) -> int:
+	"""The first package whose bundle prices every measure drawn, else the fullest."""
+	for index, package in enumerate(packages):
+		if drawn <= {line["measure"] for line in package["measures"]}:
+			return index
+	return len(packages) - 1
+
+
+def adds_something(ids: list[str], index: int, drawn: set) -> bool:
+	"""Whether the package gives this drawing more than the one below it. An item priced from an area nobody drew adds
+	nothing (Standard without beds costs and does what Essential does)."""
+	if index == 0:
+		return True
+	added = get_bundle_items(ids[index]) - get_bundle_items(ids[index - 1])
+	measures = {}
+	for row in area_rates.get_rate_rows():
+		measures.setdefault(row["item"], set()).add(row["measure"])
+	return any(item not in measures or measures[item] & drawn for item in added)
+
+
+def get_bundle_items(package: str) -> set:
+	return set(frappe.get_all("Product Bundle Item", filters={"parent": package}, pluck="item_code"))
+
+
+def get_floor_reason(packages: list[dict], floor: int, drawn: set, areas: dict) -> str:
+	below = {line["measure"] for line in packages[floor - 1]["measures"]} if floor else set()
+	measure = next((measure for measure in MEASURE_NAMES.values() if measure in drawn - below), None)
+	if not measure:
+		return ""
+	return _("You drew {0} m² of {1}, so {2} looks after them.").format(
+		f"{flt(areas[measure]):,.0f}", _(measure).lower(), packages[floor]["name"]
+	)
+
+
+def get_answer_reasons(effects: dict, package: str, add_ons: set) -> list[str]:
+	"""Reasons of the answers that shaped this plan, in question order. A vote that lost says nothing."""
+	reasons = []
+	for answer in effects["answers"]:
+		effect, value = answer["effect"], answer["value"]
+		applies = (
+			(effect == "Suggest package" and value == package)
+			or (effect == "Add add-on" and value in add_ons)
+			or (effect == "Set frequency" and not effects.get("isFrequencyChosen"))
+		)
+		if applies and answer["reason"]:
+			reasons.append(answer["reason"])
+	return reasons
 
 
 def get_upsells(packages: list[dict], areas: dict, frequency: str) -> dict:
@@ -157,7 +230,11 @@ def submit_request(slug: str, details: dict, selection: dict) -> dict:
 		}
 	)
 	quote = get_quote(
-		slug, selection.get("answers") or {}, selection.get("shapes"), selection.get("pin") or {}
+		slug,
+		selection.get("answers") or {},
+		selection.get("shapes"),
+		selection.get("pin") or {},
+		selection.get("frequency") or None,
 	)
 	lead = referral_signup.find_lead(friend) or referral_signup.make_lead(friend, LEAD_SOURCE)
 	add_terms_note(lead, slug, selection)

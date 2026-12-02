@@ -1,10 +1,13 @@
 """A campaign's own questions, effects and deals (spec 025, Phase 2)."""
 
+from unittest.mock import patch
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
-from portal.services import offer_catalogue, offer_flow
+from portal.patches import rewrite_offer_questions_as_conversation
+from portal.services import offer_catalogue, offer_flow, offer_questions
 from portal.tests.test_offer_pricing import use_notes_rates
 from portal.tests.test_offers import make_campaign
 
@@ -39,12 +42,10 @@ class TestFlow(FrappeTestCase):
 		self.assertEqual([answer["key"] for answer in flow["questions"][0]["answers"]], ["yes", "no"])
 		self.assertEqual(campaign.name, offer_flow.get_campaign_name("Flow-Order "))
 
-	def test_an_answer_asking_to_measure_names_the_measure(self):
-		make_campaign(
-			"flow-measure", custom_questions=[make_question("beds", "yes", "Ask to measure", "beds")]
-		)
-		answer = offer_flow.get_flow("flow-measure")["questions"][0]["answers"][0]
-		self.assertEqual(answer["measure"], "beds")
+	def test_an_answer_has_no_hint_and_no_measure(self):
+		make_campaign("flow-plain", custom_questions=[make_question("dog", "yes", answer_reply="Welcome")])
+		answer = offer_flow.get_flow("flow-plain")["questions"][0]["answers"][0]
+		self.assertEqual(answer, {"key": "yes", "label": "Yes", "reply": "Welcome"})
 
 	def test_a_campaign_with_no_address_gets_a_long_random_one(self):
 		first = make_campaign(None, campaign_name=f"Slug one {frappe.generate_hash(length=5)}")
@@ -68,18 +69,21 @@ class TestFlow(FrappeTestCase):
 			custom_questions=[
 				make_question("goal", "green", "Suggest package", "PKG-PREMIUM"),
 				make_question("frequency", "fortnightly", "Set frequency", "Fortnightly"),
-				make_question("dog", "yes", "Add add-on", "SRV-POOP-SCOOP-ADDON"),
-				make_question("paving", "yes", "Ask to measure", "paving"),
+				make_question("dog", "yes", "Add add-on", "SRV-POOP-SCOOP-ADDON", reason="A dog"),
 			],
 		)
 		effects = offer_flow.get_effects(
 			campaign.name,
-			{"goal": "green", "frequency": "fortnightly", "dog": "yes", "paving": "no", "other": "yes"},
+			{"goal": "green", "frequency": "fortnightly", "dog": "yes", "other": "yes"},
 		)
 		self.assertEqual(effects["packages"], ["PKG-PREMIUM"])
 		self.assertEqual(effects["frequency"], "Fortnightly")
 		self.assertEqual(effects["addOns"], ["SRV-POOP-SCOOP-ADDON"])
-		self.assertEqual(effects["measures"], [])
+		self.assertEqual(
+			[answer["reason"] for answer in effects["answers"]],
+			["", "", "A dog"],
+			"every chosen answer, in order",
+		)
 
 	def test_a_bad_effect_is_refused_when_staff_save(self):
 		for question in (
@@ -124,7 +128,7 @@ class TestFlow(FrappeTestCase):
 		name = frappe.db.get_value("Campaign", {"campaign_name": "Spring special"})
 		effects = offer_flow.get_effects(name, {"home": "both", "lastcut": "long", "goal": "kids"})
 		self.assertEqual(set(effects["addOns"]), {"SRV-BUNDLE-POOP-POOL-ADDON", "SRV-CLEANUP"})
-		self.assertEqual(len(effects["reasons"]), 3)
+		self.assertEqual(len([answer for answer in effects["answers"] if answer["reason"]]), 2)
 		questions = offer_flow.get_questions(name)
 		self.assertTrue(questions[0]["leadIn"])
 		self.assertTrue(questions[0]["answers"][0]["reply"])
@@ -136,19 +140,62 @@ class TestFlow(FrappeTestCase):
 		offer_catalogue.seed_spring_special()
 		name = frappe.db.get_value("Campaign", {"campaign_name": "Spring special"})
 		keys = [question["key"] for question in offer_flow.get_questions(name)]
-		self.assertEqual(
-			keys,
-			[
-				"goal",
-				"today",
-				"lastcut",
-				"bother",
-				"home",
-				"beds",
-				"paving",
-				"frequency",
-				"access",
-				"wow",
-			],
-		)
+		self.assertEqual(keys, ["goal", "today", "lastcut", "bother", "home", "look", "access", "wow"])
 		self.assertEqual(frappe.db.count("Campaign Deal", {"parent": name}), 1)
+
+
+class TestConversationPatch(FrappeTestCase):
+	"""Spec 026 Decision 11: the round 3 questions become the conversation, never over staff edits."""
+
+	def make_round_3(self, slug, **values):
+		rows = [
+			make_question(key, "green" if key == "goal" else "yes")
+			for key in sorted(offer_questions.ROUND_3_KEYS)
+		]
+		campaign = make_campaign(slug, custom_questions=rows, **values)
+		frappe.db.set_value(
+			"Campaign Question",
+			{"parent": campaign.name, "question_key": "beds"},
+			{"effect": "Ask to measure", "effect_value": "beds"},
+		)
+		return campaign
+
+	def run_patch(self, campaign):
+		with patch.object(offer_catalogue, "SPRING_NAME", campaign.campaign_name):
+			rewrite_offer_questions_as_conversation.execute()
+			rewrite_offer_questions_as_conversation.execute()
+
+	def test_the_patch_twice_leaves_one_conversation(self):
+		campaign = self.make_round_3("patch-round-3")
+		self.run_patch(campaign)
+		keys = [question["key"] for question in offer_flow.get_questions(campaign.name)]
+		self.assertEqual(keys, ["goal", "today", "lastcut", "bother", "home", "look", "access", "wow"])
+		self.assertEqual(frappe.db.count("Campaign Deal", {"parent": campaign.name}), 1)
+
+	def test_a_staff_edited_campaign_is_left_alone(self):
+		campaign = make_campaign("patch-edited", custom_questions=[make_question("mine", "yes")])
+		self.run_patch(campaign)
+		self.assertEqual([q["key"] for q in offer_flow.get_questions(campaign.name)], ["mine"])
+
+	def test_a_deal_on_an_answer_the_conversation_lacks_keeps_the_old_questions(self):
+		campaign = self.make_round_3(
+			"patch-deal",
+			custom_deals=[{"deal_type": "Free first cut", "label": "Cut", "requires_answer": "beds:yes"}],
+		)
+		self.run_patch(campaign)
+		self.assertIn("beds", [q["key"] for q in offer_flow.get_questions(campaign.name)])
+
+	def test_a_campaign_with_an_ask_to_measure_row_saves_after_the_patch(self):
+		campaign = make_campaign("patch-measure", custom_questions=[make_question("mine", "yes")])
+		frappe.db.set_value(
+			"Campaign Question",
+			{"parent": campaign.name},
+			{"effect": "Ask to measure", "effect_value": "beds"},
+		)
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc("Campaign", campaign.name).save(ignore_permissions=True)
+		self.run_patch(campaign)
+		frappe.get_doc("Campaign", campaign.name).save(ignore_permissions=True)
+		self.assertEqual(
+			frappe.db.get_value("Campaign Question", {"parent": campaign.name}, "effect"), "Nothing"
+		)

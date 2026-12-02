@@ -78,10 +78,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
           :class="state.answers[question.key] === answer.key ? 'border-accent bg-accent text-primary' : 'border-white/15 bg-white/7 hover:bg-white/12'"
           @click="choose(answer.key)"
         >
-          <span class="min-w-0 flex-1">
-            <span class="block text-base font-extrabold">{{ answer.label }}</span>
-            <span v-if="answer.hint" class="block text-sm leading-tight" :class="state.answers[question.key] === answer.key ? 'text-primary/70' : 'text-white/55'">{{ answer.hint }}</span>
-          </span>
+          <span class="min-w-0 flex-1 text-base font-extrabold">{{ answer.label }}</span>
         </button>
       </div>
       <p class="mt-3 flex min-h-6 items-center gap-2 font-bold text-accent" aria-live="polite" data-testid="offer-reply"><template v-if="picked"><AppIcon name="check" :size="16" />{{ picked.reply || "Got it" }}</template></p>

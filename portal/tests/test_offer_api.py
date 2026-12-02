@@ -6,7 +6,7 @@ from werkzeug.test import EnvironBuilder
 from werkzeug.wrappers import Request
 
 from portal.api import promo as promo_api
-from portal.services import lawn_shapes, offer_catalogue, offer_quote, offers
+from portal.services import lawn_shapes, offer_catalogue, offer_flow, offer_questions, offer_quote, offers
 from portal.tests.test_offer_flow import make_question
 from portal.tests.test_offer_pricing import use_notes_rates
 from portal.tests.test_offers import make_campaign
@@ -88,9 +88,18 @@ class TestQuote(OfferTestCase):
 		self.assertAlmostEqual(quote["packages"][0]["perVisit"], 435, delta=8)
 
 	def test_the_fullest_suggested_package_is_recommended(self):
-		self.assertEqual(self.quote({"goal": "green"})["recommendedId"], "PKG-PREMIUM")
-		self.assertEqual(self.quote({"goal": "tidy"})["recommendedId"], "PKG-ESSENTIAL")
-		self.assertEqual(self.quote({})["recommendedId"], "PKG-ESSENTIAL")
+		no_beds = SHAPES[:2]
+		self.assertEqual(self.quote({"goal": "green"})["recommendation"]["packageId"], "PKG-PREMIUM")
+		self.assertEqual(
+			self.quote({"goal": "tidy"}, shapes=no_beds)["recommendation"]["packageId"], "PKG-ESSENTIAL"
+		)
+		self.assertEqual(self.quote({}, shapes=no_beds)["recommendation"]["packageId"], "PKG-ESSENTIAL")
+
+	def test_the_visitor_can_choose_every_week_over_the_answer(self):
+		quote = offer_quote.get_quote(self.slug, {"frequency": "fortnightly"}, SHAPES, PIN, "Weekly")
+		self.assertEqual((quote["frequency"], quote["packages"][0]["visitsPerMonth"]), ("Weekly", 4))
+		with self.assertRaises(frappe.ValidationError):
+			offer_quote.get_quote(self.slug, {}, SHAPES, PIN, "Monthly")
 
 	def test_fortnightly_is_priced_for_two_visits_and_offers_weekly_as_an_upsell(self):
 		quote = self.quote({"frequency": "fortnightly"})
@@ -145,6 +154,62 @@ class TestQuote(OfferTestCase):
 
 	def test_an_outside_pin_shows_nothing_about_the_campaign_prices(self):
 		self.assertNotIn("areas", self.quote({}, pin=OUTSIDE))
+
+
+class TestRecommendation(OfferTestCase):
+	"""Spec 026 Decisions 6 and 7, with the seeded conversation."""
+
+	def setUp(self):
+		super().setUp()
+		self.slug = f"offer-talk-{frappe.generate_hash(length=5)}"
+		make_campaign(self.slug, custom_questions=offer_questions.get_rows())
+
+	def recommend(self, answers, shapes=SHAPES):
+		return self.quote(answers, shapes=shapes)["recommendation"]
+
+	def test_drawn_beds_lift_every_essential_answer_to_standard_with_the_beds_reason_first(self):
+		recommendation = self.recommend({"goal": "simple", "bother": "time", "wow": "done"})
+		self.assertEqual(recommendation["packageId"], "PKG-STANDARD")
+		self.assertIn("m² of garden beds, so Standard looks after them", recommendation["reasons"][0])
+
+	def test_weeds_in_the_beds_without_beds_drawn_stays_essential_and_says_nothing(self):
+		recommendation = self.recommend({"bother": "bedweeds"}, shapes=SHAPES[:2])
+		self.assertEqual(recommendation, {"packageId": "PKG-ESSENTIAL", "reasons": []})
+
+	def test_a_thick_green_lawn_gives_premium_with_its_reason(self):
+		recommendation = self.recommend({"goal": "green"})
+		self.assertEqual(recommendation["packageId"], "PKG-PREMIUM")
+		self.assertEqual(
+			recommendation["reasons"], ["You want a thick green lawn, so Premium feeds and aerates it."]
+		)
+
+	def test_reasons_follow_the_questions_and_stop_at_four(self):
+		answers = {"wow": "lawn", "look": "sharp", "home": "both", "bother": "paveweeds", "lastcut": "long"}
+		reasons = self.recommend({**answers, "goal": "green"})["reasons"]
+		self.assertEqual(len(reasons), 4)
+		self.assertTrue(reasons[0].startswith("You want a thick green lawn"))
+		self.assertTrue(reasons[1].startswith("It's been a while"))
+		self.assertTrue(reasons[3].startswith("You have a dog and a pool"))
+
+	def test_paving_weeds_adds_the_weed_control_and_its_reason(self):
+		quote = self.quote({"bother": "paveweeds"})
+		self.assertTrue(
+			next(row for row in quote["addOns"] if row["id"] == "SRV-PAVE-WEED-ADDON")["isSuggested"]
+		)
+		self.assertIn("Weeds come through your paving", " ".join(quote["recommendation"]["reasons"]))
+
+	def test_a_lost_vote_gives_no_reason(self):
+		reasons = self.recommend({"goal": "green", "bother": "bedweeds"})["reasons"]
+		self.assertNotIn("Weeds in the beds", " ".join(reasons))
+
+	def test_a_chosen_frequency_drops_the_answer_reason(self):
+		quote = offer_quote.get_quote(self.slug, {"look": "relaxed"}, SHAPES[:2], PIN, "Weekly")
+		self.assertEqual(quote["recommendation"]["reasons"], [])
+
+	def test_no_hint_is_in_any_response(self):
+		flow = offer_flow.get_flow(self.slug)
+		self.assertNotIn('"hint"', frappe.as_json(flow))
+		self.assertNotIn('"hint"', frappe.as_json(self.quote({"goal": "green"})))
 
 
 class TestRequest(OfferTestCase):
