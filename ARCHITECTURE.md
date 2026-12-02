@@ -594,8 +594,10 @@ portal/
 │   │   ├── test_visit_permissions.py
 │   │   ├── test_visit_schedule.py
 │   │   ├── test_visits_api.py
+│   │   ├── test_walkthrough_seed.py
 │   │   ├── utils.py
-│   │   └── visit_utils.py
+│   │   ├── visit_utils.py
+│   │   └── walkthrough_seed.py
 │   ├── www/
 │   │   ├── portal/
 │   │   │   ├── index.html

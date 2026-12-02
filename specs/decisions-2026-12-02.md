@@ -104,6 +104,9 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 37 | No production renames (spec 022) | Your 2026-12-01 decision: built and standard names stay | 038 D3 | Phase 6 of 038 holds the plan |
 | 38 | 013 Decision 7's static promo content is not revived | The steps now read the Campaign | — | — |
 | 39 | Earlier assumptions kept as built: spec 019 D10 (Move pin button), D13 (4 and 2 visits), D14 (weed control per treatment); 021 D3 (polygons), D4 (Employee Group), D13 (capacity for new customers); 022 D3, D5, D6, D8, D10, D11; 023 D6, D9; 024 D10; 025 open questions 3 (Essential both frequencies), 4 (uplift 0, surcharge by staff only), 6 (item codes), 7 (benefit shown as a note) | They were built that way, nothing contradicts them, and changing them now costs more than it gives | Each spec in `done/` | Answer the spec's open question |
+| 40 | The walk-through seed deletes no Route Zone or Campaign it did not make; it only disables the leftover offer items and makes the staff user `walkthrough-staff@example.com` (Sales Manager and Sales User, no password: log in with a session) | Your 2026-11-30 "dev clutter stays" wins over spec 040 D4's "no Route Zone": the e2e tests need their zone, so setup guide step 1 may already be ticked on dev | 040 Phase 0, `portal/tests/walkthrough_seed.py` | Add a cleanup to the seed |
+| 41 | The leftover offer items are disabled by the walk-through seed (bench execute), not by a patch | They exist only on dev; a fresh site and production never make them | 040 D5 (a) | Move `disable_leftover_offer_items` into a patch |
+| 42 | The payments e2e test reads the payer details it finds and writes them back at the end, even when it fails | It restores whatever the seed or a hand check left, without the test knowing the seed's values | 040 D5 (b), `frontend/e2e/payments.spec.ts` | — |
 
 ## Grill
 

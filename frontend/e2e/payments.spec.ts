@@ -162,21 +162,45 @@ test('The logged-in customer edits their details at checkout and they are kept',
   await login(page, customer)
   const { checkout } = await openUnpaidInvoice(page)
   await checkout.getByRole('button', { name: 'Edit' }).click()
-  await checkout.getByLabel('Email').fill('e2e-schedule@example.com')
-  await checkout.getByLabel('Mobile number').fill('0821234567')
-  // The demo address stays the same street, so the properties tests are not affected
-  await checkout.getByLabel('Billing address').fill('24 Jacaranda Lane')
-  await checkout.getByLabel('City').fill('Johannesburg')
-  await checkout.getByLabel('Postal code').fill('2193')
-  await checkout.getByRole('button', { name: 'Save details' }).click()
-  await expect(checkout.getByText('24 Jacaranda Lane, Johannesburg, 2193')).toBeVisible()
-  await expect(checkout.getByText('0821234567')).toBeVisible()
+  // The demo details are put back at the end, so other tests and hand checks see what the seed made
+  const found = await readPayerDetails(checkout)
+  try {
+    await fillPayerDetails(checkout, {
+      Email: 'e2e-schedule@example.com',
+      'Mobile number': '0821234567',
+      'Billing address': '1 Checkout Test Street',
+      City: 'Checkout City',
+      'Postal code': '9999',
+    })
+    await expect(checkout.getByText('1 Checkout Test Street, Checkout City, 9999')).toBeVisible()
+    await expect(checkout.getByText('0821234567')).toBeVisible()
 
-  await page.reload()
-  const reloaded = page.frameLocator('[data-testid="checkout-frame"]')
-  await expect(reloaded.getByText('0821234567')).toBeVisible()
-  await expect(reloaded.getByText('e2e-schedule@example.com')).toBeVisible()
+    await page.reload()
+    const reloaded = page.frameLocator('[data-testid="checkout-frame"]')
+    await expect(reloaded.getByText('0821234567')).toBeVisible()
+    await expect(reloaded.getByText('e2e-schedule@example.com')).toBeVisible()
+  } finally {
+    const again = page.frameLocator('[data-testid="checkout-frame"]')
+    await again.getByRole('button', { name: 'Edit' }).click()
+    await fillPayerDetails(again, found)
+  }
+  const restored = page.frameLocator('[data-testid="checkout-frame"]')
+  await expect(restored.getByText(found['Billing address'])).toBeVisible()
 })
+
+const PAYER_FIELDS = ['Email', 'Mobile number', 'Billing address', 'City', 'Postal code'] as const
+
+async function readPayerDetails(checkout: FrameLocator) {
+  const values: Record<string, string> = {}
+  for (const label of PAYER_FIELDS) values[label] = await checkout.getByLabel(label).inputValue()
+  return values
+}
+
+async function fillPayerDetails(checkout: FrameLocator, values: Record<string, string>) {
+  for (const label of PAYER_FIELDS) await checkout.getByLabel(label).fill(values[label])
+  await checkout.getByRole('button', { name: 'Save details' }).click()
+  await expect(checkout.getByRole('button', { name: 'Save details' })).toHaveCount(0)
+}
 
 test('Update card runs a card check in the portal and says the card was updated', async ({ page }) => {
   await mockPaystack(page, 'success')
