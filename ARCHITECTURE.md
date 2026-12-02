@@ -134,6 +134,7 @@ portal/
 │   │   └── run-locally.md
 │   ├── guides/
 │   │   ├── add-a-service-visit.md
+│   │   ├── add-evergro-to-your-phone.md
 │   │   ├── change-your-password.md
 │   │   ├── choose-your-notifications.md
 │   │   ├── choose-your-payment-date.md
@@ -200,6 +201,8 @@ portal/
 │   │       ├── home-phone-light.webp
 │   │       ├── home-visits-laptop-light.webp
 │   │       ├── home-visits-phone-light.webp
+│   │       ├── install-android-light.webp
+│   │       ├── install-iphone-light.webp
 │   │       ├── lawn-area-band-desk-light.webp
 │   │       ├── lawn-area-band-list-desk-light.webp
 │   │       ├── log-out-confirm-laptop-light.webp
@@ -367,7 +370,14 @@ portal/
 │   │   ├── shell.spec.ts
 │   │   └── support.spec.ts
 │   ├── public/
-│   │   └── favicon.svg
+│   │   ├── icons/
+│   │   │   ├── apple-touch-icon.png
+│   │   │   ├── icon-192.png
+│   │   │   ├── icon-512.png
+│   │   │   └── icon-maskable-512.png
+│   │   ├── favicon.svg
+│   │   ├── manifest.webmanifest
+│   │   └── portal-sw.js
 │   ├── src/
 │   │   ├── assets/
 │   │   │   ├── logo-icon.svg
@@ -440,6 +450,7 @@ portal/
 │   │   ├── features/
 │   │   │   ├── account/
 │   │   │   ├── home/
+│   │   │   ├── install/
 │   │   │   ├── offer/
 │   │   │   ├── promo/
 │   │   │   ├── quote/
@@ -615,6 +626,7 @@ portal/
 │   │   ├── property_location.py
 │   │   ├── property_plan.py
 │   │   ├── property_quotation.py
+│   │   ├── push.py
 │   │   ├── quote_accept.py
 │   │   ├── quote_approval.py
 │   │   ├── quote_follow_up.py
@@ -683,6 +695,7 @@ portal/
 │   │   ├── test_property_location.py
 │   │   ├── test_property_plan.py
 │   │   ├── test_property_quotation.py
+│   │   ├── test_push.py
 │   │   ├── test_quote_approval.py
 │   │   ├── test_quote_follow_up.py
 │   │   ├── test_quote_link.py
@@ -710,6 +723,9 @@ portal/
 │   │   ├── utils.py
 │   │   ├── visit_utils.py
 │   │   └── walkthrough_seed.py
+│   ├── website/
+│   │   ├── __init__.py
+│   │   └── service_worker.py
 │   ├── www/
 │   │   ├── portal/
 │   │   │   ├── index.html

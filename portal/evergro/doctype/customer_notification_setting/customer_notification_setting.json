@@ -35,7 +35,7 @@
    "fieldname": "channel",
    "fieldtype": "Select",
    "label": "Channel",
-   "options": "Email\nWhatsApp",
+   "options": "Email\nWhatsApp\nPush",
    "reqd": 1,
    "set_only_once": 1,
    "in_list_view": 1,
@@ -82,7 +82,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-01 18:00:00.000000",
+ "modified": "2026-12-02 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Customer Notification Setting",

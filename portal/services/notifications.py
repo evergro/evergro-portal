@@ -2,8 +2,10 @@ import frappe
 from frappe import _
 
 DOCTYPE = "Customer Notification Setting"
-CHANNELS = {"email": "Email", "whatsapp": "WhatsApp"}
+CHANNELS = {"email": "Email", "whatsapp": "WhatsApp", "push": "Push"}
 DEFAULTS = {"reminders": True, "completed": True, "invoices": True, "promotions": False, "referrals": True}
+# Push is off until the customer allows it on a device (spec 036 Decision 4)
+OFF_CHANNELS = {"Push"}
 
 
 def get_channel(channel: str) -> str:
@@ -53,6 +55,8 @@ def is_message_allowed(customer: str, channel: str, kind: str) -> bool:
 	The sender (Frappe notification or n8n) calls this before it sends."""
 	if kind not in DEFAULTS:
 		frappe.throw(_("Unknown kind of message."), frappe.ValidationError)
-	name = f"{customer}-{get_channel(channel)}"
-	value = frappe.db.get_value(DOCTYPE, name, kind)
-	return DEFAULTS[kind] if value is None else bool(value)
+	channel = get_channel(channel)
+	value = frappe.db.get_value(DOCTYPE, f"{customer}-{channel}", kind)
+	if value is None:
+		return False if channel in OFF_CHANNELS else DEFAULTS[kind]
+	return bool(value)

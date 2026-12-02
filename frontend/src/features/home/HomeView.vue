@@ -6,6 +6,7 @@ import AppIcon from "@/components/AppIcon.vue";
 import BeforeAfter from "@/components/BeforeAfter.vue";
 import BirthdayMonthCard from "./BirthdayMonthCard.vue";
 import MemberOfferDialog from "./MemberOfferDialog.vue";
+import InstallCard from "@/features/install/InstallCard.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import { useDismissHomeGuide, useHome } from "@/data/useHome";
 import AsyncState from "@/components/AsyncState.vue";
@@ -73,6 +74,8 @@ function dismissWelcome() {
         </li>
       </ul>
     </AppCard>
+
+    <InstallCard v-if="home.data && !isChecklistShown" />
 
     <MemberOfferDialog :is-blocked="isChecklistShown || !home.data" />
 
