@@ -9,6 +9,7 @@ import ToastMessage from "@/components/ToastMessage.vue";
 import { usePaymentMethod, useStartCardUpdate } from "@/data/usePayments";
 import PaymentCardDisplay from "./PaymentCardDisplay.vue";
 import { useCheckoutFrame } from "./useCheckoutFrame";
+import { offerStep, usePromoFlow } from "@/features/promo/usePromoFlow";
 
 const card = usePaymentMethod();
 const cardCheck = useStartCardUpdate();
@@ -20,6 +21,10 @@ const route = useRoute();
 const router = useRouter();
 // Start this plan sends a customer without a card here and back (spec 028). Only a portal path, never another site
 const returnPath = computed(() => (typeof route.query.return === "string" && route.query.return.startsWith("/portal/") ? route.query.return : ""));
+// Straight after a sign-up from an offer (spec 029): the card check is the last step, then the offer's success screen
+const isFirst = computed(() => route.query.first === "1");
+const signUp = usePromoFlow().state.signUp;
+const getDonePath = (card: "saved" | "skipped") => ({ path: offerStep("done"), query: { outcome: "signed-up", card } });
 
 const amount = computed(() => `R${Number(cardCheck.data?.amount ?? 0).toFixed(2).replace(/\.00$/, "")}`);
 
@@ -36,13 +41,20 @@ watch(isPaid, (paid) => {
   toast.value = "Your card was updated";
   window.setTimeout(() => {
     toast.value = "";
-    if (returnPath.value) router.replace(returnPath.value);
+    if (isFirst.value) router.replace(getDonePath("saved"));
+    else if (returnPath.value) router.replace(returnPath.value);
   }, 2200);
 });
 </script>
 
 <template>
   <ThumbPage :max-width="step === 'pay' ? 'max-w-6xl' : 'max-w-lg'">
+    <AppCard v-if="isFirst && step !== 'success'" class="mb-5 !border-0 !bg-primary text-white" data-testid="card-first">
+      <p class="text-xs font-extrabold tracking-[0.16em] text-accent uppercase">Your plan is booked</p>
+      <p class="mt-1 text-xl font-black">One last step: your card</p>
+      <p class="mt-2 text-sm leading-6 text-white/80">Your {{ signUp?.packageName ?? "" }} plan is ready. Add the card that pays your monthly invoice, so you never have to think about it.</p>
+      <router-link :to="getDonePath('skipped')" class="mt-3 inline-block text-sm font-bold underline underline-offset-4" data-testid="card-first-skip">Skip for now</router-link>
+    </AppCard>
     <AsyncState v-if="step === 'card'" :resource="card">
       <PaymentCardDisplay v-if="card.data" :card="card.data" />
       <div class="mt-8"><AppButton :disabled="cardCheck.loading" @click="startUpdate">Update card</AppButton></div>

@@ -993,3 +993,45 @@ def seed_conversation_offer():
 	)
 	doc.set("custom_questions", offer_questions.get_rows())
 	doc.save(ignore_permissions=True)
+
+
+SIGN_UP_EMAILS = "e2e-signup-%@example.com"
+
+
+def get_spring_special_slug() -> str:
+	"""The Spring special's secret address on this site, made by seed_offer_flow's zone and the catalogue (spec 029)."""
+	seed_offer_flow()
+	from portal.services import offer_subscription
+
+	offer_subscription.seed_plans()
+	return frappe.db.get_value("Campaign", "Spring special", "custom_slug")
+
+
+def clear_offer_sign_ups() -> None:
+	"""Everything an e2e sign-up made (spec 029): the customers of the e2e-signup logins and their records."""
+	users = frappe.get_all("User", {"name": ["like", SIGN_UP_EMAILS]}, pluck="name")
+	customers = frappe.get_all("Portal User", {"user": ["in", users or [""]]}, pluck="parent")
+	for customer in customers:
+		delete_customer_records(customer)
+	for user in users:
+		frappe.delete_doc("User", user, force=True, ignore_permissions=True)
+	for lead in frappe.get_all("CRM Lead", {"email": ["like", SIGN_UP_EMAILS]}, pluck="name"):
+		frappe.delete_doc("CRM Lead", lead, force=True, ignore_permissions=True)
+	# The sign-up allows 3 calls in 5 minutes from one address; the tests run from this machine
+	frappe.cache.delete(frappe.cache.make_key("rl:portal.api.promo.start_subscription:127.0.0.1"))
+	frappe.db.commit()
+
+
+def delete_customer_records(customer: str) -> None:
+	for subscription in frappe.get_all("Subscription", {"party": customer}, pluck="name"):
+		delete_visit_names(frappe.get_all("Service Visit", {"subscription": subscription}, pluck="name"))
+		frappe.delete_doc("Subscription", subscription, force=True, ignore_permissions=True)
+	for doctype in ("Address", "Contact"):
+		names = frappe.get_all(
+			"Dynamic Link",
+			{"parenttype": doctype, "link_doctype": "Customer", "link_name": customer},
+			pluck="parent",
+		)
+		for name in names:
+			frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
+	frappe.delete_doc("Customer", customer, force=True, ignore_permissions=True)

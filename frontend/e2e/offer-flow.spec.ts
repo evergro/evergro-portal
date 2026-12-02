@@ -15,7 +15,7 @@ test.beforeAll(() => {
   execFileSync('bench', ['--site', site, 'execute', 'portal.tests.e2e_seed.seed_offer_flow'], { cwd: join(import.meta.dirname, '..', '..', '..', '..'), stdio: 'ignore' })
 })
 
-test('a guest answers the questions, sees priced packages and asks for the offer', async ({ page }) => {
+test('a guest answers the questions, sees priced packages and reaches the sign-up', async ({ page }) => {
   await page.goto('/offer/e2e-offer/address')
   await page.getByTestId('offer-street').fill('12 Acacia Road')
   await page.getByTestId('offer-suburb').fill('Rosebank')
@@ -47,20 +47,21 @@ test('a guest answers the questions, sees priced packages and asks for the offer
   await page.getByTestId('offer-plan-next').click()
 
   await expect(page.getByTestId('offer-address-summary')).toContainText('Johannesburg 2196')
+  // A priced plan signs the visitor up on this step (spec 029); offer-sign-up.spec.ts goes on from here
+  await expect(page.getByRole('heading', { name: 'Start your plan' })).toBeVisible()
   await page.getByTestId('offer-name').fill('E2E Guest')
   await page.getByTestId('offer-phone').fill('082 555 0177')
   await page.getByTestId('offer-email').fill('e2e-offer-guest@example.com')
+  await page.getByTestId('offer-send').click()
+  await expect(page.getByTestId('offer-error')).toContainText('at least 8')
+  await page.getByTestId('offer-password').fill('Green lawns 4 every Tuesday!')
   await page.getByTestId('offer-send').click()
   await expect(page.getByTestId('offer-error')).toContainText('tick the box')
   await page.getByTestId('offer-consent').check()
   await page.getByTestId('offer-send').click()
   await expect(page.getByTestId('offer-error')).toContainText('accept the terms and conditions')
   await expect(page.locator('label').filter({ has: page.getByTestId('offer-accept-terms') })).toHaveText('I accept the terms and conditions.')
-  await page.getByTestId('offer-accept-terms').check()
-  await page.getByTestId('offer-send').click()
-  await expect(page.getByTestId('offer-send')).toContainText('Sending')
-  await expect(page.getByTestId('offer-send')).toContainText('Got it')
-  await expect(page.getByTestId('offer-done')).toBeVisible()
+  await expect(page.getByTestId('offer-send')).toHaveText(/Start my plan/)
 })
 
 // Spec 026: a natural conversation, then one recommended package with the visitor's reasons and the others beside it

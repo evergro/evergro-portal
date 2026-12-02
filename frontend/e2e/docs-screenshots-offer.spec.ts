@@ -43,8 +43,23 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.goto('/offer/e2e-offer/plan')
       await page.getByTestId('offer-plan').waitFor()
       await shot('plan')
-      await page.goto('/offer/e2e-offer/details')
+      await page.getByTestId('offer-plan-next').click()
+      // A priced plan signs up on the details step (spec 029): the password and the first visit day
+      await page.getByTestId('offer-first-visit').getByRole('radio').first().waitFor()
+      await page.getByTestId('offer-name').fill('Thandi Mokoena')
+      await page.getByTestId('offer-phone').fill('082 555 0290')
+      await page.getByTestId('offer-email').fill('thandi@example.com')
+      await page.getByTestId('offer-password').fill('Green lawns 4 ever')
       await shot('details')
+      // The success screen after the card page, from what a sign-up answers
+      await page.evaluate(() => {
+        const state = JSON.parse(sessionStorage.getItem('evergro-offer-flow')!)
+        const signUp = { redirect: '/portal/account/payments/card?first=1', firstVisit: '2026-12-15', packageName: 'Premium', frequency: 'Weekly', perMonth: 2706, onceOff: [] }
+        sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ ...state, signUp }))
+      })
+      await page.goto('/offer/e2e-offer/done?outcome=signed-up&card=saved')
+      await page.getByTestId('offer-success').waitFor()
+      await shot('success')
     })
   })
 }

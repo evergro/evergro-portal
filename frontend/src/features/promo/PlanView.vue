@@ -66,7 +66,10 @@ async function chooseWeekly() {
 const toggle = (id: string) => (state.addOns = state.addOns.includes(id) ? state.addOns.filter((item) => item !== id) : [...state.addOns, id]);
 const priceText = (addOn: OfferAddOn) => (addOn.perMonth != null ? `${formatRand(addOn.perMonth)} a month` : addOn.onceOff != null ? `${formatRand(addOn.onceOff)} once-off` : "We confirm the price");
 const { isAcknowledged, acknowledge } = useAcknowledge();
-const next = () => acknowledge(() => router.push(offerStep("details")));
+function next() {
+  state.isPriced = quote.value?.outcome === "priced" && !!selected.value && !selected.value.isQuote;
+  acknowledge(() => router.push(offerStep("details")));
+}
 </script>
 
 <template>

@@ -1,22 +1,30 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
-import { useOfferFlow, useSubmitOfferRequest } from "@/data/useOfferFlow";
+import { useOfferFlow, useOpenDays, useStartSubscription, useSubmitOfferRequest } from "@/data/useOfferFlow";
 import StepAside from "./components/StepAside.vue";
 import StepShell from "./components/StepShell.vue";
+import SignUpFields from "./components/SignUpFields.vue";
 import StepSpinner from "./components/StepSpinner.vue";
 import WorkingOut from "./components/WorkingOut.vue";
 import { useAcknowledge, wait, withMinimumTime, ACKNOWLEDGE_MS, WORKING_OUT_MS } from "./feedback";
+import { getSignUpError } from "./signUp";
 import { getJourneyProgress, getStepBeforeDetails, offerStep, usePromoFlow } from "./usePromoFlow";
 
-// The last step: contact details and consent. The office gets a lead with the whole selection (spec 025 Decision 14).
+// The last step: contact details and consent. A priced plan signs the visitor up here: a password, the first visit day,
+// then the account and the subscription in one call and on to the card check (spec 029). A size we quote by hand
+// still sends the office a lead with the whole selection (spec 025 Decision 14).
 // A pin outside every zone (spec 027) comes here straight from the measure step: no terms and no birthday, because
 // nothing is bought, then the working-out moment and the waitlist. The visitor is not told before that moment.
 const router = useRouter();
 const { state } = usePromoFlow();
 const campaign = String(useRoute().params.campaign);
 const submit = useSubmitOfferRequest();
+const startSubscription = useStartSubscription();
+const openDays = useOpenDays();
+// Only in this page's memory: the password is sent once and never stored in the browser (013 Decision 9)
+const password = ref("");
 const flow = useOfferFlow(campaign);
 const offer = computed(() => flow.data?.offer);
 const isTermsOpen = ref(false);
@@ -25,6 +33,7 @@ const consent = ref(false);
 const error = ref("");
 const isSending = ref(false);
 const isWaitlist = computed(() => state.isWaitlisted);
+const isSignUp = computed(() => !isWaitlist.value && state.isPriced);
 const isWorkingOut = ref(false);
 const { isAcknowledged } = useAcknowledge();
 const input = "mt-1.5 h-12 w-full rounded-2xl border border-white/15 bg-white/10 px-4 text-base text-white focus:border-accent focus:outline-none";
@@ -35,7 +44,17 @@ const fields = [
   { key: "email", label: "Email address", type: "email", auto: "email" },
 ] as const;
 
+onMounted(async () => {
+  if (!isSignUp.value || !state.pin) return;
+  const days = await openDays.submit({ slug: campaign, latitude: state.pin.lat, longitude: state.pin.lng }).catch(() => []);
+  if (!days?.some((day) => day.date === state.startDate)) state.startDate = days?.[0]?.date ?? "";
+});
+
 function getError(): string {
+  if (isSignUp.value) {
+    const { name, phone, email } = state.details;
+    return getSignUpError({ name, phone, email, password: password.value, startDate: state.startDate, consent: consent.value, hasTerms: !!offer.value?.terms, hasAcceptedTerms: hasAcceptedTerms.value });
+  }
   if (!consent.value) return "Please tick the box so we may contact you.";
   if (!isWaitlist.value && offer.value?.terms && !hasAcceptedTerms.value) return "Please read and accept the terms and conditions.";
   return "";
@@ -46,8 +65,20 @@ function getRequest() {
   return {
     slug: campaign,
     details: JSON.stringify({ ...state.details, birthday, address: state.street, suburb: state.suburb, city: state.city, postal_code: state.postalCode, consent: 1 }),
-    selection: JSON.stringify({ answers: state.answers, shapes: state.shapes, pin: state.pin, package: isWaitlist.value ? null : state.packageId, frequency: state.frequency || null, add_ons: isWaitlist.value ? [] : state.addOns, terms_version: offer.value?.termsVersion ?? null }),
+    selection: JSON.stringify({ answers: state.answers, shapes: state.shapes, pin: state.pin, package: isWaitlist.value ? null : state.packageId, frequency: state.frequency || null, add_ons: isWaitlist.value ? [] : state.addOns, terms_version: offer.value?.termsVersion ?? null, start_date: isSignUp.value ? state.startDate : null }),
   };
+}
+
+// The new customer is logged in by the answer, so the card page loads fresh with the new session
+async function signUp() {
+  const request = getRequest();
+  const details = { ...JSON.parse(request.details), password: password.value };
+  const answer = await startSubscription.submit({ ...request, details: JSON.stringify(details) });
+  state.signUp = answer!;
+  password.value = "";
+  isAcknowledged.value = true;
+  await wait(ACKNOWLEDGE_MS);
+  window.location.assign(answer!.redirect);
 }
 
 async function send() {
@@ -56,6 +87,7 @@ async function send() {
   isSending.value = true;
   isWorkingOut.value = isWaitlist.value;
   try {
+    if (isSignUp.value) return await signUp();
     const answer = await withMinimumTime(submit.submit(getRequest()), isWaitlist.value ? WORKING_OUT_MS : undefined);
     if (answer!.outcome === "waitlist") {
       state.waitlistSuburb = answer!.suburb ?? state.suburb;
@@ -77,7 +109,7 @@ async function send() {
   <StepShell :progress="getJourneyProgress('details', isWorkingOut ? 0.5 : 0)" :back-to="isWorkingOut ? undefined : offerStep(getStepBeforeDetails(isWaitlist))">
     <WorkingOut v-if="isWorkingOut" />
     <form v-else id="details-form" class="flex flex-col" novalidate @submit.prevent="send">
-      <h1 class="text-[clamp(1.5rem,4.2dvh,2rem)] leading-[1.1] font-black tracking-tight">Where do we send your offer?</h1>
+      <h1 class="text-[clamp(1.5rem,4.2dvh,2rem)] leading-[1.1] font-black tracking-tight">{{ isSignUp ? "Start your plan" : "Where do we send your offer?" }}</h1>
       <p class="mt-3 flex items-start justify-between gap-3 rounded-2xl bg-white/8 p-4 text-sm text-white/85" data-testid="offer-address-summary">
         <span><span class="block font-bold text-white">Your lawn</span>{{ state.street }}, {{ state.suburb }}, {{ state.city }} {{ state.postalCode }}</span>
         <router-link :to="offerStep('address')" class="shrink-0 font-bold text-accent underline underline-offset-4">Change</router-link>
@@ -85,6 +117,7 @@ async function send() {
       <label v-for="field in fields" :key="field.key" class="mt-4 block text-sm font-bold">{{ field.label }}
         <input v-model="state.details[field.key]" :type="field.type" :autocomplete="field.auto" :data-testid="`offer-${field.key}`" :class="input" />
       </label>
+      <SignUpFields v-if="isSignUp" v-model:password="password" v-model:start-date="state.startDate" :open-days="openDays.data ?? []" :is-loading-days="openDays.loading" :input-class="input" />
       <label v-if="!isWaitlist" class="mt-4 block text-sm font-bold">Birthday (optional)
         <input v-model="state.details.birthday" type="date" data-testid="offer-birthday" :class="input" />
         <span class="mt-1 block text-xs font-normal text-white/60">We use only the month, to plan a birthday-month treat for members. Skip it if you prefer.</span>
@@ -111,8 +144,8 @@ async function send() {
     <template v-if="!isWorkingOut" #footer>
       <button type="submit" form="details-form" data-testid="offer-send" :disabled="isSending" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-bold text-primary shadow-md shadow-black/25 active:scale-[0.98] disabled:opacity-80 motion-reduce:active:scale-100" :aria-busy="isSending">
         <template v-if="isAcknowledged">Got it<AppIcon name="check" :size="18" /></template>
-        <template v-else-if="isSending"><StepSpinner />Sending…</template>
-        <template v-else>Send<AppIcon name="arrow" :size="18" /></template>
+        <template v-else-if="isSending"><StepSpinner />{{ isSignUp ? "Starting your plan…" : "Sending…" }}</template>
+        <template v-else>{{ isSignUp ? "Start my plan" : "Send" }}<AppIcon name="arrow" :size="18" /></template>
       </button>
     </template>
   </StepShell>

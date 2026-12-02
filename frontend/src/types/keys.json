@@ -330,5 +330,17 @@
     "rewardLabel",
     "callToAction",
     "deals"
+  ],
+  "OpenDay": [
+    "date",
+    "weekday"
+  ],
+  "OfferSignUp": [
+    "redirect",
+    "firstVisit",
+    "packageName",
+    "frequency",
+    "perMonth",
+    "onceOff"
   ]
 }

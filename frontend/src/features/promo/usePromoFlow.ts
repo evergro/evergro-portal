@@ -1,5 +1,5 @@
 import { reactive, watch } from "vue"
-import type { MeasureShape } from "@/types"
+import type { MeasureShape, OfferSignUp } from "@/types"
 
 interface PromoState {
   campaign: string
@@ -19,6 +19,11 @@ interface PromoState {
   // What the waitlist screen names, from the server's answer
   waitlistSuburb: string
   details: { name: string; email: string; phone: string; birthday: string }
+  // The plan was priced and the chosen package has a price, so the details step signs the visitor up (spec 029)
+  isPriced: boolean
+  startDate: string
+  // What the server made at sign-up, for the success screen after the card page
+  signUp: OfferSignUp | null
 }
 
 const KEY = "evergro-offer-flow"
@@ -37,6 +42,9 @@ const blank = (): PromoState => ({
   isWaitlisted: false,
   waitlistSuburb: "",
   details: { name: "", email: "", phone: "", birthday: "" },
+  isPriced: false,
+  startDate: "",
+  signUp: null,
 })
 
 function load(): PromoState {
