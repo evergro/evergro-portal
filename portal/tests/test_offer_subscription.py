@@ -18,8 +18,11 @@ ZONE = "_Test Offer Subscription Zone"
 def make_priced_property(email: str, line: str) -> tuple[str, str]:
 	use_notes_rates()
 	offer_subscription.seed_plans()
-	customer = make_customer_with_login(email, f"Customer {line}")
-	address = make_address(customer, line, "Other")
+	# Made once for each email, so a person never gets a second customer and the session's customer is this one
+	customer = frappe.db.get_value("Customer", {"customer_name": f"Customer {line}"})
+	customer = customer or make_customer_with_login(email, f"Customer {line}")
+	address = frappe.db.get_value("Address", {"address_title": customer, "address_line1": line})
+	address = address or make_address(customer, line, "Other")
 	set_drawing(address, 700, 150, 80)
 	if not frappe.db.exists("Route Zone", ZONE):
 		make_zone(ZONE, weekday="Wednesday")

@@ -91,7 +91,11 @@ A verified Address still shows its map, read only, so you can check what was app
 
 <img src="../images/guides/address-verified-map-desk-light.webp" alt="A verified Address in Desk: a green line saying Verified by staff and how to change the drawing, the address search and Open full screen, a satellite map of a park with a 120 m² grass shape, a 30 m² paving shape and the pin, and under it the totals Grass 120 m², Paving 30 m² and Garden beds 0 m² with zoom out and zoom in buttons">
 
+Once the drawing is verified, a property with no plan is priced: the customer sees **Your price** in the portal, and **Evergro** > **Make quotation** on the Address makes the quote. See [Quote from a verified property](quote-from-a-verified-property.md).
+
 ## 7. Related pages
+
+- [Quote from a verified property](quote-from-a-verified-property.md)
 
 - [See your properties](see-your-properties.md)
 - [Add a service visit](add-a-service-visit.md)

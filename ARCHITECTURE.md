@@ -145,6 +145,7 @@ portal/
 │   │   ├── log-in-and-out.md
 │   │   ├── pay-an-invoice.md
 │   │   ├── price-packages-and-offer-questions.md
+│   │   ├── quote-from-a-verified-property.md
 │   │   ├── refer-a-friend.md
 │   │   ├── run-a-campaign-offer.md
 │   │   ├── see-and-download-your-invoices.md
@@ -164,6 +165,7 @@ portal/
 │   │       ├── account-menu-laptop-light.webp
 │   │       ├── account-menu-phone-light.webp
 │   │       ├── account-phone-light.webp
+│   │       ├── address-make-quotation-desk-light.webp
 │   │       ├── address-measure-desk-light.webp
 │   │       ├── address-property-desk-light.webp
 │   │       ├── address-verified-map-desk-light.webp
@@ -265,6 +267,9 @@ portal/
 │   │       ├── property-laptop-light.webp
 │   │       ├── property-notes-phone-light.webp
 │   │       ├── property-phone-light.webp
+│   │       ├── property-price-phone-light.webp
+│   │       ├── property-start-plan-phone-light.webp
+│   │       ├── quotation-start-subscription-desk-light.webp
 │   │       ├── quote-follow-up-notifications-desk-light.webp
 │   │       ├── quote-follow-up-todo-desk-light.webp
 │   │       ├── refer-friend-laptop-light.webp
@@ -332,6 +337,7 @@ portal/
 │   │   ├── profile.spec.ts
 │   │   ├── properties.spec.ts
 │   │   ├── property-location.spec.ts
+│   │   ├── property-price.spec.ts
 │   │   ├── refer-friend.spec.ts
 │   │   ├── refer.spec.ts
 │   │   ├── root.spec.ts
@@ -531,6 +537,7 @@ portal/
 │   │   ├── area_rates.py
 │   │   ├── billing_day.py
 │   │   ├── customer.py
+│   │   ├── drawing_check.py
 │   │   ├── front_image.py
 │   │   ├── home.py
 │   │   ├── lawn_shapes.py
@@ -554,6 +561,7 @@ portal/
 │   │   ├── profile_picture.py
 │   │   ├── properties.py
 │   │   ├── property_location.py
+│   │   ├── property_plan.py
 │   │   ├── property_quotation.py
 │   │   ├── quote_follow_up.py
 │   │   ├── referral_signup.py
@@ -608,6 +616,7 @@ portal/
 │   │   ├── test_profile_picture.py
 │   │   ├── test_properties.py
 │   │   ├── test_property_location.py
+│   │   ├── test_property_plan.py
 │   │   ├── test_property_quotation.py
 │   │   ├── test_quote_follow_up.py
 │   │   ├── test_refer_friend.py

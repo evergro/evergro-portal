@@ -25,7 +25,7 @@ The setting **Quote follow-up agent** is only the fallback, for a quote that has
 
 ## 3. What happens
 
-Every day Frappe checks the three Notifications **Quote Follow-up Day 3**, **Day 7** and **Day 14**. A quote gets an email only while it is submitted and its status is Open. Once it is Ordered, Lost or Expired it gets nothing more. The same day the portal's daily job adds a ToDo for the agent, once for each quote and day. Staff change the wording or switch a day off by editing its Notification: Desk > **Notification**, search for `Quote Follow-up`.
+Every day Frappe checks the three Notifications **Quote Follow-up Day 3**, **Day 7** and **Day 14**. A quote gets an email only while it is submitted, its status is Open and no subscription was made from it (its **Subscription** field is empty, see [Quote from a verified property](quote-from-a-verified-property.md)). Once it is Ordered, Lost or Expired it gets nothing more. The same day the portal's daily job adds a ToDo for the agent, once for each quote and day. Staff change the wording or switch a day off by editing its Notification: Desk > **Notification**, search for `Quote Follow-up`.
 
 <img src="../images/guides/quote-follow-up-notifications-desk-light.webp" alt="The Notification list in Desk filtered to Quote Follow-up, showing three enabled notifications sent Days After, with the subjects Your Evergro quote, Any questions about quote, and Your Evergro quote again">
 

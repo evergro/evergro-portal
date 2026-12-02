@@ -94,6 +94,22 @@ export interface Property {
   isLawnVerified: boolean;
   // The lawn is priced by size band (Evergro Portal Settings), so the band means something to the customer
   isBandPricing: boolean;
+  // Your price (spec 028): null while a plan runs, and in the list; only one property's page has it
+  offer: PropertyOffer | null;
+}
+
+// The packages priced from the verified drawing, and what Start this plan needs
+export interface PropertyOffer {
+  isVerified: boolean;
+  packages: OfferPackage[];
+  fortnightlyPackages: OfferPackage[];
+  recommendationId: string | null;
+  // Only monthly add-ons: a once-off one is booked by phone
+  addOns: OfferAddOn[];
+  // The zone's next open days (ISO dates). Empty: the property is in no zone yet
+  startDates: string[];
+  // A card with consent to charge it every month (spec 009); without one, the card page opens first
+  hasCard: boolean;
 }
 
 export interface MeasureShape {

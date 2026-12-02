@@ -184,6 +184,18 @@ Returns one property for **Property Details**, the same `Property` as in the lis
 const property = useProperty(() => route.params.id);
 ```
 
+`Property.offer` is **Your price** (spec 028): `null` while a plan runs on the property and in the list; else `{isVerified, packages, fortnightlyPackages, recommendationId, addOns, startDates, hasCard}`. An unverified drawing has `isVerified: false` and no packages. Prices come from `pricing.get_selling_rate` (Standard Selling, the item's stock unit, valid today).
+
+### start_property_plan
+
+`portal.api.portal.start_property_plan(property_id, package, frequency, add_ons, start_date)`
+
+Starts the chosen package on one of the customer's verified properties with no running plan, and returns the `Property` with its plan. POST. The price is worked out again on the server. Someone else's property gives `DoesNotExistError`; no active card with `recurring_consent` gives `NoSavedCard` (the screen opens **Active Card** with `?return=`); a day that is not one of `offer.startDates`, a once-off add-on, an unverified drawing or a second start is refused.
+
+### Desk methods for staff (spec 028)
+
+In `portal.api.staff`, for Sales User, Sales Manager and System Manager; each also checks the record's own permission. `get_property_prices(address, frequency)` (GET), `make_customer_from_lead(address)` (POST), `make_quotation(address, package, frequency, add_ons)` (POST, returns the Draft Quotation), `get_start_dates(quotation)` (GET) and `start_subscription(quotation, start_date)` (POST, also needs Subscription create, returns `{subscription, onceOff}`). See [Quote from a verified property](../guides/quote-from-a-verified-property.md).
+
 ### get_map_config
 
 `portal.api.portal.get_map_config()`

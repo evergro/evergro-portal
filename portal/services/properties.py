@@ -3,6 +3,7 @@ from frappe import _
 from frappe.utils import cint
 
 from portal.services.area_pricing import is_band_pricing
+from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP
 from portal.services.profile import get_image_url
 from portal.services.serializers import get_date_fields, serialize_property, serialize_property_plan
 from portal.services.visit_budget import VISITS_FIELD
@@ -93,10 +94,15 @@ def is_property(address, addresses: list, customer: str) -> bool:
 
 
 def get_property(address: str, customer: str) -> dict:
-	return build_property(frappe.db.get_value("Address", address, ADDRESS_FIELDS, as_dict=True), customer)
+	"""One property's page, with its price when it has no plan (spec 028). The list leaves the price out."""
+	# Imported here because property_plan builds on this module
+	from portal.services import property_plan
+
+	row = frappe.db.get_value("Address", address, ADDRESS_FIELDS, as_dict=True)
+	return build_property(row, customer, offer=property_plan.get_offer(address, customer))
 
 
-def build_property(address, customer: str) -> dict:
+def build_property(address, customer: str, offer: dict | None = None) -> dict:
 	return serialize_property(
 		id=address.name,
 		address=format_address(address),
@@ -113,6 +119,7 @@ def build_property(address, customer: str) -> dict:
 		lawn_shapes=address.custom_lawn_shapes,
 		is_lawn_verified=address.custom_lawn_verified,
 		is_band_pricing=is_band_pricing(),
+		offer=offer,
 	)
 
 
@@ -144,7 +151,7 @@ def get_plans(address: str, customer: str) -> list[dict]:
 		frappe.qb.from_(subscription)
 		.join(detail)
 		.on((detail.parent == subscription.name) & (detail.parenttype == "Subscription"))
-		.select(detail.name, detail.plan, subscription.status)
+		.select(detail.name, detail.plan, subscription.name.as_("subscription"), subscription.status)
 		.where(subscription.custom_service_address == address)
 		.where((subscription.party_type == "Customer") & (subscription.party == customer))
 		.where(subscription.status.isin(RUNNING_STATUSES))
@@ -152,7 +159,24 @@ def get_plans(address: str, customer: str) -> list[dict]:
 		.orderby(subscription.name)
 		.orderby(detail.idx)
 	).run(as_dict=True)
-	return [get_plan(row) for row in rows]
+	return [get_plan(row) for row in get_shown_rows(rows)]
+
+
+def get_shown_rows(rows: list) -> list:
+	"""A package subscription (spec 028) bills one line per slice; the customer reads the package and the add-ons."""
+	groups = {row.name: get_item_group(row.plan) for row in rows}
+	with_package = {row.subscription for row in rows if groups[row.name] == PACKAGE_GROUP}
+	return [
+		row
+		for row in rows
+		if row.subscription not in with_package or groups[row.name] in (PACKAGE_GROUP, ADD_ON_GROUP)
+	]
+
+
+def get_item_group(plan: str) -> str | None:
+	return frappe.db.get_value(
+		"Item", frappe.get_cached_value("Subscription Plan", plan, "item"), "item_group"
+	)
 
 
 def get_plan(row) -> dict:

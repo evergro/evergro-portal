@@ -1,0 +1,62 @@
+---
+title: Quote from a verified property
+---
+Once staff have checked a property's drawing of grass, paving and garden beds, the price list prices it: **Make quotation** on the Address makes the quote in one click, and **Start subscription** on the accepted quote makes the plan in one more. The prices are the same Item Prices the offer page uses, so the office, the offer page and the customer's portal show the same rand.
+
+To find it: Desk > **Address** > the property > **Evergro** button group, and Desk > **Quotation** > the submitted quote > **Evergro**.
+
+## 1. Before you start
+
+- The property's drawing is checked: **Verified by staff** is ticked and saved (see [Set up a property](set-up-a-property.md#5-measure-or-check-the-lawn-and-paving)). When a customer or a visitor saves a new drawing, the **Quote follow-up agent** in **Evergro Portal Settings** gets a ToDo "Check the drawing of …". It closes when you verify the drawing. A waitlisted pin (outside every zone) gets no ToDo.
+- The Address has a **Route zone**, so the subscription has a visit day (see [Set up route zones](set-up-route-zones.md)).
+- You have **Sales User** (to quote) and **Accounts User** or **Accounts Manager** (to start the subscription). ERPNext gives Sales User no rights on Subscription.
+- Each package item (`PKG-…`) or the Company has a **target rate per man-hour**, for the visit budgets.
+
+## 2. Make the customer (a lead's property)
+
+A property from the offer page belongs to a **CRM Lead**. ERPNext quotes a Customer, so the lead becomes one first.
+
+1. Open the Address. **Evergro** > **Make customer** shows when the drawing is verified and the Address has a CRM Lead and no Customer.
+2. Select it. The Customer is made from the lead's name (named by the customer code), in Customer Group **Residential**, and linked to the Address and to the lead's Contact (one with the same email or mobile, else a new one). The lead is marked converted. Selecting it again, or on another property of the same lead, finds the same Customer.
+
+## 3. Make the quotation
+
+1. On the Address, select **Evergro** > **Make quotation** (shown when the drawing is verified and the Address has a Customer).
+2. Choose the **Frequency**. The table shows the three packages for the drawing, a month and a visit, with the **Recommended** one marked: the smallest package that looks after everything drawn.
+3. Choose the **Package** and tick any **Add-ons**. Each add-on shows its price a month, or once-off for the clean-up.
+4. Select **Make quotation**. The Draft Quotation opens.
+
+<img src="../images/guides/address-make-quotation-desk-light.webp" alt="The Make quotation dialog on an Address in Desk: Frequency Weekly, Package Premium, a table with Essential R1 740 a month and R435 a visit, Standard R1 916 a month and R479 a visit marked Recommended, Premium R2 456 a month, and the add-ons with their prices, the clean-up R650 once-off and Weekly Dog Poop Scoop R250 a month ticked">
+
+The quote is on **Standard Selling**, with the property as its **Shipping Address** and the lead's offer as its **Campaign** when there was one. Its lines are a month of the package:
+
+| Line | Quantity | Rate |
+| :--- | :--- | :--- |
+| The package, for example `PKG-PREMIUM` | the visits a month (4 or 2) | R0 |
+| Each lawn slice the lawn reaches, paving, beds | whole m² a visit × visits a month | the Item Price per m² |
+| GreenCare for the lawn's size (Premium) | 1 | the Item Price a month |
+| Minimum call-out top-up (`CHG-CALLOUT`), when a visit sums under R250 | the top-up in cents × visits a month | R0.01 |
+| Each add-on | 1 | its Item Price a month, or once-off |
+
+For example, a 100 m² lawn on Essential, weekly: 400 m² at R0.80 (R320) and 68,000 cents of top-up (R680), R1,000 a month: R250 a visit. Check the lines and **Submit** the quote. The follow-up emails and ToDos of [Follow up open quotes](follow-up-open-quotes.md) then run.
+
+## 4. Start the subscription
+
+1. When the customer accepts, open the submitted Quotation and select **Evergro** > **Start subscription**.
+2. **Start date** is the zone's next open day at least **First visit lead days** (Evergro Portal Settings, 2) from today; the four next open days are listed under it. Change it if the customer asked for another day.
+3. Select **Start subscription**. The Subscription opens.
+
+<img src="../images/guides/quotation-start-subscription-desk-light.webp" alt="The Start subscription dialog on a submitted Quotation in Desk: Start date 08-12-2026 and the zone's next open days 08-12-2026, 15-12-2026, 22-12-2026 and 29-12-2026, over the quote lines PKG-PREMIUM 4, the lawn slices, paving, beds, GreenCare and the poop scoop">
+
+The Subscription has one plan row for each quote line with the same quantity, the property as its **Service Address**, **Create service visits** ticked, and the invoice at the start of each month. Its visits are made at once and show on the customer's Schedule; each visit's budget is the package's weekly lines (GreenCare, once a month, is not a visit). The quote's **Subscription** field names it, and the quote is followed up no more. A once-off add-on (the clean-up) is not on the subscription: a message names it, and you invoice it once.
+
+The plans are **Subscription Plans** priced **Based On Price List** (`Standard Selling`): one for each slice and frequency, each package, GreenCare and the monthly add-ons. They hold no money. A new Item Price (for example the 1 March increase, see [Price packages](price-packages-and-offer-questions.md#3a-add-a-dated-increase-for-example-1-march)) changes every next invoice from its date.
+
+> **Note:** Customers who already have a plan keep its price. Only a property with no running plan is priced from the drawing.
+
+## 5. Related pages
+
+- [Set up a property](set-up-a-property.md)
+- [See your properties](see-your-properties.md): the customer's **Your price**
+- [Follow up open quotes](follow-up-open-quotes.md)
+- [Price packages and offer questions](price-packages-and-offer-questions.md)

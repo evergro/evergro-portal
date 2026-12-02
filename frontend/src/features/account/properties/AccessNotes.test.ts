@@ -19,6 +19,7 @@ const property: Property = {
     lawnShapes: [],
     isLawnVerified: false,
     isBandPricing: false,
+    offer: null,
 };
 
 async function mountNotes(result: () => Promise<unknown>) {

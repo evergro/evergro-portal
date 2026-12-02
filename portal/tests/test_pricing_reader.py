@@ -1,5 +1,7 @@
 """One reader of a selling price (spec 028 Decision 3): the stock unit, the dates, and the once-off add-on."""
 
+from unittest.mock import patch
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
@@ -10,10 +12,10 @@ from portal.tests.test_offer_pricing import get_package, use_notes_rates
 ITEM = "_Test Pricing Reader Item"
 
 
-def make_item(unit: str = "Nos") -> str:
+def make_item(unit: str = "Nos", purpose: str = "") -> str:
 	"""One test item for each stock unit, since a unit an Item Price uses cannot change."""
 	offer_catalogue.make_uom(pricing.MONTH)
-	code = f"{ITEM} {unit}"
+	code = f"{ITEM} {unit}{purpose}"
 	if not frappe.db.exists("Item", code):
 		frappe.get_doc(
 			{
@@ -101,12 +103,20 @@ class TestAddOnPrices(FrappeTestCase):
 		self.assertEqual((poop["perMonth"], poop["onceOff"]), (250, None))
 
 	def test_the_seed_moves_an_unsold_monthly_add_on_from_nos_to_month_with_its_price(self):
-		code = "SRV-POOL-SKIM-ADDON"
-		frappe.db.set_value("Item Price", {"item_code": code}, "uom", "Nos")
-		item = frappe.get_doc("Item", code)
-		item.stock_uom = "Nos"
-		item.set("uoms", [])
-		item.save(ignore_permissions=True)
-		offer_catalogue.seed()
+		# A test item stands in for an add-on an early seed made in Nos: the real ones have plans by now
+		frappe.db.delete("Item Price", {"item_code": f"{ITEM} Nos moved"})
+		frappe.delete_doc("Item", f"{ITEM} Nos moved", force=True, ignore_missing=True)
+		code = make_item(purpose=" moved")
+		add_price(code, 250, "Nos")
+		with patch.object(offer_catalogue, "MONTHLY_ADD_ONS", [code]):
+			offer_catalogue.set_monthly_units()
 		self.assertEqual(frappe.db.get_value("Item", code, "stock_uom"), pricing.MONTH)
 		self.assertEqual(pricing.get_selling_rate(code), 250)
+
+	def test_a_sold_add_on_keeps_its_unit(self):
+		code = make_item(purpose=" sold")
+		offer_catalogue.make_uom(pricing.MONTH)
+		with patch.object(offer_catalogue, "has_sales", return_value=True):
+			with patch.object(offer_catalogue, "MONTHLY_ADD_ONS", [code]):
+				offer_catalogue.set_monthly_units()
+		self.assertEqual(frappe.db.get_value("Item", code, "stock_uom"), "Nos")

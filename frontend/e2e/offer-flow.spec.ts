@@ -42,6 +42,8 @@ test('a guest answers the questions, sees priced packages and asks for the offer
   await expect(page.getByTestId('offer-package-PKG-PREMIUM')).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByTestId('offer-package-PKG-ESSENTIAL').getByTestId('offer-package-price')).toContainText('R1')
   await expect(page.getByTestId('offer-addon-SRV-POOP-SCOOP-ADDON')).toHaveAttribute('aria-checked', 'true')
+  // A once-off add-on says so, not "a month" (spec 028)
+  await expect(page.getByTestId('offer-addon-SRV-CLEANUP')).toContainText('R650 once-off')
   await page.getByTestId('offer-plan-next').click()
 
   await expect(page.getByTestId('offer-address-summary')).toContainText('Johannesburg 2196')

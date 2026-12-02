@@ -52,4 +52,8 @@ def get_plan_rate(plan: str, on_date=None) -> float | None:
 	)
 	if determination != "Based On Price List":
 		return None
-	return get_selling_rate(item, on_date, price_list or PRICE_LIST)
+	price_list = price_list or PRICE_LIST
+	if not frappe.db.exists("Item Price", {"item_code": item, "price_list": price_list}):
+		# No price at all (a package line): 0, as ERPNext reads it, without its read check on the plan
+		return 0.0
+	return get_selling_rate(item, on_date, price_list)

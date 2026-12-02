@@ -653,6 +653,37 @@ def seed_property_price(verified: int = 1) -> str:
 	return address
 
 
+def clear_property_price() -> None:
+	"""The second property back to no drawing and no plan, as the properties tests expect it."""
+	address = seed_property_price(verified=0)
+	frappe.db.set_value(
+		"Address",
+		address,
+		{
+			"custom_lawn_shapes": None,
+			"custom_lawn_area": 0,
+			"custom_paving_area": 0,
+			"custom_beds_area": 0,
+			"custom_latitude": 0,
+			"custom_longitude": 0,
+			"custom_route_zone": None,
+		},
+	)
+	frappe.db.commit()
+
+
+def set_plan_card(consent: int = 1) -> None:
+	"""The demo customer's saved card, with or without consent to charge it monthly, for Start this plan (spec 028)."""
+	from portal.tests.payment_utils import make_card
+
+	if not frappe.db.exists("Paystack Customer Authorization", {"customer": CUSTOMER, "active": 1}):
+		make_card(CUSTOMER, "4242", default=1)
+	frappe.db.set_value(
+		"Paystack Customer Authorization", {"customer": CUSTOMER, "active": 1}, "recurring_consent", consent
+	)
+	frappe.db.commit()
+
+
 # Two small zones in Bloemfontein, far from every demo pin, so no offer or property test lands in them (spec 030)
 MAP_ZONES = (
 	("E2E map zone A", "Tuesday", -29.1200, 0.0025),

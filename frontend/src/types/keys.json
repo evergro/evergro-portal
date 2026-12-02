@@ -71,7 +71,17 @@
     "bedsArea",
     "lawnShapes",
     "isLawnVerified",
-    "isBandPricing"
+    "isBandPricing",
+    "offer"
+  ],
+  "PropertyOffer": [
+    "isVerified",
+    "packages",
+    "fortnightlyPackages",
+    "recommendationId",
+    "addOns",
+    "startDates",
+    "hasCard"
   ],
   "MeasureShape": [
     "type",

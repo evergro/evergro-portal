@@ -119,6 +119,7 @@ def serialize_property(
 	lawn_shapes: str | list | None = None,
 	is_lawn_verified: bool | int = False,
 	is_band_pricing: bool = False,
+	offer: dict | None = None,
 ) -> dict:
 	return {
 		"id": id,
@@ -139,6 +140,7 @@ def serialize_property(
 		or [],
 		"isLawnVerified": bool(is_lawn_verified),
 		"isBandPricing": is_band_pricing,
+		"offer": offer,
 	}
 
 

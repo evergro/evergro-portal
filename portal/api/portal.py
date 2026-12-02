@@ -15,6 +15,7 @@ from portal.services import (
 	profile_picture,
 	properties,
 	property_location,
+	property_plan,
 	referrals,
 	route_zones,
 	serializers,
@@ -274,3 +275,11 @@ def set_property_location(property_id, latitude, longitude, shapes):
 	customer = get_customer_for_session()
 	properties.assert_owns_property(property_id, customer)
 	return property_location.set_location(property_id, latitude, longitude, shapes, customer)
+
+
+@frappe.whitelist(methods=["POST"])
+def start_property_plan(property_id, package, frequency, add_ons=None, start_date=None):
+	customer = get_customer_for_session()
+	properties.assert_owns_property(property_id, customer)
+	add_ons = frappe.parse_json(add_ons) if isinstance(add_ons, str) else add_ons
+	return property_plan.start_plan(property_id, customer, package, frequency, add_ons or [], start_date)

@@ -384,4 +384,8 @@ doc_events["Lead"]["autoname"] = "portal.services.naming.name_lead"
 doc_events["CRM Lead"] = {"autoname": "portal.services.naming.name_crm_lead"}
 doc_events["Address"]["autoname"] = "portal.services.naming.name_address"
 # A picture of the front of the property, refreshed when its location changes (spec 023)
-doc_events["Address"]["on_update"] = "portal.services.front_image.queue_front_image"
+doc_events["Address"]["on_update"] = [
+	"portal.services.front_image.queue_front_image",
+	# A new, unchecked drawing asks staff to verify it (spec 028)
+	"portal.services.drawing_check.ask_to_check",
+]

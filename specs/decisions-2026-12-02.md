@@ -129,6 +129,10 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 62 | The Make quotation dialog lists only add-ons that have a price; a once-off add-on goes on the quote as "…, once-off", and Start subscription leaves it off the subscription | A quote line needs a rate; a once-off item cannot be billed every month (029 D9 owns the once-off invoice) | 028 Phases 1 and 2 | — |
 | 63 | The package line's quantity on the quote is the visits a month (4 or 2) at rate 0 | A Quotation has no frequency field; the subscription reads the frequency back from the line, not from its description | 028 D6, `property_quotation.get_package_line` | Add a frequency field |
 | 64 | Start subscription needs Subscription create rights (Accounts User or Accounts Manager); the walk-through staff user gets **Accounts Manager** too | ERPNext gives Sales User no rights on Subscription, and Create visits now is for Accounts Manager (spec 021) | 028 Phase 2, `walkthrough_seed.STAFF_ROLES` | Give Sales User Subscription rights with a Custom DocPerm |
+| 65 | A verify ToDo goes only to drawings that can be priced: an Address linked to a Customer, or a lead's Address inside a zone; verifying closes it | A waitlisted pin (no zone) gets no price, so checking it is wasted work | 028 D13, `drawing_check.py` | Drop the zone rule |
+| 66 | `Property.offer` is only on one property's page (`get_property`); the list has `null` | Pricing every property in the list costs queries for a price the list never shows | 028 D14, `properties.get_property` | Price in the list too |
+| 67 | A package subscription shows the customer its package and add-on rows only, not one row per slice | A plan list of lawn slices and a call-out top-up reads like an invoice, not a plan | 028 Phase 3, `properties.get_shown_rows` | Show every row |
+| 68 | Starting a subscription makes its first visits at once; a setup gap (no target rate, no crew) is logged and the daily job tries again | The customer sees the plan's visits on Schedule straight away, and staff config never blocks a sale | 028 Phase 3, `offer_subscription.make_first_visits` | Leave visits to the daily job |
 
 ## Grill
 

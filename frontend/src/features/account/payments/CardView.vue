@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ThumbPage from "@/components/ThumbPage.vue";
 import { computed, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import AppButton from "@/components/AppButton.vue";
 import AppCard from "@/components/AppCard.vue";
 import AsyncState from "@/components/AsyncState.vue";
@@ -15,6 +16,10 @@ const step = ref<"card" | "notice" | "pay" | "success">("card");
 const toast = ref("");
 const frame = ref<HTMLIFrameElement>();
 const { height, isOverlayOpen, isPaid } = useCheckoutFrame(frame);
+const route = useRoute();
+const router = useRouter();
+// Start this plan sends a customer without a card here and back (spec 028). Only a portal path, never another site
+const returnPath = computed(() => (typeof route.query.return === "string" && route.query.return.startsWith("/portal/") ? route.query.return : ""));
 
 const amount = computed(() => `R${Number(cardCheck.data?.amount ?? 0).toFixed(2).replace(/\.00$/, "")}`);
 
@@ -29,7 +34,10 @@ watch(isPaid, (paid) => {
   step.value = "success";
   card.reload();
   toast.value = "Your card was updated";
-  window.setTimeout(() => (toast.value = ""), 2200);
+  window.setTimeout(() => {
+    toast.value = "";
+    if (returnPath.value) router.replace(returnPath.value);
+  }, 2200);
 });
 </script>
 

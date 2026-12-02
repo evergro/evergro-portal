@@ -52,3 +52,11 @@ export function useSetPropertyLocation() {
       : {}),
   });
 }
+
+// Start this plan (spec 028): the server prices it again and refuses without a card (NoSavedCard)
+export function useStartPropertyPlan() {
+  return createResource<Property>({
+    url: `${config.apiPath}.start_property_plan`,
+    method: "POST",
+  });
+}

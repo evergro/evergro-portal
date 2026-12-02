@@ -19,6 +19,7 @@ const property: Property = {
   lawnShapes: [],
   isLawnVerified: false,
   isBandPricing: true,
+  offer: null,
 };
 
 const mountCard = (values: Partial<Property>) => mount(LawnMap, { props: { property: { ...property, ...values } }, global: { stubs: { RouterLink: true } } });

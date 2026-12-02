@@ -68,7 +68,7 @@ The **Pricing method** must be **Sliced per m²**. **Minimum per visit** is the 
 
 ## 4. Add-ons and their prices
 
-An add-on is an **Item** in the item group **Offer Add-ons**. Its price is an **Item Price** on the **Standard Selling** price list, a rand amount a month (the once-off clean-up is charged once). An add-on with no price shows "We confirm the price".
+An add-on is an **Item** in the item group **Offer Add-ons**. Its price is an **Item Price** on the **Standard Selling** price list, read in the item's own unit (its **Default Unit of Measure**): an item in **Month** is a price a month, any other unit a once-off price (the clean-up, in Nos, shows "R650 once-off"). A price in another unit is not read: production's weed control add-on has R0.58 per Square Meter but sells per Month, so it needs a Month price. An add-on with no price in its unit shows "We confirm the price".
 
 1. To add an add-on, create the Item and set its **Item Group** to **Offer Add-ons**.
 2. Open Desk > **Item Price**, add a row for the item on **Standard Selling**.

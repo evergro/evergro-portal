@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, cint, getdate
 
-from portal.services import offer_catalogue, pricing, properties, route_zones
+from portal.services import offer_catalogue, pricing, properties, route_zones, visit_schedule
 from portal.services.area_pricing import FREQUENCIES, SETTINGS, VISITS_PER_MONTH
 from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP
 from portal.services.visit_budget import VISITS_FIELD
@@ -124,7 +124,7 @@ def make_subscription(
 ) -> dict:
 	"""The plan of the property, invoiced at the start of each month, its visits made from the zone (spec 021)."""
 	if properties.get_plans(address, customer):
-		frappe.throw(_("{0} already has a running plan.").format(address), frappe.DuplicateEntryError)
+		frappe.throw(_("{0} already has a running plan.").format(address))
 	rows, once_off = get_plan_rows(lines)
 	subscription = frappe.get_doc(
 		{
@@ -140,7 +140,19 @@ def make_subscription(
 		}
 	)
 	subscription.insert(ignore_permissions=ignore_permissions)
+	make_first_visits(subscription.name)
 	return {"subscription": subscription.name, "onceOff": once_off}
+
+
+def make_first_visits(subscription: str) -> None:
+	"""The visits show on the Schedule at once. A setup gap (no target rate, no crew) must not undo the plan: it is
+	logged, and the daily job tries again, as it does for every subscription (spec 021)."""
+	frappe.db.savepoint("first_visits")
+	try:
+		visit_schedule.create_visits_for_subscription(subscription)
+	except frappe.ValidationError:
+		frappe.db.rollback(save_point="first_visits")
+		frappe.log_error(title=f"First service visits not created for {subscription}")
 
 
 def start_subscription(quotation: str, start_date) -> dict:
