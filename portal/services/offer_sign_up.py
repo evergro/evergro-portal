@@ -8,10 +8,12 @@ from frappe.utils.password import update_password
 
 from portal.services import (
 	billing_day,
+	first_invoice_discount,
 	lead_customer,
 	offer_property,
 	offer_quote,
 	offer_subscription,
+	once_off_order,
 	password,
 	profile,
 	property_quotation,
@@ -156,6 +158,12 @@ def make_records(slug: str, person: dict, selection: dict, chosen: dict) -> dict
 	result = offer_subscription.make_subscription(
 		customer, address.name, lines, chosen["startDate"], ignore_permissions=True
 	)
+	campaign = offer_quote.get_running_campaign(slug)
+	offer = first_invoice_discount.get_offer_percents(campaign, chosen["quote"]["deals"], package, lines)
+	first_invoice_discount.set_offer_discounts(result["subscription"], offer)
+	once_off = [line for line in lines if line["item_code"] in result["onceOff"]]
+	if once_off:
+		once_off_order.make_order(customer, address.name, once_off, chosen["startDate"])
 	set_billing_day(customer, chosen["startDate"])
 	add_terms_comment(customer, slug)
 	return {

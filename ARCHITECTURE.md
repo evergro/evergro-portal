@@ -155,6 +155,7 @@ portal/
 │   │   ├── see-your-visits.md
 │   │   ├── set-up-a-property.md
 │   │   ├── set-up-route-zones.md
+│   │   ├── sign-up-from-an-offer.md
 │   │   ├── switch-customer.md
 │   │   ├── update-your-card.md
 │   │   ├── update-your-profile.md
@@ -251,6 +252,8 @@ portal/
 │   │       ├── offer-standard-phone-small-light.webp
 │   │       ├── offer-standard-tablet-dark.webp
 │   │       ├── offer-standard-tablet-light.webp
+│   │       ├── offer-success-phone-dark.webp
+│   │       ├── offer-success-phone-light.webp
 │   │       ├── offer-waitlist-phone-dark.webp
 │   │       ├── offer-waitlist-phone-light.webp
 │   │       ├── offer-working-out-phone-dark.webp
@@ -330,6 +333,7 @@ portal/
 │   │   ├── maps-have-search.spec.ts
 │   │   ├── notifications.spec.ts
 │   │   ├── offer-flow.spec.ts
+│   │   ├── offer-sign-up.spec.ts
 │   │   ├── offer-waitlist.spec.ts
 │   │   ├── offer.spec.ts
 │   │   ├── payments.spec.ts
@@ -500,6 +504,7 @@ portal/
 │   │   ├── __init__.py
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── fill_portal_settings_defaults.py
+│   │   ├── fix_offer_terms_billing_day.py
 │   │   ├── make_waitlist_lead_status.py
 │   │   ├── move_lawn_outline_to_shapes.py
 │   │   ├── move_slice_rates_to_item_prices.py
@@ -538,6 +543,7 @@ portal/
 │   │   ├── billing_day.py
 │   │   ├── customer.py
 │   │   ├── drawing_check.py
+│   │   ├── first_invoice_discount.py
 │   │   ├── front_image.py
 │   │   ├── home.py
 │   │   ├── lawn_shapes.py
@@ -554,6 +560,7 @@ portal/
 │   │   ├── offer_sign_up.py
 │   │   ├── offer_subscription.py
 │   │   ├── offers.py
+│   │   ├── once_off_order.py
 │   │   ├── password.py
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
@@ -571,6 +578,7 @@ portal/
 │   │   ├── route_zones.py
 │   │   ├── serializers.py
 │   │   ├── support.py
+│   │   ├── verified_price.py
 │   │   ├── visit_budget.py
 │   │   ├── visit_schedule.py
 │   │   ├── visits.py
@@ -596,6 +604,7 @@ portal/
 │   │   ├── test_checkout_owner.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_email_dark_mode.py
+│   │   ├── test_first_invoice_discount.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_front_image.py
 │   │   ├── test_home.py
@@ -609,6 +618,7 @@ portal/
 │   │   ├── test_offer_subscription.py
 │   │   ├── test_offer_waitlist.py
 │   │   ├── test_offers.py
+│   │   ├── test_once_off_order.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
 │   │   ├── test_payments.py
@@ -633,6 +643,7 @@ portal/
 │   │   ├── test_subscription_checkout.py
 │   │   ├── test_subscription_override.py
 │   │   ├── test_support.py
+│   │   ├── test_verified_price.py
 │   │   ├── test_visit_budget.py
 │   │   ├── test_visit_permissions.py
 │   │   ├── test_visit_schedule.py

@@ -11,6 +11,7 @@ from werkzeug.wrappers import Request
 from portal.api import promo as promo_api
 from portal.services import offer_sign_up, offer_subscription, offers, route_zones
 from portal.tests.test_offer_api import DETAILS, OUTSIDE, PIN, SHAPES, OfferTestCase
+from portal.tests.utils import get_type_keys
 
 PASSWORD = "Green lawns 4 every Tuesday!"
 EMAIL = "sign-up-guest@example.com"
@@ -229,6 +230,9 @@ class TestSignUpApi(SignUpCase):
 	def test_the_answer_sends_to_the_card_page_and_holds_no_private_detail(self):
 		answer = self.call()
 		self.assertEqual(answer["redirect"], "/portal/account/payments/card?first=1")
+		self.assertEqual(sorted(answer), sorted(get_type_keys("OfferSignUp")))
+		days = promo_api.get_open_days(self.slug, PIN["lat"], PIN["lng"])
+		self.assertEqual(sorted(days[0]), sorted(get_type_keys("OpenDay")))
 		self.assertNotIn("user", answer)
 		self.assertNotIn(PASSWORD, frappe.as_json(answer))
 

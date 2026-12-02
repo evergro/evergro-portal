@@ -103,7 +103,7 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Subscription Plan` | One per priced item and frequency, Based On Price List (built, patch `seed_offer_subscription_plans`) | Records | Plans never hold money | 028 |
 | `Quotation` | `custom_subscription` | Link Subscription, read only, allow on submit | The follow-up Notifications read only the Quotation, and must stop once a subscription came from it (a condition cannot query, decisions #58). Built | 028 |
 | `Evergro Portal Settings` | `first_visit_lead_days` (built) | Int, 2 | Days staff have to verify a drawing before a first visit | 028 |
-| `Subscription Plan Detail` | `custom_first_invoice_discount_percent` | Percent | Rewards and deals on the first invoice: the subscription's own discount is owned by the referral sync, and Pricing Rules and coupons skip subscription invoices | 029 |
+| `Subscription Plan Detail` | `custom_first_invoice_discount_percent` (built) | Percent | Rewards and deals on the first invoice: the subscription's own discount is owned by the referral sync, and Pricing Rules and coupons skip subscription invoices | 029 |
 | `Customer Group` | `Residential` when missing (built by 028's Make customer) | Record | Production's group for homes; dev lacks it | 028, 029 |
 | `Item Group` | `Maintenance Services` when missing; the lawn slices, `SVC-PAVE` and `MAT-WASTE` move into it | Records | The standard visit group for referral discounts | 032 |
 | `Campaign` | **Refer a friend** | Record | The referral offer | 032 |

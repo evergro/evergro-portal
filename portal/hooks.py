@@ -172,6 +172,7 @@ fixtures = [
 					"Address-custom_route_zone",
 					"Subscription-custom_create_service_visits",
 					"Quotation-custom_subscription",
+					"Subscription Plan Detail-custom_first_invoice_discount_percent",
 					"Address-custom_property_section",
 					"Address-custom_property_column",
 					"Address-custom_lawn_map_section",
@@ -242,6 +243,7 @@ scheduler_events = {
 		"portal.services.referrals.sync_discounts",
 		"portal.services.quote_follow_up.assign_follow_ups",
 		"portal.services.visit_schedule.create_visits",
+		"portal.services.once_off_order.invoice_due_orders",
 	]
 }
 # scheduler_events = {
@@ -368,7 +370,14 @@ doc_events["Campaign"] = {
 	"validate": ["portal.services.offers.set_slug", "portal.services.offer_flow.validate_campaign"]
 }
 doc_events["Subscription Plan"] = {"validate": "portal.services.visit_budget.validate_visits_per_month"}
-doc_events["Sales Invoice"] = {"before_validate": "portal.services.billing_day.apply_billing_day"}
+# The billing day first, then the first invoice's line discounts from the offer (spec 029 Decision 8)
+doc_events["Sales Invoice"] = {
+	"before_validate": [
+		"portal.services.billing_day.apply_billing_day",
+		"portal.services.first_invoice_discount.apply_discounts",
+	],
+	"after_insert": "portal.services.first_invoice_discount.clear_discounts",
+}
 # The drawn shapes give the lawn and paving areas, and the lawn area gives the band (spec 019)
 doc_events["Address"] = {
 	"validate": [
@@ -388,4 +397,6 @@ doc_events["Address"]["on_update"] = [
 	"portal.services.front_image.queue_front_image",
 	# A new, unchecked drawing asks staff to verify it (spec 028)
 	"portal.services.drawing_check.ask_to_check",
+	# A sign-up's price is checked against the verified drawing (spec 029)
+	"portal.services.verified_price.check_verified_price",
 ]

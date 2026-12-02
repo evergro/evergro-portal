@@ -48,13 +48,18 @@ LAWN = ["SVC-LAWN-SM", "SVC-LAWN-MED", "SVC-LAWN-LG", "SVC-LAWN-XL"]
 GREENCARE = ["SVC-GREENCARE-SM", "SVC-GREENCARE-MED", "SVC-GREENCARE-LG"]
 ESSENTIAL = [*LAWN, "SVC-PAVE", "MAT-WASTE"]
 STANDARD = [*ESSENTIAL, "SVC-BEDS"]
+# The owner dropped the free weed control and fertilising (spec 025, 2026-12-02); Premium's benefits are its own two
+OLD_PREMIUM_DESCRIPTION = (
+	"Standard, plus GreenCare feeding and aeration, and the free weed control and fertilising."
+)
+PREMIUM_DESCRIPTION = "Standard, plus GreenCare feeding and aeration, a birthday-month discount and free labour when you buy materials."
 PACKAGES = [
 	("PKG-ESSENTIAL", "Essential", "Mow, edge, blow the hard surfaces and take the green waste.", ESSENTIAL),
 	("PKG-STANDARD", "Standard", "Essential, plus turning and weeding your garden beds.", STANDARD),
 	(
 		"PKG-PREMIUM",
 		"Premium",
-		"Standard, plus GreenCare feeding and aeration, and the free weed control and fertilising.",
+		PREMIUM_DESCRIPTION,
 		[
 			*STANDARD,
 			*GREENCARE,
@@ -331,6 +336,10 @@ def seed_add_on_prices() -> None:
 		).insert()
 
 
+# The due-date sentence of the first seed, before billing days (spec 029 Decision 11)
+OLD_DUE_SENTENCE = "The invoice is due on the 1st of the month."
+DUE_SENTENCE = "Your invoice is due on your billing day each month: the same day of the month as your first visit, which you can change in the portal."
+
 # DRAFT for lawyer review (build order item 17g). Plain English, from the notes' SLA; edited by staff in Desk.
 SPRING_TERMS = """
 <h3>Who this offer is for</h3>
@@ -340,7 +349,7 @@ SPRING_TERMS = """
 <h3>Premium benefits</h3>
 <p>After 6 consecutive months of active service, Premium members get 50% off the fee of their birthday month. Premium members get free labour for over-seeding, lawn dressing and mulching when they buy the materials from Evergro. All benefits end if you cancel or transfer your service.</p>
 <h3>Paying</h3>
-<p>You pay monthly in advance. The invoice is due on the 1st of the month. We keep a card on file and, with your consent, charge it automatically on the due date. An invoice that is 14 days overdue carries a 10% late fee, and we pause service when it is 14 days overdue.</p>
+<p>You pay monthly in advance. Your invoice is due on your billing day each month: the same day of the month as your first visit, which you can change in the portal. We keep a card on file and, with your consent, charge it automatically on the due date. An invoice that is 14 days overdue carries a 10% late fee, and we pause service when it is 14 days overdue.</p>
 <h3>Access and changing visits</h3>
 <p>If our team cannot get in, that visit is forfeited and not refunded. If you want us to come back the same week, a R150 rescheduling fee is paid first. You can ask to move a visit with one week's notice, subject to availability.</p>
 <h3>Cancelling</h3>
@@ -363,7 +372,7 @@ STANDARD_TERMS = """
 <h3>Prices</h3>
 <p>All prices are in rand and do not include VAT, because Evergro is not VAT registered. The minimum call-out is R250 a visit. A complexity surcharge of 10% may apply to a property that is harder to work on, and we tell you before we add it. Your price comes from the size of your lawn, paving and beds that you draw or we measure.</p>
 <h3>Paying</h3>
-<p>You pay monthly in advance. The invoice is due on the 1st of the month. We keep a card on file and, with your consent, charge it automatically on the due date. An invoice that is 14 days overdue carries a 10% late fee, and we pause service when it is 14 days overdue.</p>
+<p>You pay monthly in advance. Your invoice is due on your billing day each month: the same day of the month as your first visit, which you can change in the portal. We keep a card on file and, with your consent, charge it automatically on the due date. An invoice that is 14 days overdue carries a 10% late fee, and we pause service when it is 14 days overdue.</p>
 <h3>Access and changing visits</h3>
 <p>If our team cannot get in, that visit is forfeited and not refunded. If you want us to come back the same week, a R150 rescheduling fee is paid first. You can ask to move a visit with one week's notice, subject to availability.</p>
 <h3>Cancelling</h3>

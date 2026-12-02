@@ -54,7 +54,22 @@ The plans are **Subscription Plans** priced **Based On Price List** (`Standard S
 
 > **Note:** Customers who already have a plan keep its price. Only a property with no running plan is priced from the drawing.
 
-## 5. Related pages
+## 5. After a sign-up from an offer
+
+A visitor with a price can sign up on the offer page themselves (see [Sign up from an offer](sign-up-from-an-offer.md)). Nobody types anything, but four things come to staff:
+
+| What | Where it shows | What to do |
+| :--- | :--- | :--- |
+| The drawing is the visitor's own | A ToDo "Check the drawing of …" for the **Quote follow-up agent** | Check it and tick **Verified by staff**. The price is worked out again. Within 10% of the price the customer signed up at, nothing changes: they keep their price. More than 10% either way, or a drawing that now needs a quote by hand, makes a ToDo "Phone {customer}: verified price R…, signed up at R…" on the Subscription. Agree it with the customer, then change the quantities on the Subscription's plan rows |
+| The offer's reward and deals | **First invoice discount** on the Subscription's plan rows | Nothing. The first invoice takes each percent as the line's discount, then the field is cleared, so the second invoice is full price. A free first cut is 25% of the visit lines weekly and 50% fortnightly; GreenCare and add-ons are not visit lines. The referral discount stays on the Subscription and applies as well |
+| A deal the plan cannot carry | A ToDo on the Subscription: a coupon to apply, or a free add-on that is not on the plan | Give it by hand on the first invoice, then close the ToDo |
+| A clean-up before the first cut | A submitted **Sales Order** with the first visit day as **Delivery Date** | Nothing. On that day a daily job makes and submits its Sales Invoice, due that day. The card is charged by the overdue collection (a notice, then the charge) |
+
+The customer's billing day is the first visit's day of the month (the 29th to the 31st mean the end of the month), and the Customer has a Comment "Terms accepted: …" with the words they accepted.
+
+## 6. Related pages
+
+- [Sign up from an offer](sign-up-from-an-offer.md)
 
 - [Set up a property](set-up-a-property.md)
 - [See your properties](see-your-properties.md): the customer's **Your price**

@@ -3,6 +3,15 @@ from frappe.rate_limiter import rate_limit
 
 from portal.services import offer_flow, offer_quote, offer_sign_up, offers, property_location, support
 
+# An offer's address is a 40 character token or a short name (spec 025); anything longer is no offer of ours
+MAX_SLUG = 80
+
+
+def check_slug(slug) -> str:
+	if not isinstance(slug, str) or len(slug) > MAX_SLUG:
+		frappe.throw(frappe._("This offer has ended."), offer_quote.InvalidOfferRequest)
+	return slug
+
 
 # Guests see these numbers on the promo pages, so the method is public by design
 @frappe.whitelist(allow_guest=True, methods=["GET"])
@@ -15,6 +24,7 @@ def get_public_support():
 @frappe.whitelist(allow_guest=True, methods=["GET"])
 @rate_limit(limit=30, seconds=60)
 def get_offer(slug: str):
+	slug = check_slug(slug)
 	return offers.get_offer(slug)
 
 
@@ -22,6 +32,7 @@ def get_offer(slug: str):
 @frappe.whitelist(allow_guest=True, methods=["GET"])
 @rate_limit(limit=30, seconds=60)
 def get_offer_flow(slug: str):
+	slug = check_slug(slug)
 	return offer_flow.get_flow(slug)
 
 
@@ -37,14 +48,18 @@ def check_service_area(latitude: float, longitude: float):
 def get_offer_quote(
 	slug: str, answers, shapes, latitude: float, longitude: float, frequency: str | None = None
 ):
+	slug = check_slug(slug)
 	return offer_quote.get_quote(slug, answers, shapes, {"lat": latitude, "lng": longitude}, frequency)
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=5, seconds=3600)
 def submit_offer_request(slug: str, details, selection):
+	slug = check_slug(slug)
 	details = frappe.parse_json(details)
 	selection = frappe.parse_json(selection)
+	if not isinstance(details, dict) or not isinstance(selection, dict):
+		frappe.throw(frappe._("We could not read your details."), offer_quote.InvalidOfferRequest)
 	return offer_quote.submit_request(slug, details, selection)
 
 
@@ -53,6 +68,7 @@ def submit_offer_request(slug: str, details, selection):
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=3, seconds=300)
 def start_subscription(slug: str, details, selection):
+	slug = check_slug(slug)
 	result = offer_sign_up.start_subscription(slug, frappe.parse_json(details), frappe.parse_json(selection))
 	frappe.local.login_manager.login_as(result["user"])
 	return {
@@ -64,6 +80,7 @@ def start_subscription(slug: str, details, selection):
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=30, seconds=60)
 def get_open_days(slug: str, latitude: float, longitude: float):
+	slug = check_slug(slug)
 	return offer_sign_up.get_open_days(slug, {"lat": latitude, "lng": longitude})
 
 

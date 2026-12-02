@@ -13,7 +13,7 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 | 026 | [Offer questions as a conversation, and the recommended package](026-offer-conversation-and-recommendation.md) | `/offer/<slug>/questions`, `measure`, `plan` | 025 | Done 2026-12-02 |
 | 027 | [Waitlist outside our zones](027-waitlist-outside-our-zones.md) | the offer steps, Desk report | 026 | Done 2026-12-02 |
 | 028 | [Prices from a verified property](028-prices-from-a-verified-property.md) | Address and Quotation in Desk, **Your price** on `PropertyView` | 027 Phase 1 | Done |
-| 029 | [Offer sign-up: account, subscription and the R1 card check](029-offer-sign-up.md) | `/offer/<slug>/details`, `done`, `CardView` | 028 | Draft |
+| 029 | [Offer sign-up: account, subscription and the R1 card check](029-offer-sign-up.md) | `/offer/<slug>/details`, `done`, `CardView` | 028 | Done |
 | 030 | [Maps: view a verified drawing, and a place search on every map](030-maps-read-only-and-place-search.md) | every map | none | Done (Phases 0 to 3) |
 | 031 | [Staff setup guide](031-staff-setup-guide.md) | **Evergro** workspace in Desk | 027, 028 | Draft |
 | 032 | [Referral sign-up through the offer flow](032-referral-sign-up-through-the-offer.md) | `/refer/<code>` → `/offer/<slug>` | 029 | Draft |
