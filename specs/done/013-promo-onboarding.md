@@ -1,7 +1,7 @@
 # Promo onboarding
 
 Date: 2026-11-23
-Status: **In progress (owner, 2026-12-01: build now). The data model, packages, questions and pricing are in [spec 025](025-offer-packages-and-questions.md), which replaces Decisions 2 to 5, 7 and the Phase 1 to 4 plan below.** Was: Draft. Nice to have. Build it last, after every other spec (decided 2026-11-27). The portal owns promo onboarding. It replaces the `/promo/summer-special` page in `frappe_paystack`.
+Status: **Closed (2026-12-02).** Was: **In progress (owner, 2026-12-01: build now). The data model, packages, questions and pricing are in [spec 025](025-offer-packages-and-questions.md), which replaces Decisions 2 to 5, 7 and the Phase 1 to 4 plan below.** Was: Draft. Nice to have. Build it last, after every other spec (decided 2026-11-27). The portal owns promo onboarding. It replaces the `/promo/summer-special` page in `frappe_paystack`. **Closed 2026-12-02: Phases 1 to 4 were built as spec 025; Phases 5 to 7 moved to [spec 029](../029-offer-sign-up.md).**
 
 ## Problem
 

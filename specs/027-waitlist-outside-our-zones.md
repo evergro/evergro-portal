@@ -1,0 +1,89 @@
+# Waitlist outside our zones
+
+Date: 2026-12-02
+Status: **Draft.**
+
+## Problem
+
+A visitor whose pin is outside every Route Zone is told "We do not work in your area yet" on the plan step, before they leave any details, so we lose the person and learn nothing about demand. The office cannot see where people who want us live, so it cannot choose the next zone from data (roadmap: "a zone opens when it fills one crew-day").
+
+## Goal
+
+A visitor outside our zones goes through the same conversation as everyone: questions, measuring, their details. They see the same "working out your price" moment, then a warm message that we do not work in their area yet, that they are on the waitlist, and that we will contact them when we get there. The office sees every waiting person as a CRM Lead with their property on the map, and a report of demand by area, and is told when a new zone covers people who are waiting.
+
+## Decisions
+
+| # | Decision | Choice |
+| :--- | :--- | :--- |
+| 1 | Do not stop early (owner, 2026-12-02) | The zone is checked when the pin is placed, but the visitor is not told. The flow continues: questions, measure, then **details** (the plan step is skipped, because no price is shown), then the working-out moment, then the waitlist screen |
+| 2 | The working-out moment | The same `StepShell` with the spinner and three short lines that tick in turn ("Checking your area", "Measuring your lawn", "Working out your price"), at least 1.8 s (`feedback.ts` timings), while `submit_offer_request` runs. Reduced motion shows the lines without animation |
+| 3 | The message (owner: warm) | Heading: **We're not in {suburb} yet.** Text: "Thank you, {first name}. Our crews don't work in your area yet, so we can't give you a price today. You're on our waitlist, and we'll contact you as soon as we start near you. We open a new area when enough neighbours join, so sharing helps." Buttons: **Share with a neighbour** (the browser share sheet or WhatsApp with the offer link, as the referral page does) and **Back to the offer**. The Support menu stays in the header. No price, no terms, no packages |
+| 4 | What the visitor gives | The same details step without the terms tick: name, phone, email, consent to be contacted (required, POPIA). The terms are the offer's terms of sale; a waitlisted visitor buys nothing. The birthday field is hidden |
+| 5 | The lead | A **CRM Lead**, found by phone or email or made new (spec 010 Phase 5 path), source `Offer page`, status **Waitlist**. An existing lead with another status keeps it (an ongoing conversation is never set back) and gets the notes |
+| 6 | The Waitlist status | A **CRM Lead Status** record `Waitlist`, type `On Hold`, colour amber, made by a patch only when CRM is installed and the record is missing. A status, not a tag: CRM's list, kanban and filters show statuses, and one field owns the lead's state. Staff move the lead to `New` when its area opens |
+| 7 | The property is a real Address | Every offer request (priced, quote and waitlist) saves the visitor's property as a standard **Address** linked to the CRM Lead (Address `links`: `CRM Lead`), with line 1, city, postal code, the pin and the drawn shapes. The areas are worked out on save as for any Address (spec 019). Structured data gives the report, the map and, later, sign-up (spec 029) a property that already exists. The note keeps the human-readable story |
+| 8 | Duplicates | A second request from the same lead with the same address line 1 and postal code updates that Address's pin and shapes (only while not **Verified by staff**); a different address adds a second Address |
+| 9 | No Google cost for waiting people | The front image job (spec 023) runs only for an Address linked to a Customer. A lead's Address gets no Street View call |
+| 10 | Demand by area | A Script Report **Waitlist by area** (module Evergro): one row for each postal code and suburb with waiting leads: number of leads, total lawn m², the newest request date, and the monthly value at today's prices (the sliced engine, Essential weekly, as an estimate). Filters: from date, status. Staff open the leads from it |
+| 11 | When a zone opens | Saving a Route Zone (new, or a changed boundary, or switched active) counts the Waitlist leads whose Address pin is now inside it and makes one ToDo for the **Quote follow-up agent**: "12 people on the waitlist are inside {zone}. Contact them." with a link to the CRM Lead list filtered on those names. It never changes a lead or sends a message by itself |
+| 12 | A pin with no zone yet anywhere | When no Route Zone exists, every visitor is waitlisted. The setup guide (spec 031) puts zones first so this does not happen by accident |
+
+## Doctypes
+
+| Doctype | Standard or ours | What it does here | New field or record, and why |
+| :--- | :--- | :--- | :--- |
+| `CRM Lead` | Standard (Frappe CRM) | The waiting person | None |
+| `CRM Lead Status` | Standard (Frappe CRM) | `Waitlist` | New **record** `Waitlist` (type On Hold). A tag was considered (`Tag`, `_user_tags`): CRM's screens do not filter or group by tags, and a tag next to a status gives two owners of one state |
+| `CRM Lead Source` | Standard | `Offer page` (made on demand, spec 025) | None |
+| `FCRM Note` | Standard | The visitor's story: answers, areas, consent | None |
+| `Address` | Standard (with spec 019 fields) | The property, linked to the CRM Lead through the standard `links` table | None. `Lead`-style address fields on CRM Lead were considered: CRM Lead has no address fields (production has a hand-made `custom_address` Data field, not used by the portal) and a text field cannot hold a pin or shapes |
+| `Route Zone` | Ours (spec 021) | Decides served or waitlisted; its save counts the people waiting inside | None |
+| `ToDo` | Standard | Tells the agent a zone covers waiting people | None |
+| `Report` | Standard | **Waitlist by area**, a Script Report shipped in the app | New report record |
+
+## Data
+
+Patch `make_waitlist_lead_status` (only with CRM installed; safe to run twice). Report `portal/evergro/report/waitlist_by_area/`. No new field. API: `submit_offer_request` accepts a request without a package or terms when the pin is outside every zone and returns `{outcome: "waitlist", suburb}`; it refuses a waitlist request inside a zone. `get_offer_quote` is not called for an unserved pin.
+
+## Phases
+
+### Phase 0: facts
+
+- On `evergro.local`: an `Address` with a `links` row to a `CRM Lead` saves and shows on the lead in Desk; the `CRM Lead Status` type options include `On Hold` (they do on CRM 1.92: Open, Ongoing, On Hold, Won, Lost); CRM's own code does not delete or re-link such an Address when the lead is converted to a Deal. Record the results here.
+- Check by hand: the results are in Progress.
+
+### Phase 1: the waitlist request and the lead
+
+- Build: the status patch, the Address linked to the CRM Lead (Decisions 7 to 9, for every outcome), the waitlist branch of `submit_offer_request`, front image only for customers.
+- Check automatically: an unserved pin makes a CRM Lead with status Waitlist, source Offer page, a note with the answers and areas, and an Address with the pin, shapes and areas; the same visitor again updates the Address and adds a note, not a second lead; an existing `Contacted` lead stays Contacted; a served pin cannot be waitlisted; consent is required; no terms are needed; a lead's Address queues no front image; the patch twice leaves one status; without CRM the patch does nothing.
+- Check by hand: curl the method as a guest with a pin far outside the demo zone; open the lead in `/crm` and the Address in Desk.
+
+### Phase 2: the screens
+
+- Build: the flow skips the plan for an unserved pin (the zone check comes back with the measure step), the details step without terms and birthday, the working-out moment, the waitlist screen (Decision 3).
+- Check automatically: Vitest for the step order of served and unserved pins; Playwright: a pin outside every zone goes questions, measure, details, the working-out lines, the message with the suburb, and no price is ever on screen.
+- Check by hand: WebKit at 414 px and a laptop; screenshots `offer-waitlist-phone-light.webp` and `offer-working-out-phone-light.webp`; the guide `docs/guides/see-the-waitlist.md` (staff: where waiting people are, what to do when a zone opens).
+
+### Phase 3: demand by area and the zone alert
+
+- Build: the report (Decision 10), the Route Zone save count and ToDo (Decision 11).
+- Check automatically: three leads in two postal codes give two rows with the right counts and m²; a converted lead is left out by the default status filter; drawing a zone over two waiting pins makes one ToDo naming 2, saving it again unchanged makes none; no agent set writes an Error Log, as spec 020.
+- Check by hand: the report in Desk, then draw a zone over a waiting pin and see the ToDo.
+
+## Tests
+
+`portal/tests/test_offer_waitlist.py`, `test_waitlist_report.py`; Vitest for the flow order; `frontend/e2e/offer-waitlist.spec.ts`.
+
+## Out of scope
+
+- Messages to waiting people (the agent phones or WhatsApps them; a campaign email to the Waitlist is spec 024's Email Campaign, by hand).
+- A public map of where we work.
+- Opening a zone automatically from demand.
+
+## Open questions
+
+None blocking. Decisions 4 (no terms for the waitlist) and 10 (Essential weekly as the estimate) are assumed.
+
+## Progress
+
+- 2026-12-02: Spec written from the owner's notes of 2026-12-02 (item 7).

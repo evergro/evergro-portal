@@ -35,5 +35,5 @@ The agent finds the calls in their **ToDo** list (Desk > **ToDo**, or the bell).
 
 ## 4. Related pages
 
-- [Spec 020](../../specs/020-quote-follow-up.md)
+- [Spec 020](../../specs/done/020-quote-follow-up.md)
 - [Get help from the office](get-help.md)

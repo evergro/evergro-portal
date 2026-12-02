@@ -1,7 +1,7 @@
 # Billing day
 
 Date: 2026-11-30
-Status: **Done (Phases 0 to 4). Phase 5 is later.**
+Status: **Done (Phases 0 to 4). Phase 5 is later.** **Phase 5 moved to [spec 037](../037-one-charge-on-the-billing-day.md) (2026-12-02), blocked on a `frappe_paystack` spec.**
 
 ## Problem
 

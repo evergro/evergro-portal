@@ -618,33 +618,50 @@ portal/
 │   ├── test_generate_tree.py
 │   └── to_webp.py
 ├── specs/
-│   ├── 001-login-landing-and-root-routing.md
-│   ├── 002-frontend-foundation-and-config.md
-│   ├── 003-customer-api-and-security.md
-│   ├── 004-app-shell-and-navigation.md
-│   ├── 005-home.md
-│   ├── 006-schedule-and-service-visits.md
-│   ├── 007-account-profile-and-password.md
-│   ├── 008-properties.md
-│   ├── 009-payments.md
-│   ├── 010-referrals.md
-│   ├── 011-notification-settings.md
-│   ├── 012-support.md
-│   ├── 013-promo-onboarding.md
-│   ├── 014-rename-app.md
-│   ├── 015-photo-sync.md
-│   ├── 016-billing-day.md
-│   ├── 017-portal-rollout.md
-│   ├── 018-senders-obey-notification-settings.md
-│   ├── 019-area-pricing-and-property-pin.md
-│   ├── 020-quote-follow-up.md
-│   ├── 021-route-zones-and-visits.md
-│   ├── 022-record-naming.md
-│   ├── 023-property-front-image.md
-│   ├── 024-campaign-offers.md
-│   ├── 025-offer-packages-and-questions.md
+│   ├── done/
+│   │   ├── 001-login-landing-and-root-routing.md
+│   │   ├── 002-frontend-foundation-and-config.md
+│   │   ├── 003-customer-api-and-security.md
+│   │   ├── 004-app-shell-and-navigation.md
+│   │   ├── 005-home.md
+│   │   ├── 006-schedule-and-service-visits.md
+│   │   ├── 007-account-profile-and-password.md
+│   │   ├── 008-properties.md
+│   │   ├── 009-payments.md
+│   │   ├── 010-referrals.md
+│   │   ├── 011-notification-settings.md
+│   │   ├── 012-support.md
+│   │   ├── 013-promo-onboarding.md
+│   │   ├── 014-rename-app.md
+│   │   ├── 015-photo-sync.md
+│   │   ├── 016-billing-day.md
+│   │   ├── 017-portal-rollout.md
+│   │   ├── 018-senders-obey-notification-settings.md
+│   │   ├── 019-area-pricing-and-property-pin.md
+│   │   ├── 020-quote-follow-up.md
+│   │   ├── 021-route-zones-and-visits.md
+│   │   ├── 022-record-naming.md
+│   │   ├── 023-property-front-image.md
+│   │   ├── 024-campaign-offers.md
+│   │   └── 025-offer-packages-and-questions.md
+│   ├── 026-offer-conversation-and-recommendation.md
+│   ├── 027-waitlist-outside-our-zones.md
+│   ├── 028-prices-from-a-verified-property.md
+│   ├── 029-offer-sign-up.md
+│   ├── 030-maps-read-only-and-place-search.md
+│   ├── 031-staff-setup-guide.md
+│   ├── 032-referral-sign-up-through-the-offer.md
+│   ├── 033-member-offers-and-birthday-month.md
+│   ├── 034-zones-in-daily-use.md
+│   ├── 035-quote-link-page.md
+│   ├── 036-installable-portal-and-push.md
+│   ├── 037-one-charge-on-the-billing-day.md
+│   ├── 038-production-go-live.md
+│   ├── 039-google-rating-on-our-pages.md
+│   ├── 040-end-to-end-walk-through-and-polish.md
 │   ├── _template.md
 │   ├── data-model.md
+│   ├── decisions-2026-12-02.md
 │   └── README.md
 ├── .editorconfig
 ├── .eslintrc

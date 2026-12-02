@@ -1,7 +1,7 @@
 # Record naming: customer code, leads and addresses
 
 Date: 2026-12-01
-Status: **Done (Phase 1, dev only).** Production renames wait for the owner.
+Status: **Done (Phase 1, dev only).** Production renames wait for the owner. **Production renames: not planned (owner, 2026-12-01); the plan if asked is [spec 038](../038-production-go-live.md) Phase 6.**
 
 ## Problem
 

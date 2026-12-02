@@ -1,7 +1,7 @@
 ---
 title: API methods
 ---
-Every method the Vue app calls. Customer methods live in `portal.api.portal` and need a logged-in customer. The full planned list is the method map in [spec 003](../../specs/003-customer-api-and-security.md).
+Every method the Vue app calls. Customer methods live in `portal.api.portal` and need a logged-in customer. The full planned list is the method map in [spec 003](../../specs/done/003-customer-api-and-security.md).
 
 ## Rules every method follows
 

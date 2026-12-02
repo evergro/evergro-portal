@@ -1,0 +1,75 @@
+# Referral sign-up through the offer flow
+
+Date: 2026-12-02
+Status: **Draft.** Replaces spec 010 Phase 6 (the plan on branch `feat/010-referral-campaign-flow`, never built). Needs spec 029.
+
+## Problem
+
+A friend who opens `/refer/<code>` fills a short form and becomes a lead; the office does the rest by hand (spec 010 Phase 5). The owner wants the referral link to give the same guided, step-by-step sign-up as an offer, with the friend's own price (roadmap, 2026-12-01 afternoon). The referral discount also reads `Subscription Plan.cost`, which is 0 for a plan priced from the price list, so a friend's referrer on a sliced plan (spec 028) would get no discount.
+
+## Goal
+
+A friend opens a customer's referral link, sees "{first name} invited you" on the referral offer, goes through the same steps as any offer and signs up; the referrer sees the friend as Pending at once and gets their discount when the friend is active. The referrer's discount is right for every kind of plan.
+
+## Decisions
+
+| # | Decision | Choice |
+| :--- | :--- | :--- |
+| 1 | One flow | `/refer/<code>` redirects (server side, 302) to `/offer/<slug of the referral Campaign>?ref=<code>`. The referral Campaign is the running Campaign with reward type **Referral discount** and audience New clients; if several, the one with the latest start date; if none, `/offer/standard?ref=<code>`. The Jinja form page `refer.html` and `submit_referral` are removed (delete before adding); the route stays so every link already shared keeps working |
+| 2 | The code in the flow | `usePromoFlow` keeps `ref` in its state. The offer page shows "{first name} invited you" above the headline for a valid code (only the first name, spec 010 POPIA rule). An unknown code shows the offer with no name and no error, so a code cannot be probed |
+| 3 | What sign-up adds | `start_subscription` (spec 029) with a valid `ref` makes a `Customer Referral` (Pending → Signed up at once, because the friend is now a Customer) with `referrer`, `referred_name`, `referred_customer`, `crm_lead` when one was reused, and `campaign` (spec 010 Decision 11), so the Campaign's percent and cap apply. A quote or waitlist outcome makes a Pending referral with `crm_lead`, as the old form did |
+| 4 | Self-referral and abuse | Refused when the friend's phone or email is the referrer's; one referral per friend (`referred_customer` unique); the sign-up rate limit of spec 029 applies |
+| 5 | The friend's reward | The referral Campaign's reward applies on the first invoice like any offer's (spec 029 Decision 8). The roadmap's "first cut is free unless a clean-up is needed": the referral Campaign is seeded with reward **Free first cut**, and choosing the clean-up add-on (the `lastcut` answer "Longer than that") removes the free first cut for that sign-up, with a line on the plan saying so |
+| 6 | The referrer's discount on every plan | `referrals.get_standard_visit_total` uses `get_plan_rate(plan, qty, customer)` (the rate ERPNext bills, as the visit budget does) instead of `plan.cost`, so a Based On Price List plan counts. It still counts only lines whose item is in `referral_item_group` |
+| 7 | Which items are the standard visit | The lawn slice items, `SVC-PAVE` and `MAT-WASTE` (mow, edge, blow, green waste) move to item group **Maintenance Services**, production's group for the weekly yard maintenance items (dev has no such group: the patch makes it when missing), by a patch only while they are still in `Services`. `referral_item_group` is then **Maintenance Services** on every site. Beds, GreenCare and add-ons stay out, so they are never discounted (spec 010 offer). Production's add-ons in Maintenance Services move to `Offer Add-ons` (spec 025 production step, repeated in spec 038) |
+| 8 | Seed | Patch `seed_referral_campaign`: a Campaign **Refer a friend** (reward Referral discount, percent 10, cap 100 from the settings' current values, Free first cut as its deal, the standard questions), only when no Referral discount Campaign exists |
+
+## Doctypes
+
+| Doctype | Standard or ours | What it does here | New field or record, and why |
+| :--- | :--- | :--- | :--- |
+| `Campaign`, `Campaign Deal`, `Campaign Question` | Standard and ours | The referral Campaign and its reward | New **record** **Refer a friend** |
+| `Customer Referral` | Ours (spec 010) | The friend, with `campaign` and `crm_lead` | None |
+| `Customer` | Standard | `custom_referral_code` (spec 010) finds the referrer | None |
+| `Subscription`, `Subscription Plan` | Standard | The referrer's discount (`additional_discount_amount`, owned by the referral sync) | None |
+| `Item`, `Item Group` | Standard | The standard visit items in **Maintenance Services** | None (records move group) |
+| `CRM Lead` | Standard | Reused or made for quote and waitlist outcomes | None |
+
+## Data
+
+No new field. Patches `move_standard_visit_items` and `seed_referral_campaign`, and `referral_item_group` set to Maintenance Services when empty. Removed: `portal/www/refer.html` form and `portal.api.referral.submit_referral`, their tests and `e2e/refer-friend.spec.ts` (replaced). API: `get_offer` takes an optional `ref` and returns `invitedBy` (first name or null).
+
+## Phases
+
+### Phase 0: facts
+
+- On `evergro.local`: every place that links to `/refer/<code>` (Refer a friend screen, share text, emails); the referral Campaign on dev (none was made yet, spec 025 Progress); what `get_plan_rate` returns for a Based On Price List plan and for production's Fixed Rate plans.
+
+### Phase 1: the referrer's discount on every plan
+
+- Build: Decision 6 and 7 with their patch.
+- Check automatically: a sliced weekly subscription with one active friend gets 10% of its lawn and paving lines and nothing on beds, GreenCare or add-ons (fails on the old `plan.cost` code); a Fixed Rate plan gives the same as before; the patch twice moves each item once and leaves an item staff moved.
+- Check by hand: run the sync on the demo referrer and read the next invoice's discount.
+
+### Phase 2: the link opens the offer flow and sign-up records the friend
+
+- Build: the redirect, the referral Campaign seed, `invitedBy`, `ref` in the flow state, Decisions 3 to 5 in `start_subscription` and in the lead outcomes; remove the old form.
+- Check automatically: backend: valid code redirects with `ref`, unknown code redirects without a name, no referral Campaign falls back to standard; sign-up with `ref` makes a Signed up referral with the campaign; self-referral is refused; the clean-up answer removes the free first cut; the referrer's Refer screen lists the friend. Playwright: a guest opens a demo customer's link at 414 px, sees the first name, signs up (Paystack mocked) and the referrer sees the friend.
+- Check by hand: share from the Refer a friend screen on a phone and follow the link; screenshots `refer-offer-phone-light.webp`; update `docs/guides/refer-a-friend.md`.
+
+## Tests
+
+`portal/tests/test_referrals.py` (plan rate), `test_referral_sign_up.py`; Playwright `offer-referral.spec.ts`.
+
+## Out of scope
+
+- A message to the referrer when a friend joins (kind `referrals` of spec 011 has no sender yet; a WhatsApp template first, roadmap 17e).
+- Referral rewards in cash.
+
+## Open questions
+
+None blocking. Assumed: Decisions 1 (the old form goes), 5 (clean-up removes the free cut, from the roadmap wording) and 7 (Maintenance Services is the standard visit group).
+
+## Progress
+
+- 2026-12-02: Spec written. Spec 010 Phase 6's plan (branch `feat/010-referral-campaign-flow`) is replaced: its Decisions 11 to 14 are kept where they fit (reward on the Campaign, discount stays on the subscription, POPIA and anti-abuse rules); its "no Subscription at sign-up" is replaced by spec 029.

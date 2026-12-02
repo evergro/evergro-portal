@@ -1,0 +1,147 @@
+# Decisions of 2026-12-02
+
+The owner was away for 16 hours and asked that every decision be made and written down, so it can be changed later. This file holds the build order for the next agents, the explanation of bundles and prices the owner asked for, what production looks like today, every decision taken for the owner, and the grill of the new specs. Production was read only (SELECT and `get_all`); nothing was changed there. No code was written in this stage.
+
+## Build list
+
+Build agents follow this order. One spec at a time, its phases back to back (lane rule of 2026-11-30), on `feat/025-offer-packages-and-questions` until spec 029 is done (the owner merges that branch then), and on `feat/NNN-name` branches after it.
+
+| Order | Spec and phases | Needs | Why here |
+| :--- | :--- | :--- | :--- |
+| 1 | [030](030-maps-read-only-and-place-search.md) Phases 0 to 3: verified drawing visible in Desk, search on every map | Nothing | Small. Staff need it to verify drawings (028) and to draw zones (031 puts zones first) |
+| 2 | [026](026-offer-conversation-and-recommendation.md) Phases 0 to 2: the conversation and the recommended package | Nothing | The flow on the open branch; the owner's most visible ask |
+| 3 | [027](027-waitlist-outside-our-zones.md) Phases 0 to 3: the waitlist | 026 (the details step it reuses) | Every request gets a real Address (Decision 7), which 028 and 029 use |
+| 4 | [028](028-prices-from-a-verified-property.md) Phases 0 to 3: prices from a verified property | 027 Phase 1 | The money engine: one price reader, plans from the price list, subscription from a quote |
+| 5 | [029](029-offer-sign-up.md) Phases 0 to 4: sign-up, subscription, R1 card check | 028 Phases 1 and 2 | Ends the offer flow. The owner merges the 025 branch after it |
+| 6 | [032](032-referral-sign-up-through-the-offer.md) Phases 0 to 2: referral sign-up | 029 | Phase 1 (the referral discount on price-list plans) is a real bug fix; it can go earlier if a lane is free |
+| 7 | [031](031-staff-setup-guide.md) Phases 0 to 2: the staff setup guide | 027, 028 (the steps point at their records) | Needed before go-live; checks read the data the earlier specs make |
+| 8 | [033](033-member-offers-and-birthday-month.md) Phases 0 to 3: member offers on the plan, birthday month | 028, 029 Phase 3 | Uses the first-invoice discount field |
+| 9 | [034](034-zones-in-daily-use.md) Phases 0 to 3: zones in daily use | 030 Phase 2 | Re-zoning (order 17f) |
+| 10 | [035](035-quote-link-page.md) Phases 0 to 3: quote link page | 028 | The owner's quote follow-up on days 1, 3, 7 |
+| 11 | [036](036-installable-portal-and-push.md) Phases 0 to 2: installable portal and push | Nothing | Phase 2 may wait for the push relay credentials (open question) |
+| 12 | [039](039-google-rating-on-our-pages.md) Phases 0 and 1: Google rating | Google billing (038 Phase 3) | Blocked until billing is on; build with a mocked Google meanwhile |
+| 13 | [040](040-end-to-end-walk-through-and-polish.md) Phases 0 to 3: walk-through and polish | All of the above | Ends the build stage. Its Phase 0 (dev faults) can run at any time, and should run first if a lane is free: duplicate add-ons show in the offer on dev today |
+| Blocked | [037](037-one-charge-on-the-billing-day.md): one charge on the billing day | A `frappe_paystack` spec | Was 016 Phase 5 |
+| Blocked | [038](038-production-go-live.md): production go-live | The owner (deploy, data fixes, Google, pilot) | Agents prepare commands only |
+
+## New spec files
+
+`026-offer-conversation-and-recommendation.md`, `027-waitlist-outside-our-zones.md`, `028-prices-from-a-verified-property.md`, `029-offer-sign-up.md`, `030-maps-read-only-and-place-search.md`, `031-staff-setup-guide.md`, `032-referral-sign-up-through-the-offer.md`, `033-member-offers-and-birthday-month.md`, `034-zones-in-daily-use.md`, `035-quote-link-page.md`, `036-installable-portal-and-push.md`, `037-one-charge-on-the-billing-day.md`, `038-production-go-live.md`, `039-google-rating-on-our-pages.md`, `040-end-to-end-walk-through-and-polish.md`. Specs 001 to 025 moved to [`done/`](done/).
+
+## Bundles and price list explained
+
+You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpose, and here is why, in plain words.
+
+**They are slices, not sizes.** The lawn price works like income tax brackets. Every lawn pays the first rate for its first 200 m², the second rate for the next 400 m², the third for the next 600 m², and the fourth for anything over 1,200 m². So `SVC-LAWN-SM` means "the first 200 m² of any lawn", not "a small lawn". A 700 m² lawn uses three slices: 200 m² at R0.80, 400 m² at R0.55 and 100 m² at R0.40, which is R420 a visit. A 150 m² lawn uses only the first slice. Big lawns get a lower average rate, but no lawn ever jumps in price when it crosses a line (a 601 m² lawn costs 40 cents more than a 600 m² lawn, not a whole band more).
+
+**Why every package lists all four.** A package (a Product Bundle) lists every service it can charge. Every package mows lawns of any size, so every package lists all four lawn slices, paving, and green waste. Standard adds beds. Premium adds GreenCare (three sizes, one flat monthly price each) and the two benefits. A slice the lawn does not reach is simply not charged. Nothing is double-charged.
+
+**Yes, there is a price list for SM to XL.** On the dev site the four lawn slices, paving, beds, hedge and GreenCare each have an **Item Price** in the standard **Standard Selling** price list (R0.80, R0.55, R0.40, R0.30 per m² a visit for lawn; R0.10 paving; R0.55 beds; R1.20 hedge; GreenCare R180, R330, R540 a month). That is the one place the money lives (spec 025 Decision 27); the settings table only holds where each slice starts and ends. To change a price, add a new Item Price with the date it starts. None of this is on production yet: production has no `SVC-…` or `PKG-…` items, no bundles and no Route Zones, because spec 019 onwards are not deployed.
+
+**Is that price applied to anyone with a verified drawing? Not yet.** Today the price list prices only a guest's own, unchecked drawing in the offer flow. Ticking **Verified by staff** on an Address locks the drawing but prices nothing, and the office still types quotes by hand. Decided (spec 028): every verified property without a live plan gets its price from the same price list: staff press **Make quotation** on the Address and **Start subscription** on the accepted quote; a customer sees **Your price** on that property in the portal and can start it themselves. Customers who already have a plan keep their price until you decide on the move to area prices (roadmap 7.3).
+
+**How the office quotes today (production, read 2026-12-02).** Weekly maintenance is `SRV-MAINT-WEEKLY`, priced **per visit** and quoted times 4: R200 to R300 a visit, a flat price per customer, not per m². Per-customer prices sit in price lists named after the price (`Legacy 550`, `Legacy 650`, `Legacy - 800`, `Legacy 840`, `Legacy - 850`, `Legacy 600`) and three client lists (Berg n Dal Estate, AGS Church, N3 Total Energies). The live subscriptions use 15 plans such as **Weekly Yard Maintenance - 950** (R237.50 a visit, times 4), plus **Standard Weed Control Add On** (R60 a month) on 7 subscriptions. 37 of the last 49 quotes used Standard Selling. No Pricing Rules and no Coupon Codes exist.
+
+**What is a leftover from old tests on dev.** An early version of the seed made items that were later renamed or dropped: `SVC-POOP`, `SVC-POOL`, `SVC-CLEANUP` (still in **Offer Add-ons**, so the dev offer shows the poop scoop, pool and clean-up twice), `SVC-WEED-PAVE`, `SVC-FERT-LAWN`, `BEN-WEED-WINTER`, `BEN-FERT-SPRING`, `BEN-PRIVILEGE` and `BEN-FIFTH-WEEK`. Older test items: `Something`, `Weekly Lawn Care`, `Garden Care`, `Test Monthly Lawn Care`, `Garden Cleanup`, `Test Garden Care`, `Quote Follow-up Test Item`, `138-CMS Shoe`, and their three plans (**Weekly Maintenance**, **Monthly Garden Care R600**, **Weekly Lawn Care R800**). 18 `_Test …` items, `_Test Product Bundle Item` and the USD and NGN `_Test` price lists come from ERPNext's own test runs on the dev site. None of these exist on production, and a fresh site never makes them. You decided on 2026-11-30 that dev clutter stays; spec 040 Phase 0 only **disables** the offer leftovers that break the offer screen.
+
+## What production looks like today (read only, 2026-12-02)
+
+| Fact | Why it matters |
+| :--- | :--- |
+| No spec 019 to 025 fields or records: Address has no pin or drawing fields, there is no Route Zone, Campaign, offer item, bundle or new plan | Everything about prices, zones and offers is dev only. Spec 038 is the go-live list |
+| `SRV-CLEANUP` has a Standard Selling price of **R1.00** | The offer would sell the clean-up for R1; the seed does not overwrite a price. Spec 038 Phase 2 |
+| `SRV-PAVE-WEED-ADDON` has a Standard Selling price of **R0.58 per m²**, its plan costs R60 a month, and its stock UOM is Month | The add-on would show the wrong price or none. Spec 028 Decision 3 (read the stock UOM) and spec 038 |
+| `SRV-MAINT-WEEKLY` has two Standard Selling prices of R237.50, one per Month and one per Visit | The old price reader took whichever came first. Spec 028 Decision 3 |
+| The add-ons (poop scoop, pool skim, both, weed control) are in **Maintenance Services** with the weekly maintenance items | The referral discount must not cover add-ons. Spec 032 Decision 7, spec 038 |
+| 404 CRM leads still New; 249 leads have no source; no **Waitlist** status and no **Referral** source | Spec 027 adds the status; sources are made on demand |
+| CRM Lead has a custom field `custom_address` and Address has `custom_contact_html` and `custom_property_contact`, none made by the portal | Not used or changed by our specs; noted so nobody removes them |
+| 0 Employee Groups, 7 active Employees, 0 Service Visits | Zones have no crew yet; visit budgets need a target rate (setup guide step 10) |
+| 24 live subscriptions (11 Active, 12 Unpaid, 1 Past Due Date) for 28 enabled customers (24 Residential, 4 Commercial); all 27 subscriptions have a service address | AGENTS.md says "about 17 recurring customers"; production has 24 live. Not changed (the owner's figure), noted |
+| 49 quotes: 22 Expired, 13 Ordered, 5 Lost, 5 Cancelled, 2 Open | The quote link page (spec 035) |
+| 12 Module Onboardings (4 complete), no Evergro workspace | Spec 031 adds ours |
+| Company phone and WhatsApp are set; the Maps key is set | Setup guide steps 2 and 3 tick on deploy |
+
+## Decisions made for the owner
+
+| # | Decision | Why | Where | How to change it |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | A spec whose remaining work moved into a new spec counts as done and moves to `specs/done/` (013, 016, 010, 021, 022, 023, 025) | One place for open work: the build list | README, each old spec's status | Move the file back and copy the phase |
+| 2 | The verified price applies to every verified property without a live plan; existing plans keep their price | Self-service for new properties without undercutting or surprising today's 24 subscribers (roadmap 7.3) | 028 D1, D14 | Change D1 and D14 |
+| 3 | One price reader: Standard Selling, the item's stock UOM, valid today | Production has prices in several UOMs | 028 D3 | Change `get_selling_rate` |
+| 4 | Slice quantities are whole m² | Subscription Plan Detail `qty` is a whole number | 028 D7 | Use a price per 10 m², or accept rounding differences |
+| 5 | The minimum call-out shows as a `CHG-CALLOUT` line at R1 a unit | Keeps money in the price list and the line visible on the invoice | 028 D8 | A per-customer Fixed Rate plan instead |
+| 6 | One Subscription Plan per priced item and frequency, priced from the price list | Plans never hold money; a new Item Price changes everyone's next invoice (the 1 March increase) | 028 D9 | Fixed Rate plans per customer, as production does today |
+| 7 | `Subscription.custom_quotation` stops the follow-up emails for an accepted quote | The follow-up Notification must know a quote was accepted | 028 D11 | Make a Sales Order instead |
+| 8 | Staff get a ToDo to verify every new, unverified drawing | A price depends on it | 028 D13 | Drop the ToDo |
+| 9 | Guests get an account and a subscription at once for a priced outcome (025 open question 5) | The goal is self-service without phoning | 029 D1 | Make sign-up end at a lead |
+| 10 | The subscription starts on the zone's next open day, at least 2 days ahead, and that day of the month becomes the billing day | Keeps "subscriptions start on the billing date" (decided 2026-11-27) and removes the hand-made first invoice | 029 D6, 028 setting `first_visit_lead_days` | Change the setting, or the billing day rule |
+| 11 | Rewards and deals are line discounts on the first invoice, from `Subscription Plan Detail.custom_first_invoice_discount_percent` | Pricing Rules and coupons skip subscription invoices; the subscription discount belongs to referrals | 029 D8 | Credit notes by hand |
+| 12 | A once-off clean-up is a Sales Order invoiced on the first visit day | A subscription cannot hold once-off work | 029 D9 | Office invoices it by hand |
+| 13 | After staff verify, a price within 10% stands; outside it the agent phones | The customer accepted a price; small drawing differences should not change it | 029 D10 | Change the 10% |
+| 14 | The seeded terms no longer say "due on the 1st" | Billing days differ per customer (spec 016) | 029 D11 | Edit the Campaign terms |
+| 15 | Waitlist is a CRM Lead Status, not a tag | CRM screens filter by status; one owner of the lead's state | 027 D6 | Use a tag |
+| 16 | Every offer request saves the property as an Address linked to the CRM Lead | Structured data for demand by area, the map and sign-up | 027 D7 | Keep only the note |
+| 17 | No terms tick for the waitlist; consent stays required | A waitlisted visitor buys nothing; POPIA needs consent | 027 D4 | Show the terms there too |
+| 18 | Eight questions (round 3's ten minus beds and paving), reworded | The agreed round 3 set wins; you removed only beds and paving | 026 D5, the question table | Delete rows on the Campaign in Desk |
+| 19 | The recommendation: the larger of what the drawing needs and the fullest package an answer suggests, skipping a suggestion that adds nothing for this drawing | Data only, no names in code; never recommends paying for beds nobody drew | 026 D6 | Change `get_recommendation` |
+| 20 | "No VAT is added" instead of "VAT exclusive" | Evergro is not VAT registered | 026 D12 | Change the line |
+| 21 | Member deals: a free add-on or a package upgrade changes the plan by itself (025 open question 9) | The ToDo-only offer was slow and easy to forget | 033 D1 to D3 | Keep the ToDo |
+| 22 | Birthday 50% is a line discount on the birthday-month invoice of a Premium plan older than 6 months with no invoice over 14 days late (025 open question 8) | Neither the referral field nor a Pricing Rule works for subscription invoices | 033 D6 | Change the hook's rules |
+| 23 | Referral and birthday discounts both apply | Both were promised | 033 D9 | Cap it in the hook |
+| 24 | `/refer/<code>` opens the offer flow; the old form goes | One flow; links already shared keep working | 032 D1 | Keep both |
+| 25 | The standard visit items for referrals are in **Maintenance Services** | Production's group for weekly maintenance; covers old and new plans | 032 D7 | Set another group in Evergro Portal Settings |
+| 26 | Choosing the clean-up removes the referral's free first cut | Roadmap: "first cut is free unless the lawn needs a clean-up first" | 032 D5 | Change the referral Campaign's deal |
+| 27 | Staff setup guide is Frappe's Module Onboarding on a new **Evergro** workspace; steps tick from real data | Standard; Frappe alone only ticks steps done through the guide | 031 | Edit the steps in Desk |
+| 28 | Verified drawings show read only in Desk with search | Your ask; the lock stays one rule (the tick) | 030 D1 | — |
+| 29 | Other zones show faint on the zone map | Avoid drawing a zone over another by accident | 030 D6 | Drop it |
+| 30 | A zone change moves only untouched Upcoming visits after 7 days' notice, with an email | Your "move with notice" | 034 D4 to D6 | Change `zone_change_notice_days` |
+| 31 | The quote link page is in the portal, with Frappe's Document Share Key | Your 2026-12-01 decision (AGENTS.md said `evergro_core`, corrected) | 035 D1, D2 | — |
+| 32 | Optional quote lines need `Quotation Item.custom_is_optional` | ERPNext's alternative items mean "instead of" | 035 D4 | Use alternatives |
+| 33 | Quotes over R5,000 need the new **Founder** role through a standard Workflow | Your rule; Workflow is standard | 035 D7 | Change `quote_approval_limit` |
+| 34 | A once-off quote's deposit is 50% | A common default; no figure was given | 035 D6 | Change `quote_deposit_percent` |
+| 35 | Push uses Frappe's push relay first, VAPID as the fallback | Standard first | 036 D3 | — |
+| 36 | The Google rating quotes only 4 and 5 star reviews with text, but always shows the full rating | A display choice, not a filter on who is asked | 039 D5 | Show all reviews |
+| 37 | No production renames (spec 022) | Your 2026-12-01 decision: built and standard names stay | 038 D3 | Phase 6 of 038 holds the plan |
+| 38 | 013 Decision 7's static promo content is not revived | The steps now read the Campaign | — | — |
+| 39 | Earlier assumptions kept as built: spec 019 D10 (Move pin button), D13 (4 and 2 visits), D14 (weed control per treatment); 021 D3 (polygons), D4 (Employee Group), D13 (capacity for new customers); 022 D3, D5, D6, D8, D10, D11; 023 D6, D9; 024 D10; 025 open questions 3 (Essential both frequencies), 4 (uplift 0, surcharge by staff only), 6 (item codes), 7 (benefit shown as a note) | They were built that way, nothing contradicts them, and changing them now costs more than it gives | Each spec in `done/` | Answer the spec's open question |
+
+## Grill
+
+A hostile reviewer's questions on the new specs, what was checked, and what changed.
+
+| # | Question | Answer found | What changed |
+| :--- | :--- | :--- | :--- |
+| 1 | Does every package really charge four lawn items? | No: slices; only the part of the lawn inside each slice is charged (offer pricing code and the worked example) | Explained above |
+| 2 | Can ERPNext bill a per m² price on a subscription? | Yes with a Based On Price List plan, but `Subscription Plan Detail.qty` is an Int (ERPNext JSON) | 028 D7, whole m² |
+| 3 | Does the referral discount work on a price-list plan? | No: `get_standard_visit_total` multiplies `plan.cost`, which is 0 for such plans (`referrals.py`) | 032 D6 and Phase 1 |
+| 4 | Does the visit budget work for a subscription with many items? | No: it needs one plan item or a set `service`, else "has no plan for the service" (`visit_budget.py`) | 028 D12 |
+| 5 | Will the offer show the right add-on prices on production? | No: R1 clean-up, R0.58 per m² weed control, two UOMs for weekly maintenance (production read) | 028 D3, 038 Phase 2 |
+| 6 | Do the add-ons on production sit where the referral discount would catch them? | Yes, in Maintenance Services | 032 D7, 038 |
+| 7 | Does the dev offer work as seeded? | No: three leftover items show duplicate add-ons (dev read) | 040 Phase 0 |
+| 8 | Do the seeded terms agree with billing days? | No: "due on the 1st" | 029 D11 |
+| 9 | Does dropping the first invoice by hand break the 2026-11-27 decision? | No: it said subscriptions start on the billing date; making the first visit day the billing day keeps that and leaves no gap to invoice | 029 D6 |
+| 10 | Is a tag or a status right for the waitlist? | CRM Lead Status types include On Hold (dev, CRM 1.92); CRM filters by status | 027 D6 |
+| 11 | Where does a lead's property live? CRM Lead has no address fields | Standard Address with a `links` row to the CRM Lead (Dynamic Link takes any doctype); production's `custom_address` Data field is not ours | 027 D7, Phase 0 checks CRM conversion |
+| 12 | Would waitlisted addresses cost Google calls? | Yes, the front image job runs on every Address save | 027 D9 |
+| 13 | Can the free first cut use a Pricing Rule or a Coupon? | No: spec 010 found subscription invoices skip Pricing Rules; coupons work through them | 029 D8 |
+| 14 | Does showing area prices to existing customers hurt? | Their live plans are R125 to R275 a visit (plans and legacy price lists); an area price on screen would invite comparison before you decide (roadmap 7.3) | 028 D1, D14 |
+| 15 | Is the quote link page a portal job? | AGENTS.md says `evergro_core`; your later decision (2026-12-01) says the portal | 035 D1; AGENTS.md corrected |
+| 16 | Do Frappe onboarding steps tick themselves from data? | No: only through the guide's own actions (Module Onboarding code) | 031 D3 |
+| 17 | What happens on production with no zones? | Every visitor is waitlisted | 031 step 1, 038 Phase 4 before publishing offers |
+| 18 | Can re-zoning start on production? | No pins exist there (fields not deployed) | 034 D3, 038 Phase 4 |
+| 19 | Can a Notification condition check for a Subscription? | `frappe.db.exists` is in Frappe's safe globals (`safe_exec.py`) | 028 D11, Phase 0 confirms |
+| 20 | Does Frappe v15 have guest share links and push? | Yes: `Document Share Key` and `frappe/push_notification.py` (relay) | 035 D2, 036 D3 |
+| 21 | Is "VAT exclusive" right? | Not for a business that is not VAT registered | 026 D12 |
+| 22 | Do the seeds need groups dev lacks? | Dev has no **Residential** customer group and no **Maintenance Services** item group | 029 D13, 032 D7 make them when missing |
+| 23 | Are fewer questions better? | Probably, but round 3's set was agreed | 026 D5 keeps eight |
+| 24 | Does making a Customer to quote a lead clutter the customer list? | Yes for leads who never buy; ERPNext's Quotation cannot take a CRM Lead. Accepted; staff can disable a customer who never buys | 028 D5 (assumed) |
+| 25 | Does spec 025's item table match the seed? | No: `SVC-FERT-LAWN`, `CHG-CALLOUT` and `CHG-COMPLEX` are listed but not seeded; `BEN-BIRTHDAY` and `BEN-LOYALTY-LABOUR` are seeded but not listed | Note in 025 Progress; `CHG-CALLOUT` is seeded by 028 |
+| 26 | Does the owner's "about 17 recurring customers" hold? | Production has 24 live subscriptions | Noted above, AGENTS.md not changed |
+| 27 | Is every new field explained against standard ones? | Five new custom fields (`Subscription.custom_quotation`, `Subscription Plan Detail.custom_first_invoice_discount_percent`, `Quotation Item.custom_is_optional`, `Company.custom_google_place_id`, and the `Push` channel option) and four settings; each spec's Doctypes table names the standard ones considered | `data-model.md` lists them as planned |
+| 28 | Does each phase have an automatic and a hand check? | Yes, after adding Phase 0 to every spec (the README rule) | All specs |
+
+## Specs housekeeping
+
+- Moved to `specs/done/` with `git mv`: 001 to 025. Links fixed in `specs/README.md`, `docs/introduction/what-is-the-portal.md`, `docs/introduction/how-it-works.md`, `docs/reference/api.md`, `docs/guides/follow-up-open-quotes.md`, and the tree in `ARCHITECTURE.md`.
+- Each moved spec with open work says where it continues: 010 → 032, 013 → 029, 016 → 037, 021 → 034, 022 → 038, 023 → 038, 025 → 026, 027, 029, 033.
+- `_template.md` gained **Doctypes**, **Data** and **Open questions** sections, as the global rules and the owner ask.

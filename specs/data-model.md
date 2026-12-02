@@ -15,7 +15,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Paystack Customer Authorization` | The one card (fields in spec 009) | Read, update through `frappe_paystack` |
 | `Email Template` `Portal Invite`, `Report` `Portal Rollout`, `Service Visit`, `Portal User` | The staff rollout (spec 017): the invite wording (fixture), the report of who can use the portal, and the invite that adds a `Portal User` row. The report reads `Paystack Customer Authorization.customer` and `active` only, never the card code | Staff with System Manager |
 | `Paystack Payment Log` | Payment page reference | Created by `frappe_paystack` |
-| `Lead`, `Lead Source` | Quote requests and waitlist from the promo flow | Create (guest, rate limited) |
+| `CRM Lead`, `CRM Lead Source`, `CRM Lead Status`, `FCRM Note` (Frappe CRM) | Offer, referral, quote and waitlist requests (specs 010, 025, 027): source `Offer page` or `Referral`, status `Waitlist` for a pin outside every zone (spec 027), the story and consent in notes | Create (guest, rate limited) |
 | `Company` | Support phone (`phone_no`) and WhatsApp (`custom_whatsapp`) of the default company | Read |
 | `Sales Order` | A once-off promo service, delivered and charged on the day of service | Create (spec 013) |
 | `Coupon Code` | Campaign discount tracking | Read |
@@ -88,7 +88,33 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 ### Area Rate Slice, Campaign Question, Campaign Deal (spec 025)
 
-`Area Rate Slice` rows sit in `Evergro Portal Settings.area_rates`: `item` (Link Item), `measure` (Lawn, Paving, Garden beds, Hedge), `from_area`, `to_area` (0 = no limit) and `is_flat_monthly_price`. It has no rate: the rate is the Item Price of the item in `Standard Selling` valid today (spec 025 Decision 27). Settings also gets `fortnightly_uplift_percent` (Percent, 0) and a third `pricing_method`, `Sliced per m²`. `Campaign Question` rows hold `question_key`, `question`, `why`, `answer_key`, `answer_label`, `answer_hint`, `effect` (Nothing, Suggest package, Add add-on, Set frequency, Ask to measure) and `effect_value`. `Campaign Deal` rows hold `deal_type`, `label`, `value`, `item`, `coupon_code`, `package` and `requires_answer`. The items, the three Product Bundles and the item groups `Offer Packages` and `Offer Add-ons` are records, seeded by a patch.
+`Area Rate Slice` rows sit in `Evergro Portal Settings.area_rates`: `item` (Link Item), `measure` (Lawn, Paving, Garden beds, Hedge), `from_area`, `to_area` (0 = no limit) and `is_flat_monthly_price`. It has no rate: the rate is the Item Price of the item in `Standard Selling` valid today (spec 025 Decision 27). Settings also gets `fortnightly_uplift_percent` (Percent, 0) and a third `pricing_method`, `Sliced per m²`. `Campaign Question` rows hold `question_key`, `question`, `why`, `lead_in`, `image`, `answer_key`, `answer_label`, `answer_reply`, `reason`, `effect` (Nothing, Suggest package, Add add-on, Set frequency) and `effect_value`. Spec 026 removes `answer_hint` and the effect `Ask to measure` (the drawing decides what is measured). `Campaign Deal` rows hold `deal_type`, `label`, `value`, `item`, `coupon_code`, `package` and `requires_answer`. The items, the three Product Bundles and the item groups `Offer Packages` and `Offer Add-ons` are records, seeded by a patch.
+
+## Planned by specs 026 to 040 (2026-12-02)
+
+Not built yet. Each has its reason and the standard doctypes considered in its spec's **Doctypes** table.
+
+| Doctype | Field or record | Type | Why no standard one works | Spec |
+| :--- | :--- | :--- | :--- | :--- |
+| `CRM Lead Status` | Record `Waitlist` (type On Hold) | Record | A status, not a tag: CRM filters and groups by status | 027 |
+| `Address` | Linked to a `CRM Lead` through the standard `links` table | Record link | CRM Lead has no address or pin fields | 027 |
+| `Report` | **Waitlist by area**, **Properties by zone** | Script Reports | Reports, not fields | 027, 034 |
+| `Item`, `Item Price` | `CHG-CALLOUT` at R1.00 a unit | Records | The minimum call-out top-up as an invoice line priced by the list | 028 |
+| `Subscription Plan` | One per priced item and frequency, Based On Price List | Records | Plans never hold money | 028 |
+| `Subscription` | `custom_quotation` | Link Quotation, read only | Subscription has no link to its quote; the follow-up Notifications must stop | 028 |
+| `Evergro Portal Settings` | `first_visit_lead_days` | Int, 2 | Days staff have to verify a drawing before a first visit | 028 |
+| `Subscription Plan Detail` | `custom_first_invoice_discount_percent` | Percent | Rewards and deals on the first invoice: the subscription's own discount is owned by the referral sync, and Pricing Rules and coupons skip subscription invoices | 029 |
+| `Customer Group` | `Residential` when missing | Record | Production's group for homes; dev lacks it | 029 |
+| `Item Group` | `Maintenance Services` when missing; the lawn slices, `SVC-PAVE` and `MAT-WASTE` move into it | Records | The standard visit group for referral discounts | 032 |
+| `Campaign` | **Refer a friend** | Record | The referral offer | 032 |
+| `Workspace`, `Module Onboarding`, `Onboarding Step` | **Evergro**, **Evergro setup** and eleven steps | Records | Standard onboarding | 031 |
+| `Email Template` | **Visit day change** | Fixture | The notice of a new visit day | 034 |
+| `Evergro Portal Settings` | `zone_change_notice_days` | Int, 7 | How far ahead a day change starts | 034 |
+| `Quotation Item` | `custom_is_optional` | Check | ERPNext's alternative items mean "instead of", not "as well as" | 035 |
+| `Evergro Portal Settings` | `quote_deposit_percent`, `quote_approval_limit` | Percent 50, Currency 5000 | No standard setting holds a deposit or an approval limit | 035 |
+| `Workflow`, `Role` | **Quotation approval**, **Founder** | Fixtures | Founder approval above the limit | 035 |
+| `Customer Notification Setting` | `channel` option `Push` | Select option | A channel is a row already | 036 |
+| `Company` | `custom_google_place_id` | Data | The review link is not an API place ID | 039 |
 
 ## Notifications (fixtures)
 

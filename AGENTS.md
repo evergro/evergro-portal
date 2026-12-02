@@ -6,7 +6,7 @@ Customer app for Evergro Landscapers. Read the global rules first (`~/.claude/CL
 
 A customer logs in and, without phoning the office, sees when the crew comes and what they did, manages their card and pays their invoices, and keeps their details up to date.
 
-Everything in `specs/` serves that goal. Promo onboarding (spec 013) is a nice to have and is built last.
+Everything in `specs/` serves that goal. Open specs are in `specs/`, finished ones in `specs/done/`; the build order is in the newest `specs/decisions-*.md`.
 
 ## What it is
 
@@ -18,7 +18,7 @@ A minimal customer app on Frappe/ERPNext v15: few screens, big clear cards, noth
 | `/login` | Everyone | The only login. A logged-in user is sent to their dashboard |
 | `/portal/*` | Customers | The Vue app. A guest is sent to `/login` and back |
 | `/app` | Staff | Frappe Desk. Not changed by this app. Customers are refused |
-| `/offer/<campaign>`, `/offer/<campaign>/*` | Guests | The only public route for offers and promotions: the Campaign's offer page (spec 024), then the step-by-step onboarding (spec 013, built last). The old `/promo` and `/start/*` redirect here |
+| `/offer/<campaign>`, `/offer/<campaign>/*` | Guests | The only public route for offers and promotions: the Campaign's offer page (spec 024), then the step-by-step flow: questions, measuring, price and sign-up (specs 025 to 029). The old `/promo` and `/start/*` redirect here |
 | `/refer/<code>` | Guests | A friend's referral page (spec 010), using the same step components |
 
 Business facts: ZAR, about 17 recurring customers, weekly maintenance billed monthly in advance, not VAT-registered. Customers are `Website User` accounts with the `Customer` role.
@@ -53,8 +53,8 @@ Business facts: ZAR, about 17 recurring customers, weekly maintenance billed mon
 
 ## Related apps
 
-- `frappe_paystack`: payment pages, saved cards, charging a saved card. The portal and it share the site config key `google_maps_api_key`. Its `/promo/summer-special` page should later redirect to the matching `/offer/<campaign>` (spec 013; not changed from this repo).
-- `evergro_core` (planned): brand tokens, the quote link page.
+- `frappe_paystack`: payment pages, saved cards, charging a saved card. The portal and it share the site config key `google_maps_api_key`. Its `/promo/summer-special` page should later redirect to the matching `/offer/<campaign>` (spec 029; not changed from this repo).
+- `evergro_core` (planned): brand tokens. The quote link page moved to the portal (owner, 2026-12-01; spec 035).
 - `evergro_field` (planned): the crew app. It writes `Service Visit` records.
 
 ## Commands
