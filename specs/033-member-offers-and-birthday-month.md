@@ -1,7 +1,7 @@
 # Member offers on the plan, and the Premium birthday month
 
 Date: 2026-12-02
-Status: **Draft.** Answers spec 025 open questions 8 and 9. Needs spec 028 (plans from the price list) and spec 029 Phase 3 (the first-invoice discount field and hook).
+Status: **Building.** Answers spec 025 open questions 8 and 9. Needs spec 028 (plans from the price list) and spec 029 Phase 3 (the first-invoice discount field and hook).
 
 ## Problem
 
@@ -79,3 +79,5 @@ None blocking. Decisions 1, 6, 7 and 9 are assumed for the owner.
 ## Progress
 
 - 2026-12-02: Spec written.
+- 2026-12-02: Phase 0 facts (dev, ERPNext v15). The popup and `respond_to_member_offer` made only a ToDo, and the popup was an empty dialog since frappe-ui 1.2 (fixed, decisions #99). ERPNext lets plan rows be added to and removed from an Active Subscription (its `validate` checks only the billing cycle, the end date and the currency); `get_items_from_plans` bills every row for the whole period, and Subscription Settings `prorate` only scales by the period, so a new row counts in full from the next invoice. Item discounts come first in ERPNext's totals, then the subscription's `additional_discount_percentage` on the net total.
+- 2026-12-02: Phases 1 and 2 built. `services/member_offer_plans.py`: `validate_member_deals` (Campaign validate), `get_preview`, `apply_offer` (rows added with `custom_first_invoice_discount_percent`, rows removed for an upgrade, a Comment on the Subscription, a ToDo for an upgrade on an old plan or an unverified drawing). API: `get_member_offer_preview(campaign, property_id)`; `respond_to_member_offer` takes `property_id` and returns the preview; `MemberOffer` gains `properties`. The popup has a second screen (property, new price, Yes, add it) and a Done screen. Changed from the plan: an unverified drawing is treated as an old plan (decisions #96); an offer without deals keeps the ToDo (#95). Tests: `test_member_offer_plans.py` (6), `test_member_offers.py` (9), Playwright `member-offer.spec.ts` (new file, the spec named it as existing).

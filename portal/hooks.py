@@ -376,7 +376,12 @@ doc_events["Paystack Customer Authorization"] = {"on_update": "portal.services.p
 # Every plan says how often the crew comes, for the visit budget and the portal's frequency (spec 008)
 # A campaign's questions and deals are checked when staff save it (spec 025)
 doc_events["Campaign"] = {
-	"validate": ["portal.services.offers.set_slug", "portal.services.offer_flow.validate_campaign"]
+	"validate": [
+		"portal.services.offers.set_slug",
+		"portal.services.offer_flow.validate_campaign",
+		# A member offer may only hold deals that change the plan by themselves (spec 033)
+		"portal.services.member_offer_plans.validate_member_deals",
+	]
 }
 doc_events["Subscription Plan"] = {"validate": "portal.services.visit_budget.validate_visits_per_month"}
 # The billing day first, then the first invoice's line discounts from the offer (spec 029 Decision 8)

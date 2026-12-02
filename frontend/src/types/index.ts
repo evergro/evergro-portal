@@ -437,4 +437,17 @@ export interface MemberOffer {
   rewardLabel: string | null;
   callToAction: string;
   deals: string[];
+  // The properties with a running plan; the popup asks which one when there are several (spec 033)
+  properties: { id: string; address: string }[];
+}
+
+// What accepting a member offer does to one property's plan (spec 033)
+export interface MemberOfferPreview {
+  propertyId: string;
+  perMonthBefore: number;
+  perMonthAfter: number;
+  added: string[];
+  hasChange: boolean;
+  // A deal the office adds by hand (an upgrade on an old plan)
+  isByHand: boolean;
 }

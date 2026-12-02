@@ -337,6 +337,7 @@ portal/
 │   │   ├── helpers.ts
 │   │   ├── home.spec.ts
 │   │   ├── maps-have-search.spec.ts
+│   │   ├── member-offer.spec.ts
 │   │   ├── notifications.spec.ts
 │   │   ├── offer-flow.spec.ts
 │   │   ├── offer-referral.spec.ts
@@ -574,6 +575,7 @@ portal/
 │   │   ├── home.py
 │   │   ├── lawn_shapes.py
 │   │   ├── lead_customer.py
+│   │   ├── member_offer_plans.py
 │   │   ├── member_offers.py
 │   │   ├── naming.py
 │   │   ├── notifications.py
@@ -635,6 +637,7 @@ portal/
 │   │   ├── test_fixtures.py
 │   │   ├── test_front_image.py
 │   │   ├── test_home.py
+│   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
 │   │   ├── test_naming.py
 │   │   ├── test_notifications.py

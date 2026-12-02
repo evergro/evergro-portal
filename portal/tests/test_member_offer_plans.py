@@ -1,0 +1,171 @@
+"""A member offer changes the plan by itself: a free add-on or a package upgrade (spec 033 Phases 1 and 2)."""
+
+import frappe
+from frappe.utils import flt
+
+from portal.api import portal as portal_api
+from portal.services import notifications, offer_catalogue
+from portal.tests.test_offer_sign_up import EMAIL, SignUpCase
+from portal.tests.test_offers import make_campaign
+from portal.tests.utils import make_customer_with_login
+from portal.tests.visit_utils import make_address
+
+ADD_ON = "SRV-POOP-SCOOP-ADDON"
+AGENT = "Administrator"
+
+
+class MemberPlanCase(SignUpCase):
+	def setUp(self):
+		super().setUp()
+		frappe.set_user("Administrator")
+		frappe.db.set_single_value("Evergro Portal Settings", "quote_follow_up_agent", AGENT)
+		frappe.db.delete("Campaign", {"custom_audience": "Existing clients"})
+		frappe.db.delete("DefaultValue", {"defkey": ["like", "portal_member_offer_%"]})
+		frappe.set_user("Guest")
+		result = self.sign_up(selection=self.selection(answers={}, package="PKG-STANDARD", add_ons=[]))
+		self.customer, self.subscription = result["customer"], result["subscription"]
+		frappe.set_user("Administrator")
+		self.address = frappe.db.get_value("Subscription", self.subscription, "custom_service_address")
+		frappe.db.set_value("Address", self.address, "custom_lawn_verified", 1)
+		# The sign-up's own first invoice takes the sign-up discounts, so the offer's are the next invoice's
+		self.make_invoice()
+		frappe.set_user(EMAIL)
+		portal_api.dismiss_home_guide()
+		notifications.save_settings(self.customer, "email", {"promotions": True})
+		frappe.set_user("Administrator")
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def make_offer(self, *deals):
+		return make_campaign(
+			None,
+			campaign_name=f"Members {frappe.generate_hash(length=5)}",
+			custom_audience="Existing clients",
+			custom_reward_type="",
+			custom_deals=list(deals),
+		).name
+
+	def make_invoice(self):
+		frappe.set_user("Administrator")
+		doc = frappe.get_doc("Subscription", self.subscription)
+		invoice = doc.create_invoice(posting_date=doc.current_invoice_start)
+		return {item.item_code: item for item in frappe.get_doc("Sales Invoice", invoice.name).items}
+
+	def accept(self, campaign, property_id=None):
+		frappe.set_user(EMAIL)
+		self.assertEqual(portal_api.get_member_offer()["id"], campaign)
+		return portal_api.respond_to_member_offer(campaign, "accepted", property_id)
+
+	def items(self) -> list[str]:
+		doc = frappe.get_doc("Subscription", self.subscription)
+		return [frappe.db.get_value("Subscription Plan", row.plan, "item") for row in doc.plans]
+
+
+class TestFreeAddOn(MemberPlanCase):
+	def test_accepting_adds_the_add_on_once_free_on_the_next_invoice_only(self):
+		campaign = self.make_offer({"deal_type": "Free add-on", "label": "Free poop scoop", "item": ADD_ON})
+		frappe.set_user(EMAIL)
+		preview = portal_api.get_member_offer_preview(campaign, self.address)
+		self.assertGreater(preview["perMonthAfter"], preview["perMonthBefore"])
+		result = self.accept(campaign)
+		self.assertEqual(result["perMonthAfter"], preview["perMonthAfter"])
+		frappe.set_user("Administrator")
+		self.assertEqual(self.items().count(ADD_ON), 1)
+		self.assertTrue(
+			frappe.db.exists(
+				"Comment",
+				{"reference_name": self.subscription, "content": ["like", "%Member offer%"]},
+			)
+		)
+		frappe.set_user(EMAIL)
+		# Answered: the offer is gone, so a second accept is refused and adds nothing
+		with self.assertRaises(frappe.PermissionError):
+			portal_api.respond_to_member_offer(campaign, "accepted", self.address)
+		frappe.set_user("Administrator")
+		self.assertEqual(self.items().count(ADD_ON), 1)
+		first = self.make_invoice()
+		self.assertEqual((flt(first[ADD_ON].discount_percentage), first[ADD_ON].amount), (100, 0))
+		second = self.make_invoice()
+		self.assertGreater(second[ADD_ON].amount, 0)
+
+	def test_a_plan_that_has_the_add_on_gets_nothing_added(self):
+		campaign = self.make_offer({"deal_type": "Free add-on", "label": "Free poop scoop", "item": ADD_ON})
+		self.accept(campaign)
+		frappe.set_user("Administrator")
+		frappe.db.delete("DefaultValue", {"defkey": ["like", "portal_member_offer_%"]})
+		frappe.clear_cache()
+		self.accept(campaign)
+		frappe.set_user("Administrator")
+		self.assertEqual(self.items().count(ADD_ON), 1)
+
+	def test_a_deal_that_does_not_change_the_plan_cannot_be_saved(self):
+		for deal in (
+			{"deal_type": "Free first cut", "label": "Free cut"},
+			{"deal_type": "Percent off first month", "label": "10%", "value": 10},
+			{"deal_type": "Free add-on", "label": "Package", "item": "PKG-PREMIUM"},
+		):
+			with self.assertRaises(frappe.ValidationError):
+				self.make_offer(deal)
+
+	def test_another_customers_property_is_refused(self):
+		campaign = self.make_offer({"deal_type": "Free add-on", "label": "Free poop scoop", "item": ADD_ON})
+		other = make_customer_with_login("member-plan-other@example.com", "Member Plan Other")
+		address = make_address(other, "9 Other Road", "Shipping")
+		frappe.set_user(EMAIL)
+		for method in (
+			lambda: portal_api.get_member_offer_preview(campaign, address),
+			lambda: portal_api.respond_to_member_offer(campaign, "accepted", address),
+		):
+			with self.assertRaises(frappe.DoesNotExistError):
+				method()
+		frappe.set_user("Administrator")
+		self.assertNotIn(ADD_ON, self.items())
+
+
+class TestPackageUpgrade(MemberPlanCase):
+	def upgrade_offer(self):
+		return self.make_offer(
+			{
+				"deal_type": "Percent off first month",
+				"label": "Premium, half off",
+				"value": 50,
+				"package": "PKG-PREMIUM",
+			}
+		)
+
+	def test_standard_to_premium_adds_greencare_and_the_percent_applies_once(self):
+		campaign = self.upgrade_offer()
+		self.accept(campaign)
+		frappe.set_user("Administrator")
+		items = self.items()
+		self.assertIn("PKG-PREMIUM", items)
+		self.assertNotIn("PKG-STANDARD", items)
+		greencare = next(code for code in items if code in offer_catalogue.GREENCARE)
+		first = self.make_invoice()
+		self.assertEqual(flt(first[greencare].discount_percentage), 50)
+		# The slices did not change, so they carry no deal
+		self.assertEqual(flt(first["SVC-LAWN-SM"].discount_percentage), 0)
+		second = self.make_invoice()
+		self.assertEqual(flt(second[greencare].discount_percentage), 0)
+
+	def test_an_old_plan_gets_no_upgrade_but_a_todo(self):
+		campaign = self.upgrade_offer()
+		frappe.set_user("Administrator")
+		doc = frappe.get_doc("Subscription", self.subscription)
+		doc.plans = [
+			row
+			for row in doc.plans
+			if frappe.db.get_value("Subscription Plan", row.plan, "item") != "PKG-STANDARD"
+		]
+		doc.save(ignore_permissions=True)
+		frappe.set_user(EMAIL)
+		self.assertTrue(portal_api.get_member_offer_preview(campaign, self.address)["isByHand"])
+		self.accept(campaign)
+		frappe.set_user("Administrator")
+		self.assertNotIn("PKG-PREMIUM", self.items())
+		self.assertTrue(
+			frappe.db.exists(
+				"ToDo", {"reference_name": self.subscription, "description": ["like", "%by hand%"]}
+			)
+		)

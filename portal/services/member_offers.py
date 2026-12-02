@@ -3,7 +3,7 @@
 import frappe
 from frappe import _
 
-from portal.services import home, offers
+from portal.services import home, member_offer_plans, offers
 
 # A default key must be a scrubbed word, or Frappe reads it as a user permission and ignores the value
 ANSWER_DEFAULT = "portal_member_offer_{0}"
@@ -17,7 +17,7 @@ def get_member_offer(customer: str) -> dict | None:
 		return None
 	for name in get_running_campaigns():
 		if not get_answer(name):
-			return get_card(name)
+			return get_card(name, customer)
 	return None
 
 
@@ -40,7 +40,7 @@ def get_answer(campaign: str) -> str | None:
 	return frappe.defaults.get_user_default(get_answer_key(campaign), frappe.session.user)
 
 
-def get_card(campaign: str) -> dict:
+def get_card(campaign: str, customer: str) -> dict:
 	values = frappe.db.get_value("Campaign", campaign, offers.FIELDS, as_dict=True)
 	return {
 		"id": campaign,
@@ -53,19 +53,45 @@ def get_card(campaign: str) -> dict:
 			row.label
 			for row in frappe.get_all("Campaign Deal", filters={"parent": campaign}, fields=["label"])
 		],
+		"properties": member_offer_plans.get_member_properties(customer),
 	}
 
 
-def respond(customer: str, campaign: str, action: str) -> None:
+def get_shown_offer(customer: str, campaign: str) -> dict:
 	"""Ownership: the campaign must be an offer this person is being shown now, so no other id works."""
-	if action not in ACTIONS:
-		frappe.throw(_("Choose Not now or Yes please."), frappe.ValidationError)
 	offer = get_member_offer(customer)
 	if not offer or offer["id"] != campaign:
 		frappe.throw(_("This offer is not available."), frappe.PermissionError)
-	frappe.defaults.set_user_default(get_answer_key(campaign), action, frappe.session.user)
+	return offer
+
+
+def get_preview(customer: str, campaign: str, property_id: str) -> dict:
+	get_shown_offer(customer, campaign)
+	return member_offer_plans.get_preview(customer, campaign, property_id)
+
+
+def respond(customer: str, campaign: str, action: str, property_id: str | None = None) -> dict | None:
+	"""Accepting changes the plan of the chosen property (spec 033); an offer without deals, or a customer without a
+	running plan, still goes to the agent as a ToDo."""
+	if action not in ACTIONS:
+		frappe.throw(_("Choose Not now or Yes please."), frappe.ValidationError)
+	offer = get_shown_offer(customer, campaign)
+	result = None
 	if action == "accepted":
+		result = accept(customer, offer, property_id)
+	frappe.defaults.set_user_default(get_answer_key(campaign), action, frappe.session.user)
+	return result
+
+
+def accept(customer: str, offer: dict, property_id: str | None) -> dict | None:
+	if not member_offer_plans.get_deals(offer["id"]) or not offer["properties"]:
 		add_follow_up(customer, offer)
+		return None
+	if not property_id and len(offer["properties"]) == 1:
+		property_id = offer["properties"][0]["id"]
+	if not property_id:
+		frappe.throw(_("Choose the property for this offer."))
+	return member_offer_plans.apply_offer(customer, offer, property_id)
 
 
 def add_follow_up(customer: str, offer: dict) -> None:
