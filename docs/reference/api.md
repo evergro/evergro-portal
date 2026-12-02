@@ -423,6 +423,20 @@ Called by the `/refer/<code>` page. POST, open to guests because the page is pub
 
 The same two numbers for guests on the promo pages. GET, open to guests because the pages are public, limited to 30 calls a minute for each IP address. It returns only `phone` and `whatsapp`.
 
+### get_open_days (guest)
+
+`portal.api.promo.get_open_days(slug, latitude, longitude)`
+
+The first visit days a visitor may choose on the details step of an offer (spec 029). POST, open to guests, limited to 30 calls a minute for each IP address. It returns five `OpenDay` rows, `{date, weekday}`: the pin's Route Zone's next open day at least `first_visit_lead_days` from today, then the four after it. A pin outside every zone, or an offer that has ended, gets an error.
+
+### start_subscription (guest)
+
+`portal.api.promo.start_subscription(slug, details, selection)`
+
+Signs a visitor up from an offer (spec 029). POST, open to guests because the offer is public, limited to 3 calls in 5 minutes for each IP address. `details` holds `name`, `phone`, `email`, `address`, `suburb`, `city`, `postal_code`, `consent`, `password` and an optional `birthday`; `selection` holds `answers`, `shapes`, `pin`, `package`, `frequency`, `add_ons`, `terms_version` and `start_date` (one of `get_open_days`, else the first). The server works the price out again from the shapes, then makes in one transaction the CRM Lead (or reuses it) with its notes, the Address, the Customer, the Contact, the User (Website User, role Customer, the visitor's password, no welcome email), the Portal User row, the Subscription, the billing day and the terms comment. Any error undoes all of it. Only then it logs the new user in.
+
+Response: `OfferSignUp` in `frontend/src/types/index.ts`: `redirect` (the card page, `/portal/account/payments/card?first=1`), `firstVisit`, `packageName`, `frequency`, `perMonth` and `onceOff`. A known email, a phone on a customer's contact, or a lead already converted all get one message: "We could not create an account with this email. If you already have one, please log in." A weak password, a pin outside the zones, a size we quote by hand, an add-on with no price or a day that is not open are refused with a plain message. A logged-in person is refused.
+
 ## Rollout (staff)
 
 Both methods need the `System Manager` role and take `customers` as a JSON list of customer names.

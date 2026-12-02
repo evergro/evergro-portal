@@ -551,6 +551,7 @@ portal/
 │   │   ├── offer_property.py
 │   │   ├── offer_questions.py
 │   │   ├── offer_quote.py
+│   │   ├── offer_sign_up.py
 │   │   ├── offer_subscription.py
 │   │   ├── offers.py
 │   │   ├── password.py
@@ -604,6 +605,7 @@ portal/
 │   │   ├── test_offer_api.py
 │   │   ├── test_offer_flow.py
 │   │   ├── test_offer_pricing.py
+│   │   ├── test_offer_sign_up.py
 │   │   ├── test_offer_subscription.py
 │   │   ├── test_offer_waitlist.py
 │   │   ├── test_offers.py

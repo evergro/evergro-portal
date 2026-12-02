@@ -56,9 +56,17 @@ def get_property_prices(address, frequency: str) -> dict:
 
 
 def get_lines(address, package_id: str, frequency: str, add_ons: list[str]) -> list[dict]:
-	"""A month of the package: the package line, each slice's m² times the visits, the flat monthly item, the call-out
-	top-up in cents and the add-ons. The lines add up to the package's price a month plus the add-ons."""
+	"""The lines of a verified property, for staff and a customer's own property."""
 	assert_verified(address)
+	return get_drawing_lines(address, package_id, frequency, add_ons)
+
+
+def get_drawing_lines(address, package_id: str, frequency: str, add_ons: list[str]) -> list[dict]:
+	"""A month of the package: the package line, each slice's m² times the visits, the flat monthly item, the call-out
+	top-up in cents and the add-ons. The lines add up to the package's price a month plus the add-ons. The drawing may
+	be unchecked only at sign-up (spec 029 Decision 10: staff verify it after, and a big change is phoned)."""
+	if flt(address.custom_lawn_area) <= 0:
+		frappe.throw(_("Address {0} has no lawn drawn.").format(address.name), PropertyNotPriced)
 	prices = get_property_prices(address, frequency)
 	package = next((row for row in prices["packages"] if row["id"] == package_id), None)
 	if not package or package["isQuote"]:

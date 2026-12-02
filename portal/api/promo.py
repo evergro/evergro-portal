@@ -1,7 +1,7 @@
 import frappe
 from frappe.rate_limiter import rate_limit
 
-from portal.services import offer_flow, offer_quote, offers, property_location, support
+from portal.services import offer_flow, offer_quote, offer_sign_up, offers, property_location, support
 
 
 # Guests see these numbers on the promo pages, so the method is public by design
@@ -46,6 +46,25 @@ def submit_offer_request(slug: str, details, selection):
 	details = frappe.parse_json(details)
 	selection = frappe.parse_json(selection)
 	return offer_quote.submit_request(slug, details, selection)
+
+
+# Sign-up is public by design: a guest with a price becomes a customer (spec 029). The new user is logged in last,
+# after every record is made, so the card page runs as the customer
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=3, seconds=300)
+def start_subscription(slug: str, details, selection):
+	result = offer_sign_up.start_subscription(slug, frappe.parse_json(details), frappe.parse_json(selection))
+	frappe.local.login_manager.login_as(result["user"])
+	return {
+		key: result[key]
+		for key in ("redirect", "firstVisit", "packageName", "frequency", "perMonth", "onceOff")
+	}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=30, seconds=60)
+def get_open_days(slug: str, latitude: float, longitude: float):
+	return offer_sign_up.get_open_days(slug, {"lat": latitude, "lng": longitude})
 
 
 # The measure step needs the map key as a guest. The key is restricted to the site's domains in Google Cloud

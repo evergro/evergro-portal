@@ -408,6 +408,22 @@ export interface OfferQuote {
   deals: OfferDeal[];
 }
 
+// A first visit day the visitor may choose on the details step: the zone's next open days (spec 029)
+export interface OpenDay {
+  date: string;
+  weekday: string;
+}
+
+// What a sign-up from an offer made, for the card page and the success screen (spec 029)
+export interface OfferSignUp {
+  redirect: string;
+  firstVisit: string;
+  packageName: string;
+  frequency: "Weekly" | "Fortnightly";
+  perMonth: number;
+  onceOff: string[];
+}
+
 // An offer for existing clients, shown once as a popup on Home (spec 025)
 export interface MemberOffer {
   id: string;

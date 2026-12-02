@@ -16,7 +16,7 @@ def get_link(address, doctype: str) -> str | None:
 	return next((link.link_name for link in address.links if link.link_doctype == doctype), None)
 
 
-def make_customer_from_lead(address) -> str:
+def make_customer_from_lead(address, ignore_permissions: bool = False) -> str:
 	"""The Address's Customer. A lead's property gets one, made once: a second call, or another property of the same
 	lead, finds it. The Address and the Contact are linked to it and the lead is marked converted."""
 	customer = get_link(address, "Customer")
@@ -26,9 +26,9 @@ def make_customer_from_lead(address) -> str:
 	if not lead:
 		frappe.throw(_("Address {0} is linked to no customer and no CRM Lead.").format(address.name))
 	lead_doc = frappe.get_doc(LEAD, lead)
-	customer = find_lead_customer(lead) or make_customer(lead_doc, address)
+	customer = find_lead_customer(lead) or make_customer(lead_doc, address, ignore_permissions)
 	address.append("links", {"link_doctype": "Customer", "link_name": customer})
-	address.save()
+	address.save(ignore_permissions=ignore_permissions)
 	link_contact(get_contact(lead_doc), customer)
 	frappe.db.set_value(LEAD, lead, "converted", 1)
 	return customer
@@ -50,7 +50,7 @@ def find_lead_customer(lead: str) -> str | None:
 	return customers[0] if customers else None
 
 
-def make_customer(lead, address) -> str:
+def make_customer(lead, address, ignore_permissions: bool = False) -> str:
 	"""Named by spec 022 from the person and the property. The customer group is Residential, made when missing."""
 	is_company = not lead.first_name and bool(lead.organization)
 	name = lead.organization if is_company else " ".join(filter(None, (lead.first_name, lead.last_name)))
@@ -63,7 +63,9 @@ def make_customer(lead, address) -> str:
 		}
 	)
 	code = naming.get_code(customer.customer_name, is_company, address.address_line1, address.city)
-	customer.insert(set_name=naming.get_free_name("Customer", "", code))
+	customer.insert(
+		set_name=naming.get_free_name("Customer", "", code), ignore_permissions=ignore_permissions
+	)
 	return customer.name
 
 

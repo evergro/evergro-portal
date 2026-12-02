@@ -106,10 +106,14 @@ def is_add_on(item: str) -> bool:
 
 
 def get_start_dates(address: str, count: int = START_DAYS) -> list:
-	"""The zone's next open days, the first at least `first_visit_lead_days` from today (Decision 10)."""
 	zone = frappe.db.get_value("Address", address, "custom_route_zone")
 	if not zone:
 		frappe.throw(_("Address {0} has no route zone, so it has no visit day.").format(address))
+	return get_zone_start_dates(zone, count)
+
+
+def get_zone_start_dates(zone: str, count: int = START_DAYS) -> list:
+	"""The zone's next open days, the first at least `first_visit_lead_days` from today (Decision 10)."""
 	lead_days = cint(frappe.db.get_single_value(SETTINGS, "first_visit_lead_days"))
 	day = add_days(getdate(), lead_days - 1)
 	dates = []
