@@ -46,7 +46,7 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
 
       <div v-else-if="isPublic && offer.data" class="grid items-center gap-8 md:gap-12" :class="hasHero || !offer.data.packages?.length ? 'md:grid-cols-2' : 'md:grid-cols-[1.1fr_0.9fr]'">
         <div class="flex min-w-0 flex-col items-start gap-4">
-          <img v-if="hasHero" :src="offer.data.heroImage!" alt="" class="h-[13dvh] w-full rounded-2xl object-cover md:hidden" data-testid="offer-hero-mobile" />
+          <img v-if="hasHero" :src="offer.data.heroImage!" alt="" class="h-[13dvh] w-full rounded-2xl object-[50%_30%] object-cover md:hidden" data-testid="offer-hero-mobile" />
           <p :class="pill"><AppIcon name="leaf" :size="15" />{{ offer.data.name }}</p>
           <h1 :class="headlineClass">{{ offer.data.headline }}</h1>
           <p v-if="offer.data.rewardLabel" class="inline-block rounded-2xl bg-accent px-5 py-2 text-[clamp(1.5rem,6.5vw,2.75rem)] leading-none font-black text-primary" data-testid="offer-reward">{{ offer.data.rewardLabel }}</p>

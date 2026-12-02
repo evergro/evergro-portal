@@ -578,7 +578,7 @@ SPRING_TERMS = """
 <h3>Premium benefits</h3>
 <p>After 6 consecutive months of active service, Premium members get 50% off the fee of their birthday month. Premium members get free labour for over-seeding, lawn dressing and mulching when they buy the materials from Evergro. All benefits end if you cancel or transfer your service.</p>
 <h3>Paying</h3>
-<p>You pay monthly in advance. The invoice is due on the 1st of the month. We keep a card on file and, with your consent, charge it automatically on the due date. A late payment costs R20 a day from the second day. We pause service when an invoice is 7 days overdue.</p>
+<p>You pay monthly in advance. The invoice is due on the 1st of the month. We keep a card on file and, with your consent, charge it automatically on the due date. An invoice that is 14 days overdue carries a 10% late fee, and we pause service when it is 14 days overdue.</p>
 <h3>Access and changing visits</h3>
 <p>If our team cannot get in, that visit is forfeited and not refunded. If you want us to come back the same week, a R150 rescheduling fee is paid first. You can ask to move a visit with one week's notice, subject to availability.</p>
 <h3>Cancelling</h3>
@@ -601,7 +601,7 @@ STANDARD_TERMS = """
 <h3>Prices</h3>
 <p>All prices are in rand and do not include VAT, because Evergro is not VAT registered. The minimum call-out is R250 a visit. A complexity surcharge of 10% may apply to a property that is harder to work on, and we tell you before we add it. Your price comes from the size of your lawn, paving and beds that you draw or we measure.</p>
 <h3>Paying</h3>
-<p>You pay monthly in advance. The invoice is due on the 1st of the month. We keep a card on file and, with your consent, charge it automatically on the due date. A late payment costs R20 a day from the second day. We pause service when an invoice is 7 days overdue.</p>
+<p>You pay monthly in advance. The invoice is due on the 1st of the month. We keep a card on file and, with your consent, charge it automatically on the due date. An invoice that is 14 days overdue carries a 10% late fee, and we pause service when it is 14 days overdue.</p>
 <h3>Access and changing visits</h3>
 <p>If our team cannot get in, that visit is forfeited and not refunded. If you want us to come back the same week, a R150 rescheduling fee is paid first. You can ask to move a visit with one week's notice, subject to availability.</p>
 <h3>Cancelling</h3>
