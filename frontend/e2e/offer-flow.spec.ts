@@ -53,6 +53,7 @@ test('a guest answers the questions, sees priced packages and asks for the offer
   await page.getByTestId('offer-consent').check()
   await page.getByTestId('offer-send').click()
   await expect(page.getByTestId('offer-error')).toContainText('accept the terms and conditions')
+  await expect(page.locator('label').filter({ has: page.getByTestId('offer-accept-terms') })).toHaveText('I accept the terms and conditions.')
   await page.getByTestId('offer-accept-terms').check()
   await page.getByTestId('offer-send').click()
   await expect(page.getByTestId('offer-send')).toContainText('Sending')
