@@ -148,6 +148,7 @@ portal/
 │   │   ├── refer-a-friend.md
 │   │   ├── run-a-campaign-offer.md
 │   │   ├── see-and-download-your-invoices.md
+│   │   ├── see-the-waitlist.md
 │   │   ├── see-whats-next-on-home.md
 │   │   ├── see-your-properties.md
 │   │   ├── see-your-visits.md
@@ -248,6 +249,10 @@ portal/
 │   │       ├── offer-standard-phone-small-light.webp
 │   │       ├── offer-standard-tablet-dark.webp
 │   │       ├── offer-standard-tablet-light.webp
+│   │       ├── offer-waitlist-phone-dark.webp
+│   │       ├── offer-waitlist-phone-light.webp
+│   │       ├── offer-working-out-phone-dark.webp
+│   │       ├── offer-working-out-phone-light.webp
 │   │       ├── password-phone-light.webp
 │   │       ├── portal-rollout-report-light.webp
 │   │       ├── portal-settings-desk-light.webp
@@ -319,6 +324,7 @@ portal/
 │   │   ├── maps-have-search.spec.ts
 │   │   ├── notifications.spec.ts
 │   │   ├── offer-flow.spec.ts
+│   │   ├── offer-waitlist.spec.ts
 │   │   ├── offer.spec.ts
 │   │   ├── payments.spec.ts
 │   │   ├── pixels.ts
@@ -626,7 +632,8 @@ portal/
 │   ├── modules.txt
 │   ├── patches.txt
 │   ├── permissions.py
-│   └── routing.py
+│   ├── routing.py
+│   └── tmp_rl.py
 ├── scripts/
 │   ├── generate_tree.py
 │   ├── test_generate_tree.py

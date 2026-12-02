@@ -30,3 +30,7 @@ export function useAcknowledge() {
   }
   return { isAcknowledged, acknowledge };
 }
+
+// The working-out moment before the waitlist: three lines tick in turn, and it lasts at least this long (spec 027)
+export const WORKING_OUT_LINES = ["Checking your area", "Measuring your lawn", "Working out your price"];
+export const WORKING_OUT_MS = 1800;

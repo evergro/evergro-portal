@@ -6,10 +6,13 @@ import { useOfferFlow, useSubmitOfferRequest } from "@/data/useOfferFlow";
 import StepAside from "./components/StepAside.vue";
 import StepShell from "./components/StepShell.vue";
 import StepSpinner from "./components/StepSpinner.vue";
-import { useAcknowledge, wait, withMinimumTime, ACKNOWLEDGE_MS } from "./feedback";
-import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
+import WorkingOut from "./components/WorkingOut.vue";
+import { useAcknowledge, wait, withMinimumTime, ACKNOWLEDGE_MS, WORKING_OUT_MS } from "./feedback";
+import { getJourneyProgress, getStepBeforeDetails, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // The last step: contact details and consent. The office gets a lead with the whole selection (spec 025 Decision 14).
+// A pin outside every zone (spec 027) comes here straight from the measure step: no terms and no birthday, because
+// nothing is bought, then the working-out moment and the waitlist. The visitor is not told before that moment.
 const router = useRouter();
 const { state } = usePromoFlow();
 const campaign = String(useRoute().params.campaign);
@@ -21,6 +24,8 @@ const hasAcceptedTerms = ref(false);
 const consent = ref(false);
 const error = ref("");
 const isSending = ref(false);
+const isWaitlist = computed(() => state.isWaitlisted);
+const isWorkingOut = ref(false);
 const { isAcknowledged } = useAcknowledge();
 const input = "mt-1.5 h-12 w-full rounded-2xl border border-white/15 bg-white/10 px-4 text-base text-white focus:border-accent focus:outline-none";
 const CONSENT = "I agree that Evergro may contact me about this offer and keep my details for that.";
@@ -30,27 +35,37 @@ const fields = [
   { key: "email", label: "Email address", type: "email", auto: "email" },
 ] as const;
 
+function getError(): string {
+  if (!consent.value) return "Please tick the box so we may contact you.";
+  if (!isWaitlist.value && offer.value?.terms && !hasAcceptedTerms.value) return "Please read and accept the terms and conditions.";
+  return "";
+}
+
+function getRequest() {
+  const birthday = isWaitlist.value ? "" : state.details.birthday;
+  return {
+    slug: campaign,
+    details: JSON.stringify({ ...state.details, birthday, address: state.street, suburb: state.suburb, city: state.city, postal_code: state.postalCode, consent: 1 }),
+    selection: JSON.stringify({ answers: state.answers, shapes: state.shapes, pin: state.pin, package: isWaitlist.value ? null : state.packageId, frequency: state.frequency || null, add_ons: isWaitlist.value ? [] : state.addOns, terms_version: offer.value?.termsVersion ?? null }),
+  };
+}
+
 async function send() {
-  error.value = "";
-  if (!consent.value) {
-    error.value = "Please tick the box so we may contact you.";
-    return;
-  }
-  if (offer.value?.terms && !hasAcceptedTerms.value) {
-    error.value = "Please read and accept the terms and conditions.";
-    return;
-  }
+  error.value = getError();
+  if (error.value) return;
   isSending.value = true;
+  isWorkingOut.value = isWaitlist.value;
   try {
-    const answer = await withMinimumTime(submit.submit({
-      slug: campaign,
-      details: JSON.stringify({ ...state.details, address: state.street, suburb: state.suburb, city: state.city, postal_code: state.postalCode, consent: 1 }),
-      selection: JSON.stringify({ answers: state.answers, shapes: state.shapes, pin: state.pin, package: state.packageId, frequency: state.frequency || null, add_ons: state.addOns, terms_version: offer.value?.termsVersion ?? null }),
-    }));
+    const answer = await withMinimumTime(submit.submit(getRequest()), isWaitlist.value ? WORKING_OUT_MS : undefined);
+    if (answer!.outcome === "waitlist") {
+      state.waitlistSuburb = answer!.suburb ?? state.suburb;
+      return router.push(offerStep("waitlist"));
+    }
     isAcknowledged.value = true;
     await wait(ACKNOWLEDGE_MS);
     router.push({ path: offerStep("done"), query: { outcome: answer!.outcome } });
   } catch (failure) {
+    isWorkingOut.value = false;
     error.value = (failure as { messages?: string[] }).messages?.[0] ?? "Something went wrong. Please try again.";
   } finally {
     isSending.value = false;
@@ -59,8 +74,9 @@ async function send() {
 </script>
 
 <template>
-  <StepShell :progress="getJourneyProgress('details')" :back-to="offerStep('plan')">
-    <form id="details-form" class="flex flex-col" novalidate @submit.prevent="send">
+  <StepShell :progress="getJourneyProgress('details', isWorkingOut ? 0.5 : 0)" :back-to="isWorkingOut ? undefined : offerStep(getStepBeforeDetails(isWaitlist))">
+    <WorkingOut v-if="isWorkingOut" />
+    <form v-else id="details-form" class="flex flex-col" novalidate @submit.prevent="send">
       <h1 class="text-[clamp(1.5rem,4.2dvh,2rem)] leading-[1.1] font-black tracking-tight">Where do we send your offer?</h1>
       <p class="mt-3 flex items-start justify-between gap-3 rounded-2xl bg-white/8 p-4 text-sm text-white/85" data-testid="offer-address-summary">
         <span><span class="block font-bold text-white">Your lawn</span>{{ state.street }}, {{ state.suburb }}, {{ state.city }} {{ state.postalCode }}</span>
@@ -69,14 +85,14 @@ async function send() {
       <label v-for="field in fields" :key="field.key" class="mt-4 block text-sm font-bold">{{ field.label }}
         <input v-model="state.details[field.key]" :type="field.type" :autocomplete="field.auto" :data-testid="`offer-${field.key}`" :class="input" />
       </label>
-      <label class="mt-4 block text-sm font-bold">Birthday (optional)
+      <label v-if="!isWaitlist" class="mt-4 block text-sm font-bold">Birthday (optional)
         <input v-model="state.details.birthday" type="date" data-testid="offer-birthday" :class="input" />
         <span class="mt-1 block text-xs font-normal text-white/60">We use only the month, to plan a birthday-month treat for members. Skip it if you prefer.</span>
       </label>
       <label class="mt-5 flex items-start gap-3 text-sm text-white/85">
         <input v-model="consent" type="checkbox" data-testid="offer-consent" class="mt-1 size-5 shrink-0 accent-[#E5D403]" />{{ CONSENT }}
       </label>
-      <label v-if="offer?.terms" class="mt-3 flex items-start gap-3 text-sm text-white/85">
+      <label v-if="offer?.terms && !isWaitlist" class="mt-3 flex items-start gap-3 text-sm text-white/85">
         <input v-model="hasAcceptedTerms" type="checkbox" data-testid="offer-accept-terms" class="mt-1 size-5 shrink-0 accent-[#E5D403]" />
         <span>I accept the <button type="button" class="font-bold underline underline-offset-4" data-testid="offer-terms-open" @click.prevent="isTermsOpen = true">terms and conditions</button>.</span>
       </label>
@@ -92,7 +108,7 @@ async function send() {
       </div>
     </div>
     <template #aside><StepAside /></template>
-    <template #footer>
+    <template v-if="!isWorkingOut" #footer>
       <button type="submit" form="details-form" data-testid="offer-send" :disabled="isSending" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-bold text-primary shadow-md shadow-black/25 active:scale-[0.98] disabled:opacity-80 motion-reduce:active:scale-100" :aria-busy="isSending">
         <template v-if="isAcknowledged">Got it<AppIcon name="check" :size="18" /></template>
         <template v-else-if="isSending"><StepSpinner />Sending…</template>

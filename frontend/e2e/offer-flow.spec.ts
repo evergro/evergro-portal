@@ -112,10 +112,3 @@ test('a visitor who is fine with a little growth can choose every week on the pl
   await expect(page.getByTestId('offer-upsell-weekly')).toHaveCount(0)
   await expect(page.getByTestId('offer-package-PKG-ESSENTIAL')).toContainText('4 visits a month')
 })
-
-test('a pin outside every zone goes to the waitlist', async ({ page }) => {
-  await page.goto('/offer/e2e-offer/address')
-  await page.evaluate((shapes) => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'e2e-offer', street: '1 Far Road', suburb: 'Nowhere', shapes, pin: { lat: -26.5, lng: 28.5 } })), [{ type: 'grass', path: rectangle(-26.5, 28.5, 28, 25) }])
-  await page.goto('/offer/e2e-offer/plan')
-  await expect(page.getByTestId('offer-waitlist')).toBeVisible()
-})

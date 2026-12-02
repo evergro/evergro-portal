@@ -34,8 +34,14 @@ async function load() {
 
 onMounted(async () => {
   if (!state.pin || !state.shapes.length) return router.replace(offerStep("measure"));
+  if (state.isWaitlisted) return router.replace(offerStep("details"));
   try {
     await load();
+    // A zone changed since the measure step: no price for this pin, so on to the details as the waitlist (spec 027)
+    if (quote.value!.outcome === "waitlist") {
+      state.isWaitlisted = true;
+      return router.replace(offerStep("details"));
+    }
     state.addOns = state.addOns.length ? state.addOns : quote.value!.addOns.filter((item) => item.isSuggested).map((item) => item.id);
     isReady.value = true;
   } catch (caught) {
@@ -66,12 +72,6 @@ const next = () => acknowledge(() => router.push(offerStep("details")));
   <StepShell is-wide :progress="getJourneyProgress('plan')" :back-to="offerStep('measure')">
     <p v-if="failure" role="alert" class="pt-8 text-lg font-bold text-accent" data-testid="offer-plan-error">{{ failure }}</p>
     <p v-else-if="!quote || !isReady" class="flex items-center gap-3 pt-8 text-lg font-bold text-white" data-testid="offer-plan-loading" role="status"><StepSpinner />Working out your price…</p>
-
-    <div v-else-if="quote.outcome === 'waitlist'" class="max-w-xl pt-6" data-testid="offer-waitlist">
-      <h1 class="text-3xl font-black tracking-tight uppercase">We do not work in your area yet</h1>
-      <p class="mt-3 text-white/70">Leave your details and we will tell you the day we start near you.</p>
-      <button type="button" class="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-8 font-bold text-primary md:w-auto" @click="next">Join the waitlist<AppIcon name="arrow" :size="18" /></button>
-    </div>
 
     <div v-else data-testid="offer-plan">
       <div class="max-w-xl pt-2">
@@ -143,7 +143,7 @@ const next = () => acknowledge(() => router.push(offerStep("details")));
       </section>
 
     </div>
-    <template v-if="quote && isReady && quote.outcome !== 'waitlist'" #footer>
+    <template v-if="quote && isReady" #footer>
       <button type="button" data-testid="offer-plan-next" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-bold text-primary shadow-md shadow-black/25 active:scale-[0.98] motion-reduce:active:scale-100" @click="next">
         <template v-if="isAcknowledged">Got it<AppIcon name="check" :size="18" /></template>
         <template v-else>{{ quote.outcome === "quote" ? "Ask for my quote" : "Continue" }}<AppIcon name="arrow" :size="18" /></template>

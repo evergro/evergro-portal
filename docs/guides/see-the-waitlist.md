@@ -1,0 +1,45 @@
+---
+title: See the waitlist
+---
+A visitor whose property is outside every Route Zone still answers the questions, draws their lawn and leaves their details. They then see that we do not work in their area yet and that they are on the waitlist. The office finds every waiting person as a CRM Lead with the status **Waitlist** and their property as an Address, so it can choose the next zone from real demand.
+
+To find it: Desk > **CRM Lead**, filter **Status** = **Waitlist**, or `/crm/leads` and the **Waitlist** status.
+
+## 1. Before you start
+
+- Frappe CRM is installed. A migrate makes the **Waitlist** status (type On Hold, amber) when it is missing.
+- At least one Route Zone exists (see [Set up route zones](set-up-route-zones.md)). With no zone at all, every visitor is waitlisted.
+
+## 2. What the visitor sees
+
+1. The visitor enters the address, answers the questions and draws the lawn, as anyone does. The zone is checked when they press **Save** on the map, but they are not told yet.
+2. A pin outside every zone skips the plan: no price is shown. The details step asks for name, mobile number, email and consent to be contacted. It has no terms tick (a waiting person buys nothing) and no birthday.
+3. After **Send**, a short working-out moment ticks through "Checking your area", "Measuring your lawn" and "Working out your price" for at least 1.8 seconds while the request is saved.
+
+<img src="../images/guides/offer-working-out-phone-light.webp" alt="The working-out moment on a phone: One moment, with Checking your area and Measuring your lawn ticked and Working out your price still turning">
+
+4. The waitlist screen says "We're not in {suburb} yet.", thanks the visitor by first name, says they are on the waitlist and that we will contact them when we start near them. **Share with a neighbour** opens the phone's share sheet, or WhatsApp on a laptop, with the offer link. **Back to the offer** starts again. The **Support** menu stays in the header.
+
+<img src="../images/guides/offer-waitlist-phone-light.webp" alt="The waitlist screen on a phone: a pin icon, We're not in Meyerton yet, the thank-you text, Share with a neighbour and Back to the offer, with Support at the top">
+
+## 3. What the office gets
+
+| Record | What it holds |
+| :--- | :--- |
+| **CRM Lead** | Name, mobile number and email, source **Offer page**, status **Waitlist**. A person who asks again is found by phone or email: no second lead. A lead that someone is already working on (any status that is not of type Open) keeps its status |
+| **FCRM Note** on the lead | The offer, `Outcome: waitlist`, the address, the answers in the visitor's words, the pin, the areas in m² and the consent with its date and wording |
+| **Address** | Type **Other**, line 1, the suburb as line 2, city, postal code, the pin and the drawn shapes, linked to the CRM Lead in **Links**. Lawn, paving and beds areas are worked out on save. A second request for the same street and postal code updates its pin and shapes (unless **Verified by staff**); another street adds a second Address |
+
+The Address does not show on the lead's form (CRM Lead has no address section). Open Desk > **Address** and filter **Links** on the lead's name, or search the street. A waiting person's Address gets no Street View picture, so it costs no Google call; it gets one when it is linked to a Customer.
+
+> Note: every offer request saves its Address this way, not only the waitlist. A priced or quoted request's Address is linked to its lead too.
+
+## 4. When their area opens
+
+Move the lead from **Waitlist** to **New** when you start working with them, then follow up as with any lead. Converting a Waitlist lead to a Deal in CRM works and leaves the Address as it is.
+
+## 5. Related pages
+
+- [Set up route zones](set-up-route-zones.md)
+- [Run a campaign offer](run-a-campaign-offer.md)
+- [Price the packages and write an offer's questions](price-packages-and-offer-questions.md)

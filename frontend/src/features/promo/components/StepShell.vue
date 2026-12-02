@@ -16,6 +16,7 @@ defineProps<{ progress: number; backTo?: string; hasNoClose?: boolean; isWide?: 
         <router-link v-if="backTo" :to="backTo" class="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/15" aria-label="Back"><AppIcon name="back" :size="20" /></router-link>
         <slot name="back" />
         <JourneyProgress :progress="progress" class="flex-1" />
+        <slot name="actions" />
         <router-link v-if="!hasNoClose" :to="offerStep()" class="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/15" aria-label="Close"><AppIcon name="close" :size="20" /></router-link>
       </div>
     </header>

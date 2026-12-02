@@ -10,7 +10,13 @@ export const useOfferFlow = (slug: string) =>
 
 export const useOfferQuote = () => createResource<OfferQuote>({ url: path("get_offer_quote"), method: "POST" });
 
-export const useSubmitOfferRequest = () => createResource<{ outcome: OfferQuote["outcome"] }>({ url: path("submit_offer_request"), method: "POST" });
+export const useSubmitOfferRequest = () => createResource<{ outcome: OfferQuote["outcome"]; suburb?: string }>({ url: path("submit_offer_request"), method: "POST" });
+
+// Whether we work where the pin is. The visitor is not told here: a pin outside every zone goes on to the details
+export async function fetchServiceArea(pin: { lat: number; lng: number }): Promise<{ isServed: boolean; weekday: string | null }> {
+  const resource = createResource<{ isServed: boolean; weekday: string | null }>({ url: path("check_service_area"), method: "POST" });
+  return (await resource.submit({ latitude: pin.lat, longitude: pin.lng }))!;
+}
 
 // The key restricted to this site's domains, for the guest measure step
 export async function fetchGuestMapKey(): Promise<string> {

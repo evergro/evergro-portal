@@ -14,6 +14,10 @@ interface PromoState {
   // "Weekly" when the visitor chose Every week instead on the plan; empty: the answers decide (spec 026)
   frequency: "" | "Weekly"
   addOns: string[]
+  // The pin is outside every Route Zone: no plan, and the waitlist after the details (spec 027). Checked on the server
+  isWaitlisted: boolean
+  // What the waitlist screen names, from the server's answer
+  waitlistSuburb: string
   details: { name: string; email: string; phone: string; birthday: string }
 }
 
@@ -30,6 +34,8 @@ const blank = (): PromoState => ({
   packageId: "",
   frequency: "",
   addOns: [],
+  isWaitlisted: false,
+  waitlistSuburb: "",
   details: { name: "", email: "", phone: "", birthday: "" },
 })
 
@@ -66,3 +72,7 @@ export function usePromoFlow() {
 const STAGES = ["address", "questions", "measure", "plan", "details", "done"] as const
 export type Stage = (typeof STAGES)[number]
 export const getJourneyProgress = (stage: Stage, fraction = 0): number => (STAGES.indexOf(stage) + fraction) / (STAGES.length - 1)
+
+// A pin outside our zones skips the plan, because no price is shown (spec 027 Decision 1)
+export const getStepAfterMeasure = (isServed: boolean): string => (isServed ? "plan" : "details");
+export const getStepBeforeDetails = (isWaitlisted: boolean): string => (isWaitlisted ? "measure" : "plan");

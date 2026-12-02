@@ -13,7 +13,6 @@ const outcome = computed(() => String(route.query.outcome ?? "priced"));
 const message = computed(
   () =>
     ({
-      waitlist: ["You are on the waitlist.", "We do not work in your area yet. We will tell you the day we start near you."],
       quote: ["We will send your quote soon.", "We will measure your lawn by hand and phone you with a price."],
       priced: ["Thanks! We have your offer.", "A team member will phone you to confirm your plan and your first visit."],
     })[outcome.value] ?? ["Thanks!", "We will be in touch."],
