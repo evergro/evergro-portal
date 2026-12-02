@@ -34,11 +34,32 @@ The Address does not show on the lead's form (CRM Lead has no address section). 
 
 > Note: every offer request saves its Address this way, not only the waitlist. A priced or quoted request's Address is linked to its lead too.
 
-## 4. When their area opens
+## 4. See demand by area
 
-Move the lead from **Waitlist** to **New** when you start working with them, then follow up as with any lead. Converting a Waitlist lead to a Deal in CRM works and leaves the Address as it is.
+Open Desk > search **Waitlist by area** (a report in the Evergro module, for Sales User, Sales Manager and System Manager). It shows one row for each postal code and suburb with waiting leads:
 
-## 5. Related pages
+| Column | What it holds |
+| :--- | :--- |
+| **Postal code**, **Suburb** | From the Address (the suburb is Address Line 2) |
+| **Leads** | How many leads wait there |
+| **Lawn m²** | All their drawn lawn together |
+| **Newest request** | When the newest Address there was last saved |
+| **Monthly value (Essential weekly)** | An estimate: each lawn priced today as Essential every week, from the same Price List as the offer. A lawn we quote by hand counts 0 |
+| **Open** | Opens the CRM Lead list with exactly those leads |
+
+**Status** is **Waitlist** by default, so a lead staff converted or moved on is left out; clear it to see every offer request by area. **From date** keeps only requests saved since that day. The busiest areas come first.
+
+<img src="../images/guides/waitlist-by-area-report-light.webp" alt="The Waitlist by area report in Desk: three rows with postal code, suburb, leads, lawn m², newest request, monthly value and an Open link, and a total row">
+
+## 5. When a zone opens over waiting people
+
+When you save a Route Zone that is new, has a new boundary, or was just switched to active, the portal counts the Waitlist leads whose Address pin is inside it. If there are any, the **Quote follow-up agent** (Evergro Portal Settings) gets one ToDo on the zone: "2 people on the waitlist are inside {zone}. Contact them." with **Open the leads**. Saving the zone again without changing its boundary makes no second ToDo. Nothing changes on the leads and no message is sent by itself.
+
+> Warning: with no **Quote follow-up agent** set, no ToDo is made and an Error Log "Waitlist in a zone has no agent" says how many people wait inside the zone.
+
+Move each lead from **Waitlist** to **New** when you start working with them, then follow up as with any lead. Converting a Waitlist lead to a Deal in CRM works and leaves the Address as it is.
+
+## 6. Related pages
 
 - [Set up route zones](set-up-route-zones.md)
 - [Run a campaign offer](run-a-campaign-offer.md)

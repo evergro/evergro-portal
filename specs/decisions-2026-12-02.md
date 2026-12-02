@@ -119,6 +119,8 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 52 | The question screenshots keep their names (`offer-question-phone`, `offer-question-desktop`) and are retaken; the plan's become `offer-plan-recommended-phone` and `-laptop`, and `offer-plan-phone` is deleted | One image per screen, no stale picture with hint lines | 026 Phase 2, the guide | Rename the files |
 | 53 | A waitlist or offer property is an Address of type **Other**, with the suburb in **Address Line 2** | Address has no suburb field; Other says it is not a billing address | 027 Phase 1, `offer_property.make_property` | Change the type or the field |
 | 54 | A waitlisted request moves a lead whose status is of type Open (New) to Waitlist; any other status stays | A New lead is no conversation yet, and leaving it New would hide the person from the waitlist | 027 D5, `offer_property.set_waitlist_status` | Only new leads get Waitlist |
+| 55 | The details step keeps one heading for everyone, and a waitlisted pin is told only after the working-out moment | The owner wants the details first, then the news (027 D1) | 027 Phase 2, `DetailsView.vue` | Show a hint on the details step |
+| 56 | **Waitlist by area** is open to Sales User, Sales Manager and System Manager; its newest request is the Address's last save; a hand-quoted lawn adds R0 to the estimate | The roles that work leads and zones; every request saves the Address; no price is invented | 027 Phase 3, `waitlist.py`, the report | Edit the report's roles, or the estimate |
 
 ## Grill
 

@@ -287,7 +287,8 @@ portal/
 │   │       ├── switch-customer-phone-light.webp
 │   │       ├── transactions-laptop-light.webp
 │   │       ├── transactions-phone-light.webp
-│   │       └── visit-phone-light.webp
+│   │       ├── visit-phone-light.webp
+│   │       └── waitlist-by-area-report-light.webp
 │   ├── introduction/
 │   │   ├── how-it-works.md
 │   │   └── what-is-the-portal.md
@@ -477,6 +478,7 @@ portal/
 │   │   │   └── __init__.py
 │   │   ├── report/
 │   │   │   ├── portal_rollout/
+│   │   │   ├── waitlist_by_area/
 │   │   │   └── __init__.py
 │   │   └── __init__.py
 │   ├── fixtures/
@@ -555,7 +557,8 @@ portal/
 │   │   ├── support.py
 │   │   ├── visit_budget.py
 │   │   ├── visit_schedule.py
-│   │   └── visits.py
+│   │   ├── visits.py
+│   │   └── waitlist.py
 │   ├── templates/
 │   │   ├── emails/
 │   │   │   └── standard.html
@@ -612,6 +615,7 @@ portal/
 │   │   ├── test_visit_permissions.py
 │   │   ├── test_visit_schedule.py
 │   │   ├── test_visits_api.py
+│   │   ├── test_waitlist_report.py
 │   │   ├── test_walkthrough_seed.py
 │   │   ├── utils.py
 │   │   ├── visit_utils.py
@@ -632,8 +636,7 @@ portal/
 │   ├── modules.txt
 │   ├── patches.txt
 │   ├── permissions.py
-│   ├── routing.py
-│   └── tmp_rl.py
+│   └── routing.py
 ├── scripts/
 │   ├── generate_tree.py
 │   ├── test_generate_tree.py

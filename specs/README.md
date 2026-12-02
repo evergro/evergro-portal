@@ -11,7 +11,7 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 | # | Spec | Screens | Needs | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | 026 | [Offer questions as a conversation, and the recommended package](026-offer-conversation-and-recommendation.md) | `/offer/<slug>/questions`, `measure`, `plan` | 025 | Done 2026-12-02 |
-| 027 | [Waitlist outside our zones](027-waitlist-outside-our-zones.md) | the offer steps, Desk report | 026 | Draft |
+| 027 | [Waitlist outside our zones](027-waitlist-outside-our-zones.md) | the offer steps, Desk report | 026 | Done 2026-12-02 |
 | 028 | [Prices from a verified property](028-prices-from-a-verified-property.md) | Address and Quotation in Desk, **Your price** on `PropertyView` | 027 Phase 1 | Draft |
 | 029 | [Offer sign-up: account, subscription and the R1 card check](029-offer-sign-up.md) | `/offer/<slug>/details`, `done`, `CardView` | 028 | Draft |
 | 030 | [Maps: view a verified drawing, and a place search on every map](030-maps-read-only-and-place-search.md) | every map | none | Done (Phases 0 to 3) |
