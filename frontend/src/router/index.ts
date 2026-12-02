@@ -56,7 +56,10 @@ router.beforeEach((to) => {
   if (typeof to.params.campaign === "string" && to.params.campaign !== state.campaign) {
     reset();
     state.campaign = to.params.campaign;
+    state.ref = "";
   }
+  // A referral link opens the offer with ?ref=<code> (spec 032); the code stays for the whole flow
+  if (typeof to.query.ref === "string") state.ref = to.query.ref.slice(0, 140);
   if (to.meta.requiresAddress && !state.street) return `/offer/${to.params.campaign}/address`;
 });
 

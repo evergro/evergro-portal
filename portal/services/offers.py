@@ -44,8 +44,9 @@ def find_campaign_name(slug: str) -> str | None:
 	return frappe.db.get_value("Campaign", {"custom_slug": slug}, "name") if slug else None
 
 
-def get_offer(slug: str) -> dict:
-	"""An unknown, ended or future offer all answer the same, so guests learn nothing about drafts."""
+def get_offer(slug: str, ref: str | None = None) -> dict:
+	"""An unknown, ended or future offer all answer the same, so guests learn nothing about drafts. `ref` is a referral
+	code: a customer's gives their first name as `invitedBy`, any other gives none and no error (spec 032)."""
 	slug = (slug or "").strip()
 	name = find_campaign_name(slug)
 	campaign = frappe.db.get_value("Campaign", name, FIELDS, as_dict=True) if name else None
@@ -69,7 +70,14 @@ def get_offer(slug: str) -> dict:
 		"endsOn": str(campaign.custom_end_date)
 		if campaign.custom_end_date and slug != STANDARD_SLUG
 		else None,
+		"invitedBy": get_invited_by(ref),
 	}
+
+
+def get_invited_by(ref) -> str | None:
+	from portal.services.referral_signup import get_referrer_first_name
+
+	return get_referrer_first_name(ref) if ref else None
 
 
 def is_live_page(slug: str) -> bool:
@@ -92,8 +100,11 @@ REFERRAL_DISCOUNT = "Referral discount"
 
 
 def get_campaign_reward_label(campaign) -> str | None:
-	"""A referral campaign's reward is its percent per friend, the others use the reward value."""
+	"""A referral campaign shows the friend their own reward, the free first cut deal, when it has one (spec 032);
+	else its percent per friend. The others use the reward value."""
 	if campaign.custom_reward_type == REFERRAL_DISCOUNT:
+		if frappe.db.exists("Campaign Deal", {"parent": campaign.name, "deal_type": "Free first cut"}):
+			return get_reward_label("Free first cut", None)
 		return get_reward_label(REFERRAL_DISCOUNT, campaign.custom_referral_percent)
 	return get_reward_label(campaign.custom_reward_type, campaign.custom_reward_value)
 

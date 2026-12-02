@@ -1,7 +1,7 @@
 ---
 title: Refer a friend and get a discount
 ---
-A customer shares a code with a neighbour. A new neighbour's first cut is free, unless the lawn needs a clean-up first. The customer who referred them gets 10% off their standard visit (mow, edge and blow) for each active friend, up to 100%.
+A customer shares a code with a neighbour. A new neighbour opens the shared link, sees the referral offer and signs up themselves; their first cut is free unless they choose a clean-up first. The customer who referred them gets 10% off their standard visit (mow, edge and blow) for each active friend, up to 100%.
 
 To find it: **Account** > **Refer a Friend** (`/portal/account/refer`).
 
@@ -34,14 +34,14 @@ The discount is only on the standard visit. Add-ons such as weed control and fer
 ## 3. For staff: set it up
 
 1. In Desk, open **Evergro Portal Settings**, section **Referrals**. These numbers are the default for every customer. A Campaign of type **Referral discount** replaces the percent and the cap for friends who join through it, and nothing changes for the others. **Standard visit item group** is **Maintenance Services**, where the lawn slices, paving and green waste sit (a migrate sets it when empty; the sync does nothing while it is empty). Beds, GreenCare and add-ons are in other groups, so they are never discounted. The discount is worked out from the rate each invoice line bills, so plans priced from the price list count as well as fixed-price plans. **Discount for each friend** is 10 and **Most discount** is 100.
-2. The link a customer shares is `<site URL>/refer/<code>`. A friend who opens it sees "<first name> invited you to Evergro Landscapers", fills in their name, phone, email, street address, suburb and weekly or fortnightly, and sees "Thanks! We'll be in touch soon." The friend never sees more than the referrer's first name. An unknown code shows the same page with no name.
-<img src="../images/guides/refer-friend-phone-light.webp" alt="The referral page on a phone: a dark green header saying Lindiwe invited you to Evergro Landscapers and, in yellow, Your first cut is free (unless the lawn needs a clean-up first), then a form with Your name, Cell phone number, Email, Street address, Suburb, How often should we cut set to Weekly, and a yellow Claim my free first cut button">
+2. The link a customer shares is `<site URL>/refer/<code>`. It opens the referral offer, the Campaign **Refer a friend** (type **Referral discount**), at `/offer/<its address>?ref=<code>`. The friend sees "<first name> invited you" above the headline and **First cut free**, and goes through the same steps as any offer: address, questions, the map, the plan and **Start your plan**. The friend never sees more than the referrer's first name. An unknown code shows the same offer with no name. With no running Referral discount Campaign, the link opens the standard page.
 
-<img src="../images/guides/refer-friend-laptop-light.webp" alt="The same referral page on a laptop, with the form in a centred white card under the green header">
+<img src="../images/guides/refer-offer-phone-light.webp" alt="The referral offer on a phone: a Refer a friend pill, E2E invited you, the headline Your first cut is on us, a yellow First cut free label, the line A neighbour sent you this. See your price in a minute. Your first cut is free unless the lawn needs a clean-up., and a yellow Get my price button">
 
-<img src="../images/guides/refer-friend-thanks-phone-light.webp" alt="The referral page on a phone after sending: the card now says Thanks! We'll be in touch soon.">
+3. When the friend signs up, a **Customer Referral** is made at once with the friend's customer (status **Signed up**), the **CRM Lead** and the Campaign, so the Campaign's percent and cap apply. The referrer sees the friend as Pending on **Refer a Friend** until the friend has paid an invoice. A friend whose size we quote by hand, or who is outside our zones, becomes a Pending referral with the CRM Lead, as before; when that lead later signs up through any offer, the same referral is completed. The friend's free first cut is the Campaign's deal **Your first cut is free**, taken off the first invoice. A friend who chooses the clean-up add-on loses the free first cut, and the plan says so: "Your first cut is not free because you chose a clean-up first." A customer cannot use their own link: their own email or phone gets the neutral "We could not create an account" message.
 
-3. Each friend becomes a **CRM Lead** with source **Referral** (an existing lead with the same phone or email is reused), with a note holding the code, address and frequency, and a Pending **Customer Referral** that shows its **CRM Lead**. Nobody gets an email or a ToDo yet, so look at the CRM leads. When the lead becomes a customer, open the **Customer Referral** and set **Friend as a customer**. Give the new neighbour's first cut free on their first invoice, unless the lawn needs a clean-up first.
+<img src="../images/guides/refer-offer-clean-up-phone-light.webp" alt="The plan step of the referral offer on a phone with the clean-up add-on chosen: the deal Your first cut is free is struck through, with the line Your first cut is not free because you chose a clean-up first">
+
 4. Each night, and when a referral is saved, the portal sets **Additional Discount Amount** on the referrer's live subscriptions. ERPNext copies it to every invoice it makes. Do not type a discount on those subscriptions yourself.
 
 ## 4. If it does not work
@@ -49,7 +49,8 @@ The discount is only on the standard visit. Add-ons such as weed control and fer
 | You see | Reason | What to do |
 | :--- | :--- | :--- |
 | No discount on the invoice | **Standard visit item group** is empty, or the plan's item is in another group | Set it as in section 3, step 1. The Error Log shows **Referral discount not applied** |
-| A friend stays Pending | **Friend as a customer** is empty, they have no live subscription, or they have not paid an invoice yet | Fill it in, start their subscription, or wait for their first payment |
+| A friend stays Pending | They asked for a quote and have not signed up, they have no live subscription, or they have not paid an invoice yet | Set **Friend as a customer** when the office signs them up by hand, start their subscription, or wait for their first payment |
+| The link opens the standard page | No running Campaign of type **Referral discount** for new clients | Open **Refer a friend** in Campaign and clear its end date, or make a new one |
 | A friend is Paused | They have an overdue invoice | The discount returns the night after they pay |
 
 ## 5. Related pages

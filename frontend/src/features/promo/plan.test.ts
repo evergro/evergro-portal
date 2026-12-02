@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OfferPackage } from "@/types";
-import { getMeasuredText, getPhoneOrder, PHONE_HEADING_ORDER } from "./plan";
+import { getMeasuredText, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
 
 const make = (id: string, measures: OfferPackage["measures"] = []) => ({ id, measures }) as OfferPackage;
 const packages = [make("PKG-ESSENTIAL"), make("PKG-STANDARD"), make("PKG-PREMIUM")];
@@ -26,5 +26,23 @@ describe("getMeasuredText", () => {
       { measure: "Garden beds", label: "Garden bed turning and weeding", area: 0, perVisit: 0 },
     ]);
     expect(getMeasuredText(item)).toBe("Lawn 700 m², paving 150 m²");
+  });
+});
+
+describe("isDealLost", () => {
+  const deal = { type: "Free first cut", label: "Your first cut is free", value: null, item: null, couponCode: null, package: null, isLostWithCleanUp: true };
+  const addOns = [
+    { id: "SRV-CLEANUP", name: "Clean-up", description: "", perMonth: null, onceOff: 650, ratePerSquareMetre: null, isSuggested: false },
+    { id: "SRV-POOL-SKIM-ADDON", name: "Pool", description: "", perMonth: 250, onceOff: null, ratePerSquareMetre: null, isSuggested: false },
+  ];
+  it("loses a referral's free first cut when a once-off clean-up is chosen", () => {
+    expect(isDealLost(deal, addOns, ["SRV-CLEANUP"])).toBe(true);
+  });
+  it("keeps it with a monthly add-on or none", () => {
+    expect(isDealLost(deal, addOns, ["SRV-POOL-SKIM-ADDON"])).toBe(false);
+    expect(isDealLost(deal, addOns, [])).toBe(false);
+  });
+  it("keeps any other deal", () => {
+    expect(isDealLost({ ...deal, isLostWithCleanUp: false }, addOns, ["SRV-CLEANUP"])).toBe(false);
   });
 });

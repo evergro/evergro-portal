@@ -65,7 +65,7 @@ function getRequest() {
   return {
     slug: campaign,
     details: JSON.stringify({ ...state.details, birthday, address: state.street, suburb: state.suburb, city: state.city, postal_code: state.postalCode, consent: 1 }),
-    selection: JSON.stringify({ answers: state.answers, shapes: state.shapes, pin: state.pin, package: isWaitlist.value ? null : state.packageId, frequency: state.frequency || null, add_ons: isWaitlist.value ? [] : state.addOns, terms_version: offer.value?.termsVersion ?? null, start_date: isSignUp.value ? state.startDate : null }),
+    selection: JSON.stringify({ answers: state.answers, shapes: state.shapes, pin: state.pin, package: isWaitlist.value ? null : state.packageId, frequency: state.frequency || null, add_ons: isWaitlist.value ? [] : state.addOns, terms_version: offer.value?.termsVersion ?? null, start_date: isSignUp.value ? state.startDate : null, ref: state.ref || null }),
   };
 }
 

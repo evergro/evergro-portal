@@ -1,4 +1,8 @@
+"""A friend who opens a customer's referral link: the offer flow it opens, and the referral their sign-up or request
+records (spec 010, spec 032). Also the lead helpers every offer outcome shares."""
+
 import re
+from urllib.parse import quote
 
 import frappe
 from frappe import _
@@ -17,30 +21,18 @@ class InvalidReferralDetails(frappe.ValidationError):
 
 
 def get_referrer_first_name(code: str) -> str | None:
-	"""Only the first name, nothing else about the referrer. None for any code that is not a customer's."""
+	"""Only the first name, nothing else about the referrer (POPIA). None for any code that is not a customer's."""
 	customer = get_referrer(code)
 	if not customer:
 		return None
 	return (frappe.db.get_value("Customer", customer, "customer_name") or "").split()[0].title() or None
 
 
-def get_referrer(code: str) -> str | None:
-	code = (code or "").strip().upper()
+def get_referrer(code) -> str | None:
+	code = code.strip().upper() if isinstance(code, str) else ""
 	if not CODE_PATTERN.match(code):
 		return None
 	return frappe.db.get_value("Customer", {"custom_referral_code": code}, "name")
-
-
-def submit_referral(code: str, details: dict, campaign: str | None = None) -> None:
-	"""A lead for the office, and a Pending referral when the code is a customer's. The answer never says which."""
-	friend = get_valid_details(details)
-	if not frappe.db.exists("DocType", "CRM Lead"):
-		frappe.throw(_("We cannot take your details right now. Please phone us."))
-	referrer = get_referrer(code)
-	lead = find_lead(friend) or make_lead(friend)
-	add_lead_note(lead, friend, code if referrer else None)
-	if referrer:
-		add_pending_referral(referrer, lead, friend["name"], get_referral_campaign(campaign))
 
 
 def get_valid_details(details: dict) -> dict:
@@ -50,10 +42,9 @@ def get_valid_details(details: dict) -> dict:
 	friend["frequency"] = (details.get("frequency") or "").strip().title()
 	if not friend["name"] or any(len(value) > MAX_TEXT_LENGTH for value in friend.values()):
 		frappe.throw(_("Please tell us your name."), InvalidReferralDetails)
-	match = SOUTH_AFRICAN_MOBILE.match(re.sub(r"[\s()-]", "", friend["phone"]))
-	if not match:
+	friend["phone"] = get_local_mobile(friend["phone"])
+	if not friend["phone"]:
 		frappe.throw(_("Enter a South African mobile number, like 082 123 4567."), InvalidReferralDetails)
-	friend["phone"] = "0" + match.group(1)
 	if not validate_email_address(friend["email"]):
 		frappe.throw(_("Enter a valid email address."), InvalidReferralDetails)
 	if not friend["address"] or not friend["suburb"]:
@@ -107,15 +98,6 @@ def make_lead(friend: dict, source: str = LEAD_SOURCE) -> str:
 	return lead.name
 
 
-def add_lead_note(lead: str, friend: dict, code: str | None) -> None:
-	content = (
-		f"<p>Referral code: {frappe.utils.escape_html(code) if code else 'none that matches a customer'}</p>"
-		f"<p>Address: {frappe.utils.escape_html(friend['address'])}, {frappe.utils.escape_html(friend['suburb'])}</p>"
-		f"<p>Visits: {friend['frequency']}</p>"
-	)
-	add_note(lead, _("Referral page"), content)
-
-
 def add_note(lead: str, title: str, content: str) -> None:
 	frappe.get_doc(
 		{
@@ -152,3 +134,127 @@ def add_pending_referral(referrer: str, lead: str, friend_name: str, campaign: s
 			"campaign": campaign,
 		}
 	).insert(ignore_permissions=True)
+
+
+def get_referral_redirect(code) -> str:
+	"""Where `/refer/<code>` sends a friend: the running referral Campaign's offer, else the standard page. The code goes
+	along whatever it is, so the address never tells whether a code is a customer's (Decision 1 and 2)."""
+	from portal.services import offers
+
+	slug = find_referral_slug() or offers.STANDARD_SLUG
+	code = code.strip()[:MAX_TEXT_LENGTH] if isinstance(code, str) else ""
+	return f"/offer/{slug}?ref={quote(code)}" if code else f"/offer/{slug}"
+
+
+def find_referral_slug() -> str | None:
+	"""The running Referral discount Campaign for new clients with the latest start date."""
+	from portal.services import offers
+
+	campaigns = frappe.get_all(
+		"Campaign",
+		filters={"custom_reward_type": offers.REFERRAL_DISCOUNT, "custom_audience": "New clients"},
+		fields=["custom_slug", "custom_start_date", "custom_end_date"],
+		order_by="custom_start_date desc, creation desc",
+	)
+	return next((row.custom_slug for row in campaigns if row.custom_slug and offers.is_running(row)), None)
+
+
+def is_referrer(referrer: str, person: dict) -> bool:
+	"""Whether the friend's phone or email is the referrer's own, on a contact or a login of the customer."""
+	contacts = frappe.get_all(
+		"Dynamic Link",
+		filters={"parenttype": "Contact", "link_doctype": "Customer", "link_name": referrer},
+		pluck="parent",
+	)
+	users = frappe.get_all("Portal User", filters={"parent": referrer}, pluck="user")
+	emails = set(frappe.get_all("Contact Email", {"parent": ["in", contacts or [""]]}, pluck="email_id"))
+	phones = set(frappe.get_all("Contact Phone", {"parent": ["in", contacts or [""]]}, pluck="phone"))
+	for user in frappe.get_all("User", {"name": ["in", users or [""]]}, ["email", "mobile_no"]):
+		emails.add(user.email)
+		phones.add(user.mobile_no)
+	return person["email"].lower() in {email.lower() for email in emails if email} or person["phone"] in {
+		get_local_mobile(phone) for phone in phones
+	}
+
+
+def get_local_mobile(phone: str | None) -> str:
+	"""A South African mobile as 0XXXXXXXXX, the form the details step stores."""
+	match = SOUTH_AFRICAN_MOBILE.match(re.sub(r"[\s()-]", "", phone or ""))
+	return "0" + match.group(1) if match else ""
+
+
+def get_friend_referrer(code, person: dict) -> str | None:
+	"""The customer behind a valid code, or None when there is none or the friend is that customer (Decision 4)."""
+	referrer = get_referrer(code)
+	return None if not referrer or is_referrer(referrer, person) else referrer
+
+
+def add_signed_up_referral(code, slug: str, lead: str, customer: str, name: str) -> None:
+	"""A friend who signed up is Signed up at once. A Pending referral this lead already has (a quote request, the old
+	form) is completed rather than a second one made, so the first referrer keeps the friend."""
+	existing = frappe.db.get_value(
+		"Customer Referral", {"crm_lead": lead, "referred_customer": ["is", "not set"]}, "name"
+	)
+	if existing:
+		referral = frappe.get_doc("Customer Referral", existing)
+		referral.referred_customer = customer
+		referral.save(ignore_permissions=True)
+		return
+	referrer = get_referrer(code)
+	if not referrer:
+		return
+	frappe.get_doc(
+		{
+			"doctype": "Customer Referral",
+			"referrer": referrer,
+			"referred_name": name,
+			"referred_customer": customer,
+			"crm_lead": lead,
+			"campaign": get_referral_campaign(slug),
+		}
+	).insert(ignore_permissions=True)
+
+
+def add_lead_referral(code, slug: str, lead: str, person: dict) -> None:
+	"""A quote or waitlist request through a referral link: a Pending referral, as the old form made (Decision 3). A
+	friend whose details are the referrer's own gets no referral, but the lead stays for the office."""
+	referrer = get_friend_referrer(code, person)
+	if referrer:
+		add_pending_referral(referrer, lead, person["name"], get_referral_campaign(slug))
+
+
+REFERRAL_CAMPAIGN = "Refer a friend"
+REFERRAL_DEALS = [{"deal_type": "Free first cut", "label": "Your first cut is free"}]
+REFERRAL_HEADLINE = "Your first cut is on us"
+REFERRAL_TEXT = "A neighbour sent you this. See your price in a minute. Your first cut is free unless the lawn needs a clean-up."
+# DRAFT for lawyer review (build order item 17g), before the business's general terms
+REFERRAL_TERMS = """
+<h3>Who this offer is for</h3>
+<p>This offer is for new clients invited by an Evergro customer. Your first cut is free unless you choose a clean-up first, because a lawn that needs a clean-up is not a normal cut. The customer who invited you gets a discount on their own visits while you are an active, paying client.</p>
+"""
+
+
+def seed_referral_campaign() -> None:
+	"""The referral offer (spec 032 Decision 8), only when no Referral discount Campaign exists. The percent and cap are
+	the settings' values now; staff edit the Campaign in Desk afterwards."""
+	from portal.services import offer_catalogue, offer_questions, offers
+
+	if frappe.db.exists("Campaign", {"custom_reward_type": offers.REFERRAL_DISCOUNT}):
+		return
+	settings = frappe.get_single("Evergro Portal Settings")
+	frappe.get_doc(
+		{
+			"doctype": "Campaign",
+			"campaign_name": REFERRAL_CAMPAIGN,
+			"naming_series": "SAL-CAM-.YYYY.-",
+			"custom_audience": "New clients",
+			"custom_reward_type": offers.REFERRAL_DISCOUNT,
+			"custom_referral_percent": settings.referral_percent_per_friend or 10,
+			"custom_referral_cap": settings.referral_percent_cap or 100,
+			"custom_headline": REFERRAL_HEADLINE,
+			"custom_offer_text": REFERRAL_TEXT,
+			"custom_call_to_action": "Get my price",
+			"custom_terms": REFERRAL_TERMS.strip() + offer_catalogue.STANDARD_TERMS.strip(),
+		}
+	).insert(ignore_permissions=True)
+	offer_questions.seed_questions(REFERRAL_CAMPAIGN, REFERRAL_DEALS)

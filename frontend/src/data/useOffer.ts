@@ -4,11 +4,11 @@ import { getOffer } from "@/services/api";
 import type { Offer } from "@/types";
 
 // A Campaign's public offer page (spec 024)
-export function useOffer(slug: string) {
+export function useOffer(slug: string, ref = "") {
   return createResource<Offer>({
     url: `${config.promoApiPath}.get_offer`,
     method: "GET",
-    params: { slug },
+    params: ref ? { slug, ref } : { slug },
     auto: true,
     ...(config.useMockApi ? { resourceFetcher: getOffer } : {}),
   });

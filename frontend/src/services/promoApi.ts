@@ -337,5 +337,5 @@ const memberPromos: MemberPromo[] = [
 
 export const getMemberPromos = () => wait(memberPromos)
 
-export const getOffer = ({ slug }: { slug: string }) =>
-  wait({ slug, isActive: true, name: campaign.name, headline: "Your first cut is on us", offerText: campaign.tagline, heroImage: campaign.heroImage, callToAction: "Get my price", rewardLabel: "First cut free", endsOn: null })
+export const getOffer = ({ slug, ref }: { slug: string; ref?: string }) =>
+  wait({ slug, isActive: true, name: campaign.name, headline: "Your first cut is on us", offerText: campaign.tagline, heroImage: campaign.heroImage, callToAction: "Get my price", rewardLabel: "First cut free", endsOn: null, invitedBy: ref ? "Lindiwe" : null })

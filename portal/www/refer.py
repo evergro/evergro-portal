@@ -1,11 +1,12 @@
 import frappe
 
-from portal.services.referral_signup import get_referrer_first_name
+from portal.services.referral_signup import get_referral_redirect
 
 no_cache = 1
 
 
 def get_context(context):
-	context.title = "You are invited | Evergro Landscapers"
-	context.referrer_first_name = get_referrer_first_name(frappe.form_dict.get("code"))
-	context.code = frappe.form_dict.get("code") or ""
+	"""A shared referral link opens the referral offer, step by step (spec 032 Decision 1). The route stays so every link
+	already shared keeps working."""
+	frappe.local.flags.redirect_location = get_referral_redirect(frappe.form_dict.get("code"))
+	raise frappe.Redirect(302)

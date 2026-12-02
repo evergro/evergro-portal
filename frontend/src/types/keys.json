@@ -271,7 +271,8 @@
     "terms",
     "termsVersion",
     "rewardLabel",
-    "endsOn"
+    "endsOn",
+    "invitedBy"
   ],
   "OfferAnswer": [
     "key",
@@ -305,7 +306,8 @@
     "value",
     "item",
     "couponCode",
-    "package"
+    "package",
+    "isLostWithCleanUp"
   ],
   "OfferRecommendation": [
     "packageId",
