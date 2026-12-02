@@ -354,5 +354,33 @@
     "added",
     "hasChange",
     "isByHand"
+  ],
+  "SharedQuoteLine": [
+    "id",
+    "description",
+    "qty",
+    "amount",
+    "isOptional"
+  ],
+  "SharedQuote": [
+    "name",
+    "date",
+    "validTill",
+    "customerName",
+    "property",
+    "lines",
+    "total",
+    "currency",
+    "terms",
+    "termsVersion",
+    "status",
+    "depositUrl"
+  ],
+  "QuoteAcceptance": [
+    "next",
+    "deposit",
+    "url",
+    "startDate",
+    "isInvited"
   ]
 }

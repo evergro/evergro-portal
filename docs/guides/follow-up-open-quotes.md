@@ -1,7 +1,7 @@
 ---
 title: Follow up open quotes
 ---
-When a quote is still Open 3, 7 and 14 days after its date, the customer gets a friendly email with the quote PDF and the call centre agent gets a ToDo to phone them. Staff set it up once.
+When a quote is still Open 1, 3 and 7 days after its date, the customer gets a friendly email with the quote PDF and a link to view and accept it online ([Send a quote link](send-a-quote-link.md)) and the call centre agent gets a ToDo to phone them. Staff set it up once.
 
 ## 1. Before you start
 
@@ -25,7 +25,7 @@ The setting **Quote follow-up agent** is only the fallback, for a quote that has
 
 ## 3. What happens
 
-Every day Frappe checks the three Notifications **Quote Follow-up Day 3**, **Day 7** and **Day 14**. A quote gets an email only while it is submitted, its status is Open and no subscription was made from it (its **Subscription** field is empty, see [Quote from a verified property](quote-from-a-verified-property.md)). Once it is Ordered, Lost or Expired it gets nothing more. The same day the portal's daily job adds a ToDo for the agent, once for each quote and day. Staff change the wording or switch a day off by editing its Notification: Desk > **Notification**, search for `Quote Follow-up`.
+Every day Frappe checks the three Notifications **Quote Follow-up Day 1**, **Day 3** and **Day 7** (days 1, 3 and 7 since spec 035; they were 3, 7 and 14). A quote gets an email only while it is submitted, its status is Open and no subscription was made from it (its **Subscription** field is empty, see [Quote from a verified property](quote-from-a-verified-property.md)). Once it is Ordered, Lost or Expired it gets nothing more. The same day the portal's daily job adds a ToDo for the agent, once for each quote and day. Staff change the wording or switch a day off by editing its Notification: Desk > **Notification**, search for `Quote Follow-up`.
 
 <img src="../images/guides/quote-follow-up-notifications-desk-light.webp" alt="The Notification list in Desk filtered to Quote Follow-up, showing three enabled notifications sent Days After, with the subjects Your Evergro quote, Any questions about quote, and Your Evergro quote again">
 

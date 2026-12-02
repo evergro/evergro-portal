@@ -437,6 +437,18 @@ Signs a visitor up from an offer (spec 029). POST, open to guests because the of
 
 Response: `OfferSignUp` in `frontend/src/types/index.ts`: `redirect` (the card page, `/portal/account/payments/card?first=1`), `firstVisit`, `packageName`, `frequency`, `perMonth` and `onceOff`. A known email, a phone on a customer's contact, a lead already converted, or the referrer's own email or phone with their own `ref` all get one message: "We could not create an account with this email. If you already have one, please log in." A weak password, a pin outside the zones, a size we quote by hand, an add-on with no price or a day that is not open are refused with a plain message. A logged-in person is refused.
 
+### get_shared_quote (guest)
+
+`portal.api.promo.get_shared_quote(name, key)`
+
+The quote link page (spec 035). GET, open to guests because the Document Share Key in the link is the proof, limited to 30 calls a minute for each IP address. A wrong, missing or expired key, or a quote that is not submitted, gets the one error "This link is not valid." (404). Response: `SharedQuote` in `frontend/src/types/index.ts`: `name`, `date`, `validTill`, `customerName`, `property`, `lines` (`id`, `description`, `qty`, `amount`, `isOptional`), `total` (the required lines only), `currency`, `terms` (cleaned HTML), `termsVersion`, `status` (`open`, `accepted` or `closed`) and `depositUrl` (an accepted quote's unpaid deposit checkout, else `null`).
+
+### accept_shared_quote (guest)
+
+`portal.api.promo.accept_shared_quote(name, key, accepted_by, optional_lines, terms_version)`
+
+Accepts the quote (spec 035). POST, open to guests with the key, limited to 5 calls in 5 minutes for each IP address. `optional_lines` is a JSON list of the ticked optional line ids; `terms_version` must match the terms shown. A quote with a package line starts the subscription and sends the portal invite: `{next: "invite", startDate, isInvited}`. Any other quote becomes a submitted Sales Order without the unticked lines and answers `{next: "deposit", deposit, url}` with the frappe_paystack checkout path (or `next: "done"` when the deposit percent is 0). A Comment on the quote records the name, time, ticked lines and terms version. An accepted or closed quote, an unknown line, a blank name or changed terms are refused.
+
 ## Rollout (staff)
 
 Both methods need the `System Manager` role and take `customers` as a JSON list of customer names.

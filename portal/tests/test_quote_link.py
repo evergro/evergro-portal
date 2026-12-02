@@ -1,0 +1,203 @@
+"""The quote link page: the guest link, accepting, optional lines and the deposit (spec 035 Phases 1 and 2)."""
+
+from unittest.mock import patch
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, nowdate
+
+from portal.api import promo
+from portal.services import quote_accept, quote_link
+from portal.tests.test_offer_subscription import make_priced_property, make_submitted_quote
+from portal.tests.test_quote_follow_up import make_item
+from portal.tests.utils import get_type_keys, make_customer_with_login
+
+EMAIL = "quote-link@example.com"
+SETTINGS = "Evergro Portal Settings"
+PAYMENT_LINK = "portal.services.quote_accept.make_payment_link_for_owner"
+
+
+TERMS = "<p>Paid within 7 days.</p><script>alert(1)</script>"
+
+
+def make_once_off_quote(
+	customer: str, optional_rates=(), valid_days: int = 30, submit: bool = True, terms: str = TERMS
+):
+	items = [{"item_code": make_item(), "qty": 1, "rate": 1000, "description": "Clear the back garden"}]
+	items += [
+		{
+			"item_code": make_item(),
+			"qty": 1,
+			"rate": rate,
+			"description": f"Extra {rate}",
+			"custom_is_optional": 1,
+		}
+		for rate in optional_rates
+	]
+	doc = frappe.get_doc(
+		{
+			"doctype": "Quotation",
+			"quotation_to": "Customer",
+			"party_name": customer,
+			"company": frappe.db.get_single_value("Global Defaults", "default_company"),
+			"transaction_date": nowdate(),
+			"valid_till": add_days(nowdate(), valid_days),
+			"terms": terms,
+			"items": items,
+		}
+	).insert(ignore_permissions=True)
+	if submit:
+		doc.submit()
+	return doc
+
+
+def get_key(name: str) -> str:
+	return quote_link.get_share_key(frappe.get_doc("Quotation", name))
+
+
+def checkout(order, amount):
+	return f"http://evergro.local/paystack-checkout/log-{order.name}-{amount}"
+
+
+class TestQuoteLink(FrappeTestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.customer = make_customer_with_login(EMAIL, "Quote Link Customer")
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_submit_makes_a_key_valid_until_the_valid_till_date(self):
+		quotation = make_once_off_quote(self.customer)
+		row = frappe.db.get_value(
+			"Document Share Key", {"reference_docname": quotation.name}, ["key", "expires_on"], as_dict=True
+		)
+		self.assertEqual(str(row.expires_on), str(quotation.valid_till))
+		self.assertEqual(get_key(quotation.name), row.key)
+
+	def test_a_valid_key_shows_the_quote_with_clean_terms(self):
+		quotation = make_once_off_quote(self.customer, optional_rates=[200])
+		frappe.set_user("Guest")
+		data = promo.get_shared_quote(quotation.name, get_key(quotation.name))
+		self.assertEqual(data["name"], quotation.name)
+		self.assertEqual(data["total"], 1000)
+		self.assertEqual([line["isOptional"] for line in data["lines"]], [False, True])
+		self.assertEqual(data["lines"][0]["description"], "Clear the back garden")
+		self.assertNotIn("<script", data["terms"])
+		self.assertEqual(data["status"], "open")
+		self.assertEqual(list(data), get_type_keys("SharedQuote"))
+		self.assertEqual(list(data["lines"][0]), get_type_keys("SharedQuoteLine"))
+
+	def test_wrong_missing_expired_and_other_keys_say_the_same(self):
+		quotation = make_once_off_quote(self.customer)
+		other = make_once_off_quote(self.customer)
+		expired = make_once_off_quote(self.customer)
+		expired_key = get_key(expired.name)
+		frappe.db.set_value("Document Share Key", {"key": expired_key}, "expires_on", add_days(nowdate(), -1))
+		draft = make_once_off_quote(self.customer, submit=False)
+		cases = [
+			(quotation.name, "wrong"),
+			(quotation.name, ""),
+			(quotation.name, get_key(other.name)),
+			(expired.name, expired_key),
+			(draft.name, draft.get_document_share_key()),
+		]
+		frappe.set_user("Guest")
+		for name, key in cases:
+			with self.subTest(name=name):
+				with self.assertRaises(quote_link.InvalidQuoteLink) as error:
+					quote_link.get_shared_quote(name, key)
+				self.assertEqual(str(error.exception), "This link is not valid.")
+
+	def test_the_guest_methods_are_rate_limited(self):
+		for method in (promo.get_shared_quote, promo.accept_shared_quote):
+			self.assertIn(method, frappe.guest_methods)
+			self.assertTrue(hasattr(method, "__wrapped__"), "rate_limit wraps the method")
+
+
+class TestAcceptOnceOff(FrappeTestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.customer = make_customer_with_login(EMAIL, "Quote Link Customer")
+		frappe.db.set_single_value(SETTINGS, "quote_deposit_percent", 50)
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def accept(self, quotation, optional_lines=(), name="Thandi Mokoena"):
+		data = quote_link.get_shared_quote(quotation.name, get_key(quotation.name))
+		frappe.set_user("Guest")
+		with patch(PAYMENT_LINK, side_effect=checkout):
+			return quote_accept.accept(
+				quotation.name, get_key(quotation.name), name, list(optional_lines), data["termsVersion"]
+			)
+
+	def test_one_ticked_extra_goes_on_the_order_and_the_other_does_not(self):
+		quotation = make_once_off_quote(self.customer, optional_rates=[200, 300])
+		ticked = quotation.items[1].name
+		result = self.accept(quotation, [ticked])
+		frappe.set_user("Administrator")
+		order = frappe.get_doc(
+			"Sales Order", {"customer": self.customer, "docstatus": 1, "grand_total": 1200}
+		)
+		self.assertEqual(
+			sorted(item.quotation_item for item in order.items), sorted([quotation.items[0].name, ticked])
+		)
+		self.assertEqual(frappe.db.get_value("Quotation", quotation.name, "status"), "Ordered")
+		self.assertEqual(result["next"], "deposit")
+		self.assertEqual(result["deposit"], 600)
+		self.assertTrue(result["url"].endswith(f"log-{order.name}-600.0"))
+		comment = frappe.get_all(
+			"Comment", filters={"reference_name": quotation.name, "comment_type": "Comment"}, pluck="content"
+		)[0]
+		self.assertIn("Thandi Mokoena", comment)
+		self.assertIn(offers_version(quotation), comment)
+		self.assertIn("Extra 200", comment)
+
+	def test_accepting_twice_is_refused(self):
+		quotation = make_once_off_quote(self.customer)
+		self.accept(quotation)
+		frappe.set_user("Administrator")
+		with self.assertRaises(quote_accept.QuoteNotAcceptable):
+			self.accept(quotation)
+
+	def test_an_unknown_line_a_blank_name_and_changed_terms_are_refused(self):
+		quotation = make_once_off_quote(self.customer, optional_rates=[200])
+		key = get_key(quotation.name)
+		version = offers_version(quotation)
+		frappe.set_user("Guest")
+		cases = [
+			(["not-a-line"], "Thandi", version),
+			([quotation.items[0].name], "Thandi", version),
+			([], " ", version),
+			([], "Thandi", "old-version"),
+		]
+		for lines, name, terms in cases:
+			with self.subTest(lines=lines, name=name), self.assertRaises(quote_accept.QuoteNotAcceptable):
+				quote_accept.accept(quotation.name, key, name, lines, terms)
+
+
+def offers_version(quotation) -> str:
+	return quote_link.offers.get_terms_version(quotation.terms)
+
+
+class TestAcceptPackage(FrappeTestCase):
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_a_package_quote_starts_the_subscription_and_sends_the_invite(self):
+		customer, address = make_priced_property("quote-link-package@example.com", "35 Link Street")
+		name = make_submitted_quote(address)
+		quotation = frappe.get_doc("Quotation", name)
+		key = get_key(name)
+		version = offers_version(quotation)
+		frappe.set_user("Guest")
+		with patch("portal.services.quote_accept.invite_to_portal", return_value="Invited") as invite:
+			result = quote_accept.accept(name, key, "Sipho Dlamini", [], version)
+		frappe.set_user("Administrator")
+		subscription = frappe.db.get_value("Quotation", name, "custom_subscription")
+		self.assertTrue(subscription)
+		self.assertEqual(frappe.db.get_value("Subscription", subscription, "party"), customer)
+		self.assertEqual(result["next"], "invite")
+		invite.assert_called_once_with(customer)
+		self.assertEqual(quote_link.get_shared_quote(name, key)["status"], "accepted")

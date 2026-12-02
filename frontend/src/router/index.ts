@@ -36,6 +36,8 @@ const router = createRouter({
     { path: "/offer/:campaign/details", component: () => import("@/features/promo/DetailsView.vue"), meta: { bare: true, promo: true, requiresAddress: true } },
     { path: "/offer/:campaign/waitlist", component: () => import("@/features/promo/WaitlistView.vue"), meta: { bare: true, promo: true } },
     { path: "/offer/:campaign/done", component: () => import("@/features/promo/DoneView.vue"), meta: { bare: true, promo: true } },
+    // A guest opens a quote from the link in their email (spec 035)
+    { path: "/quote/:name", component: () => import("@/features/quote/QuoteView.vue"), meta: { bare: true, promo: true, title: "Your quote" } },
     { path: "/promo/:campaign?", redirect: (to) => (to.params.campaign ? `/offer/${to.params.campaign}` : "/") },
     { path: "/start/:step(.*)", redirect: (to) => (usePromoFlow().state.campaign ? `/offer/${usePromoFlow().state.campaign}/${to.params.step}` : "/") },
     { path: "/:pathMatch(.*)*", component: () => import("@/features/shell/NotFoundView.vue"), meta: { title: "Page not found" } },

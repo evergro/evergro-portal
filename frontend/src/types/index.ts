@@ -453,3 +453,36 @@ export interface MemberOfferPreview {
   // A deal the office adds by hand (an upgrade on an old plan)
   isByHand: boolean;
 }
+
+// The quote link page (spec 035): a guest opens a submitted quote with its share key
+export interface SharedQuoteLine {
+  id: string;
+  description: string;
+  qty: number;
+  amount: number;
+  isOptional: boolean;
+}
+
+export interface SharedQuote {
+  name: string;
+  date: string;
+  validTill: string | null;
+  customerName: string;
+  property: string | null;
+  lines: SharedQuoteLine[];
+  // The required lines only; a ticked optional line adds to it
+  total: number;
+  currency: string;
+  terms: string;
+  termsVersion: string | null;
+  status: "open" | "accepted" | "closed";
+  depositUrl: string | null;
+}
+
+export interface QuoteAcceptance {
+  next: "deposit" | "done" | "invite";
+  deposit?: number;
+  url?: string | null;
+  startDate?: string;
+  isInvited?: boolean;
+}

@@ -17,6 +17,7 @@ import io
 import json
 import math
 import os
+from urllib.parse import urlsplit
 
 import frappe
 from frappe.utils import add_days, add_months, get_first_day, getdate, nowdate
@@ -1170,3 +1171,26 @@ def get_zone_pin_counts(zone: str = "Demo Tuesday zone") -> str:
 	pins = zone_properties.get_pins(zone)
 	count = len(pins["properties"])
 	return f"{count} {'property' if count == 1 else 'properties'} · {len(pins['waiting'])} waiting"
+
+
+QUOTE_CUSTOMER = "E2E Quote Customer"
+QUOTE_EMAIL = "e2e-quote@example.com"
+
+
+def seed_quote_link() -> str:
+	"""A submitted once-off quote of R1,000 with two optional extras (R200, R300), and its link (spec 035)."""
+	from portal.services import quote_link
+	from portal.tests.test_quote_link import make_once_off_quote
+
+	frappe.set_user("Administrator")
+	customer = frappe.db.get_value("Customer", {"customer_name": QUOTE_CUSTOMER})
+	if not customer:
+		from portal.tests.utils import make_customer_with_login
+
+		customer = make_customer_with_login(QUOTE_EMAIL, QUOTE_CUSTOMER)
+	quotation = make_once_off_quote(
+		customer, optional_rates=[200, 300], terms="<p>The balance is paid when the work is done.</p>"
+	)
+	frappe.db.commit()
+	link = urlsplit(quote_link.get_quote_link(quotation.name))
+	return f"{link.path}?{link.query}"

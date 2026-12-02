@@ -33,3 +33,6 @@ portal.patches.fix_offer_terms_billing_day
 portal.patches.move_standard_visit_items
 portal.patches.seed_referral_campaign
 portal.patches.fill_portal_settings_defaults #2026-12-02 zone change notice days
+portal.patches.fill_portal_settings_defaults #2026-12-02 quote deposit and approval limit (spec 035)
+portal.patches.remove_quote_follow_up_day_14
+portal.patches.make_quotation_approval_workflow

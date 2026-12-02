@@ -1,0 +1,128 @@
+"""Accepting a quote on the quote link page (spec 035 Decisions 5, 6 and 9).
+
+A quote with a package line starts the subscription through spec 028's code and invites the customer to the portal.
+Any other quote becomes a standard Sales Order without the unticked optional lines, and the customer pays a deposit
+through frappe_paystack's checkout. Every write runs in the request's one transaction: a failure leaves nothing."""
+
+from urllib.parse import urlparse
+
+import frappe
+from erpnext.selling.doctype.quotation.quotation import _make_customer, _make_sales_order
+from frappe import _
+from frappe.utils import add_days, cint, flt, now_datetime, nowdate
+from frappe_paystack.api import make_payment_link_for_owner
+
+from portal.services import offer_subscription, offers, once_off_order, quote_link, rollout
+from portal.services.area_pricing import SETTINGS
+
+MAX_NAME = 140
+
+
+class QuoteNotAcceptable(frappe.ValidationError):
+	pass
+
+
+def accept(name, key, accepted_by, optional_lines: list, terms_version) -> dict:
+	quotation = quote_link.get_valid_quotation(name, key)
+	# Locks the quote, so two taps or two people cannot accept it twice
+	frappe.db.get_value("Quotation", quotation.name, "status", for_update=True)
+	quotation.reload()
+	accepted_by = get_valid_name(accepted_by)
+	if quote_link.get_status(quotation) != "open":
+		frappe.throw(_("This quote was already accepted or is closed."), QuoteNotAcceptable)
+	if terms_version != offers.get_terms_version(quotation.terms):
+		frappe.throw(_("The terms of this quote changed. Open the link again."), QuoteNotAcceptable)
+	ticked = get_ticked_rows(quotation, optional_lines)
+	with once_off_order.as_system_user():
+		customer = _make_customer(quotation.name, ignore_permissions=True)
+		customer_name = customer.name if customer else quotation.party_name
+		rows = [row for row in quotation.items if not row.get("custom_is_optional") or row.name in ticked]
+		if any(offer_subscription.is_package(row.item_code) for row in rows):
+			result = start_subscription(quotation, customer_name, rows)
+		else:
+			result = make_sales_order(quotation, rows)
+	add_acceptance_comment(quotation, accepted_by, ticked, terms_version)
+	return result
+
+
+def get_valid_name(accepted_by) -> str:
+	accepted_by = (accepted_by or "").strip() if isinstance(accepted_by, str) else ""
+	if not accepted_by or len(accepted_by) > MAX_NAME:
+		frappe.throw(_("Type your full name to accept the quote."), QuoteNotAcceptable)
+	return accepted_by
+
+
+def get_ticked_rows(quotation, optional_lines: list) -> set[str]:
+	optional = {row.name for row in quotation.items if row.get("custom_is_optional")}
+	ticked = set(optional_lines) if isinstance(optional_lines, list) else set()
+	if not ticked <= optional:
+		frappe.throw(_("Choose only the optional extras on this quote."), QuoteNotAcceptable)
+	return ticked
+
+
+def start_subscription(quotation, customer: str, rows) -> dict:
+	"""Spec 028's subscription from the accepted lines, starting on the zone's next open day, and the portal invite."""
+	if not quotation.shipping_address_name:
+		frappe.throw(_("This quote has no property. Please call us to accept it."), QuoteNotAcceptable)
+	address = quotation.shipping_address_name
+	start_date = offer_subscription.get_start_dates(address, 1)[0]
+	lines = [{"item_code": row.item_code, "qty": row.qty} for row in rows]
+	result = offer_subscription.make_subscription(
+		customer, address, lines, start_date, ignore_permissions=True
+	)
+	frappe.db.set_value("Quotation", quotation.name, "custom_subscription", result["subscription"])
+	once_off = [get_order_line(row) for row in rows if row.item_code in result["onceOff"]]
+	if once_off:
+		once_off_order.make_order(customer, address, once_off, start_date)
+	invite = invite_to_portal(customer)
+	return {"next": "invite", "startDate": str(start_date), "isInvited": invite == rollout.OUTCOME_INVITED}
+
+
+def get_order_line(row) -> dict:
+	return {"item_code": row.item_code, "qty": row.qty, "rate": row.rate, "description": row.description}
+
+
+def invite_to_portal(customer: str) -> str | None:
+	"""Spec 017's invite: a login and one email with a set-password link. A customer with a login keeps it."""
+	rows = rollout.get_rollout_rows([customer])
+	return rollout.invite_customer(customer, rows[0] if rows else None, resend=False)["outcome"]
+
+
+def make_sales_order(quotation, rows) -> dict:
+	"""ERPNext's own Sales Order from the quote, without the unticked optional lines, and the deposit's checkout."""
+	keep = {row.name for row in rows}
+	order = _make_sales_order(quotation.name, ignore_permissions=True)
+	order.items = [item for item in order.items if item.quotation_item in keep]
+	delivery_date = add_days(nowdate(), cint(frappe.db.get_single_value(SETTINGS, "first_visit_lead_days")))
+	order.delivery_date = delivery_date
+	for item in order.items:
+		item.delivery_date = delivery_date
+	order.insert(ignore_permissions=True)
+	order.submit()
+	# The unticked extras were declined, not still owed: the quote is Ordered, not Partially Ordered (decisions)
+	frappe.db.set_value("Quotation", quotation.name, "status", "Ordered")
+	amount = get_deposit_amount(order)
+	url = make_payment_link_for_owner(order, amount) if amount > 0 else ""
+	return {
+		"next": "deposit" if url else "done",
+		"deposit": amount,
+		"url": urlparse(url).path if url else None,
+	}
+
+
+def get_deposit_amount(order) -> float:
+	percent = flt(frappe.db.get_single_value(SETTINGS, "quote_deposit_percent"))
+	return flt(flt(order.grand_total) * percent / 100, 2)
+
+
+def add_acceptance_comment(quotation, accepted_by: str, ticked: set[str], terms_version) -> None:
+	extras = [row.description or row.item_name for row in quotation.items if row.name in ticked]
+	text = _(
+		"Accepted on the quote link page by {0} at {1}. Optional extras ticked: {2}. Terms version: {3}."
+	).format(
+		frappe.bold(accepted_by),
+		now_datetime().strftime("%Y-%m-%d %H:%M"),
+		", ".join(frappe.utils.strip_html(extra) for extra in extras) or _("none"),
+		terms_version or _("no terms"),
+	)
+	quotation.add_comment("Comment", text)
