@@ -154,6 +154,7 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 87 | `/refer/<code>` passes any code along (trimmed, URL-encoded), valid or not; `invitedBy` shows on any running offer page, the standard one too | A valid and an unknown code redirect alike, so the address cannot be probed; the standard page is the fallback | 032 D1, D2, `referral_signup.get_referral_redirect`, `offers.get_invited_by` | Drop unknown codes from the redirect |
 | 88 | `www/refer.html` stays as a one-line comment and `refer.py` raises the 302 | Frappe v15 serves a `www` route only from a template; the route must keep working for shared links | 032 D1 | Move the redirect to a route hook |
 | 89 | The e2e test logs the referrer in with a session made by `e2e_seed.make_referrer_session` (no password on this machine) and deletes it after | No E2E passwords are stored; memory note on passwordless sessions | 032 Phase 2, `offer-referral.spec.ts` | Use `E2E_CUSTOMER_*` when set |
+| 90 | `frappe.desk.desktop.update_onboarding_step` is overridden: a click in the guide on one of our steps runs its check instead of ticking it; skipping and other apps' steps are unchanged | Frappe ticks a Go to Page step the moment it is opened; Decision 3 says only the data decides. The guide shows the click's tick until the page reloads | 031 D3, `setup_guide.update_onboarding_step`, `hooks.override_whitelisted_methods` | Remove the override and let clicks tick |
 
 ## Grill
 

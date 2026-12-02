@@ -1,0 +1,35 @@
+{
+ "allow_roles": [
+  {
+   "role": "Sales Manager"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "creation": "2026-12-02 18:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Module Onboarding",
+ "documentation_url": "",
+ "idx": 0,
+ "is_complete": 0,
+ "modified": "2026-12-02 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Evergro setup",
+ "owner": "Administrator",
+ "steps": [
+  {
+   "step": "Draw your Route Zones"
+  },
+  {
+   "step": "Check the map key"
+  },
+  {
+   "step": "Add the company phone and WhatsApp"
+  }
+ ],
+ "subtitle": "Zones first, then prices, packages, offers and people.",
+ "success_message": "Evergro is set up: offers, prices, visits and invites all work.",
+ "title": "Set up Evergro"
+}

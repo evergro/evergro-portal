@@ -244,6 +244,7 @@ scheduler_events = {
 		"portal.services.quote_follow_up.assign_follow_ups",
 		"portal.services.visit_schedule.create_visits",
 		"portal.services.once_off_order.invoice_due_orders",
+		"portal.services.setup_guide.refresh",
 	]
 }
 # scheduler_events = {
@@ -272,6 +273,10 @@ scheduler_events = {
 # Overriding Methods
 # ------------------------------
 #
+# The setup guide's steps tick from the data, not from a click in the guide (spec 031 Decision 3)
+override_whitelisted_methods = {
+	"frappe.desk.desktop.update_onboarding_step": "portal.services.setup_guide.update_onboarding_step"
+}
 # override_whitelisted_methods = {
 # 	"frappe.desk.doctype.event.event.get_events": "portal.event.get_events"
 # }
@@ -346,7 +351,11 @@ scheduler_events = {
 # ignore_translatable_strings_from = []
 
 after_install = "portal.install.check_shared_doctypes"
-after_migrate = "portal.install.check_shared_doctypes"
+after_migrate = [
+	"portal.install.check_shared_doctypes",
+	# The staff setup guide ticks from the data a migrate may have changed (spec 031)
+	"portal.services.setup_guide.refresh",
+]
 
 # A customer reads only their own Service Visits, and through them its private photos
 has_permission = {"Service Visit": "portal.permissions.has_service_visit_permission"}
@@ -400,3 +409,12 @@ doc_events["Address"]["on_update"] = [
 	# A sign-up's price is checked against the verified drawing (spec 029)
 	"portal.services.verified_price.check_verified_price",
 ]
+
+# The setup guide's steps tick and clear as the records they watch change (spec 031 Decision 3)
+SETUP_GUIDE_DOCTYPES = ("Route Zone", "Company")
+for doctype in SETUP_GUIDE_DOCTYPES:
+	events = doc_events.setdefault(doctype, {})
+	for event in ("on_update", "after_delete"):
+		handlers = events.get(event, [])
+		handlers = [handlers] if isinstance(handlers, str) else handlers
+		events[event] = [*handlers, "portal.services.setup_guide.refresh"]

@@ -1,0 +1,36 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"evergro-onboarding\", \"type\": \"onboarding\", \"data\": {\"onboarding_name\": \"Evergro setup\", \"col\": 12}}]",
+ "creation": "2026-12-02 18:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "getting-started",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Evergro",
+ "links": [],
+ "modified": "2026-12-02 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Evergro",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Sales Manager"
+  }
+ ],
+ "sequence_id": 0.5,
+ "shortcuts": [],
+ "title": "Evergro"
+}

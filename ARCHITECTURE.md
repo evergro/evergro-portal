@@ -487,9 +487,20 @@ portal/
 │   │   │   ├── service_visit_crew_member/
 │   │   │   ├── service_visit_task/
 │   │   │   └── __init__.py
+│   │   ├── module_onboarding/
+│   │   │   ├── evergro_setup/
+│   │   │   └── __init__.py
+│   │   ├── onboarding_step/
+│   │   │   ├── add_the_company_phone_and_whatsapp/
+│   │   │   ├── check_the_map_key/
+│   │   │   ├── draw_your_route_zones/
+│   │   │   └── __init__.py
 │   │   ├── report/
 │   │   │   ├── portal_rollout/
 │   │   │   ├── waitlist_by_area/
+│   │   │   └── __init__.py
+│   │   ├── workspace/
+│   │   │   ├── evergro/
 │   │   │   └── __init__.py
 │   │   └── __init__.py
 │   ├── fixtures/
@@ -579,6 +590,7 @@ portal/
 │   │   ├── rollout.py
 │   │   ├── route_zones.py
 │   │   ├── serializers.py
+│   │   ├── setup_guide.py
 │   │   ├── support.py
 │   │   ├── verified_price.py
 │   │   ├── visit_budget.py
@@ -642,6 +654,7 @@ portal/
 │   │   ├── test_routing.py
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py
+│   │   ├── test_setup_guide.py
 │   │   ├── test_subscription_checkout.py
 │   │   ├── test_subscription_override.py
 │   │   ├── test_support.py
