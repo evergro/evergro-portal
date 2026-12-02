@@ -7,7 +7,8 @@ Safe to run again: it makes what is missing and changes nothing else. Other dev 
 import frappe
 
 STAFF_EMAIL = "walkthrough-staff@example.com"
-STAFF_ROLES = ("Sales Manager", "Sales User")
+# Accounts Manager starts a subscription from a quote and makes its visits now (spec 028)
+STAFF_ROLES = ("Sales Manager", "Sales User", "Accounts Manager")
 
 # Items an early offer seed made and later renamed or dropped (decisions of 2026-12-02). They are
 # disabled, not deleted: old quotes or plans on a dev site may still link to them.

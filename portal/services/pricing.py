@@ -42,3 +42,14 @@ def is_valid(price, day) -> bool:
 def is_monthly(item_code: str) -> bool:
 	"""An add-on whose unit is Month is paid every month; any other unit buys it once."""
 	return frappe.db.get_value("Item", item_code, "stock_uom") == MONTH
+
+
+def get_plan_rate(plan: str, on_date=None) -> float | None:
+	"""The rate of a Based On Price List plan's item, read like every other price. None for a Fixed or Monthly Rate plan,
+	and for an item with no price in its stock unit: an existing plan then bills as ERPNext reads it (spec 028 D1)."""
+	determination, item, price_list = frappe.db.get_value(
+		"Subscription Plan", plan, ["price_determination", "item", "price_list"]
+	)
+	if determination != "Based On Price List":
+		return None
+	return get_selling_rate(item, on_date, price_list or PRICE_LIST)

@@ -98,7 +98,8 @@ def get_package_line(package: dict) -> dict:
 	description = _("{0} package, {1}, {2} visits a month").format(
 		package["name"], _(package["frequency"]).lower(), package["visitsPerMonth"]
 	)
-	return make_line(package["id"], 1, 0, description)
+	# Its quantity is the visits a month, so the quote says the frequency and the subscription reads it back
+	return make_line(package["id"], package["visitsPerMonth"], 0, description)
 
 
 def get_slice_line(line: dict, visits: int) -> dict:

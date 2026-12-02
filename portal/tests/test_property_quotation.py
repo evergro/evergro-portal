@@ -17,7 +17,7 @@ def make_staff() -> str:
 		make_user(STAFF, "Quote Staff")
 		frappe.db.set_value("User", STAFF, "user_type", "System User")
 	user = frappe.get_doc("User", STAFF)
-	user.add_roles("Sales User", "Sales Manager")
+	user.add_roles("Sales User", "Sales Manager", "Accounts User")
 	return STAFF
 
 

@@ -1,0 +1,159 @@
+"""Subscription Plans priced from the price list, and the Subscription a quote or a customer starts (spec 028).
+
+Plans never hold money: each is Based On Price List, so a new Item Price changes every next invoice."""
+
+import frappe
+from frappe import _
+from frappe.utils import add_days, cint, getdate
+
+from portal.services import offer_catalogue, pricing, properties, route_zones
+from portal.services.area_pricing import FREQUENCIES, SETTINGS, VISITS_PER_MONTH
+from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP
+from portal.services.visit_budget import VISITS_FIELD
+
+SLICE_ITEMS = [*offer_catalogue.LAWN, "SVC-PAVE", "SVC-BEDS"]
+START_DAYS = 4
+
+
+def get_plan_specs() -> list[tuple[str, int, str]]:
+	"""(item, visits a month, plan name) for every plan the offer needs (Decision 9)."""
+	specs = []
+	for frequency in FREQUENCIES:
+		visits, label = VISITS_PER_MONTH[frequency], _(frequency).lower()
+		for item in [*SLICE_ITEMS, offer_catalogue.CALL_OUT_ITEM]:
+			specs.append((item, visits, f"{get_item_name(item)}, {label}"))
+		for item in frappe.get_all("Item", filters={"item_group": PACKAGE_GROUP}, pluck="name"):
+			specs.append((item, visits, _("{0} package, {1}").format(get_item_name(item), label)))
+	specs += [(item, 1, f"{get_item_name(item)}, {_('monthly')}") for item in offer_catalogue.GREENCARE]
+	for item in frappe.get_all("Item", filters={"item_group": ADD_ON_GROUP, "disabled": 0}, pluck="name"):
+		if pricing.is_monthly(item) and not frappe.db.exists("Subscription Plan", {"item": item}):
+			specs.append((item, 1, get_item_name(item)))
+	return specs
+
+
+def get_item_name(item: str) -> str:
+	return frappe.db.get_value("Item", item, "item_name") or item
+
+
+def seed_plans() -> None:
+	"""Safe to run twice: a plan of that name, or for an add-on any plan of the item, is never touched."""
+	for item, visits, name in get_plan_specs():
+		if not frappe.db.exists("Item", item) or frappe.db.exists("Subscription Plan", name):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Subscription Plan",
+				"plan_name": name,
+				"item": item,
+				"price_determination": "Based On Price List",
+				"price_list": pricing.PRICE_LIST,
+				"currency": "ZAR",
+				"billing_interval": "Month",
+				"billing_interval_count": 1,
+				VISITS_FIELD: visits,
+			}
+		).insert(ignore_permissions=True)
+
+
+def get_plan(item: str, visits: int) -> str | None:
+	"""The plan for the item at the package's visits, else a monthly one (GreenCare, add-ons), else any of the item."""
+	for filters in ({VISITS_FIELD: visits}, {VISITS_FIELD: 1}, {}):
+		plans = frappe.get_all(
+			"Subscription Plan",
+			filters={"item": item, **filters},
+			fields=["name", "price_determination"],
+			order_by="creation asc",
+		)
+		# A plan priced from the list first, so an old fixed price does not win over the price list
+		plans.sort(key=lambda plan: plan.price_determination != "Based On Price List")
+		if plans:
+			return plans[0].name
+	return None
+
+
+def get_plan_rows(lines: list[dict]) -> tuple[list[dict], list[str]]:
+	"""One plan row for each line, with the line's quantity. A once-off line has no plan and is returned apart."""
+	package = next((line for line in lines if is_package(line["item_code"])), None)
+	if not package:
+		frappe.throw(_("The quote has no package line, so it is not a plan."))
+	visits = cint(package["qty"])
+	rows, once_off = [], []
+	for line in lines:
+		plan = get_plan(line["item_code"], visits)
+		if not plan and not pricing.is_monthly(line["item_code"]) and is_add_on(line["item_code"]):
+			once_off.append(line["item_code"])
+		elif not plan:
+			frappe.throw(_("No Subscription Plan bills item {0}.").format(line["item_code"]))
+		else:
+			rows.append({"plan": plan, "qty": get_whole_quantity(line)})
+	return rows, once_off
+
+
+def get_whole_quantity(line: dict) -> int:
+	if cint(line["qty"]) != line["qty"]:
+		frappe.throw(
+			_("Item {0} has quantity {1}; a plan takes whole numbers.").format(line["item_code"], line["qty"])
+		)
+	return cint(line["qty"])
+
+
+def is_package(item: str) -> bool:
+	return frappe.db.get_value("Item", item, "item_group") == PACKAGE_GROUP
+
+
+def is_add_on(item: str) -> bool:
+	return frappe.db.get_value("Item", item, "item_group") == ADD_ON_GROUP
+
+
+def get_start_dates(address: str, count: int = START_DAYS) -> list:
+	"""The zone's next open days, the first at least `first_visit_lead_days` from today (Decision 10)."""
+	zone = frappe.db.get_value("Address", address, "custom_route_zone")
+	if not zone:
+		frappe.throw(_("Address {0} has no route zone, so it has no visit day.").format(address))
+	lead_days = cint(frappe.db.get_single_value(SETTINGS, "first_visit_lead_days"))
+	day = add_days(getdate(), lead_days - 1)
+	dates = []
+	for _index in range(count):
+		day = route_zones.get_next_open_day(zone, after=day)
+		dates.append(day)
+	return dates
+
+
+def make_subscription(
+	customer: str, address: str, lines: list[dict], start_date, ignore_permissions: bool = False
+) -> dict:
+	"""The plan of the property, invoiced at the start of each month, its visits made from the zone (spec 021)."""
+	if properties.get_plans(address, customer):
+		frappe.throw(_("{0} already has a running plan.").format(address), frappe.DuplicateEntryError)
+	rows, once_off = get_plan_rows(lines)
+	subscription = frappe.get_doc(
+		{
+			"doctype": "Subscription",
+			"party_type": "Customer",
+			"party": customer,
+			"company": frappe.defaults.get_global_default("company"),
+			"start_date": getdate(start_date),
+			"generate_invoice_at": "Beginning of the current subscription period",
+			"plans": rows,
+			"custom_service_address": address,
+			"custom_create_service_visits": 1,
+		}
+	)
+	subscription.insert(ignore_permissions=ignore_permissions)
+	return {"subscription": subscription.name, "onceOff": once_off}
+
+
+def start_subscription(quotation: str, start_date) -> dict:
+	"""Staff: the Subscription of a submitted quote with a package line. The quote stops being chased."""
+	doc = frappe.get_doc("Quotation", quotation)
+	doc.check_permission("read")
+	if doc.docstatus != 1 or doc.quotation_to != "Customer" or not doc.shipping_address_name:
+		frappe.throw(_("Submit a customer's quotation with a property (Shipping Address) first."))
+	if doc.get("custom_subscription"):
+		frappe.throw(_("Subscription {0} was already made from this quote.").format(doc.custom_subscription))
+	if getdate(start_date) < getdate():
+		frappe.throw(_("The start date cannot be in the past."))
+	lines = [{"item_code": item.item_code, "qty": item.qty} for item in doc.items]
+	result = make_subscription(doc.party_name, doc.shipping_address_name, lines, start_date)
+	frappe.db.set_value("Quotation", quotation, "custom_subscription", result["subscription"])
+	return result
