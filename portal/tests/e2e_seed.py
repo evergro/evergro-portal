@@ -1194,3 +1194,47 @@ def seed_quote_link() -> str:
 	frappe.db.commit()
 	link = urlsplit(quote_link.get_quote_link(quotation.name))
 	return f"{link.path}?{link.query}"
+
+
+def seed_google_rating() -> None:
+	"""A cached Google rating, as the daily job would keep it (spec 039). Google is not called: billing is off."""
+	from portal.services import google_rating
+
+	frappe.cache.set_value(
+		google_rating.CACHE_KEY,
+		{
+			"rating": 4.8,
+			"count": 37,
+			"url": "https://maps.google.com/?cid=1",
+			"reviews": [
+				{
+					"author": "Naledi M.",
+					"photo": None,
+					"rating": 5,
+					"text": "On time every week and the lawn has never looked better.",
+					"when": "2 weeks ago",
+				},
+				{
+					"author": "Pieter V.",
+					"photo": None,
+					"rating": 5,
+					"text": "Friendly crew, they close the gate and send photos after each visit.",
+					"when": "a month ago",
+				},
+				{
+					"author": "Zanele K.",
+					"photo": None,
+					"rating": 4,
+					"text": "Great value for a big garden. Easy to pay with the card on file.",
+					"when": "2 months ago",
+				},
+			],
+		},
+		expires_in_sec=google_rating.CACHE_SECONDS,
+	)
+
+
+def clear_google_rating() -> None:
+	from portal.services import google_rating
+
+	frappe.cache.delete_value(google_rating.CACHE_KEY)

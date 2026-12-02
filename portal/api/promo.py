@@ -2,6 +2,7 @@ import frappe
 from frappe.rate_limiter import rate_limit
 
 from portal.services import (
+	google_rating,
 	offer_flow,
 	offer_quote,
 	offer_sign_up,
@@ -113,3 +114,10 @@ def accept_shared_quote(
 	name: str, key: str, accepted_by: str, optional_lines=None, terms_version: str | None = None
 ):
 	return quote_accept.accept(name, key, accepted_by, frappe.parse_json(optional_lines) or [], terms_version)
+
+
+# Evergro's Google rating is public by design (spec 039); from the cache only, so a guest never makes us call Google
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+@rate_limit(limit=30, seconds=60)
+def get_google_rating():
+	return google_rating.get_rating()

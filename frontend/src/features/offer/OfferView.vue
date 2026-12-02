@@ -5,6 +5,7 @@ import AppIcon from "@/components/AppIcon.vue";
 import BrandLogo from "@/components/BrandLogo.vue";
 import { formatEndsOn, useOffer } from "@/data/useOffer";
 import BrandWave from "@/features/promo/components/BrandWave.vue";
+import GoogleRatingLine from "@/features/promo/components/GoogleRatingLine.vue";
 import SupportMenu from "@/features/promo/components/SupportMenu.vue";
 import { usePromoFlow } from "@/features/promo/usePromoFlow";
 
@@ -52,6 +53,7 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
           <h1 :class="headlineClass">{{ offer.data.headline }}</h1>
           <p v-if="offer.data.rewardLabel" class="inline-block rounded-2xl bg-accent px-5 py-2 text-[clamp(1.5rem,6.5vw,2.75rem)] leading-none font-black text-primary" data-testid="offer-reward">{{ offer.data.rewardLabel }}</p>
           <p v-if="offer.data.offerText" :class="[bodyClass, 'line-clamp-3']">{{ offer.data.offerText }}</p>
+          <GoogleRatingLine />
           <div class="mt-4 flex w-full flex-col items-stretch gap-2 md:items-start">
             <router-link :to="`/offer/${offer.data.slug}/address`" data-testid="offer-cta" :class="buttonClass">{{ offer.data.callToAction }}<AppIcon name="arrow" :size="18" /></router-link>
             <p class="flex flex-wrap items-center justify-center gap-x-4 text-sm text-white/70 md:justify-start" data-testid="offer-info">

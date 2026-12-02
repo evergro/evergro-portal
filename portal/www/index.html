@@ -37,6 +37,20 @@
   h1, h2, h3, blockquote { font-family: var(--display); }
   section[id] { scroll-margin-top: 96px; }
   .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  /* Google rating (spec 039): only when the daily job has one in the cache */
+  .reviews { padding: 56px 0; background: #fff; }
+  .reviews-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 20px; }
+  .reviews-score { font-size: 40px; font-weight: 900; color: var(--green); }
+  .reviews-stars { color: var(--yellow); font-size: 22px; letter-spacing: 2px; text-shadow: 0 0 1px var(--green); }
+  .reviews-count { font-weight: 700; color: var(--green); }
+  .reviews-grid { display: grid; gap: 16px; margin-top: 24px; }
+  @media (min-width: 768px) { .reviews-grid { grid-template-columns: repeat(3, 1fr); } }
+  .review { border: 1px solid rgba(7, 59, 36, 0.1); border-radius: 20px; padding: 20px; }
+  .review-author { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--green); }
+  .review-author img { width: 36px; height: 36px; border-radius: 50%; }
+  .review p { margin-top: 10px; line-height: 1.6; color: rgba(7, 59, 36, 0.8); display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .review small { display: block; margin-top: 8px; color: rgba(7, 59, 36, 0.55); }
+  .reviews-link { display: inline-block; margin-top: 20px; font-weight: 700; color: var(--green); text-decoration: underline; }
   .eyebrow {
     font-size: 12px; font-weight: 700; letter-spacing: 0.14em;
     text-transform: uppercase; color: var(--green-mid);
@@ -386,6 +400,32 @@
       </div>
     </div>
   </section>
+
+  {% if google_rating %}
+  <!-- GOOGLE RATING (spec 039): from the cache, with Google's attribution -->
+  <section id="reviews" class="reviews" data-testid="google-rating">
+    <div class="container">
+      <p class="eyebrow">What our customers say</p>
+      <div class="reviews-head">
+        <span class="reviews-score">{{ "%.1f"|format(google_rating.rating) }}</span>
+        <span class="reviews-stars" aria-label="{{ google_rating.rating }} out of 5 stars">{% for star in range(5) %}{% if star < google_rating.rating|round|int %}★{% else %}☆{% endif %}{% endfor %}</span>
+        <span class="reviews-count">{{ google_rating.count }} Google reviews</span>
+      </div>
+      {% if google_rating.reviews %}
+      <div class="reviews-grid">
+        {% for review in google_rating.reviews %}
+        <article class="review">
+          <div class="review-author">{% if review.photo %}<img src="{{ review.photo }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}{{ review.author }}</div>
+          <p>{{ review.text }}</p>
+          <small>{{ "★" * review.rating }} · {{ review.when }} · Posted on Google</small>
+        </article>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if google_rating.url %}<a class="reviews-link" href="{{ google_rating.url }}" target="_blank" rel="noopener">See all reviews on Google</a>{% endif %}
+    </div>
+  </section>
+  {% endif %}
 
   <!-- SERVICES -->
   <section id="services" class="services">
