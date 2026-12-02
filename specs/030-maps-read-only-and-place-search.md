@@ -73,3 +73,4 @@ None.
 ## Progress
 
 - 2026-12-02: Spec written from the owner's notes of 2026-12-02 (items 2 and 3).
+- 2026-12-02: **Phase 0 done** (Playwright as `e2e-staff@example.com` on `evergro.local:8000`). `Gomolemo-Billing` is verified (pin and a 676 character drawing) and its **Lawn map** field shows only the sentence, no `.pm-map`. The Route Zone form (`Demo Tuesday zone`) has no input in its map field. Two active zones exist on dev: `Demo Tuesday zone` and `E2E offer zone`, both Tuesday. The key answers Places API (New) from the browser: Text Search for "Heidelberg, Gauteng" returned a location and Autocomplete for "Rosebank" five suggestions, with no console error. `MeasureEditor` already has `isReadOnly` (no map click, no mousemove guide, `addPoint`, `select`, `setPinMovable` and `handleKey` refuse, `goTo` places no pin), so Phase 1 adds the read-only mount, not a new mode.
