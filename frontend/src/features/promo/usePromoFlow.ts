@@ -5,6 +5,8 @@ interface PromoState {
   campaign: string
   street: string
   suburb: string
+  city: string
+  postalCode: string
   answers: Record<string, string>
   shapes: MeasureShape[]
   pin: { lat: number; lng: number } | null
@@ -18,6 +20,8 @@ const blank = (): PromoState => ({
   campaign: "",
   street: "",
   suburb: "",
+  city: "",
+  postalCode: "",
   answers: {},
   shapes: [],
   pin: null,

@@ -13,7 +13,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme })
       await page.setViewportSize({ width, height })
       mkdirSync(directory, { recursive: true })
-      for (const [file, path] of [['landing', '/offer/e2e-offer'], ['ended', '/offer/no-such-offer']]) {
+      for (const [file, path] of [['landing', '/offer/e2e-offer'], ['hero', '/offer/e2e-hero-offer'], ['standard', '/offer/no-such-offer']]) {
         await page.goto(path)
         await page.waitForTimeout(600)
         await page.screenshot({ path: join(directory, `offer-${file}-${name}-${scheme}.png`) })

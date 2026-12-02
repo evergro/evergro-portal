@@ -14,9 +14,13 @@ Staff set up an offer on an ERPNext **Campaign**. It gets its own public page, `
 
 ![The offer page on a laptop with the headline, reward and button on the left](../images/guides/offer-laptop-light.webp)
 
-Before **Starts on**, after **Ends on**, or for an address that does not exist, the page says the offer has ended and offers a call.
+Before **Starts on**, after **Ends on**, or for an address that does not exist, the visitor lands on the standard page (`/offer/standard`) instead.
 
-![The ended offer page: This offer has ended, and a Call us button](../images/guides/offer-ended-phone-light.webp)
+A Campaign with a **Hero image** shows it clean beside the offer (no tint or text over it) with the three packages as small chips under the offer text. Without one, the packages show in a panel on a laptop.
+
+![The offer page with a hero image on a phone: the image, the headline, the reward, three package chips and one button](../images/guides/offer-hero-phone-small-light.webp)
+
+The **Support** menu in the header has the same **Call us** and **WhatsApp us** options as the portal's Support tab.
 
 ## 2. Email the offer
 
@@ -35,9 +39,9 @@ Set **Audience** on the Campaign (under **Offer page**) to **Existing clients**.
 
 ## Terms of an offer
 
-Write the offer's full terms in the Campaign's **Terms** field (Desk > **Campaign** > **Offer page**). The offer page shows a **Terms** link that opens them, and the sign-up asks the visitor to tick **I accept the terms**. Each acceptance is saved as a note on the lead with the version, the date and the exact words. Editing the terms makes a new version, so a visitor with an old page open must reload before they can accept. The Spring special has draft terms that a lawyer must review before they go live. The ended-offer page shows no terms.
+Write the offer's full terms in the Campaign's **Terms** field (Desk > **Campaign** > **Offer page**). The offer page shows a **Terms and conditions** link that opens them, and the sign-up asks the visitor to tick **I accept the terms**. Each acceptance is saved as a note on the lead with the version, the date and the exact words. Editing the terms makes a new version, so a visitor with an old page open must reload before they can accept. The Spring special has draft terms that a lawyer must review before they go live. The ended-offer page shows no terms.
 
 ![The offer page on a phone, light theme. It has the real Evergro logo, the offer headline, one button and a Terms link, and it does not scroll.](../images/guides/offer-landing-phone-light.webp)
 ![The offer page on a phone, dark theme. It has the real Evergro logo, the offer headline, one button and a Terms link, and it does not scroll.](../images/guides/offer-landing-phone-dark.webp)
-![The ended-offer page on a phone, light theme, with the button Get your price without the offer.](../images/guides/offer-ended-phone-light.webp)
-![The ended-offer page on a phone, dark theme, with the button Get your price without the offer.](../images/guides/offer-ended-phone-dark.webp)
+![The standard page on a phone, light theme, with a Terms and conditions link under the button.](../images/guides/offer-standard-phone-light.webp)
+![The standard page on a phone, dark theme, with a Terms and conditions link under the button.](../images/guides/offer-standard-phone-dark.webp)

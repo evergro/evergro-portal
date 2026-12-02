@@ -326,6 +326,8 @@ export interface OfferAnswer {
   key: string;
   label: string;
   hint: string;
+  // A friendly line shown after the visitor picks this answer
+  reply: string;
   // grass, paving or beds when this answer asks the visitor to draw that area
   measure: MeasureShape["type"] | null;
 }
@@ -333,6 +335,9 @@ export interface OfferQuestion {
   key: string;
   title: string;
   why: string;
+  // A short human line before the question, and an image beside it on desktop
+  leadIn: string;
+  image: string | null;
   answers: OfferAnswer[];
 }
 export interface OfferFlow {
@@ -376,6 +381,8 @@ export interface OfferQuote {
   areas?: Record<string, number>;
   packages: OfferPackage[];
   recommendedId?: string | null;
+  // Why the plan leans the way it does, one line for each answer that moved it
+  reasons?: string[];
   upsells?: { greenCarePerMonth: number | null; greenCarePackages: string[]; weeklyPerMonth: Record<string, number | null> };
   addOns: OfferAddOn[];
   deals: OfferDeal[];

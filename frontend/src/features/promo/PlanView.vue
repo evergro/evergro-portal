@@ -50,6 +50,12 @@ const next = () => router.push(offerStep("details"));
         <h1 class="mt-2 text-4xl leading-[1] font-black tracking-tight uppercase md:text-5xl">Pick your package.</h1>
         <p class="mt-3 text-white/65">Priced from the size of your lawn{{ quote.weekday ? `. We work in your area on ${quote.weekday}s` : "" }}. Prices are in rand, VAT exclusive.</p>
       </div>
+      <section v-if="quote.reasons?.length" class="mt-6 max-w-2xl rounded-2xl bg-white/8 p-4" data-testid="offer-reasons">
+        <p class="flex items-center gap-2 font-black text-accent"><AppIcon name="spark" :size="16" />Why we suggest this</p>
+        <ul class="mt-2 space-y-1.5 text-sm leading-6 text-white/85">
+          <li v-for="reason in quote.reasons" :key="reason" class="flex gap-2"><AppIcon name="check" :size="14" class="mt-1.5 shrink-0 text-accent" />{{ reason }}</li>
+        </ul>
+      </section>
       <p v-if="quote.outcome === 'quote'" class="mt-6 rounded-2xl bg-white/10 p-4 text-white/85" data-testid="offer-quote-only">Your lawn needs a quote by hand. Leave your details and we will phone you with a price.</p>
 
       <div class="mt-6 grid gap-4 md:grid-cols-3 md:items-stretch" role="radiogroup" aria-label="Packages">

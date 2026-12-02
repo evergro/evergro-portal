@@ -28,13 +28,13 @@ const router = createRouter({
     { path: "/portal/account/notifications/email", component: () => import("@/features/account/notifications/ChannelView.vue"), props: { channel: "Email" }, meta: deeper("Email Notifications") },
     { path: "/portal/account/notifications/whatsapp", component: () => import("@/features/account/notifications/ChannelView.vue"), props: { channel: "WhatsApp" }, meta: deeper("WhatsApp Notifications") },
     // Offers and promotions live only under /offer (owner, 2026-12-01). The old /promo and /start addresses redirect here.
-    { path: "/offer/:campaign", component: () => import("@/features/offer/OfferView.vue"), meta: { bare: true } },
-    { path: "/offer/:campaign/address", component: () => import("@/features/promo/AddressView.vue"), meta: { bare: true } },
-    { path: "/offer/:campaign/questions", component: () => import("@/features/promo/QuestionsView.vue"), meta: { bare: true, requiresAddress: true } },
-    { path: "/offer/:campaign/measure", component: () => import("@/features/promo/MeasureStepView.vue"), meta: { bare: true, requiresAddress: true } },
-    { path: "/offer/:campaign/plan", component: () => import("@/features/promo/PlanView.vue"), meta: { bare: true, requiresAddress: true } },
-    { path: "/offer/:campaign/details", component: () => import("@/features/promo/DetailsView.vue"), meta: { bare: true, requiresAddress: true } },
-    { path: "/offer/:campaign/done", component: () => import("@/features/promo/DoneView.vue"), meta: { bare: true } },
+    { path: "/offer/:campaign", component: () => import("@/features/offer/OfferView.vue"), meta: { bare: true, promo: true } },
+    { path: "/offer/:campaign/address", component: () => import("@/features/promo/AddressView.vue"), meta: { bare: true, promo: true } },
+    { path: "/offer/:campaign/questions", component: () => import("@/features/promo/QuestionsView.vue"), meta: { bare: true, promo: true, requiresAddress: true } },
+    { path: "/offer/:campaign/measure", component: () => import("@/features/promo/MeasureStepView.vue"), meta: { bare: true, promo: true, requiresAddress: true } },
+    { path: "/offer/:campaign/plan", component: () => import("@/features/promo/PlanView.vue"), meta: { bare: true, promo: true, requiresAddress: true } },
+    { path: "/offer/:campaign/details", component: () => import("@/features/promo/DetailsView.vue"), meta: { bare: true, promo: true, requiresAddress: true } },
+    { path: "/offer/:campaign/done", component: () => import("@/features/promo/DoneView.vue"), meta: { bare: true, promo: true } },
     { path: "/promo/:campaign?", redirect: (to) => (to.params.campaign ? `/offer/${to.params.campaign}` : "/") },
     { path: "/start/:step(.*)", redirect: (to) => (usePromoFlow().state.campaign ? `/offer/${usePromoFlow().state.campaign}/${to.params.step}` : "/") },
     { path: "/:pathMatch(.*)*", component: () => import("@/features/shell/NotFoundView.vue"), meta: { title: "Page not found" } },
@@ -58,5 +58,9 @@ router.beforeEach((to) => {
   }
   if (to.meta.requiresAddress && !state.street) return `/offer/${to.params.campaign}/address`;
 });
+
+// Every bare promo page takes the brand colour for the page behind it and a dark scrollbar, so no white strip shows
+// where a scrollbar would be (owner, 2026-12-02). One place, not one fix per view.
+router.afterEach((to) => document.documentElement.classList.toggle("promo-page", Boolean(to.meta.promo)));
 
 export default router;

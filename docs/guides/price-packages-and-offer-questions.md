@@ -83,14 +83,35 @@ Seeded add-ons: weekly dog poop scoop R250, weekly pool surface skim R250, both 
 | Set frequency | `Weekly` or `Fortnightly` | Prices show for that frequency |
 | Ask to measure | `grass`, `paving` or `beds` | The visitor is asked to draw that area |
 
+Make the questions read like a chat, not a form. Ask about the household and the garden, never "what do you want from a menu". Four more fields on the row make it feel human:
+
+- **Line before the question** (on the first row of a question): a short human line, for example "Let's start with the fun part."
+- **Image beside the question (desktop)**: a picture that backs the question up, such as a real crew photo or a before and after. With none, the Campaign's **Hero image** is used, and with none of those the desktop shows three promises (photos after every visit, insured crew, no contract).
+- **Reply after this answer**: a friendly line shown for a moment after the visitor picks it.
+- **Why we suggest it**: shown on the plan step as "Why we suggest this", for example "You have a dog, so we added the weekly poop scoop." Fill it on every answer that moves a package or add-on.
+
+Write the **Why we ask** line on the first row of a question too. Everything the visitor answers is saved in the lead's note, so the crew reads the same story.
+
 4. In **Deals**, add a row to show a deal. **Only when answered** (for example `goal:green`) shows it only for that answer.
 5. Save. A wrong item or value is refused with the row number.
 
-## 6. The ended-offer page
+## 6. The standard page
 
-A visitor on an ended or unknown offer address sees "This offer has ended" with the button **Get your price without the offer**. It opens the same questions under the reserved address `standard`, which uses the Campaign **Standard prices**: no deals, no reward, no coupon. Edit its questions like any Campaign. Do not give it a reward or deals.
+An ended, not started, draft or unknown offer address no longer shows "ended". The visitor lands on `/offer/standard`, the page of the Campaign **Standard prices** (the server and the browser both do it, so a link never leaks which offers exist). Staff own it in Desk like any Campaign: **Headline**, **Offer text**, **Call to action**, **Hero image** and the full **Terms** (the business's general terms, with no promotion rules). It shows no reward badge and no dates, and has no deals. The seeded terms are a draft for lawyer review.
 
-## 7. Related pages
+![The standard page on a phone, with the real logo, the headline Your lawn, priced, the three packages and one button](../images/guides/offer-standard-phone-light.webp)
+
+![The standard page on a laptop, with the packages beside the text](../images/guides/offer-standard-laptop-light.webp)
+
+## 7. The questions on a phone and a laptop
+
+![A question on a laptop: the question and four big answers on the left, the promises on the right, a friendly reply under the answers](../images/guides/offer-question-desktop-light.webp)
+
+![A question on a phone, with a short line before it, the answers, a reply and why we ask](../images/guides/offer-question-phone-light.webp)
+
+![The address step on a laptop with street, suburb, city and a 4 digit postal code](../images/guides/offer-address-desktop-light.webp)
+
+## 8. Related pages
 
 - [Run a campaign offer](run-a-campaign-offer.md)
 - [Set up route zones](set-up-route-zones.md)

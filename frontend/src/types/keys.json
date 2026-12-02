@@ -266,12 +266,15 @@
     "key",
     "label",
     "hint",
+    "reply",
     "measure"
   ],
   "OfferQuestion": [
     "key",
     "title",
     "why",
+    "leadIn",
+    "image",
     "answers"
   ],
   "OfferFlow": [
@@ -301,6 +304,7 @@
     "areas",
     "packages",
     "recommendedId",
+    "reasons",
     "upsells",
     "addOns",
     "deals"

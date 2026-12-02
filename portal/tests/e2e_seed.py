@@ -734,6 +734,31 @@ def seed_offer():
 	frappe.db.commit()
 
 
+def seed_hero_offer():
+	"""A second running offer with a hero image, and the standard page (spec 025). Safe to run twice."""
+	from portal.services import offer_catalogue
+
+	seed_offer()
+	offer_catalogue.seed_standard_prices()
+	name = frappe.db.get_value("Campaign", {"custom_slug": "e2e-hero-offer"})
+	doc = frappe.get_doc("Campaign", name) if name else frappe.new_doc("Campaign")
+	doc.update(
+		{
+			"campaign_name": "E2E hero offer",
+			"naming_series": "SAL-CAM-.YYYY.-",
+			"custom_slug": "e2e-hero-offer",
+			"custom_headline": "Your first cut is on us",
+			"custom_offer_text": "Sign up before the end of the month.",
+			"custom_reward_type": "Discount %",
+			"custom_reward_value": 15,
+			"custom_hero_image": "/files/e2e-hero.jpg",
+			"custom_terms": "<h3>Who this is for</h3><p>Terms for the hero offer.</p>",
+		}
+	)
+	doc.save(ignore_permissions=True)
+	frappe.db.commit()
+
+
 def seed_offer_flow():
 	"""The e2e-offer campaign with questions, the notes' rates and a Route Zone round -26.205, 28.005 (spec 025)."""
 	from portal.services import offer_catalogue

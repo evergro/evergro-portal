@@ -31,13 +31,13 @@ async function send() {
     return;
   }
   if (offer.value?.terms && !hasAcceptedTerms.value) {
-    error.value = "Please read and accept the terms.";
+    error.value = "Please read and accept the terms and conditions.";
     return;
   }
   try {
     const answer = await submit.submit({
       slug: campaign,
-      details: JSON.stringify({ ...state.details, address: state.street, suburb: state.suburb, consent: 1 }),
+      details: JSON.stringify({ ...state.details, address: state.street, suburb: state.suburb, city: state.city, postal_code: state.postalCode, consent: 1 }),
       selection: JSON.stringify({ answers: state.answers, shapes: state.shapes, pin: state.pin, package: state.packageId, frequency: state.answers.frequency === "fortnightly" ? "Fortnightly" : "Weekly", add_ons: state.addOns, terms_version: offer.value?.termsVersion ?? null }),
     });
     router.push({ path: offerStep("done"), query: { outcome: answer!.outcome } });
@@ -51,6 +51,10 @@ async function send() {
   <GuideShell :step="5" :steps="5" :back-to="offerStep('plan')">
     <form class="flex flex-1 flex-col pt-4" novalidate @submit.prevent="send">
       <h1 class="text-3xl leading-[1.05] font-black tracking-tight uppercase">Where do we send your offer?</h1>
+      <p class="mt-3 flex items-start justify-between gap-3 rounded-2xl bg-white/8 p-4 text-sm text-white/85" data-testid="offer-address-summary">
+        <span><span class="block font-bold text-white">Your lawn</span>{{ state.street }}, {{ state.suburb }}, {{ state.city }} {{ state.postalCode }}</span>
+        <router-link :to="offerStep('address')" class="shrink-0 font-bold text-accent underline underline-offset-4">Change</router-link>
+      </p>
       <label v-for="field in fields" :key="field.key" class="mt-4 block text-sm font-bold">{{ field.label }}
         <input v-model="state.details[field.key]" :type="field.type" :autocomplete="field.auto" :data-testid="`offer-${field.key}`" class="mt-1.5 min-h-14 w-full rounded-2xl border border-white/15 bg-white/10 px-4 text-base text-white focus:border-accent focus:outline-none" />
       </label>
@@ -63,17 +67,17 @@ async function send() {
       </label>
       <label v-if="offer?.terms" class="mt-3 flex items-start gap-3 text-sm text-white/85">
         <input v-model="hasAcceptedTerms" type="checkbox" data-testid="offer-accept-terms" class="mt-1 size-5 shrink-0 accent-[#E5D403]" />
-        <span>I accept the <button type="button" class="font-bold underline underline-offset-4" data-testid="offer-terms-open" @click.prevent="isTermsOpen = true">terms</button>.</span>
+        <span>I accept the <button type="button" class="font-bold underline underline-offset-4" data-testid="offer-terms-open" @click.prevent="isTermsOpen = true">terms and conditions</button>.</span>
       </label>
       <p v-if="error" role="alert" class="mt-3 text-sm font-semibold text-accent" data-testid="offer-error">{{ error }}</p>
       <div class="safe-bottom mt-auto pt-6">
         <button type="submit" data-testid="offer-send" :disabled="submit.loading" class="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent font-extrabold text-primary shadow-lg shadow-black/20 active:scale-[0.98] disabled:opacity-60">Send<AppIcon name="arrow" :size="18" /></button>
       </div>
     </form>
-    <div v-if="isTermsOpen && offer?.terms" class="fixed inset-0 z-50 flex items-end bg-black/60 md:items-center md:justify-center" role="dialog" aria-modal="true" aria-label="Terms" @click.self="isTermsOpen = false">
+    <div v-if="isTermsOpen && offer?.terms" class="fixed inset-0 z-50 flex items-end bg-black/60 md:items-center md:justify-center" role="dialog" aria-modal="true" aria-label="Terms and conditions" @click.self="isTermsOpen = false">
       <div class="safe-bottom max-h-[80dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 text-primary md:max-w-lg md:rounded-3xl">
         <div class="flex items-start justify-between gap-3">
-          <h2 class="text-xl font-black">Terms</h2>
+          <h2 class="text-xl font-black">Terms and conditions</h2>
           <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft" aria-label="Close" @click="isTermsOpen = false"><AppIcon name="close" :size="18" /></button>
         </div>
         <div class="mt-3 text-sm leading-6 [&_h3]:mt-4 [&_h3]:font-extrabold [&_p]:mt-1" v-html="offer.terms" />

@@ -25,11 +25,13 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.screenshot({ path: join(directory, `offer-${name}-phone-${scheme}.png`) })
       }
       await page.goto('/offer/no-such-offer')
-      await page.getByTestId('offer-ended').waitFor()
-      await shot('ended')
+      await page.getByTestId('offer-cta').waitFor()
+      await shot('standard')
       await page.goto('/offer/e2e-offer/address')
       await page.getByTestId('offer-street').fill('12 Acacia Road')
       await page.getByTestId('offer-suburb').fill('Rosebank')
+      await page.getByTestId('offer-city').fill('Johannesburg')
+      await page.getByTestId('offer-postal-code').fill('2196')
       await shot('address')
       await page.getByTestId('offer-address-next').click()
       await page.getByTestId('offer-question').waitFor()
@@ -44,5 +46,26 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.goto('/offer/e2e-offer/details')
       await shot('details')
     })
+  })
+}
+
+// The questions and the address on a desktop, where the question has a picture or the promises beside it
+for (const scheme of ['light', 'dark'] as const) {
+  test(`the questions on a desktop in ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    mkdirSync(directory, { recursive: true })
+    await page.goto('/offer/standard/address')
+    await page.getByTestId('offer-street').fill('12 Acacia Road')
+    await page.getByTestId('offer-suburb').fill('Rosebank')
+    await page.getByTestId('offer-city').fill('Johannesburg')
+    await page.getByTestId('offer-postal-code').fill('2196')
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: join(directory, `offer-address-desktop-${scheme}.png`) })
+    await page.getByTestId('offer-address-next').click()
+    await page.getByTestId('offer-question').waitFor()
+    await page.getByTestId('offer-answer-goal-kids').click()
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: join(directory, `offer-question-desktop-${scheme}.png`) })
   })
 }

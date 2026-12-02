@@ -46,6 +46,13 @@
   }
 }
 
+html.promo-page {
+  background: var(--color-primary);
+  color-scheme: dark;
+  scrollbar-gutter: auto;
+  scrollbar-color: color-mix(in srgb, white 35%, transparent) var(--color-primary);
+}
+
 @layer utilities {
   .safe-bottom {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));

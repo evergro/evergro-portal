@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { offerStep } from "../usePromoFlow";
 import AppIcon from "@/components/AppIcon.vue";
+import BrandWave from "./BrandWave.vue";
 
 defineProps<{ step?: number; steps?: number; wide?: boolean; backTo?: string }>();
 </script>
 
 <template>
-  <div class="relative flex min-h-dvh flex-col overflow-hidden bg-primary text-white">
-    <svg class="pointer-events-none absolute -right-32 -bottom-16 w-[44rem] max-w-none opacity-30" viewBox="0 0 700 300" fill="none" aria-hidden="true">
-      <path d="M0 220C150 150 300 290 480 190S650 120 700 150" stroke="#E5D403" stroke-width="10" stroke-linecap="round" />
-    </svg>
+  <div class="relative flex min-h-dvh flex-col bg-primary text-white">
     <header class="safe-top relative z-10 px-4 md:px-8">
       <div class="mx-auto flex h-14 items-center gap-3" :class="wide ? 'max-w-5xl' : 'max-w-md'">
         <router-link v-if="backTo" :to="backTo" class="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/15" aria-label="Back"><AppIcon name="back" :size="20" /></router-link>
@@ -24,5 +22,6 @@ defineProps<{ step?: number; steps?: number; wide?: boolean; backTo?: string }>(
     <main class="relative z-10 mx-auto flex w-full flex-1 flex-col px-4 pb-4 md:px-8" :class="wide ? 'max-w-5xl' : 'max-w-md'">
       <slot />
     </main>
+    <BrandWave class="relative z-0 mt-auto" />
   </div>
 </template>
