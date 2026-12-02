@@ -165,6 +165,7 @@ portal/
 │   │       ├── account-phone-light.webp
 │   │       ├── address-measure-desk-light.webp
 │   │       ├── address-property-desk-light.webp
+│   │       ├── address-verified-map-desk-light.webp
 │   │       ├── area-pricing-settings-desk-light.webp
 │   │       ├── billing-date-phone-light.webp
 │   │       ├── billing-date-picker-phone-light.webp
@@ -291,6 +292,7 @@ portal/
 │   │   └── extensions.json
 │   ├── e2e/
 │   │   ├── access.spec.ts
+│   │   ├── address-verified-map.spec.ts
 │   │   ├── billing-day.spec.ts
 │   │   ├── customers.spec.ts
 │   │   ├── dialog-no-shift.spec.ts

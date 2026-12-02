@@ -180,3 +180,53 @@ describe("the dotted preview", () => {
     expect(guide(editor, "guide")).toEqual([]);
   });
 });
+
+describe("a read-only map (a verified drawing in Desk)", () => {
+  const readOnly = (options: Partial<ConstructorParameters<typeof MeasureEditor>[2]> = {}) => makeEditor({ shapes: [{ type: "grass", path: GRASS }], isReadOnly: true, ...options });
+
+  it("shows the drawing and its totals", () => {
+    const { editor } = readOnly();
+    expect(editor.getState().shapes).toHaveLength(1);
+    expect(editor.getState().totals.grass).toBeGreaterThan(0);
+  });
+
+  it("ignores clicks, Add point, keys, type changes and pin moves", () => {
+    const moved: unknown[] = [];
+    const { editor, map, pin } = readOnly({ onPinMoved: (point) => moved.push(point) });
+    const before = JSON.stringify(editor.getShapes());
+    map.tap({ lat: -26.1003, lng: 28.0003 });
+    editor.addCentrePoint();
+    editor.select(0);
+    editor.setType("paving");
+    editor.setPinMovable(true);
+    map.setCenter({ lat: -26.3, lng: 28.3 });
+    for (const key of ["Delete", "Backspace", "Enter", "Escape"]) expect(editor.handleKey(new KeyboardEvent("keydown", { key }))).toBe(false);
+    expect(editor.getState()).toMatchObject({ drawing: null, selected: null, isPinMovable: false });
+    expect(JSON.stringify(editor.getShapes())).toBe(before);
+    expect(pin().getPosition().toJSON()).toEqual(CENTRE);
+    expect(moved).toEqual([]);
+  });
+
+  it("moves the view to a searched place without placing or moving the pin", () => {
+    const moved: unknown[] = [];
+    const withPin = readOnly({ onPinMoved: (point) => moved.push(point) });
+    withPin.editor.goTo({ lat: -26.2, lng: 28.1 }, null);
+    expect(withPin.editor.getCentre()).toEqual({ lat: -26.2, lng: 28.1 });
+    expect(withPin.pin().getPosition().toJSON()).toEqual(CENTRE);
+    const withoutPin = readOnly({ pin: null, onPinMoved: (point) => moved.push(point) });
+    withoutPin.editor.goTo({ lat: -26.2, lng: 28.1 }, null);
+    expect(withoutPin.editor.getState().hasPin).toBe(false);
+    expect(moved).toEqual([]);
+  });
+});
+
+describe("showPlace (the zone map's search)", () => {
+  it("keeps the place's own size and never touches the pin", () => {
+    const { editor, map, pin } = makeEditor();
+    map.setZoom(13);
+    editor.showPlace({ lat: -26.5, lng: 28.36 }, null);
+    expect(editor.getCentre()).toEqual({ lat: -26.5, lng: 28.36 });
+    expect(map.getZoom()).toBe(13);
+    expect(pin().getPosition().toJSON()).toEqual(CENTRE);
+  });
+});

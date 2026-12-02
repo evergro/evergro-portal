@@ -22,6 +22,7 @@ import frappe
 from frappe.utils import add_days, add_months, get_first_day, getdate, nowdate
 from frappe.utils.password import update_password
 
+from portal.services import lawn_shapes
 from portal.tests.utils import make_user
 from portal.tests.visit_utils import (
 	make_address,
@@ -557,6 +558,51 @@ def make_rectangle(latitude, longitude, kind, north, east, height, width) -> dic
 			{"lat": south, "lng": east_edge},
 		],
 	}
+
+
+VERIFIED_ADDRESS_TITLE = "E2E Verified Lawn"
+
+
+def seed_verified_address() -> str:
+	"""A verified Address at the demo park with grass and paving, linked to no customer, so no portal test sees it.
+	For the read-only map in Desk (spec 030). Returns its name."""
+	name = frappe.db.get_value("Address", {"address_title": VERIFIED_ADDRESS_TITLE})
+	if not name:
+		name = (
+			frappe.get_doc(
+				{
+					"doctype": "Address",
+					"address_title": VERIFIED_ADDRESS_TITLE,
+					"address_type": "Other",
+					"address_line1": "Zoo Lake Park",
+					"city": "Johannesburg",
+					"country": "South Africa",
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
+	latitude, longitude = DEMO_PARK
+	shapes = [
+		make_rectangle(latitude, longitude, *row)
+		for row in (("grass", -6, -8, 12, 10), ("paving", -6, 4, 6, 5))
+	]
+	totals = lawn_shapes.get_totals(shapes)
+	# Straight to the database: the verified lock refuses a changed drawing on save, which is what the test checks
+	frappe.db.set_value(
+		"Address",
+		name,
+		{
+			"custom_latitude": latitude,
+			"custom_longitude": longitude,
+			"custom_lawn_shapes": json.dumps(shapes),
+			"custom_lawn_area": totals["grass"],
+			"custom_paving_area": totals["paving"],
+			"custom_lawn_verified": 1,
+		},
+	)
+	frappe.db.commit()
+	return name
 
 
 def get_demo_address(customer: str = "") -> str:

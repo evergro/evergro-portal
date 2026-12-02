@@ -13,6 +13,9 @@
 .pm-crosshair { position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; transform: translate(-50%, -50%); pointer-events: none; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(7, 59, 36, 0.55), inset 0 0 0 1.5px rgba(7, 59, 36, 0.55); }
 .pm-crosshair::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; transform: translate(-50%, -50%); border-radius: 50%; background: #e5d403; box-shadow: 0 0 0 2px rgba(7, 59, 36, 0.8); }
 .pm-type { display: inline-flex; align-items: center; gap: var(--padding-xs); }
+/* A total on a read-only map: shaped like the type buttons, but not one */
+.pm-type-total { padding: var(--padding-xs) var(--padding-sm); border: 1px solid var(--border-color); border-radius: var(--border-radius); }
+.pm-verified-note { margin: 0; padding: var(--padding-sm) var(--padding-md); border-radius: var(--border-radius); background: var(--bg-green); color: var(--text-on-green); }
 .pm-type.pm-active { box-shadow: 0 0 0 2px var(--text-color) inset; }
 .pm-swatch { width: 14px; height: 14px; border: 2px solid; border-radius: 3px; }
 .pm-gap { flex: 1; }

@@ -135,4 +135,4 @@ On the measure step, a mouse clicks each corner of the lawn and shows a dotted l
 
 ## 10. Measuring is locked once verified
 
-When **Verified by staff** is ticked on an Address, nobody can change the lawn, paving or beds or their shapes: not the customer, and not staff in Desk (the fields are read only and the server refuses the save). To change them, a staff member unticks **Verified by staff** and saves, then the customer or staff edit, and staff tick it again.
+When **Verified by staff** is ticked on an Address, nobody can change the lawn, paving or beds or their shapes: not the customer, and not staff in Desk (the fields are read only and the server refuses the save). To change them, a staff member unticks **Verified by staff** and saves, then the customer or staff edit, and staff tick it again. While it is ticked, the Address form still shows the drawing read only, with its totals and the search (see [Set up a property](set-up-a-property.md#6-see-a-verified-drawing)).

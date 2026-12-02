@@ -11,3 +11,6 @@ export const MEASURE_PALETTE: Record<MeasureType, { label: string; fill: string;
 
 // The point being drawn and the shape label use the portal's brand colours (index.css --color-primary and --color-accent)
 export const MEASURE_INK = { label: "#073b24", highlight: "#e5d403", vertex: "#ffffff" };
+
+// Other zones on the zone map: faint white, so they read on a satellite photo without looking like the zone being drawn
+export const OUTLINE_INK = { stroke: "#ffffff", strokeOpacity: 0.7, fill: "#ffffff", fillOpacity: 0.12 };

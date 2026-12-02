@@ -107,6 +107,7 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 40 | The walk-through seed deletes no Route Zone or Campaign it did not make; it only disables the leftover offer items and makes the staff user `walkthrough-staff@example.com` (Sales Manager and Sales User, no password: log in with a session) | Your 2026-11-30 "dev clutter stays" wins over spec 040 D4's "no Route Zone": the e2e tests need their zone, so setup guide step 1 may already be ticked on dev | 040 Phase 0, `portal/tests/walkthrough_seed.py` | Add a cleanup to the seed |
 | 41 | The leftover offer items are disabled by the walk-through seed (bench execute), not by a patch | They exist only on dev; a fresh site and production never make them | 040 D5 (a) | Move `disable_leftover_offer_items` into a patch |
 | 42 | The payments e2e test reads the payer details it finds and writes them back at the end, even when it fails | It restores whatever the seed or a hand check left, without the test knowing the seed's values | 040 D5 (b), `frontend/e2e/payments.spec.ts` | — |
+| 43 | The read-only map in Desk has **−** and **+** zoom buttons as well as the scroll wheel | Spec 030 D1 asks for zoom; the map has no Google controls (spec 019), and staff on a phone or a trackpad need a button | 030 Phase 1, `lawn_measure.bundle.ts` | Remove the two buttons |
 
 ## Grill
 
