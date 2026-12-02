@@ -619,6 +619,40 @@ def make_map_address(verified: int) -> str:
 	return name
 
 
+# The worked example of spec 025 at the demo park: 700 m² of lawn, 150 m² of paving and 80 m² of beds
+PRICE_DEMO_SHAPES = (("grass", -14, -20, 25, 28), ("paving", 12, -20, 10, 15), ("beds", 12, -4, 8, 10))
+
+
+def seed_property_price(verified: int = 1) -> str:
+	"""The demo customer's second property (no plan) drawn at the park inside the Demo Tuesday zone, for Your price,
+	Make quotation and Start this plan (spec 028). Its subscriptions from an earlier run are deleted. Returns it."""
+	address = get_second_address(CUSTOMER)
+	for subscription in frappe.get_all("Subscription", {"custom_service_address": address}, pluck="name"):
+		frappe.db.delete("Service Visit", {"subscription": subscription})
+		frappe.delete_doc("Subscription", subscription, force=True)
+	latitude, longitude = DEMO_PARK
+	shapes = [make_rectangle(latitude, longitude, *row) for row in PRICE_DEMO_SHAPES]
+	totals = lawn_shapes.get_totals(shapes)
+	frappe.db.set_value(
+		"Address",
+		address,
+		{
+			"custom_latitude": latitude,
+			"custom_longitude": longitude,
+			"custom_lawn_shapes": json.dumps(shapes),
+			"custom_lawn_area": totals["grass"],
+			"custom_paving_area": totals["paving"],
+			"custom_beds_area": totals["beds"],
+			"custom_lawn_verified": verified,
+			"custom_route_zone": "Demo Tuesday zone"
+			if frappe.db.exists("Route Zone", "Demo Tuesday zone")
+			else None,
+		},
+	)
+	frappe.db.commit()
+	return address
+
+
 # Two small zones in Bloemfontein, far from every demo pin, so no offer or property test lands in them (spec 030)
 MAP_ZONES = (
 	("E2E map zone A", "Tuesday", -29.1200, 0.0025),

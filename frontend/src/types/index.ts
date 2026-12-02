@@ -353,13 +353,17 @@ export interface OfferPackage {
   perVisit: number | null;
   perMonth: number | null;
   monthlyExtra: number;
+  // The flat monthly item for this lawn's size (GreenCare small, medium or large), the quote's line
+  monthlyExtraItem: string | null;
   isQuote: boolean;
 }
 export interface OfferAddOn {
   id: string;
   name: string;
   description: string;
+  // A Month item is paid every month; any other unit buys it once (the clean-up). At most one of the two is set
   perMonth: number | null;
+  onceOff: number | null;
   ratePerSquareMetre: number | null;
   isSuggested: boolean;
 }

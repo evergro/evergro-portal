@@ -1,0 +1,178 @@
+"""Prices and quote lines for a verified property (spec 028). The same engine as the offer flow prices it, from the
+areas the server worked out of the Address's own shapes, never from a browser."""
+
+import frappe
+from frappe import _
+from frappe.utils import flt
+
+from portal.services import lead_customer, offer_catalogue, offer_pricing, offer_quote, offers, pricing
+from portal.services.area_pricing import FREQUENCIES, SETTINGS
+
+STAFF_ROLES = {"Sales User", "Sales Manager", "System Manager"}
+# The recommendation without answers is the measurement floor (spec 026 rule)
+NO_ANSWERS = {"packages": [], "answers": [], "addOns": []}
+
+
+class PropertyNotPriced(frappe.ValidationError):
+	pass
+
+
+def assert_staff() -> None:
+	# only_for is skipped in tests, so the roles are checked here
+	if STAFF_ROLES.isdisjoint(frappe.get_roles()):
+		raise frappe.PermissionError
+
+
+def get_areas(address) -> dict:
+	return {
+		"Lawn": flt(address.custom_lawn_area),
+		"Paving": flt(address.custom_paving_area),
+		"Garden beds": flt(address.custom_beds_area),
+	}
+
+
+def assert_verified(address) -> None:
+	if not address.custom_lawn_verified:
+		frappe.throw(
+			_("Tick Verified by staff on {0} before it is priced.").format(address.name), PropertyNotPriced
+		)
+	if flt(address.custom_lawn_area) <= 0:
+		frappe.throw(_("Address {0} has no lawn drawn.").format(address.name), PropertyNotPriced)
+
+
+def get_property_prices(address, frequency: str) -> dict:
+	"""The three packages for the frequency, the recommended one, and the add-ons that have a price."""
+	areas = get_areas(address)
+	packages = offer_pricing.get_packages(areas, frequency)
+	recommendation = offer_quote.get_recommendation(packages, areas, NO_ANSWERS, [])
+	return {
+		"frequency": frequency,
+		"packages": packages,
+		"recommendationId": recommendation["packageId"],
+		"addOns": [
+			add_on for add_on in offer_pricing.get_add_ons() if add_on["perMonth"] or add_on["onceOff"]
+		],
+	}
+
+
+def get_lines(address, package_id: str, frequency: str, add_ons: list[str]) -> list[dict]:
+	"""A month of the package: the package line, each slice's m² times the visits, the flat monthly item, the call-out
+	top-up in cents and the add-ons. The lines add up to the package's price a month plus the add-ons."""
+	assert_verified(address)
+	prices = get_property_prices(address, frequency)
+	package = next((row for row in prices["packages"] if row["id"] == package_id), None)
+	if not package or package["isQuote"]:
+		frappe.throw(
+			_("{0} has no price for this property. Quote it by hand.").format(package_id), PropertyNotPriced
+		)
+	assert_no_uplift(frequency)
+	visits = package["visitsPerMonth"]
+	lines = [get_package_line(package)]
+	lines += [get_slice_line(line, visits) for line in package["lines"]]
+	if package["monthlyExtraItem"]:
+		lines.append(make_line(package["monthlyExtraItem"], 1, package["monthlyExtra"]))
+	lines += get_call_out_lines(package)
+	lines += [get_add_on_line(add_on, prices["addOns"]) for add_on in add_ons or []]
+	return lines
+
+
+def assert_no_uplift(frequency: str) -> None:
+	# Decision 8: a fortnightly uplift needs its own line (CHG-FORTNIGHTLY), not built while the uplift is 0
+	if frequency == "Fortnightly" and flt(frappe.db.get_single_value(SETTINGS, "fortnightly_uplift_percent")):
+		frappe.throw(
+			_("A fortnightly uplift is set, and the quote has no line for it yet. Quote it by hand.")
+		)
+
+
+def make_line(item_code: str, qty: float, rate: float, description: str | None = None) -> dict:
+	return {
+		"item_code": item_code,
+		"qty": qty,
+		"rate": rate,
+		"uom": frappe.db.get_value("Item", item_code, "stock_uom"),
+		"description": description or frappe.db.get_value("Item", item_code, "item_name"),
+	}
+
+
+def get_package_line(package: dict) -> dict:
+	description = _("{0} package, {1}, {2} visits a month").format(
+		package["name"], _(package["frequency"]).lower(), package["visitsPerMonth"]
+	)
+	return make_line(package["id"], 1, 0, description)
+
+
+def get_slice_line(line: dict, visits: int) -> dict:
+	description = _("{0}: {1} m² a visit, {2} visits a month").format(line["label"], line["quantity"], visits)
+	return make_line(line["item"], line["quantity"] * visits, line["rate"], description)
+
+
+def get_call_out_lines(package: dict) -> list[dict]:
+	"""The difference up to the minimum call-out, in whole cents at R0.01, so the quantity is a whole number."""
+	top_up = round((flt(package["perVisit"]) - sum(flt(line["amount"]) for line in package["lines"])) * 100)
+	if top_up <= 0:
+		return []
+	unit = pricing.get_selling_rate(offer_catalogue.CALL_OUT_ITEM)
+	if flt(unit, 2) != offer_catalogue.CALL_OUT_UNIT_PRICE:
+		frappe.throw(
+			_("Item {0} needs a Standard Selling price of R0.01 a unit.").format(
+				offer_catalogue.CALL_OUT_ITEM
+			),
+			PropertyNotPriced,
+		)
+	description = _("Minimum call-out top-up: R{0} a visit, {1} visits a month").format(
+		f"{top_up / 100:,.2f}", package["visitsPerMonth"]
+	)
+	return [make_line(offer_catalogue.CALL_OUT_ITEM, top_up * package["visitsPerMonth"], unit, description)]
+
+
+def get_add_on_line(add_on_id: str, add_ons: list[dict]) -> dict:
+	add_on = next((row for row in add_ons if row["id"] == add_on_id), None)
+	if not add_on:
+		frappe.throw(_("Add-on {0} has no price.").format(add_on_id), PropertyNotPriced)
+	if add_on["onceOff"]:
+		return make_line(add_on_id, 1, add_on["onceOff"], _("{0}, once-off").format(add_on["name"]))
+	return make_line(add_on_id, 1, add_on["perMonth"], _("{0}, a month").format(add_on["name"]))
+
+
+def make_quotation(address_name: str, package_id: str, frequency: str, add_ons: list[str]) -> str:
+	"""A Draft Quotation for staff to check and submit. The property is the shipping address, where the work is done."""
+	address = frappe.get_doc("Address", address_name)
+	address.check_permission("read")
+	if frequency not in FREQUENCIES:
+		frappe.throw(_("Choose weekly or fortnightly."))
+	customer = lead_customer.get_link(address, "Customer")
+	if not customer:
+		frappe.throw(_("Make the customer for {0} first.").format(address.name))
+	quotation = frappe.get_doc(
+		{
+			"doctype": "Quotation",
+			"quotation_to": "Customer",
+			"party_name": customer,
+			"order_type": "Sales",
+			"selling_price_list": pricing.PRICE_LIST,
+			"shipping_address_name": address.name,
+			"campaign": get_campaign(address),
+			"items": get_lines(address, package_id, frequency, add_ons),
+		}
+	)
+	quotation.insert()
+	return quotation.name
+
+
+def get_campaign(address) -> str | None:
+	"""The Campaign of the lead's latest offer request, from the note the offer flow wrote (spec 025)."""
+	lead = lead_customer.get_link(address, lead_customer.LEAD)
+	if not lead or not frappe.db.exists("DocType", "FCRM Note"):
+		return None
+	titles = frappe.get_all(
+		"FCRM Note",
+		filters={
+			"reference_doctype": lead_customer.LEAD,
+			"reference_docname": lead,
+			"title": ["like", "Offer: %"],
+		},
+		pluck="title",
+		order_by="creation desc",
+		limit=1,
+	)
+	return offers.find_campaign_name(titles[0].removeprefix("Offer: ")) if titles else None

@@ -4,12 +4,11 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-from portal.services import area_rates
+from portal.services import area_rates, pricing
 from portal.services.area_pricing import FREQUENCIES, SETTINGS, VISITS_PER_MONTH
 
 PACKAGE_GROUP = "Offer Packages"
 ADD_ON_GROUP = "Offer Add-ons"
-PRICE_LIST = area_rates.PRICE_LIST
 
 
 def get_packages(areas: dict, frequency: str) -> list[dict]:
@@ -85,7 +84,8 @@ def make_package(
 	if frequency == "Fortnightly":
 		weekly *= 1 + flt(settings.get("fortnightly_uplift_percent")) / 100
 	per_visit = max(weekly, flt(settings.get(f"{frequency.lower()}_minimum_per_visit")))
-	flat = area_rates.get_flat_monthly_price(flat_rows, flt(areas.get("Lawn"))) if flat_rows else 0
+	flat_row = area_rates.get_flat_monthly_row(flat_rows, flt(areas.get("Lawn"))) if flat_rows else None
+	flat = (flat_row or {}).get("rate") if flat_rows else 0
 	is_quote = flat is None or weekly <= 0 or has_missing_price
 	return {
 		"id": package["name"],
@@ -99,6 +99,8 @@ def make_package(
 		"measures": [{**line, "perVisit": flt(line["perVisit"], 2)} for line in lines],
 		"hasMonthlyExtra": bool(flat_rows),
 		"monthlyExtra": flt(flat, 2) if flat else 0,
+		# The flat monthly item for this lawn's size (GreenCare small, medium or large): the quote's line
+		"monthlyExtraItem": flat_row["item"] if flat_row and flat else None,
 		"perVisit": None if is_quote else flt(per_visit, 2),
 		"perMonth": None if is_quote else flt(per_visit * VISITS_PER_MONTH[frequency] + flat, 2),
 		"isQuote": is_quote,
@@ -119,24 +121,23 @@ def get_add_ons() -> list[dict]:
 		fields=["name", "item_name", "description"],
 	)
 	rows = area_rates.get_rate_rows()
-	return [
-		{
-			"id": item.name,
-			"name": item.item_name,
-			"description": item.description or "",
-			# An item with a slice is priced per m², so its Item Price is a rate and not a monthly price
-			"perMonth": None if get_add_on_rate(item.name, rows) else get_add_on_price(item.name),
-			"ratePerSquareMetre": get_add_on_rate(item.name, rows),
-		}
-		for item in items
-	]
+	return [get_add_on(item, rows) for item in items]
 
 
-def get_add_on_price(item_code: str) -> float | None:
-	price = frappe.db.get_value(
-		"Item Price", {"item_code": item_code, "price_list": PRICE_LIST, "selling": 1}, "price_list_rate"
-	)
-	return flt(price, 2) if flt(price) > 0 else None
+def get_add_on(item, rows: list[dict]) -> dict:
+	"""An item with a slice is priced per m², so its Item Price is a rate. Otherwise the item's unit says what the
+	price buys: a Month is paid every month, anything else once (the clean-up)."""
+	rate = get_add_on_rate(item.name, rows)
+	price = None if rate else flt(pricing.get_selling_rate(item.name), 2) or None
+	is_monthly = pricing.is_monthly(item.name)
+	return {
+		"id": item.name,
+		"name": item.item_name,
+		"description": item.description or "",
+		"perMonth": price if is_monthly else None,
+		"onceOff": None if is_monthly else price,
+		"ratePerSquareMetre": rate,
+	}
 
 
 def get_add_on_rate(item_code: str, rows: list[dict]) -> float | None:

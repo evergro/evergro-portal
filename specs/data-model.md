@@ -99,12 +99,12 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `CRM Lead Status` | Record `Waitlist` (type On Hold) | Record | A status, not a tag: CRM filters and groups by status | 027 |
 | `Address` | Linked to a `CRM Lead` through the standard `links` table | Record link | CRM Lead has no address or pin fields | 027 |
 | `Report` | **Waitlist by area**, **Properties by zone** | Script Reports | Reports, not fields | 027, 034 |
-| `Item`, `Item Price` | `CHG-CALLOUT` at R1.00 a unit | Records | The minimum call-out top-up as an invoice line priced by the list | 028 |
+| `Item`, `Item Price`, `UOM` | `CHG-CALLOUT` at R0.01 a unit (built); UOM `Month` for the monthly add-ons (built) | Records | The minimum call-out top-up as an invoice line priced by the list, in whole cents; a Month unit says an add-on's price is a month's | 028 |
 | `Subscription Plan` | One per priced item and frequency, Based On Price List | Records | Plans never hold money | 028 |
-| `Subscription` | `custom_quotation` | Link Quotation, read only | Subscription has no link to its quote; the follow-up Notifications must stop | 028 |
+| `Quotation` | `custom_subscription` | Link Subscription, read only, allow on submit | The follow-up Notifications read only the Quotation, and must stop once a subscription came from it (a condition cannot query, decisions #58) | 028 |
 | `Evergro Portal Settings` | `first_visit_lead_days` | Int, 2 | Days staff have to verify a drawing before a first visit | 028 |
 | `Subscription Plan Detail` | `custom_first_invoice_discount_percent` | Percent | Rewards and deals on the first invoice: the subscription's own discount is owned by the referral sync, and Pricing Rules and coupons skip subscription invoices | 029 |
-| `Customer Group` | `Residential` when missing | Record | Production's group for homes; dev lacks it | 029 |
+| `Customer Group` | `Residential` when missing (built by 028's Make customer) | Record | Production's group for homes; dev lacks it | 028, 029 |
 | `Item Group` | `Maintenance Services` when missing; the lawn slices, `SVC-PAVE` and `MAT-WASTE` move into it | Records | The standard visit group for referral discounts | 032 |
 | `Campaign` | **Refer a friend** | Record | The referral offer | 032 |
 | `Workspace`, `Module Onboarding`, `Onboarding Step` | **Evergro**, **Evergro setup** and eleven steps | Records | Standard onboarding | 031 |

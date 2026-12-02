@@ -246,6 +246,7 @@
     "perVisit",
     "perMonth",
     "monthlyExtra",
+    "monthlyExtraItem",
     "isQuote"
   ],
   "Offer": [
@@ -284,6 +285,7 @@
     "name",
     "description",
     "perMonth",
+    "onceOff",
     "ratePerSquareMetre",
     "isSuggested"
   ],

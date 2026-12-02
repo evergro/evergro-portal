@@ -54,7 +54,7 @@ Checklist (tick each in Progress, with the screenshot name):
 5. Open a lead's Address made by an offer request (from the customer journey below, or the seed): the map shows the drawing; tick **Verified by staff**; the map stays visible and read only (spec 030); a search still moves it.
 6. **Make customer** (a lead's Address), then **Make quotation**: Premium, weekly, poop scoop. The total equals the offer screen for the same drawing to the cent (spec 028).
 7. Submit the quote. Over R5,000 it asks for founder approval (spec 035).
-8. Open the quote link in a private window (customer side), accept it (spec 035). Back in Desk, the quote is followed up no more; a Subscription exists with `custom_quotation`.
+8. Open the quote link in a private window (customer side), accept it (spec 035). Back in Desk, the quote is followed up no more; a Subscription exists and the Quotation's `custom_subscription` names it.
 9. On the Subscription: **Create visits now**. Visits appear on Tuesdays; a visit's budget shows hours from the package lines (spec 028 Decision 12).
 10. **Properties by zone** lists the property; the zone map shows its pin (spec 034). Move it to a Thursday zone: later untouched visits move, the notice email is in the Email Queue.
 11. **Waitlist by area** shows any waiting people; drawing a zone over one makes a ToDo (spec 027).

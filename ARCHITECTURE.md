@@ -458,6 +458,7 @@ portal/
 │   │   ├── promo.py
 │   │   ├── referral.py
 │   │   ├── rollout.py
+│   │   ├── staff.py
 │   │   └── visit_schedule.py
 │   ├── config/
 │   │   └── __init__.py
@@ -531,6 +532,7 @@ portal/
 │   │   ├── front_image.py
 │   │   ├── home.py
 │   │   ├── lawn_shapes.py
+│   │   ├── lead_customer.py
 │   │   ├── member_offers.py
 │   │   ├── naming.py
 │   │   ├── notifications.py
@@ -544,10 +546,12 @@ portal/
 │   │   ├── password.py
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
+│   │   ├── pricing.py
 │   │   ├── profile.py
 │   │   ├── profile_picture.py
 │   │   ├── properties.py
 │   │   ├── property_location.py
+│   │   ├── property_quotation.py
 │   │   ├── quote_follow_up.py
 │   │   ├── referral_signup.py
 │   │   ├── referrals.py
@@ -595,10 +599,12 @@ portal/
 │   │   ├── test_patches.py
 │   │   ├── test_payments.py
 │   │   ├── test_photo_sync.py
+│   │   ├── test_pricing_reader.py
 │   │   ├── test_profile.py
 │   │   ├── test_profile_picture.py
 │   │   ├── test_properties.py
 │   │   ├── test_property_location.py
+│   │   ├── test_property_quotation.py
 │   │   ├── test_quote_follow_up.py
 │   │   ├── test_refer_friend.py
 │   │   ├── test_referrals.py

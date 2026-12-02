@@ -1,0 +1,112 @@
+"""One reader of a selling price (spec 028 Decision 3): the stock unit, the dates, and the once-off add-on."""
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, nowdate
+
+from portal.services import area_rates, offer_catalogue, offer_pricing, pricing
+from portal.tests.test_offer_pricing import get_package, use_notes_rates
+
+ITEM = "_Test Pricing Reader Item"
+
+
+def make_item(unit: str = "Nos") -> str:
+	"""One test item for each stock unit, since a unit an Item Price uses cannot change."""
+	offer_catalogue.make_uom(pricing.MONTH)
+	code = f"{ITEM} {unit}"
+	if not frappe.db.exists("Item", code):
+		frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": code,
+				"item_name": code,
+				"item_group": "Services",
+				"stock_uom": unit,
+				"is_stock_item": 0,
+			}
+		).insert(ignore_permissions=True)
+	frappe.db.delete("Item Price", {"item_code": code})
+	return code
+
+
+def add_price(code: str, rate: float, uom: str, **dates) -> None:
+	if not frappe.db.exists("UOM Conversion Detail", {"parent": code, "uom": uom}):
+		item = frappe.get_doc("Item", code)
+		item.append("uoms", {"uom": uom, "conversion_factor": 1})
+		item.save(ignore_permissions=True)
+	frappe.get_doc(
+		{
+			"doctype": "Item Price",
+			"item_code": code,
+			"price_list": pricing.PRICE_LIST,
+			"price_list_rate": rate,
+			"uom": uom,
+			"currency": "ZAR",
+			"selling": 1,
+			**dates,
+		}
+	).insert(ignore_permissions=True)
+
+
+class TestSellingRate(FrappeTestCase):
+	def test_the_price_in_the_stock_unit_wins_over_another_unit(self):
+		item = make_item(pricing.MONTH)
+		add_price(item, 0.58, "Square Meter", valid_from=add_days(nowdate(), -10))
+		add_price(item, 60, pricing.MONTH, valid_from=add_days(nowdate(), -20))
+		self.assertEqual(pricing.get_selling_rate(item), 60)
+
+	def test_no_price_in_the_stock_unit_is_no_price(self):
+		item = make_item(pricing.MONTH)
+		add_price(item, 0.58, "Square Meter")
+		self.assertIsNone(pricing.get_selling_rate(item))
+
+	def test_a_future_price_waits_for_its_date_and_an_ended_one_stops(self):
+		item = make_item()
+		add_price(item, 100, "Nos", valid_from=add_days(nowdate(), -30), valid_upto=add_days(nowdate(), 9))
+		add_price(item, 120, "Nos", valid_from=add_days(nowdate(), 10))
+		self.assertEqual(pricing.get_selling_rate(item), 100)
+		self.assertEqual(pricing.get_selling_rate(item, add_days(nowdate(), 10)), 120)
+		self.assertIsNone(pricing.get_selling_rate(item, add_days(nowdate(), -31)))
+
+
+class TestWholeSquareMetres(FrappeTestCase):
+	def setUp(self):
+		use_notes_rates()
+
+	def test_the_worked_example_is_unchanged(self):
+		areas = {"Lawn": 700, "Paving": 150, "Garden beds": 80}
+		self.assertEqual(get_package(areas, "PKG-ESSENTIAL")["perVisit"], 435)
+		self.assertEqual(get_package(areas, "PKG-STANDARD")["perVisit"], 479)
+		self.assertEqual(get_package(areas, "PKG-PREMIUM")["perMonth"], 2456)
+
+	def test_a_part_of_a_square_metre_rounds_to_the_nearest_whole_one(self):
+		lines = get_package({"Lawn": 150.6, "Paving": 0, "Garden beds": 0}, "PKG-ESSENTIAL")["lines"]
+		self.assertEqual([(line["item"], line["quantity"]) for line in lines], [("SVC-LAWN-SM", 151)])
+		self.assertEqual(area_rates.get_whole_area(150.4), 150)
+
+
+class TestAddOnPrices(FrappeTestCase):
+	"""Found on dev (spec 040): the clean-up read "R650 a month" though it is done once."""
+
+	def setUp(self):
+		use_notes_rates()
+
+	def test_the_clean_up_is_a_once_off_price(self):
+		add_ons = {row["id"]: row for row in offer_pricing.get_add_ons()}
+		self.assertEqual((add_ons["SRV-CLEANUP"]["onceOff"], add_ons["SRV-CLEANUP"]["perMonth"]), (650, None))
+
+	def test_a_monthly_add_on_is_a_price_a_month(self):
+		add_ons = {row["id"]: row for row in offer_pricing.get_add_ons()}
+		poop = add_ons["SRV-POOP-SCOOP-ADDON"]
+		self.assertEqual((poop["perMonth"], poop["onceOff"]), (250, None))
+
+	def test_the_seed_moves_an_unsold_monthly_add_on_from_nos_to_month_with_its_price(self):
+		code = "SRV-POOL-SKIM-ADDON"
+		frappe.db.set_value("Item Price", {"item_code": code}, "uom", "Nos")
+		item = frappe.get_doc("Item", code)
+		item.stock_uom = "Nos"
+		item.set("uoms", [])
+		item.save(ignore_permissions=True)
+		offer_catalogue.seed()
+		self.assertEqual(frappe.db.get_value("Item", code, "stock_uom"), pricing.MONTH)
+		self.assertEqual(pricing.get_selling_rate(code), 250)

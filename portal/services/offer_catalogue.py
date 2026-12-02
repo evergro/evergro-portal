@@ -3,7 +3,7 @@ each record is made only when missing, and an edit by staff is never overwritten
 
 import frappe
 
-from portal.services import area_rates, offer_questions, offers
+from portal.services import area_rates, offer_questions, offers, pricing
 
 SETTINGS = "Evergro Portal Settings"
 SERVICES = "Services"
@@ -30,12 +30,20 @@ ITEMS = [
 		"Nos",
 		None,
 	),
-	("SRV-POOP-SCOOP-ADDON", "Weekly Dog Poop Scoop - Monthly Add-On", "Nos", "Offer Add-ons"),
-	("SRV-POOL-SKIM-ADDON", "Weekly Pool Surface Skim - Monthly Add-On", "Nos", "Offer Add-ons"),
-	("SRV-BUNDLE-POOP-POOL-ADDON", "Poop Scoop and Pool Skim - Monthly Add-On", "Nos", "Offer Add-ons"),
-	("SRV-PAVE-WEED-ADDON", "Pavement Weed Control - Monthly Add-On", "Nos", "Offer Add-ons"),
+	("SRV-POOP-SCOOP-ADDON", "Weekly Dog Poop Scoop - Monthly Add-On", pricing.MONTH, "Offer Add-ons"),
+	("SRV-POOL-SKIM-ADDON", "Weekly Pool Surface Skim - Monthly Add-On", pricing.MONTH, "Offer Add-ons"),
+	(
+		"SRV-BUNDLE-POOP-POOL-ADDON",
+		"Poop Scoop and Pool Skim - Monthly Add-On",
+		pricing.MONTH,
+		"Offer Add-ons",
+	),
+	("SRV-PAVE-WEED-ADDON", "Pavement Weed Control - Monthly Add-On", pricing.MONTH, "Offer Add-ons"),
 	("SRV-CLEANUP", "Standard Yard Clean Up", "Nos", "Offer Add-ons"),
+	("CHG-CALLOUT", "Minimum call-out top-up", "Nos", None),
 ]
+# A monthly add-on's unit is Month, so its price reads as a month's price; the clean-up stays Nos, a once-off price
+MONTHLY_ADD_ONS = [code for code, _name, unit, _group in ITEMS if unit == pricing.MONTH]
 LAWN = ["SVC-LAWN-SM", "SVC-LAWN-MED", "SVC-LAWN-LG", "SVC-LAWN-XL"]
 GREENCARE = ["SVC-GREENCARE-SM", "SVC-GREENCARE-MED", "SVC-GREENCARE-LG"]
 ESSENTIAL = [*LAWN, "SVC-PAVE", "MAT-WASTE"]
@@ -69,6 +77,10 @@ RATES = [
 	("SVC-GREENCARE-LG", "Lawn", 600, 1200, 540, 1),
 ]
 CALL_OUT_MINIMUM = 250
+# The top-up to the minimum call-out is a line of whole cents, since a subscription's quantity is a whole number
+# (spec 028 Decision 8): a R169.20 top-up a visit is 16,920 units a visit at R0.01
+CALL_OUT_ITEM = "CHG-CALLOUT"
+CALL_OUT_UNIT_PRICE = 0.01
 # Prices already on production (read 2026-12-02): rand a month, once-off for the clean-up. Pool and poop prices were
 # thought unknown; production has them. Made only when the item has no price, so staff edits stay
 ADD_ON_PRICES = {
@@ -94,6 +106,8 @@ SPRING_DEALS = [
 def seed() -> None:
 	for group in ("Offer Packages", "Offer Add-ons"):
 		make_item_group(group)
+	make_uom(pricing.MONTH)
+	set_monthly_units()
 	for code, name, unit, group in ITEMS:
 		make_item(code, name, unit, group or SERVICES)
 	for weight, (code, name, tagline, children) in enumerate(PACKAGES, start=1):
@@ -104,7 +118,38 @@ def seed() -> None:
 	seed_item_prices()
 	seed_settings()
 	seed_add_on_prices()
+	make_item_price(CALL_OUT_ITEM, CALL_OUT_UNIT_PRICE)
 	seed_spring_special()
+
+
+def make_uom(name: str) -> None:
+	if not frappe.db.exists("UOM", name):
+		frappe.get_doc({"doctype": "UOM", "uom_name": name, "must_be_whole_number": 1}).insert()
+
+
+# Where an item has been sold; such an item keeps its unit, and the office changes it by hand (spec 038)
+SALES_ROWS = ("Quotation Item", "Sales Order Item", "Sales Invoice Item")
+
+
+def set_monthly_units() -> None:
+	"""An earlier seed made the monthly add-ons in Nos. One never sold moves to Month, with its prices in Nos."""
+	for code in MONTHLY_ADD_ONS:
+		unit = frappe.db.get_value("Item", code, "stock_uom")
+		if not unit or unit == pricing.MONTH or has_sales(code):
+			continue
+		# Prices first: ERPNext refuses to drop a unit an Item Price still uses
+		for price in frappe.get_all("Item Price", filters={"item_code": code, "uom": unit}, pluck="name"):
+			frappe.db.set_value("Item Price", price, "uom", pricing.MONTH)
+		item = frappe.get_doc("Item", code)
+		item.stock_uom = pricing.MONTH
+		item.set("uoms", [])
+		item.save()
+
+
+def has_sales(code: str) -> bool:
+	return any(frappe.db.exists(doctype, {"item_code": code}) for doctype in SALES_ROWS) or bool(
+		frappe.db.exists("Subscription Plan", {"item": code})
+	)
 
 
 def make_item_group(name: str) -> None:

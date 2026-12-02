@@ -6,7 +6,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
-from portal.services import area_rates, offer_catalogue, offer_pricing
+from portal.services import area_rates, offer_catalogue, offer_pricing, pricing
 
 SETTINGS = "Evergro Portal Settings"
 
@@ -80,15 +80,15 @@ class TestPriceList(FrappeTestCase):
 		).insert(ignore_permissions=True)
 
 	def test_the_rate_is_the_item_price_valid_today(self):
-		self.assertEqual(area_rates.get_rate("SVC-LAWN-SM"), 0.8)
+		self.assertEqual(pricing.get_selling_rate("SVC-LAWN-SM"), 0.8)
 		frappe.db.set_value(
 			"Item Price",
 			{"item_code": "SVC-LAWN-SM", "price_list": area_rates.PRICE_LIST},
 			{"valid_from": add_days(nowdate(), -100), "valid_upto": add_days(nowdate(), 29)},
 		)
 		self.add_price("SVC-LAWN-SM", 0.9, valid_from=add_days(nowdate(), 30))
-		self.assertEqual(area_rates.get_rate("SVC-LAWN-SM"), 0.8)
-		self.assertEqual(area_rates.get_rate("SVC-LAWN-SM", add_days(nowdate(), 31)), 0.9)
+		self.assertEqual(pricing.get_selling_rate("SVC-LAWN-SM"), 0.8)
+		self.assertEqual(pricing.get_selling_rate("SVC-LAWN-SM", add_days(nowdate(), 31)), 0.9)
 
 	def test_a_dated_increase_changes_the_price_on_its_day(self):
 		"""The old price ends the day before and the new one starts on the day, which is how staff enter 1 March."""
@@ -98,8 +98,8 @@ class TestPriceList(FrappeTestCase):
 			{"valid_from": add_days(nowdate(), -100), "valid_upto": add_days(nowdate(), -1)},
 		)
 		self.add_price("SVC-LAWN-SM", 1.0, valid_from=nowdate())
-		self.assertEqual(area_rates.get_rate("SVC-LAWN-SM"), 1.0)
-		self.assertEqual(area_rates.get_rate("SVC-LAWN-SM", add_days(nowdate(), -5)), 0.8)
+		self.assertEqual(pricing.get_selling_rate("SVC-LAWN-SM"), 1.0)
+		self.assertEqual(pricing.get_selling_rate("SVC-LAWN-SM", add_days(nowdate(), -5)), 0.8)
 		rows = [
 			row
 			for row in area_rates.get_rate_rows()
@@ -133,7 +133,7 @@ class TestPriceList(FrappeTestCase):
 		)
 		offer_catalogue.seed_item_prices()
 		offer_catalogue.seed_item_prices()
-		self.assertEqual(area_rates.get_rate("SVC-PAVE"), 0.2)
+		self.assertEqual(pricing.get_selling_rate("SVC-PAVE"), 0.2)
 		self.assertEqual(
 			frappe.db.count("Item Price", {"item_code": "SVC-PAVE", "price_list": area_rates.PRICE_LIST}), 1
 		)
@@ -145,10 +145,10 @@ class TestPriceList(FrappeTestCase):
 		frappe.db.sql("update `tabArea Rate Slice` set rate = 0.77 where item = 'SVC-BEDS'")
 		offer_catalogue.move_table_rates_to_item_prices()
 		offer_catalogue.seed_item_prices()
-		self.assertEqual(area_rates.get_rate("SVC-BEDS"), 0.77)
+		self.assertEqual(pricing.get_selling_rate("SVC-BEDS"), 0.77)
 		frappe.db.sql("update `tabArea Rate Slice` set rate = 0.99 where item = 'SVC-BEDS'")
 		offer_catalogue.move_table_rates_to_item_prices()
-		self.assertEqual(area_rates.get_rate("SVC-BEDS"), 0.77)
+		self.assertEqual(pricing.get_selling_rate("SVC-BEDS"), 0.77)
 
 
 class TestPackages(FrappeTestCase):
