@@ -8,9 +8,17 @@ import json
 
 import frappe
 from frappe.desk import desktop
+from frappe.utils import flt
+
+from portal.services import area_rates, offers, pricing
 
 ONBOARDING = "Evergro setup"
 COMPANY_WHATSAPP = "custom_whatsapp"
+COMPANY_TARGET_RATE = "custom_default_target_hourly_rate"
+SETTINGS = "Evergro Portal Settings"
+PACKAGES_GROUP = "Offer Packages"
+ADD_ONS_GROUP = "Offer Add-ons"
+PACKAGE_COUNT = 3
 
 
 def get_default_company() -> str | None:
@@ -44,10 +52,75 @@ def has_company_contacts() -> bool:
 	return bool(phone and whatsapp)
 
 
+def has_area_prices() -> bool:
+	"""Every slice item in the settings' Rates by size has a Standard Selling price valid today."""
+	rows = area_rates.get_rate_rows()
+	return bool(rows) and all(row["rate"] is not None for row in rows)
+
+
+def has_area_limits() -> bool:
+	has_rows = frappe.db.exists("Area Rate Slice", {"parent": SETTINGS, "parenttype": SETTINGS})
+	return bool(has_rows) and flt(frappe.db.get_single_value(SETTINGS, "weekly_minimum_per_visit")) > 0
+
+
+def has_packages() -> bool:
+	parents = frappe.get_all("Product Bundle", {"disabled": 0}, pluck="new_item_code")
+	in_group = frappe.db.count("Item", {"name": ["in", parents or [""]], "item_group": PACKAGES_GROUP})
+	return in_group >= PACKAGE_COUNT
+
+
+def has_add_on_prices() -> bool:
+	"""Every enabled add-on has a price in its stock unit (the one reader, spec 028)."""
+	add_ons = frappe.get_all("Item", {"item_group": ADD_ONS_GROUP, "disabled": 0}, pluck="name")
+	return bool(add_ons) and all(pricing.get_selling_rate(item) is not None for item in add_ons)
+
+
+def has_offer_questions() -> bool:
+	"""A running Campaign for new clients with at least one question."""
+	campaigns = frappe.get_all(
+		"Campaign",
+		{"custom_audience": "New clients"},
+		["name", "custom_start_date", "custom_end_date"],
+	)
+	return any(
+		offers.is_running(campaign)
+		and frappe.db.exists("Campaign Question", {"parent": campaign.name, "parenttype": "Campaign"})
+		for campaign in campaigns
+	)
+
+
+def has_follow_up_settings() -> bool:
+	agent, group = (
+		frappe.db.get_single_value(SETTINGS, "quote_follow_up_agent"),
+		frappe.db.get_single_value(SETTINGS, "referral_item_group"),
+	)
+	return bool(agent and group)
+
+
+def has_crews_and_target_rate() -> bool:
+	"""Every active zone has a crew, and the Company a target rate, so visits can be budgeted (spec 006)."""
+	crews = frappe.get_all("Route Zone", {"is_active": 1}, pluck="crew")
+	company = get_default_company()
+	rate = flt(frappe.db.get_value("Company", company, COMPANY_TARGET_RATE)) if company else 0
+	return bool(crews) and all(crews) and rate > 0
+
+
+def has_invited_customer() -> bool:
+	return bool(frappe.db.exists("Portal User", {"parenttype": "Customer"}))
+
+
 CHECKS = {
 	"Draw your Route Zones": has_route_zone,
 	"Check the map key": has_map_key,
 	"Add the company phone and WhatsApp": has_company_contacts,
+	"Set the area prices": has_area_prices,
+	"Check the area rate limits and minimums": has_area_limits,
+	"Check the packages": has_packages,
+	"Price the add-ons": has_add_on_prices,
+	"Write your offer questions": has_offer_questions,
+	"Choose who follows up": has_follow_up_settings,
+	"Set the crew and the target rate": has_crews_and_target_rate,
+	"Invite your customers": has_invited_customer,
 }
 
 

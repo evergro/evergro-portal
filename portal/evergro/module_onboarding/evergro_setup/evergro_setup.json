@@ -7,13 +7,13 @@
    "role": "System Manager"
   }
  ],
- "creation": "2026-12-02 18:00:00.000000",
+ "creation": "2026-12-02 20:00:00.000000",
  "docstatus": 0,
  "doctype": "Module Onboarding",
  "documentation_url": "",
  "idx": 0,
  "is_complete": 0,
- "modified": "2026-12-02 18:00:00.000000",
+ "modified": "2026-12-02 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro setup",
@@ -27,6 +27,30 @@
   },
   {
    "step": "Add the company phone and WhatsApp"
+  },
+  {
+   "step": "Set the area prices"
+  },
+  {
+   "step": "Check the area rate limits and minimums"
+  },
+  {
+   "step": "Check the packages"
+  },
+  {
+   "step": "Price the add-ons"
+  },
+  {
+   "step": "Write your offer questions"
+  },
+  {
+   "step": "Choose who follows up"
+  },
+  {
+   "step": "Set the crew and the target rate"
+  },
+  {
+   "step": "Invite your customers"
   }
  ],
  "subtitle": "Zones first, then prices, packages, offers and people.",

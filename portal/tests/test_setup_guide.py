@@ -127,3 +127,104 @@ class TestChecks(SetupGuideCase):
 			frappe.get_hooks("override_whitelisted_methods")["frappe.desk.desktop.update_onboarding_step"],
 			["portal.services.setup_guide.update_onboarding_step"],
 		)
+
+
+class TestOtherSteps(SetupGuideCase):
+	"""Each check of steps 4 to 11 both ways. A change is undone through a savepoint, so the test site keeps its data."""
+
+	def setUp(self):
+		super().setUp()
+		from portal.services import offer_catalogue
+
+		offer_catalogue.seed()
+		frappe.db.savepoint("setup_guide_test")
+
+	def tearDown(self):
+		frappe.db.rollback(save_point="setup_guide_test")
+		super().tearDown()
+
+	def test_a_slice_without_a_valid_price_clears_the_area_prices(self):
+		self.assertTrue(setup_guide.has_area_prices())
+		frappe.db.set_value(
+			"Item Price",
+			{"item_code": "SVC-LAWN-SM", "price_list": "Standard Selling"},
+			"valid_upto",
+			"2020-01-01",
+		)
+		self.assertFalse(setup_guide.has_area_prices())
+
+	def test_the_limits_need_rows_and_a_weekly_minimum(self):
+		frappe.db.set_single_value(setup_guide.SETTINGS, "weekly_minimum_per_visit", 250)
+		self.assertTrue(setup_guide.has_area_limits())
+		frappe.db.set_single_value(setup_guide.SETTINGS, "weekly_minimum_per_visit", 0)
+		self.assertFalse(setup_guide.has_area_limits())
+
+	def test_three_package_bundles_are_needed(self):
+		self.assertTrue(setup_guide.has_packages())
+		frappe.db.set_value("Product Bundle", {"new_item_code": "PKG-PREMIUM"}, "disabled", 1)
+		self.assertFalse(setup_guide.has_packages())
+
+	def test_an_add_on_without_a_price_clears_the_add_ons(self):
+		before = setup_guide.has_add_on_prices()
+		frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": "GUIDE-ADDON",
+				"item_group": setup_guide.ADD_ONS_GROUP,
+				"stock_uom": "Nos",
+				"is_stock_item": 0,
+			}
+		).insert()
+		self.assertFalse(setup_guide.has_add_on_prices())
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": "GUIDE-ADDON",
+				"price_list": "Standard Selling",
+				"price_list_rate": 100,
+			}
+		).insert()
+		self.assertEqual(setup_guide.has_add_on_prices(), before)
+
+	def test_a_running_new_clients_campaign_with_questions_is_needed(self):
+		from portal.tests.test_offer_flow import make_question
+		from portal.tests.test_offers import make_campaign
+
+		make_campaign(
+			"guide-questions", custom_questions=[make_question("goal", "tidy", "Set frequency", "Weekly")]
+		)
+		self.assertTrue(setup_guide.has_offer_questions())
+		with patch.object(setup_guide.offers, "is_running", return_value=False):
+			self.assertFalse(setup_guide.has_offer_questions())
+
+	def test_the_agent_and_the_group_are_both_needed(self):
+		frappe.db.set_single_value(setup_guide.SETTINGS, "quote_follow_up_agent", "Administrator")
+		frappe.db.set_single_value(setup_guide.SETTINGS, "referral_item_group", "Services")
+		self.assertTrue(setup_guide.has_follow_up_settings())
+		frappe.db.set_single_value(setup_guide.SETTINGS, "quote_follow_up_agent", None)
+		self.assertFalse(setup_guide.has_follow_up_settings())
+
+	def test_every_active_zone_needs_a_crew_and_the_company_a_target_rate(self):
+		zone = make_zone("Guide crew zone", SQUARE)
+		frappe.db.set_value("Company", self.company, setup_guide.COMPANY_TARGET_RATE, 200)
+		self.assertFalse(setup_guide.has_crews_and_target_rate())
+		crew = frappe.get_doc({"doctype": "Employee Group", "employee_group_name": "Guide crew"}).insert()
+		frappe.db.set_value("Route Zone", zone, "crew", crew.name)
+		self.assertTrue(setup_guide.has_crews_and_target_rate())
+		frappe.db.set_value("Company", self.company, setup_guide.COMPANY_TARGET_RATE, 0)
+		self.assertFalse(setup_guide.has_crews_and_target_rate())
+
+	def test_one_customer_with_a_login_is_enough(self):
+		make_customer_with_login("setup-guide-invited@example.com", "Invited Customer")
+		self.assertTrue(setup_guide.has_invited_customer())
+		frappe.db.delete("Portal User", {"parenttype": "Customer"})
+		self.assertFalse(setup_guide.has_invited_customer())
+
+	def test_saving_a_watched_record_refreshes_the_step(self):
+		frappe.db.set_single_value(setup_guide.SETTINGS, "weekly_minimum_per_visit", 0)
+		setup_guide.refresh()
+		self.assertFalse(step_is_complete("Check the area rate limits and minimums"))
+		settings = frappe.get_single(setup_guide.SETTINGS)
+		settings.weekly_minimum_per_visit = 250
+		settings.save()
+		self.assertTrue(step_is_complete("Check the area rate limits and minimums"))

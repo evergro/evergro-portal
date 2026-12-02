@@ -411,7 +411,16 @@ doc_events["Address"]["on_update"] = [
 ]
 
 # The setup guide's steps tick and clear as the records they watch change (spec 031 Decision 3)
-SETUP_GUIDE_DOCTYPES = ("Route Zone", "Company")
+SETUP_GUIDE_DOCTYPES = (
+	"Route Zone",
+	"Company",
+	"Item",
+	"Item Price",
+	"Product Bundle",
+	"Campaign",
+	"Evergro Portal Settings",
+	"Customer",
+)
 for doctype in SETUP_GUIDE_DOCTYPES:
 	events = doc_events.setdefault(doctype, {})
 	for event in ("on_update", "after_delete"):

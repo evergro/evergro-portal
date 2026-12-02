@@ -1,0 +1,23 @@
+{
+ "action": "Go to Page",
+ "action_label": "Open the crews",
+ "callback_message": "Make an Employee Group for each crew and set it as Crew on every active Route Zone. Then set Default target rate per man-hour on your Company.",
+ "callback_title": "Crews and target rate",
+ "creation": "2026-12-02 20:00:00.000000",
+ "description": "Visits are budgeted in hours from the target rate; a visit cannot be made without it.\n\nThis step ticks when every active Route Zone has a **Crew** and the Company has a **Default target rate per man-hour**.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "modified": "2026-12-02 20:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Set the crew and the target rate",
+ "owner": "Administrator",
+ "path": "app/employee-group",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Set the crew and the target rate",
+ "validate_action": 0
+}
