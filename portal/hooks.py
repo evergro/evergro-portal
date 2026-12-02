@@ -210,7 +210,11 @@ fixtures = [
 		],
 	},
 	# Evergro's words for the portal invite email (spec 017) and the campaign email staff copy (spec 024)
-	{"doctype": "Email Template", "filters": [["name", "in", ["Portal Invite", "Evergro Campaign Offer"]]]},
+	{
+		"doctype": "Email Template",
+		# Visit day change: a property moved to a zone with another weekday (spec 034)
+		"filters": [["name", "in", ["Portal Invite", "Evergro Campaign Offer", "Visit day change"]]],
+	},
 	# Customer emails on days 3, 7 and 14 of an Open quote (spec 020)
 	{"doctype": "Notification", "filters": [["name", "like", "Quote Follow-up Day%"]]},
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
@@ -415,6 +419,8 @@ doc_events["Address"]["on_update"] = [
 	"portal.services.drawing_check.ask_to_check",
 	# A sign-up's price is checked against the verified drawing (spec 029)
 	"portal.services.verified_price.check_verified_price",
+	# A move to a zone with another weekday moves the untouched visits after the notice date (spec 034)
+	"portal.services.zone_change.move_visits",
 ]
 
 # The setup guide's steps tick and clear as the records they watch change (spec 031 Decision 3)

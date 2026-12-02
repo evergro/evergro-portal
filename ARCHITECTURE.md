@@ -619,6 +619,7 @@ portal/
 │   │   ├── visit_schedule.py
 │   │   ├── visits.py
 │   │   ├── waitlist.py
+│   │   ├── zone_change.py
 │   │   └── zone_properties.py
 │   ├── templates/
 │   │   ├── emails/
@@ -691,6 +692,7 @@ portal/
 │   │   ├── test_visits_api.py
 │   │   ├── test_waitlist_report.py
 │   │   ├── test_walkthrough_seed.py
+│   │   ├── test_zone_change.py
 │   │   ├── utils.py
 │   │   ├── visit_utils.py
 │   │   └── walkthrough_seed.py
