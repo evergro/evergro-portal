@@ -53,7 +53,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 </script>
 
 <template>
-  <GuideShell wide :step="2" :steps="5">
+  <GuideShell wide>
     <template #back>
       <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/15" aria-label="Back" @click="back"><AppIcon name="back" :size="20" /></button>
     </template>
