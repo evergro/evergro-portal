@@ -502,6 +502,8 @@ def seed_lawn(customer: str = "") -> None:
 		"parent",
 		order_by="creation asc",
 	)
+	# Unlocked first: the verified lock refuses a new drawing in the same save that unticks it
+	frappe.db.set_value("Address", address, "custom_lawn_verified", 0)
 	doc = frappe.get_doc("Address", address)
 	# A lawn of about 120 m² around the pin: 12 m by 10 m
 	north, east = 0.000108, 0.000100
@@ -531,6 +533,8 @@ def seed_measure_demo(
 	"""The demo property with two grass shapes and a paving shape, for the measuring screenshots (spec 019, phase 4).
 	`shapes` is a JSON list of [type, north, east, height, width] in metres from the pin; empty draws nothing."""
 	address = get_demo_address()
+	# Unlocked first, as in seed_lawn: a verified drawing cannot change in a save
+	frappe.db.set_value("Address", address, "custom_lawn_verified", 0)
 	doc = frappe.get_doc("Address", address)
 	doc.custom_latitude, doc.custom_longitude = latitude, longitude
 	doc.custom_lawn_shapes = (
@@ -560,19 +564,29 @@ def make_rectangle(latitude, longitude, kind, north, east, height, width) -> dic
 	}
 
 
-VERIFIED_ADDRESS_TITLE = "E2E Verified Lawn"
+MAP_ADDRESS_TITLES = {1: "E2E Verified Lawn", 0: "E2E Unverified Lawn"}
 
 
 def seed_verified_address() -> str:
-	"""A verified Address at the demo park with grass and paving, linked to no customer, so no portal test sees it.
-	For the read-only map in Desk (spec 030). Returns its name."""
-	name = frappe.db.get_value("Address", {"address_title": VERIFIED_ADDRESS_TITLE})
+	"""A verified Address with a drawing, for the read-only map in Desk (spec 030). Returns its name."""
+	return make_map_address(verified=1)
+
+
+def seed_map_addresses() -> dict:
+	"""A verified and an unverified Address with a drawing, for the every-map search test (spec 030)."""
+	return {"verified": make_map_address(verified=1), "unverified": make_map_address(verified=0)}
+
+
+def make_map_address(verified: int) -> str:
+	"""An Address at the demo park with grass and paving, linked to no customer, so no portal test sees it."""
+	title = MAP_ADDRESS_TITLES[verified]
+	name = frappe.db.get_value("Address", {"address_title": title})
 	if not name:
 		name = (
 			frappe.get_doc(
 				{
 					"doctype": "Address",
-					"address_title": VERIFIED_ADDRESS_TITLE,
+					"address_title": title,
 					"address_type": "Other",
 					"address_line1": "Zoo Lake Park",
 					"city": "Johannesburg",
@@ -598,7 +612,7 @@ def seed_verified_address() -> str:
 			"custom_lawn_shapes": json.dumps(shapes),
 			"custom_lawn_area": totals["grass"],
 			"custom_paving_area": totals["paving"],
-			"custom_lawn_verified": 1,
+			"custom_lawn_verified": verified,
 		},
 	)
 	frappe.db.commit()

@@ -37,6 +37,7 @@ async function mount(frm: any, wrapper: HTMLElement, { isReadOnly = false } = {}
 		search,
 		placeholder: __("Search for an address"),
 		onPlace: (place) => editor!.goTo(place.location, place.viewport),
+		translate: __,
 		onNotFound: () => frappe.show_alert({ message: __("No address found"), indicator: "orange" }),
 	});
 	render(wrapper, editor.getState(), frm, editor);

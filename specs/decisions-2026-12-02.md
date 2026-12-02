@@ -110,6 +110,8 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 43 | The read-only map in Desk has **−** and **+** zoom buttons as well as the scroll wheel | Spec 030 D1 asks for zoom; the map has no Google controls (spec 019), and staff on a phone or a trackpad need a button | 030 Phase 1, `lawn_measure.bundle.ts` | Remove the two buttons |
 | 44 | A search on the Route Zone map shows the place at its own size but never closer than zoom 16 | Places Text Search often returns one building with a tiny viewport; a zone is drawn at suburb scale | 030 Phase 2, `route_zone_map.bundle.ts` `SEARCH_MAXIMUM_ZOOM` | Change the constant |
 | 45 | The Desk maps (map key, zone outlines) are open to Sales User, Sales Manager and System Manager | Sales Manager is the role that writes Route Zones; before, a Sales Manager without Sales User got no map key | 030 Phase 2, `property_location.DESK_MAP_ROLES` | Edit the set |
+| 46 | A refused search writes one console line per refused service (Places API (New), Geocoding API), at most two | When only Places is refused, search still works through geocoding but the key should still be fixed; one line per service names the exact API | 030 D5, `places.ts` | Log only when both are refused |
+| 47 | The customer's verified map (**Your measurement**) shows the address search too; it only moves the view | Spec 030 D3 says every map has search, and D2 says a read-only search changes nothing | 030 Phase 3, `MeasureView.vue` | Put back `v-if="!isVerified"` on the search |
 
 ## Grill
 

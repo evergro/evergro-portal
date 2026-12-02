@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
         <AppIcon name="close" :size="22" />
       </router-link>
       <h1 class="min-w-0 flex-1 truncate text-base font-extrabold text-primary md:flex-none md:text-lg">{{ isVerified ? "Your measurement" : "Measure your lawn" }}</h1>
-      <div v-if="!isVerified" class="order-last w-full md:order-none md:ml-auto md:max-w-md">
+      <div class="order-last w-full md:order-none md:ml-auto md:max-w-md">
         <PlaceSearchBox :search="search" @found="goTo" />
       </div>
     </header>

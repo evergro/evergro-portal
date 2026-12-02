@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from "vue";
 import AppIcon from "@/components/AppIcon.vue";
-import type { FoundPlace, PlaceSearch, PlaceSuggestion } from "@/services/measure/places";
+import { SEARCH_UNAVAILABLE, type FoundPlace, type PlaceSearch, type PlaceSuggestion } from "@/services/measure/places";
 
 // Find an address to jump the map to. Suggestions come from Google Places; Enter with no suggestion picked looks the text up.
 const props = defineProps<{ search: PlaceSearch | null }>();
@@ -28,7 +28,8 @@ async function pick(suggestion?: PlaceSuggestion) {
   suggestions.value = [];
   const place = chosen ? await props.search.getPlace(chosen) : await props.search.findPlace(text.value);
   if (!place) {
-    message.value = "We could not find that address. Try the street and suburb.";
+    // When Google refuses search, the map still works: the customer moves it by hand
+    message.value = props.search.isAvailable ? "We could not find that address. Try the street and suburb." : SEARCH_UNAVAILABLE;
     return;
   }
   if (chosen) text.value = chosen.text;
@@ -81,6 +82,6 @@ onBeforeUnmount(() => window.clearTimeout(timer));
         {{ suggestion.text }}
       </li>
     </ul>
-    <p v-if="message" class="absolute inset-x-0 top-full z-20 mt-1 rounded-xl bg-white px-4 py-3 text-sm text-primary shadow-xl" role="status">{{ message }}</p>
+    <p v-if="message" data-testid="measure-search-message" class="absolute inset-x-0 top-full z-20 mt-1 rounded-xl bg-white px-4 py-3 text-sm text-primary shadow-xl" role="status">{{ message }}</p>
   </div>
 </template>

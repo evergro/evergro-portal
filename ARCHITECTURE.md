@@ -314,6 +314,7 @@ portal/
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   ├── home.spec.ts
+│   │   ├── maps-have-search.spec.ts
 │   │   ├── notifications.spec.ts
 │   │   ├── offer-flow.spec.ts
 │   │   ├── offer.spec.ts

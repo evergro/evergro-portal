@@ -1,4 +1,4 @@
-import type { FoundPlace, PlaceSearch } from "./places";
+import { SEARCH_UNAVAILABLE, type FoundPlace, type PlaceSearch } from "./places";
 
 // The place search box on the Desk maps (Address and Route Zone), in plain DOM with Desk's Bootstrap classes.
 // The portal draws the same search with the Vue `PlaceSearchBox`; both use `PlaceSearch`.
@@ -8,15 +8,19 @@ export type DeskSearchOptions = {
   placeholder: string;
   onPlace: (place: FoundPlace) => void;
   onNotFound: () => void;
+  // Desk's __(), so the refused-search line is translated like the rest of the form
+  translate?: (text: string) => string;
   // How long typing must pause before suggestions are asked for, in milliseconds
   delay?: number;
 };
 
 export function mountDeskSearch(container: HTMLElement, options: DeskSearchOptions) {
   container.classList.add("pm-search-box");
-  container.innerHTML = `<input class="form-control pm-search" type="search" autocomplete="off"><div class="pm-suggestions dropdown-menu"></div>`;
+  container.innerHTML = `<input class="form-control pm-search" type="search" autocomplete="off"><div class="pm-suggestions dropdown-menu"></div><p class="pm-search-message text-muted small" role="status" hidden></p>`;
   const input = container.querySelector("input") as HTMLInputElement;
   const list = container.querySelector(".pm-suggestions") as HTMLElement;
+  const message = container.querySelector(".pm-search-message") as HTMLElement;
+  message.textContent = (options.translate ?? ((text) => text))(SEARCH_UNAVAILABLE);
   input.placeholder = options.placeholder;
   input.setAttribute("aria-label", options.placeholder);
   let timer = 0;
@@ -36,8 +40,9 @@ export function mountDeskSearch(container: HTMLElement, options: DeskSearchOptio
     window.clearTimeout(timer);
     list.innerHTML = "";
     const place = await options.search.findPlace(input.value);
+    message.hidden = options.search.isAvailable;
     if (place) options.onPlace(place);
-    else options.onNotFound();
+    else if (options.search.isAvailable) options.onNotFound();
   });
 }
 

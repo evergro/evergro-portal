@@ -17,6 +17,18 @@ const pause = () => new Promise((resolve) => setTimeout(resolve, 5));
 afterEach(() => vi.restoreAllMocks());
 
 describe("the Desk search box", () => {
+  it("says search is not available when Google refuses it, and raises no not-found alert", async () => {
+    const { container, input, onNotFound } = mount({ findPlace: vi.fn().mockResolvedValue(null), isAvailable: false });
+    const message = container.querySelector(".pm-search-message") as HTMLElement;
+    expect(message.hidden).toBe(true);
+    input.value = "Sky City";
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    await pause();
+    expect(message.hidden).toBe(false);
+    expect(message.textContent).toBe("Search is not available right now");
+    expect(onNotFound).not.toHaveBeenCalled();
+  });
+
   it("is labelled with its placeholder", () => {
     const { input } = mount({});
     expect(input.placeholder).toBe("Search for a place");
@@ -40,7 +52,7 @@ describe("the Desk search box", () => {
 
   it("closes the list when the box loses focus, and Enter stops suggestions still on their way", async () => {
     const getSuggestions = vi.fn().mockResolvedValue([{ text: "Heidelberg, Gauteng", prediction: {} }]);
-    const { container, input } = mount({ getSuggestions, findPlace: vi.fn().mockResolvedValue(null) });
+    const { container, input } = mount({ getSuggestions, findPlace: vi.fn().mockResolvedValue(null), isAvailable: true });
     input.value = "Heidel";
     input.dispatchEvent(new Event("input"));
     await pause();
@@ -54,7 +66,7 @@ describe("the Desk search box", () => {
 
   it("finds the typed text on Enter, and says so when nothing is found", async () => {
     const findPlace = vi.fn().mockResolvedValueOnce(FOUND).mockResolvedValueOnce(null);
-    const { input, onPlace, onNotFound } = mount({ findPlace });
+    const { input, onPlace, onNotFound } = mount({ findPlace, isAvailable: true });
     input.value = "Sky City";
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
     await pause();

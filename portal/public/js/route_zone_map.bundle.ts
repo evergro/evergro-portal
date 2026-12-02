@@ -48,6 +48,7 @@ async function mount(frm: any, wrapper: HTMLElement) {
 		search: new PlaceSearch(maps),
 		placeholder: __("Search for a suburb or place"),
 		onPlace: (place) => editor!.showPlace(place.location, place.viewport, SEARCH_MAXIMUM_ZOOM),
+		translate: __,
 		onNotFound: () => frappe.show_alert({ message: __("No place found"), indicator: "orange" }),
 	});
 	render(wrapper, editor.getState(), frm, editor);

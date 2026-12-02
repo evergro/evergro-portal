@@ -64,11 +64,11 @@ On a laptop the keys work too: **Enter** finishes a shape, **Backspace** takes t
 
 <img src="../images/guides/measure-laptop-light.webp" alt="Measuring full screen on a laptop: the address search at the top right, two grass shapes and a paving shape on the satellite map, and a floating toolbar with the Grass and Paving totals, Undo, Finish, Delete, the keys Enter, Backspace and Esc, and Save">
 
-Once staff have checked the measurement it is locked. The card says **Verified by Evergro** and **View** opens the map read only with "Verified by Evergro. Contact us to change it."
+Once staff have checked the measurement it is locked. The card says **Verified by Evergro** and **View** opens the map read only with "Verified by Evergro. Contact us to change it." The address search still moves the map, so you can look around; it never changes the drawing.
 
-<img src="../images/guides/measure-verified-phone-light.webp" alt="A verified measurement on a phone: the shapes on the satellite map with their areas, the Grass and Paving totals, and the note Verified by Evergro. Contact us to change it.">
+<img src="../images/guides/measure-verified-phone-light.webp" alt="A verified measurement on a phone: Your measurement with the address search, the shapes on the satellite map with their areas, the Grass and Paving totals, and the note Verified by Evergro. Contact us to change it.">
 
-> **Note:** If the map does not load, the screen says **The map could not load. Please try again.** If Google refuses the site's key it says **The map is not available right now. Please contact us.**, and the browser console names the Google Cloud setting to check (the key's website restrictions, and Maps JavaScript API, Places API (New) and Geocoding API).
+> **Note:** If the map does not load, the screen says **The map could not load. Please try again.** If Google refuses the site's key it says **The map is not available right now. Please contact us.**, and the browser console names the Google Cloud setting to check (the key's website restrictions, and Maps JavaScript API, Places API (New) and Geocoding API). When only the search is refused, the map still works and the search says **Search is not available right now**: move the map by hand.
 
 More than the limit in **Evergro Portal Settings** (**Largest lawn**, 5,000 m² to start) of grass or of paving is refused.
 

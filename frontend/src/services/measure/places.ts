@@ -3,14 +3,24 @@ import type { LatLngLiteral } from "./shapes";
 export type PlaceSuggestion = { text: string; prediction: any };
 export type FoundPlace = { location: LatLngLiteral; viewport: any | null };
 
+// What every search box says when Google refuses both Places and Geocoding (spec 030 Decision 5)
+export const SEARCH_UNAVAILABLE = "Search is not available right now";
+
 // Address search, biased to South Africa. Uses Places API (New); the legacy Autocomplete widget is closed to new keys.
 // When Places is not enabled on the key, suggestions are empty and findPlace geocodes the typed text instead.
 // Google Cloud needs Maps JavaScript API, Places API (New) and Geocoding API enabled on the key.
+// A refusal is written to the console once per service, naming the API to enable; the map itself keeps working.
 export class PlaceSearch {
   private session: any = null;
   private isPlacesAvailable = true;
+  private isGeocodingAvailable = true;
 
   constructor(private maps: any) {}
+
+  // False once Google has refused both services: no search can work until the key is fixed
+  get isAvailable(): boolean {
+    return this.isPlacesAvailable || this.isGeocodingAvailable;
+  }
 
   async getSuggestions(input: string): Promise<PlaceSuggestion[]> {
     const places = this.maps.places;
@@ -19,9 +29,8 @@ export class PlaceSearch {
     try {
       const { suggestions } = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({ input, includedRegionCodes: ["za"], sessionToken: this.session });
       return suggestions.filter((item: any) => item.placePrediction).map((item: any) => ({ text: item.placePrediction.text.toString(), prediction: item.placePrediction }));
-    } catch (failure) {
-      console.error("Places autocomplete is not available: enable Places API (New) on the Google Maps key. Falling back to geocoding.", failure);
-      this.isPlacesAvailable = false;
+    } catch {
+      this.refusePlaces();
       return [];
     }
   }
@@ -47,18 +56,31 @@ export class PlaceSearch {
       const { places } = await Place.searchByText({ textQuery: text, fields: ["location", "viewport"], region: "za", maxResultCount: 1 });
       const place = places?.[0];
       return place?.location ? { location: place.location.toJSON(), viewport: place.viewport ?? null } : null;
-    } catch (failure) {
-      console.error("Places text search is not available: enable Places API (New) on the Google Maps key.", failure);
+    } catch {
+      this.refusePlaces();
       return null;
     }
   }
 
   private async geocode(text: string): Promise<FoundPlace | null> {
-    const answer = await new this.maps.Geocoder().geocode({ address: text, region: "za", componentRestrictions: { country: "za" } }).catch((failure: unknown) => {
-      console.error("Geocoding is not available: enable Geocoding API on the Google Maps key.", failure);
+    if (!this.isGeocodingAvailable) return null;
+    const answer = await new this.maps.Geocoder().geocode({ address: text, region: "za", componentRestrictions: { country: "za" } }).catch((failure: any) => {
+      // Google rejects "nothing found" too; only a real refusal turns geocoding off
+      if (!String(failure?.code ?? failure?.message).includes("ZERO_RESULTS")) this.refuseGeocoding();
       return null;
     });
     const result = answer?.results?.[0];
     return result ? { location: result.geometry.location.toJSON(), viewport: result.geometry.viewport ?? null } : null;
+  }
+
+  private refusePlaces() {
+    if (!this.isPlacesAvailable) return;
+    this.isPlacesAvailable = false;
+    console.error("Google refused Places: enable Places API (New) on the Google Maps key in Google Cloud. Search falls back to the Geocoding API.");
+  }
+
+  private refuseGeocoding() {
+    this.isGeocodingAvailable = false;
+    console.error("Google refused geocoding: enable Geocoding API on the Google Maps key in Google Cloud.");
   }
 }
