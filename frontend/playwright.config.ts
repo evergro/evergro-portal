@@ -13,5 +13,7 @@ export default defineConfig({
   testDir: './e2e',
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://evergro.local:8000',
+    // Scrollbars stay visible in headless Chromium, so a white scrollbar strip on a page can be seen and tested
+    launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
   },
 })

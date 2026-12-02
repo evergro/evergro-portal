@@ -112,7 +112,7 @@ onBeforeUnmount(() => {
       <div ref="mapElement" data-testid="measure-map" class="absolute inset-0 bg-primary-soft" />
       <template v-if="state && !isVerified">
         <!-- The crosshair: the spot Add point uses. It never takes a tap. -->
-        <div class="pointer-events-none absolute top-1/2 left-1/2 z-[1] size-11 -translate-x-1/2 -translate-y-1/2" data-testid="measure-crosshair" aria-hidden="true">
+        <div v-if="state.isCrosshairShown" class="pointer-events-none absolute top-1/2 left-1/2 z-[1] size-11 -translate-x-1/2 -translate-y-1/2" data-testid="measure-crosshair" aria-hidden="true">
           <span class="absolute inset-0 rounded-full border-[3px] border-white shadow-[0_0_0_1.5px_rgb(7_59_36/0.55),inset_0_0_0_1.5px_rgb(7_59_36/0.55)]" />
           <span class="absolute top-1/2 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_0_2px_rgb(7_59_36/0.8)]" />
         </div>

@@ -57,3 +57,9 @@ export function usePromoFlow() {
   }
   return { state, reset }
 }
+
+// One progress bar for the whole journey from the address on. A stage plus how far through it (0 to 1) gives a position
+// between 0 and 1, so the bar keeps moving smoothly from step to step and inside the list of questions.
+const STAGES = ["address", "questions", "measure", "plan", "details", "done"] as const
+export type Stage = (typeof STAGES)[number]
+export const getJourneyProgress = (stage: Stage, fraction = 0): number => (STAGES.indexOf(stage) + fraction) / (STAGES.length - 1)

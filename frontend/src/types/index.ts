@@ -316,8 +316,6 @@ export interface Offer {
   terms?: string;
   termsVersion?: string | null;
   rewardLabel?: string | null;
-  // The packages in the order they climb, each with what it holds
-  packages?: OfferPackage[];
   endsOn?: string | null;
 }
 

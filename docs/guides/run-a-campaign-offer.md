@@ -16,9 +16,13 @@ Staff set up an offer on an ERPNext **Campaign**. It gets its own public page, `
 
 Before **Starts on**, after **Ends on**, or for an address that does not exist, the visitor lands on the standard page (`/offer/standard`) instead.
 
-A Campaign with a **Hero image** shows it clean beside the offer (no tint or text over it) with the three packages as small chips under the offer text. Without one, the packages show in a panel on a laptop.
+A Campaign with a **Hero image** shows it clean beside the offer, with no tint or text over it. Without one, a laptop shows a clean brand panel of mowing stripes. The landing page never shows the packages; they come after the visitor has answered the questions and drawn the lawn.
 
 ![The offer page with a hero image on a phone: the image, the headline, the reward, three package chips and one button](../images/guides/offer-hero-phone-small-light.webp)
+
+An offer for **Existing clients** shows a guest only "Log in to see this offer".
+
+![The members-only page on a phone: Log in to see this offer and a Log in button](../images/guides/offer-members-phone-small-light.webp)
 
 The **Support** menu in the header has the same **Call us** and **WhatsApp us** options as the portal's Support tab.
 

@@ -66,7 +66,6 @@ def get_offer(slug: str) -> dict:
 		"termsVersion": get_terms_version(campaign.custom_terms),
 		# The standard page is the business's own prices: no reward and no dates, whatever the Campaign holds
 		"rewardLabel": None if slug == STANDARD_SLUG else get_campaign_reward_label(campaign),
-		"packages": get_packages(),
 		"endsOn": str(campaign.custom_end_date)
 		if campaign.custom_end_date and slug != STANDARD_SLUG
 		else None,
@@ -76,13 +75,6 @@ def get_offer(slug: str) -> dict:
 def is_live_page(slug: str) -> bool:
 	"""Whether /offer/<slug> shows a page. Unknown, ended, future and draft addresses all answer no, and the visitor lands on standard."""
 	return bool(get_offer(slug)["isActive"])
-
-
-def get_packages() -> list[dict]:
-	"""The packages in the order they climb, so the page shows what every plan holds before any price."""
-	from portal.services.offer_pricing import get_package_items
-
-	return [{"name": row.item_name, "summary": row.description or ""} for row in get_package_items()]
 
 
 def is_running(campaign) -> bool:

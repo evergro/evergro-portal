@@ -116,3 +116,15 @@ An ended, not started, draft or unknown offer address no longer shows "ended". T
 - [Run a campaign offer](run-a-campaign-offer.md)
 - [Set up route zones](set-up-route-zones.md)
 - [Set up a property](set-up-a-property.md)
+
+## 9. How the steps behave
+
+Every step from the address on uses one shell: Back, one slim progress bar for the whole journey (it moves with each answer), and Close. The page never scrolls. A step that is really long (the plan and the details with their terms) scrolls only inside its own area. After every choice the visitor sees a reply or "Got it" for about a second, and a spinner shows for at least a moment while the price or the request is worked out. Nothing jumps ahead before it has been seen.
+
+![The plan step on a phone with the one progress bar, the Essential package and a Continue button that stays at the bottom](../images/guides/offer-plan-phone-light.webp)
+
+On the measure step, a mouse clicks each corner of the lawn and shows a dotted line from the last corner to the cursor, and a dotted closing line back to the first corner from three points. **Move pin** then means "click the new pin position". On a touch screen a crosshair sits in the middle of the map, you move the map under it and tap **Add point**; while the pin is being moved the crosshair is hidden and the pin sits in the middle of the map until you tap **Done**.
+
+## 10. Measuring is locked once verified
+
+When **Verified by staff** is ticked on an Address, nobody can change the lawn, paving or beds or their shapes: not the customer, and not staff in Desk (the fields are read only and the server refuses the save). To change them, a staff member unticks **Verified by staff** and saves, then the customer or staff edit, and staff tick it again.

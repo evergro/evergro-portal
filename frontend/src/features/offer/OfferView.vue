@@ -34,7 +34,7 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
 
 <template>
   <div class="relative flex h-dvh flex-col overflow-hidden bg-primary text-white" data-testid="offer">
-    <header class="safe-top relative z-10 shrink-0">
+    <header class="safe-top relative z-30 shrink-0">
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:h-20 md:px-8">
         <router-link to="/" aria-label="Evergro home"><BrandLogo on="dark" /></router-link>
         <SupportMenu dark />
@@ -44,19 +44,13 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
     <main class="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col justify-center px-4 md:px-8">
       <p v-if="offer.loading && !offer.data" class="text-white/70">Loading the offer…</p>
 
-      <div v-else-if="isPublic && offer.data" class="grid items-center gap-8 md:gap-12" :class="hasHero || !offer.data.packages?.length ? 'md:grid-cols-2' : 'md:grid-cols-[1.1fr_0.9fr]'">
+      <div v-else-if="isPublic && offer.data" class="grid items-center gap-8 md:grid-cols-2 md:gap-12">
         <div class="flex min-w-0 flex-col items-start gap-4">
           <img v-if="hasHero" :src="offer.data.heroImage!" alt="" class="h-[13dvh] w-full rounded-2xl object-[50%_30%] object-cover md:hidden" data-testid="offer-hero-mobile" />
           <p :class="pill"><AppIcon name="leaf" :size="15" />{{ offer.data.name }}</p>
           <h1 :class="headlineClass">{{ offer.data.headline }}</h1>
           <p v-if="offer.data.rewardLabel" class="inline-block rounded-2xl bg-accent px-5 py-2 text-[clamp(1.5rem,6.5vw,2.75rem)] leading-none font-black text-primary" data-testid="offer-reward">{{ offer.data.rewardLabel }}</p>
           <p v-if="offer.data.offerText" :class="[bodyClass, 'line-clamp-3']">{{ offer.data.offerText }}</p>
-          <ul v-if="hasHero && offer.data.packages?.length" class="flex flex-wrap gap-2" aria-label="Packages" data-testid="offer-package-chips">
-            <li v-for="item in offer.data.packages" :key="item.name" class="rounded-full bg-white/10 px-3 py-1 text-sm font-bold ring-1 ring-white/15">{{ item.name }}</li>
-          </ul>
-          <ul v-else-if="offer.data.packages?.length" class="flex flex-wrap gap-2 md:hidden" aria-label="Packages">
-            <li v-for="item in offer.data.packages" :key="item.name" class="rounded-full bg-white/10 px-3 py-1 text-sm font-bold ring-1 ring-white/15">{{ item.name }}</li>
-          </ul>
           <div class="mt-4 flex w-full flex-col items-stretch gap-2 md:items-start">
             <router-link :to="`/offer/${offer.data.slug}/address`" data-testid="offer-cta" :class="buttonClass">{{ offer.data.callToAction }}<AppIcon name="arrow" :size="18" /></router-link>
             <p class="flex flex-wrap items-center justify-center gap-x-4 text-sm text-white/70 md:justify-start" data-testid="offer-info">
@@ -69,19 +63,9 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
 
         <!-- A hero image is shown clean: no opacity, tint, gradient or text over it -->
         <img v-if="hasHero" :src="offer.data.heroImage!" alt="" class="hidden max-h-[60dvh] w-full rounded-[2rem] object-cover md:block" data-testid="offer-hero" />
-        <div v-else-if="offer.data.packages?.length" class="hidden md:block" data-testid="offer-packages">
-          <div class="rounded-[2.5rem] rounded-tl-[6rem] border-4 border-white/15 bg-white/[0.06] p-8 shadow-2xl shadow-black/30">
-            <p class="text-lg font-black text-accent">Pick the care that fits your lawn</p>
-            <ol class="mt-4 space-y-3">
-              <li v-for="(item, index) in offer.data.packages" :key="item.name" class="rounded-2xl bg-primary/70 p-4 ring-1 ring-white/10">
-                <div class="flex items-center gap-3">
-                  <span class="h-2 rounded-full bg-accent" :style="{ width: `${2.5 + index * 1.75}rem` }" aria-hidden="true" />
-                  <h2 class="text-xl font-black">{{ item.name }}</h2>
-                </div>
-                <p class="mt-1.5 text-sm leading-5 text-white/75">{{ item.summary }}</p>
-              </li>
-            </ol>
-          </div>
+        <!-- With no hero image: a clean brand panel, never the packages. Mowing stripes, because this is a lawn company -->
+        <div v-else class="mowing-panel relative hidden aspect-[4/3] max-h-[60dvh] w-full place-items-center rounded-[2rem] md:grid" data-testid="offer-brand-panel" aria-hidden="true">
+          <span class="grid size-28 place-items-center rounded-full bg-accent text-primary shadow-xl shadow-black/30"><AppIcon name="leaf" :size="52" /></span>
         </div>
       </div>
 
@@ -115,6 +99,10 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
 </template>
 
 <style scoped>
+.mowing-panel {
+  background: repeating-linear-gradient(90deg, #0f5c3a 0 3.5rem, #0b4a2e 3.5rem 7rem);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.12);
+}
 .terms :deep(h3) { margin-top: 1rem; font-weight: 800; color: var(--color-primary); }
 .terms :deep(p) { margin-top: 0.25rem; }
 </style>

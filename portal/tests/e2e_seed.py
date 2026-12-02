@@ -756,7 +756,24 @@ def seed_hero_offer():
 		}
 	)
 	doc.save(ignore_permissions=True)
+	seed_members_offer()
 	frappe.db.commit()
+
+
+def seed_members_offer():
+	"""A running offer for existing clients, which a guest sees only as Log in (spec 025)."""
+	name = frappe.db.get_value("Campaign", {"custom_slug": "e2e-members-offer"})
+	doc = frappe.get_doc("Campaign", name) if name else frappe.new_doc("Campaign")
+	doc.update(
+		{
+			"campaign_name": "E2E members offer",
+			"naming_series": "SAL-CAM-.YYYY.-",
+			"custom_slug": "e2e-members-offer",
+			"custom_audience": "Existing clients",
+			"custom_headline": "For our customers",
+		}
+	)
+	doc.save(ignore_permissions=True)
 
 
 def seed_offer_flow():

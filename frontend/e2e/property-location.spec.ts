@@ -169,6 +169,21 @@ test('After grass, Paving stays chosen even when a click lands on the grass', as
   await expect(page.getByTestId('measure-total-paving')).not.toHaveText('0 m²')
 })
 
+// A mouse has no crosshair: a click adds a corner, and Move pin means the next click is the new pin position
+test('With a mouse a click adds a point and Move pin waits for a click', async ({ page }) => {
+  seed('clear_lawn')
+  const tap = await openMeasuring(page)
+  await expect(page.getByTestId('measure-crosshair')).toHaveCount(0)
+  await expect(page.getByTestId('measure-add-point')).toHaveCount(0)
+  await tap(0.3, 0.3)
+  await expect(page.getByTestId('measure-hint')).toHaveText(/2 more to make a shape/)
+  await page.getByTestId('measure-move-pin').click()
+  await expect(page.getByTestId('measure-hint')).toHaveText(/Click the map where the pin should go/)
+  await tap(0.7, 0.7)
+  await expect(page.getByTestId('measure-move-pin')).toHaveText(/Move pin/)
+  await expect(page.getByTestId('measure-hint')).toHaveText(/2 more to make a shape/)
+})
+
 test.describe('On a phone', () => {
   const { defaultBrowserType: _browser, ...pixel } = devices['Pixel 7']
   test.use(pixel)

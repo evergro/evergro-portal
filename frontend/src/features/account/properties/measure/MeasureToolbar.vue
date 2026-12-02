@@ -19,12 +19,12 @@ const noun = computed(() => ({ grass: "grass", paving: "paving", beds: "garden b
 const getTotal = (type: MeasureType) => props.state.totals[type] + (drawing.value?.isClosable && drawing.value.type === type ? drawing.value.area : 0);
 
 const hint = computed(() => {
-  if (props.state.isPinMovable) return "Move the map until the pin is on your house, then tap Done.";
+  if (props.state.isPinMovable) return props.isTapToAdd ? "Click the map where the pin should go." : "Move the map until the pin is on your house, then tap Done.";
   if (drawing.value?.isClosable) return "Add the first point again, or tap Finish, to close the shape.";
   if (drawing.value) return `Move the map to the next corner and add it. ${MINIMUM_POINTS - drawing.value.points} more to make a shape.`;
   if (isSelected.value) return "Drag a corner to adjust this shape, change its type, or delete it.";
   if (props.state.shapes.length) return `Add points to draw more ${noun.value}, or save. Tap a size to change that shape.`;
-  return props.isTapToAdd ? `Click each corner of your ${noun.value}, or put the crosshair on it and tap Add point.` : `Move the map so the crosshair sits on a corner of your ${noun.value}, then tap Add point.`;
+  return props.isTapToAdd ? `Click each corner of your ${noun.value}. Click the first point again to close it.` : `Move the map so the crosshair sits on a corner of your ${noun.value}, then tap Add point.`;
 });
 
 const canSave = computed(() => !props.isSaving && !props.state.isPinMovable && (drawing.value ? drawing.value.isClosable : props.state.shapes.length > 0));
@@ -65,7 +65,7 @@ const canSave = computed(() => !props.isSaving && !props.state.isPinMovable && (
       <p class="mt-2.5 min-h-5 text-center text-sm text-primary/70 md:text-left" data-testid="measure-hint" aria-live="polite">{{ hint }}</p>
       <button
         type="button"
-        data-testid="measure-add-point"
+        v-if="!isTapToAdd" data-testid="measure-add-point"
         class="mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent text-base font-black text-primary shadow-lg shadow-primary/10 active:scale-[0.98] disabled:opacity-45 md:hidden"
         :disabled="state.isPinMovable"
         @click="$emit('add')"
@@ -81,7 +81,7 @@ const canSave = computed(() => !props.isSaving && !props.state.isPinMovable && (
         </p>
         <button
           type="button"
-          data-testid="measure-add-point-wide"
+          v-if="!isTapToAdd" data-testid="measure-add-point-wide"
           class="hidden min-h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-black text-primary disabled:opacity-45 md:ml-auto md:flex lg:ml-0"
           :disabled="state.isPinMovable"
           @click="$emit('add')"

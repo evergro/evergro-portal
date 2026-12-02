@@ -3,8 +3,10 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
 import { formatRand, getQuoteParams, useOfferQuote } from "@/data/useOfferFlow";
-import GuideShell from "./components/GuideShell.vue";
-import { offerStep, usePromoFlow } from "./usePromoFlow";
+import StepShell from "./components/StepShell.vue";
+import StepSpinner from "./components/StepSpinner.vue";
+import { useAcknowledge, withMinimumTime } from "./feedback";
+import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // Three packages priced on the server from the measured areas and this campaign's answers (spec 025)
 const router = useRouter();
@@ -19,7 +21,7 @@ const upsell = computed(() => quote.value?.upsells);
 onMounted(async () => {
   if (!state.pin || !state.shapes.length) return router.replace(offerStep("measure"));
   try {
-    await quoteResource.submit(getQuoteParams(campaign, state.answers, state.shapes, state.pin));
+    await withMinimumTime(quoteResource.submit(getQuoteParams(campaign, state.answers, state.shapes, state.pin)));
     const ids = quote.value!.packages.map((item) => item.id);
     if (!ids.includes(state.packageId)) state.packageId = quote.value!.recommendedId ?? ids[0] ?? "";
     state.addOns = state.addOns.length ? state.addOns : quote.value!.addOns.filter((item) => item.isSuggested).map((item) => item.id);
@@ -30,21 +32,22 @@ onMounted(async () => {
 
 const toggle = (id: string) => (state.addOns = state.addOns.includes(id) ? state.addOns.filter((item) => item !== id) : [...state.addOns, id]);
 const priceText = (price: number | null) => (price == null ? "We confirm the price" : `${formatRand(price)} a month`);
-const next = () => router.push(offerStep("details"));
+const { isAcknowledged, acknowledge } = useAcknowledge();
+const next = () => acknowledge(() => router.push(offerStep("details")));
 </script>
 
 <template>
-  <GuideShell wide :step="4" :steps="5" :back-to="offerStep('measure')">
+  <StepShell is-wide :progress="getJourneyProgress('plan')" :back-to="offerStep('measure')">
     <p v-if="failure" role="alert" class="pt-8 text-lg font-bold text-accent" data-testid="offer-plan-error">{{ failure }}</p>
-    <p v-else-if="!quote" class="pt-8 text-white/70">Working out your price…</p>
+    <p v-else-if="!quote" class="flex items-center gap-3 pt-8 text-lg font-bold text-white" data-testid="offer-plan-loading" role="status"><StepSpinner />Working out your price…</p>
 
     <div v-else-if="quote.outcome === 'waitlist'" class="max-w-xl pt-6" data-testid="offer-waitlist">
       <h1 class="text-3xl font-black tracking-tight uppercase">We do not work in your area yet</h1>
       <p class="mt-3 text-white/70">Leave your details and we will tell you the day we start near you.</p>
-      <button type="button" class="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-8 font-extrabold text-primary md:w-auto" @click="next">Join the waitlist<AppIcon name="arrow" :size="18" /></button>
+      <button type="button" class="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-8 font-bold text-primary md:w-auto" @click="next">Join the waitlist<AppIcon name="arrow" :size="18" /></button>
     </div>
 
-    <div v-else class="pb-32 md:pb-10" data-testid="offer-plan">
+    <div v-else data-testid="offer-plan">
       <div class="max-w-xl pt-2">
         <p class="text-xs font-extrabold tracking-[0.16em] text-accent uppercase">Your {{ quote.frequency?.toLowerCase() }} offer</p>
         <h1 class="mt-2 text-4xl leading-[1] font-black tracking-tight uppercase md:text-5xl">Pick your package.</h1>
@@ -106,11 +109,12 @@ const next = () => router.push(offerStep("details"));
         </div>
       </section>
 
-      <div class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-primary/95 px-4 pt-3 backdrop-blur-xl md:static md:mt-8 md:border-0 md:bg-transparent md:px-0">
-        <div class="mx-auto flex max-w-5xl justify-end">
-          <button type="button" data-testid="offer-plan-next" class="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-8 font-extrabold text-primary shadow-lg shadow-black/20 active:scale-[0.98] md:w-auto md:min-w-64" @click="next">{{ quote.outcome === "quote" ? "Ask for my quote" : "Continue" }}<AppIcon name="arrow" :size="18" /></button>
-        </div>
-      </div>
     </div>
-  </GuideShell>
+    <template v-if="quote && quote.outcome !== 'waitlist'" #footer>
+      <button type="button" data-testid="offer-plan-next" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-bold text-primary shadow-md shadow-black/25 active:scale-[0.98] motion-reduce:active:scale-100" @click="next">
+        <template v-if="isAcknowledged">Got it<AppIcon name="check" :size="18" /></template>
+        <template v-else>{{ quote.outcome === "quote" ? "Ask for my quote" : "Continue" }}<AppIcon name="arrow" :size="18" /></template>
+      </button>
+    </template>
+  </StepShell>
 </template>

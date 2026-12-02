@@ -36,6 +36,8 @@ test('a guest answers the questions, sees priced packages and asks for the offer
     sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ ...state, shapes, pin: { lat: -26.205, lng: 28.005 } }))
   }, [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }])
   await page.goto('/offer/e2e-offer/plan')
+  // The price is worked out in view: a spinner shows for at least a moment, then the plan
+  await expect(page.getByTestId('offer-plan-loading')).toBeVisible()
   await expect(page.getByTestId('offer-plan')).toBeVisible()
   await expect(page.getByTestId('offer-package-PKG-PREMIUM')).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByTestId('offer-package-PKG-ESSENTIAL').getByTestId('offer-package-price')).toContainText('R1')
@@ -53,6 +55,8 @@ test('a guest answers the questions, sees priced packages and asks for the offer
   await expect(page.getByTestId('offer-error')).toContainText('accept the terms and conditions')
   await page.getByTestId('offer-accept-terms').check()
   await page.getByTestId('offer-send').click()
+  await expect(page.getByTestId('offer-send')).toContainText('Sending')
+  await expect(page.getByTestId('offer-send')).toContainText('Got it')
   await expect(page.getByTestId('offer-done')).toBeVisible()
 })
 

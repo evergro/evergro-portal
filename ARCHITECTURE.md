@@ -222,6 +222,14 @@ portal/
 │   │       ├── offer-landing-tablet-dark.webp
 │   │       ├── offer-landing-tablet-light.webp
 │   │       ├── offer-laptop-light.webp
+│   │       ├── offer-members-laptop-dark.webp
+│   │       ├── offer-members-laptop-light.webp
+│   │       ├── offer-members-phone-dark.webp
+│   │       ├── offer-members-phone-light.webp
+│   │       ├── offer-members-phone-small-dark.webp
+│   │       ├── offer-members-phone-small-light.webp
+│   │       ├── offer-members-tablet-dark.webp
+│   │       ├── offer-members-tablet-light.webp
 │   │       ├── offer-phone-light.webp
 │   │       ├── offer-plan-phone-dark.webp
 │   │       ├── offer-plan-phone-light.webp
@@ -307,6 +315,7 @@ portal/
 │   │   ├── offer-flow.spec.ts
 │   │   ├── offer.spec.ts
 │   │   ├── payments.spec.ts
+│   │   ├── pixels.ts
 │   │   ├── profile.spec.ts
 │   │   ├── properties.spec.ts
 │   │   ├── property-location.spec.ts
@@ -472,6 +481,7 @@ portal/
 │   │   ├── move_lawn_outline_to_shapes.py
 │   │   ├── queue_front_images.py
 │   │   ├── refresh_offer_questions_and_standard_page.py
+│   │   ├── remove_campaign_customer_group_reward.py
 │   │   ├── remove_referral_base_url.py
 │   │   ├── replace_guessable_offer_slugs.py
 │   │   ├── seed_offer_catalogue.py

@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+import { isLight, readPixels } from './pixels'
 
 // A guest opens a Campaign's offer page (spec 024)
 test.beforeAll(() => {
@@ -32,7 +33,7 @@ test('the standard page starts the flow with no deal', async ({ page }) => {
   await expect(page.getByTestId('offer-street')).toBeVisible()
 })
 
-test('a hero image is shown clean, and the packages become chips', async ({ page }) => {
+test('a hero image is shown clean, and the landing page never shows the packages', async ({ page }) => {
   await page.goto('/offer/e2e-hero-offer')
   const hero = page.getByTestId('offer-hero')
   await expect(hero).toBeVisible()
@@ -42,8 +43,11 @@ test('a hero image is shown clean, and the packages become chips', async ({ page
   })
   expect(style.opacity).toBe('1')
   expect(style.filter).toBe('none')
-  await expect(page.getByTestId('offer-package-chips')).toBeVisible()
+  await expect(page.getByTestId('offer-package-chips')).toHaveCount(0)
   await expect(page.getByTestId('offer-packages')).toHaveCount(0)
+  await page.goto('/offer/e2e-offer')
+  await expect(page.getByTestId('offer-brand-panel')).toBeVisible()
+  await expect(page.getByText('Essential', { exact: true })).toHaveCount(0)
 })
 
 test('the header has the Support menu with call and WhatsApp', async ({ page }) => {
@@ -53,33 +57,95 @@ test('the header has the Support menu with call and WhatsApp', async ({ page }) 
   await expect(page.getByTestId('support-whatsapp')).toContainText('WhatsApp us')
 })
 
-// No white strip where a scrollbar would be: every bare promo page gives the page behind it the brand colour (owner, 2026-12-02)
-for (const path of ['/offer/e2e-offer', '/offer/standard/address', '/offer/standard/questions', '/offer/standard/done']) {
-  test(`${path} has the brand colour behind the page`, async ({ page }) => {
-    await page.goto('/offer/standard/address')
-    await page.evaluate(() => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'standard', street: '12 Acacia Road', suburb: 'Rosebank', city: 'Johannesburg', postalCode: '2196' })))
-    await page.goto(path)
-    await page.waitForTimeout(500)
-    const html = await page.evaluate(() => ({ background: getComputedStyle(document.documentElement).backgroundColor, scheme: getComputedStyle(document.documentElement).colorScheme }))
-    expect(html.background).toBe('rgb(7, 59, 36)')
-    expect(html.scheme).toBe('dark')
-  })
+// No white strip at the right edge of any dark promo page, with scrollbars visible, where the page scrolls and where it does not
+// (owner, 2026-12-02). The edge columns are read from a screenshot, so the real scrollbar track is looked at.
+const FLOW_STATE = { campaign: 'standard', street: '12 Acacia Road', suburb: 'Rosebank', city: 'Johannesburg', postalCode: '2196', pin: { lat: -26.205, lng: 28.005 }, shapes: [] }
+for (const path of ['/offer/e2e-offer', '/offer/e2e-hero-offer', '/offer/standard', '/offer/standard/address', '/offer/standard/questions', '/offer/standard/details', '/offer/standard/done']) {
+  for (const [width, height] of [[1280, 800], [1280, 360], [414, 896]]) {
+    test(`${path} has no light strip at the right edge at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/offer/standard/address')
+      await page.evaluate((state) => sessionStorage.setItem('evergro-offer-flow', JSON.stringify(state)), FLOW_STATE)
+      await page.goto(path)
+      await page.waitForTimeout(900)
+      const html = await page.evaluate(() => ({ background: getComputedStyle(document.documentElement).backgroundColor, scheme: getComputedStyle(document.documentElement).colorScheme }))
+      expect(html.background).toBe('rgb(7, 59, 36)')
+      expect(html.scheme).toBe('dark')
+      const pixels = readPixels(await page.screenshot())
+      for (let x = pixels.width - 24; x < pixels.width; x++) {
+        let light = 0
+        for (let y = 0; y < pixels.height; y += 4) if (isLight(pixels.at(x, y))) light++
+        expect(light, `column ${x - pixels.width} is light`).toBeLessThan(pixels.height / 4 / 2)
+      }
+    })
+  }
 }
 
-// The landing page fits one screen: the document is never taller than the viewport (owner, 2026-12-02)
-for (const [width, height] of [[360, 640], [414, 896], [768, 1024], [1440, 900]]) {
-  for (const path of ['/offer/e2e-offer', '/offer/e2e-hero-offer', '/offer/no-such-offer']) {
+// Every step that does not really need length fits the viewport: the page never scrolls, and the step's own area does not either.
+// Steps that do need length (details with its terms, the plan) may scroll, but only inside their own area (owner, 2026-12-02).
+const SIZES = [[360, 640], [414, 896], [768, 1024], [1440, 900]]
+const getFit = (page: Page) =>
+  page.evaluate(() => {
+    const area = document.querySelector('.promo-scroll')
+    return { document: document.documentElement.scrollHeight, viewport: window.innerHeight, body: document.body.scrollHeight, inner: area ? area.scrollHeight - area.clientHeight : 0 }
+  })
+
+for (const [width, height] of SIZES) {
+  for (const path of ['/offer/e2e-offer', '/offer/e2e-hero-offer', '/offer/no-such-offer', '/offer/e2e-members-offer']) {
     test(`${path} does not scroll at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await page.goto(path)
-      await expect(page.getByTestId('offer-cta')).toBeVisible()
-      const sizes = await page.evaluate(() => ({ document: document.documentElement.scrollHeight, viewport: window.innerHeight, body: document.body.scrollHeight }))
-      expect(sizes.document).toBe(sizes.viewport)
-      expect(sizes.body).toBeLessThanOrEqual(sizes.viewport)
-      const button = await page.getByTestId('offer-cta').boundingBox()
-      expect(button!.y + button!.height).toBeLessThanOrEqual(height)
+      const button = page.getByTestId(path.includes('members') ? 'offer-login' : 'offer-cta')
+      await expect(button).toBeVisible()
+      const fit = await getFit(page)
+      expect(fit.document).toBe(fit.viewport)
+      expect(fit.body).toBeLessThanOrEqual(fit.viewport)
+      const box = await button.boundingBox()
+      expect(box!.y + box!.height).toBeLessThanOrEqual(height)
     })
   }
+
+  test(`the address, every question and the done page fit at ${width}x${height}`, async ({ page }) => {
+    test.setTimeout(90_000)
+    await page.setViewportSize({ width, height })
+    await page.goto('/offer/standard/address')
+    await page.getByTestId('offer-street').fill('12 Acacia Road')
+    await page.getByTestId('offer-suburb').fill('Rosebank')
+    await page.getByTestId('offer-city').fill('Johannesburg')
+    await page.getByTestId('offer-postal-code').fill('2196')
+    expect(await getFit(page)).toMatchObject({ inner: 0 })
+    expect((await getFit(page)).document).toBe(height)
+    await page.getByTestId('offer-address-next').click()
+    await expect(page.getByTestId('offer-address-next')).toContainText('Got it')
+    for (let index = 0; index < 20; index++) {
+      const question = page.getByTestId('offer-question')
+      await expect(question).toBeVisible()
+      const title = await question.textContent()
+      const fit = await getFit(page)
+      expect(fit.document, `${title} document`).toBe(fit.viewport)
+      expect(fit.inner, `${title} scrolls inside`).toBeLessThanOrEqual(0)
+      await page.locator('[role=radio]').first().click()
+      await expect(page.getByTestId('offer-reply')).not.toBeEmpty()
+      if (/measure$/.test(page.url())) break
+      await expect(question).not.toHaveText(title!, { timeout: 5000 }).catch(() => undefined)
+      if (/measure$/.test(page.url())) break
+    }
+    await page.evaluate(() => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'standard', street: 'a', suburb: 'b', city: 'c', postalCode: '2196', pin: { lat: -26.2, lng: 28 }, shapes: [] })))
+    await page.goto('/offer/standard/done')
+    const done = await getFit(page)
+    expect(done.document).toBe(done.viewport)
+    expect(done.inner).toBeLessThanOrEqual(0)
+  })
+
+  test(`the details step scrolls only inside its own area at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/offer/e2e-offer/address')
+    await page.evaluate(() => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'e2e-offer', street: 'a', suburb: 'b', city: 'c', postalCode: '2196' })))
+    await page.goto('/offer/e2e-offer/details')
+    await expect(page.getByTestId('offer-send')).toBeVisible()
+    const fit = await getFit(page)
+    expect(fit.document).toBe(fit.viewport)
+  })
 }
 
 test('the offer details open behind a link', async ({ page }) => {

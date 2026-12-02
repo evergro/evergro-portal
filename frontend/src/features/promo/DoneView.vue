@@ -2,9 +2,9 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
-import { usePublicSupport } from "@/data/useSupport";
-import PromoShell from "./components/PromoShell.vue";
-import { usePromoFlow } from "./usePromoFlow";
+import { getPhoneLink, getWhatsappLink, usePublicSupport } from "@/data/useSupport";
+import StepShell from "./components/StepShell.vue";
+import { getJourneyProgress, usePromoFlow } from "./usePromoFlow";
 
 const route = useRoute();
 const { reset } = usePromoFlow();
@@ -21,17 +21,16 @@ const message = computed(
 </script>
 
 <template>
-  <PromoShell>
-    <div class="mx-auto flex min-h-[calc(100dvh-6rem)] max-w-lg flex-col px-4 pt-8 pb-4 md:min-h-0 md:pt-16" data-testid="offer-done">
-      <div class="my-auto text-center">
-        <span class="mx-auto grid size-16 place-items-center rounded-full bg-accent text-primary"><AppIcon name="check" :size="30" /></span>
-        <h1 class="mt-6 text-3xl font-black tracking-tight text-primary">{{ message[0] }}</h1>
-        <p class="mx-auto mt-3 max-w-sm text-sm leading-6 text-stone-600">{{ message[1] }}</p>
-      </div>
+  <StepShell is-wide :progress="getJourneyProgress('done')" has-no-close>
+    <div class="mx-auto max-w-md py-4 text-center" data-testid="offer-done">
+      <span class="mx-auto grid size-16 place-items-center rounded-full bg-accent text-primary"><AppIcon name="check" :size="30" /></span>
+      <h1 class="mt-6 text-[clamp(1.5rem,4.2dvh,2rem)] leading-[1.1] font-black tracking-tight">{{ message[0] }}</h1>
+      <p class="mx-auto mt-3 max-w-sm leading-6 text-white/75">{{ message[1] }}</p>
       <div class="mt-8 space-y-3">
-        <a v-if="support.phone" :href="`tel:${support.phone.replace(/ /g, '')}`" class="flex min-h-14 items-center justify-center gap-3 rounded-2xl border border-primary/15 bg-white px-5 font-bold text-primary"><AppIcon name="phone" />Call {{ support.phone }}</a>
-        <router-link to="/" class="block text-center text-sm font-bold text-primary" @click="reset()">Back to the start</router-link>
+        <a v-if="support.phone" :href="getPhoneLink(support.phone)" class="flex h-12 items-center justify-center gap-3 rounded-xl bg-accent font-bold text-primary"><AppIcon name="phone" />Call us</a>
+        <a v-if="support.whatsapp" :href="getWhatsappLink(support.whatsapp)" target="_blank" rel="noopener" class="flex h-12 items-center justify-center gap-3 rounded-xl border border-white/25 font-bold"><AppIcon name="message" />WhatsApp us</a>
+        <router-link to="/" class="block pt-2 text-center text-sm font-bold underline underline-offset-4" @click="reset()">Back to the start</router-link>
       </div>
     </div>
-  </PromoShell>
+  </StepShell>
 </template>

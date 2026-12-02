@@ -46,11 +46,18 @@
   }
 }
 
-html.promo-page {
+html.promo-page,
+html.promo-page body {
   background: var(--color-primary);
   color-scheme: dark;
   scrollbar-gutter: auto;
   scrollbar-color: color-mix(in srgb, white 35%, transparent) var(--color-primary);
+}
+
+/* A step that really is long scrolls inside its own area, with a thin scrollbar in the brand colours */
+.promo-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, white 30%, transparent) transparent;
 }
 
 @layer utilities {
