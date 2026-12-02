@@ -11,6 +11,7 @@ from portal.services import (
 	lawn_shapes,
 	offer_flow,
 	offer_pricing,
+	offer_property,
 	offers,
 	referral_signup,
 	route_zones,
@@ -215,12 +216,16 @@ def is_answered(requirement: str, answers: dict) -> bool:
 
 
 def submit_request(slug: str, details: dict, selection: dict) -> dict:
-	"""A lead for the office with the whole selection in a note. The price is worked out again here."""
+	"""A lead for the office with the whole selection in a note and the property as an Address. The price is worked
+	out again here. A pin outside every zone is waitlisted: no package and no terms, since nothing is bought (spec 027)."""
 	if not cint(details.get("consent")):
 		frappe.throw(_("Please tick the box so we may contact you."), InvalidOfferRequest)
 	if not frappe.db.exists("DocType", "CRM Lead"):
 		frappe.throw(_("We cannot take your details right now. Please phone us."))
-	assert_terms_accepted(slug, selection)
+	pin = selection.get("pin") or {}
+	is_waitlist = not check_service_area(pin.get("lat"), pin.get("lng"))["isServed"]
+	if not is_waitlist:
+		assert_terms_accepted(slug, selection)
 	friend = referral_signup.get_valid_details(
 		{
 			**details,
@@ -229,19 +234,41 @@ def submit_request(slug: str, details: dict, selection: dict) -> dict:
 			"frequency": selection.get("frequency") or "Weekly",
 		}
 	)
-	quote = get_quote(
+	quote = get_waitlist_quote(slug, selection) if is_waitlist else get_selection_quote(slug, selection)
+	lead = referral_signup.find_lead(friend) or referral_signup.make_lead(friend, LEAD_SOURCE)
+	if is_waitlist:
+		offer_property.set_waitlist_status(lead)
+	offer_property.save_property(lead, friend, selection)
+	if not is_waitlist:
+		add_terms_note(lead, slug, selection)
+	birthday = None if is_waitlist else details.get("birthday")
+	referral_signup.add_note(
+		lead, _("Offer: {0}").format(slug), get_note(slug, friend, selection, quote, birthday)
+	)
+	if is_waitlist:
+		return {"outcome": "waitlist", "suburb": friend["suburb"]}
+	return {"outcome": quote["outcome"]}
+
+
+def get_selection_quote(slug: str, selection: dict) -> dict:
+	return get_quote(
 		slug,
 		selection.get("answers") or {},
 		selection.get("shapes"),
 		selection.get("pin") or {},
 		selection.get("frequency") or None,
 	)
-	lead = referral_signup.find_lead(friend) or referral_signup.make_lead(friend, LEAD_SOURCE)
-	add_terms_note(lead, slug, selection)
-	referral_signup.add_note(
-		lead, _("Offer: {0}").format(slug), get_note(slug, friend, selection, quote, details.get("birthday"))
-	)
-	return {"outcome": quote["outcome"]}
+
+
+def get_waitlist_quote(slug: str, selection: dict) -> dict:
+	"""No price for a place we do not serve, but the areas go in the note, for demand by area."""
+	get_running_campaign(slug)
+	areas = get_areas(selection.get("shapes"))
+	return {
+		"outcome": "waitlist",
+		"packages": [],
+		"areas": {name.lower(): area for name, area in areas.items()},
+	}
 
 
 def get_note(slug: str, friend: dict, selection: dict, quote: dict, birthday: str | None = None) -> str:

@@ -117,6 +117,8 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 50 | Set frequency answers give their reason on the plan, as package and add-on answers do | The question table gives them reasons; Decision 7 only named packages and add-ons | 026 Phase 1, `get_answer_reasons` | Drop the `Set frequency` case |
 | 51 | The seeded questions live in `portal/services/offer_questions.py`, not `offer_catalogue.py` | The catalogue file was 658 lines; the questions are their own concern | 026 Phase 1 | — |
 | 52 | The question screenshots keep their names (`offer-question-phone`, `offer-question-desktop`) and are retaken; the plan's become `offer-plan-recommended-phone` and `-laptop`, and `offer-plan-phone` is deleted | One image per screen, no stale picture with hint lines | 026 Phase 2, the guide | Rename the files |
+| 53 | A waitlist or offer property is an Address of type **Other**, with the suburb in **Address Line 2** | Address has no suburb field; Other says it is not a billing address | 027 Phase 1, `offer_property.make_property` | Change the type or the field |
+| 54 | A waitlisted request moves a lead whose status is of type Open (New) to Waitlist; any other status stays | A New lead is no conversation yet, and leaving it New would hide the person from the waitlist | 027 D5, `offer_property.set_waitlist_status` | Only new leads get Waitlist |
 
 ## Grill
 

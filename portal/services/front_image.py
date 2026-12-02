@@ -31,7 +31,10 @@ def is_front_image(image_url: str | None) -> bool:
 
 
 def needs_new_image(address) -> bool:
-	"""Empty or an older front image for another location. A photo someone added is never replaced."""
+	"""Empty or an older front image for another location. A photo someone added is never replaced. Only a customer's
+	property gets one: a lead's (an offer or waitlist request) costs no Google call (spec 027 Decision 9)."""
+	if not any(link.link_doctype == "Customer" for link in address.get("links") or []):
+		return False
 	location = get_location(address)
 	if not location or not frappe.conf.get("google_maps_api_key"):
 		return False

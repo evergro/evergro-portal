@@ -485,6 +485,7 @@ portal/
 │   │   ├── __init__.py
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── fill_portal_settings_defaults.py
+│   │   ├── make_waitlist_lead_status.py
 │   │   ├── move_lawn_outline_to_shapes.py
 │   │   ├── move_slice_rates_to_item_prices.py
 │   │   ├── queue_front_images.py
@@ -528,6 +529,7 @@ portal/
 │   │   ├── offer_catalogue.py
 │   │   ├── offer_flow.py
 │   │   ├── offer_pricing.py
+│   │   ├── offer_property.py
 │   │   ├── offer_questions.py
 │   │   ├── offer_quote.py
 │   │   ├── offers.py
@@ -578,6 +580,7 @@ portal/
 │   │   ├── test_offer_api.py
 │   │   ├── test_offer_flow.py
 │   │   ├── test_offer_pricing.py
+│   │   ├── test_offer_waitlist.py
 │   │   ├── test_offers.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
