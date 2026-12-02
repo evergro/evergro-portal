@@ -267,6 +267,7 @@ portal/
 │   │       ├── refer-phone-light.webp
 │   │       ├── refer-share-fallback-laptop-light.webp
 │   │       ├── route-zone-desk-light.webp
+│   │       ├── route-zone-search-desk-light.webp
 │   │       ├── schedule-calendar-phone-light.webp
 │   │       ├── schedule-laptop-light.webp
 │   │       ├── schedule-list-phone-light.webp
@@ -324,6 +325,7 @@ portal/
 │   │   ├── refer-friend.spec.ts
 │   │   ├── refer.spec.ts
 │   │   ├── root.spec.ts
+│   │   ├── route-zone-map.spec.ts
 │   │   ├── schedule.spec.ts
 │   │   ├── session.spec.ts
 │   │   ├── shell.spec.ts

@@ -38,6 +38,20 @@ describe("the Desk search box", () => {
     expect(container.querySelectorAll(".dropdown-item")).toHaveLength(0);
   });
 
+  it("closes the list when the box loses focus, and Enter stops suggestions still on their way", async () => {
+    const getSuggestions = vi.fn().mockResolvedValue([{ text: "Heidelberg, Gauteng", prediction: {} }]);
+    const { container, input } = mount({ getSuggestions, findPlace: vi.fn().mockResolvedValue(null) });
+    input.value = "Heidel";
+    input.dispatchEvent(new Event("input"));
+    await pause();
+    input.dispatchEvent(new Event("blur"));
+    expect(container.querySelectorAll(".dropdown-item")).toHaveLength(0);
+    input.dispatchEvent(new Event("input"));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    await pause();
+    expect(container.querySelectorAll(".dropdown-item")).toHaveLength(0);
+  });
+
   it("finds the typed text on Enter, and says so when nothing is found", async () => {
     const findPlace = vi.fn().mockResolvedValueOnce(FOUND).mockResolvedValueOnce(null);
     const { input, onPlace, onNotFound } = mount({ findPlace });

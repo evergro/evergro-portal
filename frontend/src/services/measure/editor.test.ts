@@ -221,12 +221,30 @@ describe("a read-only map (a verified drawing in Desk)", () => {
 });
 
 describe("showPlace (the zone map's search)", () => {
-  it("keeps the place's own size and never touches the pin", () => {
+  it("goes no closer than the zoom it is given and never touches the pin", () => {
     const { editor, map, pin } = makeEditor();
-    map.setZoom(13);
-    editor.showPlace({ lat: -26.5, lng: 28.36 }, null);
+    editor.showPlace({ lat: -26.5, lng: 28.36 }, null, 15);
     expect(editor.getCentre()).toEqual({ lat: -26.5, lng: 28.36 });
-    expect(map.getZoom()).toBe(13);
+    expect(map.getZoom()).toBe(15);
     expect(pin().getPosition().toJSON()).toEqual(CENTRE);
+  });
+});
+
+describe("outlines (other zones on the zone map)", () => {
+  const OTHER_ZONE = [
+    { lat: -26.2, lng: 28.0 },
+    { lat: -26.2, lng: 28.01 },
+    { lat: -26.21, lng: 28.01 },
+    { lat: -26.21, lng: 28.0 },
+  ];
+
+  it("draws faint and unclickable, outside the shapes, so a click inside one still adds a corner", () => {
+    const { editor, map, getState } = makeEditor({ pin: null, outlines: [{ path: OTHER_ZONE, label: "Demo zone · Tuesday" }] });
+    const outline = map.polygons[0];
+    expect(outline.options).toMatchObject({ clickable: false, strokeWeight: 1 });
+    expect(outline.options.fillOpacity).toBeLessThan(0.45);
+    expect(editor.getShapes()).toEqual([]);
+    map.tap({ lat: -26.205, lng: 28.005 });
+    expect(getState().drawing?.points).toBe(1);
   });
 });

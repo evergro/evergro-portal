@@ -24,9 +24,16 @@ export function mountDeskSearch(container: HTMLElement, options: DeskSearchOptio
     window.clearTimeout(timer);
     timer = window.setTimeout(() => showSuggestions(input, list, options), options.delay ?? 250);
   });
+  // Leaving the box closes the list; a suggestion keeps the focus on mousedown, so picking one still works
+  input.addEventListener("blur", () => {
+    window.clearTimeout(timer);
+    list.innerHTML = "";
+  });
   input.addEventListener("keydown", async (event) => {
     if (event.key !== "Enter") return;
     event.preventDefault();
+    // Suggestions still on their way would open the list again over the map
+    window.clearTimeout(timer);
     list.innerHTML = "";
     const place = await options.search.findPlace(input.value);
     if (place) options.onPlace(place);
@@ -42,6 +49,7 @@ async function showSuggestions(input: HTMLInputElement, list: HTMLElement, optio
     item.type = "button";
     item.className = "dropdown-item";
     item.textContent = suggestion.text;
+    item.addEventListener("mousedown", (event) => event.preventDefault());
     item.addEventListener("click", async () => {
       list.innerHTML = "";
       input.value = suggestion.text;

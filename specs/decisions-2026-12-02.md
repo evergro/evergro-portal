@@ -108,6 +108,8 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 41 | The leftover offer items are disabled by the walk-through seed (bench execute), not by a patch | They exist only on dev; a fresh site and production never make them | 040 D5 (a) | Move `disable_leftover_offer_items` into a patch |
 | 42 | The payments e2e test reads the payer details it finds and writes them back at the end, even when it fails | It restores whatever the seed or a hand check left, without the test knowing the seed's values | 040 D5 (b), `frontend/e2e/payments.spec.ts` | — |
 | 43 | The read-only map in Desk has **−** and **+** zoom buttons as well as the scroll wheel | Spec 030 D1 asks for zoom; the map has no Google controls (spec 019), and staff on a phone or a trackpad need a button | 030 Phase 1, `lawn_measure.bundle.ts` | Remove the two buttons |
+| 44 | A search on the Route Zone map shows the place at its own size but never closer than zoom 16 | Places Text Search often returns one building with a tiny viewport; a zone is drawn at suburb scale | 030 Phase 2, `route_zone_map.bundle.ts` `SEARCH_MAXIMUM_ZOOM` | Change the constant |
+| 45 | The Desk maps (map key, zone outlines) are open to Sales User, Sales Manager and System Manager | Sales Manager is the role that writes Route Zones; before, a Sales Manager without Sales User got no map key | 030 Phase 2, `property_location.DESK_MAP_ROLES` | Edit the set |
 
 ## Grill
 

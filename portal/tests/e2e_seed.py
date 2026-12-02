@@ -605,6 +605,33 @@ def seed_verified_address() -> str:
 	return name
 
 
+# Two small zones in Bloemfontein, far from every demo pin, so no offer or property test lands in them (spec 030)
+MAP_ZONES = (
+	("E2E map zone A", "Tuesday", -29.1200, 0.0025),
+	("E2E map zone B", "Thursday", -29.1225, 0.0004),
+)
+
+
+def seed_zone_map() -> list[str]:
+	"""Two neighbouring active zones for the zone map test. Safe to run again: it resets their boundaries."""
+	names = []
+	for name, weekday, north, height in MAP_ZONES:
+		boundary = [
+			{"lat": north, "lng": 26.2100},
+			{"lat": north, "lng": 26.2130},
+			{"lat": north - height, "lng": 26.2130},
+			{"lat": north - height, "lng": 26.2100},
+		]
+		if not frappe.db.exists("Route Zone", name):
+			frappe.get_doc({"doctype": "Route Zone", "zone_name": name, "weekday": weekday}).insert()
+		frappe.db.set_value(
+			"Route Zone", name, {"boundary": json.dumps(boundary), "is_active": 1, "weekday": weekday}
+		)
+		names.append(name)
+	frappe.db.commit()
+	return names
+
+
 def get_demo_address(customer: str = "") -> str:
 	return frappe.db.get_value(
 		"Dynamic Link",

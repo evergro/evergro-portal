@@ -5,6 +5,8 @@ import json
 import frappe
 from frappe.utils import add_days, getdate
 
+from portal.services import property_location
+
 ZONE = "Route Zone"
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
@@ -33,6 +35,20 @@ def get_zone_for_point(latitude: float, longitude: float) -> str | None:
 		order_by="name",
 	)
 	return next((zone.name for zone in zones if is_inside(point, json.loads(zone.boundary))), None)
+
+
+def get_outlines() -> list[dict]:
+	"""Every active zone with a boundary, drawn faint on the zone map in Desk (spec 030). Staff only."""
+	property_location.assert_desk_map_user()
+	zones = frappe.get_all(
+		ZONE,
+		filters={"is_active": 1, "boundary": ["is", "set"]},
+		fields=["name", "weekday", "boundary"],
+		order_by="name",
+	)
+	return [
+		{"name": zone.name, "weekday": zone.weekday, "boundary": json.loads(zone.boundary)} for zone in zones
+	]
 
 
 def set_address_zone(address, method=None) -> None:

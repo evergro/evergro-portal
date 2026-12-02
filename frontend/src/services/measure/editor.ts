@@ -196,10 +196,16 @@ export class MeasureEditor {
     if (!this.isReadOnly && !this.pin) this.placePin(location, true);
   }
 
-  // Shows a place found by the search at its own size, so a suburb fills the map (the zone map). Never touches the pin.
-  showPlace(location: LatLngLiteral, viewport: any | null) {
-    if (viewport) this.map.fitBounds(viewport);
-    else this.map.setCenter(location);
+  // Shows a place found by the search at its own size, so a suburb fills the map (the zone map), but never closer than
+  // `maximumZoom`: a single building found by name would otherwise fill the screen. Never touches the pin.
+  showPlace(location: LatLngLiteral, viewport: any | null, maximumZoom = MAXIMUM_START_ZOOM) {
+    if (viewport) {
+      this.map.fitBounds(viewport);
+      this.maps.event.addListenerOnce(this.map, "idle", () => this.map.getZoom() > maximumZoom && this.map.setZoom(maximumZoom));
+    } else {
+      this.map.setCenter(location);
+      this.map.setZoom(maximumZoom);
+    }
   }
 
   // Desktop keys. Returns true when the key was used, so the caller can stop the browser's own action.

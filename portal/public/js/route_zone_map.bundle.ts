@@ -1,5 +1,7 @@
-// The zone's area on the Route Zone form in Desk (spec 021): the measuring engine with one shape, its corners saved to `boundary`
-import { getCentre, loadGoogleMaps, MeasureEditor, type EditorState, type LatLngLiteral } from "../../../frontend/src/services/measure/index";
+// The zone's area on the Route Zone form in Desk (spec 021): the measuring engine with one shape, its corners saved to `boundary`.
+// A place search moves the map, and the other active zones show faint with their weekday, so a new zone is not drawn over one
+// by accident (spec 030). Overlaps stay allowed.
+import { getCentre, loadGoogleMaps, MeasureEditor, mountDeskSearch, PlaceSearch, type EditorState, type LatLngLiteral, type MapOutline } from "../../../frontend/src/services/measure/index";
 
 declare const frappe: any;
 declare const __: (text: string, values?: unknown[]) => string;
@@ -7,21 +9,32 @@ declare const __: (text: string, values?: unknown[]) => string;
 // Heidelberg and Sky City, where the rounds are today
 const DEFAULT_CENTRE = { lat: -26.5, lng: 28.36 };
 const ZONE_ZOOM = 14;
+// A search shows a suburb whole; a place found by name (a school, a shop) shows with its streets around it
+const SEARCH_MAXIMUM_ZOOM = 16;
 let current: MeasureEditor | null = null;
 
 function getKey(): Promise<string> {
 	return frappe.call({ method: "portal.api.portal.get_desk_map_key", type: "GET" }).then((response: any) => response.message);
 }
 
+type ZoneOutline = { name: string; weekday: string; boundary: LatLngLiteral[] };
+
+function getOtherZones(frm: any): Promise<MapOutline[]> {
+	return frappe.call({ method: "portal.api.portal.get_route_zone_outlines", type: "GET" }).then((response: any) =>
+		(response.message as ZoneOutline[]).filter((zone) => zone.name !== frm.doc.name).map((zone) => ({ path: zone.boundary, label: `${zone.name} · ${__(zone.weekday)}` })),
+	);
+}
+
 async function mount(frm: any, wrapper: HTMLElement) {
 	current?.destroy();
 	wrapper.innerHTML = template();
-	const maps = await loadGoogleMaps(getKey);
+	const [maps, outlines] = await Promise.all([loadGoogleMaps(getKey), getOtherZones(frm)]);
 	const boundary: LatLngLiteral[] = frm.doc.boundary ? JSON.parse(frm.doc.boundary) : [];
 	let editor: MeasureEditor | null = null;
 	editor = new MeasureEditor(maps, wrapper.querySelector(".pm-map") as HTMLElement, {
 		centre: boundary.length ? getCentre(boundary) : DEFAULT_CENTRE,
 		shapes: boundary.length ? [{ type: "grass", path: boundary }] : [],
+		outlines,
 		onChange: (state) => editor && render(wrapper, state, frm, editor),
 	});
 	if (!boundary.length) editor.zoomBy(ZONE_ZOOM - 20);
@@ -31,6 +44,12 @@ async function mount(frm: any, wrapper: HTMLElement) {
 	on(".pm-finish", () => editor!.finish());
 	on(".pm-delete", () => editor!.deleteSelected());
 	wrapper.addEventListener("keydown", (event) => editor!.handleKey(event) && event.preventDefault());
+	mountDeskSearch(wrapper.querySelector(".pm-search-box") as HTMLElement, {
+		search: new PlaceSearch(maps),
+		placeholder: __("Search for a suburb or place"),
+		onPlace: (place) => editor!.showPlace(place.location, place.viewport, SEARCH_MAXIMUM_ZOOM),
+		onNotFound: () => frappe.show_alert({ message: __("No place found"), indicator: "orange" }),
+	});
 	render(wrapper, editor.getState(), frm, editor);
 }
 
@@ -47,6 +66,7 @@ function render(wrapper: HTMLElement, state: EditorState, frm: any, editor: Meas
 
 function template(): string {
 	return `<div class="pm-root">
+	<div class="pm-bar"><div class="pm-search-box"></div></div>
 	<div class="pm-map-box"><div class="pm-map" tabindex="0"></div></div>
 	<div class="pm-tools">
 		<span class="pm-gap"></span>
@@ -54,7 +74,7 @@ function template(): string {
 		<button type="button" class="btn btn-default btn-sm pm-finish">${__("Finish")}</button>
 		<button type="button" class="btn btn-default btn-sm pm-delete">${__("Delete shape")}</button>
 	</div>
-	<p class="text-muted small pm-help">${__("Scroll to zoom and drag to move. Click each corner of the zone, then the first corner, Finish or Enter. Click the zone's size to drag its corners or delete it. Only the first shape is the zone.")}</p>
+	<p class="text-muted small pm-help">${__("Search for the suburb, or scroll to zoom and drag to move. Other zones show faint with their weekday. Click each corner of the zone, then the first corner, Finish or Enter. Click the zone's size to drag its corners or delete it. Only the first shape is the zone.")}</p>
 </div>`;
 }
 

@@ -16,6 +16,7 @@ from portal.services import (
 	properties,
 	property_location,
 	referrals,
+	route_zones,
 	serializers,
 	support,
 	visits,
@@ -261,6 +262,11 @@ def get_map_config() -> dict:
 @frappe.whitelist(methods=["GET"])
 def get_desk_map_key() -> str:
 	return property_location.get_desk_map_key()
+
+
+@frappe.whitelist(methods=["GET"])
+def get_route_zone_outlines() -> list[dict]:
+	return route_zones.get_outlines()
 
 
 @frappe.whitelist(methods=["POST"])

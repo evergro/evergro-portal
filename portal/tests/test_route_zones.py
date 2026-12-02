@@ -124,3 +124,26 @@ class TestNextOpenDay(ZoneTestCase):
 		self.assertEqual(
 			route_zones.get_next_open_day(zone, add_days("2027-03-02", -1)), getdate("2027-03-02")
 		)
+
+
+class TestZoneOutlines(ZoneTestCase):
+	"""The other zones on the zone map in Desk (spec 030)."""
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_only_active_zones_with_a_boundary(self):
+		make_zone("Outline active", SQUARE, weekday="Thursday")
+		make_zone("Outline inactive", L_SHAPE, is_active=0)
+		make_zone("Outline empty")
+		outlines = route_zones.get_outlines()
+		self.assertEqual([zone["name"] for zone in outlines], ["Outline active"])
+		self.assertEqual(outlines[0]["weekday"], "Thursday")
+		self.assertEqual(outlines[0]["boundary"], SQUARE)
+
+	def test_a_customer_and_a_guest_are_refused(self):
+		make_customer_with_login("outline-customer@example.com", "Outline Customer")
+		for user in ("outline-customer@example.com", "Guest"):
+			frappe.set_user(user)
+			with self.subTest(user=user), self.assertRaises(frappe.PermissionError):
+				route_zones.get_outlines()

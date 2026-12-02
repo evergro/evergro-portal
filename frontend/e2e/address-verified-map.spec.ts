@@ -24,7 +24,8 @@ test('A verified Address shows its drawing read only, and a search moves the vie
   await expect(map.getByText('Verified by staff. To change the drawing, untick')).toBeVisible()
   await expect(map.locator('[data-type="grass"] .pm-total')).toHaveText('120 m²')
   await expect(map.locator('[data-type="paving"] .pm-total')).toHaveText('30 m²')
-  await expect(map.locator('[data-measure-label]').filter({ hasText: '120 m²' })).toBeVisible()
+  await map.locator('.pm-map').scrollIntoViewIfNeeded()
+  await expect(map.locator('[data-measure-label]').filter({ hasText: '120 m²' })).toBeInViewport()
   for (const tool of ['Add point', 'Move pin', 'Undo', 'Finish', 'Delete shape']) await expect(map.getByRole('button', { name: tool })).toHaveCount(0)
   await expect(map.getByRole('button', { name: 'Zoom in' })).toBeVisible()
 

@@ -3,7 +3,9 @@
 .pm-root.pm-fullscreen { position: fixed; inset: 0; z-index: 1050; padding: var(--padding-md); background: var(--bg-color); }
 .pm-bar, .pm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--padding-sm); }
 .pm-search-box { position: relative; flex: 1; min-width: 14rem; }
-.pm-suggestions { width: 100%; }
+.pm-suggestions { width: 100%; overflow-x: hidden; }
+/* Long place names wrap on a phone instead of scrolling sideways */
+.pm-suggestions .dropdown-item { white-space: normal; }
 .pm-suggestions:not(:empty) { display: block; }
 .pm-map { height: 480px; width: 100%; border-radius: var(--border-radius-md); background: var(--subtle-fg); }
 .pm-map-box { position: relative; }

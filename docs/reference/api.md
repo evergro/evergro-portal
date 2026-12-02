@@ -427,6 +427,26 @@ POST. Gives each customer a login and one invite email. Returns a list of `{cust
 
 GET. The rows of the Portal Rollout report for those customers: `customer`, `customer_name`, `mobile_no`, `email`, `is_subscriber`, `upcoming_visits`, `next_visit`, `has_card`, `status`. It never returns the card code.
 
+## Maps in Desk (staff)
+
+Both need the `Sales User`, `Sales Manager` or `System Manager` role; a customer or a guest gets a permission error.
+
+### get_desk_map_key
+
+`portal.api.portal.get_desk_map_key()`
+
+GET. The Google Maps browser key for the Address and Route Zone maps.
+
+### get_route_zone_outlines
+
+`portal.api.portal.get_route_zone_outlines()`
+
+GET. Every active Route Zone with a boundary, by name: a list of `{name, weekday, boundary}`, where `boundary` is the list of `{lat, lng}` corners. The Route Zone map draws them faint under the zone being edited (spec 030).
+
+```js
+frappe.call({ method: "portal.api.portal.get_route_zone_outlines", type: "GET" })
+```
+
 ## Other methods today
 
 These exist but the screens do not use them yet. They return their own shapes, not the types, and later specs replace them.
