@@ -77,7 +77,7 @@ def get_referrals(referrer: str) -> list[dict]:
 	return frappe.get_all(
 		"Customer Referral",
 		filters={"referrer": referrer},
-		fields=["referred_name", "referred_customer", "referred_on"],
+		fields=["referred_name", "referred_customer", "referred_on", "campaign"],
 		order_by="referred_on desc, creation desc",
 	)
 
@@ -86,10 +86,41 @@ def get_percent_per_friend() -> float:
 	return flt(frappe.db.get_single_value(SETTINGS, "referral_percent_per_friend"))
 
 
+def get_campaign_terms(campaign: str | None) -> dict | None:
+	"""The percent and cap of a Referral discount Campaign. A friend with none of it uses the Portal Settings."""
+	if not campaign:
+		return None
+	values = frappe.db.get_value(
+		"Campaign",
+		campaign,
+		["custom_reward_type", "custom_referral_percent", "custom_referral_cap"],
+		as_dict=True,
+	)
+	if (
+		not values
+		or values.custom_reward_type != "Referral discount"
+		or not flt(values.custom_referral_percent)
+	):
+		return None
+	return {"percent": flt(values.custom_referral_percent), "cap": flt(values.custom_referral_cap)}
+
+
+def get_friend_percent(referral) -> float:
+	terms = get_campaign_terms(referral.get("campaign"))
+	return terms["percent"] if terms else get_percent_per_friend()
+
+
 def get_discount_percent(referrer: str) -> float:
-	active = sum(1 for referral in get_referrals(referrer) if get_friend_status(referral) == "Active")
-	cap = flt(frappe.db.get_single_value(SETTINGS, "referral_percent_cap"))
-	return min(cap, get_percent_per_friend() * active)
+	"""Each active friend adds their percent: the Campaign's when they joined through a Referral discount Campaign,
+	else the Settings one. The cap is the Campaign's when any active friend joined through one, else the Settings cap."""
+	active = [referral for referral in get_referrals(referrer) if get_friend_status(referral) == "Active"]
+	caps = [
+		terms["cap"]
+		for terms in map(get_campaign_terms, [row.get("campaign") for row in active])
+		if terms and terms["cap"]
+	]
+	cap = max(caps) if caps else flt(frappe.db.get_single_value(SETTINGS, "referral_percent_cap"))
+	return min(cap, sum(get_friend_percent(referral) for referral in active))
 
 
 def get_referral(customer: str) -> dict:
@@ -102,7 +133,7 @@ def get_referral(customer: str) -> dict:
 				"name": referral.referred_name,
 				"month": getdate(referral.referred_on).strftime("%B %Y"),
 				"status": status,
-				"percent": percent_per_friend if status == "Active" else 0,
+				"percent": get_friend_percent(referral) if status == "Active" else 0,
 			}
 		)
 	code = get_or_create_code(customer)

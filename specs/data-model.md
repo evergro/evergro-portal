@@ -129,7 +129,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Campaign` | `custom_start_date`, `custom_end_date` | Date | When the offer runs. Campaign has only email schedules, no dates | 024 |
 | `Campaign` | `custom_headline`, `custom_offer_text`, `custom_hero_image`, `custom_call_to_action` | Data, Small Text, Attach Image, Data | The landing page content. Campaign has only a description, which stays for staff | 024 |
 | `Campaign` | `custom_reward_section`, `custom_reward_column` | Section and Column Break | **Reward** on the Campaign form | 024 |
-| `Campaign` | `custom_reward_type`, `custom_reward_value`, `custom_reward_customer_group` | Select, Float, Link Customer Group | The offer's reward (Discount %, Fixed price, Customer group, Free first cut) and its value. Campaign has no fields for these | 024 |
+| `Campaign` | `custom_reward_type`, `custom_reward_value` | Select, Float | The offer's reward (Discount %, Fixed price, Free first cut, Referral discount) and its value. Campaign has no fields for these | 024 |
 | `Campaign` | `custom_referral_percent`, `custom_referral_cap` | Percent | The referral discount per active friend and its cap for this campaign. Campaign has no fields for these; Evergro Portal Settings keeps the defaults | 024 |
 | `Subscription Plan` | `custom_visits_per_month` | Int, required, at least 1 | Gives the frequency customers see and the budgeted hours | 006, 008 |
 | `Item` | `custom_target_hourly_rate` | Currency | Target revenue for each man-hour for that service | 006 |

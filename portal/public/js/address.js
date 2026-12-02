@@ -7,6 +7,10 @@ frappe.ui.form.on("Address", {
 			wrapper.html(`<p class="text-muted">${__("Save the address first, then measure the lawn and paving here.")}</p>`);
 			return;
 		}
+		if (frm.doc.custom_lawn_verified) {
+			wrapper.html(`<p class="text-muted">${__("The measurement is verified, so it cannot be changed. Untick Verified by staff and save to change it, then tick it again.")}</p>`);
+			return;
+		}
 		frappe
 			.require(["lawn_measure.bundle.ts", "lawn_measure.bundle.css"])
 			.then(() => portal.lawn_measure.mount(frm, wrapper[0]))

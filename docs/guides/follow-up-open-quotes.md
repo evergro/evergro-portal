@@ -9,15 +9,19 @@ When a quote is still Open 3, 7 and 14 days after its date, the customer gets a 
 - The default outgoing Email Account is the address replies should reach.
 - The quotation has a **Contact Email**. Without one the customer gets no email, but the agent still gets the ToDo.
 
-## 2. Choose the agent
+## 2. Who phones
+
+Each ToDo goes to the person the Quotation is **assigned** to in Desk. When nobody is assigned, it goes to the agent who **made** the Quotation (its owner). Nothing to set up for that.
+
+The setting **Quote follow-up agent** is only the fallback, for a quote that has neither, such as one made from the portal:
 
 1. Open **Evergro Portal Settings** in Desk.
-2. In **Quotes**, set **Quote follow-up agent** to the user who phones customers.
+2. In **Quotes**, set **Quote follow-up agent** to the user who phones those customers.
 3. Save.
 
 <img src="../images/guides/portal-settings-desk-light.webp" alt="Evergro Portal Settings in Desk in four sections of two columns: Profile and properties, Payments, Referrals, and Lawns and quotes with Largest lawn 5000 and an empty Quote follow-up agent with its help text Gets a ToDo to phone the customer when a quote is still Open 3, 7 and 14 days after its date">
 
-> **Warning:** With no agent set, no ToDo is made and an Error Log called "Quote follow-up has no agent" appears on each day a quote is due. The emails still go out.
+> **Warning:** With no assignee, no owner agent and no fallback agent, no ToDo is made and an Error Log called "Quote follow-up has no agent" appears on each day a quote is due. The emails still go out.
 
 ## 3. What happens
 

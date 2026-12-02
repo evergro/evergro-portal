@@ -47,9 +47,11 @@ class TestOffer(FrappeTestCase):
 		self.assertIsNone(get_offer("test-private")["heroImage"])
 
 	def test_reward_labels(self):
+		self.assertEqual(get_reward_label("Free first cut", 0), "First cut free")
 		self.assertEqual(get_reward_label("Discount %", 10), "10% off")
 		self.assertIn("450", get_reward_label("Fixed price", 450))
-		self.assertEqual(get_reward_label("Customer group", 0), "Member prices")
+		self.assertIsNone(get_reward_label("Customer group", 0))
+		self.assertEqual(get_reward_label("Referral discount", 7.5), "7.5% off for every friend who joins")
 		self.assertIsNone(get_reward_label("", 0))
 
 	def test_the_guest_method_answers_a_guest(self):

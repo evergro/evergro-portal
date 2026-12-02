@@ -196,7 +196,6 @@ fixtures = [
 					"Campaign-custom_reward_section",
 					"Campaign-custom_reward_type",
 					"Campaign-custom_reward_value",
-					"Campaign-custom_reward_customer_group",
 					"Campaign-custom_reward_column",
 					"Campaign-custom_referral_percent",
 					"Campaign-custom_referral_cap",
@@ -368,6 +367,7 @@ doc_events["Sales Invoice"] = {"before_validate": "portal.services.billing_day.a
 # The drawn shapes give the lawn and paving areas, and the lawn area gives the band (spec 019)
 doc_events["Address"] = {
 	"validate": [
+		"portal.services.lawn_shapes.assert_measure_unlocked",
 		"portal.services.lawn_shapes.set_areas_from_shapes",
 		"portal.services.area_pricing.set_area_band",
 		"portal.services.route_zones.set_address_zone",

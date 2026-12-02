@@ -90,6 +90,50 @@ class TestQuoteFollowUp(FrappeTestCase):
 		)
 		self.assertEqual([todo.allocated_to for todo in todos], [AGENT])
 
+	def make_user(self, email: str) -> str:
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				{"doctype": "User", "email": email, "first_name": "Other", "send_welcome_email": 0}
+			).insert(ignore_permissions=True)
+		return email
+
+	def todo_owners(self, quotation: str) -> list:
+		return frappe.get_all(
+			"ToDo",
+			{"reference_type": "Quotation", "reference_name": quotation, "description": ("like", "Phone %")},
+			pluck="allocated_to",
+		)
+
+	def test_the_agent_who_made_the_quote_gets_the_follow_up(self):
+		maker = self.make_user("quote-maker@example.com")
+		quotation = make_quotation(self.customer, 3)
+		frappe.db.set_value("Quotation", quotation.name, "owner", maker)
+		assign_follow_ups()
+		self.assertEqual(self.todo_owners(quotation.name), [maker])
+
+	def test_an_assigned_quote_goes_to_the_assignee_not_the_maker(self):
+		maker = self.make_user("quote-maker@example.com")
+		assignee = self.make_user("quote-assignee@example.com")
+		quotation = make_quotation(self.customer, 3)
+		frappe.db.set_value("Quotation", quotation.name, "owner", maker)
+		frappe.get_doc(
+			{
+				"doctype": "ToDo",
+				"allocated_to": assignee,
+				"reference_type": "Quotation",
+				"reference_name": quotation.name,
+				"description": "Look after this quote",
+			}
+		).insert(ignore_permissions=True)
+		assign_follow_ups()
+		self.assertEqual(self.todo_owners(quotation.name), [assignee])
+
+	def test_a_portal_quote_falls_back_to_the_setting(self):
+		quotation = make_quotation(self.customer, 3)
+		self.assertEqual(quotation.owner, "Administrator")
+		assign_follow_ups()
+		self.assertEqual(self.todo_owners(quotation.name), [AGENT])
+
 	def test_no_agent_makes_no_todo_and_logs_an_error(self):
 		frappe.db.set_single_value(SETTINGS, "quote_follow_up_agent", None)
 		quotation = make_quotation(self.customer, 7)

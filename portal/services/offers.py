@@ -115,8 +115,6 @@ def get_reward_label(reward_type: str | None, value: float | None) -> str | None
 		return _("{0}% off for every friend who joins").format(f"{value:g}")
 	if reward_type == "Free first cut":
 		return _("First cut free")
-	if reward_type == "Customer group":
-		return _("Member prices")
 	return None
 
 

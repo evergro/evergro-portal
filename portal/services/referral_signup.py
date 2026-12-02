@@ -31,7 +31,7 @@ def get_referrer(code: str) -> str | None:
 	return frappe.db.get_value("Customer", {"custom_referral_code": code}, "name")
 
 
-def submit_referral(code: str, details: dict) -> None:
+def submit_referral(code: str, details: dict, campaign: str | None = None) -> None:
 	"""A lead for the office, and a Pending referral when the code is a customer's. The answer never says which."""
 	friend = get_valid_details(details)
 	if not frappe.db.exists("DocType", "CRM Lead"):
@@ -40,7 +40,7 @@ def submit_referral(code: str, details: dict) -> None:
 	lead = find_lead(friend) or make_lead(friend)
 	add_lead_note(lead, friend, code if referrer else None)
 	if referrer:
-		add_pending_referral(referrer, lead, friend["name"])
+		add_pending_referral(referrer, lead, friend["name"], get_referral_campaign(campaign))
 
 
 def get_valid_details(details: dict) -> dict:
@@ -128,7 +128,19 @@ def add_note(lead: str, title: str, content: str) -> None:
 	).insert(ignore_permissions=True)
 
 
-def add_pending_referral(referrer: str, lead: str, friend_name: str) -> None:
+def get_referral_campaign(slug: str | None) -> str | None:
+	"""The running Referral discount Campaign behind a page address, else none, so the Settings percent applies."""
+	from portal.services import offers
+
+	name = offers.find_campaign_name(slug) if slug else None
+	if not name or not offers.get_offer(slug)["isActive"]:
+		return None
+	return (
+		name if frappe.db.get_value("Campaign", name, "custom_reward_type") == "Referral discount" else None
+	)
+
+
+def add_pending_referral(referrer: str, lead: str, friend_name: str, campaign: str | None = None) -> None:
 	if frappe.db.exists("Customer Referral", {"referrer": referrer, "crm_lead": lead}):
 		return
 	frappe.get_doc(
@@ -137,5 +149,6 @@ def add_pending_referral(referrer: str, lead: str, friend_name: str) -> None:
 			"referrer": referrer,
 			"referred_name": friend_name,
 			"crm_lead": lead,
+			"campaign": campaign,
 		}
 	).insert(ignore_permissions=True)

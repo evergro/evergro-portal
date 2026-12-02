@@ -169,6 +169,27 @@ class TestFriendStatusAndPercent(ReferralTestCase):
 			self.make_paying_friend(f"ref-p{number}@example.com")
 		self.assertEqual(referrals.get_discount_percent(self.referrer), 30)
 
+	def test_a_referral_campaign_replaces_the_settings_percent_for_its_friends_only(self):
+		campaign = frappe.get_doc(
+			{
+				"doctype": "Campaign",
+				"campaign_name": f"Referral test {frappe.generate_hash(length=5)}",
+				"naming_series": "SAL-CAM-.YYYY.-",
+				"custom_reward_type": "Referral discount",
+				"custom_referral_percent": 15,
+				"custom_referral_cap": 20,
+			}
+		).insert(ignore_permissions=True)
+		self.make_paying_friend("ref-camp1@example.com")
+		through = self.make_paying_friend("ref-camp2@example.com")
+		frappe.db.set_value("Customer Referral", {"referred_customer": through}, "campaign", campaign.name)
+		self.assertEqual(referrals.get_discount_percent(self.referrer), 20)
+		percents = sorted(friend["percent"] for friend in referrals.get_referral(self.referrer)["referrals"])
+		self.assertEqual(percents, [10, 15])
+		campaign.custom_referral_percent = 0
+		campaign.save(ignore_permissions=True)
+		self.assertEqual(referrals.get_discount_percent(self.referrer), 20)
+
 	def test_the_discount_stops_at_the_cap(self):
 		for number in range(12):
 			self.make_paying_friend(f"ref-c{number}@example.com")

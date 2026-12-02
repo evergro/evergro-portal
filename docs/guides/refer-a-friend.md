@@ -33,7 +33,7 @@ The discount is only on the standard visit. Add-ons such as weed control and fer
 
 ## 3. For staff: set it up
 
-1. In Desk, open **Evergro Portal Settings**, section **Referrals**. Set **Standard visit item group** to the Item Group of the standard visit items (the sync does nothing until this is set). **Discount for each friend** is 10 and **Most discount** is 100.
+1. In Desk, open **Evergro Portal Settings**, section **Referrals**. These numbers are the default for every customer. A Campaign of type **Referral discount** replaces the percent and the cap for friends who join through it, and nothing changes for the others. Set **Standard visit item group** to the Item Group of the standard visit items (the sync does nothing until this is set). **Discount for each friend** is 10 and **Most discount** is 100.
 2. The link a customer shares is `<site URL>/refer/<code>`. A friend who opens it sees "<first name> invited you to Evergro Landscapers", fills in their name, phone, email, street address, suburb and weekly or fortnightly, and sees "Thanks! We'll be in touch soon." The friend never sees more than the referrer's first name. An unknown code shows the same page with no name.
 <img src="../images/guides/refer-friend-phone-light.webp" alt="The referral page on a phone: a dark green header saying Lindiwe invited you to Evergro Landscapers and, in yellow, Your first cut is free (unless the lawn needs a clean-up first), then a form with Your name, Cell phone number, Email, Street address, Suburb, How often should we cut set to Weekly, and a yellow Claim my free first cut button">
 

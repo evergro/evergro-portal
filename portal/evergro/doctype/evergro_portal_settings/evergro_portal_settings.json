@@ -98,7 +98,7 @@
   },
   {
    "default": "10",
-   "description": "The discount a customer gets on their standard visit for each active friend they referred.",
+   "description": "The discount a customer gets on their standard visit for each active friend they referred. A Referral discount Campaign overrides this percent for friends who join through it.",
    "fieldname": "referral_percent_per_friend",
    "fieldtype": "Percent",
    "label": "Discount for each friend (%)",
@@ -107,7 +107,7 @@
   },
   {
    "default": "100",
-   "description": "The most discount referrals can add up to.",
+   "description": "The most discount referrals can add up to. A Referral discount Campaign overrides this cap for friends who join through it.",
    "fieldname": "referral_percent_cap",
    "fieldtype": "Percent",
    "label": "Most discount (%)",
@@ -144,7 +144,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Gets a ToDo to phone the customer when a quote is still Open 3, 7 and 14 days after its date.",
+   "description": "Fallback only. Each follow-up ToDo (a phone call when a quote is still Open 3, 7 and 14 days after its date) goes to the person the Quotation is assigned to, else to the agent who made it. This person gets it when neither can be found, such as a quote from the portal.",
    "fieldname": "quote_follow_up_agent",
    "fieldtype": "Link",
    "label": "Quote follow-up agent",
