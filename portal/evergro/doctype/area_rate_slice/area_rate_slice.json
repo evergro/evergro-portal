@@ -9,7 +9,6 @@
   "measure",
   "from_area",
   "to_area",
-  "rate",
   "is_flat_monthly_price"
  ],
  "fields": [
@@ -19,7 +18,8 @@
    "in_list_view": 1,
    "label": "Item",
    "options": "Item",
-   "reqd": 1
+   "reqd": 1,
+   "description": "The money is the Item Price of this item in the Standard Selling price list, valid today."
   },
   {
    "fieldname": "measure",
@@ -33,7 +33,7 @@
    "fieldname": "from_area",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "From m²",
+   "label": "From m\u00b2",
    "default": "0"
   },
   {
@@ -41,19 +41,11 @@
    "fieldname": "to_area",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "To m²"
-  },
-  {
-   "description": "Per m² inside the slice, or the whole monthly price when the box on the right is ticked.",
-   "fieldname": "rate",
-   "fieldtype": "Currency",
-   "in_list_view": 1,
-   "label": "Rate",
-   "reqd": 1
+   "label": "To m\u00b2"
   },
   {
    "default": "0",
-   "description": "A fixed monthly price for any size from the From m² up to the To m², not a rate per m².",
+   "description": "The item's price is a fixed monthly price for any size from the From m\u00b2 up to the To m\u00b2, not a rate per m\u00b2.",
    "fieldname": "is_flat_monthly_price",
    "fieldtype": "Check",
    "in_list_view": 1,
@@ -62,7 +54,7 @@
  ],
  "istable": 1,
  "links": [],
- "modified": "2026-12-01 18:00:00.000000",
+ "modified": "2026-12-02 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Area Rate Slice",

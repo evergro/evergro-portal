@@ -207,7 +207,7 @@
    "fieldname": "area_rates_section",
    "fieldtype": "Section Break",
    "label": "Sliced rates",
-   "description": "Used when the pricing method is Sliced per m². A rate applies to the part of the area inside its slice."
+   "description": "Used when the pricing method is Sliced per m². Here are only the slice limits. The rate of each slice is the Item Price of its item in the Standard Selling price list that is valid today, so change money there and add a new dated Item Price for an increase. A rate applies to the part of the area inside its slice, like tax brackets."
   },
   {
    "fieldname": "area_rates",

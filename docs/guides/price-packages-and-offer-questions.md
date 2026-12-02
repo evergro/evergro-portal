@@ -1,7 +1,7 @@
 ---
 title: Price the packages and write an offer's questions
 ---
-How the three packages are priced from the rates in Evergro Portal Settings, and how staff change the rates, the add-ons and a Campaign's questions in Desk. Nothing here needs a developer.
+How the three packages are priced from the Price List and the slice limits in Evergro Portal Settings, and how staff change the rates, the add-ons and a Campaign's questions in Desk. Nothing here needs a developer.
 
 ## 1. What is in each package
 
@@ -15,7 +15,7 @@ Each package comes weekly (4 visits a month) or fortnightly (2 visits a month). 
 
 ## 2. How the price is worked out
 
-A rate applies only to the part of the area inside its slice, like tax brackets. The slices are rows in **Evergro Portal Settings** under **Sliced rates**.
+A rate applies only to the part of the area inside its slice, like tax brackets. The slice limits are rows in **Evergro Portal Settings** under **Sliced rates**. The money is not there: each slice is an Item, and its rate is the **Item Price** of that Item in the **Standard Selling** price list that is valid today.
 
 | Measured area | Slice | Rate |
 | :--- | :--- | :--- |
@@ -49,9 +49,17 @@ A fortnightly visit costs the weekly price per visit times the **Fortnightly upl
 
 ## 3. Change a rate
 
-1. Open Desk > **Evergro Portal Settings** (`/app/evergro-portal-settings`), section **Sliced rates**.
-2. Change the **Rate** of a row, or its **From m²** and **To m²** (0 means no limit). Slices of one measure should touch: 0 to 200, then 200 to 600.
-3. For a flat monthly price (GreenCare), tick **Flat monthly price**: the rate is then the whole monthly price for a lawn from **From m²** up to **To m²**.
+1. Open Desk > **Price List** > **Standard Selling** and click **Item Price**, or open Desk > **Item Price** and filter on the item, for example `SVC-LAWN-MED`.
+2. Change **Rate** (rand per m², VAT exclusive). For GreenCare, the Item Price is the whole monthly price for that lawn size.
+3. To change a slice's size, open **Evergro Portal Settings**, section **Sliced rates**, and change **From m²** and **To m²** (0 means no limit). Slices of one measure should touch: 0 to 200, then 200 to 600. A row has no money, only the limits.
+
+## 3a. Add a dated increase (for example 1 March)
+
+1. Open the Item Price of the item. Fill **Valid From** with its start date and **Valid Upto** with the day before the increase (28 February). Save.
+2. Add a new Item Price for the same item and the Standard Selling list with the new **Rate**, **Valid From** the day of the increase (1 March) and no **Valid Upto**. Save.
+3. The price used each day is the one that is valid that day, so nothing needs changing on 1 March. ERPNext refuses two prices that overlap, which is why the old one must end first.
+
+A slice whose item has no valid Item Price on the day makes the package "we quote this one" instead of showing a wrong price. Every offer plan line is one slice item with its m², which an invoice can show.
 4. Save. The next visitor sees the new prices.
 
 The **Pricing method** must be **Sliced per m²**. **Minimum per visit** is the R250 call-out.

@@ -9,7 +9,7 @@ from portal.services.area_pricing import FREQUENCIES, SETTINGS, VISITS_PER_MONTH
 
 PACKAGE_GROUP = "Offer Packages"
 ADD_ON_GROUP = "Offer Add-ons"
-PRICE_LIST = "Standard Selling"
+PRICE_LIST = area_rates.PRICE_LIST
 
 
 def get_packages(areas: dict, frequency: str) -> list[dict]:
@@ -43,7 +43,17 @@ def get_package_price(package: dict, rows: list[dict], areas: dict, frequency: s
 		else:
 			by_measure.setdefault(item_rows[0]["measure"], []).extend(item_rows)
 	lines = [get_line(measure, measure_rows, areas) for measure, measure_rows in by_measure.items()]
-	return make_package(package, lines, included, flat_rows, areas, frequency)
+	slices = [
+		line
+		for measure, measure_rows in by_measure.items()
+		for line in area_rates.get_slice_lines(measure_rows, flt(areas.get(measure)))
+	]
+	has_missing_price = any(row["rate"] is None for row in rows if row["item"] in item_codes(items))
+	return make_package(package, lines, included, flat_rows, areas, frequency, slices, has_missing_price)
+
+
+def item_codes(items: list) -> set:
+	return {item.item_code for item in items}
 
 
 def get_line(measure: str, measure_rows: list[dict], areas: dict) -> dict:
@@ -66,7 +76,9 @@ def get_measure_label(measure: str) -> str:
 	}[measure]
 
 
-def make_package(package, lines, included, flat_rows, areas, frequency) -> dict:
+def make_package(
+	package, lines, included, flat_rows, areas, frequency, slices, has_missing_price=False
+) -> dict:
 	"""A package with flat monthly items and no flat price for this lawn size is quoted by hand."""
 	settings = frappe.db.get_singles_dict(SETTINGS)
 	weekly = sum(line["perVisit"] for line in lines)
@@ -74,7 +86,7 @@ def make_package(package, lines, included, flat_rows, areas, frequency) -> dict:
 		weekly *= 1 + flt(settings.get("fortnightly_uplift_percent")) / 100
 	per_visit = max(weekly, flt(settings.get(f"{frequency.lower()}_minimum_per_visit")))
 	flat = area_rates.get_flat_monthly_price(flat_rows, flt(areas.get("Lawn"))) if flat_rows else 0
-	is_quote = flat is None or weekly <= 0
+	is_quote = flat is None or weekly <= 0 or has_missing_price
 	return {
 		"id": package["name"],
 		"name": package["item_name"],
@@ -82,7 +94,9 @@ def make_package(package, lines, included, flat_rows, areas, frequency) -> dict:
 		"frequency": frequency,
 		"visitsPerMonth": VISITS_PER_MONTH[frequency],
 		"includes": [*[line["label"] for line in lines], *included, *get_flat_labels(flat_rows)],
-		"lines": [{**line, "perVisit": flt(line["perVisit"], 2)} for line in lines],
+		# One line for each slice item with its m², the shape an invoice can show; `measures` is the total of each area
+		"lines": slices,
+		"measures": [{**line, "perVisit": flt(line["perVisit"], 2)} for line in lines],
 		"hasMonthlyExtra": bool(flat_rows),
 		"monthlyExtra": flt(flat, 2) if flat else 0,
 		"perVisit": None if is_quote else flt(per_visit, 2),
@@ -110,7 +124,8 @@ def get_add_ons() -> list[dict]:
 			"id": item.name,
 			"name": item.item_name,
 			"description": item.description or "",
-			"perMonth": get_add_on_price(item.name),
+			# An item with a slice is priced per m², so its Item Price is a rate and not a monthly price
+			"perMonth": None if get_add_on_rate(item.name, rows) else get_add_on_price(item.name),
 			"ratePerSquareMetre": get_add_on_rate(item.name, rows),
 		}
 		for item in items

@@ -3,7 +3,7 @@ each record is made only when missing, and an edit by staff is never overwritten
 
 import frappe
 
-from portal.services import offers
+from portal.services import area_rates, offers
 
 SETTINGS = "Evergro Portal Settings"
 SERVICES = "Services"
@@ -394,6 +394,9 @@ def seed() -> None:
 	for weight, (code, name, tagline, children) in enumerate(PACKAGES, start=1):
 		make_item(code, name, "Nos", "Offer Packages", tagline, weight)
 		make_bundle(code, children)
+	make_price_list()
+	move_table_rates_to_item_prices()
+	seed_item_prices()
 	seed_settings()
 	seed_add_on_prices()
 	seed_spring_special()
@@ -461,11 +464,56 @@ def make_bundle(code: str, children: list[str]) -> None:
 	bundle.save()
 
 
+def make_price_list() -> None:
+	"""The selling list the offers use. It exists on a site that sells already; a fresh site gets it here."""
+	if not frappe.db.exists("Price List", area_rates.PRICE_LIST):
+		frappe.get_doc(
+			{
+				"doctype": "Price List",
+				"price_list_name": area_rates.PRICE_LIST,
+				"currency": "ZAR",
+				"selling": 1,
+				"enabled": 1,
+			}
+		).insert(ignore_permissions=True)
+
+
+def seed_item_prices() -> None:
+	"""The notes' rates as Item Prices. An item that has any Item Price in the list is never touched, so a rate staff
+	changed, or a dated increase, is safe."""
+	for item, _measure, _from_area, _to_area, rate, _is_flat in RATES:
+		make_item_price(item, rate)
+
+
+def make_item_price(item: str, rate: float) -> None:
+	if frappe.db.exists("Item Price", {"item_code": item, "price_list": area_rates.PRICE_LIST}):
+		return
+	frappe.get_doc(
+		{
+			"doctype": "Item Price",
+			"item_code": item,
+			"price_list": area_rates.PRICE_LIST,
+			"price_list_rate": rate,
+			"currency": "ZAR",
+			"selling": 1,
+		}
+	).insert(ignore_permissions=True)
+
+
+def move_table_rates_to_item_prices() -> None:
+	"""Rates that were typed in the settings table before spec 025 moved the money to the Price List. The old column is
+	still in the database after the doctype lost the field. Item Prices that exist are never overwritten."""
+	if not frappe.db.has_column("Area Rate Slice", "rate"):
+		return
+	for item, rate in frappe.db.sql("select item, rate from `tabArea Rate Slice` where rate > 0"):
+		make_item_price(item, rate)
+
+
 def seed_settings() -> None:
-	"""Rates only fill an empty table, and the method only moves off the unset default."""
+	"""Slice limits only fill an empty table, and the method only moves off the unset default."""
 	settings = frappe.get_doc(SETTINGS)
 	if not settings.area_rates:
-		for item, measure, from_area, to_area, rate, is_flat in RATES:
+		for item, measure, from_area, to_area, _rate, is_flat in RATES:
 			settings.append(
 				"area_rates",
 				{
@@ -473,7 +521,6 @@ def seed_settings() -> None:
 					"measure": measure,
 					"from_area": from_area,
 					"to_area": to_area,
-					"rate": rate,
 					"is_flat_monthly_price": is_flat,
 				},
 			)

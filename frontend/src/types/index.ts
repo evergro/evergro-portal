@@ -350,7 +350,10 @@ export interface OfferPackage {
   visitsPerMonth: number;
   includes: string[];
   // One line for each measured area: the area in m² and its price a visit. An area of 0 was not drawn
-  lines: { measure: string; label: string; area: number; perVisit: number }[];
+  // One line for each slice item the areas reach, with its m² and amount: what an invoice shows
+  lines: { item: string; label: string; measure: string; quantity: number; rate: number; amount: number }[];
+  // The total of each measured area, an area of 0 was not drawn
+  measures: { measure: string; label: string; area: number; perVisit: number }[];
   perVisit: number | null;
   perMonth: number | null;
   monthlyExtra: number;

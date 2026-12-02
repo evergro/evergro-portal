@@ -479,6 +479,7 @@ portal/
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── fill_portal_settings_defaults.py
 │   │   ├── move_lawn_outline_to_shapes.py
+│   │   ├── move_slice_rates_to_item_prices.py
 │   │   ├── queue_front_images.py
 │   │   ├── refresh_offer_questions_and_standard_page.py
 │   │   ├── remove_campaign_customer_group_reward.py

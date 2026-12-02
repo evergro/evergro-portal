@@ -4,6 +4,7 @@ from typing import ClassVar
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, nowdate
 
 from portal.services import area_rates, offer_catalogue, offer_pricing
 
@@ -11,10 +12,14 @@ SETTINGS = "Evergro Portal Settings"
 
 
 def use_notes_rates() -> None:
+	"""The business notes' rates as the only Item Prices of the slice items, valid for ever."""
 	settings = frappe.get_doc(SETTINGS)
 	settings.set("area_rates", [])
 	settings.save(ignore_permissions=True)
 	offer_catalogue.seed()
+	for item, _measure, _from_area, _to_area, rate, _is_flat in offer_catalogue.RATES:
+		frappe.db.delete("Item Price", {"item_code": item, "price_list": area_rates.PRICE_LIST})
+		offer_catalogue.make_item_price(item, rate)
 	settings = frappe.get_doc(SETTINGS)
 	settings.fortnightly_uplift_percent = 0
 	settings.weekly_minimum_per_visit = settings.fortnightly_minimum_per_visit = 250
@@ -53,6 +58,97 @@ class TestSlices(FrappeTestCase):
 	def test_an_extra_large_lawn_has_no_flat_price(self):
 		rows = [row for row in area_rates.get_rate_rows() if row["is_flat_monthly_price"]]
 		self.assertIsNone(area_rates.get_flat_monthly_price(rows, 1200))
+
+
+class TestPriceList(FrappeTestCase):
+	"""The money is the Item Price valid today; staff add a dated Item Price for an increase (spec 025)."""
+
+	def setUp(self):
+		use_notes_rates()
+
+	def add_price(self, item: str, rate: float, **dates):
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": item,
+				"price_list": area_rates.PRICE_LIST,
+				"price_list_rate": rate,
+				"currency": "ZAR",
+				"selling": 1,
+				**dates,
+			}
+		).insert(ignore_permissions=True)
+
+	def test_the_rate_is_the_item_price_valid_today(self):
+		self.assertEqual(area_rates.get_rate("SVC-LAWN-SM"), 0.8)
+		frappe.db.set_value(
+			"Item Price",
+			{"item_code": "SVC-LAWN-SM", "price_list": area_rates.PRICE_LIST},
+			{"valid_from": add_days(nowdate(), -100), "valid_upto": add_days(nowdate(), 29)},
+		)
+		self.add_price("SVC-LAWN-SM", 0.9, valid_from=add_days(nowdate(), 30))
+		self.assertEqual(area_rates.get_rate("SVC-LAWN-SM"), 0.8)
+		self.assertEqual(area_rates.get_rate("SVC-LAWN-SM", add_days(nowdate(), 31)), 0.9)
+
+	def test_a_dated_increase_changes_the_price_on_its_day(self):
+		"""The old price ends the day before and the new one starts on the day, which is how staff enter 1 March."""
+		frappe.db.set_value(
+			"Item Price",
+			{"item_code": "SVC-LAWN-SM", "price_list": area_rates.PRICE_LIST},
+			{"valid_from": add_days(nowdate(), -100), "valid_upto": add_days(nowdate(), -1)},
+		)
+		self.add_price("SVC-LAWN-SM", 1.0, valid_from=nowdate())
+		self.assertEqual(area_rates.get_rate("SVC-LAWN-SM"), 1.0)
+		self.assertEqual(area_rates.get_rate("SVC-LAWN-SM", add_days(nowdate(), -5)), 0.8)
+		rows = [
+			row
+			for row in area_rates.get_rate_rows()
+			if row["measure"] == "Lawn" and not row["is_flat_monthly_price"]
+		]
+		self.assertAlmostEqual(area_rates.get_sliced_amount(rows, 200), 200.0)
+
+	def test_a_slice_with_no_price_makes_the_package_a_quote(self):
+		frappe.db.delete("Item Price", {"item_code": "SVC-LAWN-MED", "price_list": area_rates.PRICE_LIST})
+		package = get_package({"Lawn": 700, "Paving": 150}, "PKG-ESSENTIAL")
+		self.assertTrue(package["isQuote"])
+
+	def test_the_plan_has_one_line_for_each_slice_with_its_square_metres(self):
+		lines = get_package({"Lawn": 700, "Paving": 150, "Garden beds": 80}, "PKG-STANDARD")["lines"]
+		lawn = [line for line in lines if line["measure"] == "Lawn"]
+		self.assertEqual(
+			[(line["item"], line["quantity"]) for line in lawn],
+			[("SVC-LAWN-SM", 200), ("SVC-LAWN-MED", 400), ("SVC-LAWN-LG", 100)],
+		)
+		self.assertEqual([line["amount"] for line in lawn], [160, 220, 40])
+		self.assertEqual(
+			{line["item"] for line in lines} - {line["item"] for line in lawn}, {"SVC-PAVE", "SVC-BEDS"}
+		)
+
+	def test_the_move_never_overwrites_an_item_price_staff_changed(self):
+		frappe.db.set_value(
+			"Item Price",
+			{"item_code": "SVC-PAVE", "price_list": area_rates.PRICE_LIST},
+			"price_list_rate",
+			0.2,
+		)
+		offer_catalogue.seed_item_prices()
+		offer_catalogue.seed_item_prices()
+		self.assertEqual(area_rates.get_rate("SVC-PAVE"), 0.2)
+		self.assertEqual(
+			frappe.db.count("Item Price", {"item_code": "SVC-PAVE", "price_list": area_rates.PRICE_LIST}), 1
+		)
+
+	def test_old_table_rates_become_item_prices_once(self):
+		if not frappe.db.has_column("Area Rate Slice", "rate"):
+			self.skipTest("a fresh site never had the column")
+		frappe.db.delete("Item Price", {"item_code": "SVC-BEDS", "price_list": area_rates.PRICE_LIST})
+		frappe.db.sql("update `tabArea Rate Slice` set rate = 0.77 where item = 'SVC-BEDS'")
+		offer_catalogue.move_table_rates_to_item_prices()
+		offer_catalogue.seed_item_prices()
+		self.assertEqual(area_rates.get_rate("SVC-BEDS"), 0.77)
+		frappe.db.sql("update `tabArea Rate Slice` set rate = 0.99 where item = 'SVC-BEDS'")
+		offer_catalogue.move_table_rates_to_item_prices()
+		self.assertEqual(area_rates.get_rate("SVC-BEDS"), 0.77)
 
 
 class TestPackages(FrappeTestCase):

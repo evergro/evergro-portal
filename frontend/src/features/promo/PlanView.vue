@@ -79,7 +79,7 @@ const next = () => acknowledge(() => router.push(offerStep("details")));
           <span v-if="item.perMonth != null" class="mt-5 block text-4xl font-black tracking-tight" data-testid="offer-package-price">{{ formatRand(item.perMonth) }}<span class="text-sm font-bold" :class="state.packageId === item.id ? 'text-primary/45' : 'text-white/50'"> /month</span></span>
           <span v-else class="mt-5 block text-xl font-black">We quote this one</span>
           <span class="mt-1 block text-sm font-bold" :class="state.packageId === item.id ? 'text-primary/60' : 'text-white/60'">{{ item.visitsPerMonth }} visits a month<template v-if="item.perVisit != null"> · {{ formatRand(item.perVisit) }} a visit</template></span>
-          <span v-for="line in item.lines.filter((row) => row.area === 0 && row.measure !== 'Lawn')" :key="line.measure" class="mt-2 block text-xs font-bold text-amber-500" data-testid="offer-not-measured">Not drawn: {{ line.label.toLowerCase() }}, so the price may rise</span>
+          <span v-for="line in item.measures.filter((row) => row.area === 0 && row.measure !== 'Lawn')" :key="line.measure" class="mt-2 block text-xs font-bold text-amber-500" data-testid="offer-not-measured">Not drawn: {{ line.label.toLowerCase() }}, so the price may rise</span>
           <span class="mt-4 block space-y-2 border-t pt-4" :class="state.packageId === item.id ? 'border-primary/10' : 'border-white/12'">
             <span v-for="line in item.includes" :key="line" class="flex items-start gap-2 text-sm"><AppIcon name="check" :size="14" class="mt-0.5 shrink-0" />{{ line }}</span>
           </span>

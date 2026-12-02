@@ -242,6 +242,7 @@
     "visitsPerMonth",
     "includes",
     "lines",
+    "measures",
     "perVisit",
     "perMonth",
     "monthlyExtra",
