@@ -151,9 +151,9 @@ def send_referral_added(referral, method=None) -> None:
 		referral.referrer,
 		"Referral Added",
 		_("{0} used your link").format(referral.referred_name or _("A friend")),
-		_("You get {0}% off once they're a paying client.").format(frappe.utils.cint(percent))
+		_("You get {0}% off once they have an active plan.").format(frappe.utils.cint(percent))
 		if percent
-		else _("We'll let you know when they're a paying client."),
+		else _("We'll let you know when they have an active plan."),
 		"/portal/account/refer",
 		("Customer Referral", referral.name),
 	)
