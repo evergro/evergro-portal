@@ -27,6 +27,9 @@ const signUp = usePromoFlow().state.signUp;
 const getDonePath = (card: "saved" | "skipped") => ({ path: offerStep("done"), query: { outcome: "signed-up", card } });
 
 const amount = computed(() => `R${Number(cardCheck.data?.amount ?? 0).toFixed(2).replace(/\.00$/, "")}`);
+// Paystack's own button shows the amount with cents (R1.00), so the steps name it the way the customer will see it
+const paystackAmount = computed(() => `R ${Number(cardCheck.data?.amount ?? 0).toFixed(2)}`);
+const hasCard = computed(() => Boolean(card.data));
 
 async function startUpdate() {
   await cardCheck.submit();
@@ -61,16 +64,21 @@ watch(isPaid, (paid) => {
       <template #empty>
         <AppCard class="text-center">
           <p class="text-xl font-black text-primary">No card yet</p>
-          <p class="mt-2 text-sm text-stone-500">Add a card so your monthly invoice is paid on time.</p>
-          <div class="mt-6"><AppButton :disabled="cardCheck.loading" @click="startUpdate">Add card</AppButton></div>
+          <p class="mt-2 text-sm leading-6 text-stone-500">Add a card so your monthly invoice is paid on time. A small card check saves it, and comes off your next invoice.</p>
+          <div class="mt-6"><AppButton :disabled="cardCheck.loading" data-testid="card-add" @click="startUpdate">Add a card</AppButton></div>
         </AppCard>
       </template>
     </AsyncState>
-    <AppCard v-else-if="step === 'notice'">
-      <span class="grid size-12 place-items-center rounded-2xl bg-accent-soft text-primary">{{ amount }}</span>
-      <p class="mt-5 text-xl font-black text-primary">A quick card check</p>
-      <p class="mt-2 text-sm leading-6 text-stone-600">We charge {{ amount }} to check your card. It comes off your next invoice.</p>
-      <div class="mt-6"><AppButton @click="step = 'pay'">Continue</AppButton></div>
+    <AppCard v-else-if="step === 'notice'" data-testid="card-notice">
+      <p class="text-4xl font-black text-primary">{{ amount }}</p>
+      <p class="mt-3 text-xl font-black text-primary">{{ hasCard ? `Pay ${amount} to change your card` : `Pay ${amount} to add your card` }}</p>
+      <p class="mt-2 text-sm leading-6 text-stone-600">We save a card by charging {{ amount }} to it. The {{ amount }} comes off your next invoice.</p>
+      <ol class="mt-5 space-y-3 text-sm leading-6 text-stone-700">
+        <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-black text-primary">1</span>Paystack's secure page opens below.</li>
+        <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-black text-primary">2</span>Tick that we may charge the card, then press <strong class="font-bold text-primary">Pay {{ paystackAmount }}</strong>.</li>
+        <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-black text-primary">3</span>Type your card in Paystack's window. Your card is saved when the payment goes through.</li>
+      </ol>
+      <div class="mt-6"><AppButton data-testid="card-notice-continue" @click="step = 'pay'">{{ hasCard ? `Pay ${amount} to change your card` : `Pay ${amount} to add your card` }}</AppButton></div>
     </AppCard>
     <iframe
       v-else-if="step === 'pay' && cardCheck.data"
