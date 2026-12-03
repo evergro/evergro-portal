@@ -41,7 +41,8 @@ async function reachDetails(page: Page) {
   await page.evaluate((shapes) => {
     const state = JSON.parse(sessionStorage.getItem('evergro-offer-flow')!)
     sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ ...state, shapes, pin: { lat: -26.205, lng: 28.005 } }))
-  }, [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }])
+  // Garden beds too: Standard shows only when beds are drawn (spec 041)
+  }, [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }, { type: 'beds', path: rectangle(-26.2052, 28.0045, 3, 4) }])
   await page.goto(page.url().replace(/questions.*$/, 'plan'))
   await page.getByTestId('offer-package-PKG-STANDARD').click()
 }
