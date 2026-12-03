@@ -255,6 +255,7 @@ portal/
 │   │       ├── offer-question-desktop-light.webp
 │   │       ├── offer-question-phone-dark.webp
 │   │       ├── offer-question-phone-light.webp
+│   │       ├── offer-rating-phone-light.webp
 │   │       ├── offer-standard-laptop-dark.webp
 │   │       ├── offer-standard-laptop-light.webp
 │   │       ├── offer-standard-phone-dark.webp
@@ -424,6 +425,8 @@ portal/
 │   │   │   ├── useCustomers.test.ts
 │   │   │   ├── useCustomers.ts
 │   │   │   ├── useGoogleMaps.ts
+│   │   │   ├── useGoogleRating.test.ts
+│   │   │   ├── useGoogleRating.ts
 │   │   │   ├── useHome.test.ts
 │   │   │   ├── useHome.ts
 │   │   │   ├── useMemberOffer.ts
@@ -599,6 +602,7 @@ portal/
 │   │   ├── drawing_check.py
 │   │   ├── first_invoice_discount.py
 │   │   ├── front_image.py
+│   │   ├── google_rating.py
 │   │   ├── home.py
 │   │   ├── lawn_shapes.py
 │   │   ├── lead_customer.py
@@ -670,6 +674,7 @@ portal/
 │   │   ├── test_first_invoice_discount.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_front_image.py
+│   │   ├── test_google_rating.py
 │   │   ├── test_home.py
 │   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py

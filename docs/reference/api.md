@@ -449,6 +449,12 @@ The quote link page (spec 035). GET, open to guests because the Document Share K
 
 Accepts the quote (spec 035). POST, open to guests with the key, limited to 5 calls in 5 minutes for each IP address. `optional_lines` is a JSON list of the ticked optional line ids; `terms_version` must match the terms shown. A quote with a package line starts the subscription and sends the portal invite: `{next: "invite", startDate, isInvited}`. Any other quote becomes a submitted Sales Order without the unticked lines and answers `{next: "deposit", deposit, url}` with the frappe_paystack checkout path (or `next: "done"` when the deposit percent is 0). A Comment on the quote records the name, time, ticked lines and terms version. An accepted or closed quote, an unknown line, a blank name or changed terms are refused.
 
+### get_google_rating (guest)
+
+`portal.api.promo.get_google_rating()`
+
+Evergro's Google rating (spec 039). GET, open to guests, limited to 30 calls a minute for each IP address. It reads the Redis cache only and never calls Google. Response: `GoogleRating` (`rating`, `count`, `url`, `reviews` with `author`, `photo`, `rating`, `text`, `when`) or `null` when the cache is empty.
+
 ## Rollout (staff)
 
 Both methods need the `System Manager` role and take `customers` as a JSON list of customer names.

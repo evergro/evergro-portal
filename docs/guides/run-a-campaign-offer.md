@@ -37,6 +37,12 @@ Every email ends with Frappe's **Unsubscribe from this campaign** link. People w
 
 ![The campaign email on a phone: green header with the Evergro name, Spring special pill, the headline, a short paragraph, one yellow Get my price button, and the unsubscribe link at the bottom](../images/guides/campaign-email-phone-light.webp)
 
+## Google rating on the offer page
+
+The offer page, the waitlist screen and the landing page `/` show Evergro's Google star rating and number of reviews; the landing page also quotes up to three recent 4 and 5 star reviews, with "Posted on Google" and a link to all reviews. It shows only when the default Company has a **Google place ID** (Desk > **Company** > **Customer portal**, find the ID with Google's Place ID Finder) and Google billing is on for the Maps key (spec 038): a daily job then reads the rating and keeps it for 26 hours. Without it nothing shows and the pages load as before.
+
+<img src="../images/guides/offer-rating-phone-light.webp" alt="The E2E offer page on a phone: the headline Your first cut is on us, 15% off, Sign up before the end of the month, then five yellow stars, 4.8 and 37 Google reviews above the Get my price button">
+
 ## Offers for existing clients
 
 Set **Audience** on the Campaign (under **Offer page**) to **Existing clients**. The offer then shows once, as a popup on Home, to a logged-in customer who switched on **Promotions** in their notification settings, inside the campaign's dates, and after they finished the first-login guide or closed it. **Not now** and the action button are both remembered for that person and offer. An offer for existing clients may only hold deals that change the plan by themselves, or the Campaign does not save: **Free add-on** with an item from **Offer Add-ons** (the add-on joins the plan, its first month free), or **Percent off first month** with a **Package** (the plan moves to that package, priced from the verified drawing, with the percent off the first month of the new lines). When a customer accepts, the popup shows the new price a month and asks **Yes, add it**; the Subscription then has the new rows and a comment saying what changed. Staff can remove a row in Desk; the portal has no undo. A plan made before area prices, or a property whose drawing is not verified, cannot be upgraded by itself: the **Quote follow-up agent** gets a ToDo instead, as for an offer with no deals. A guest who opens the offer's page sees only "Log in to see this offer".

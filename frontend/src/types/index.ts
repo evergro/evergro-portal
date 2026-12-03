@@ -486,3 +486,19 @@ export interface QuoteAcceptance {
   startDate?: string;
   isInvited?: boolean;
 }
+
+// Evergro's Google rating on the public pages (spec 039), from the server's cache; null when there is none
+export interface GoogleReview {
+  author: string;
+  photo: string | null;
+  rating: number;
+  text: string;
+  when: string;
+}
+
+export interface GoogleRating {
+  rating: number;
+  count: number;
+  url: string | null;
+  reviews: GoogleReview[];
+}

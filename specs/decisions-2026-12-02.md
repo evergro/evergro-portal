@@ -186,6 +186,9 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 119 | The manifest's colours are the brand green written in the manifest, as the portal's first-paint style already does | A static manifest cannot read CSS variables; one more copy of the same token | 036 D1, `manifest.webmanifest` | Serve the manifest from Python reading a token file |
 | 120 | Push is built on Frappe's relay behind its own setting; the screen switch and the browser subscription wait for the owner to enable the relay (Phase 2 Blocked) | Standard first (D3); dev is not a public https site, so the relay cannot register it | 036 D3, `services/push.py` | Use Web Push with VAPID keys in site config and `pywebpush` |
 | 121 | Push for a customer goes to each of their Portal Users, is off for every kind until allowed, and a failed relay call is logged, not raised | Several logins may share a customer; a relay outage must not stop a visit being saved | 036 D4, `push.send_to_customer` | — |
+| 122 | The Google rating's only switch is `Company.custom_google_place_id`: empty means no call and no block | One setting the spec already names; no extra flag to drift | 039 D2, `google_rating.refresh` | Add a settings check |
+| 123 | The offer page and the waitlist show only the stars, rating and count, linked to Google; the three reviews are on `/` only | The offer page fits one screen without scrolling (spec 025); the attribution and the link stay | 039 D4, D6, `GoogleRatingLine.vue` | Add the reviews under the offer in a scrolling layout |
+| 124 | "One Error Log a day" checks for an Error Log of that title created today | The database is the one record of what was logged | 039 D3, `google_rating.log_error_once_a_day` | — |
 
 ## Grill
 

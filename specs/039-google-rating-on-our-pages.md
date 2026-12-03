@@ -1,7 +1,7 @@
 # Google rating on our pages
 
 Date: 2026-12-02
-Status: **Draft.** Needs Google billing on the Maps key's project (spec 038 Phase 3).
+Status: **Phase 1 built with Google mocked; the live rating is Blocked** until Google billing is on (spec 038 Phase 3) and the place ID is set (2026-12-02).
 
 ## Problem
 
@@ -60,3 +60,5 @@ The public landing page and every offer page show Evergro's Google star rating, 
 ## Progress
 
 - 2026-12-02: Spec written from the owner's decision of 2026-12-01 (roadmap: Google reviews on our pages).
+- 2026-12-02, Phase 0 **Blocked: Google billing is off on the Maps key's project, so Place Details cannot be called and Evergro's place ID was not looked up.** To unblock: turn billing on (spec 038 Phase 3), find the place ID with Google's Place ID Finder, put it in Desk > **Company** > **Google place ID**, and run `bench --site <site> execute portal.services.google_rating.refresh` once (the daily job does it after).
+- 2026-12-02, Phase 1 built: `Company.custom_google_place_id` (fixture), `portal/services/google_rating.py` (daily `refresh`, Places API (New) Place Details with the field mask, Redis cache for 26 hours, only 4 and 5 star reviews with text, newest three), the guest method `get_google_rating` (cache only), the block on `/` (Jinja, rating, count, three reviews, "Posted on Google", link) and a one-line rating on `/offer/<slug>` and the waitlist screen (`GoogleRatingLine.vue`). Changes from the plan: the place ID is the setting that switches it on, no other setting; the offer page and the waitlist show only the stars, rating and count linked to Google, because the offer page never scrolls (spec 025) and three reviews would not fit; "one Error Log a day" is checked against the Error Log table, not a cache key (simpler, and it held in tests). Decisions #122 to #124. Tests: `test_google_rating` (4, Google mocked), Vitest `useGoogleRating.test.ts`, Playwright `offer.spec.ts` (52 passed, one worker, including the new seeded-cache test). Screens: offer page at 414 and 1280 px, landing block at 414 and 1280 px (Chromium). Screenshot `offer-rating-phone-light.webp`; `run-a-campaign-offer.md` says where the place ID goes. Dev keeps a seeded rating in the cache (`e2e_seed.seed_google_rating`, expires in 26 hours; `clear_google_rating` removes it).

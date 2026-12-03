@@ -155,3 +155,21 @@ test('the offer details open behind a link', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Terms and conditions' })).toContainText('Terms for the e2e offer')
   await expect(page.getByTestId('offer-terms').locator('h3')).toBeVisible()
 })
+
+// Evergro's Google rating, from a seeded cache: Google is not called while billing is off (spec 039)
+test('the offer page and the landing page show the cached Google rating', async ({ page }) => {
+  const run = (method: string) =>
+    execFileSync('bench', ['--site', process.env.E2E_SITE ?? 'evergro.local', 'execute', `portal.tests.e2e_seed.${method}`], { cwd: join(import.meta.dirname, '..', '..', '..', '..'), stdio: 'ignore' })
+  run('seed_google_rating')
+  await page.goto('/offer/e2e-offer')
+  await expect(page.getByTestId('google-rating')).toContainText('37 Google reviews')
+  await expect(page.getByTestId('google-rating')).toContainText('4.8')
+  await page.goto('/')
+  await expect(page.getByTestId('google-rating')).toContainText('Naledi M.')
+  await expect(page.getByTestId('google-rating')).toContainText('Posted on Google')
+  run('clear_google_rating')
+  await page.goto('/offer/e2e-offer')
+  await expect(page.getByTestId('offer-cta')).toBeVisible()
+  await expect(page.getByTestId('google-rating')).toHaveCount(0)
+  run('seed_google_rating')
+})

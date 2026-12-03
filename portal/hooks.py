@@ -154,6 +154,7 @@ fixtures = [
 					"Item-custom_target_hourly_rate",
 					"Company-custom_default_target_hourly_rate",
 					"Company-custom_google_review_url",
+					"Company-custom_google_place_id",
 					"Subscription Plan-custom_visits_per_month",
 					"Address-image",
 					"Address-custom_access_notes",
@@ -252,6 +253,8 @@ scheduler_events = {
 		"portal.services.setup_guide.refresh",
 		# A push the day before a visit, only when the relay is enabled (spec 036)
 		"portal.services.push.send_reminders",
+		# Evergro's Google rating for the public pages, only when a place ID is set (spec 039)
+		"portal.services.google_rating.refresh",
 	]
 }
 # scheduler_events = {

@@ -382,5 +382,18 @@
     "url",
     "startDate",
     "isInvited"
+  ],
+  "GoogleReview": [
+    "author",
+    "photo",
+    "rating",
+    "text",
+    "when"
+  ],
+  "GoogleRating": [
+    "rating",
+    "count",
+    "url",
+    "reviews"
   ]
 }
