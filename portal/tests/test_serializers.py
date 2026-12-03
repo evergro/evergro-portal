@@ -45,16 +45,18 @@ class TestCustomerSerializer(FrappeTestCase):
 
 
 class TestDateFields(FrappeTestCase):
-	def test_a_leap_day(self):
+	def test_a_leap_day_of_another_year_has_the_year(self):
 		self.assertEqual(
-			get_date_fields(date(2024, 2, 29)), {"date": "29 February 2024", "isoDate": "2024-02-29"}
+			get_date_fields(date(2024, 2, 29)), {"date": "Thursday 29 February 2024", "isoDate": "2024-02-29"}
 		)
 
-	def test_the_last_day_of_the_year(self):
-		self.assertEqual(get_date_fields("2025-12-31"), {"date": "31 December 2025", "isoDate": "2025-12-31"})
+	def test_a_day_this_year_reads_like_the_sign_up_day(self):
+		today = frappe.utils.getdate()
+		day = date(today.year, 12, 8)
+		self.assertEqual(get_date_fields(day)["date"], f"{day.strftime('%A')} 8 December")
 
-	def test_the_first_day_of_the_year_has_a_two_digit_day(self):
-		self.assertEqual(get_date_fields(date(2026, 1, 1))["date"], "01 January 2026")
+	def test_the_day_has_no_leading_zero(self):
+		self.assertEqual(get_date_fields(date(2020, 1, 1))["date"], "Wednesday 1 January 2020")
 
 	def test_a_datetime_keeps_only_the_date(self):
 		self.assertEqual(get_date_fields(datetime(2025, 6, 18, 23, 59))["isoDate"], "2025-06-18")
@@ -62,7 +64,7 @@ class TestDateFields(FrappeTestCase):
 	def test_the_display_key_can_be_named(self):
 		self.assertEqual(
 			get_date_fields(date(2025, 6, 4), display_key="newDate"),
-			{"newDate": "04 June 2025", "isoDate": "2025-06-04"},
+			{"newDate": "Wednesday 4 June 2025", "isoDate": "2025-06-04"},
 		)
 
 	def test_no_value_gives_no_keys(self):

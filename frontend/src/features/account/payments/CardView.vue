@@ -74,9 +74,9 @@ watch(isPaid, (paid) => {
       <p class="mt-3 text-xl font-black text-primary">{{ hasCard ? `Pay ${amount} to change your card` : `Pay ${amount} to add your card` }}</p>
       <p class="mt-2 text-sm leading-6 text-stone-600">We save a card by charging {{ amount }} to it. The {{ amount }} comes off your next invoice.</p>
       <ol class="mt-5 space-y-3 text-sm leading-6 text-stone-700">
-        <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-black text-primary">1</span>Paystack's secure page opens below.</li>
-        <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-black text-primary">2</span>Tick that we may charge the card, then press <strong class="font-bold text-primary">Pay {{ paystackAmount }}</strong>.</li>
-        <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-black text-primary">3</span>Type your card in Paystack's window. Your card is saved when the payment goes through.</li>
+        <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-black text-primary">1</span><span>Paystack's secure page opens below.</span></li>
+        <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-black text-primary">2</span><span>Tick that we may charge the card, then press <strong class="font-bold whitespace-nowrap text-primary">Pay {{ paystackAmount }}</strong>.</span></li>
+        <li class="flex gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-black text-primary">3</span><span>Type your card in Paystack's window. Your card is saved when the payment goes through.</span></li>
       </ol>
       <div class="mt-6"><AppButton data-testid="card-notice-continue" @click="step = 'pay'">{{ hasCard ? `Pay ${amount} to change your card` : `Pay ${amount} to add your card` }}</AppButton></div>
     </AppCard>

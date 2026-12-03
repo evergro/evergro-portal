@@ -402,6 +402,7 @@ portal/
 │   │   │   ├── CustomerLine.vue
 │   │   │   ├── CustomerSelect.vue
 │   │   │   ├── ListRow.vue
+│   │   │   ├── MapCrosshair.vue
 │   │   │   ├── NotLinkedScreen.vue
 │   │   │   ├── PageHeader.vue
 │   │   │   ├── SideNav.vue
@@ -561,21 +562,25 @@ portal/
 │   │   ├── make_quotation_approval_workflow.py
 │   │   ├── make_waitlist_lead_status.py
 │   │   ├── move_lawn_outline_to_shapes.py
+│   │   ├── move_service_addresses_to_service_type.py
 │   │   ├── move_slice_rates_to_item_prices.py
 │   │   ├── move_standard_visit_items.py
 │   │   ├── queue_front_images.py
 │   │   ├── refresh_offer_questions_and_standard_page.py
 │   │   ├── remove_campaign_customer_group_reward.py
+│   │   ├── remove_dog_access_answer.py
 │   │   ├── remove_quote_follow_up_day_14.py
 │   │   ├── remove_referral_base_url.py
 │   │   ├── replace_guessable_offer_slugs.py
 │   │   ├── rewrite_offer_questions_as_conversation.py
+│   │   ├── save_notification_defaults.py
 │   │   ├── seed_offer_catalogue.py
 │   │   ├── seed_offer_subscription_plans.py
 │   │   ├── seed_referral_campaign.py
 │   │   ├── seed_spring_special_questions.py
 │   │   ├── seed_spring_special_terms.py
 │   │   ├── set_access_notes_limit.py
+│   │   ├── set_call_out_minimum_100.py
 │   │   ├── set_card_check_amount.py
 │   │   ├── set_desk_brand_assets.py
 │   │   ├── set_no_billing_day_limit.py
@@ -689,6 +694,7 @@ portal/
 │   │   ├── test_offer_waitlist.py
 │   │   ├── test_offers.py
 │   │   ├── test_once_off_order.py
+│   │   ├── test_owner_review.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
 │   │   ├── test_payments.py
@@ -795,9 +801,11 @@ portal/
 │   ├── 038-production-go-live.md
 │   ├── 039-google-rating-on-our-pages.md
 │   ├── 040-end-to-end-walk-through-and-polish.md
+│   ├── 041-owner-review-fixes.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md
+│   ├── notification ui mockup.png
 │   └── README.md
 ├── .editorconfig
 ├── .eslintrc

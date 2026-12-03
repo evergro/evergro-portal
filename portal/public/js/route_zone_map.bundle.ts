@@ -7,8 +7,8 @@ import { getCentre, loadGoogleMaps, MeasureEditor, mountDeskSearch, PlaceSearch,
 declare const frappe: any;
 declare const __: (text: string, values?: unknown[]) => string;
 
-// Heidelberg and Sky City, where the rounds are today
-const DEFAULT_CENTRE = { lat: -26.5, lng: 28.36 };
+// A new zone opens on Johannesburg, where most of our customers are (spec 041); the search moves it anywhere
+const DEFAULT_CENTRE = { lat: -26.2041, lng: 28.0473 };
 const ZONE_ZOOM = 14;
 // A search shows a suburb whole; a place found by name (a school, a shop) shows with its streets around it
 const SEARCH_MAXIMUM_ZOOM = 16;

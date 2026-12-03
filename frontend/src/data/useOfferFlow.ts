@@ -38,5 +38,6 @@ export const getQuoteParams = (slug: string, answers: Record<string, string>, sh
   longitude: pin.lng,
 });
 
-export const formatRand = (amount: number | null | undefined): string =>
-  amount == null ? "" : `R${amount.toLocaleString("en-ZA", { minimumFractionDigits: amount % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+// alwaysCents: a quote reads like an invoice, so R1 000,00 sits beside R1 678,40 (spec 041)
+export const formatRand = (amount: number | null | undefined, alwaysCents = false): string =>
+  amount == null ? "" : `R${amount.toLocaleString("en-ZA", { minimumFractionDigits: alwaysCents || amount % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;

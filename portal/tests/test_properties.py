@@ -5,6 +5,7 @@ from frappe.utils import add_days, getdate, nowdate
 from portal.api.portal import get_properties, get_property, update_access_notes
 from portal.patches.set_access_notes_limit import execute as set_access_notes_limit
 from portal.services.properties import AccessNotesTooLong, get_property_text
+from portal.services.serializers import get_visit_date_text
 from portal.tests.utils import get_type_keys, make_customer_with_login
 from portal.tests.visit_utils import make_address, make_plan, make_service_item, make_subscription, make_visit
 
@@ -227,7 +228,7 @@ class TestPropertyDetail(FrappeTestCase):
 			customer, make_address(customer, "8 Oxford Road"), scheduled_date=nowdate(), status="Completed"
 		)
 		last = self.open("detail-visit@example.com", address)["lastVisit"]
-		self.assertEqual(last, getdate(add_days(nowdate(), -7)).strftime("%d %B %Y"))
+		self.assertEqual(last, get_visit_date_text(getdate(add_days(nowdate(), -7))))
 
 	def test_no_completed_visit_gives_no_last_visit(self):
 		customer, address = self.make_property("detail-novisit@example.com")

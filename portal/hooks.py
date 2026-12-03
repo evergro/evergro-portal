@@ -222,7 +222,17 @@ fixtures = [
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
 	{
 		"doctype": "Property Setter",
-		"filters": [["name", "in", ["Sales Invoice-allocate_advances_automatically-default"]]],
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Sales Invoice-allocate_advances_automatically-default",
+					# Address type Service: a garden we look after (spec 041)
+					"Address-address_type-options",
+				],
+			]
+		],
 	},
 ]
 # override_doctype_class = {
@@ -382,6 +392,8 @@ doc_events = {
 	doctype: {"on_update": "portal.services.photo_sync.sync_photo"}
 	for doctype in ("User", "Contact", "Customer", "Lead")
 }
+# A new customer's notification switches are saved at once, so the screen shows what is stored (spec 041)
+doc_events["Customer"]["after_insert"] = "portal.services.notifications.save_defaults_for_new_customer"
 # A customer stays a Website User and lands in the portal (spec 017, Decisions 15 and 16)
 doc_events["User"]["validate"] = "portal.routing.validate_user"
 # A newly saved card becomes the customer's one card (spec 009, Decisions 1 and 2)

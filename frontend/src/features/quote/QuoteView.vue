@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
 import BrandLogo from "@/components/BrandLogo.vue";
-import { formatRand } from "@/data/useOfferFlow";
+import { formatRand as formatAnyRand } from "@/data/useOfferFlow";
 import { getQuoteTotal, useAcceptQuote, useSharedQuote } from "@/data/useSharedQuote";
 import SupportMenu from "@/features/promo/components/SupportMenu.vue";
 import type { QuoteAcceptance } from "@/types";
@@ -36,6 +36,8 @@ async function send() {
 }
 const card = "rounded-3xl bg-white p-5 text-primary shadow-xl shadow-black/20 md:p-6";
 const buttonClass = "flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 text-base font-bold text-primary shadow-md shadow-black/25 active:scale-[0.98] disabled:opacity-60";
+// Every amount on a quote has its cents (spec 041)
+const formatRand = (amount: number | null | undefined) => formatAnyRand(amount, true);
 </script>
 
 <template>
