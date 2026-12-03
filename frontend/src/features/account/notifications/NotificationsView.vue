@@ -57,7 +57,8 @@ async function change(wanted: boolean) {
 </script>
 
 <template>
-  <ThumbPage>
+  <!-- Two cards in the installed app, so it reads from the top as Payments does (spec 040) -->
+  <ThumbPage align-top>
     <AppCard class="mb-5 !py-1" data-testid="push-device">
       <ToggleSwitch
         :model-value="isOn"
