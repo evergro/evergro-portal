@@ -15,7 +15,7 @@ test.beforeAll(() => {
   })
 })
 
-test('Active Card shows the saved card without a cardholder name', async ({ page }) => {
+test('Active card shows the saved card without a cardholder name', async ({ page }) => {
   await login(page, customer)
   await page.goto('/portal/account/payments/card')
   await expect(page.getByText('•••• •••• •••• 4242')).toBeVisible()
@@ -112,7 +112,7 @@ test('A declined new card keeps the customer on the checkout with the reason', a
 test('Pay current invoice opens the oldest unpaid invoice', async ({ page }) => {
   await login(page, customer)
   await page.goto('/portal/account/payments')
-  await page.getByText('Pay Current Invoice').click()
+  await page.getByText('Pay current invoice').click()
   await expect(page).toHaveURL(/\/portal\/account\/payments\/checkout\?invoice=/)
   await expect(page.getByTestId('checkout-frame')).toBeVisible()
 })
@@ -217,8 +217,10 @@ test('Update card runs a card check in the portal and says the card was updated'
   await login(page, customer)
   await page.goto('/portal/account/payments/card')
   await page.getByRole('button', { name: 'Update card' }).click()
-  await expect(page.getByText('We charge R1 to check your card. It comes off your next invoice.')).toBeVisible()
-  await page.getByRole('button', { name: 'Continue' }).click()
+  // Adding or changing a card is a R1 payment, and the screen says so before Paystack opens (spec 041)
+  await expect(page.getByTestId('card-notice')).toContainText('We save a card by charging R1 to it. The R1 comes off your next invoice.')
+  await expect(page.getByTestId('card-notice')).toContainText('Pay R 1.00')
+  await page.getByRole('button', { name: 'Pay R1 to change your card' }).click()
   const check = page.frameLocator('[data-testid="card-check-frame"]')
   await expect(check.getByText('Check your new card')).toBeVisible()
   await expect(check.getByText('Card check', { exact: true })).toBeVisible()
@@ -230,4 +232,20 @@ test('Update card runs a card check in the portal and says the card was updated'
   await check.getByRole('checkbox', { name: /charge this card automatically.*overdue/s }).check()
   await check.getByRole('button', { name: /^Pay R/ }).click()
   await expect(page.getByText('Card updated')).toBeVisible()
+})
+
+test('Without a card, Payments starts with Add a card, which says it is a R1 check, and the card page says Pay R1 to add your card', async ({ page }) => {
+  // No card for this test only: the read is answered in the browser, so the demo card stays
+  await page.route('**/api/method/portal.api.portal.get_payment_method*', (route) => route.fulfill({ json: { message: null } }))
+  await page.setViewportSize({ width: 414, height: 896 })
+  await login(page, customer)
+  await page.goto('/portal/account/payments')
+  const prompt = page.getByTestId('payments-add-card')
+  await expect(prompt).toContainText('A R1 card check saves it')
+  // Nothing sits in an empty band above it on a phone
+  expect((await prompt.boundingBox())!.y).toBeLessThan(140)
+  await prompt.click()
+  await expect(page).toHaveURL(/\/payments\/card$/)
+  await page.getByTestId('card-add').click()
+  await expect(page.getByRole('button', { name: 'Pay R1 to add your card' })).toBeVisible()
 })

@@ -9,13 +9,20 @@ RANGE_DASH = "\u2013"
 
 
 def get_date_fields(value: str | date | datetime | None, display_key: str = "date") -> dict:
-	"""A date comes twice: a display string like "18 June 2025" and `isoDate` for sorting and forms.
+	"""A visit's date comes twice: a display string like "Tuesday 8 December" and `isoDate` for sorting and forms.
 
 	No value gives no keys, so an optional date can be merged in with `**` and stays absent."""
 	if not value:
 		return {}
 	parsed = frappe.utils.getdate(value)
-	return {display_key: parsed.strftime(DISPLAY_DATE_FORMAT), "isoDate": parsed.isoformat()}
+	return {display_key: get_visit_date_text(parsed), "isoDate": parsed.isoformat()}
+
+
+def get_visit_date_text(day: date) -> str:
+	"""One style for a visit's date everywhere (spec 041): "Tuesday 8 December", with the year only when it is not
+	this year, as the sign-up's first visit day reads."""
+	text = f"{day.strftime('%A')} {day.day} {day.strftime('%B')}"
+	return text if day.year == frappe.utils.getdate().year else f"{text} {day.year}"
 
 
 def get_initials(full_name: str) -> str:

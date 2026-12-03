@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PropertyPlan } from "@/types";
-import { getPlanNeedingPayment, getStatusLabel, splitAddress } from "./propertyText";
+import { getPlanFrequency, getPlanNeedingPayment, getStatusLabel, splitAddress } from "./propertyText";
 
 const plan = (status: PropertyPlan["status"]): PropertyPlan => ({ id: status, name: "Weekly", frequency: "Weekly", status });
 
@@ -19,5 +19,17 @@ describe("propertyText", () => {
     expect(getPlanNeedingPayment([plan("Active"), plan("Unpaid")])?.status).toBe("Unpaid");
     expect(getPlanNeedingPayment([plan("Active"), plan("Past Due Date")])?.status).toBe("Past Due Date");
     expect(getPlanNeedingPayment([plan("Active"), plan("Trialling")])).toBeUndefined();
+  });
+});
+
+describe("getPlanFrequency", () => {
+  it("hides how often when the plan's name says it already", () => {
+    expect(getPlanFrequency({ name: "Essential package, weekly", frequency: "Weekly" })).toBeNull();
+    expect(getPlanFrequency({ name: "Weekly Dog Poop Scoop - Monthly Add-On", frequency: "Monthly" })).toBeNull();
+  });
+
+  it("shows it when the name does not", () => {
+    expect(getPlanFrequency({ name: "Lawn care", frequency: "Fortnightly" })).toBe("Fortnightly");
+    expect(getPlanFrequency({ name: "Lawn care", frequency: null })).toBeNull();
   });
 });

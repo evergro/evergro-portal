@@ -4,9 +4,14 @@ import ThumbPage from "@/components/ThumbPage.vue";
 import AppCard from "@/components/AppCard.vue";
 import AppDatePicker from "@/components/AppDatePicker.vue";
 import ListRow from "@/components/ListRow.vue";
+import AppIcon from "@/components/AppIcon.vue";
+import { usePaymentMethod } from "@/data/usePayments";
 import { describeBillingDay, getBillingDayFromDate, getNextBillingDate, getTomorrow, useBillingDay, useUpdateBillingDay } from "@/data/useBillingDay";
 
 const billingDay = useBillingDay();
+const card = usePaymentMethod();
+// Only once the read says there is no card, so a customer with a card never sees the prompt flash
+const hasNoCard = computed(() => card.data === null && !card.loading && !card.error);
 const update = useUpdateBillingDay();
 const pickedDate = ref("");
 const tomorrow = getTomorrow();
@@ -36,11 +41,25 @@ async function save(date: string) {
 </script>
 
 <template>
-  <ThumbPage>
+  <ThumbPage align-top>
+    <!-- Adding a card is a payment of R1, so the prompt says so before the customer starts (owner, 2026-12-03) -->
+    <router-link
+      v-if="hasNoCard"
+      to="/portal/account/payments/card"
+      class="mb-5 flex items-center gap-4 rounded-3xl bg-primary p-5 text-white shadow-lg shadow-primary/15 transition hover:bg-primary/95 active:scale-[0.99]"
+      data-testid="payments-add-card"
+    >
+      <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent text-primary"><AppIcon name="card" /></span>
+      <span class="min-w-0 flex-1">
+        <span class="block text-base font-black">Add a card</span>
+        <span class="mt-0.5 block text-sm leading-5 text-white/75">A R1 card check saves it. The R1 comes off your next invoice.</span>
+      </span>
+      <AppIcon name="arrow" :size="18" class="shrink-0 text-accent" />
+    </router-link>
     <AppCard class="!py-1">
-      <ListRow label="Pay Current Invoice" icon="card" to="/portal/account/payments/checkout" />
+      <ListRow label="Pay current invoice" icon="card" to="/portal/account/payments/checkout" />
       <ListRow label="Transactions" icon="calendar" to="/portal/account/payments/transactions" />
-      <ListRow label="Active Card" icon="card" to="/portal/account/payments/card" />
+      <ListRow label="Active card" icon="card" to="/portal/account/payments/card" />
     </AppCard>
     <AppCard class="mt-5" data-testid="billing-date-card">
       <p class="text-sm font-bold text-primary">Billing date</p>

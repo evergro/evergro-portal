@@ -174,7 +174,7 @@ const properties = useProperties();
 
 `portal.api.portal.get_property(property_id)`
 
-Returns one property for **Property Details**, the same `Property` as in the list. GET.
+Returns one property for **Property details**, the same `Property` as in the list. GET.
 
 | Argument | Type | Notes |
 | :--- | :--- | :--- |
@@ -190,7 +190,7 @@ const property = useProperty(() => route.params.id);
 
 `portal.api.portal.start_property_plan(property_id, package, frequency, add_ons, start_date)`
 
-Starts the chosen package on one of the customer's verified properties with no running plan, and returns the `Property` with its plan. POST. The price is worked out again on the server. Someone else's property gives `DoesNotExistError`; no active card with `recurring_consent` gives `NoSavedCard` (the screen opens **Active Card** with `?return=`); a day that is not one of `offer.startDates`, a once-off add-on, an unverified drawing or a second start is refused.
+Starts the chosen package on one of the customer's verified properties with no running plan, and returns the `Property` with its plan. POST. The price is worked out again on the server. Someone else's property gives `DoesNotExistError`; no active card with `recurring_consent` gives `NoSavedCard` (the screen opens **Active card** with `?return=`); a day that is not one of `offer.startDates`, a once-off add-on, an unverified drawing or a second start is refused.
 
 ### Desk methods for staff (spec 028)
 
@@ -237,7 +237,7 @@ Response: the whole `Property` as saved. The notes are saved through the `Addres
 
 `portal.api.portal.update_profile(phone, birthday=None)`
 
-Saves the logged-in person's phone and birthday on their `User`. POST. Used by **Your Profile** through `useUpdateProfile`. The name and email cannot be changed here. Any other argument, such as a customer or contact id, is dropped by Frappe before the method runs.
+Saves the logged-in person's phone and birthday on their `User`. POST. Used by **Your profile** through `useUpdateProfile`. The name and email cannot be changed here. Any other argument, such as a customer or contact id, is dropped by Frappe before the method runs.
 
 | Argument | Type | Notes |
 | :--- | :--- | :--- |
@@ -282,7 +282,7 @@ Response: `{"image": "<url>"}`, the same URL `get_profile` then returns. A refus
 
 `portal.api.portal.get_payment_method()`
 
-Returns the customer's one active card for **Account > Payments > Active Card**, or `null`. GET.
+Returns the customer's one active card for **Account > Payments > Active card**, or `null`. GET.
 
 | Argument | Type | Notes |
 | :--- | :--- | :--- |
@@ -348,7 +348,7 @@ const url = getInvoiceDownloadUrl("ACC-SINV-2026-00033");
 
 `portal.api.portal.start_invoice_payment(invoice)`
 
-Returns the checkout page for the whole outstanding amount of one invoice. POST. **Pay Current Invoice** and **Pay now** use it, and the portal shows the page in a frame.
+Returns the checkout page for the whole outstanding amount of one invoice. POST. **Pay current invoice** and **Pay now** use it, and the portal shows the page in a frame.
 
 | Argument | Type | Notes |
 | :--- | :--- | :--- |
@@ -360,7 +360,7 @@ Response: `{"url": "/paystack-checkout/<payment log>"}`. A second call reuses th
 
 `portal.api.portal.start_card_update()`
 
-Returns the card check that proves and saves a new card. POST. **Active Card** > **Update card** uses it and shows the page in a frame.
+Returns the card check that proves and saves a new card. POST. **Active card** > **Update card** uses it and shows the page in a frame.
 
 | Argument | Type | Notes |
 | :--- | :--- | :--- |
@@ -385,7 +385,7 @@ When the logged-in user is a contact of the invoice's customer (ERPNext's `get_p
 
 `portal.api.portal.get_notification_settings(channel)`
 
-Returns the five switches for one channel. GET. `channel` is `email` or `whatsapp` (any case). The first read creates the customer's record with the defaults. An unknown channel gives a validation error.
+Returns the five switches for one channel. GET. `channel` is `email` or `whatsapp` (any case). It reads the stored record and never writes; with no record it answers the defaults, as the senders do (spec 041). An unknown channel gives a validation error.
 
 Response: `NotificationSettings` in `frontend/src/types/index.ts`: `reminders`, `completed`, `invoices`, `promotions`, `referrals`, each a boolean.
 

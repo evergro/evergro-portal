@@ -167,7 +167,7 @@ CONVERSATION = [
 		"access",
 		"One practical thing.",
 		"How will our team get in?",
-		"Our crew cannot cut what they cannot reach. A locked gate or a dog outside is easy to plan for, a surprise is not.",
+		"Our crew cannot cut what they cannot reach. A locked gate is easy to plan for, a surprise is not.",
 		[
 			("open", "The gate is open", "Perfect.", "", NOTHING),
 			(
@@ -178,7 +178,6 @@ CONVERSATION = [
 				NOTHING,
 			),
 			("home", "Someone will let you in", "Then we'll agree a time with you.", "", NOTHING),
-			("yarddog", "There's a dog in the yard", "We'll keep the gate shut behind us.", "", NOTHING),
 		],
 	),
 	(

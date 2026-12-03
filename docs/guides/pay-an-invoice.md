@@ -3,14 +3,14 @@ title: Pay an invoice
 ---
 Pay any unpaid invoice from the portal: with your saved card in one tap, or with a new card in Paystack's secure window. You can fix your email, mobile and billing address on the way.
 
-To find it: **Account** > **Payments** > **Pay Current Invoice**, or select a **Due** or **Overdue** invoice in **Transactions**. The URL is `/portal/account/payments/checkout?invoice=<invoice number>`.
+To find it: **Account** > **Payments** > **Pay current invoice**, or select a **Due** or **Overdue** invoice in **Transactions**. The URL is `/portal/account/payments/checkout?invoice=<invoice number>`.
 
 ## 1. Before you start
 
 - Your login is linked to a customer, and that customer has an unpaid invoice.
 - Paystack is set up for the company in **Paystack Gateway Setting**.
 
-**Pay Current Invoice** opens your oldest unpaid invoice. With nothing to pay it says **Nothing to pay**.
+**Pay current invoice** opens your oldest unpaid invoice. With nothing to pay it says **Nothing to pay**.
 
 ## 2. Check what you are paying
 
@@ -60,7 +60,7 @@ The card shows the new details at once, and they are kept for your next invoice.
 
 <img src="../images/guides/checkout-details-phone-light.webp" alt="Your details open for editing on a phone: Email, Mobile number, Billing address, City and Postal code fields with Cancel and Save details buttons">
 
-> **Note:** These are the details on your account for invoices and receipts. The phone number on **Your Profile** is your login's own number and does not change. When your billing address is also your garden's address, a new billing address is added, so the crew's address never moves.
+> **Note:** These are the details on your account for invoices and receipts. The phone number on **Your profile** is your login's own number and does not change. When your billing address is also your garden's address, a new billing address is added, so the crew's address never moves.
 
 ## 6. What happens next
 

@@ -4,6 +4,9 @@
 // The server works the areas out again on save, and refuses a changed drawing while it is verified.
 import { formatSquareMetres, loadGoogleMaps, MEASURE_PALETTE, MEASURE_TYPES, MeasureEditor, mountDeskSearch, parseShapes, PlaceSearch, type EditorState, type MeasureType } from "../../../frontend/src/services/measure/index";
 
+// The same crosshair as the portal's MapCrosshair.vue (spec 041): a solid dot on the exact point and four arms around it
+const CROSSHAIR = `<svg viewBox="0 0 48 48"><g stroke-linecap="round"><path d="M24 3v12M24 33v12M3 24h12M33 24h12" stroke="white" stroke-width="6"/><path d="M24 3v12M24 33v12M3 24h12M33 24h12" stroke="currentColor" stroke-width="2.5"/></g><circle cx="24" cy="24" r="7" fill="white"/><circle cx="24" cy="24" r="4.5" fill="currentColor"/></svg>`;
+
 declare const frappe: any;
 declare const __: (text: string) => string;
 
@@ -119,7 +122,7 @@ function template(isReadOnly: boolean): string {
 		<div class="pm-search-box"></div>
 		<button type="button" class="btn btn-default btn-sm pm-full">${__("Open full screen")}</button>
 	</div>
-	<div class="pm-map-box"><div class="pm-map" tabindex="0"></div>${isReadOnly ? "" : `<span class="pm-crosshair" aria-hidden="true"></span>`}</div>
+	<div class="pm-map-box"><div class="pm-map" tabindex="0"></div>${isReadOnly ? "" : `<span class="pm-crosshair" aria-hidden="true">${CROSSHAIR}</span>`}</div>
 	${isReadOnly ? readOnlyTools() : drawingTools()}
 </div>`;
 }

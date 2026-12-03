@@ -1,7 +1,7 @@
 ---
 title: Set up a property
 ---
-A customer's property in the portal is an **Address** linked to the customer. Its plan comes from a **Subscription** that points at the address. Staff set both up in Desk, and the customer sees them under **Account** > **My Properties**.
+A customer's property in the portal is an **Address** linked to the customer. Its plan comes from a **Subscription** that points at the address. Staff set both up in Desk, and the customer sees them under **Account** > **My properties**.
 
 To find it: Desk (`/app`) > **Address**, and Desk > **Subscription**.
 
@@ -18,14 +18,14 @@ To find it: Desk (`/app`) > **Address**, and Desk > **Subscription**.
 4. Optional: attach a photo of the garden in **Address Image**, and fill in **Access Notes** (gate code, pets, parking). The customer can change the notes in the portal.
 5. Select **Save**.
 
-The property shows in the customer's **My Properties** at once, oldest address first. A disabled address is hidden.
+The property shows in the customer's **My properties** at once, oldest address first. A disabled address is hidden.
 
-> **Note:** A customer often has a **Billing** address where the invoices go. Give the garden another **Address Type**, such as **Shipping**. When a customer has an address that is not **Billing**, their **Billing** addresses are hidden from **My Properties**, unless a running plan points at one. A customer with only **Billing** addresses sees all of them.
+> **Note:** Give a garden the **Address Type** **Service**: a garden we look after. **Billing** is only where invoices go. A customer has one address: the garden, type **Service**, with **Preferred Billing Address** ticked, so invoices use it too. Add a separate **Billing** address only when invoices go somewhere else (a landlord or a company). When a customer has an address that is not **Billing**, their **Billing** addresses are hidden from **My properties**, unless a running plan points at one. A customer with only **Billing** addresses sees all of them.
 
 ## 3. Put a plan on the property
 
 1. Open the customer's **Subscription**.
-2. Pick the address in **Service Address**, under **Party**.
+2. Pick the address in **Service Address**, under **Party**. The list only offers the party's own addresses, and saving refuses an address of another customer.
 3. Select **Save**.
 
 <img src="../images/guides/subscription-service-address-desk-light.webp" alt="A Subscription in Desk for the customer E2E Schedule Customer with status Active and the Service Address field set to E2E Schedule Customer-Billing, with the help text The property this plan is for. It must be one of the customer's addresses">

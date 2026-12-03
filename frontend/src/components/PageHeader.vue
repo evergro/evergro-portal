@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { getParentPath } from "@/config/navigation";
+import { getBackTarget } from "@/config/navigation";
 import AppIcon from "./AppIcon.vue";
 
 const route = useRoute();
@@ -11,10 +11,11 @@ const isSupport = computed(() => route.path === "/portal/support");
 // A split view (Schedule) shows its detail beside the list on a desktop, so there is no Back or title there
 const deeperClass = computed(() => (route.meta.splitView ? "lg:hidden" : ""));
 
-// A screen opened directly has no history to go back to, so Back goes up one level instead
+// Back is always one level up: history back when that is the screen before, otherwise the parent replaces this screen
 function goBack() {
-  if (window.history.state?.back) router.back();
-  else router.push(getParentPath(route.path));
+  const target = getBackTarget(route.path, window.history.state?.back, route.query.return);
+  if (target.useHistory) router.back();
+  else router.replace(target.to);
 }
 </script>
 

@@ -18,7 +18,7 @@ To find it: **Account** > **Notifications** (`/portal/account/notifications`).
 
 <img src="../images/guides/notifications-phone-light.webp" alt="Notifications on a phone: two rows, Emails and WhatsApp">
 
-<img src="../images/guides/notifications-email-phone-light.webp" alt="Email Notifications on a phone: five switches, with Promotions off and the other four on, and the Save changes button under them">
+<img src="../images/guides/notifications-email-phone-light.webp" alt="Email notifications on a phone: five switches, with Promotions off and the other four on, and the Save changes button under them">
 
 A customer who has never opened a channel gets the defaults: everything on except promotions. **Save changes** stays disabled until a switch changes. Leaving the page with an unsaved change asks first.
 

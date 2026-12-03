@@ -13,7 +13,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Subscription`, `Subscription Plan` | The plan on a property | Read. Spec 010 sets `additional_discount_amount` on a referrer's live subscriptions |
 | `Sales Invoice`, `Payment Entry` | Billing history and Pay now. A new subscription invoice's due date is set from the billing day (spec 016) | Read, set `due_date` on a new subscription invoice |
 | `Paystack Customer Authorization` | The one card (fields in spec 009) | Read, update through `frappe_paystack` |
-| `Email Template` `Portal Invite`, `Report` `Portal Rollout`, `Service Visit`, `Portal User` | The staff rollout (spec 017): the invite wording (fixture), the report of who can use the portal, and the invite that adds a `Portal User` row. The report reads `Paystack Customer Authorization.customer` and `active` only, never the card code | Staff with System Manager |
+| `Email Template` `Portal Invite`, `Report` `Portal Rollout`, `Service Visit`, `Portal User` | The staff rollout (spec 017): the invite wording (fixture), the report of who can use the portal, and the invite that adds a `Portal User` row. The report reads `Paystack Customer Authorization.customer` and `active` only, never the card code | Staff with System Manager; Sales Manager reads the report and the status, but cannot invite (spec 041) |
 | `Paystack Payment Log` | Payment page reference | Created by `frappe_paystack` |
 | `CRM Lead`, `CRM Lead Source`, `CRM Lead Status`, `FCRM Note` (Frappe CRM) | Offer, referral, quote and waitlist requests (specs 010, 025, 027): source `Offer page` or `Referral`, status `Waitlist` for a pin outside every zone (spec 027), the story and consent in notes | Create (guest, rate limited) |
 | `Company` | Support phone (`phone_no`) and WhatsApp (`custom_whatsapp`) of the default company | Read |
@@ -127,6 +127,7 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | Doctype | Field | Property | Value | Why | Spec |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `Sales Invoice` | `allocate_advances_automatically` | default | 1 | Every new invoice takes the customer's unallocated advances, so the card check comes off the next invoice. Chosen by the owner on 2026-11-29 (option a) | 009 |
+| `Address` | `address_type` | options | the standard list plus `Service` | A garden we look after. No standard type says it (**Other** says nothing, **Shipping** means goods); Billing stays where invoices go. The offer, sign-up and **Make customer** use it with **Preferred Billing Address** ticked, so a new customer has one address (owner, 2026-12-03) | 041 |
 
 ## Custom fields (fixtures)
 

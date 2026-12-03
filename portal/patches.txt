@@ -36,3 +36,7 @@ portal.patches.fill_portal_settings_defaults #2026-12-02 zone change notice days
 portal.patches.fill_portal_settings_defaults #2026-12-02 quote deposit and approval limit (spec 035)
 portal.patches.remove_quote_follow_up_day_14
 portal.patches.make_quotation_approval_workflow
+portal.patches.remove_dog_access_answer
+portal.patches.set_call_out_minimum_100
+portal.patches.save_notification_defaults
+portal.patches.move_service_addresses_to_service_type

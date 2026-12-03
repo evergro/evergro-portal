@@ -27,7 +27,7 @@ When an email or a phone number already belongs to an account, the step says "We
 
 ## 3. Add your card
 
-You are now logged in. **Active Card** opens with "Your plan is booked. One last step: your card".
+You are now logged in. **Active card** opens with "Your plan is booked. One last step: your card".
 
 1. Select **Add card**, read the card check notice and select **Continue**.
 2. In Paystack's window, enter your card and tick that Evergro may charge it automatically. R1 is charged to check the card; it comes off your first invoice.

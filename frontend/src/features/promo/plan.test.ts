@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OfferPackage } from "@/types";
-import { getMeasuredText, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
+import { getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
 
 const make = (id: string, measures: OfferPackage["measures"] = []) => ({ id, measures }) as OfferPackage;
 const packages = [make("PKG-ESSENTIAL"), make("PKG-STANDARD"), make("PKG-PREMIUM")];
@@ -58,5 +58,22 @@ describe("getMonthlyTotal", () => {
   it("is the package price with no add-on, and null for a package without a price", () => {
     expect(getMonthlyTotal(1678.4, addOns, [])).toBe(1678.4);
     expect(getMonthlyTotal(null, addOns, ["SVC-POOP-SCOOP"])).toBeNull();
+  });
+});
+
+describe("getHiddenPackages", () => {
+  const make = (id: string, perMonth: number | null, measures: [string, number][]) =>
+    ({ id, name: id, perMonth, measures: measures.map(([measure, area]) => ({ measure, label: measure, area, perVisit: 0 })) }) as unknown as OfferPackage;
+  const essential = make("Essential", 1678.4, [["Lawn", 699]]);
+  const standardNoBeds = make("Standard", 1678.4, [["Lawn", 699], ["Garden beds", 0]]);
+
+  it("leaves out a package that costs the same only because its area was not drawn", () => {
+    expect(getHiddenPackages([essential, standardNoBeds], "Essential")).toEqual([{ id: "Standard", name: "Standard", missing: ["garden beds"] }]);
+  });
+
+  it("keeps it when beds are drawn, when it is recommended, or when the price differs", () => {
+    expect(getHiddenPackages([essential, make("Standard", 1678.4, [["Lawn", 699], ["Garden beds", 20]])], "Essential")).toEqual([]);
+    expect(getHiddenPackages([essential, standardNoBeds], "Standard")).toEqual([]);
+    expect(getHiddenPackages([essential, make("Standard", 1800, [["Lawn", 699], ["Garden beds", 0]])], "Essential")).toEqual([]);
   });
 });

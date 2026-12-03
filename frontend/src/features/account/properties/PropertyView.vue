@@ -11,7 +11,7 @@ import AccessNotes from "./AccessNotes.vue";
 import LawnMap from "./LawnMap.vue";
 import PropertyPhoto from "./PropertyPhoto.vue";
 import PropertyPrice from "./PropertyPrice.vue";
-import { getStatusLabel, getStatusTone, splitAddress } from "./propertyText";
+import { getPlanFrequency, getStatusLabel, getStatusTone, splitAddress } from "./propertyText";
 
 const route = useRoute();
 const router = useRouter();
@@ -67,8 +67,8 @@ if (route.query.saved === "lawn") {
             <li v-for="plan in property.plans" :key="plan.id" data-testid="property-plan" class="flex flex-wrap items-center gap-x-4 gap-y-1 py-4 last:pb-0">
               <div class="min-w-0 flex-1">
                 <p class="font-extrabold text-primary lg:text-lg">{{ plan.name }}</p>
-                <p v-if="plan.frequency" class="mt-0.5 flex items-center gap-1.5 text-sm text-primary/65">
-                  <AppIcon name="clock" :size="14" />{{ plan.frequency }}
+                <p v-if="getPlanFrequency(plan)" class="mt-0.5 flex items-center gap-1.5 text-sm text-primary/65">
+                  <AppIcon name="clock" :size="14" />{{ getPlanFrequency(plan) }}
                 </p>
               </div>
               <span class="rounded-full px-3 py-1 text-xs font-bold" :class="getStatusTone(plan.status)">{{ getStatusLabel(plan.status) }}</span>

@@ -9,6 +9,7 @@ import MemberOfferDialog from "./MemberOfferDialog.vue";
 import InstallCard from "@/features/install/InstallCard.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import { useDismissHomeGuide, useHome } from "@/data/useHome";
+import { useReferral } from "@/data/useReferral";
 import AsyncState from "@/components/AsyncState.vue";
 import CustomerLine from "@/components/CustomerLine.vue";
 import AccountMenu from "@/components/AccountMenu.vue";
@@ -20,6 +21,13 @@ const greeting = getGreeting();
 const nextVisit = computed(() => home.data?.nextVisit);
 const lastVisit = computed(() => home.data?.lastVisit);
 const notice = computed(() => home.data?.notice);
+// The referral card states the real offer from the referral settings, never a made-up amount (spec 041)
+const referral = useReferral();
+const referralText = computed(() => {
+  const data = referral.data;
+  if (!data?.percentPerFriend) return "Share Evergro with a friend. Their first cut is free.";
+  return `Each friend with an active plan takes ${data.percentPerFriend}% off your visits, up to ${data.maxPercent}%. Their first cut is free.`;
+});
 const dismissGuide = useDismissHomeGuide();
 const isClosed = ref(false);
 const items = [
@@ -130,7 +138,7 @@ function dismissWelcome() {
         <div class="absolute -top-8 -right-7 size-28 rounded-full bg-accent/35" />
         <span class="grid size-11 place-items-center rounded-2xl bg-accent text-primary"><AppIcon name="gift" /></span>
         <p class="mt-5 text-xl font-black text-primary">Good gardens grow together.</p>
-        <p class="mt-2 text-sm leading-6 text-primary/65">Share Evergro with a friend and you’ll both get R250 off.</p>
+        <p class="mt-2 text-sm leading-6 text-primary/65" data-testid="home-referral-text">{{ referralText }}</p>
         <router-link to="/portal/account/refer" class="mt-5 block">
           <AppButton>Refer a friend</AppButton>
         </router-link>

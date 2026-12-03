@@ -16,7 +16,7 @@ To find it: **Account** > **Change your password** (`/portal/account/password`).
 3. Type the new one again in **Confirm new password**.
 4. Select **Save password**.
 
-<img src="../images/guides/password-phone-light.webp" alt="Change Password on a phone with the Current password, New password and Confirm new password fields, a line saying that changing your password logs you out on every other phone and computer, and the Save password button">
+<img src="../images/guides/password-phone-light.webp" alt="Change password on a phone with the Current password, New password and Confirm new password fields, a line saying that changing your password logs you out on every other phone and computer, and the Save password button">
 
 ## 3. What happens next
 

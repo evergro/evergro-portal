@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MapCrosshair from "@/components/MapCrosshair.vue";
 import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
@@ -14,7 +15,7 @@ import StepSpinner from "./components/StepSpinner.vue";
 import { ACKNOWLEDGE_MS, wait } from "./feedback";
 import { getJourneyProgress, getStepAfterMeasure, offerStep, usePromoFlow } from "./usePromoFlow";
 
-// The property measure editor, for a guest: the same map, tools and areas as Account > My Properties (spec 025)
+// The property measure editor, for a guest: the same map, tools and areas as Account > My properties (spec 025)
 const router = useRouter();
 const { state } = usePromoFlow();
 const mapElement = ref<HTMLElement>();
@@ -92,9 +93,7 @@ async function next() {
     </header>
     <main class="relative flex-1">
       <div ref="mapElement" class="absolute inset-0 bg-primary-soft" data-testid="measure-map" />
-      <div v-if="editorState?.isCrosshairShown" class="pointer-events-none absolute top-1/2 left-1/2 z-[1] size-11 -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
-        <span class="absolute inset-0 rounded-full border-[3px] border-white shadow-[0_0_0_1.5px_rgb(7_59_36/0.55)]" />
-      </div>
+      <MapCrosshair v-if="editorState?.isCrosshairShown" data-testid="measure-crosshair" />
       <button v-if="editorState" type="button" data-testid="measure-move-pin" class="absolute top-3 left-3 flex min-h-11 items-center gap-2 rounded-2xl bg-white px-4 text-sm font-extrabold text-primary shadow-lg" :aria-pressed="editorState.isPinMovable" @click="editor?.setPinMovable(!editorState.isPinMovable)">
         <AppIcon :name="editorState.isPinMovable ? 'check' : 'pin'" :size="18" />{{ editorState.isPinMovable ? "Done" : "Move pin" }}
       </button>

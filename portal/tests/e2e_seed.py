@@ -1197,7 +1197,8 @@ def seed_quote_link() -> str:
 
 
 def seed_google_rating() -> None:
-	"""A cached Google rating, as the daily job would keep it (spec 039). Google is not called: billing is off."""
+	"""A made-up cached rating for the tests only (spec 039). Call restore_google_rating after, so the dev site never
+	keeps showing fake numbers (spec 041)."""
 	from portal.services import google_rating
 
 	frappe.cache.set_value(
@@ -1237,4 +1238,14 @@ def seed_google_rating() -> None:
 def clear_google_rating() -> None:
 	from portal.services import google_rating
 
-	frappe.cache.delete_value(google_rating.CACHE_KEY)
+	google_rating.clear()
+	frappe.db.commit()
+
+
+def restore_google_rating() -> None:
+	"""The real rating again: the daily job's refresh, or nothing without a place ID or key (spec 041)."""
+	from portal.services import google_rating
+
+	clear_google_rating()
+	google_rating.refresh()
+	frappe.db.commit()

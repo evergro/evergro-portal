@@ -19,9 +19,9 @@ test('a wrong key shows the one not-valid page', async ({ page }) => {
 
 test('ticking an extra adds it to the total, and accepting opens the deposit', async ({ page }) => {
   await page.goto(bench('seed_quote_link'))
-  await expect(page.getByTestId('quote-total')).toHaveText(/^R1\s000$/)
+  await expect(page.getByTestId('quote-total')).toHaveText(/^R1\s000,00$/)
   await page.getByText('Extra 200').click()
-  await expect(page.getByTestId('quote-total')).toHaveText(/^R1\s200$/)
+  await expect(page.getByTestId('quote-total')).toHaveText(/^R1\s200,00$/)
   await page.getByTestId('quote-accept-button').click()
   await expect(page.getByTestId('quote-error')).toContainText('full name')
   await page.getByTestId('quote-name').fill('Thandi Mokoena')

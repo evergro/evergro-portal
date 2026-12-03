@@ -1,9 +1,9 @@
 ---
 title: Update your profile
 ---
-**Your Profile** shows your name, email, phone number and birthday, and lets you change your phone number, your birthday and your photo. Keep your phone number current: it is how the office and the crew reach you.
+**Your profile** shows your name, email, phone number and birthday, and lets you change your phone number, your birthday and your photo. Keep your phone number current: it is how the office and the crew reach you.
 
-To find it: **Account** > **Your Profile** (`/portal/account/profile`).
+To find it: **Account** > **Your profile** (`/portal/account/profile`).
 
 ## 1. Before you start
 
@@ -15,7 +15,7 @@ To find it: **Account** > **Your Profile** (`/portal/account/profile`).
 2. Select **Birthday**. A calendar opens on your birthday, or on today when there is none. Select the month and year at the top to jump to another year, then select the day. Days from today on cannot be picked.
 3. Select **Save changes**. It is greyed out until you change something.
 
-<img src="../images/guides/profile-phone-light.webp" alt="Your Profile on a phone: the initials PT in a green circle with a small pen button on its corner, the name Profile Tester and the email as text, a contact us link, the phone 0825550177, the birthday 4 May 1990 and the Save changes button">
+<img src="../images/guides/profile-phone-light.webp" alt="Your profile on a phone: the initials PT in a green circle with a small pen button on its corner, the name Profile Tester and the email as text, a contact us link, the phone 0825550177, the birthday 4 May 1990 and the Save changes button">
 
 <img src="../images/guides/profile-birthday-phone-light.webp" alt="The birthday calendar open on a phone at May 1990, with the 4th in Evergro green, the previous and next month arrows and a Today button">
 
@@ -29,7 +29,7 @@ A wrong value is explained under its field and nothing is saved:
 | This number is on another account. Contact us and we will sort it out. | Two logins cannot share a mobile number |
 | Your birthday must be in the past. | The date is today or later |
 
-<img src="../images/guides/profile-phone-error-light.webp" alt="Your Profile on a phone with the landline 011 555 0188 in Phone, outlined in red, and the message Enter a South African mobile number, like 082 123 4567 under it">
+<img src="../images/guides/profile-phone-error-light.webp" alt="Your profile on a phone with the landline 011 555 0188 in Phone, outlined in red, and the message Enter a South African mobile number, like 082 123 4567 under it">
 
 > **Note:** If you leave the screen with changes you have not saved, **Leave without saving?** asks first. Select **Keep editing** to stay, or **Leave** to drop the changes.
 
@@ -44,7 +44,7 @@ You see **Photo saved**, and the photo replaces your initials here, in the side 
 
 Your name and email are shown under your photo as text, not as fields, because you cannot change them yourself. Your email is your login. Select **contact us** under them and the office changes them for you.
 
-<img src="../images/guides/profile-laptop-light.webp" alt="Your Profile on a laptop: the side menu with Account highlighted and Profile Tester at the bottom, and in the middle the profile card with the initials PT and the pen button, the name and email, the phone and birthday fields, and Save changes">
+<img src="../images/guides/profile-laptop-light.webp" alt="Your profile on a laptop: the side menu with Account highlighted and Profile Tester at the bottom, and in the middle the profile card with the initials PT and the pen button, the name and email, the phone and birthday fields, and Save changes">
 
 ## 5. Related pages
 

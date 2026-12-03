@@ -30,7 +30,7 @@ A rate applies only to the part of the area inside its slice, like tax brackets.
 | GreenCare (flat, a month) | lawn 200 to 600 m² | R330 |
 | GreenCare (flat, a month) | lawn 600 to 1,200 m² | R540 |
 
-All prices are in rand and no VAT is added, because Evergro is not VAT registered. A lawn over 1,200 m² has no GreenCare price, so Premium is quoted by hand. The price for a visit is never below the minimum call-out (R250).
+All prices are in rand and no VAT is added, because Evergro is not VAT registered. A lawn over 1,200 m² has no GreenCare price, so Premium is quoted by hand. The price for a visit is never below the minimum call-out (R100).
 
 Worked example, a 700 m² lawn, 150 m² of paving and 80 m² of garden beds, weekly:
 
@@ -66,7 +66,7 @@ The 50% birthday discount is applied by the portal on the subscription invoice, 
 A slice whose item has no valid Item Price on the day makes the package "we quote this one" instead of showing a wrong price. Every offer plan line is one slice item with its m², which an invoice can show.
 4. Save. The next visitor sees the new prices.
 
-The **Pricing method** must be **Sliced per m²**. **Minimum per visit** is the R250 call-out.
+The **Pricing method** must be **Sliced per m²**. **Minimum per visit** is the R100 call-out.
 
 > Note: the old fields **Weekly rate per m²** and **Fortnightly rate per m²** only work when the method is **Per m²**. They do not change the offer packages.
 

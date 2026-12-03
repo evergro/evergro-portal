@@ -46,6 +46,16 @@
   }
 }
 
+/* iOS Safari zooms into any field whose text is under 16 px and stays zoomed (owner, 2026-12-03). On a phone every
+   field is 16 px; !important because Tailwind's text-sm on a field would otherwise win over an element rule. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 html.promo-page,
 html.promo-page body {
   background: var(--color-primary);

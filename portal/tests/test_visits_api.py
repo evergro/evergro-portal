@@ -99,7 +99,7 @@ class TestVisitsApi(FrappeTestCase):
 
 	def test_a_completed_visit(self):
 		visit = portal_api.get_visit(self.done.name)
-		self.assertEqual(visit["date"], "04 June 2026")
+		self.assertEqual(visit["date"], "Thursday 4 June")
 		self.assertEqual(visit["isoDate"], "2026-06-04")
 		self.assertEqual(visit["month"], "June 2026")
 		self.assertEqual(visit["day"], 4)
@@ -114,7 +114,7 @@ class TestVisitsApi(FrappeTestCase):
 	def test_a_rescheduled_visit_has_the_reason_and_the_new_visit(self):
 		visit = portal_api.get_visit(self.moved.name)
 		self.assertEqual(visit["reason"], "Rain")
-		self.assertEqual(visit["newDate"], "02 July 2026")
+		self.assertEqual(visit["newDate"], "Thursday 2 July")
 		self.assertEqual(visit["newVisitId"], self.later.name)
 
 	def test_the_budget_is_never_returned(self):

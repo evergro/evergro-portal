@@ -12,5 +12,5 @@ def invite_customers(customers: str, resend: int = 0) -> list[dict]:
 @frappe.whitelist(methods=["GET"])
 def get_rollout_status(customers: str) -> list[dict]:
 	"""Staff only. `customers` is a JSON list of names. Returns their rollout rows."""
-	frappe.only_for("System Manager")
+	frappe.only_for(("System Manager", "Sales Manager"))
 	return rollout.get_rollout_rows(frappe.parse_json(customers))

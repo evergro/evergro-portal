@@ -29,3 +29,17 @@ export function getMonthlyTotal(perMonth: number | null | undefined, addOns: Off
   const extra = addOns.filter((addOn) => chosen.includes(addOn.id) && addOn.perMonth != null).reduce((sum, addOn) => sum + addOn.perMonth!, 0);
   return Math.round((perMonth + extra) * 100) / 100;
 }
+
+// A package that costs the same as a cheaper one only because an area it looks after was not drawn (Standard with no
+// garden beds) looks like a pricing mistake, so it is left out with a note on what to draw (spec 041 Decision 12).
+// The recommended package always shows.
+export type HiddenPackage = { id: string; name: string; missing: string[] };
+export function getHiddenPackages(packages: OfferPackage[], recommendedId: string | null | undefined): HiddenPackage[] {
+  return packages.flatMap((item, index) => {
+    const cheaper = packages.slice(0, index).find((other) => other.perMonth != null && other.perMonth === item.perMonth);
+    if (!cheaper || item.id === recommendedId) return [];
+    const drawn = new Set(cheaper.measures.map((row) => row.measure));
+    const missing = item.measures.filter((row) => row.area <= 0 && !drawn.has(row.measure)).map((row) => MEASURE_NAMES[row.measure] ?? row.measure.toLowerCase());
+    return missing.length ? [{ id: item.id, name: item.name, missing }] : [];
+  });
+}

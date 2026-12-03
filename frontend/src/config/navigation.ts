@@ -18,3 +18,18 @@ export function getParentPath(path: string): string {
   const parent = path.replace(/\/+$/, "").split("/").slice(0, -1).join("/");
   return parent.startsWith("/portal") ? parent : "/portal";
 }
+
+// Back always goes to the logical parent (owner, 2026-12-03). Going back in history only when the entry before is that
+// parent keeps the scroll place; anything else replaces this entry, so two screens never send Back to each other.
+// A screen opened with ?return=<portal path> (the card check from a property) has that screen as its parent.
+export function getBackTarget(
+  path: string,
+  previousPath: string | null | undefined,
+  returnPath?: unknown,
+): { useHistory: boolean; to: string } {
+  const isPortalReturn = typeof returnPath === "string" && returnPath.startsWith("/portal");
+  // Only the path: the query asks the screen to do something (?start=1 opens the plan), which Back must not repeat
+  const to = isPortalReturn ? returnPath.split(/[?#]/)[0] : getParentPath(path);
+  const previous = (previousPath ?? "").split(/[?#]/)[0].replace(/\/+$/, "");
+  return { useHistory: previous === to.replace(/\/+$/, ""), to };
+}

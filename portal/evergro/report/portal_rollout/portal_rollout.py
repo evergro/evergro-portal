@@ -5,7 +5,8 @@ from portal.services.rollout import get_rollout_rows
 
 
 def execute(filters: dict | None = None):
-	frappe.only_for("System Manager")
+	# Office staff read the rollout; inviting stays System Manager (spec 041, rollout.invite_customers)
+	frappe.only_for(("System Manager", "Sales Manager"))
 	filters = frappe._dict(filters or {})
 	rows = get_rollout_rows(
 		[filters.customer] if filters.customer else None,

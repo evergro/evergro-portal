@@ -7,7 +7,7 @@ import StepShell from "./components/StepShell.vue";
 import StepSpinner from "./components/StepSpinner.vue";
 import { useAcknowledge, withMinimumTime } from "./feedback";
 import type { OfferAddOn } from "@/types";
-import { getMeasuredText, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
+import { getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
 import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // The packages priced on the server from what the visitor drew, and the one we recommend with their reasons (specs 025, 026)
@@ -25,14 +25,16 @@ const upsell = computed(() => quote.value?.upsells);
 
 const recommendedId = computed(() => quote.value?.recommendation?.packageId ?? null);
 const recommended = computed(() => quote.value?.packages.find((item) => item.id === recommendedId.value));
-const phoneOrder = computed(() => getPhoneOrder(quote.value?.packages ?? [], recommendedId.value));
+const hiddenPackages = computed(() => getHiddenPackages(quote.value?.packages ?? [], recommendedId.value));
+const shownPackages = computed(() => (quote.value?.packages ?? []).filter((item) => !hiddenPackages.value.some((hidden) => hidden.id === item.id)));
+const phoneOrder = computed(() => getPhoneOrder(shownPackages.value, recommendedId.value));
 const isRepricing = ref(false);
 // The plan shows once the price has been worked out in view and a package is chosen, so nothing changes under the eye
 const isReady = ref(false);
 
 async function load() {
   await withMinimumTime(quoteResource.submit(getQuoteParams(campaign, state.answers, state.shapes, state.pin!, state.frequency)));
-  const ids = quote.value!.packages.map((item) => item.id);
+  const ids = shownPackages.value.map((item) => item.id);
   if (!ids.includes(state.packageId)) state.packageId = recommendedId.value ?? ids[0] ?? "";
 }
 
@@ -88,10 +90,10 @@ function next() {
       </div>
       <p v-if="quote.outcome === 'quote'" class="mt-6 rounded-2xl bg-white/10 p-4 text-white/85" data-testid="offer-quote-only">Your lawn needs a quote by hand. Leave your details and we will phone you with a price.</p>
 
-      <div class="mt-7 grid grid-cols-2 gap-3 md:grid-cols-3 md:items-stretch md:gap-4" role="radiogroup" aria-label="Packages">
-        <p v-if="recommended && quote.packages.length > 1" class="col-span-2 mt-3 text-xs font-extrabold tracking-[0.16em] text-white/60 uppercase [order:var(--phone-order)] md:hidden" :style="{ '--phone-order': PHONE_HEADING_ORDER }">Other packages</p>
+      <div class="mt-7 grid grid-cols-2 gap-3 md:items-stretch md:gap-4" :class="shownPackages.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'" role="radiogroup" aria-label="Packages">
+        <p v-if="recommended && shownPackages.length > 1" class="col-span-2 mt-3 text-xs font-extrabold tracking-[0.16em] text-white/60 uppercase [order:var(--phone-order)] md:hidden" :style="{ '--phone-order': PHONE_HEADING_ORDER }">Other packages</p>
         <button
-          v-for="item in quote.packages"
+          v-for="item in shownPackages"
           :key="item.id"
           type="button"
           role="radio"
@@ -122,6 +124,9 @@ function next() {
           </span>
         </button>
       </div>
+      <p v-for="hidden in hiddenPackages" :key="hidden.id" class="mt-3 flex items-center gap-2 text-sm text-white/70" data-testid="offer-package-hidden">
+        <AppIcon name="leaf" :size="15" class="shrink-0 text-accent" />Draw your {{ hidden.missing.join(" and ") }} to see {{ hidden.name }}.
+      </p>
 
       <section v-if="quote.deals.length" class="mt-6 grid gap-3 md:grid-cols-2" data-testid="offer-deals">
         <template v-for="deal in quote.deals" :key="deal.label">

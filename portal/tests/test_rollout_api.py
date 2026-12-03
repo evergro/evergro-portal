@@ -37,3 +37,14 @@ class TestRolloutApi(FrappeTestCase):
 		for call in (rollout_api.invite_customers, rollout_api.get_rollout_status):
 			with self.assertRaises(frappe.PermissionError):
 				call(json.dumps([customer]))
+
+	def test_a_sales_manager_reads_the_status_but_cannot_invite(self):
+		customer = make_customer("Api Sales Read", "api-sales-read@example.com")
+		user = make_user("api-sales-manager@example.com")
+		frappe.get_doc("User", user).add_roles("Sales Manager")
+		frappe.set_user(user)
+		self.addCleanup(setattr, frappe.flags, "in_test", True)
+		frappe.flags.in_test = False
+		self.assertEqual(len(rollout_api.get_rollout_status(json.dumps([customer]))), 1)
+		with self.assertRaises(frappe.PermissionError):
+			rollout_api.invite_customers(json.dumps([customer]))

@@ -59,7 +59,7 @@ One friend a customer referred: `referrer`, `referred_name`, `referred_customer`
 
 ### Customer Notification Setting
 
-Which messages a customer wants on one channel. One record for each customer and channel, named `<customer>-<channel>`, created the first time the customer opens the channel. Fields: `customer`, `channel` (`Email` or `WhatsApp`) and five switches, `reminders`, `completed`, `invoices` and `referrals` (on by default) and `promotions` (off). A second record for the same pair is refused. Senders ask `portal.services.notifications.is_message_allowed`. How customers use it: [Choose which messages you get](../guides/choose-your-notifications.md).
+Which messages a customer wants on one channel. One record for each customer and channel, named `<customer>-<channel>`. The Email and WhatsApp records are made with the defaults when the Customer is made (a patch made them for older customers), so the screen shows what is stored and **Save changes** stays greyed until a switch changes (spec 041). Push has no record until a device allows it. Fields: `customer`, `channel` (`Email` or `WhatsApp`) and five switches, `reminders`, `completed`, `invoices` and `referrals` (on by default) and `promotions` (off). A second record for the same pair is refused. Senders ask `portal.services.notifications.is_message_allowed`. How customers use it: [Choose which messages you get](../guides/choose-your-notifications.md).
 
 ## Photos stay in step
 

@@ -3,7 +3,10 @@
 import json
 
 import frappe
+from frappe.contacts.doctype.address.address import get_preferred_address
 from frappe.utils import flt
+
+from portal.services.properties import SERVICE
 
 LEAD = "CRM Lead"
 WAITLIST = "Waitlist"
@@ -71,7 +74,9 @@ def make_property(lead: str, friend: dict):
 		{
 			"doctype": "Address",
 			"address_title": friend["address"],
-			"address_type": "Other",
+			# One address per new customer (owner, 2026-12-03): the garden, which is also where invoices go
+			"address_type": SERVICE,
+			"is_primary_address": 0 if get_preferred_address(LEAD, lead) else 1,
 			"address_line1": friend["address"],
 			"address_line2": friend["suburb"],
 			"city": friend.get("city") or friend["suburb"],

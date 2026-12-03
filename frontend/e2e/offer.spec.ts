@@ -171,5 +171,20 @@ test('the offer page and the landing page show the cached Google rating', async 
   await page.goto('/offer/e2e-offer')
   await expect(page.getByTestId('offer-cta')).toBeVisible()
   await expect(page.getByTestId('google-rating')).toHaveCount(0)
+  // The landing page on wide desktops shows the three reviews too (owner, 2026-12-03, spec 041)
   run('seed_google_rating')
+  try {
+    for (const width of [1440, 1920]) {
+      await page.setViewportSize({ width, height: 1000 })
+      await page.goto('/')
+      const reviews = page.getByTestId('google-rating').locator('.review')
+      await expect(reviews).toHaveCount(3)
+      await reviews.first().scrollIntoViewIfNeeded()
+      await expect(reviews.first()).toBeVisible()
+      await expect(page.getByTestId('about-rating')).toContainText('4.8/5')
+    }
+  } finally {
+    // Never leave the made-up rating on the site: the real one, or none (spec 041)
+    run('restore_google_rating')
+  }
 })
