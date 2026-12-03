@@ -24,7 +24,7 @@ The card shows its brand, the last four digits and the expiry date. Paystack doe
 3. The card check opens: one line, **Card check**, for the card check amount. Select **Pay R …**.
 4. Enter the new card in Paystack's window and confirm.
 
-<img src="../images/guides/card-check-notice-phone-light.webp" alt="A quick card check on a phone: R1 in a yellow tile, the line We charge R1 to check your card. It comes off your next invoice, and a Continue button">
+<img src="../images/guides/card-check-notice-phone-light.webp" alt="Pay R1 to change your card on a phone, under the title Active card: R1, the line We save a card by charging R1 to it. The R1 comes off your next invoice, three steps naming Paystack's Pay R 1.00 button, and a Pay R1 to change your card button">
 
 <img src="../images/guides/card-check-phone-light.webp" alt="The card check page on a phone: Check your new card, Your card check with one line Card check for R 1.00 and the note that it comes off your next invoice, Your details, Add a new card with the note about Paystack's secure window, the tick box I authorise Evergro to charge this card automatically for my subscription invoices on their due date, and for any invoice or order that becomes overdue, until I remove the card or cancel, and Pay R 1.00">
 
