@@ -239,6 +239,11 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 172 | The push contact (VAPID `sub`) is the site's own URL | It is https on production and needs no new setting; Apple refuses http, which dev cannot use anyway | 044, `push.get_contact` | Return a `mailto:` there |
 | 173 | The mobile bell sits only on Home's header row | The other tabs have no header row on a phone; Home is where a customer lands, and a push opens its screen directly | 044 D11 | Add `NotificationBell variant="header"` to another screen |
 | 174 | The list shows the latest 50 rows, no paging | About 17 customers and a few messages a week each; 50 covers months | 044 D10 | `LIST_LENGTH` in `customer_notifications.py` |
+| 175 | Rand in notifications reads like the portal, "R1 250,00", not ERPNext's "R 1 250.00" | The list and the push sit in the portal next to amounts written the portal's way; one style is easier to read | `notification_events.get_money` (spec 040) | Change `get_money`; emails from Frappe's own templates keep ERPNext's style |
+| 176 | A screen with two or more cards reads from the top on a phone (`ThumbPage align-top`): the card page right after sign-up and Notification settings, as Payments since spec 041 | The supervisor's review called the empty band above the cards a fault; a single card with one button (Active card with a card) keeps the thumb-reach layout | `CardView.vue`, `NotificationsView.vue` (spec 040) | Drop `align-top` on either screen |
+| 177 | Pay this month now says "with this offer's discount" when the first month costs less than the monthly price, and names the monthly price after it | R1 505 next to "R1 928,40 a month" looked like a mistake | `paymentChoice.getChoiceText` (spec 040) | Change the wording there |
+| 178 | A package's per-visit line adds its monthly extra ("R419,60 a visit + R540 a month") | Premium showed the same per-visit price as Essential at a higher monthly price | `PlanView.vue` (spec 040) | Remove the `monthlyExtra` part of the line |
+| 179 | Money keeps the portal's rule: cents only when there are cents (R1 505, R1 928,40); the quote page alone always shows cents (spec 041) | Changing every screen is a design call, not a walk-through fix | `formatRand` | Pass `alwaysCents` where wanted |
 
 ## Grill
 
