@@ -20,6 +20,7 @@ from portal.services import (
 	route_zones,
 	serializers,
 	support,
+	visit_changes,
 	visits,
 	zone_properties,
 )
@@ -106,6 +107,22 @@ def get_visits(month=None, status=None, service=None, year=None, start=0, page_l
 def get_visit(visit_id):
 	customer = get_customer_for_session()
 	assert_owns("Service Visit", visit_id, customer)
+	return visits.get_visit(visit_id)
+
+
+@frappe.whitelist(methods=["POST"])
+def skip_visit(visit_id):
+	customer = get_customer_for_session()
+	assert_owns("Service Visit", visit_id, customer)
+	visit_changes.skip(visit_id)
+	return visits.get_visit(visit_id)
+
+
+@frappe.whitelist(methods=["POST"])
+def request_reschedule(visit_id, date, note=None):
+	customer = get_customer_for_session()
+	assert_owns("Service Visit", visit_id, customer)
+	visit_changes.request_reschedule(visit_id, date, note)
 	return visits.get_visit(visit_id)
 
 

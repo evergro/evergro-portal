@@ -27,7 +27,9 @@ const customer: Customer = {
   image: null,
 }
 
-const visits: Visit[] = [
+// The mock visits offer no skip or move: the real rules live on the server (spec 042)
+const noChanges = { canSkip: false, canReschedule: false, rescheduleDates: [], request: null }
+const visits: Visit[] = ([
   {
     id: "v5",
     isoDate: "2025-06-20",
@@ -106,7 +108,7 @@ const visits: Visit[] = [
     status: "Skipped",
     reason: "Access gate was locked when our team arrived.",
   },
-]
+] as Omit<Visit, keyof typeof noChanges>[]).map((visit) => ({ ...noChanges, ...visit }))
 
 const properties: Property[] = [
   {

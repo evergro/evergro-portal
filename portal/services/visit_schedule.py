@@ -37,11 +37,13 @@ def create_visits_for_subscription(name: str) -> list[str]:
 	subscription = frappe.get_doc("Subscription", name)
 	zone = get_zone(subscription)
 	weekday = frappe.db.get_value("Route Zone", zone, "weekday")
-	# A week that has any visit of this subscription, made by hand or moved, gets no second one
-	taken = {
-		get_week(day)
-		for day in frappe.get_all("Service Visit", filters={"subscription": name}, pluck="scheduled_date")
-	}
+	# A week that has any visit of this subscription, made by hand or moved, gets no second one.
+	# The new visit of a reschedule does not count: its own week keeps its regular visit (spec 042).
+	visits = frappe.get_all(
+		"Service Visit", filters={"subscription": name}, fields=["name", "scheduled_date", "rescheduled_to"]
+	)
+	moved_to = {visit.rescheduled_to for visit in visits if visit.rescheduled_to}
+	taken = {get_week(visit.scheduled_date) for visit in visits if visit.name not in moved_to}
 	crew = get_crew(zone)
 	return [
 		make_visit(subscription, day, crew).name

@@ -375,6 +375,8 @@ after_migrate = [
 	"portal.install.check_shared_doctypes",
 	# The staff setup guide ticks from the data a migrate may have changed (spec 031)
 	"portal.services.setup_guide.refresh",
+	# The Raven channel for skip and reschedule requests, made as Administrator when Raven is installed (spec 042)
+	"portal.services.visit_change_raven.set_up",
 ]
 
 # The installable portal's service worker, served from the site root so it controls /portal (spec 036)

@@ -17,6 +17,9 @@ const method = (name: string) => `${config.apiPath}.${name}`;
 const mock = (fetcher: (params: Record<string, unknown>) => Promise<unknown>) =>
   config.useMockApi ? { resourceFetcher: ({ params }: { params: Record<string, unknown> }) => fetcher(params) } : {};
 
+// The last visit the customer skipped or asked to move, so the list, the calendar and the visit all show it (spec 042)
+export const changedVisit = ref<Visit | null>(null);
+
 let options: ReturnType<typeof createResource<ScheduleOptions>> | undefined;
 
 // No `cache` option on these: the browser cache is not keyed by customer, and a login can switch customers
@@ -50,6 +53,9 @@ export function useVisitList(filters: MaybeRefOrGetter<VisitFilters>) {
     ...mock(getVisits),
   });
   watch(() => JSON.stringify(toValue(filters)), () => resource.fetch({ start: 0 }), { immediate: true });
+  watch(changedVisit, (changed) => {
+    if (changed) visits.value = visits.value.map((visit) => (visit.id === changed.id ? changed : visit));
+  });
   return {
     resource,
     visits,
@@ -67,6 +73,7 @@ export function useMonthVisits(month: MaybeRefOrGetter<string>) {
     ...mock(getVisits),
   });
   watch(() => toValue(month), () => resource.fetch(), { immediate: true });
+  watch(changedVisit, () => resource.fetch());
   return resource;
 }
 
@@ -79,8 +86,25 @@ export function useVisit(visitId: MaybeRefOrGetter<string | null | undefined>) {
   });
   const id = computed(() => toValue(visitId));
   watch(id, (value) => (value ? resource.fetch() : resource.reset()), { immediate: true });
+  watch(changedVisit, (changed) => {
+    if (changed && changed.id === id.value) resource.setData(changed);
+  });
   return resource;
 }
+
+// Skip a visit, or ask to move it. Both return the visit as it is now, which every view then shows.
+function useVisitChange(name: "skip_visit" | "request_reschedule") {
+  return createResource<Visit>({
+    url: method(name),
+    method: "POST",
+    onSuccess(visit: Visit) {
+      changedVisit.value = visit;
+    },
+  });
+}
+
+export const useSkipVisit = () => useVisitChange("skip_visit");
+export const useRequestReschedule = () => useVisitChange("request_reschedule");
 
 function withoutBlanks(filters: VisitFilters) {
   return Object.fromEntries(Object.entries(filters).filter(([, value]) => value));

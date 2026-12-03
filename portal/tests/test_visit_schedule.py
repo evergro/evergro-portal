@@ -113,6 +113,26 @@ class TestVisitSchedule(FrappeTestCase):
 			frappe.db.count("Service Visit", {"subscription": subscription, "scheduled_date": first}), 1
 		)
 
+	def test_a_visit_moved_into_a_later_week_leaves_that_weeks_own_visit(self):
+		# Spec 042: the customer moved this week's visit to next Wednesday; next Tuesday still comes
+		subscription = self.make_subscription(self.weekly)
+		first = get_first_zone_day("Tuesday", nowdate())
+		values = {"doctype": "Service Visit", "customer": self.customer, "address": self.address}
+		moved = frappe.get_doc({**values, "subscription": subscription, "scheduled_date": add_days(first, 8)})
+		moved.insert(ignore_permissions=True)
+		frappe.get_doc(
+			{
+				**values,
+				"subscription": subscription,
+				"scheduled_date": first,
+				"status": "Rescheduled",
+				"reason": "Moved at your request.",
+				"rescheduled_to": moved.name,
+			}
+		).insert(ignore_permissions=True)
+		visit_schedule.create_visits_for_subscription(subscription)
+		self.assertIn(add_days(first, 7), self.get_dates(subscription))
+
 	def test_a_week_that_already_has_a_visit_gets_no_second_one(self):
 		# A visit typed by hand on the Thursday counts for that week, so no Tuesday is added
 		subscription = self.make_subscription(self.weekly)

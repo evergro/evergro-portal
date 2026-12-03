@@ -20,7 +20,11 @@
     "afterPhoto",
     "tasks",
     "team",
-    "teamNote"
+    "teamNote",
+    "canSkip",
+    "canReschedule",
+    "rescheduleDates",
+    "request"
   ],
   "ServiceOption": [
     "id",
@@ -395,5 +399,15 @@
     "count",
     "url",
     "reviews"
+  ],
+  "VisitRequest": [
+    "state",
+    "requestedDate",
+    "note",
+    "declineReason"
+  ],
+  "RescheduleDate": [
+    "isoDate",
+    "label"
   ]
 }

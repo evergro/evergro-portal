@@ -6,6 +6,7 @@ import AsyncState from "@/components/AsyncState.vue";
 import BeforeAfter from "@/components/BeforeAfter.vue";
 import { useScheduleOptions, useVisit } from "@/data/useVisits";
 import { getStatusTone } from "./visitStatus";
+import VisitChangeCard from "./VisitChangeCard.vue";
 
 // The whole visit. A desktop shows it beside the list, a phone shows it full screen.
 const props = defineProps<{ visitId?: string | null }>();
@@ -15,6 +16,10 @@ const visit = computed(() => resource.data);
 const options = useScheduleOptions();
 const reviewUrl = computed(() => (visit.value?.status === "Completed" ? options.data?.reviewUrl : null));
 // Someone else's visit and a missing one look the same: not found
+const reasonTitle = computed(() => {
+  if (visit.value?.request?.state === "Skipped by customer") return "You skipped this visit";
+  return visit.value?.status === "Skipped" ? "Why we skipped" : "Why it moved";
+});
 const isNotFound = computed(() => (resource.error as { exc_type?: string } | null)?.exc_type === "DoesNotExistError");
 
 const minutes = (time?: string | null) => {
@@ -53,8 +58,10 @@ const onSite = computed(() => {
         <p class="mt-1 font-black text-primary">{{ visit.timeWindow }}</p>
       </AppCard>
 
-      <AppCard v-if="visit.reason">
-        <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">{{ visit.status === "Skipped" ? "Why we skipped" : "Why it moved" }}</p>
+      <VisitChangeCard :visit="visit" />
+
+      <AppCard v-if="visit.reason" data-testid="visit-reason">
+        <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">{{ reasonTitle }}</p>
         <p class="mt-2 text-sm leading-6 text-stone-700">{{ visit.reason }}</p>
         <router-link
           v-if="visit.newDate && visit.newVisitId"

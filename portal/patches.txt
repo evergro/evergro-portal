@@ -40,3 +40,4 @@ portal.patches.remove_dog_access_answer
 portal.patches.set_call_out_minimum_100
 portal.patches.save_notification_defaults
 portal.patches.move_service_addresses_to_service_type
+portal.patches.set_visit_change_defaults

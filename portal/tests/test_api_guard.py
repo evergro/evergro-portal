@@ -23,6 +23,9 @@ OWNERSHIP_TESTED = {
 	# test_member_offer_plans.TestFreeAddOn.test_another_customers_property_is_refused (spec 033)
 	"get_member_offer_preview",
 	"respond_to_member_offer",
+	# test_visit_changes.TestVisitChanges.test_another_customers_visit_is_not_found (spec 042)
+	"skip_visit",
+	"request_reschedule",
 }
 RECORD_ARGUMENTS = {"name", "id", "customer", "invoice"}
 
