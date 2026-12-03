@@ -120,7 +120,8 @@ def get_add_on_rows(rows: list[dict], deal) -> list[dict]:
 	"""The add-on's monthly plan, first month free. Nothing when the plan already has it."""
 	if any(frappe.get_cached_value("Subscription Plan", row["plan"], "item") == deal.item for row in rows):
 		return []
-	plan = offer_subscription.get_plan(deal.item, 1)
+	interval = offer_subscription.get_plan_interval(rows[0]["plan"]) if rows else offer_subscription.MONTH
+	plan = offer_subscription.get_plan(deal.item, 1, interval)
 	if not plan:
 		frappe.throw(_("No Subscription Plan bills item {0}.").format(deal.item))
 	return [{"plan": plan, "qty": 1, "percent": 100}]
@@ -141,7 +142,8 @@ def get_upgrade(subscription, deal) -> dict | None:
 		lines = property_quotation.get_lines(address, deal.package, frequency, [])
 	except property_quotation.PropertyNotPriced:
 		return None
-	new_rows, _once_off = offer_subscription.get_plan_rows(lines)
+	interval = offer_subscription.get_plan_interval(package_row.plan)
+	new_rows, _once_off = offer_subscription.get_plan_rows(lines, interval)
 	old_rows = [
 		row
 		for row in subscription.plans

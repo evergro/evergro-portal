@@ -13,6 +13,8 @@ from portal.services.visit_budget import VISITS_FIELD
 
 SLICE_ITEMS = [*offer_catalogue.LAWN, "SVC-PAVE", "SVC-BEDS"]
 START_DAYS = 4
+MONTH, YEAR = "Month", "Year"
+MONTHS_IN_YEAR = 12
 
 
 def get_plan_specs() -> list[tuple[str, int, str]]:
@@ -26,7 +28,9 @@ def get_plan_specs() -> list[tuple[str, int, str]]:
 			specs.append((item, visits, _("{0} package, {1}").format(get_item_name(item), label)))
 	specs += [(item, 1, f"{get_item_name(item)}, {_('monthly')}") for item in offer_catalogue.GREENCARE]
 	for item in frappe.get_all("Item", filters={"item_group": ADD_ON_GROUP, "disabled": 0}, pluck="name"):
-		if pricing.is_monthly(item) and not frappe.db.exists("Subscription Plan", {"item": item}):
+		if pricing.is_monthly(item) and not frappe.db.exists(
+			"Subscription Plan", {"item": item, "billing_interval": MONTH}
+		):
 			specs.append((item, 1, get_item_name(item)))
 	return specs
 
@@ -55,12 +59,53 @@ def seed_plans() -> None:
 		).insert(ignore_permissions=True)
 
 
-def get_plan(item: str, visits: int) -> str | None:
-	"""The plan for the item at the package's visits, else a monthly one (GreenCare, add-ons), else any of the item."""
+def seed_yearly_plans() -> None:
+	"""A yearly twin of every monthly plan of the offer's items, the same in all but the interval (spec 043 Decision
+	4). Safe to run twice: a plan of that name is never touched."""
+	items = {item for item, _visits, _name in get_plan_specs()}
+	items |= set(frappe.get_all("Item", filters={"item_group": ADD_ON_GROUP}, pluck="name"))
+	monthly = frappe.get_all(
+		"Subscription Plan",
+		filters={"item": ["in", list(items) or [""]], "billing_interval": MONTH, "billing_interval_count": 1},
+		pluck="name",
+	)
+	for name in monthly:
+		plan = frappe.get_doc("Subscription Plan", name)
+		yearly_name = _("{0}, paid yearly").format(plan.plan_name)
+		if frappe.db.exists("Subscription Plan", yearly_name):
+			continue
+		twin = frappe.copy_doc(plan)
+		twin.update({"plan_name": yearly_name, "billing_interval": YEAR, "billing_interval_count": 1})
+		twin.insert(ignore_permissions=True)
+
+
+def get_plan_months(plan: str) -> int:
+	"""How many months one invoice of the plan covers: twelve for a yearly plan, else one."""
+	interval, count = frappe.get_cached_value(
+		"Subscription Plan", plan, ["billing_interval", "billing_interval_count"]
+	)
+	return MONTHS_IN_YEAR * (count or 1) if interval == YEAR else 1
+
+
+def get_months_per_invoice(subscription: str) -> int:
+	"""ERPNext refuses plans of mixed intervals on one subscription, so its first row tells."""
+	plan = frappe.db.get_value(
+		"Subscription Plan Detail", {"parent": subscription, "parenttype": "Subscription"}, "plan"
+	)
+	return get_plan_months(plan) if plan else 1
+
+
+def get_plan_interval(plan: str) -> str:
+	return frappe.get_cached_value("Subscription Plan", plan, "billing_interval") or MONTH
+
+
+def get_plan(item: str, visits: int, interval: str = MONTH) -> str | None:
+	"""The plan for the item at the package's visits, else a monthly one (GreenCare, add-ons), else any of the item.
+	Only plans billed at the interval: a yearly subscription takes yearly plans (spec 043)."""
 	for filters in ({VISITS_FIELD: visits}, {VISITS_FIELD: 1}, {}):
 		plans = frappe.get_all(
 			"Subscription Plan",
-			filters={"item": item, **filters},
+			filters={"item": item, "billing_interval": interval, **filters},
 			fields=["name", "price_determination"],
 			order_by="creation asc",
 		)
@@ -71,7 +116,7 @@ def get_plan(item: str, visits: int) -> str | None:
 	return None
 
 
-def get_plan_rows(lines: list[dict]) -> tuple[list[dict], list[str]]:
+def get_plan_rows(lines: list[dict], interval: str = MONTH) -> tuple[list[dict], list[str]]:
 	"""One plan row for each line, with the line's quantity. A once-off line has no plan and is returned apart."""
 	package = next((line for line in lines if is_package(line["item_code"])), None)
 	if not package:
@@ -79,7 +124,7 @@ def get_plan_rows(lines: list[dict]) -> tuple[list[dict], list[str]]:
 	visits = cint(package["qty"])
 	rows, once_off = [], []
 	for line in lines:
-		plan = get_plan(line["item_code"], visits)
+		plan = get_plan(line["item_code"], visits, interval)
 		if not plan and not pricing.is_monthly(line["item_code"]) and is_add_on(line["item_code"]):
 			once_off.append(line["item_code"])
 		elif not plan:
@@ -124,12 +169,18 @@ def get_zone_start_dates(zone: str, count: int = START_DAYS) -> list:
 
 
 def make_subscription(
-	customer: str, address: str, lines: list[dict], start_date, ignore_permissions: bool = False
+	customer: str,
+	address: str,
+	lines: list[dict],
+	start_date,
+	ignore_permissions: bool = False,
+	interval: str = MONTH,
 ) -> dict:
-	"""The plan of the property, invoiced at the start of each month, its visits made from the zone (spec 021)."""
+	"""The plan of the property, invoiced at the start of each month (or year, spec 043), its visits made from the zone
+	(spec 021)."""
 	if properties.get_plans(address, customer):
 		frappe.throw(_("{0} already has a running plan.").format(address))
-	rows, once_off = get_plan_rows(lines)
+	rows, once_off = get_plan_rows(lines, interval)
 	subscription = frappe.get_doc(
 		{
 			"doctype": "Subscription",

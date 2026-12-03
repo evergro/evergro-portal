@@ -1,5 +1,5 @@
 import { reactive, watch } from "vue"
-import type { MeasureShape, OfferSignUp } from "@/types"
+import type { MeasureShape, OfferSignUp, PaymentChoiceId } from "@/types"
 
 interface PromoState {
   campaign: string
@@ -22,6 +22,7 @@ interface PromoState {
   // The plan was priced and the chosen package has a price, so the details step signs the visitor up (spec 029)
   isPriced: boolean
   startDate: string
+  payment: PaymentChoiceId
   // What the server made at sign-up, for the success screen after the card page
   signUp: OfferSignUp | null
   // The referral code of the link the friend opened (spec 032), sent with the sign-up or request
@@ -46,6 +47,7 @@ const blank = (): PromoState => ({
   details: { name: "", email: "", phone: "", birthday: "" },
   isPriced: false,
   startDate: "",
+  payment: "service_day",
   signUp: null,
   ref: "",
 })

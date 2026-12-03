@@ -587,6 +587,7 @@ portal/
 │   │   ├── seed_referral_campaign.py
 │   │   ├── seed_spring_special_questions.py
 │   │   ├── seed_spring_special_terms.py
+│   │   ├── seed_yearly_subscription_plans.py
 │   │   ├── set_access_notes_limit.py
 │   │   ├── set_call_out_minimum_100.py
 │   │   ├── set_card_check_amount.py
@@ -656,6 +657,7 @@ portal/
 │   │   ├── route_zones.py
 │   │   ├── serializers.py
 │   │   ├── setup_guide.py
+│   │   ├── sign_up_payment.py
 │   │   ├── support.py
 │   │   ├── verified_price.py
 │   │   ├── visit_budget.py
@@ -734,6 +736,7 @@ portal/
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py
 │   │   ├── test_setup_guide.py
+│   │   ├── test_sign_up_payment.py
 │   │   ├── test_subscription_checkout.py
 │   │   ├── test_subscription_override.py
 │   │   ├── test_support.py
@@ -817,6 +820,7 @@ portal/
 │   ├── 040-end-to-end-walk-through-and-polish.md
 │   ├── 041-owner-review-fixes.md
 │   ├── 042-skip-and-reschedule-visits.md
+│   ├── 043-sign-up-payment-choice.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

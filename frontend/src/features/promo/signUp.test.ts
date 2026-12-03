@@ -17,7 +17,7 @@ describe("the sign-up form rules (spec 029)", () => {
 });
 
 describe("the success screen", () => {
-  const signUp = { redirect: "/portal/account/payments/card?first=1", firstVisit: "2026-12-08", packageName: "Standard", frequency: "Weekly" as const, perMonth: 1928.4, onceOff: [] };
+  const signUp = { redirect: "/portal/account/payments/card?first=1", firstVisit: "2026-12-08", packageName: "Standard", frequency: "Weekly" as const, perMonth: 1928.4, onceOff: [], onceOffTotal: 0, payment: "service_day" as const, invoice: null, amountNow: 1 };
   it("names the day of the first visit", () => expect(formatVisitDay("2026-12-08")).toBe("Tuesday 8 December"));
   it("says the card pays, or that a pay link comes without one", () => {
     expect(getSuccessLines(signUp, true).join(" ")).toContain("Your card pays it");

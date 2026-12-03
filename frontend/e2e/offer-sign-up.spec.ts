@@ -45,7 +45,8 @@ async function reachDetails(page: Page) {
   await page.evaluate((shapes) => {
     const state = JSON.parse(sessionStorage.getItem('evergro-offer-flow')!)
     sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ ...state, shapes, pin: { lat: -26.205, lng: 28.005 } }))
-  }, [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }])
+  // Garden beds too: Standard shows only when beds are drawn (spec 041)
+  }, [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }, { type: 'beds', path: rectangle(-26.2052, 28.0045, 3, 4) }])
   await page.goto(`/offer/${slug}/plan`)
   await page.getByTestId('offer-package-PKG-STANDARD').click()
   await page.getByTestId('offer-plan-next').click()
@@ -74,8 +75,8 @@ test('a guest signs up, adds a card and lands in the portal', async ({ page }) =
 
   await expect(page).toHaveURL(/\/portal\/account\/payments\/card\?first=1/, { timeout: 30_000 })
   await expect(page.getByTestId('card-first')).toContainText('Standard plan is ready')
-  await page.getByRole('button', { name: 'Add card' }).click()
-  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByTestId('card-add').click()
+  await page.getByTestId('card-notice-continue').click()
   const check = page.frameLocator('[data-testid="card-check-frame"]')
   await check.getByRole('checkbox', { name: /charge this card automatically/s }).check()
   await check.getByRole('button', { name: /^Pay R/ }).click()
@@ -87,6 +88,39 @@ test('a guest signs up, adds a card and lands in the portal', async ({ page }) =
   await page.getByTestId('offer-success-portal').click()
   await expect(page.getByRole('heading', { name: 'Hi Thandi' })).toBeVisible({ timeout: 30_000 })
   await expect(page.getByTestId('checklist-card')).toBeVisible()
+})
+
+// Spec 043: the visitor pays the first month, or a year, now in the checkout, which saves the card with consent
+for (const period of ['month', 'year'] as const) test(`a guest pays the first ${period} now and sees what was paid`, async ({ page }) => {
+  // Sign-up allows three calls in five minutes from one address; the helper clears it with the earlier sign-ups' leftovers
+  bench('clear_offer_sign_ups')
+  await mockPaystack(page)
+  await reachDetails(page)
+  await page.getByTestId('offer-name').fill('Thandi Paysnow')
+  await page.getByTestId('offer-phone').fill(`083 ${String(Date.now()).slice(-7)}`)
+  await page.getByTestId('offer-email').fill(`e2e-signup-${period}-${Date.now()}@example.com`)
+  await page.getByTestId('offer-password').fill('Green lawns 4 every Tuesday!')
+  await expect(page.getByTestId('offer-payment').getByRole('radio')).toHaveCount(3)
+  await expect(page.getByTestId('offer-payment-service_day')).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByTestId('offer-payment-service_day-amount')).toHaveText('R1 now')
+  await expect(page.getByTestId('offer-payment-year')).toContainText('% off')
+  const amount = (await page.getByTestId(`offer-payment-${period}-amount`).textContent())!.replace(' now', '')
+  await page.getByTestId(`offer-payment-${period}`).click()
+  await page.getByTestId('offer-consent').check()
+  await page.getByTestId('offer-accept-terms').check()
+  await page.getByTestId('offer-send').click()
+
+  await expect(page).toHaveURL(/\/portal\/account\/payments\/checkout\?invoice=.+&first=1/, { timeout: 30_000 })
+  await expect(page.getByTestId('checkout-first')).toContainText(`pay ${amount}`)
+  const checkout = page.frameLocator('[data-testid="checkout-frame"]')
+  const newCard = checkout.getByText('Add a new card')
+  if (await newCard.isVisible().catch(() => false)) await newCard.click()
+  await checkout.getByRole('checkbox', { name: /will charge your card/s }).check()
+  await checkout.getByRole('button', { name: /^(Pay R|Subscribe)/ }).click()
+
+  await expect(page.getByTestId('offer-success')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByTestId('offer-success-price')).toHaveText(`${amount} for a ${period}`)
+  await expect(page.getByTestId('offer-success')).toContainText(`You paid ${amount} for your first ${period}`)
 })
 
 test('the same email again gets the neutral message and stays on the form', async ({ page }) => {

@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, get_url, getdate, nowdate
 
-from portal.services import pricing
+from portal.services import offer_subscription, pricing
 
 SETTINGS = "Evergro Portal Settings"
 LIVE_SUBSCRIPTION_STATUSES = ("Active", "Past Due Date", "Unpaid")
@@ -160,7 +160,8 @@ def get_standard_visit_total(subscription) -> float:
 		if frappe.db.get_value("Item", item, "item_group") == item_group:
 			rate = pricing.get_billed_rate(line.plan, line.qty, subscription.party, on_date)
 			total += rate * flt(line.qty)
-	return total
+	# A yearly invoice covers twelve months, so it takes twelve months of the discount (spec 043 Decision 9)
+	return total * offer_subscription.get_months_per_invoice(subscription.name)
 
 
 def sync_discount(referrer: str) -> None:
