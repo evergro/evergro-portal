@@ -21,6 +21,7 @@ from portal.services import (
 	serializers,
 	support,
 	visits,
+	zone_properties,
 )
 from portal.services.customer import (
 	assert_owns,
@@ -273,6 +274,12 @@ def get_desk_map_key() -> str:
 @frappe.whitelist(methods=["GET"])
 def get_route_zone_outlines() -> list[dict]:
 	return route_zones.get_outlines()
+
+
+@frappe.whitelist(methods=["GET"])
+def get_route_zone_pins(zone: str) -> dict:
+	# Staff on the Route Zone form (spec 034); a customer is refused by the role check
+	return zone_properties.get_pins(zone)
 
 
 @frappe.whitelist(methods=["POST"])

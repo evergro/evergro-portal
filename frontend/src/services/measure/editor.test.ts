@@ -248,3 +248,20 @@ describe("outlines (other zones on the zone map)", () => {
     expect(getState().drawing?.points).toBe(1);
   });
 });
+
+describe("dots (properties and waitlisted leads on the zone map)", () => {
+  it("draws one unclickable marker per dot in its colour, and a click on the map still adds a corner", () => {
+    const dots = [
+      { position: { lat: -26.205, lng: 28.005 }, kind: "property" as const },
+      { position: { lat: -26.206, lng: 28.006 }, kind: "waiting" as const },
+    ];
+    const { editor, map, getState } = makeEditor({ pin: null, dots });
+    const markers = (editor as any).dots as FakeMarker[];
+    expect(markers.map((marker) => [marker.options.clickable, marker.options.icon.fillColor])).toEqual([
+      [false, "#073b24"],
+      [false, "#e5d403"],
+    ]);
+    map.tap({ lat: -26.205, lng: 28.005 });
+    expect(getState().drawing?.points).toBe(1);
+  });
+});

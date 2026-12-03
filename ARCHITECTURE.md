@@ -146,6 +146,7 @@ portal/
 │   │   ├── pay-an-invoice.md
 │   │   ├── price-packages-and-offer-questions.md
 │   │   ├── quote-from-a-verified-property.md
+│   │   ├── re-zone-customers.md
 │   │   ├── refer-a-friend.md
 │   │   ├── run-a-campaign-offer.md
 │   │   ├── see-and-download-your-invoices.md
@@ -271,6 +272,7 @@ portal/
 │   │       ├── profile-laptop-light.webp
 │   │       ├── profile-phone-error-light.webp
 │   │       ├── profile-phone-light.webp
+│   │       ├── properties-by-zone-desk-light.webp
 │   │       ├── properties-laptop-light.webp
 │   │       ├── properties-phone-light.webp
 │   │       ├── property-laptop-light.webp
@@ -355,6 +357,7 @@ portal/
 │   │   ├── refer.spec.ts
 │   │   ├── root.spec.ts
 │   │   ├── route-zone-map.spec.ts
+│   │   ├── route-zone-pins.spec.ts
 │   │   ├── schedule.spec.ts
 │   │   ├── session.spec.ts
 │   │   ├── shell.spec.ts
@@ -513,6 +516,7 @@ portal/
 │   │   │   └── __init__.py
 │   │   ├── report/
 │   │   │   ├── portal_rollout/
+│   │   │   ├── properties_by_zone/
 │   │   │   ├── waitlist_by_area/
 │   │   │   └── __init__.py
 │   │   ├── workspace/
@@ -614,7 +618,9 @@ portal/
 │   │   ├── visit_budget.py
 │   │   ├── visit_schedule.py
 │   │   ├── visits.py
-│   │   └── waitlist.py
+│   │   ├── waitlist.py
+│   │   ├── zone_change.py
+│   │   └── zone_properties.py
 │   ├── templates/
 │   │   ├── emails/
 │   │   │   └── standard.html
@@ -661,6 +667,7 @@ portal/
 │   │   ├── test_profile.py
 │   │   ├── test_profile_picture.py
 │   │   ├── test_properties.py
+│   │   ├── test_properties_by_zone.py
 │   │   ├── test_property_location.py
 │   │   ├── test_property_plan.py
 │   │   ├── test_property_quotation.py
@@ -685,6 +692,7 @@ portal/
 │   │   ├── test_visits_api.py
 │   │   ├── test_waitlist_report.py
 │   │   ├── test_walkthrough_seed.py
+│   │   ├── test_zone_change.py
 │   │   ├── utils.py
 │   │   ├── visit_utils.py
 │   │   └── walkthrough_seed.py

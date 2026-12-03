@@ -1,7 +1,8 @@
 // The zone's area on the Route Zone form in Desk (spec 021): the measuring engine with one shape, its corners saved to `boundary`.
 // A place search moves the map, and the other active zones show faint with their weekday, so a new zone is not drawn over one
-// by accident (spec 030). Overlaps stay allowed.
-import { getCentre, loadGoogleMaps, MeasureEditor, mountDeskSearch, PlaceSearch, type EditorState, type LatLngLiteral, type MapOutline } from "../../../frontend/src/services/measure/index";
+// by accident (spec 030). Overlaps stay allowed. The zone's served properties show as green dots and waitlisted leads inside it
+// as yellow ones, with their counts under the map (spec 034).
+import { getCentre, loadGoogleMaps, MeasureEditor, mountDeskSearch, PlaceSearch, type EditorState, type LatLngLiteral, type MapDot, type MapOutline } from "../../../frontend/src/services/measure/index";
 
 declare const frappe: any;
 declare const __: (text: string, values?: unknown[]) => string;
@@ -25,16 +26,34 @@ function getOtherZones(frm: any): Promise<MapOutline[]> {
 	);
 }
 
+type ZonePins = { properties: LatLngLiteral[]; waiting: LatLngLiteral[] };
+
+function getPins(frm: any): Promise<ZonePins> {
+	if (frm.is_new()) return Promise.resolve({ properties: [], waiting: [] });
+	return frappe.call({ method: "portal.api.portal.get_route_zone_pins", type: "GET", args: { zone: frm.doc.name } }).then((response: any) => response.message);
+}
+
+function getDots(pins: ZonePins): MapDot[] {
+	return [...pins.properties.map((position) => ({ position, kind: "property" as const })), ...pins.waiting.map((position) => ({ position, kind: "waiting" as const }))];
+}
+
+function showCounts(wrapper: HTMLElement, pins: ZonePins) {
+	const properties = pins.properties.length === 1 ? __("1 property") : __("{0} properties", [pins.properties.length]);
+	(wrapper.querySelector(".pm-counts") as HTMLElement).textContent = `${properties} · ${__("{0} waiting", [pins.waiting.length])}`;
+}
+
 async function mount(frm: any, wrapper: HTMLElement) {
 	current?.destroy();
 	wrapper.innerHTML = template();
-	const [maps, outlines] = await Promise.all([loadGoogleMaps(getKey), getOtherZones(frm)]);
+	const [maps, outlines, pins] = await Promise.all([loadGoogleMaps(getKey), getOtherZones(frm), getPins(frm)]);
+	showCounts(wrapper, pins);
 	const boundary: LatLngLiteral[] = frm.doc.boundary ? JSON.parse(frm.doc.boundary) : [];
 	let editor: MeasureEditor | null = null;
 	editor = new MeasureEditor(maps, wrapper.querySelector(".pm-map") as HTMLElement, {
 		centre: boundary.length ? getCentre(boundary) : DEFAULT_CENTRE,
 		shapes: boundary.length ? [{ type: "grass", path: boundary }] : [],
 		outlines,
+		dots: getDots(pins),
 		onChange: (state) => editor && render(wrapper, state, frm, editor),
 	});
 	if (!boundary.length) editor.zoomBy(ZONE_ZOOM - 20);
@@ -70,12 +89,13 @@ function template(): string {
 	<div class="pm-bar"><div class="pm-search-box"></div></div>
 	<div class="pm-map-box"><div class="pm-map" tabindex="0"></div></div>
 	<div class="pm-tools">
+		<span class="text-muted small pm-counts" data-testid="zone-pin-counts"></span>
 		<span class="pm-gap"></span>
 		<button type="button" class="btn btn-default btn-sm pm-undo">${__("Undo")}</button>
 		<button type="button" class="btn btn-default btn-sm pm-finish">${__("Finish")}</button>
 		<button type="button" class="btn btn-default btn-sm pm-delete">${__("Delete shape")}</button>
 	</div>
-	<p class="text-muted small pm-help">${__("Search for the suburb, or scroll to zoom and drag to move. Other zones show faint with their weekday. Click each corner of the zone, then the first corner, Finish or Enter. Click the zone's size to drag its corners or delete it. Only the first shape is the zone.")}</p>
+	<p class="text-muted small pm-help">${__("Search for the suburb, or scroll to zoom and drag to move. Other zones show faint with their weekday. Dark green dots are the properties we serve in this zone, yellow dots people on the waitlist inside it. Click each corner of the zone, then the first corner, Finish or Enter. Click the zone's size to drag its corners or delete it. Only the first shape is the zone.")}</p>
 </div>`;
 }
 

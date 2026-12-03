@@ -1,0 +1,66 @@
+import frappe
+from frappe import _
+
+from portal.services import zone_properties
+
+
+def execute(filters: dict | None = None):
+	"""Every served property with its zone and pin, the re-zoning work list (spec 034 Decisions 1 and 3)."""
+	frappe.only_for(zone_properties.STAFF_ROLES)
+	filters = frappe._dict(filters or {})
+	every_row = zone_properties.get_property_rows()
+	rows = [row for row in every_row if is_shown(row, filters)]
+	return get_columns(), rows, None, None, get_summary(zone_properties.get_zone_counts(every_row))
+
+
+def is_shown(row: dict, filters) -> bool:
+	if filters.zone and row["zone"] != filters.zone:
+		return False
+	if filters.no_pin and row["has_pin"]:
+		return False
+	return not (filters.no_zone and row["zone"])
+
+
+def get_summary(counts: list[dict]) -> list[dict]:
+	return [
+		{
+			"label": f"{count['zone']} ({_(count['weekday'])})",
+			"value": get_count_text(count),
+			"datatype": "Data",
+			"indicator": "Red" if count["capacity"] and count["count"] > count["capacity"] else "Green",
+		}
+		for count in counts
+	]
+
+
+def get_columns() -> list[dict]:
+	return [
+		{
+			"fieldname": "address",
+			"label": _("Address"),
+			"fieldtype": "Link",
+			"options": "Address",
+			"width": 200,
+		},
+		{"fieldname": "address_line", "label": _("Street"), "fieldtype": "Data", "width": 180},
+		{
+			"fieldname": "customer",
+			"label": _("Customer"),
+			"fieldtype": "Link",
+			"options": "Customer",
+			"width": 160,
+		},
+		{"fieldname": "zone", "label": _("Zone"), "fieldtype": "Link", "options": "Route Zone", "width": 150},
+		{"fieldname": "weekday", "label": _("Weekday"), "fieldtype": "Data", "width": 100},
+		{"fieldname": "has_pin", "label": _("Pin"), "fieldtype": "Check", "width": 60},
+		{"fieldname": "is_verified", "label": _("Drawing verified"), "fieldtype": "Check", "width": 130},
+		{"fieldname": "visits_per_month", "label": _("Visits a month"), "fieldtype": "Int", "width": 120},
+		{"fieldname": "next_visit", "label": _("Next visit"), "fieldtype": "Date", "width": 110},
+	]
+
+
+def get_count_text(count: dict) -> str:
+	properties = _("1 property") if count["count"] == 1 else _("{0} properties").format(count["count"])
+	if not count["capacity"]:
+		return _("{0}, no limit a day").format(properties)
+	return _("{0}, {1} a day").format(properties, count["capacity"])

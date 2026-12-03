@@ -1,0 +1,107 @@
+"""A property moved to a zone with another weekday: its untouched visits move after the notice, with one email (spec 034
+Phase 3)."""
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, format_date, getdate, nowdate
+
+from portal.services import notifications
+from portal.services.route_zones import get_first_zone_day
+from portal.tests.test_route_zones import SQUARE, make_zone
+from portal.tests.utils import make_customer_with_login
+from portal.tests.visit_utils import make_address, make_plan, make_service_item, make_subscription
+
+SETTINGS = "Evergro Portal Settings"
+ITEM = "Zone Change Lawn"
+
+
+class TestZoneChange(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.email = "zone-change@example.com"
+		cls.customer = make_customer_with_login(cls.email, "Zone Change")
+		frappe.db.set_value("Customer", cls.customer, "email_id", cls.email)
+		make_service_item(ITEM, target_rate=200)
+		cls.plan = make_plan("Zone change weekly", ITEM, 800, 4)
+
+	def setUp(self):
+		frappe.db.set_single_value(SETTINGS, {"service_visit_weeks_ahead": 4, "zone_change_notice_days": 7})
+		suffix = frappe.generate_hash(length=5)
+		self.tuesday = make_zone(f"Change Tuesday {suffix}", SQUARE, weekday="Tuesday")
+		self.thursday = make_zone(f"Change Thursday {suffix}", SQUARE, weekday="Thursday", is_active=0)
+		self.other_tuesday = make_zone(f"Change Tuesday two {suffix}", SQUARE, weekday="Tuesday", is_active=0)
+		self.address = make_address(self.customer, line=f"{suffix} Change Road", address_type="Shipping")
+		frappe.db.set_value("Address", self.address, "custom_route_zone", self.tuesday)
+		self.subscription = make_subscription(self.customer, self.plan, service_address=self.address)
+		frappe.db.set_value(
+			"Subscription",
+			self.subscription,
+			{"start_date": nowdate(), "status": "Active", "custom_create_service_visits": 1},
+		)
+		from portal.services import visit_schedule
+
+		visit_schedule.create_visits_for_subscription(self.subscription)
+		notifications.save_settings(self.customer, "email", {"reminders": True})
+		frappe.db.delete("Email Queue", {"reference_name": self.address})
+
+	def move_to(self, zone):
+		address = frappe.get_doc("Address", self.address)
+		address.custom_route_zone = zone
+		address.save(ignore_permissions=True)
+
+	def visits(self) -> dict:
+		return {
+			getdate(row.scheduled_date): row
+			for row in frappe.get_all(
+				"Service Visit",
+				{"subscription": self.subscription},
+				["name", "scheduled_date", "status"],
+			)
+		}
+
+	def emails(self) -> int:
+		return frappe.db.count(
+			"Email Queue", {"reference_doctype": "Address", "reference_name": self.address}
+		)
+
+	def test_tuesday_to_thursday_moves_only_the_visits_after_the_notice_date(self):
+		notice = add_days(getdate(), 7)
+		before = self.visits()
+		self.move_to(self.thursday)
+		after = self.visits()
+		kept = [day for day in before if day <= notice]
+		self.assertTrue(kept)
+		for day in kept:
+			self.assertEqual(after[day].name, before[day].name)
+		moved = [day for day in after if day > notice]
+		self.assertTrue(moved)
+		self.assertTrue(all(day.strftime("%A") == "Thursday" for day in moved))
+		# The week of the last kept Tuesday gets no Thursday as well
+		self.assertLessEqual(min(moved), add_days(get_first_zone_day("Thursday", add_days(notice, 1)), 7))
+		self.assertEqual(self.emails(), 1)
+		message = frappe.get_last_doc("Email Queue", {"reference_name": self.address}).message
+		self.assertIn("Thursdays instead of Tuesdays", message)
+		self.assertIn(format_date(min(moved), "d MMMM yyyy"), message)
+
+	def test_a_visit_with_photos_stays(self):
+		late = max(self.visits())
+		frappe.db.set_value("Service Visit", self.visits()[late].name, "before_photo", "/files/before.jpg")
+		self.move_to(self.thursday)
+		self.assertIn(late, self.visits())
+
+	def test_no_email_when_visit_reminders_are_off(self):
+		notifications.save_settings(self.customer, "email", {"reminders": False})
+		self.move_to(self.thursday)
+		self.assertEqual(self.emails(), 0)
+
+	def test_the_same_weekday_moves_nothing_and_sends_nothing(self):
+		before = {day: row.name for day, row in self.visits().items()}
+		self.move_to(self.other_tuesday)
+		self.assertEqual({day: row.name for day, row in self.visits().items()}, before)
+		self.assertEqual(self.emails(), 0)
+
+	def test_saving_again_sends_nothing_more(self):
+		self.move_to(self.thursday)
+		frappe.get_doc("Address", self.address).save(ignore_permissions=True)
+		self.assertEqual(self.emails(), 1)

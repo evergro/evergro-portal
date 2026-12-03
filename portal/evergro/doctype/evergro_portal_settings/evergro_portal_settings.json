@@ -35,7 +35,8 @@
   "area_rates",
   "visits_section",
   "service_visit_weeks_ahead",
-  "first_visit_lead_days"
+  "first_visit_lead_days",
+  "zone_change_notice_days"
  ],
  "fields": [
   {
@@ -152,34 +153,34 @@
    "options": "User"
   },
   {
+   "description": "How a lawn's price is worked out. Per m²: the grass area times the rate, never below the minimum per visit. Bands: the Subscription Plan of the Lawn Area Band.",
    "fieldname": "area_pricing_section",
    "fieldtype": "Section Break",
-   "label": "Area pricing",
-   "description": "How a lawn's price is worked out. Per m²: the grass area times the rate, never below the minimum per visit. Bands: the Subscription Plan of the Lawn Area Band."
+   "label": "Area pricing"
   },
   {
+   "default": "Sliced per m²",
    "fieldname": "pricing_method",
    "fieldtype": "Select",
    "label": "Pricing method",
    "options": "Per m²\nSliced per m²\nBands",
-   "default": "Sliced per m²",
    "reqd": 1
   },
   {
+   "description": "A price for each treatment. Empty: weed control is quoted by hand.",
    "fieldname": "weed_control_rate_per_square_metre",
    "fieldtype": "Currency",
-   "label": "Weed control rate per m² of paving",
-   "description": "A price for each treatment. Empty: weed control is quoted by hand."
+   "label": "Weed control rate per m² of paving"
   },
   {
    "fieldname": "column_break_area_pricing",
    "fieldtype": "Column Break"
   },
   {
+   "description": "Empty: weekly is not offered at a set price.",
    "fieldname": "weekly_rate_per_square_metre",
    "fieldtype": "Currency",
-   "label": "Weekly rate per m² (per visit)",
-   "description": "Empty: weekly is not offered at a set price."
+   "label": "Weekly rate per m² (per visit)"
   },
   {
    "fieldname": "weekly_minimum_per_visit",
@@ -187,10 +188,10 @@
    "label": "Weekly minimum per visit"
   },
   {
+   "description": "Empty: fortnightly is not offered at a set price.",
    "fieldname": "fortnightly_rate_per_square_metre",
    "fieldtype": "Currency",
-   "label": "Fortnightly rate per m² (per visit)",
-   "description": "Empty: fortnightly is not offered at a set price."
+   "label": "Fortnightly rate per m² (per visit)"
   },
   {
    "fieldname": "fortnightly_minimum_per_visit",
@@ -198,17 +199,17 @@
    "label": "Fortnightly minimum per visit"
   },
   {
+   "default": "0",
+   "description": "0 means a fortnightly visit costs the same as a weekly one.",
    "fieldname": "fortnightly_uplift_percent",
    "fieldtype": "Percent",
-   "label": "Fortnightly uplift on the weekly price per visit",
-   "default": "0",
-   "description": "0 means a fortnightly visit costs the same as a weekly one."
+   "label": "Fortnightly uplift on the weekly price per visit"
   },
   {
+   "description": "Used when the pricing method is Sliced per m². Here are only the slice limits. The rate of each slice is the Item Price of its item in the Standard Selling price list that is valid today, so change money there and add a new dated Item Price for an increase. A rate applies to the part of the area inside its slice, like tax brackets.",
    "fieldname": "area_rates_section",
    "fieldtype": "Section Break",
-   "label": "Sliced rates",
-   "description": "Used when the pricing method is Sliced per m². Here are only the slice limits. The rate of each slice is the Item Price of its item in the Standard Selling price list that is valid today, so change money there and add a new dated Item Price for an increase. A rate applies to the part of the area inside its slice, like tax brackets."
+   "label": "Sliced rates"
   },
   {
    "fieldname": "area_rates",
@@ -222,12 +223,12 @@
    "label": "Visits from subscriptions"
   },
   {
+   "default": "4",
+   "description": "How far ahead the daily job creates Service Visits for subscriptions with Create service visits ticked.",
    "fieldname": "service_visit_weeks_ahead",
    "fieldtype": "Int",
    "label": "Weeks of visits ahead",
-   "default": "4",
-   "non_negative": 1,
-   "description": "How far ahead the daily job creates Service Visits for subscriptions with Create service visits ticked."
+   "non_negative": 1
   },
   {
    "default": "2",
@@ -236,11 +237,19 @@
    "fieldtype": "Int",
    "label": "First visit lead days",
    "non_negative": 1
+  },
+  {
+   "default": "7",
+   "description": "When staff move a property to a zone with another weekday, visits up to this many days from today stay as they are, and the customer is emailed the new day (spec 034).",
+   "fieldname": "zone_change_notice_days",
+   "fieldtype": "Int",
+   "label": "Zone change notice days",
+   "non_negative": 1
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-02 18:00:00.000000",
+ "modified": "2026-12-02 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

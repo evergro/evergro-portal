@@ -32,3 +32,4 @@ portal.patches.seed_offer_subscription_plans
 portal.patches.fix_offer_terms_billing_day
 portal.patches.move_standard_visit_items
 portal.patches.seed_referral_campaign
+portal.patches.fill_portal_settings_defaults #2026-12-02 zone change notice days
