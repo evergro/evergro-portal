@@ -24,18 +24,19 @@ class TestNotificationSettings(FrappeTestCase):
 		for kind, value in notifications.DEFAULTS.items():
 			self.assertEqual(bool(int(meta.get_field(kind).default)), value, kind)
 
-	def test_the_first_read_creates_the_row_with_the_defaults(self):
-		self.assertFalse(frappe.db.exists(DOCTYPE, f"{self.mine}-Email"))
+	def test_a_read_without_a_row_gives_the_defaults_and_writes_nothing(self):
 		self.assertEqual(notifications.get_settings(self.mine, "email"), notifications.DEFAULTS)
-		self.assertTrue(frappe.db.exists(DOCTYPE, f"{self.mine}-Email"))
+		self.assertFalse(frappe.db.exists(DOCTYPE, f"{self.mine}-Email"))
+		self.assertFalse(any(notifications.get_settings(self.mine, "push").values()))
 
-	def test_each_channel_has_its_own_row(self):
-		notifications.get_settings(self.mine, "email")
-		notifications.get_settings(self.mine, "whatsapp")
+	def test_saving_the_defaults_makes_one_row_for_email_and_whatsapp(self):
+		notifications.save_defaults(self.mine)
+		notifications.save_defaults(self.mine)
 		self.assertEqual(frappe.db.count(DOCTYPE, {"customer": self.mine}), 2)
+		self.assertEqual(notifications.get_settings(self.mine, "whatsapp"), notifications.DEFAULTS)
 
 	def test_a_second_row_for_the_same_pair_is_refused(self):
-		notifications.get_settings(self.mine, "email")
+		notifications.save_defaults(self.mine)
 		with self.assertRaises(frappe.DuplicateEntryError):
 			frappe.get_doc({"doctype": DOCTYPE, "customer": self.mine, "channel": "Email"}).insert()
 
@@ -72,11 +73,13 @@ class TestNotificationSettings(FrappeTestCase):
 		self.assertTrue(notifications.get_settings(self.mine, "email")["reminders"])
 
 	def test_a_customer_with_no_row_gets_the_defaults(self):
+		# A customer saves the defaults when made (spec 041); an older one may have none
+		frappe.db.delete(DOCTYPE, {"customer": self.mine})
 		for kind, value in notifications.DEFAULTS.items():
 			for channel in ("Email", "WhatsApp"):
 				with self.subTest(kind=kind, channel=channel):
 					self.assertEqual(notifications.is_message_allowed(self.mine, channel, kind), value)
-		self.assertEqual(frappe.db.count(DOCTYPE), 0)
+		self.assertEqual(frappe.db.count(DOCTYPE, {"customer": self.mine}), 0)
 
 	def test_the_saved_choice_decides(self):
 		notifications.save_settings(self.mine, "email", {"promotions": True, "invoices": False})

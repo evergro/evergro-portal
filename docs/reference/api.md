@@ -385,7 +385,7 @@ When the logged-in user is a contact of the invoice's customer (ERPNext's `get_p
 
 `portal.api.portal.get_notification_settings(channel)`
 
-Returns the five switches for one channel. GET. `channel` is `email` or `whatsapp` (any case). The first read creates the customer's record with the defaults. An unknown channel gives a validation error.
+Returns the five switches for one channel. GET. `channel` is `email` or `whatsapp` (any case). It reads the stored record and never writes; with no record it answers the defaults, as the senders do (spec 041). An unknown channel gives a validation error.
 
 Response: `NotificationSettings` in `frontend/src/types/index.ts`: `reminders`, `completed`, `invoices`, `promotions`, `referrals`, each a boolean.
 
