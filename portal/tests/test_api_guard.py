@@ -26,6 +26,8 @@ OWNERSHIP_TESTED = {
 	# test_visit_changes.TestVisitChanges.test_another_customers_visit_is_not_found (spec 042)
 	"skip_visit",
 	"request_reschedule",
+	# test_customer_notifications.TestCustomerNotifications.test_another_users_row_is_refused (spec 044)
+	"mark_notification_read",
 }
 RECORD_ARGUMENTS = {"name", "id", "customer", "invoice"}
 

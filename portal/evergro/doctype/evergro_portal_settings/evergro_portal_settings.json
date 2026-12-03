@@ -44,7 +44,11 @@
   "skip_cut_off_hours",
   "reschedule_cut_off_hours",
   "column_break_visit_changes",
-  "reschedule_window_days"
+  "reschedule_window_days",
+  "push_section",
+  "vapid_public_key",
+  "column_break_push",
+  "vapid_private_key"
  ],
  "fields": [
   {
@@ -310,11 +314,35 @@
    "fieldtype": "Int",
    "label": "Reschedule window (days)",
    "non_negative": 1
+  },
+  {
+   "fieldname": "push_section",
+   "fieldtype": "Section Break",
+   "label": "Push notifications",
+   "collapsible": 1,
+   "description": "Made once by the server for our own Web Push (spec 044). Changing them stops every phone's push until the customer turns it on again."
+  },
+  {
+   "fieldname": "vapid_public_key",
+   "fieldtype": "Small Text",
+   "label": "Public key",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_push",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vapid_private_key",
+   "fieldtype": "Password",
+   "label": "Private key",
+   "read_only": 1,
+   "length": 200
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-03 18:27:44.342565",
+ "modified": "2026-12-03 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

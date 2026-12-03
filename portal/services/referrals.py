@@ -79,7 +79,7 @@ def get_referrals(referrer: str) -> list[dict]:
 	return frappe.get_all(
 		"Customer Referral",
 		filters={"referrer": referrer},
-		fields=["referred_name", "referred_customer", "referred_on", "campaign"],
+		fields=["name", "referred_name", "referred_customer", "referred_on", "campaign"],
 		order_by="referred_on desc, creation desc",
 	)
 

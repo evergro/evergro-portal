@@ -182,6 +182,28 @@ export interface NotificationSettings {
   referrals: boolean;
 }
 
+// One entry of the bell's list (spec 044). kind is the scrubbed Notification Type, for example visit_tomorrow
+export interface CustomerNotification {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  link: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface NotificationList {
+  unread: number;
+  items: CustomerNotification[];
+}
+
+// The key a browser subscribes with (public by design) and whether this browser has push on
+export interface PushStatus {
+  publicKey: string;
+  isSubscribed: boolean;
+}
+
 export interface Customer {
   name: string;
   firstName: string;

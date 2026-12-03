@@ -35,6 +35,7 @@ async function add() {
       <li>In Safari, tap <strong>Share</strong> at the bottom of the screen.</li>
       <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
     </ol>
+    <p v-if="platform === 'iphone'" class="mt-3 text-sm leading-6 text-primary/70" data-testid="install-iphone-push">On an iPhone, notifications from Evergro work only in the app on your home screen.</p>
     <p v-else-if="isStepsShown" class="mt-3 text-sm text-primary/80" data-testid="install-android-steps">In Chrome, tap the <strong>⋮</strong> menu, then <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>
     <AppButton v-if="platform === 'android' && !isStepsShown" class="mt-4" data-testid="install-add" @click="add">Add to home screen</AppButton>
   </AppCard>

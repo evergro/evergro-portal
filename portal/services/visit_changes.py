@@ -10,8 +10,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, cint, getdate, now_datetime, to_timedelta
 
-from portal.services import visit_change_alerts
-from portal.services.push import get_customer_users
+from portal.services import customer_notifications, visit_change_alerts
 from portal.services.serializers import get_visit_date_text
 
 SETTINGS = "Evergro Portal Settings"
@@ -189,31 +188,29 @@ def get_pending(name: str):
 
 
 def notify_reschedule_answered(visit) -> None:
-	"""Tells the customer's logins that staff answered. Spec 044 adds the push here; the log is its list's source."""
-	accepted = visit.customer_request == ACCEPTED
+	"""Tells the customer's logins that staff answered: the bell's list and, where allowed, a push (spec 044)."""
 	date_text = get_visit_date_text(getdate(visit.scheduled_date))
-	if accepted:
+	if visit.customer_request == ACCEPTED:
 		new_date = get_visit_date_text(
 			getdate(frappe.db.get_value(VISIT, visit.rescheduled_to, "scheduled_date"))
 		)
-		subject = _("Your visit moves to {0}").format(new_date)
-		body = _("We moved your visit of {0} to {1}, as you asked.").format(date_text, new_date)
+		title = _("Visit moved to {0}").format(new_date)
+		body = _("We moved your visit of {0}, as you asked.").format(date_text)
+		shown = visit.rescheduled_to
 	else:
-		subject = _("We couldn't move your visit")
-		body = _("Your visit stays on {0}. {1}").format(date_text, visit.decline_reason)
-	for user in get_customer_users(visit.customer):
-		frappe.get_doc(
-			{
-				"doctype": "Notification Log",
-				"for_user": user,
-				# Alert: Frappe sends no email for it; the customer's notification settings own email
-				"type": "Alert",
-				"subject": subject,
-				"email_content": body,
-				"document_type": VISIT,
-				"document_name": visit.rescheduled_to if accepted else visit.name,
-			}
-		).insert(ignore_permissions=True)
+		title = _("We couldn't move your visit")
+		body = _("It stays on {0}. {1}").format(date_text, visit.decline_reason)
+		shown = visit.name
+	# Each answer is its own staff action, and one visit can be declined twice (spec 044 Decision 3)
+	customer_notifications.notify(
+		visit.customer,
+		"Visit Moved",
+		title,
+		body,
+		f"/portal/schedule/{shown}",
+		(VISIT, shown),
+		is_once=False,
+	)
 
 
 def describe_skip(visit) -> str:

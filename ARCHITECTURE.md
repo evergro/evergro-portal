@@ -153,6 +153,7 @@ portal/
 │   │   ├── see-and-download-your-invoices.md
 │   │   ├── see-the-waitlist.md
 │   │   ├── see-whats-next-on-home.md
+│   │   ├── see-your-notifications.md
 │   │   ├── see-your-properties.md
 │   │   ├── see-your-visits.md
 │   │   ├── send-a-quote-link.md
@@ -213,6 +214,8 @@ portal/
 │   │       ├── measure-verified-phone-light.webp
 │   │       ├── not-found-phone-light.webp
 │   │       ├── not-linked-phone-light.webp
+│   │       ├── notification-list-phone-light.webp
+│   │       ├── notification-panel-laptop-light.webp
 │   │       ├── notifications-email-phone-light.webp
 │   │       ├── notifications-phone-light.webp
 │   │       ├── offer-address-desktop-dark.webp
@@ -338,6 +341,7 @@ portal/
 │   │   ├── dialog-no-shift.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-measure.spec.ts
+│   │   ├── docs-screenshots-notification-list.spec.ts
 │   │   ├── docs-screenshots-notifications.spec.ts
 │   │   ├── docs-screenshots-offer-landing.spec.ts
 │   │   ├── docs-screenshots-offer.spec.ts
@@ -356,6 +360,7 @@ portal/
 │   │   ├── home.spec.ts
 │   │   ├── maps-have-search.spec.ts
 │   │   ├── member-offer.spec.ts
+│   │   ├── notification-list.spec.ts
 │   │   ├── notifications.spec.ts
 │   │   ├── offer-flow.spec.ts
 │   │   ├── offer-referral.spec.ts
@@ -382,6 +387,7 @@ portal/
 │   ├── public/
 │   │   ├── icons/
 │   │   │   ├── apple-touch-icon.png
+│   │   │   ├── badge-96.png
 │   │   │   ├── icon-192.png
 │   │   │   ├── icon-512.png
 │   │   │   └── icon-maskable-512.png
@@ -440,6 +446,7 @@ portal/
 │   │   │   ├── useHome.test.ts
 │   │   │   ├── useHome.ts
 │   │   │   ├── useMemberOffer.ts
+│   │   │   ├── useNotifications.ts
 │   │   │   ├── useNotificationSettings.test.ts
 │   │   │   ├── useNotificationSettings.ts
 │   │   │   ├── useOffer.test.ts
@@ -452,6 +459,7 @@ portal/
 │   │   │   ├── useProfile.ts
 │   │   │   ├── useProperties.test.ts
 │   │   │   ├── useProperties.ts
+│   │   │   ├── usePush.ts
 │   │   │   ├── useReferral.test.ts
 │   │   │   ├── useReferral.ts
 │   │   │   ├── useSharedQuote.test.ts
@@ -464,6 +472,7 @@ portal/
 │   │   │   ├── account/
 │   │   │   ├── home/
 │   │   │   ├── install/
+│   │   │   ├── notifications/
 │   │   │   ├── offer/
 │   │   │   ├── promo/
 │   │   │   ├── quote/
@@ -528,6 +537,7 @@ portal/
 │   │   │   ├── service_visit/
 │   │   │   ├── service_visit_crew_member/
 │   │   │   ├── service_visit_task/
+│   │   │   ├── web_push_subscription/
 │   │   │   └── __init__.py
 │   │   ├── module_onboarding/
 │   │   │   ├── evergro_setup/
@@ -558,6 +568,7 @@ portal/
 │   │   ├── custom_field.json
 │   │   ├── email_template.json
 │   │   ├── notification.json
+│   │   ├── notification_type.json
 │   │   └── property_setter.json
 │   ├── overrides/
 │   │   ├── __init__.py
@@ -568,6 +579,7 @@ portal/
 │   │   ├── fill_portal_settings_defaults.py
 │   │   ├── fix_offer_terms_billing_day.py
 │   │   ├── make_quotation_approval_workflow.py
+│   │   ├── make_vapid_keys.py
 │   │   ├── make_waitlist_lead_status.py
 │   │   ├── move_lawn_outline_to_shapes.py
 │   │   ├── move_service_addresses_to_service_type.py
@@ -616,6 +628,7 @@ portal/
 │   │   ├── billing_day.py
 │   │   ├── birthday_month.py
 │   │   ├── customer.py
+│   │   ├── customer_notifications.py
 │   │   ├── drawing_check.py
 │   │   ├── first_invoice_discount.py
 │   │   ├── front_image.py
@@ -626,6 +639,7 @@ portal/
 │   │   ├── member_offer_plans.py
 │   │   ├── member_offers.py
 │   │   ├── naming.py
+│   │   ├── notification_events.py
 │   │   ├── notifications.py
 │   │   ├── offer_catalogue.py
 │   │   ├── offer_flow.py
@@ -678,6 +692,7 @@ portal/
 │   │   └── __init__.py
 │   ├── tests/
 │   │   ├── __init__.py
+│   │   ├── e2e_notifications_seed.py
 │   │   ├── e2e_seed.py
 │   │   ├── e2e_visit_changes_seed.py
 │   │   ├── payment_utils.py
@@ -692,6 +707,7 @@ portal/
 │   │   ├── test_card_update.py
 │   │   ├── test_checkout_owner.py
 │   │   ├── test_customer_lookup.py
+│   │   ├── test_customer_notifications.py
 │   │   ├── test_email_dark_mode.py
 │   │   ├── test_first_invoice_discount.py
 │   │   ├── test_fixtures.py
@@ -701,6 +717,7 @@ portal/
 │   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
 │   │   ├── test_naming.py
+│   │   ├── test_notification_events.py
 │   │   ├── test_notifications.py
 │   │   ├── test_offer_api.py
 │   │   ├── test_offer_flow.py
@@ -778,6 +795,8 @@ portal/
 │   ├── test_generate_tree.py
 │   └── to_webp.py
 ├── specs/
+│   ├── assets/
+│   │   └── notification-ui-mockup.png
 │   ├── done/
 │   │   ├── 001-login-landing-and-root-routing.md
 │   │   ├── 002-frontend-foundation-and-config.md
@@ -822,10 +841,10 @@ portal/
 │   ├── 041-owner-review-fixes.md
 │   ├── 042-skip-and-reschedule-visits.md
 │   ├── 043-sign-up-payment-choice.md
+│   ├── 044-notifications-and-push.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md
-│   ├── notification ui mockup.png
 │   └── README.md
 ├── .editorconfig
 ├── .eslintrc

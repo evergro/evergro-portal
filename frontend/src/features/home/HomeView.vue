@@ -7,6 +7,8 @@ import BeforeAfter from "@/components/BeforeAfter.vue";
 import BirthdayMonthCard from "./BirthdayMonthCard.vue";
 import MemberOfferDialog from "./MemberOfferDialog.vue";
 import InstallCard from "@/features/install/InstallCard.vue";
+import NotificationBell from "@/features/notifications/NotificationBell.vue";
+import PushPromptCard from "@/features/notifications/PushPromptCard.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import { useDismissHomeGuide, useHome } from "@/data/useHome";
 import { useReferral } from "@/data/useReferral";
@@ -59,7 +61,10 @@ function dismissWelcome() {
           <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Hi {{ home.data.firstName }}</h1>
           <CustomerLine class="mt-1 md:hidden" />
         </div>
-        <AccountMenu variant="avatar" class="md:hidden" />
+        <div class="flex items-center gap-3 md:hidden">
+          <NotificationBell variant="header" />
+          <AccountMenu variant="avatar" />
+        </div>
       </div>
     </AsyncState>
 
@@ -84,6 +89,7 @@ function dismissWelcome() {
     </AppCard>
 
     <InstallCard v-if="home.data && !isChecklistShown" />
+    <PushPromptCard v-if="home.data" />
 
     <MemberOfferDialog :is-blocked="isChecklistShown || !home.data" />
 

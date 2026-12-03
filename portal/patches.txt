@@ -43,3 +43,4 @@ portal.patches.move_service_addresses_to_service_type
 portal.patches.set_visit_change_defaults
 portal.patches.seed_yearly_subscription_plans
 portal.patches.set_annual_discount_default
+portal.patches.make_vapid_keys
