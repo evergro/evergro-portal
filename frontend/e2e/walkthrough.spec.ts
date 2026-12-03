@@ -166,7 +166,7 @@ for (const device of DEVICES) {
         ['09-service-visit-list', '/app/service-visit'],
         ['10-properties-by-zone', '/app/query-report/Properties by zone'],
         ['11-waitlist-by-area', '/app/query-report/Waitlist by area'],
-        ['12-portal-rollout', '/app/portal-rollout'],
+        ['12-portal-rollout', '/app/query-report/Portal Rollout'],
       ]) {
         await page.goto(path)
         await page.waitForTimeout(1500)
