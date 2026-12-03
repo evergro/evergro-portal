@@ -47,6 +47,10 @@ Worked example, a 700 m² lawn, 150 m² of paving and 80 m² of garden beds, wee
 
 A fortnightly visit costs the weekly price per visit times the **Fortnightly uplift** (0% until you set it), and there are 2 visits a month instead of 4.
 
+### The birthday month (Premium)
+
+The 50% birthday discount is applied by the portal on the subscription invoice, not by a Pricing Rule: the invoice whose period starts in the month of the customer's birthday gets `Discount (%)` 50 on its visit lines (items in the **Referral item group** of Evergro Portal Settings, **Maintenance Services**, plus `SVC-BEDS` and `CHG-CALLOUT`). It needs the `PKG-PREMIUM` line, a start date at least six months before that period, no invoice in those six months paid later than the **Pause Service After (Days Overdue)** of the Paystack Gateway Setting (14 days by default), and a birthday on the customer's first portal login. GreenCare and add-ons keep their price; a referral discount still applies to what is left.
+
 ## 3. Change a rate
 
 1. Open Desk > **Price List** > **Standard Selling** and click **Item Price**, or open Desk > **Item Price** and filter on the item, for example `SVC-LAWN-MED`.

@@ -43,6 +43,14 @@ The **Last visit** card shows your latest completed visit: its date, the before 
 
 > **Note:** The offer banner and the **Refer a friend** card on Home still show sample content. They get real data in specs 013 and 010.
 
+## 5a. Your birthday month and member offers
+
+On the Premium package, your birthday month is half price: the invoice whose month starts in your birthday month has 50% off the visit lines (lawn, paving, beds and green waste; GreenCare and add-ons keep their price). It needs six months on the plan and no invoice paid more than 14 days late in those six months, and a birthday saved in [your profile](update-your-profile.md). In the month before, a yellow card on Home says "Happy birthday month ahead. Your January invoice is 50% off." The invoice shows the discount on each line.
+
+<img src="../images/guides/home-birthday-phone-light.webp" alt="Home on a phone for the demo customer: a yellow card with a gift icon saying Happy birthday month ahead, Your January invoice is 50% off, above the rescheduled visit notice and the Next visit card">
+
+When we run an offer for existing customers, it shows once as a popup on Home. Select its button, choose the property when you have more than one, and the popup shows your new price a month. **Yes, add it** changes your plan straight away; the deal comes off your next invoice. A plan our team must change by hand says so, and we phone you.
+
 ## 6. The getting started checklist
 
 For the first 14 days after your account is made, a dark green card at the top of Home lists four things to set up, with a progress bar:

@@ -190,6 +190,7 @@ portal/
 │   │       ├── evergro-setup-guide-desk-light.webp
 │   │       ├── evergro-workspace-phone-dark.webp
 │   │       ├── evergro-workspace-phone-light.webp
+│   │       ├── home-birthday-phone-light.webp
 │   │       ├── home-checklist-phone-light.webp
 │   │       ├── home-laptop-light.webp
 │   │       ├── home-last-visit-phone-light.webp
@@ -317,6 +318,7 @@ portal/
 │   │   ├── access.spec.ts
 │   │   ├── address-verified-map.spec.ts
 │   │   ├── billing-day.spec.ts
+│   │   ├── birthday-month.spec.ts
 │   │   ├── customers.spec.ts
 │   │   ├── dialog-no-shift.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
@@ -337,6 +339,7 @@ portal/
 │   │   ├── helpers.ts
 │   │   ├── home.spec.ts
 │   │   ├── maps-have-search.spec.ts
+│   │   ├── member-offer.spec.ts
 │   │   ├── notifications.spec.ts
 │   │   ├── offer-flow.spec.ts
 │   │   ├── offer-referral.spec.ts
@@ -567,6 +570,7 @@ portal/
 │   │   ├── area_pricing.py
 │   │   ├── area_rates.py
 │   │   ├── billing_day.py
+│   │   ├── birthday_month.py
 │   │   ├── customer.py
 │   │   ├── drawing_check.py
 │   │   ├── first_invoice_discount.py
@@ -574,6 +578,7 @@ portal/
 │   │   ├── home.py
 │   │   ├── lawn_shapes.py
 │   │   ├── lead_customer.py
+│   │   ├── member_offer_plans.py
 │   │   ├── member_offers.py
 │   │   ├── naming.py
 │   │   ├── notifications.py
@@ -625,6 +630,7 @@ portal/
 │   │   ├── test_area_pricing.py
 │   │   ├── test_billing_day.py
 │   │   ├── test_billing_day_api.py
+│   │   ├── test_birthday_month.py
 │   │   ├── test_boot.py
 │   │   ├── test_brand_assets.py
 │   │   ├── test_card_update.py
@@ -635,6 +641,7 @@ portal/
 │   │   ├── test_fixtures.py
 │   │   ├── test_front_image.py
 │   │   ├── test_home.py
+│   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
 │   │   ├── test_naming.py
 │   │   ├── test_notifications.py

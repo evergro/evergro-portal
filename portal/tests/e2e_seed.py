@@ -1060,3 +1060,80 @@ def delete_customer_records(customer: str) -> None:
 		for name in names:
 			frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
 	frappe.delete_doc("Customer", customer, force=True, ignore_permissions=True)
+
+
+MEMBER_OFFER_ADD_ON = "SRV-POOP-SCOOP-ADDON"
+
+
+def seed_member_offer_plan() -> str:
+	"""The demo customer's second property on a Standard plan priced from its verified drawing, and the E2E members
+	offer giving a free poop scoop, not yet answered (spec 033). Returns the subscription."""
+	from portal.services import notifications, offer_catalogue, offer_subscription, property_quotation
+
+	offer_catalogue.seed()
+	offer_subscription.seed_plans()
+	seed_members_offer()
+	campaign = frappe.get_doc("Campaign", {"custom_slug": "e2e-members-offer"})
+	campaign.custom_deals = []
+	campaign.append(
+		"custom_deals",
+		{"deal_type": "Free add-on", "label": "A free poop scoop month", "item": MEMBER_OFFER_ADD_ON},
+	)
+	campaign.save(ignore_permissions=True)
+	address = frappe.get_doc("Address", seed_property_price(verified=1))
+	lines = property_quotation.get_lines(address, "PKG-STANDARD", "Weekly", [])
+	result = offer_subscription.make_subscription(CUSTOMER, address.name, lines, add_days(nowdate(), 3))
+	notifications.save_settings(CUSTOMER, "email", {"promotions": True})
+	frappe.db.delete("DefaultValue", {"defkey": ["like", "portal_member_offer_%"]})
+	user = frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")
+	frappe.defaults.set_user_default("portal_home_guide_dismissed", 1, user)
+	frappe.clear_cache()
+	frappe.db.commit()
+	return result["subscription"]
+
+
+def get_member_offer_plan_items() -> str:
+	"""The items on the second property's plan, comma separated, for the member offer test."""
+	address = get_second_address(CUSTOMER)
+	subscription = frappe.get_doc("Subscription", {"custom_service_address": address})
+	return ",".join(frappe.db.get_value("Subscription Plan", row.plan, "item") for row in subscription.plans)
+
+
+def clear_member_offer_plan() -> None:
+	"""The second property back to no plan and the members offer back to no deals and answered, as other tests expect."""
+	clear_property_price()
+	campaign = frappe.get_doc("Campaign", {"custom_slug": "e2e-members-offer"})
+	campaign.custom_deals = []
+	campaign.save(ignore_permissions=True)
+	# Answered, so the popup does not cover Home in the other tests
+	from portal.services import member_offers
+
+	user = frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")
+	frappe.defaults.set_user_default(member_offers.get_answer_key(campaign.name), "dismissed", user)
+	end_referrer_sessions()
+	frappe.db.commit()
+
+
+def seed_birthday_month() -> str:
+	"""The member offer plan made Premium and seven months old, and the demo person's birthday next month, so Home shows
+	the birthday card (spec 033). The next invoice stays in the future, so the scheduler bills nothing early."""
+	subscription = seed_member_offer_plan()
+	doc = frappe.get_doc("Subscription", subscription)
+	for row in doc.plans:
+		if frappe.db.get_value("Subscription Plan", row.plan, "item") == "PKG-STANDARD":
+			premium = frappe.db.get_value(
+				"Subscription Plan", {"item": "PKG-PREMIUM", "custom_visits_per_month": 4}
+			)
+			frappe.db.set_value("Subscription Plan Detail", row.name, "plan", premium)
+	next_month = add_months(getdate(nowdate()), 1)
+	frappe.db.set_value("Subscription", subscription, "start_date", add_months(get_first_day(next_month), -7))
+	user = frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")
+	frappe.db.set_value("User", user, "birth_date", f"1988-{next_month.month:02d}-09")
+	frappe.db.commit()
+	return subscription
+
+
+def clear_birthday_month() -> None:
+	user = frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")
+	frappe.db.set_value("User", user, "birth_date", None)
+	clear_member_offer_plan()

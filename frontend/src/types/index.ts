@@ -50,6 +50,8 @@ export interface HomeData {
   checklist: HomeChecklist;
   // Something is still to do and the customer has not closed the guide (remembered for that person)
   isGuideShown: boolean;
+  // Premium's birthday month, shown in the month before when the next invoice gets it (spec 033), else null
+  birthdayMonth: { month: string; percent: number } | null;
 }
 
 // What the customer has set up, true when done
@@ -437,4 +439,17 @@ export interface MemberOffer {
   rewardLabel: string | null;
   callToAction: string;
   deals: string[];
+  // The properties with a running plan; the popup asks which one when there are several (spec 033)
+  properties: { id: string; address: string }[];
+}
+
+// What accepting a member offer does to one property's plan (spec 033)
+export interface MemberOfferPreview {
+  propertyId: string;
+  perMonthBefore: number;
+  perMonthAfter: number;
+  added: string[];
+  hasChange: boolean;
+  // A deal the office adds by hand (an upgrade on an old plan)
+  isByHand: boolean;
 }

@@ -43,6 +43,17 @@ def set_line_discount(item, percent: float) -> None:
 	item.rate = price - item.discount_amount
 
 
+def add_line_discount(item, percent: float) -> None:
+	"""A second discount on a line that may already have one (the birthday month, spec 033), combined as
+	1 - (1 - a)(1 - b) on the list price, like two offer discounts (decisions #76)."""
+	if not flt(item.discount_percentage):
+		set_line_discount(item, percent)
+		return
+	combined = 100 - (100 - flt(item.discount_percentage)) * (100 - flt(percent)) / 100
+	item.rate = flt(item.price_list_rate)
+	set_line_discount(item, combined)
+
+
 def clear_discounts(invoice, method=None) -> None:
 	"""Sales Invoice after_insert: the first invoice took the discounts, so no later invoice does."""
 	if not invoice.get("subscription"):

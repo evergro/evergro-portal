@@ -80,9 +80,14 @@ def get_member_offer():
 	return member_offers.get_member_offer(get_customer_for_session())
 
 
+@frappe.whitelist(methods=["GET"])
+def get_member_offer_preview(campaign: str, property_id: str):
+	return member_offers.get_preview(get_customer_for_session(), campaign, property_id)
+
+
 @frappe.whitelist(methods=["POST"])
-def respond_to_member_offer(campaign: str, action: str):
-	member_offers.respond(get_customer_for_session(), campaign, action)
+def respond_to_member_offer(campaign: str, action: str, property_id: str | None = None):
+	return member_offers.respond(get_customer_for_session(), campaign, action, property_id)
 
 
 @frappe.whitelist()

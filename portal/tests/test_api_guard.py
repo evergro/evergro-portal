@@ -20,6 +20,9 @@ OWNERSHIP_TESTED = {
 	"update_access_notes",
 	"set_property_location",
 	"start_property_plan",
+	# test_member_offer_plans.TestFreeAddOn.test_another_customers_property_is_refused (spec 033)
+	"get_member_offer_preview",
+	"respond_to_member_offer",
 }
 RECORD_ARGUMENTS = {"name", "id", "customer", "invoice"}
 

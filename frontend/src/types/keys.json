@@ -39,7 +39,8 @@
     "lastVisit",
     "notice",
     "checklist",
-    "isGuideShown"
+    "isGuideShown",
+    "birthdayMonth"
   ],
   "HomeChecklist": [
     "account",
@@ -324,15 +325,6 @@
     "addOns",
     "deals"
   ],
-  "MemberOffer": [
-    "id",
-    "name",
-    "headline",
-    "offerText",
-    "rewardLabel",
-    "callToAction",
-    "deals"
-  ],
   "OpenDay": [
     "date",
     "weekday"
@@ -344,5 +336,23 @@
     "frequency",
     "perMonth",
     "onceOff"
+  ],
+  "MemberOffer": [
+    "id",
+    "name",
+    "headline",
+    "offerText",
+    "rewardLabel",
+    "callToAction",
+    "deals",
+    "properties"
+  ],
+  "MemberOfferPreview": [
+    "propertyId",
+    "perMonthBefore",
+    "perMonthAfter",
+    "added",
+    "hasChange",
+    "isByHand"
   ]
 }
