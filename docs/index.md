@@ -22,6 +22,7 @@ The Evergro Portal is the customer app for Evergro Landscapers. Customers log in
 | [Find your way around](guides/find-your-way-around.md) | Customers |
 | [Switch customer](guides/switch-customer.md) | Customers with more than one customer |
 | [See what's next on Home](guides/see-whats-next-on-home.md) | Customers |
+| [Add Evergro to your phone](guides/add-evergro-to-your-phone.md) | Customers |
 | [See your visits](guides/see-your-visits.md) | Customers |
 | [Update your profile](guides/update-your-profile.md) | Customers |
 | [Change your password](guides/change-your-password.md) | Customers |

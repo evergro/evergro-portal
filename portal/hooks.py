@@ -250,6 +250,8 @@ scheduler_events = {
 		"portal.services.visit_schedule.create_visits",
 		"portal.services.once_off_order.invoice_due_orders",
 		"portal.services.setup_guide.refresh",
+		# A push the day before a visit, only when the relay is enabled (spec 036)
+		"portal.services.push.send_reminders",
 	]
 }
 # scheduler_events = {
@@ -362,6 +364,9 @@ after_migrate = [
 	"portal.services.setup_guide.refresh",
 ]
 
+# The installable portal's service worker, served from the site root so it controls /portal (spec 036)
+page_renderer = ["portal.website.service_worker.ServiceWorkerRenderer"]
+
 # A customer reads only their own Service Visits, and through them its private photos
 has_permission = {"Service Visit": "portal.permissions.has_service_visit_permission"}
 permission_query_conditions = {"Service Visit": "portal.permissions.get_service_visit_conditions"}
@@ -447,3 +452,6 @@ for doctype in SETUP_GUIDE_DOCTYPES:
 		handlers = events.get(event, [])
 		handlers = [handlers] if isinstance(handlers, str) else handlers
 		events[event] = [*handlers, "portal.services.setup_guide.refresh"]
+
+# A push when a visit is done, only when the relay is enabled (spec 036)
+doc_events["Service Visit"] = {"on_update": "portal.services.push.send_completed"}
