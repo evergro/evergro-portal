@@ -153,6 +153,7 @@ portal/
 │   │   ├── see-whats-next-on-home.md
 │   │   ├── see-your-properties.md
 │   │   ├── see-your-visits.md
+│   │   ├── set-up-a-new-site.md
 │   │   ├── set-up-a-property.md
 │   │   ├── set-up-route-zones.md
 │   │   ├── sign-up-from-an-offer.md
@@ -185,6 +186,10 @@ portal/
 │   │       ├── checkout-phone-light.webp
 │   │       ├── checkout-subscription-phone-light.webp
 │   │       ├── customer-portal-users-desk-light.webp
+│   │       ├── evergro-setup-guide-desk-dark.webp
+│   │       ├── evergro-setup-guide-desk-light.webp
+│   │       ├── evergro-workspace-phone-dark.webp
+│   │       ├── evergro-workspace-phone-light.webp
 │   │       ├── home-checklist-phone-light.webp
 │   │       ├── home-laptop-light.webp
 │   │       ├── home-last-visit-phone-light.webp
@@ -487,9 +492,28 @@ portal/
 │   │   │   ├── service_visit_crew_member/
 │   │   │   ├── service_visit_task/
 │   │   │   └── __init__.py
+│   │   ├── module_onboarding/
+│   │   │   ├── evergro_setup/
+│   │   │   └── __init__.py
+│   │   ├── onboarding_step/
+│   │   │   ├── add_the_company_phone_and_whatsapp/
+│   │   │   ├── check_the_area_rate_limits_and_minimums/
+│   │   │   ├── check_the_map_key/
+│   │   │   ├── check_the_packages/
+│   │   │   ├── choose_who_follows_up/
+│   │   │   ├── draw_your_route_zones/
+│   │   │   ├── invite_your_customers/
+│   │   │   ├── price_the_add_ons/
+│   │   │   ├── set_the_area_prices/
+│   │   │   ├── set_the_crew_and_the_target_rate/
+│   │   │   ├── write_your_offer_questions/
+│   │   │   └── __init__.py
 │   │   ├── report/
 │   │   │   ├── portal_rollout/
 │   │   │   ├── waitlist_by_area/
+│   │   │   └── __init__.py
+│   │   ├── workspace/
+│   │   │   ├── evergro/
 │   │   │   └── __init__.py
 │   │   └── __init__.py
 │   ├── fixtures/
@@ -579,6 +603,7 @@ portal/
 │   │   ├── rollout.py
 │   │   ├── route_zones.py
 │   │   ├── serializers.py
+│   │   ├── setup_guide.py
 │   │   ├── support.py
 │   │   ├── verified_price.py
 │   │   ├── visit_budget.py
@@ -642,6 +667,7 @@ portal/
 │   │   ├── test_routing.py
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py
+│   │   ├── test_setup_guide.py
 │   │   ├── test_subscription_checkout.py
 │   │   ├── test_subscription_override.py
 │   │   ├── test_support.py
