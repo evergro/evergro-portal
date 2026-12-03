@@ -12,8 +12,11 @@ export interface ChoiceText {
 
 export function getChoiceText(choice: PaymentChoice, choices: PaymentChoices): ChoiceText {
   const now = `${formatRand(choice.amountNow)} now`;
-  if (choice.id === "month")
-    return { title: "Pay this month now", amount: now, badge: "", detail: "Your first month, paid today. After that your card pays each month on your billing day." };
+  if (choice.id === "month") {
+    // The offer's deal comes off the first invoice, so a first month below the monthly price says why
+    const first = choice.amountNow < choices.perMonth ? "Your first month with this offer's discount" : "Your first month";
+    return { title: "Pay this month now", amount: now, badge: "", detail: `${first}, paid today. After that your card pays ${formatRand(choices.perMonth)} a month on your billing day.` };
+  }
   if (choice.id === "year") {
     // Without a discount set there is nothing to boast about, so the card says only what it is
     const hasDiscount = choices.annualPercent > 0 && choice.saving > 0;
