@@ -13,6 +13,8 @@ defineEmits<{ close: []; confirm: [] }>();
 </script>
 
 <template>
+  <!-- On the body, so a scrolling column around the caller cannot clip or move the overlay -->
+  <Teleport to="body">
   <div v-if="open" class="fixed inset-0 z-50 grid place-items-center bg-primary/40 p-5 backdrop-blur-sm" @click.self="$emit('close')">
     <section class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl" role="dialog" aria-modal="true" :aria-label="title">
       <p class="text-xl font-extrabold text-primary">{{ title }}</p>
@@ -23,4 +25,5 @@ defineEmits<{ close: []; confirm: [] }>();
       </div>
     </section>
   </div>
+  </Teleport>
 </template>

@@ -23,6 +23,26 @@ export interface Visit {
   tasks?: string[];
   team?: string | null;
   teamNote?: string | null;
+  // Skip and Ask to move (spec 042): what the server allows now, the dates offered, and the customer's request
+  canSkip: boolean;
+  canReschedule: boolean;
+  rescheduleDates: RescheduleDate[];
+  request: VisitRequest | null;
+}
+
+export type VisitRequestState = "Skipped by customer" | "Reschedule requested" | "Reschedule accepted" | "Reschedule declined";
+
+export interface VisitRequest {
+  state: VisitRequestState;
+  requestedDate: string | null;
+  note: string | null;
+  declineReason: string | null;
+}
+
+// A weekday a visit can move to: "2026-12-10" and "Thursday 10 December"
+export interface RescheduleDate {
+  isoDate: string;
+  label: string;
 }
 
 export interface ServiceOption {

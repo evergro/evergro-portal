@@ -297,6 +297,7 @@ portal/
 │   │       ├── refer-offer-phone-light.webp
 │   │       ├── refer-phone-light.webp
 │   │       ├── refer-share-fallback-laptop-light.webp
+│   │       ├── reschedule-request-desk-light.webp
 │   │       ├── route-zone-desk-light.webp
 │   │       ├── route-zone-search-desk-light.webp
 │   │       ├── schedule-calendar-phone-light.webp
@@ -311,7 +312,12 @@ portal/
 │   │       ├── switch-customer-phone-light.webp
 │   │       ├── transactions-laptop-light.webp
 │   │       ├── transactions-phone-light.webp
+│   │       ├── visit-change-laptop-light.webp
+│   │       ├── visit-declined-phone-light.webp
+│   │       ├── visit-move-dialog-phone-light.webp
 │   │       ├── visit-phone-light.webp
+│   │       ├── visit-skip-phone-light.webp
+│   │       ├── visit-waiting-phone-light.webp
 │   │       └── waitlist-by-area-report-light.webp
 │   ├── introduction/
 │   │   ├── how-it-works.md
@@ -342,6 +348,7 @@ portal/
 │   │   ├── docs-screenshots-refer.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
 │   │   ├── docs-screenshots-support.spec.ts
+│   │   ├── docs-screenshots-visit-changes.spec.ts
 │   │   ├── docs-screenshots-zones.spec.ts
 │   │   ├── docs-screenshots.spec.ts
 │   │   ├── foundation.spec.ts
@@ -370,6 +377,7 @@ portal/
 │   │   ├── session.spec.ts
 │   │   ├── shell.spec.ts
 │   │   ├── support.spec.ts
+│   │   ├── visit-changes.spec.ts
 │   │   └── walkthrough.spec.ts
 │   ├── public/
 │   │   ├── icons/
@@ -584,7 +592,8 @@ portal/
 │   │   ├── set_card_check_amount.py
 │   │   ├── set_desk_brand_assets.py
 │   │   ├── set_no_billing_day_limit.py
-│   │   └── set_password_link_expiry.py
+│   │   ├── set_password_link_expiry.py
+│   │   └── set_visit_change_defaults.py
 │   ├── public/
 │   │   ├── css/
 │   │   │   └── lawn_measure.bundle.css
@@ -650,6 +659,9 @@ portal/
 │   │   ├── support.py
 │   │   ├── verified_price.py
 │   │   ├── visit_budget.py
+│   │   ├── visit_change_alerts.py
+│   │   ├── visit_change_raven.py
+│   │   ├── visit_changes.py
 │   │   ├── visit_schedule.py
 │   │   ├── visits.py
 │   │   ├── waitlist.py
@@ -664,6 +676,7 @@ portal/
 │   ├── tests/
 │   │   ├── __init__.py
 │   │   ├── e2e_seed.py
+│   │   ├── e2e_visit_changes_seed.py
 │   │   ├── payment_utils.py
 │   │   ├── rollout_utils.py
 │   │   ├── test_api_guard.py
@@ -726,6 +739,7 @@ portal/
 │   │   ├── test_support.py
 │   │   ├── test_verified_price.py
 │   │   ├── test_visit_budget.py
+│   │   ├── test_visit_changes.py
 │   │   ├── test_visit_permissions.py
 │   │   ├── test_visit_schedule.py
 │   │   ├── test_visits_api.py
@@ -802,6 +816,7 @@ portal/
 │   ├── 039-google-rating-on-our-pages.md
 │   ├── 040-end-to-end-walk-through-and-polish.md
 │   ├── 041-owner-review-fixes.md
+│   ├── 042-skip-and-reschedule-visits.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

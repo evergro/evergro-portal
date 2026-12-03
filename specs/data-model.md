@@ -51,6 +51,9 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `status` | Select | `Upcoming`, `Completed`, `Skipped`, `Rescheduled`. Default `Upcoming`. A visit the customer cancels is `Skipped` |
 | `reason` | Small Text | Required when `Skipped` or `Rescheduled` |
 | `rescheduled_to` | Link Service Visit | Required when `Rescheduled` |
+| `customer_request` | Select, read only | Spec 042: blank, `Skipped by customer`, `Reschedule requested`, `Reschedule accepted`, `Reschedule declined`. In the list view; the Desk list shows an open request orange. Kept apart from `status`, because everything that plans the crew reads `Upcoming` |
+| `requested_date`, `request_note` | Date, Small Text, read only | Spec 042: the weekday the customer asked for and their optional note |
+| `decline_reason` | Small Text, read only | Spec 042: staff's reason, shown to the customer |
 | `arrival_time`, `finish_time` | Time | Finish must be after arrival |
 | `summary`, `notes` | Small Text | Shown to the customer |
 | `team_note` | Data | Shown under the team names |
@@ -115,6 +118,8 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Workflow`, `Role`, `Workflow State`, `Workflow Action Master` | **Quotation approval**, **Founder**, states Draft, Pending approval, Cancelled, actions Submit, Request approval, Cancel (built) | Records made by the patch `make_quotation_approval_workflow` (fixtures load in file-name order, so the Workflow would load before its Role) | Founder approval above the limit | 035 |
 | `Customer Notification Setting` | `channel` option `Push` (built; off until allowed) | Select option | A channel is a row already | 036 |
 | `Company` | `custom_google_place_id` (built) | Data | The review link is not an API place ID | 039 |
+| `Evergro Portal Settings` | `skip_cut_off_hours`, `reschedule_cut_off_hours`, `reschedule_window_days` (built) | Int 0, 48, 14 | When a customer may skip or ask to move a visit, and how far ahead; no standard setting holds them | 042 |
+| `Raven Bot`, `Raven Workspace`, `Raven Channel` | **Evergro Portal**, **Evergro** (only when the site has no workspace), **Skip and reschedule requests** (built, `after_migrate`, only with Raven) | Records | Raven's own records for the staff alert | 042 |
 
 ## Notifications (fixtures)
 

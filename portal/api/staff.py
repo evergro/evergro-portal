@@ -4,7 +4,7 @@ import json
 
 import frappe
 
-from portal.services import lead_customer, offer_subscription, property_quotation
+from portal.services import lead_customer, offer_subscription, property_quotation, visit_changes
 
 
 def get_address(address: str, permission: str = "read"):
@@ -49,3 +49,14 @@ def start_subscription(quotation: str, start_date: str) -> dict:
 	property_quotation.assert_staff()
 	frappe.has_permission("Subscription", "create", throw=True)
 	return offer_subscription.start_subscription(quotation, start_date)
+
+
+@frappe.whitelist(methods=["POST"])
+def accept_reschedule(visit: str) -> str:
+	"""Moves the visit to the date the customer asked for (spec 042). Returns the new visit."""
+	return visit_changes.accept(visit)
+
+
+@frappe.whitelist(methods=["POST"])
+def decline_reschedule(visit: str, reason: str) -> None:
+	visit_changes.decline(visit, reason)

@@ -26,6 +26,10 @@ const visit = (id: string, month: string, status: VisitStatus): Visit => ({
   property: "24 Jacaranda Lane",
   service: "Lawn care",
   status,
+  canSkip: false,
+  canReschedule: false,
+  rescheduleDates: [],
+  request: null,
 });
 
 function render(visits: Visit[], hasMore = false, loading = false) {

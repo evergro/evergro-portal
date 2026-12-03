@@ -8,6 +8,7 @@ from frappe.utils import add_months, cint, get_first_day, get_last_day, getdate,
 
 from portal.services.properties import get_property_text
 from portal.services.serializers import serialize_visit
+from portal.services.visit_changes import get_change_fields
 
 MONTH_PATTERN = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 STATUSES = ("Upcoming", "Completed", "Skipped", "Rescheduled")
@@ -108,7 +109,7 @@ def apply_filters(query, visit, month, status, service, year):
 
 def get_visit(name: str) -> dict:
 	doc = frappe.get_doc("Service Visit", name)
-	return serialize_visit(
+	visit = serialize_visit(
 		doc,
 		property_text=get_property_text(doc.address),
 		service_name=frappe.db.get_value("Item", doc.service, "item_name") if doc.service else "",
@@ -116,3 +117,4 @@ def get_visit(name: str) -> dict:
 		if doc.rescheduled_to
 		else None,
 	)
+	return {**visit, **get_change_fields(doc)}

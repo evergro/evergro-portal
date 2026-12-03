@@ -38,7 +38,12 @@
   "visits_section",
   "service_visit_weeks_ahead",
   "first_visit_lead_days",
-  "zone_change_notice_days"
+  "zone_change_notice_days",
+  "visit_changes_section",
+  "skip_cut_off_hours",
+  "reschedule_cut_off_hours",
+  "column_break_visit_changes",
+  "reschedule_window_days"
  ],
  "fields": [
   {
@@ -263,11 +268,44 @@
    "fieldtype": "Int",
    "label": "Zone change notice days",
    "non_negative": 1
+  },
+  {
+   "fieldname": "visit_changes_section",
+   "fieldtype": "Section Break",
+   "label": "Skip and reschedule"
+  },
+  {
+   "default": "0",
+   "description": "A customer can skip a visit in the portal until this many hours before it starts (spec 042).",
+   "fieldname": "skip_cut_off_hours",
+   "fieldtype": "Int",
+   "label": "Skip cut-off (hours)",
+   "non_negative": 1
+  },
+  {
+   "default": "48",
+   "description": "A customer can ask to move a visit until this many hours before it starts. Staff accept or decline the request.",
+   "fieldname": "reschedule_cut_off_hours",
+   "fieldtype": "Int",
+   "label": "Reschedule cut-off (hours)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_visit_changes",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "14",
+   "description": "A visit can be moved to any weekday (Monday to Friday) from tomorrow up to this many days ahead.",
+   "fieldname": "reschedule_window_days",
+   "fieldtype": "Int",
+   "label": "Reschedule window (days)",
+   "non_negative": 1
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-02 20:00:00.000000",
+ "modified": "2026-12-03 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",
