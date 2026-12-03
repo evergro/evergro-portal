@@ -7,7 +7,7 @@ import StepShell from "./components/StepShell.vue";
 import StepSpinner from "./components/StepSpinner.vue";
 import { useAcknowledge, withMinimumTime } from "./feedback";
 import type { OfferAddOn } from "@/types";
-import { getMeasuredText, getPhoneOrder, PHONE_HEADING_ORDER } from "./plan";
+import { getMeasuredText, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
 import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // The packages priced on the server from what the visitor drew, and the one we recommend with their reasons (specs 025, 026)
@@ -121,7 +121,13 @@ function next() {
       </div>
 
       <section v-if="quote.deals.length" class="mt-6 grid gap-3 md:grid-cols-2" data-testid="offer-deals">
-        <p v-for="deal in quote.deals" :key="deal.label" class="flex items-center gap-3 rounded-2xl bg-accent p-4 font-black text-primary"><AppIcon name="spark" :size="18" />{{ deal.label }}</p>
+        <template v-for="deal in quote.deals" :key="deal.label">
+          <p v-if="isDealLost(deal, quote.addOns, state.addOns)" class="rounded-2xl border border-white/15 bg-white/7 p-4 text-sm text-white/80" data-testid="offer-deal-lost">
+            <span class="block font-black text-white line-through decoration-2">{{ deal.label }}</span>
+            <span class="mt-1 block">Your first cut is not free because you chose a clean-up first.</span>
+          </p>
+          <p v-else class="flex items-center gap-3 rounded-2xl bg-accent p-4 font-black text-primary"><AppIcon name="spark" :size="18" />{{ deal.label }}</p>
+        </template>
       </section>
 
       <section v-if="selected && upsell?.greenCarePerMonth && upsell.greenCarePackages.includes(selected.id)" class="mt-6 rounded-2xl border border-white/15 bg-white/7 p-4" data-testid="offer-upsell-greencare">

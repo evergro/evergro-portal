@@ -47,7 +47,7 @@ Settings for the portal, in Desk at `/app/evergro-portal-settings`. One record (
 | `max_profile_picture_mb` | The largest profile picture a customer may upload, in MB | 5 until someone saves another value. Frappe's own **Max File Size** (25 MB) is too big for a photo |
 | `max_access_notes_length` | The most characters in a property's access notes | 500 until someone saves another value |
 | `max_lawn_area` | The largest lawn a customer may draw, in m² | 5000 (spec 019) |
-| `referral_percent_per_friend`, `referral_percent_cap`, `referral_item_group` | The discount for each active friend (10), the most discount (100) and the Item Group of the standard visit items | The group has no default: until staff set it, no referral discount is applied (spec 010) |
+| `referral_percent_per_friend`, `referral_percent_cap`, `referral_item_group` | The discount for each active friend (10), the most discount (100) and the Item Group of the standard visit items | A migrate sets the group to **Maintenance Services** when it is empty (spec 032). The lawn slices, paving and green waste sit there; beds, GreenCare and add-ons do not, so they are never discounted. The discount uses the rate the invoice bills, so a plan priced from the price list counts. With an empty group no referral discount is applied (spec 010) |
 
 ### Lawn Area Band
 

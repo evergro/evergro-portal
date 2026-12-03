@@ -333,6 +333,8 @@ export interface Offer {
   termsVersion?: string | null;
   rewardLabel?: string | null;
   endsOn?: string | null;
+  // The referrer's first name when the page was opened from a customer's referral link (spec 032), else null
+  invitedBy?: string | null;
 }
 
 // A Campaign's own questions and the priced packages of a measured property (spec 025)
@@ -390,6 +392,8 @@ export interface OfferDeal {
   item: string | null;
   couponCode: string | null;
   package: string | null;
+  // A referral's free first cut, which a clean-up removes (spec 032 Decision 5)
+  isLostWithCleanUp: boolean;
 }
 export interface OfferRecommendation {
   packageId: string | null;

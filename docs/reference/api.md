@@ -411,11 +411,11 @@ Returns the session customer's referral code, link, discount and friends. POST, 
 
 Response: `ReferralSummary` in `frontend/src/types/index.ts`: `code`, `url`, `percentPerFriend`, `maxPercent`, `currentPercent` and `referrals`, each `{name, month, status, percent}`. `status` is `Pending`, `Active`, `Paused` or `Ended`, worked out on each call. `percent` is what that friend adds, 0 unless `Active`.
 
-### submit_referral (guest)
+### get_offer (guest)
 
-`portal.api.referral.submit_referral(code, name, phone, email, address, suburb, frequency)`
+`portal.api.promo.get_offer(slug, ref=None)`
 
-Called by the `/refer/<code>` page. POST, open to guests because the page is public, limited to 10 calls an hour for each IP address, and it needs Frappe's CSRF token. It checks every field, finds a CRM Lead with the same phone or email or makes one (source **Referral**), adds a CRM Note with the code, address and visit frequency, and makes a Pending **Customer Referral** when the code is a customer's. It returns nothing, and the answer is the same for a code that does not exist.
+The offer page of a Campaign (spec 024). GET, open to guests, limited to 30 calls a minute for each IP address. Response: `Offer` in `frontend/src/types/index.ts`. `ref` is a referral code from the link a customer shared (spec 032): a customer's code gives their first name as `invitedBy`, any other code gives `null` and no error, so a code cannot be probed for more than a first name. The `/refer/<code>` page redirects (302) to `/offer/<referral offer>?ref=<code>`: the running Campaign of type **Referral discount** for new clients with the latest start date, else `/offer/standard?ref=<code>`.
 
 ### get_public_support (guest)
 
@@ -433,9 +433,9 @@ The first visit days a visitor may choose on the details step of an offer (spec 
 
 `portal.api.promo.start_subscription(slug, details, selection)`
 
-Signs a visitor up from an offer (spec 029). POST, open to guests because the offer is public, limited to 3 calls in 5 minutes for each IP address. `details` holds `name`, `phone`, `email`, `address`, `suburb`, `city`, `postal_code`, `consent`, `password` and an optional `birthday`; `selection` holds `answers`, `shapes`, `pin`, `package`, `frequency`, `add_ons`, `terms_version` and `start_date` (one of `get_open_days`, else the first). The server works the price out again from the shapes, then makes in one transaction the CRM Lead (or reuses it) with its notes, the Address, the Customer, the Contact, the User (Website User, role Customer, the visitor's password, no welcome email), the Portal User row, the Subscription, the billing day and the terms comment. Any error undoes all of it. Only then it logs the new user in.
+Signs a visitor up from an offer (spec 029). POST, open to guests because the offer is public, limited to 3 calls in 5 minutes for each IP address. `details` holds `name`, `phone`, `email`, `address`, `suburb`, `city`, `postal_code`, `consent`, `password` and an optional `birthday`; `selection` holds `answers`, `shapes`, `pin`, `package`, `frequency`, `add_ons`, `terms_version`, `start_date` (one of `get_open_days`, else the first) and an optional `ref`, the referral code of the link the visitor opened. The server works the price out again from the shapes, then makes in one transaction the CRM Lead (or reuses it) with its notes, the Address, the Customer, the Contact, the User (Website User, role Customer, the visitor's password, no welcome email), the Portal User row, the Subscription, the billing day, the terms comment and, with a customer's `ref`, a **Customer Referral** that is Signed up at once (spec 032). Any error undoes all of it. Only then it logs the new user in.
 
-Response: `OfferSignUp` in `frontend/src/types/index.ts`: `redirect` (the card page, `/portal/account/payments/card?first=1`), `firstVisit`, `packageName`, `frequency`, `perMonth` and `onceOff`. A known email, a phone on a customer's contact, or a lead already converted all get one message: "We could not create an account with this email. If you already have one, please log in." A weak password, a pin outside the zones, a size we quote by hand, an add-on with no price or a day that is not open are refused with a plain message. A logged-in person is refused.
+Response: `OfferSignUp` in `frontend/src/types/index.ts`: `redirect` (the card page, `/portal/account/payments/card?first=1`), `firstVisit`, `packageName`, `frequency`, `perMonth` and `onceOff`. A known email, a phone on a customer's contact, a lead already converted, or the referrer's own email or phone with their own `ref` all get one message: "We could not create an account with this email. If you already have one, please log in." A weak password, a pin outside the zones, a size we quote by hand, an add-on with no price or a day that is not open are refused with a plain message. A logged-in person is refused.
 
 ## Rollout (staff)
 

@@ -23,9 +23,9 @@ def get_public_support():
 # The offer page is public by design (spec 024)
 @frappe.whitelist(allow_guest=True, methods=["GET"])
 @rate_limit(limit=30, seconds=60)
-def get_offer(slug: str):
+def get_offer(slug: str, ref: str | None = None):
 	slug = check_slug(slug)
-	return offers.get_offer(slug)
+	return offers.get_offer(slug, ref)
 
 
 # A campaign's questions are public by design, like its offer page (spec 025)

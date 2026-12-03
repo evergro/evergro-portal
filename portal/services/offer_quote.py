@@ -21,6 +21,7 @@ from portal.services.area_pricing import FREQUENCIES
 MAX_ANSWERS = 20
 MAX_TEXT = 60
 LEAD_SOURCE = "Offer page"
+FREE_FIRST_CUT = "Free first cut"
 CONSENT_TEXT = "I agree that Evergro may contact me about this offer and keep my details for that."
 MEASURE_NAMES = {"grass": "Lawn", "paving": "Paving", "beds": "Garden beds"}
 
@@ -190,6 +191,9 @@ def get_add_ons(suggested: list[str]) -> list[dict]:
 
 
 def get_deals(campaign: str, answers: dict) -> list[dict]:
+	"""The deals the answers earn. A referral Campaign's free first cut is lost with a clean-up (spec 032 Decision 5),
+	so the plan can say so the moment the visitor picks one."""
+	is_referral = frappe.db.get_value("Campaign", campaign, "custom_reward_type") == offers.REFERRAL_DISCOUNT
 	rows = frappe.get_all(
 		"Campaign Deal",
 		filters={"parent": campaign, "parenttype": "Campaign"},
@@ -204,10 +208,16 @@ def get_deals(campaign: str, answers: dict) -> list[dict]:
 			"item": row.item,
 			"couponCode": row.coupon_code,
 			"package": row.package,
+			"isLostWithCleanUp": is_referral and row.deal_type == FREE_FIRST_CUT,
 		}
 		for row in rows
 		if not row.requires_answer or is_answered(row.requires_answer, answers)
 	]
+
+
+def get_kept_deals(deals: list[dict], once_off: list[str]) -> list[dict]:
+	"""The deals a sign-up keeps: one lost with a clean-up goes when a once-off add-on was chosen."""
+	return [deal for deal in deals if not (deal.get("isLostWithCleanUp") and once_off)]
 
 
 def is_answered(requirement: str, answers: dict) -> bool:
@@ -238,6 +248,7 @@ def submit_request(slug: str, details: dict, selection: dict) -> dict:
 	lead = referral_signup.find_lead(friend) or referral_signup.make_lead(friend, LEAD_SOURCE)
 	if is_waitlist:
 		offer_property.set_waitlist_status(lead)
+	referral_signup.add_lead_referral(selection.get("ref"), slug, lead, friend)
 	offer_property.save_property(lead, friend, selection)
 	if not is_waitlist:
 		add_terms_note(lead, slug, selection)

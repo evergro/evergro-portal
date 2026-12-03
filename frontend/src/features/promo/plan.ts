@@ -1,4 +1,9 @@
-import type { OfferPackage } from "@/types";
+import type { OfferAddOn, OfferDeal, OfferPackage } from "@/types";
+
+// A referral's free first cut is not given when the visitor chooses a once-off clean-up (spec 032 Decision 5); the
+// server applies the same rule at sign-up
+export const isDealLost = (deal: OfferDeal, addOns: OfferAddOn[], chosen: string[]): boolean =>
+  deal.isLostWithCleanUp && addOns.some((addOn) => chosen.includes(addOn.id) && addOn.onceOff != null);
 
 // The plan's cards (spec 026 Decision 8). On a laptop the packages stand in price order; on a phone the recommended one
 // comes first, full width, and the others follow under "Other packages". The phone order is a CSS order, so one list

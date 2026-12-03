@@ -59,6 +59,7 @@ def start_subscription(slug: str, details: dict, selection: dict) -> dict:
 	offer_quote.assert_terms_accepted(slug, selection)
 	chosen = get_valid_choice(slug, selection)
 	assert_new_person(person)
+	assert_not_own_referral(selection.get("ref"), person)
 	frappe.db.savepoint(SAVEPOINT)
 	try:
 		result = make_records(slug, person, selection, chosen)
@@ -143,6 +144,14 @@ def assert_new_person(person: dict) -> None:
 		frappe.throw(_(NOT_NEW), SignUpRefused)
 
 
+def assert_not_own_referral(code, person: dict) -> None:
+	"""A customer cannot sign up through their own link (spec 032 Decision 4); the one neutral answer, as for any known
+	person."""
+	referrer = referral_signup.get_referrer(code)
+	if referrer and referral_signup.is_referrer(referrer, person):
+		frappe.throw(_(NOT_NEW), SignUpRefused)
+
+
 def make_records(slug: str, person: dict, selection: dict, chosen: dict) -> dict:
 	lead = referral_signup.find_lead(person) or referral_signup.make_lead(person, offer_quote.LEAD_SOURCE)
 	address = frappe.get_doc("Address", offer_property.save_property(lead, person, selection))
@@ -158,8 +167,10 @@ def make_records(slug: str, person: dict, selection: dict, chosen: dict) -> dict
 	result = offer_subscription.make_subscription(
 		customer, address.name, lines, chosen["startDate"], ignore_permissions=True
 	)
+	referral_signup.add_signed_up_referral(selection.get("ref"), slug, lead, customer, person["name"])
 	campaign = offer_quote.get_running_campaign(slug)
-	offer = first_invoice_discount.get_offer_percents(campaign, chosen["quote"]["deals"], package, lines)
+	deals = offer_quote.get_kept_deals(chosen["quote"]["deals"], result["onceOff"])
+	offer = first_invoice_discount.get_offer_percents(campaign, deals, package, lines)
 	first_invoice_discount.set_offer_discounts(result["subscription"], offer)
 	once_off = [line for line in lines if line["item_code"] in result["onceOff"]]
 	if once_off:

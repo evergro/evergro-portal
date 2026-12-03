@@ -14,7 +14,7 @@ const route = useRoute();
 const router = useRouter();
 const campaign = String(route.params.campaign ?? "");
 usePromoFlow().state.campaign = campaign;
-const offer = useOffer(campaign);
+const offer = useOffer(campaign, usePromoFlow().state.ref);
 const isTermsOpen = ref(false);
 const isPublic = computed(() => !!offer.data?.isActive && !offer.data.isMembersOnly);
 const hasHero = computed(() => isPublic.value && !!offer.data?.heroImage);
@@ -22,7 +22,7 @@ const hasHero = computed(() => isPublic.value && !!offer.data?.heroImage);
 watch(
   () => offer.data,
   (data) => {
-    if (data && !data.isActive && campaign !== "standard") router.replace(`/offer/standard${route.path.slice(route.path.indexOf(campaign) + campaign.length)}`);
+    if (data && !data.isActive && campaign !== "standard") router.replace({ path: `/offer/standard${route.path.slice(route.path.indexOf(campaign) + campaign.length)}`, query: route.query });
   },
 );
 const buttonClass =
@@ -48,6 +48,7 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
         <div class="flex min-w-0 flex-col items-start gap-4">
           <img v-if="hasHero" :src="offer.data.heroImage!" alt="" class="h-[13dvh] w-full rounded-2xl object-[50%_30%] object-cover md:hidden" data-testid="offer-hero-mobile" />
           <p :class="pill"><AppIcon name="leaf" :size="15" />{{ offer.data.name }}</p>
+          <p v-if="offer.data.invitedBy" class="text-lg font-bold text-white" data-testid="offer-invited-by">{{ offer.data.invitedBy }} invited you</p>
           <h1 :class="headlineClass">{{ offer.data.headline }}</h1>
           <p v-if="offer.data.rewardLabel" class="inline-block rounded-2xl bg-accent px-5 py-2 text-[clamp(1.5rem,6.5vw,2.75rem)] leading-none font-black text-primary" data-testid="offer-reward">{{ offer.data.rewardLabel }}</p>
           <p v-if="offer.data.offerText" :class="[bodyClass, 'line-clamp-3']">{{ offer.data.offerText }}</p>

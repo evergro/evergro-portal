@@ -455,9 +455,10 @@ def seed_referrals(customer: str = "") -> None:
 	customer = customer or CUSTOMER
 	frappe.db.delete("Customer Referral", {"referrer": customer})
 	service = make_service_item(SERVICE)
-	frappe.db.set_single_value(
-		"Evergro Portal Settings", "referral_item_group", frappe.db.get_value("Item", service, "item_group")
-	)
+	# The demo plan is a standard visit, so it sits in the referral group staff set (spec 032 Decision 7)
+	group = frappe.db.get_single_value("Evergro Portal Settings", "referral_item_group")
+	if group:
+		frappe.db.set_value("Item", service, "item_group", group)
 	plan = make_plan(PLAN_NAME, service, 800)
 	friends = {}
 	for label, status in (("Active", "Active"), ("Paused", "Paused"), ("Pending", "Pending")):
@@ -743,23 +744,46 @@ def clear_lawn(customer: str = "") -> None:
 	frappe.db.commit()
 
 
-def run_refer_friend_check(step: str) -> None:
-	"""Playwright's refer-friend test: `prepare` clears the friend and prints the demo customer's code, `check` finds what the form made."""
-	from portal.services import referrals
+def get_referral_code() -> str:
+	"""Playwright's offer-referral test: the demo customer's code, after the referral offer is seeded (spec 032)."""
+	from portal.services import referral_signup, referrals
 
-	email = "e2e-referred-friend@example.com"
-	if step == "prepare":
-		for lead in frappe.get_all("CRM Lead", {"email": email}, pluck="name"):
-			frappe.db.delete("Customer Referral", {"crm_lead": lead})
-			frappe.delete_doc("CRM Lead", lead, force=True)
-		frappe.db.commit()
-		print(referrals.get_or_create_code(CUSTOMER))
-		return
-	lead = frappe.db.get_value("CRM Lead", {"email": email}, "name")
-	pending = frappe.db.get_value(
-		"Customer Referral", {"crm_lead": lead, "referrer": CUSTOMER, "status": "Pending"}
+	referral_signup.seed_referral_campaign()
+	frappe.db.commit()
+	return referrals.get_or_create_code(CUSTOMER)
+
+
+def make_referrer_session() -> str:
+	"""A session for the demo customer's login, which has no password on this machine; `end_referrer_sessions` removes it."""
+	from frappe.auth import CookieManager
+	from frappe.sessions import Session
+	from werkzeug.test import EnvironBuilder
+	from werkzeug.wrappers import Request
+
+	user = frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")
+	frappe.local.request = Request(EnvironBuilder().get_environ())
+	frappe.local.request_ip = "127.0.0.1"
+	frappe.local.cookie_manager = CookieManager()
+	session = Session(user, resume=False, full_name="", user_type="Website User")
+	frappe.db.commit()
+	return session.sid
+
+
+def end_referrer_sessions() -> None:
+	frappe.db.delete("Sessions", {"user": frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")})
+	frappe.db.commit()
+
+
+def get_signed_up_referral() -> str:
+	"""The status of the demo customer's newest referral made by an e2e sign-up, and whether it names the friend."""
+	row = frappe.db.get_value(
+		"Customer Referral",
+		{"referrer": CUSTOMER, "referred_customer": ["is", "set"], "crm_lead": ["is", "set"]},
+		["status", "campaign"],
+		as_dict=True,
+		order_by="creation desc",
 	)
-	print("lead and pending referral found" if lead and pending else "missing")
+	return f"{row.status} {row.campaign}" if row else "missing"
 
 
 def seed_owner_review_screens() -> None:
@@ -1011,6 +1035,7 @@ def clear_offer_sign_ups() -> None:
 	"""Everything an e2e sign-up made (spec 029): the customers of the e2e-signup logins and their records."""
 	users = frappe.get_all("User", {"name": ["like", SIGN_UP_EMAILS]}, pluck="name")
 	customers = frappe.get_all("Portal User", {"user": ["in", users or [""]]}, pluck="parent")
+	frappe.db.delete("Customer Referral", {"referred_customer": ["in", customers or [""]]})
 	for customer in customers:
 		delete_customer_records(customer)
 	for user in users:

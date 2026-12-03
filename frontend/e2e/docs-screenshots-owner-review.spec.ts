@@ -15,18 +15,16 @@ const phone = { width: 390, height: 844 }
 const laptop = { width: 1280, height: 900 }
 const bench = join(import.meta.dirname, '..', '..', '..', '..')
 const site = process.env.E2E_SITE ?? 'evergro.local'
-let referrerCode = ''
 
 function seed(method: string, args: string[] = []): string {
   return execFileSync('bench', ['--site', site, 'execute', `portal.tests.e2e_seed.${method}`, ...(args.length ? ['--args', JSON.stringify(args)] : [])], { cwd: bench }).toString().trim().split('\n').pop() ?? ''
 }
 
 test.beforeAll(() => {
-  referrerCode = seed('seed_owner_review_screens')
+  seed('seed_owner_review_screens')
 })
 test.afterAll(() => {
   seed('clear_owner_review_screens')
-  seed('run_refer_friend_check', ['prepare'])
 })
 
 async function shot(page: Page, name: string, fullPage = false) {
@@ -44,27 +42,7 @@ for (const [name, size] of [['phone', phone], ['laptop', laptop]] as const) {
     await page.getByTestId('refer-terms').waitFor()
     await shot(page, `refer-${name}`, name === 'phone')
   })
-
-  test(`the friend's page on a ${name}`, async ({ page }) => {
-    await page.setViewportSize(size)
-    await page.goto(`/refer/${referrerCode}`)
-    await page.getByRole('button', { name: 'Claim my free first cut' }).waitFor()
-    await shot(page, `refer-friend-${name}`, true)
-  })
 }
-
-test('the friend sees a thank-you', async ({ page }) => {
-  await page.setViewportSize(phone)
-  await page.goto(`/refer/${referrerCode}`)
-  await page.getByLabel('Your name').fill('Thabo Friend')
-  await page.getByLabel('Cell phone number').fill('082 555 0144')
-  await page.getByLabel('Email').fill('e2e-referred-friend@example.com')
-  await page.getByLabel('Street address').fill('12 Acacia Road')
-  await page.getByLabel('Suburb').fill('Rosebank')
-  await page.getByRole('button', { name: 'Claim my free first cut' }).click()
-  await page.getByText("We'll be in touch soon.").waitFor()
-  await shot(page, 'refer-friend-thanks-phone')
-})
 
 test('the share fallback on a laptop', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }))

@@ -57,3 +57,22 @@ def get_plan_rate(plan: str, on_date=None) -> float | None:
 		# No price at all (a package line): 0, as ERPNext reads it, without its read check on the plan
 		return 0.0
 	return get_selling_rate(item, on_date, price_list)
+
+
+def get_billed_rate(plan: str, qty: float = 1, customer: str | None = None, on_date=None) -> float:
+	"""The rate the subscription invoice bills for one unit of a plan row: the portal's reader for a price list plan
+	(as `overrides/subscription.py` bills it), else the plan's own cost, else ERPNext's first Item Price."""
+	rate = get_plan_rate(plan, on_date)
+	if rate is not None:
+		return rate
+	determination, cost, item, price_list = frappe.db.get_value(
+		"Subscription Plan", plan, ["price_determination", "cost", "item", "price_list"]
+	)
+	if determination != "Based On Price List":
+		return flt(cost)
+	from erpnext.utilities.product import get_price
+
+	# ERPNext's own read without its permission check: a guest's sign-up can run the referral sync
+	group = frappe.db.get_value("Customer", customer, "customer_group") if customer else None
+	price = get_price(item, price_list, group, None, qty)
+	return flt(price.price_list_rate) if price else 0.0

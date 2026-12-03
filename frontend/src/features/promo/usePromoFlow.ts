@@ -24,6 +24,8 @@ interface PromoState {
   startDate: string
   // What the server made at sign-up, for the success screen after the card page
   signUp: OfferSignUp | null
+  // The referral code of the link the friend opened (spec 032), sent with the sign-up or request
+  ref: string
 }
 
 const KEY = "evergro-offer-flow"
@@ -45,6 +47,7 @@ const blank = (): PromoState => ({
   isPriced: false,
   startDate: "",
   signUp: null,
+  ref: "",
 })
 
 function load(): PromoState {
@@ -69,8 +72,8 @@ export const offerStep = (step = ""): string => {
 
 export function usePromoFlow() {
   function reset() {
-    const campaign = state.campaign
-    Object.assign(state, blank(), { campaign })
+    const { campaign, ref } = state
+    Object.assign(state, blank(), { campaign, ref })
   }
   return { state, reset }
 }
