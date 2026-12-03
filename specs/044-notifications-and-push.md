@@ -1,7 +1,7 @@
 # Notifications and push
 
 Date: 2026-12-03
-Status: **In progress.**
+Status: **Built (Phases 1 to 3); docs in Phase 4.** A real push to a phone can only be checked on production https.
 
 ## Problem
 
@@ -113,3 +113,6 @@ None. Decisions taken without the owner are in `decisions-2026-12-02.md` (#167 o
 ## Progress
 
 - 2026-12-03: Spec written from the owner's review of 2026-12-03 (items 2 and 14, the push answers) and the mockup.
+- 2026-12-03, Phase 0: facts as written above. Production was not read (the SSH check was refused to this agent); production builds Frappe `version-15` fresh on each deploy, so it gets the same `Notification Log` fields and `Notification Type` as dev.
+- 2026-12-03, Phases 1 to 3 built together in one commit (the push and the events all go through `notify()`, so the list could not be tested apart from them without a stub). Built: the eight Notification Types (fixture and `notification_skip_email_types`), `customer_notifications.py` (notify, list, read, read all), `push.py` rewritten on `pywebpush` with the VAPID keys (patch `make_vapid_keys`), the `Web Push Subscription` doctype, `notification_events.py` (seven events), spec 042's reschedule answer moved onto `notify()` (type **Visit Moved** instead of Alert), API `get_notifications`, `mark_notification_read`, `mark_all_notifications_read`, `get_push_status`, `save_push_subscription`, `delete_push_subscription`; the list page, the bell on Home (phone) and in the side menu, the desktop panel, the device switch and the **Push** row on Notification settings, the Home card in the installed app, the iPhone line on the install card, the service worker's icon, badge and tap. Changes from the plan: the friend-active check is its own daily job after the referral sync (importing the events into `referrals.py` would be circular); `createdAt` carries the site's time zone (a browser in UTC showed "1h ago" for a row 3 hours old); amounts use a no-break space so "R 1 250.00" never splits on a phone; the list wraps a long title instead of cutting it. Tests: `test_customer_notifications` (7), `test_push` (8), `test_notification_events` (8), `test_visit_changes` (19), `test_api_guard` (13), all pass; Vitest `notificationList.test.ts`, `push.test.ts`, `navigation.test.ts`; Playwright `notification-list.spec.ts` (4 pass). Not checkable on dev: a real push to a phone (`http://evergro.local` is not a secure context, so the browser cannot subscribe; the switch says why). Check it on production https with an installed iPhone (iOS 16.4 or later) and Android. Decisions #167 to #174.
+

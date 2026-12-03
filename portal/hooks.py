@@ -142,6 +142,19 @@ website_route_rules = [
 # DocType Class
 # ---------------
 # Override standard doctype classes
+# The customer notification kinds (spec 044). Frappe never emails their logs: the customer's settings own email
+CUSTOMER_NOTIFICATION_TYPES = [
+	"Visit Tomorrow",
+	"Visit Done",
+	"Visit Moved",
+	"Invoice Issued",
+	"Payment Received",
+	"Member Offer",
+	"Referral Added",
+	"Referral Active",
+]
+notification_skip_email_types = CUSTOMER_NOTIFICATION_TYPES
+
 fixtures = [
 	{
 		"doctype": "Custom Field",
@@ -217,6 +230,8 @@ fixtures = [
 		# Visit day change: a property moved to a zone with another weekday (spec 034)
 		"filters": [["name", "in", ["Portal Invite", "Evergro Campaign Offer", "Visit day change"]]],
 	},
+	# The kinds of the portal's own notifications: the bell's list and the push read them (spec 044)
+	{"doctype": "Notification Type", "filters": [["name", "in", CUSTOMER_NOTIFICATION_TYPES]]},
 	# Customer emails on days 3, 7 and 14 of an Open quote (spec 020)
 	{"doctype": "Notification", "filters": [["name", "like", "Quote Follow-up Day%"]]},
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
@@ -261,11 +276,15 @@ scheduler_events = {
 		"portal.services.visit_schedule.create_visits",
 		"portal.services.once_off_order.invoice_due_orders",
 		"portal.services.setup_guide.refresh",
-		# A push the day before a visit, only when the relay is enabled (spec 036)
-		"portal.services.push.send_reminders",
+		# A friend who became a paying client, after the referral sync above (spec 044)
+		"portal.services.notification_events.send_referrals_active",
+		# A running offer for existing clients, once to each who wants promotions (spec 044)
+		"portal.services.notification_events.send_member_offers",
 		# Evergro's Google rating for the public pages, only when a place ID is set (spec 039)
 		"portal.services.google_rating.refresh",
-	]
+	],
+	# The visit tomorrow, the evening before, in the site's time zone (spec 044 Decision 15)
+	"cron": {"0 17 * * *": ["portal.services.notification_events.send_visit_reminders"]},
 }
 # scheduler_events = {
 # 	"all": [
@@ -472,5 +491,8 @@ for doctype in SETUP_GUIDE_DOCTYPES:
 		handlers = [handlers] if isinstance(handlers, str) else handlers
 		events[event] = [*handlers, "portal.services.setup_guide.refresh"]
 
-# A push when a visit is done, only when the relay is enabled (spec 036)
-doc_events["Service Visit"] = {"on_update": "portal.services.push.send_completed"}
+# The customer's notifications: the bell's list and a push where their settings allow it (spec 044)
+doc_events["Service Visit"] = {"on_update": "portal.services.notification_events.send_visit_done"}
+doc_events["Sales Invoice"]["on_submit"] = "portal.services.notification_events.send_invoice_issued"
+doc_events["Payment Entry"] = {"on_submit": "portal.services.notification_events.send_payment_received"}
+doc_events["Customer Referral"] = {"after_insert": "portal.services.notification_events.send_referral_added"}

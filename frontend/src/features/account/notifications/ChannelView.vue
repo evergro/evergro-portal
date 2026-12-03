@@ -75,7 +75,7 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", warnBeforeUnloa
 
 <template>
   <ThumbPage>
-    <p class="mb-4 text-sm leading-6 text-stone-500">Choose which updates you’d like to receive by {{ channel }}.</p>
+    <p class="mb-4 text-sm leading-6 text-stone-500">Choose which updates you’d like to receive {{ channel === "Push" ? "as push notifications" : `by ${channel}` }}.</p>
     <AsyncState :resource="saved">
       <form v-if="settings" @submit.prevent="submit">
         <AppCard class="!py-1">

@@ -136,6 +136,23 @@
     "promotions",
     "referrals"
   ],
+  "CustomerNotification": [
+    "id",
+    "kind",
+    "title",
+    "body",
+    "link",
+    "isRead",
+    "createdAt"
+  ],
+  "NotificationList": [
+    "unread",
+    "items"
+  ],
+  "PushStatus": [
+    "publicKey",
+    "isSubscribed"
+  ],
   "Customer": [
     "name",
     "firstName",

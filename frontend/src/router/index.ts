@@ -12,6 +12,7 @@ const router = createRouter({
     { path: "/portal/schedule", component: () => import("@/features/schedule/ScheduleView.vue") },
     // The same page: a desktop shows the visit beside the list, a phone shows it full screen with Back
     { path: "/portal/schedule/:id", component: () => import("@/features/schedule/ScheduleView.vue"), meta: { ...deeper("Visit details"), splitView: true } },
+    { path: "/portal/notifications", component: () => import("@/features/notifications/NotificationsView.vue"), meta: deeper("Notifications") },
     { path: "/portal/support", component: () => import("@/features/support/SupportView.vue") },
     { path: "/portal/account", component: () => import("@/features/account/AccountView.vue") },
     { path: "/portal/account/profile", component: () => import("@/features/account/profile/ProfileView.vue"), meta: deeper("Your profile") },
@@ -27,6 +28,7 @@ const router = createRouter({
     { path: "/portal/account/notifications", component: () => import("@/features/account/notifications/NotificationsView.vue"), meta: deeper("Notification settings") },
     { path: "/portal/account/notifications/email", component: () => import("@/features/account/notifications/ChannelView.vue"), props: { channel: "Email" }, meta: deeper("Email notifications") },
     { path: "/portal/account/notifications/whatsapp", component: () => import("@/features/account/notifications/ChannelView.vue"), props: { channel: "WhatsApp" }, meta: deeper("WhatsApp notifications") },
+    { path: "/portal/account/notifications/push", component: () => import("@/features/account/notifications/ChannelView.vue"), props: { channel: "Push" }, meta: deeper("Push notifications") },
     // Offers and promotions live only under /offer (owner, 2026-12-01). The old /promo and /start addresses redirect here.
     { path: "/offer/:campaign", component: () => import("@/features/offer/OfferView.vue"), meta: { bare: true, promo: true } },
     { path: "/offer/:campaign/address", component: () => import("@/features/promo/AddressView.vue"), meta: { bare: true, promo: true } },

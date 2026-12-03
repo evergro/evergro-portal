@@ -1,0 +1,66 @@
+[
+ {
+  "doctype": "Notification Type",
+  "name": "Visit Tomorrow",
+  "type_name": "Visit Tomorrow",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-03 22:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Visit Done",
+  "type_name": "Visit Done",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-03 22:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Visit Moved",
+  "type_name": "Visit Moved",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-03 22:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Invoice Issued",
+  "type_name": "Invoice Issued",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-03 22:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Payment Received",
+  "type_name": "Payment Received",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-03 22:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Member Offer",
+  "type_name": "Member Offer",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-03 22:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Referral Added",
+  "type_name": "Referral Added",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-03 22:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Referral Active",
+  "type_name": "Referral Active",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-03 22:00:00.000000"
+ }
+]

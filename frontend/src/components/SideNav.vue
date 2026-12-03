@@ -1,11 +1,17 @@
 <script setup lang="ts">
+import { ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import NotificationBell from "@/features/notifications/NotificationBell.vue";
+import NotificationPanel from "@/features/notifications/NotificationPanel.vue";
 import { getActiveTab, tabs } from "@/config/navigation";
 import AccountMenu from "./AccountMenu.vue";
 import AppIcon from "./AppIcon.vue";
 import BrandLogo from "@/components/BrandLogo.vue";
 
 const route = useRoute();
+// The notification panel slides out beside this menu (spec 044); opening any screen closes it
+const isPanelOpen = ref(false);
+watch(() => route.fullPath, () => (isPanelOpen.value = false));
 </script>
 
 <template>
@@ -29,9 +35,11 @@ const route = useRoute();
         {{ tab.label }}
         <span class="ml-auto size-2 rounded-full bg-accent" :class="getActiveTab(route.path) === tab.to ? 'opacity-100' : 'opacity-0'" />
       </router-link>
+      <NotificationBell variant="sidebar" :is-open="isPanelOpen" @toggle="isPanelOpen = !isPanelOpen" />
     </nav>
     <div class="mt-auto">
       <AccountMenu variant="sidebar" />
     </div>
   </aside>
+  <NotificationPanel :is-open="isPanelOpen" @close="isPanelOpen = false" />
 </template>

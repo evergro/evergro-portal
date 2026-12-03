@@ -1,0 +1,118 @@
+"""The customer's notifications (spec 044): one standard Notification Log per login, read by the bell's list and sent
+as a push from the same row, so the two never disagree."""
+
+from zoneinfo import ZoneInfo
+
+import frappe
+from frappe import _
+
+from portal.hooks import CUSTOMER_NOTIFICATION_TYPES
+
+
+def get_site_zone() -> ZoneInfo:
+	return ZoneInfo(frappe.utils.get_system_timezone())
+
+
+LOG = "Notification Log"
+LIST_LENGTH = 50
+# The customer's notification setting (spec 011) that each kind obeys (spec 044 Decision 5)
+SETTING_KINDS = {
+	"Visit Tomorrow": "reminders",
+	"Visit Moved": "reminders",
+	"Visit Done": "completed",
+	"Invoice Issued": "invoices",
+	"Payment Received": "invoices",
+	"Member Offer": "promotions",
+	"Referral Added": "referrals",
+	"Referral Active": "referrals",
+}
+
+
+def get_customer_users(customer: str) -> list[str]:
+	return frappe.get_all("Portal User", filters={"parenttype": "Customer", "parent": customer}, pluck="user")
+
+
+def notify(
+	customer: str, kind: str, title: str, body: str, link: str, document, is_once: bool = True
+) -> list[str]:
+	"""Writes the notification for each login of the customer and pushes it where allowed; returns the new logs.
+
+	`document` is the (doctype, name) the event is about. With `is_once`, a login gets one log per kind and record."""
+	if kind not in SETTING_KINDS:
+		frappe.throw(_("Unknown kind of notification."), frappe.ValidationError)
+	document_type, document_name = document
+	logs = []
+	for user in get_customer_users(customer):
+		if is_once and has_log(user, kind, document_type, document_name):
+			continue
+		logs.append(
+			frappe.get_doc(
+				{
+					"doctype": LOG,
+					"for_user": user,
+					"type": kind,
+					"subject": title,
+					"email_content": body,
+					"link": link,
+					"document_type": document_type,
+					"document_name": document_name,
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
+	if logs:
+		from portal.services import push
+
+		push.send_logs(customer, SETTING_KINDS[kind], logs)
+	return logs
+
+
+def has_log(user: str, kind: str, document_type: str, document_name: str) -> bool:
+	filters = {"for_user": user, "type": kind, "document_type": document_type, "document_name": document_name}
+	return bool(frappe.db.exists(LOG, filters))
+
+
+def get_list(user: str) -> dict:
+	rows = frappe.get_all(
+		LOG,
+		filters={"for_user": user, "type": ["in", CUSTOMER_NOTIFICATION_TYPES]},
+		fields=["name", "type", "subject", "email_content", "link", "read", "creation"],
+		order_by="creation desc",
+		limit=LIST_LENGTH,
+	)
+	return {"unread": get_unread_count(user), "items": [serialize(row) for row in rows]}
+
+
+def serialize(row) -> dict:
+	return {
+		"id": row.name,
+		"kind": frappe.scrub(row.type),
+		"title": row.subject or "",
+		"body": frappe.utils.strip_html(row.email_content or ""),
+		"link": row.link or "/portal",
+		"isRead": bool(row.read),
+		# With the site's time zone, so a phone in another zone still says the right "2h ago"
+		"createdAt": frappe.utils.get_datetime(row.creation).replace(tzinfo=get_site_zone()).isoformat(),
+	}
+
+
+def get_unread_count(user: str) -> int:
+	return frappe.db.count(LOG, {"for_user": user, "type": ["in", CUSTOMER_NOTIFICATION_TYPES], "read": 0})
+
+
+def mark_read(user: str, name: str) -> None:
+	"""Only the user's own row: another user's id reads as not found, so ids cannot be probed."""
+	if frappe.db.get_value(LOG, name, "for_user") != user:
+		frappe.throw(_("Notification not found."), frappe.PermissionError)
+	frappe.db.set_value(LOG, name, "read", 1, update_modified=False)
+
+
+def mark_all_read(user: str) -> None:
+	frappe.db.set_value(
+		LOG,
+		{"for_user": user, "type": ["in", CUSTOMER_NOTIFICATION_TYPES], "read": 0},
+		"read",
+		1,
+		update_modified=False,
+	)

@@ -36,6 +36,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Area Rate Slice` | Child of Evergro Portal Settings (`area_rates`) | The limits of a size slice (its rate is the Item Price of its item in Standard Selling, valid today), or a flat monthly price slice for a size range. `Item Price` has one rate per item and `Pricing Rule` slabs price the whole quantity at the slab rate, so neither gives tax-bracket slices | 025 |
 | `Campaign Question` | Child of Campaign (`custom_questions`) | One row for each answer option of a question (also the optional line before it, an image beside it on desktop, the reply after an answer and the reason shown on the plan), with its effect on package, add-on, frequency or measuring. Campaign has no questions. Frappe has no child of a child, so options share the table | 025 |
 | `Campaign Deal` | Child of Campaign (`custom_deals`) | Answer-driven deals (free add-on, percent off, coupon). Campaign has only the reward fields of spec 024 | 025 |
+| `Web Push Subscription` | Normal, System Manager only; the portal API writes the session user's own | One browser that allows our own Web Push: `user`, `endpoint`, `p256dh`, `auth`, `user_agent`, named by a hash of the endpoint. Frappe v15 keeps no Web Push subscription on the site (its relay keeps Firebase tokens on Frappe's server) and `User` has no list of browsers | 044 |
 | ~~`Promo Campaign`~~ | Not built | Replaced by the standard Campaign (spec 025) | 013 |
 
 ### Service Visit
@@ -75,7 +76,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 ### Customer Notification Setting
 
-`customer` (Link Customer), `channel` (Select `Email`, `WhatsApp`), and five Check fields: `reminders` (default on), `completed` (on), `invoices` (on), `promotions` (off), `referrals` (on). Name is `{customer}-{channel}`, so one row exists for each pair.
+`customer` (Link Customer), `channel` (Select `Email`, `WhatsApp`, `Push`), and five Check fields: `reminders` (default on), `completed` (on), `invoices` (on), `promotions` (off), `referrals` (on). Name is `{customer}-{channel}`, so one row exists for each pair.
 
 ### Customer Referral
 
@@ -122,6 +123,8 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Subscription Plan` | A yearly twin ("…, paid yearly", billing interval Year) of each monthly offer plan (built, patch `seed_yearly_subscription_plans`) | Records | A plan's interval is what makes ERPNext bill a year; plans never hold money | 043 |
 | `Evergro Portal Settings` | `skip_cut_off_hours`, `reschedule_cut_off_hours`, `reschedule_window_days` (built) | Int 0, 48, 14 | When a customer may skip or ask to move a visit, and how far ahead; no standard setting holds them | 042 |
 | `Raven Bot`, `Raven Workspace`, `Raven Channel` | **Evergro Portal**, **Evergro** (only when the site has no workspace), **Skip and reschedule requests** (built, `after_migrate`, only with Raven) | Records | Raven's own records for the staff alert | 042 |
+| `Notification Type` | **Visit Tomorrow**, **Visit Done**, **Visit Moved**, **Invoice Issued**, **Payment Received**, **Member Offer**, **Referral Added**, **Referral Active** (built, fixture; all in `notification_skip_email_types`) | Records | The kind of each customer `Notification Log`: the bell's icon and filter, with no custom field on the log; Frappe never emails them | 044 |
+| `Evergro Portal Settings` | `vapid_public_key` (Small Text, read only), `vapid_private_key` (Password, read only), section **Push notifications** (built, made by the patch `make_vapid_keys`) | Keys | Our own Web Push; `Push Notification Settings` holds only the relay's keys | 044 |
 
 ## Notifications (fixtures)
 

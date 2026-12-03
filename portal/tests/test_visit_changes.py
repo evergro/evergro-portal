@@ -183,8 +183,8 @@ class TestVisitChanges(FrappeTestCase):
 			fields=["subject", "type"],
 		)
 		self.assertEqual(len(log), 1)
-		self.assertEqual(log[0].type, "Alert")
-		self.assertIn("moves to", log[0].subject)
+		self.assertEqual(log[0].type, "Visit Moved")
+		self.assertIn("moved to", log[0].subject)
 
 	def test_staff_decline_needs_a_reason_and_the_customer_may_ask_again(self):
 		visit = self.visit(5)

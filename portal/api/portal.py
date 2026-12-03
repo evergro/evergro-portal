@@ -6,6 +6,7 @@ from frappe import _
 
 from portal.services import (
 	billing_day,
+	customer_notifications,
 	home,
 	member_offers,
 	notifications,
@@ -16,6 +17,7 @@ from portal.services import (
 	properties,
 	property_location,
 	property_plan,
+	push,
 	referrals,
 	route_zones,
 	serializers,
@@ -64,6 +66,54 @@ def get_notification_settings(channel: str) -> dict:
 @frappe.whitelist(methods=["POST"])
 def save_notification_settings(channel: str, settings: dict) -> dict:
 	return notifications.save_settings(get_customer_for_session(), channel, settings)
+
+
+@frappe.whitelist(methods=["GET"])
+def get_notifications() -> dict:
+	"""The session user's own notifications, newest first (spec 044)."""
+	get_customer_for_session()
+	return customer_notifications.get_list(frappe.session.user)
+
+
+@frappe.whitelist(methods=["POST"])
+def mark_notification_read(notification_id: str) -> dict:
+	get_customer_for_session()
+	customer_notifications.mark_read(frappe.session.user, notification_id)
+	return {"unread": customer_notifications.get_unread_count(frappe.session.user)}
+
+
+@frappe.whitelist(methods=["POST"])
+def mark_all_notifications_read() -> dict:
+	get_customer_for_session()
+	customer_notifications.mark_all_read(frappe.session.user)
+	return {"unread": 0}
+
+
+@frappe.whitelist(methods=["GET"])
+def get_push_status(endpoint: str | None = None) -> dict:
+	"""The key a browser subscribes with, and whether this browser is subscribed for the session user."""
+	get_customer_for_session()
+	return {
+		"publicKey": push.get_public_key(),
+		"isSubscribed": push.has_subscription(frappe.session.user, endpoint),
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def save_push_subscription(subscription) -> dict:
+	"""This browser allows push. The first device also stores the push defaults (spec 044 Decision 9)."""
+	customer = get_customer_for_session()
+	request = getattr(frappe.local, "request", None)
+	push.save_subscription(frappe.session.user, subscription, request and request.headers.get("User-Agent"))
+	notifications.get_or_create_row(customer, "Push")
+	return {"isSubscribed": True}
+
+
+@frappe.whitelist(methods=["POST"])
+def delete_push_subscription(endpoint: str) -> dict:
+	get_customer_for_session()
+	push.delete_subscription(frappe.session.user, endpoint)
+	return {"isSubscribed": False}
 
 
 @frappe.whitelist()
