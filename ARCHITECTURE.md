@@ -589,6 +589,7 @@ portal/
 │   │   ├── seed_spring_special_terms.py
 │   │   ├── seed_yearly_subscription_plans.py
 │   │   ├── set_access_notes_limit.py
+│   │   ├── set_annual_discount_default.py
 │   │   ├── set_call_out_minimum_100.py
 │   │   ├── set_card_check_amount.py
 │   │   ├── set_desk_brand_assets.py

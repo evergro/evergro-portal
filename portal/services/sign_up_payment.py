@@ -76,7 +76,7 @@ def get_choices(lines: list[dict], once_off: list[str], percents: dict) -> dict:
 			{
 				"id": YEAR,
 				"amountNow": year,
-				"saving": flt(month + (MONTHS_IN_YEAR - 1) * full_month - year, 2),
+				"saving": max(0, flt(month + (MONTHS_IN_YEAR - 1) * full_month - year, 2)),
 			},
 		],
 	}

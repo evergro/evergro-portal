@@ -14,13 +14,12 @@ export function getChoiceText(choice: PaymentChoice, choices: PaymentChoices): C
   const now = `${formatRand(choice.amountNow)} now`;
   if (choice.id === "month")
     return { title: "Pay this month now", amount: now, badge: "", detail: "Your first month, paid today. After that your card pays each month on your billing day." };
-  if (choice.id === "year")
-    return {
-      title: "Pay a year upfront",
-      amount: now,
-      badge: `${choices.annualPercent}% off`,
-      detail: `Twelve months in one payment, ${choices.annualPercent}% off. You save ${formatRand(choice.saving)}. Your card pays again in a year.`,
-    };
+  if (choice.id === "year") {
+    // Without a discount set there is nothing to boast about, so the card says only what it is
+    const hasDiscount = choices.annualPercent > 0 && choice.saving > 0;
+    const discount = hasDiscount ? `, ${choices.annualPercent}% off. You save ${formatRand(choice.saving)}` : "";
+    return { title: "Pay a year upfront", amount: now, badge: hasDiscount ? `${choices.annualPercent}% off` : "", detail: `Twelve months in one payment${discount}. Your card pays again in a year.` };
+  }
   return {
     title: "Pay on the service day",
     amount: now,
@@ -46,7 +45,9 @@ export function getPaidLines(signUp: OfferSignUp, isPaid: boolean): string[] {
   const isYear = signUp.payment === "year";
   const period = isYear ? "year" : "month";
   const next = formatLaterDate(signUp.firstVisit, isYear ? 12 : 1);
+  const visits = signUp.frequency === "Fortnightly" ? "every two weeks" : "every week";
   const lines = [
+    `Your ${signUp.packageName} plan starts on ${day}, then ${visits} on the same day.`,
     isPaid
       ? `You paid ${formatRand(signUp.amountNow)} for your first ${period}. We email your receipt.`
       : `Your invoice for ${formatRand(signUp.amountNow)} is due on ${day}. Pay it in the portal before then.`,

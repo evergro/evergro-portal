@@ -1061,6 +1061,8 @@ def delete_customer_money(customer: str) -> None:
 				doc.flags.ignore_links = True
 				doc.cancel()
 			frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
+			# The checkout's log, or a later invoice of the same name opens this one's amount
+			frappe.db.delete("Paystack Payment Log", {"linked_doctype": doctype, "linked_docname": name})
 
 
 def delete_customer_records(customer: str) -> None:

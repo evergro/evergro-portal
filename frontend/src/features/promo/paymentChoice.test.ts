@@ -43,10 +43,11 @@ describe("payment choices", () => {
 
   it("says what was paid and when the next invoice comes", () => {
     expect(getPaidLines(signUp, true)).toEqual([
+      "Your Standard plan starts on Tuesday 8 December, then every week on the same day.",
       `You paid ${formatRand(19526)} for your first year. We email your receipt.`,
       "Your next invoice comes on 8 December 2027, and your card pays it on your billing day.",
     ]);
-    expect(getPaidLines({ ...signUp, payment: "month", onceOffTotal: 450 }, false)).toEqual([
+    expect(getPaidLines({ ...signUp, payment: "month", onceOffTotal: 450 }, false).slice(1)).toEqual([
       `Your invoice for ${formatRand(19526)} is due on Tuesday 8 December. Pay it in the portal before then.`,
       "Your next invoice comes on 8 January 2027, and your card pays it on your billing day.",
       `Your once-off clean-up (${formatRand(450)}) is charged to your card on Tuesday 8 December.`,

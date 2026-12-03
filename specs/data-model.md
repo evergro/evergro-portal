@@ -118,6 +118,8 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Workflow`, `Role`, `Workflow State`, `Workflow Action Master` | **Quotation approval**, **Founder**, states Draft, Pending approval, Cancelled, actions Submit, Request approval, Cancel (built) | Records made by the patch `make_quotation_approval_workflow` (fixtures load in file-name order, so the Workflow would load before its Role) | Founder approval above the limit | 035 |
 | `Customer Notification Setting` | `channel` option `Push` (built; off until allowed) | Select option | A channel is a row already | 036 |
 | `Company` | `custom_google_place_id` (built) | Data | The review link is not an API place ID | 039 |
+| `Evergro Portal Settings` | `annual_discount_percent` (built) | Percent, 10 | The discount for paying a year upfront at sign-up; no standard setting holds it and subscription invoices skip Pricing Rules | 043 |
+| `Subscription Plan` | A yearly twin ("…, paid yearly", billing interval Year) of each monthly offer plan (built, patch `seed_yearly_subscription_plans`) | Records | A plan's interval is what makes ERPNext bill a year; plans never hold money | 043 |
 | `Evergro Portal Settings` | `skip_cut_off_hours`, `reschedule_cut_off_hours`, `reschedule_window_days` (built) | Int 0, 48, 14 | When a customer may skip or ask to move a visit, and how far ahead; no standard setting holds them | 042 |
 | `Raven Bot`, `Raven Workspace`, `Raven Channel` | **Evergro Portal**, **Evergro** (only when the site has no workspace), **Skip and reschedule requests** (built, `after_migrate`, only with Raven) | Records | Raven's own records for the staff alert | 042 |
 
