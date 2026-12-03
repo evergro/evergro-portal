@@ -53,7 +53,21 @@ The visit keeps the revenue and rate it was saved with. Changing a price or rate
 - **Skipped**: the visit did not happen, also when the customer cancels it. Saving asks for a **Reason**, which the customer sees.
 - **Rescheduled**: first add the new visit. Then set the old one to **Rescheduled**, write the **Reason** and pick the new visit in **Rescheduled to**. The customer sees the reason and a link to the new visit.
 
-## 5. Related pages
+## 5. When a customer skips or asks to move a visit
+
+Customers skip a visit or ask to move it in the portal (spec 042). Everyone whose role can change a Service Visit (today System Manager) gets a **ToDo** linked to the visit, and when Raven is installed the bot **Evergro Portal** posts it in the channel **Skip and reschedule requests**.
+
+- A **skip** is done at once: the visit is **Skipped** and **Customer request** says **Skipped by customer**. Close the ToDo once the crew knows.
+- A **request to move** waits for you. The Service Visit list shows it orange as **Reschedule requested**, and the visit shows the date asked for and the customer's note.
+
+![A Service Visit in Desk with a reschedule request: the orange headline, Accept reschedule and Decline reschedule](../images/guides/reschedule-request-desk-light.webp)
+
+- **Accept reschedule** makes a new visit on the asked date (same property, plan, window and crew) and marks this one **Rescheduled** with a link to it.
+- **Decline reschedule** asks for a reason, which the customer sees. The visit stays on its date.
+
+Either answer closes the request's ToDos and tells the customer in the portal (a Notification Log). The cut-offs and the window are in **Evergro Portal Settings > Skip and reschedule**: skip cut-off 0 hours, reschedule cut-off 48 hours, window 14 days.
+
+## 6. Related pages
 
 - [See your visits](see-your-visits.md)
 - [Doctypes and fields](../reference/doctypes.md#service-visit)

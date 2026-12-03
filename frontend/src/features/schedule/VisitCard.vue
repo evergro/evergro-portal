@@ -41,7 +41,7 @@ function onClick(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
       <span class="min-w-0 flex-1">
         <span class="block truncate font-extrabold text-primary">{{ visit.service }}</span>
         <span class="mt-1 block text-xs text-stone-500">{{ visit.date }}<template v-if="visit.timeWindow"> · {{ visit.timeWindow }}</template></span>
-        <span v-if="visit.request?.state === 'Reschedule requested'" class="mt-1.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold text-primary" data-testid="visit-move-asked">Move asked · {{ visit.request.requestedDate }}</span>
+        <span v-if="visit.request?.state === 'Reschedule requested'" class="mt-1.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold whitespace-nowrap text-primary" data-testid="visit-move-asked">Move asked</span>
       </span>
       <StatusBadge :status="visit.status" />
       <AppIcon name="chevron" :size="17" class="shrink-0 text-stone-400 transition" :class="{ 'rotate-90': open }" />

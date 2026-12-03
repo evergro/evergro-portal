@@ -21,6 +21,11 @@ const request = computed(() => props.visit.request);
 const isWaiting = computed(() => request.value?.state === "Reschedule requested");
 const isDeclined = computed(() => request.value?.state === "Reschedule declined" && props.visit.status === "Upcoming");
 const isTooLateToMove = computed(() => props.visit.canSkip && !props.visit.canReschedule && !isWaiting.value);
+const intro = computed(() =>
+  props.visit.canReschedule
+    ? "Away, or planning something on the lawn? Ask us to move it to another weekday, or skip it."
+    : "Away, or planning something on the lawn? You can skip this visit.",
+);
 const errorText = (error: unknown) =>
   error ? ((error as { messages?: string[] }).messages?.[0] ?? "Something went wrong. Please try again.") : "";
 
@@ -61,7 +66,7 @@ async function sendMove() {
 
   <AppCard v-if="visit.canSkip || visit.canReschedule" data-testid="visit-change">
     <p class="text-sm font-extrabold text-primary">Change this visit</p>
-    <p class="mt-1 text-sm leading-6 text-stone-500">Away, or planning something on the lawn? Ask us to move it to another weekday, or skip it.</p>
+    <p class="mt-1 text-sm leading-6 text-stone-500">{{ intro }}</p>
     <p v-if="isTooLateToMove" class="mt-2 text-sm leading-6 text-stone-500" data-testid="visit-change-too-late">It’s too close to the visit to move it. You can still skip it.</p>
     <div class="mt-4 flex flex-col gap-3 sm:flex-row">
       <AppButton v-if="visit.canReschedule" variant="secondary" data-testid="visit-move" @click="openMove">

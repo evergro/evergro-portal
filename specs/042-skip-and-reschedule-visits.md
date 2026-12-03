@@ -1,7 +1,7 @@
 # Skip and reschedule visits
 
 Date: 2026-12-03
-Status: **In progress** on `feat/042-skip-and-reschedule-visits`.
+Status: **Done** on `feat/042-skip-and-reschedule-visits` (2026-12-03). Spec 044 adds the push in `notify_reschedule_answered`.
 
 ## Problem
 
@@ -116,3 +116,8 @@ None. Assumed decisions are in the decisions file (rows 149 and up).
   - Portal: `VisitChangeCard.vue` in the visit detail (both sizes), the skip confirmation and the move dialog (dates as buttons, optional note). A waiting request shows "Waiting for us to confirm" with the date asked for, and the list card a "Move asked" tag. A skip by the customer titles the reason "You skipped this visit". `changedVisit` in `useVisits.ts` updates the list, the calendar and the visit after a change.
   - Changed from the plan: `ConfirmDialog` is teleported to `body`; inside the Schedule detail column its overlay could not be clicked (found by the Playwright skip test, decision 157). The e2e customer is its own (`E2E Changes Customer`, `portal/tests/e2e_visit_changes_seed.py`) so the schedule tests' data is untouched.
   - Tests: `test_visit_changes.py` 19 passed (skip, cut-offs with a fixed clock at exactly 48 hours and one minute more, dates, request, accept, decline, a customer cannot answer, Raven post, set up twice, no Raven). `test_visit_schedule.py` 12 passed; with the scheduler change reverted the new test fails. `test_visits_api`, `test_home`, `test_api_guard` pass with the new keys. Vitest 226 passed (new `VisitChangeCard.test.ts`, 6). Typecheck clean. Playwright `visit-changes.spec.ts` 2 passed and `schedule.spec.ts` 17 passed. On dev, Raven shows both posts from the bot.
+- [x] Phase 4 (2026-12-03)
+  - Screens checked from `e2e/docs-screenshots-visit-changes.spec.ts` (walk-through copies in `~/frappe-bench/.claude/walkthrough/2026-12-03-042/`): the visit with **Change this visit** at 1280 and 1440 px, at 414 px, the skip question, the skipped visit, the move dialog at 1280 and 414 px, waiting at both sizes, declined at both sizes, and in Desk the list with the orange **Reschedule requested**, the visit with the two buttons and the decline prompt. Light only: the portal has no dark mode (`DOCS.md`).
+  - Fixed after looking: the list tag said "Move asked · Tuesday 8 December" and wrapped onto two lines in the card, so it now says **Move asked** (the date is on the visit); the card's intro no longer offers a move when only skip is left.
+  - Not checked in WebKit: it cannot start on this server. The owner should open on the iPhone: a visit's **Change this visit**, the skip question and the **Move this visit** window (a long list of dates in a frappe-ui Dialog).
+  - Docs: `see-your-visits.md` section 7, `add-a-service-visit.md` section 5, `reference/api.md`, `reference/doctypes.md`, six screenshots in `docs/images/guides/`.

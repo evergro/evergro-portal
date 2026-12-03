@@ -142,6 +142,20 @@ Returns one visit. GET. Another customer's visit and a missing one both answer "
 
 Response: `Visit`. Every key is always there, with `null` for no value. `beforePhoto` and `afterPhoto` are private file URLs that Frappe serves only to the visit's customer and staff. `team` is the crew's first names ("Sipho and Thabo"). `newDate` and `newVisitId` point to the new visit of a rescheduled one. The budget and hours are never returned.
 
+### skip_visit
+
+`portal.api.portal.skip_visit(visit_id)`
+
+Skips an upcoming visit before it starts (spec 042). POST. Another customer's visit answers "Not found"; a visit past the skip cut-off answers a ValidationError. Returns the `Visit`.
+
+### request_reschedule
+
+`portal.api.portal.request_reschedule(visit_id, date, note=None)`
+
+Asks to move a visit to one of its `rescheduleDates` (`date` as `YYYY-MM-DD`, `note` up to 500 characters). POST. Returns the `Visit`, whose `request.state` is `Reschedule requested`.
+
+Every `Visit` carries `canSkip`, `canReschedule`, `rescheduleDates` (`{ isoDate, label }`) and `request` (`{ state, requestedDate, note, declineReason }` or `null`). Staff answer with `portal.api.staff.accept_reschedule(visit)` (returns the new visit) and `portal.api.staff.decline_reschedule(visit, reason)`, both POST and both needing write permission on the visit.
+
 ### get_properties
 
 `portal.api.portal.get_properties()`

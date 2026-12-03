@@ -53,13 +53,32 @@ The list puts the visits coming up first, under **Coming up**, with the next one
 - A **Skipped** visit did not happen, for example because the gate was locked or you cancelled. The visit says why.
 - A **Rescheduled** visit moved to another day. It says why and shows the new date. Select **See the new visit** to open it.
 
-> **Note:** You cannot move or cancel a visit in the portal yet. Contact Evergro from **Support**.
+## 7. Skip a visit or ask to move it
 
-## 7. Rate us
+Open an upcoming visit. **Change this visit** offers what you can do now.
+
+![A visit on a laptop with the Change this visit card and its two buttons, Ask to move it and Skip this visit](../images/guides/visit-change-laptop-light.webp)
+
+- **Skip this visit**: any time before the visit starts. Select **Skip visit** to confirm. The crew does not come and your price does not change. A skipped visit cannot be undone in the portal; contact Evergro from **Support** if you change your mind.
+- **Ask to move it**: up to 48 hours before the visit. Pick a weekday (Monday to Friday) in the next two weeks, add a note if you like, and select **Ask to move it**.
+
+![The skip question on a phone: The crew won't come on Tuesday 8 December, with Keep visit and Skip visit](../images/guides/visit-skip-phone-light.webp)
+
+![The Move this visit window on a phone with the weekdays of the next two weeks, one picked, and a note](../images/guides/visit-move-dialog-phone-light.webp)
+
+A move is a request. Until Evergro answers, the visit says **Waiting for us to confirm** with the day you asked for, the list shows **Move asked**, and the crew still comes on the original day.
+
+![A visit on a phone waiting for Evergro to confirm the move to Tuesday 8 December, with the customer's note](../images/guides/visit-waiting-phone-light.webp)
+
+When Evergro accepts, the visit becomes **Rescheduled** with "Moved to … at your request." and a link to the new visit. When Evergro cannot move it, the visit says **We couldn't move this visit** with the reason, and you can ask for another day.
+
+![A visit on a phone where Evergro could not move it, with the reason, and Ask to move it offered again](../images/guides/visit-declined-phone-light.webp)
+
+## 8. Rate us
 
 At the end of a completed visit, **How did we do?** asks for a Google review. Select **Rate us on Google** and the review page opens in a new tab. Upcoming, skipped and moved visits do not ask.
 
-## 8. Related pages
+## 9. Related pages
 
 - [Find your way around](find-your-way-around.md)
 - [Add a service visit](add-a-service-visit.md)

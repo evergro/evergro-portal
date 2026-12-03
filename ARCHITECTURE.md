@@ -297,6 +297,7 @@ portal/
 │   │       ├── refer-offer-phone-light.webp
 │   │       ├── refer-phone-light.webp
 │   │       ├── refer-share-fallback-laptop-light.webp
+│   │       ├── reschedule-request-desk-light.webp
 │   │       ├── route-zone-desk-light.webp
 │   │       ├── route-zone-search-desk-light.webp
 │   │       ├── schedule-calendar-phone-light.webp
@@ -311,7 +312,12 @@ portal/
 │   │       ├── switch-customer-phone-light.webp
 │   │       ├── transactions-laptop-light.webp
 │   │       ├── transactions-phone-light.webp
+│   │       ├── visit-change-laptop-light.webp
+│   │       ├── visit-declined-phone-light.webp
+│   │       ├── visit-move-dialog-phone-light.webp
 │   │       ├── visit-phone-light.webp
+│   │       ├── visit-skip-phone-light.webp
+│   │       ├── visit-waiting-phone-light.webp
 │   │       └── waitlist-by-area-report-light.webp
 │   ├── introduction/
 │   │   ├── how-it-works.md
@@ -342,6 +348,7 @@ portal/
 │   │   ├── docs-screenshots-refer.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
 │   │   ├── docs-screenshots-support.spec.ts
+│   │   ├── docs-screenshots-visit-changes.spec.ts
 │   │   ├── docs-screenshots-zones.spec.ts
 │   │   ├── docs-screenshots.spec.ts
 │   │   ├── foundation.spec.ts
