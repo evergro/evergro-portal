@@ -3,7 +3,7 @@ import AppIcon from "@/components/AppIcon.vue";
 import AsyncState from "@/components/AsyncState.vue";
 import { useProperties } from "@/data/useProperties";
 import PropertyPhoto from "./PropertyPhoto.vue";
-import { getPlanNeedingPayment, getStatusLabel, getStatusTone, splitAddress } from "./propertyText";
+import { getPlanFrequency, getPlanNeedingPayment, getStatusLabel, getStatusTone, splitAddress } from "./propertyText";
 
 const properties = useProperties();
 </script>
@@ -41,7 +41,7 @@ const properties = useProperties();
                 <ul v-if="property.plans.length" class="mt-6 hidden divide-y divide-primary/8 border-y border-primary/8 lg:block">
                   <li v-for="plan in property.plans" :key="plan.id" class="flex items-center gap-4 py-3 text-sm">
                     <span class="flex-1 font-bold text-primary">{{ plan.name }}</span>
-                    <span class="text-primary/65">{{ plan.frequency }}</span>
+                    <span v-if="getPlanFrequency(plan)" class="text-primary/65">{{ getPlanFrequency(plan) }}</span>
                     <span class="rounded-full px-2.5 py-1 text-xs font-bold" :class="getStatusTone(plan.status)">{{ getStatusLabel(plan.status) }}</span>
                   </li>
                 </ul>

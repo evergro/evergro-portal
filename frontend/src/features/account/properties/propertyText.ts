@@ -27,3 +27,10 @@ export function splitAddress(address: string): { street: string; area: string } 
   const [street, ...rest] = address.split(", ");
   return { street, area: rest.join(", ") };
 }
+
+// How often, only when the plan's name does not say it already: "Essential package, weekly" is not followed by
+// "Weekly" (spec 040 walk-through, spec 041)
+export function getPlanFrequency(plan: Pick<PropertyPlan, "name" | "frequency">): string | null {
+  if (!plan.frequency) return null;
+  return plan.name.toLowerCase().includes(plan.frequency.toLowerCase()) ? null : plan.frequency;
+}

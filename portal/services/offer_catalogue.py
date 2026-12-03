@@ -83,7 +83,8 @@ RATES = [
 	("SVC-GREENCARE-MED", "Lawn", 200, 600, 330, 1),
 	("SVC-GREENCARE-LG", "Lawn", 600, 1200, 540, 1),
 ]
-CALL_OUT_MINIMUM = 250
+# R100 a visit, weekly and fortnightly (owner, 2026-12-03, spec 041; was R250)
+CALL_OUT_MINIMUM = 100
 # The top-up to the minimum call-out is a line of whole cents, since a subscription's quantity is a whole number
 # (spec 028 Decision 8): a R169.20 top-up a visit is 16,920 units a visit at R0.01
 CALL_OUT_ITEM = "CHG-CALLOUT"
@@ -358,7 +359,7 @@ SPRING_TERMS = """
 <h3>Who this offer is for</h3>
 <p>This offer is for new clients who sign up through this page. Your first cut is free unless the lawn needs a clean-up first. The offer runs between the start and end dates shown on the offer page.</p>
 <h3>Prices</h3>
-<p>All prices are in rand and do not include VAT, because Evergro is not VAT registered. The minimum call-out is R250 a visit. A complexity surcharge of 10% may apply to a property that is harder to work on, and we tell you before we add it.</p>
+<p>All prices are in rand and do not include VAT, because Evergro is not VAT registered. The minimum call-out is R100 a visit. A complexity surcharge of 10% may apply to a property that is harder to work on, and we tell you before we add it.</p>
 <h3>Premium benefits</h3>
 <p>After 6 consecutive months of active service, Premium members get 50% off the fee of their birthday month. Premium members get free labour for over-seeding, lawn dressing and mulching when they buy the materials from Evergro. All benefits end if you cancel or transfer your service.</p>
 <h3>Paying</h3>
@@ -383,7 +384,7 @@ STANDARD_TERMS = """
 <h3>About these terms</h3>
 <p>These are the terms for lawn and garden care from Evergro Landscapers. A special offer may add to them, and its own terms say so.</p>
 <h3>Prices</h3>
-<p>All prices are in rand and do not include VAT, because Evergro is not VAT registered. The minimum call-out is R250 a visit. A complexity surcharge of 10% may apply to a property that is harder to work on, and we tell you before we add it. Your price comes from the size of your lawn, paving and beds that you draw or we measure.</p>
+<p>All prices are in rand and do not include VAT, because Evergro is not VAT registered. The minimum call-out is R100 a visit. A complexity surcharge of 10% may apply to a property that is harder to work on, and we tell you before we add it. Your price comes from the size of your lawn, paving and beds that you draw or we measure.</p>
 <h3>Paying</h3>
 <p>You pay monthly in advance. Your invoice is due on your billing day each month: the same day of the month as your first visit, which you can change in the portal. We keep a card on file and, with your consent, charge it automatically on the due date. An invoice that is 14 days overdue carries a 10% late fee, and we pause service when it is 14 days overdue.</p>
 <h3>Access and changing visits</h3>
