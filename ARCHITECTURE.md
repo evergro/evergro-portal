@@ -369,7 +369,8 @@ portal/
 │   │   ├── schedule.spec.ts
 │   │   ├── session.spec.ts
 │   │   ├── shell.spec.ts
-│   │   └── support.spec.ts
+│   │   ├── support.spec.ts
+│   │   └── walkthrough.spec.ts
 │   ├── public/
 │   │   ├── icons/
 │   │   │   ├── apple-touch-icon.png

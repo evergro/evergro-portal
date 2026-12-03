@@ -7,7 +7,7 @@ import StepShell from "./components/StepShell.vue";
 import StepSpinner from "./components/StepSpinner.vue";
 import { useAcknowledge, withMinimumTime } from "./feedback";
 import type { OfferAddOn } from "@/types";
-import { getMeasuredText, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
+import { getMeasuredText, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
 import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // The packages priced on the server from what the visitor drew, and the one we recommend with their reasons (specs 025, 026)
@@ -18,6 +18,9 @@ const quoteResource = useOfferQuote();
 const failure = ref("");
 const quote = computed(() => quoteResource.data);
 const selected = computed(() => quote.value?.packages.find((item) => item.id === state.packageId));
+// The card cost alone hides the add-ons, so the visitor sees what the card pays before signing up (spec 040)
+const monthlyTotal = computed(() => (quote.value && selected.value ? getMonthlyTotal(selected.value.perMonth, quote.value.addOns, state.addOns) : null));
+const hasAddOnsInTotal = computed(() => monthlyTotal.value != null && monthlyTotal.value !== selected.value?.perMonth);
 const upsell = computed(() => quote.value?.upsells);
 
 const recommendedId = computed(() => quote.value?.recommendation?.packageId ?? null);
@@ -154,6 +157,7 @@ function next() {
 
     </div>
     <template v-if="quote && isReady" #footer>
+      <p v-if="hasAddOnsInTotal" class="mb-2 text-center text-sm font-bold text-white/80" data-testid="offer-plan-total">{{ formatRand(monthlyTotal!) }} a month with your add-ons</p>
       <button type="button" data-testid="offer-plan-next" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-bold text-primary shadow-md shadow-black/25 active:scale-[0.98] motion-reduce:active:scale-100" @click="next">
         <template v-if="isAcknowledged">Got it<AppIcon name="check" :size="18" /></template>
         <template v-else>{{ quote.outcome === "quote" ? "Ask for my quote" : "Continue" }}<AppIcon name="arrow" :size="18" /></template>

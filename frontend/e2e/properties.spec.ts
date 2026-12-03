@@ -1,9 +1,19 @@
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import type { Property } from '../src/types'
 import { customer, login, otherCustomer } from './helpers'
 
 // Needs the demo data: seed_schedule, then seed_properties (portal.tests.e2e_seed)
 test.skip(!customer.email, 'E2E_CUSTOMER_* is not set')
+
+// The home tests clear the access notes (make_new_member), so put the demo properties back before these run
+test.beforeAll(() => {
+  execFileSync('bench', ['--site', process.env.E2E_SITE ?? 'evergro.local', 'execute', 'portal.tests.e2e_seed.seed_properties'], {
+    cwd: join(import.meta.dirname, '..', '..', '..', '..'),
+    stdio: 'ignore',
+  })
+})
 
 async function getProperties(page: Page): Promise<Property[]> {
   const response = await page.request.get('/api/method/portal.api.portal.get_properties')

@@ -60,3 +60,27 @@ def make_staff_user() -> str:
 	if missing:
 		user.add_roles(*missing)
 	return STAFF_EMAIL
+
+
+def start_session(user: str = STAFF_EMAIL) -> str:
+	"""A logged-in session for a passwordless walk-through user, and its sid for the browser's `sid` cookie.
+	Only the walk-through staff and e2e logins are allowed, so this can never open a real customer's account."""
+	if user != STAFF_EMAIL and not user.endswith("@example.com"):
+		frappe.throw(f"start_session is for walk-through users only, not {user}.")
+	from frappe.auth import CookieManager
+	from frappe.sessions import Session
+	from werkzeug.test import EnvironBuilder
+	from werkzeug.wrappers import Request
+
+	frappe.local.request = Request(EnvironBuilder().get_environ())
+	frappe.local.request_ip = "127.0.0.1"
+	frappe.local.cookie_manager = CookieManager()
+	user_type = frappe.db.get_value("User", user, "user_type")
+	session = Session(user, resume=False, full_name="", user_type=user_type)
+	frappe.db.commit()
+	return session.sid
+
+
+def end_sessions(user: str = STAFF_EMAIL) -> None:
+	frappe.db.sql("delete from tabSessions where user = %s", user)
+	frappe.db.commit()

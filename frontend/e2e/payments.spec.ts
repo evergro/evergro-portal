@@ -1,9 +1,19 @@
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import type { Transaction } from '../src/types'
 import { customer, login } from './helpers'
 
 // Needs the demo data: seed_schedule, then seed_payments (portal.tests.e2e_seed)
 test.skip(!customer.email, 'E2E_CUSTOMER_* is not set')
+
+// The home tests remove the saved card (make_new_member), so put the demo card and invoices back before these run
+test.beforeAll(() => {
+  execFileSync('bench', ['--site', process.env.E2E_SITE ?? 'evergro.local', 'execute', 'portal.tests.e2e_seed.seed_payments'], {
+    cwd: join(import.meta.dirname, '..', '..', '..', '..'),
+    stdio: 'ignore',
+  })
+})
 
 test('Active Card shows the saved card without a cardholder name', async ({ page }) => {
   await login(page, customer)

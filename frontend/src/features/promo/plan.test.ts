@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OfferPackage } from "@/types";
-import { getMeasuredText, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
+import { getMeasuredText, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
 
 const make = (id: string, measures: OfferPackage["measures"] = []) => ({ id, measures }) as OfferPackage;
 const packages = [make("PKG-ESSENTIAL"), make("PKG-STANDARD"), make("PKG-PREMIUM")];
@@ -44,5 +44,19 @@ describe("isDealLost", () => {
   });
   it("keeps any other deal", () => {
     expect(isDealLost({ ...deal, isLostWithCleanUp: false }, addOns, ["SRV-CLEANUP"])).toBe(false);
+  });
+});
+
+describe("getMonthlyTotal", () => {
+  const addOns = [
+    { id: "SVC-POOP-SCOOP", name: "Poop scoop", description: "", perMonth: 250, onceOff: null, ratePerSquareMetre: null, isSuggested: true },
+    { id: "SRV-CLEANUP", name: "Clean-up", description: "", perMonth: null, onceOff: 650, ratePerSquareMetre: null, isSuggested: false },
+  ];
+  it("adds the chosen monthly add-ons to the package, as the sign-up does, and leaves out a once-off", () => {
+    expect(getMonthlyTotal(1678.4, addOns, ["SVC-POOP-SCOOP", "SRV-CLEANUP"])).toBe(1928.4);
+  });
+  it("is the package price with no add-on, and null for a package without a price", () => {
+    expect(getMonthlyTotal(1678.4, addOns, [])).toBe(1678.4);
+    expect(getMonthlyTotal(null, addOns, ["SVC-POOP-SCOOP"])).toBeNull();
   });
 });

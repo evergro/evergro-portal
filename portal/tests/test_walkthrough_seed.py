@@ -40,3 +40,20 @@ class TestWalkthroughSeed(FrappeTestCase):
 		self.assertTrue(set(walkthrough_seed.STAFF_ROLES) <= set(roles))
 		walkthrough_seed.seed()
 		self.assertEqual(frappe.db.count("User", {"name": walkthrough_seed.STAFF_EMAIL}), 1)
+
+	def test_a_session_is_only_made_for_walk_through_users(self):
+		with self.assertRaises(frappe.ValidationError):
+			walkthrough_seed.start_session("Administrator")
+		user = walkthrough_seed.make_staff_user()
+		try:
+			sid = walkthrough_seed.start_session(user)
+		finally:
+			frappe.set_user("Administrator")
+		self.assertEqual(get_session_user(sid), user)
+		walkthrough_seed.end_sessions(user)
+		self.assertIsNone(get_session_user(sid))
+
+
+def get_session_user(sid: str) -> str | None:
+	rows = frappe.db.sql("select user from tabSessions where sid = %s", sid)
+	return rows[0][0] if rows else None
