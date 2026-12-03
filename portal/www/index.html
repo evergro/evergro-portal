@@ -235,15 +235,6 @@
   .project-text a { margin-top: 28px; width: fit-content; font-size: 14px; font-weight: 700; color: var(--green); }
   .project img { width: 100%; height: 100%; min-height: 420px; object-fit: cover; }
 
-  /* TESTIMONIAL */
-  .testimonial { max-width: 1000px; margin: 0 auto; padding: 0 20px 96px; text-align: center; }
-  .testimonial blockquote {
-    margin-top: 24px; font-size: 30px; font-weight: 600; line-height: 1.2;
-    letter-spacing: -0.025em; color: var(--text);
-  }
-  .testimonial .who { margin-top: 20px; font-size: 14px; font-weight: 600; }
-  .testimonial .who span { font-weight: 400; color: #84958f; }
-
   /* CTA BAND */
   .cta { background: var(--yellow); padding: 80px 0; }
   .cta-inner {
@@ -281,7 +272,6 @@
     .about-badge { right: 24px; }
     .services-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
     .project-text { padding: 48px; }
-    .testimonial blockquote { font-size: 36px; }
     .footer-top { flex-direction: row; align-items: center; justify-content: space-between; }
     .footer-bottom { flex-direction: row; justify-content: space-between; }
   }
@@ -317,8 +307,8 @@
     <nav class="nav" aria-label="Website navigation">
       <a href="#services">Services</a>
       <a href="#about">About</a>
-      <a href="#projects">Projects</a>
-      <a href="#why-us">Why Evergro</a>
+      <a href="#projects">Our work</a>
+      {% if google_rating %}<a href="#reviews">Reviews</a>{% endif %}
     </nav>
     <div class="header-actions">
       <a class="link-quote" href="#quote">Get a quote</a>
@@ -387,17 +377,16 @@
     <div class="container about-grid">
       <div class="about-img">
         <img src="https://images.unsplash.com/photo-1689728318937-17d24bc0a65c?auto=format&fit=crop&w=1000&q=85" alt="Evergro team member trimming a lawn edge" loading="lazy">
-        <!-- TODO: verify every number in this section before launch -->
-        <div class="about-badge"><strong>10+</strong><small>years serving Gauteng</small></div>
       </div>
       <div>
         <p class="eyebrow">About Evergro</p>
         <h2>Outdoor spaces made easier to love.</h2>
         <p class="body">We design, build and care for gardens that fit the way you live. From reliable weekly mowing to complete landscape transformations, our team combines practical expertise with thoughtful service.</p>
+        <!-- Only facts we can stand behind (spec 041): the rating is Google's own, read from the cache, and hides without one -->
         <div class="stats">
-          <div><strong>1,200+</strong><span>lawns cared for</span></div>
-          <div><strong>4.9/5</strong><span>customer rating</span></div>
-          <div><strong>98%</strong><span>on-time visits</span></div>
+          {% if google_rating %}<div data-testid="about-rating"><strong>{{ "%.1f"|format(google_rating.rating) }}/5</strong><span>from {{ google_rating.count }} Google reviews</span></div>{% endif %}
+          <div><strong>Weekly</strong><span>or every second week, on your area's day</span></div>
+          <div><strong>No contract</strong><span>cancel any time</span></div>
         </div>
       </div>
     </div>
@@ -465,25 +454,16 @@
   </section>
 
   <!-- FEATURED PROJECT -->
-  <!-- TODO: Rondebosch is in Cape Town. Replace with a real Evergro project. -->
   <section id="projects" class="project">
     <div class="project-grid">
       <div class="project-text">
-        <p class="eyebrow">Featured project</p>
-        <h2>A calmer garden in Rondebosch.</h2>
-        <p>A tired family lawn transformed with clean edging, healthier grass and an easy-care planting plan.</p>
+        <p class="eyebrow">Our work</p>
+        <h2>A calmer garden, week after week.</h2>
+        <p>Clean edges, healthier grass and beds kept free of weeds, by the same crew on the same day across Gauteng.</p>
         <a href="#quote">Start your transformation →</a>
       </div>
       <img src="https://images.unsplash.com/photo-1658595060302-20219e956ad0?auto=format&fit=crop&w=900&q=85" alt="Landscaped residential garden project" loading="lazy">
     </div>
-  </section>
-
-  <!-- TESTIMONIAL -->
-  <!-- TODO: use a real, permitted customer testimonial -->
-  <section id="why-us" class="testimonial">
-    <p class="eyebrow">What customers say</p>
-    <blockquote>“They arrive when they say they will, keep us updated, and the garden has never looked healthier.”</blockquote>
-    <p class="who">Nolwazi M. <span>· Johannesburg</span></p>
   </section>
 
   <!-- CTA BAND -->

@@ -5,13 +5,19 @@ A daily job asks Google Places (New) for the rating of the default Company's pla
 cache stays empty and the pages show no rating. The place ID is the switch: until billing is on (spec 038) it stays
 empty on production, and the e2e seed fills the cache on dev."""
 
+import json
+
 import frappe
 import requests
-from frappe.utils import cint, flt, nowdate
+from frappe.utils import add_days, cint, flt, getdate, nowdate
 
 CACHE_KEY = "portal:google_rating"
 ERROR_TITLE = "Google rating not refreshed"
 CACHE_SECONDS = 26 * 60 * 60
+# The last good answer is also kept in the database, because `bench clear-cache` and a migrate empty the cache and the
+# rating then vanished until the next daily job (spec 041). Older than this, it is not shown
+STORED_KEY = "portal_google_rating"
+STORED_DAYS = 3
 PLACES_URL = "https://places.googleapis.com/v1/places/{place_id}"
 FIELD_MASK = "rating,userRatingCount,reviews,googleMapsUri"
 SHOWN_REVIEWS = 3
@@ -34,7 +40,9 @@ def refresh() -> None:
 	except (requests.RequestException, ValueError):
 		log_error_once_a_day()
 		return
-	frappe.cache.set_value(CACHE_KEY, get_rating_from_place(place), expires_in_sec=CACHE_SECONDS)
+	rating = get_rating_from_place(place)
+	frappe.cache.set_value(CACHE_KEY, rating, expires_in_sec=CACHE_SECONDS)
+	frappe.db.set_global(STORED_KEY, json.dumps({"on": nowdate(), "rating": rating}))
 
 
 def fetch_place(place_id: str, key: str) -> dict:
@@ -87,5 +95,24 @@ def serialize_review(review: dict) -> dict:
 
 
 def get_rating() -> dict | None:
-	"""From the cache only: never calls Google."""
-	return frappe.cache.get_value(CACHE_KEY)
+	"""From the cache, else the stored copy of the last refresh: never calls Google."""
+	cached = frappe.cache.get_value(CACHE_KEY)
+	if cached is not None:
+		return cached
+	rating = get_stored_rating()
+	if rating:
+		frappe.cache.set_value(CACHE_KEY, rating, expires_in_sec=CACHE_SECONDS)
+	return rating
+
+
+def get_stored_rating() -> dict | None:
+	stored = json.loads(frappe.db.get_global(STORED_KEY) or "{}")
+	if not stored.get("on") or getdate(stored["on"]) < getdate(add_days(nowdate(), -STORED_DAYS)):
+		return None
+	return stored.get("rating")
+
+
+def clear() -> None:
+	"""No rating anywhere, as on a site without a place ID."""
+	frappe.cache.delete_value(CACHE_KEY)
+	frappe.db.set_global(STORED_KEY, "")

@@ -61,9 +61,10 @@ No code. Production changes only, each approved.
 
 ### Phase 3: settings and Google (owner)
 
-- **Evergro Portal Settings**: Quote follow-up agent (Gomolemo Msayi's user, found 2026-12-01), Standard visit item group **Maintenance Services** (after Phase 2), minimums R250.
+- **Evergro Portal Settings**: Quote follow-up agent (Gomolemo Msayi's user, found 2026-12-01), Standard visit item group **Maintenance Services** (after Phase 2), minimums R100 a visit, weekly and fortnightly (owner, 2026-12-03, spec 041; production holds whatever staff set, so set both on go-live).
 - **Company**: Default target rate per man-hour (no value yet).
 - **Google Cloud**: enable billing on the key's project; allow Maps JavaScript, Places API (New), Geocoding, Street View Static and Maps Static; allow `https://erp.landscapers.evergro.co.za/*` (and server calls for the photo job, spec 023). Then run `bench --site erp.landscapers.evergro.co.za execute portal.patches.queue_front_images.execute` (about 50 calls).
+- **Google rating** (spec 039, 041): set **Company** > **Google place ID** to `ChIJOUIX2d5dbqYR9UdPT9uukIo` (Evergro Landscapers, 66 HF Verwoerd St, Heidelberg; found on 2026-12-03 with a Places (New) text search), then run `bench --site erp.landscapers.evergro.co.za execute portal.services.google_rating.refresh`. The site's key already answers Places on dev.
 - Email Template **Portal Invite**: add the gradient (order item 17c). Gmail dark-mode check with a real send to a staff address (spec 024 Progress, 17c).
 - Check: the setup guide (spec 031) shows steps 2, 3, 5 to 7 and 9 ticked.
 

@@ -47,14 +47,14 @@ def answer(json=None, error=None):
 
 class TestGoogleRating(FrappeTestCase):
 	def setUp(self):
-		frappe.cache.delete_value(google_rating.CACHE_KEY)
+		google_rating.clear()
 		frappe.db.delete("Error Log", {"method": google_rating.ERROR_TITLE})
 		self.company = frappe.defaults.get_global_default("company")
 		frappe.db.set_value("Company", self.company, "custom_google_place_id", "ChIJ-test-place")
 		frappe.conf.google_maps_api_key = frappe.conf.get("google_maps_api_key") or "test-key"
 
 	def tearDown(self):
-		frappe.cache.delete_value(google_rating.CACHE_KEY)
+		google_rating.clear()
 
 	def test_the_job_keeps_the_rating_and_the_newest_three_good_reviews_with_text(self):
 		with patch(GET, return_value=answer(PLACE)):
@@ -87,3 +87,15 @@ class TestGoogleRating(FrappeTestCase):
 		with patch(GET) as get:
 			google_rating.refresh()
 		get.assert_not_called()
+
+	def test_a_cleared_cache_shows_the_last_refresh_again_without_calling_google(self):
+		with patch(GET, return_value=answer(PLACE)):
+			google_rating.refresh()
+		frappe.cache.delete_value(google_rating.CACHE_KEY)
+		with patch(GET) as get:
+			self.assertEqual(google_rating.get_rating()["count"], 37)
+		get.assert_not_called()
+
+	def test_a_stored_rating_older_than_three_days_is_not_shown(self):
+		frappe.db.set_global(google_rating.STORED_KEY, '{"on": "2020-01-01", "rating": {"rating": 5}}')
+		self.assertIsNone(google_rating.get_rating())
