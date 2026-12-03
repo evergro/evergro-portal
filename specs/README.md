@@ -27,6 +27,7 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 | 040 | [End-to-end walk-through and polish](040-end-to-end-walk-through-and-polish.md) | everything | 026 to 036, 039 | Draft |
 | 041 | [Owner review fixes of 2026-12-03](041-owner-review-fixes.md) | Payments, card check, measure, offer plan, landing, Desk Subscription | 040 | Done 2026-12-03 |
 | 042 | [Skip and reschedule visits](042-skip-and-reschedule-visits.md) | `/portal/schedule/<id>`, Service Visit in Desk | 006, 021 | Done 2026-12-03 |
+| 043 | [Sign-up payment choice](043-sign-up-payment-choice.md) | Start your plan, the checkout after sign-up, yearly subscriptions | 029, 016, 032, 033 | In progress |
 
 ## Done
 
