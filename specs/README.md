@@ -25,6 +25,7 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 | 038 | [Production go-live of the built portal work](038-production-go-live.md) | none | the owner | Blocked |
 | 039 | [Google rating on our pages](039-google-rating-on-our-pages.md) | `/`, `/offer/<slug>` | Google billing (038) | Draft |
 | 040 | [End-to-end walk-through and polish](040-end-to-end-walk-through-and-polish.md) | everything | 026 to 036, 039 | Draft |
+| 041 | [Owner review fixes of 2026-12-03](041-owner-review-fixes.md) | Payments, card check, measure, offer plan, landing, Desk Subscription | 040 | In progress |
 
 ## Done
 
