@@ -1,0 +1,101 @@
+# End-to-end walk-through and polish
+
+Date: 2026-12-02
+Status: **Draft.** The last spec of the build stage. Runs after specs 026 to 036 and 039 are built (037 and 038 are blocked and are not walked).
+
+## Problem
+
+Each spec checked its own screens, but nobody has used the whole system as one customer and one staff member would, on a phone and a laptop, from the first offer to the first visit. Bugs between specs (a link to a moved screen, a price that differs between two screens, a setting a later step needs) only show up that way.
+
+## Goal
+
+A walk-through agent follows the two checklists below on `evergro.local`, on a phone width in WebKit and on a laptop in Chromium, records every problem with a screenshot, fixes the small ones, and lists the rest for the owner. At the end both journeys work without help and without a phone call.
+
+## Decisions
+
+| # | Decision | Choice |
+| :--- | :--- | :--- |
+| 1 | Where | `evergro.local` only (production is spec 038). The bench is already running; never stop it |
+| 2 | Devices | Phone: Playwright `webkit` at 414 × 896 (the owner's iPhone XR). If WebKit will not install on the server (spec 025 Progress), Chromium at 414 px plus a list of screens for the owner to open on the iPhone with `?v=N` (memory: Safari caches). Laptop: Chromium at 1280 × 900 |
+| 3 | Light and dark | The customer portal is light only (DOCS.md). The offer pages are dark by design. Desk in its default theme |
+| 4 | Fresh data | A seed `portal.tests.walkthrough_seed` (bench execute) makes a clean starting point: no Route Zone, an empty Campaign list apart from the seeded ones, a staff user with Sales Manager, and removes only what an earlier run of this seed made. Owner decision of 2026-11-30: other dev clutter stays |
+| 5 | Known dev faults to clear first | (a) the dev-only leftover offer items from an early seed (`SVC-POOP`, `SVC-POOL`, `SVC-CLEANUP` in **Offer Add-ons**, which make duplicate add-ons, and `SVC-WEED-PAVE`, `SVC-FERT-LAWN`, `BEN-WEED-WINTER`, `BEN-FERT-SPRING`, `BEN-PRIVILEGE`, `BEN-FIFTH-WEEK`): disable them, do not delete; (b) the payments e2e test overwrites the demo address (order.md): make it restore the address; (c) `test-portal.local` needs an `/etc/hosts` line for the PDF test: list it for the owner |
+| 6 | What gets fixed | A fix the size of a copy change, a spacing, a broken link or a missing guard is made on a `fix/040-<what>` branch with a test where it can have one. A design question or anything bigger goes on the owner's list in Progress, not built |
+| 7 | Evidence | A screenshot for each step (`~/frappe-bench/.claude/walkthrough/2026-MM-DD/<journey>-<step>-<device>.png`, outside the repo), and the guide screenshots in `docs/images/guides/` refreshed where a screen changed |
+
+## Doctypes
+
+Every doctype of specs 001 to 039 is touched by reading; none is added. The walk-through seed writes only demo records.
+
+| Doctype | Standard or ours | What it does here | New field or record, and why |
+| :--- | :--- | :--- | :--- |
+| All of the above specs | Both | Walked | None |
+
+## Data
+
+The seed module `portal/tests/walkthrough_seed.py`. No new field.
+
+## Phases
+
+### Phase 0: clear the known faults
+
+- Build: Decision 5 (a) and (b), the seed.
+- Check automatically: the offer's add-on list has no duplicates; the payments e2e test leaves the demo address as it found it.
+- Check by hand: `/offer/standard` add-on list on a phone.
+
+### Phase 1: the employee journey (laptop, then phone for Desk pages staff use on the road)
+
+Checklist (tick each in Progress, with the screenshot name):
+
+1. Log in to Desk as the walk-through staff user. Open **Evergro**: the setup guide shows step 1 **Draw your Route Zones** first (spec 031).
+2. Draw a Route Zone round the demo suburb, using the map's **search** to get there (spec 030); weekday Tuesday, capacity 8, crew an Employee Group of two. The guide ticks step 1.
+3. Walk steps 2 to 10 of the guide. Each opens the right screen; each ticks when done. Note any step whose words do not match the screen.
+4. **Item Price**: change the first lawn slice price by a dated new price (old price ends yesterday). The offer flow shows the new price; nothing else changed.
+5. Open a lead's Address made by an offer request (from the customer journey below, or the seed): the map shows the drawing; tick **Verified by staff**; the map stays visible and read only (spec 030); a search still moves it.
+6. **Make customer** (a lead's Address), then **Make quotation**: Premium, weekly, poop scoop. The total equals the offer screen for the same drawing to the cent (spec 028).
+7. Submit the quote. Over R5,000 it asks for founder approval (spec 035).
+8. Open the quote link in a private window (customer side), accept it (spec 035). Back in Desk, the quote is followed up no more; a Subscription exists and the Quotation's `custom_subscription` names it.
+9. On the Subscription: **Create visits now**. Visits appear on Tuesdays; a visit's budget shows hours from the package lines (spec 028 Decision 12).
+10. **Properties by zone** lists the property; the zone map shows its pin (spec 034). Move it to a Thursday zone: later untouched visits move, the notice email is in the Email Queue.
+11. **Waitlist by area** shows any waiting people; drawing a zone over one makes a ToDo (spec 027).
+12. **Portal Rollout**: invite the customer (spec 017); read the invite in the Email Queue.
+
+### Phase 2: the customer journey (phone in WebKit, then laptop)
+
+Checklist:
+
+1. As a guest open `/`, then the Spring special at `/offer/<slug>`: the offer, the Google rating (spec 039), **Terms and conditions** opens and closes, the page does not scroll.
+2. **Get my price**: address with city and postal code.
+3. The eight questions (spec 026): no hint lines, each reply shows, the progress bar moves, Back works, a refresh keeps the place.
+4. Measure: search a place, draw grass with Add point (touch) and with clicks (laptop), add paving and beds, Move pin and Done.
+5. Plan: the recommended package with **Why we recommend it** from the answers and the drawing; the other two beside or below; add-ons ticked from the answers; **Every week instead** when the answer meant fortnightly.
+6. Details: name, phone, email, password, optional birthday with the reason, **I accept the terms and conditions**, a first-visit day from the zone's open days.
+7. **Start my plan**: logged in at once, the card page with the recurring consent; pay R1 with the Paystack test card (or the mocked page on dev); the success screen shows the first visit date and the monthly price (spec 029).
+8. The four tabs: **Home** (the guide with what is left, the next visit), **Schedule** (the visits on Tuesdays), **Support** (call and WhatsApp), **Account** (profile, properties with the drawing locked once staff verify, payments with the card and billing date, notifications, refer a friend).
+9. Refer a friend: share the link; open it in a private window: "{first name} invited you" on the referral offer (spec 032).
+10. Out of area: a new private window, a pin far outside every zone: questions, measure, details, the working-out lines, then **We're not in {suburb} yet** (spec 027). No price at any point.
+11. A member offer popup as the existing customer (spec 033) and accepting it: the plan shows the add-on.
+12. Install to the home screen (spec 036) on the phone, if the device allows it in the test.
+
+### Phase 3: polish and report
+
+- Build: the small fixes (Decision 6), each with its test; the refreshed guide screenshots; the leftovers spec 025 listed as not done: screenshots of the member offer popup and the Evergro icon in Desk where the patch did not reach (the app switcher and the favicon of `/app`).
+- Check automatically: the full backend suite on `test-portal.local`, Vitest, typecheck, ruff and every Playwright spec pass.
+- Check by hand: both checklists again, start to end, with no failure. Report: what passed, what was fixed (commits), and the owner's list.
+
+## Tests
+
+The existing suites; a test for each fix.
+
+## Out of scope
+
+- Production (spec 038), new features, design changes (owner's list).
+
+## Open questions
+
+None.
+
+## Progress
+
+- 2026-12-02: Spec written from the owner's notes of 2026-12-02 (item 10).
+- 2026-12-02: **Phase 0 done.** `portal/tests/walkthrough_seed.py` (`bench --site evergro.local execute portal.tests.walkthrough_seed.seed`) disables the nine leftover offer items (D5 a) and makes the staff user `walkthrough-staff@example.com` (Sales Manager, Sales User, no password). Run on `evergro.local`: the Offer Add-ons group now has six enabled items, one each. The payments e2e test reads the payer details first and writes them back in a `finally` (D5 b); run on `evergro.local`, the demo address was the same before and after. Tests: `test_walkthrough_seed.py` (3 pass on `test-portal.local`), `payments.spec.ts` edit-details test passes. Hand check: the Standard prices plan step at 414 px in Chromium lists six add-ons with no duplicate (`~/frappe-bench/.claude/walkthrough/2026-12-02/phase0-addons-phone.png`). WebKit does not start on the server (missing system libraries such as libgstgl and libavif), so the phone check ran in Chromium; the owner can open `/offer/<slug>/plan` on the iPhone. Changed from the plan: the seed deletes no Route Zone or Campaign (decisions of 2026-12-02 #40) and disabling is done by the seed, not a patch (#41). Still for the owner (D5 c): add `127.0.0.1 test-portal.local` to `/etc/hosts` for the PDF test. Seen but not fixed here: the clean-up add-on reads "R650 a month" though it is once-off (spec 029 D9 owns it); the plan line still says "VAT exclusive" (spec 026 D12 owns it).

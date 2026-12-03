@@ -10,6 +10,7 @@ import type { Property } from "@/types";
 import AccessNotes from "./AccessNotes.vue";
 import LawnMap from "./LawnMap.vue";
 import PropertyPhoto from "./PropertyPhoto.vue";
+import PropertyPrice from "./PropertyPrice.vue";
 import { getStatusLabel, getStatusTone, splitAddress } from "./propertyText";
 
 const route = useRoute();
@@ -25,6 +26,11 @@ function saved(saved: Property, message = "Access notes saved") {
   resource.setData(saved);
   toast.value = message;
   window.setTimeout(() => (toast.value = ""), 2000);
+}
+
+function started(property: Property) {
+  saved(property, "Your plan is booked");
+  router.replace({ query: {} });
 }
 
 // The measuring screen comes back with ?saved=lawn; say so once and tidy the URL
@@ -55,8 +61,8 @@ if (route.query.saved === "lawn") {
           </div>
         </header>
 
-        <section class="card-shadow rounded-3xl border border-primary/6 bg-white p-5 md:p-6 lg:self-start" aria-labelledby="plans-heading">
-          <h2 id="plans-heading" class="text-base font-extrabold text-primary lg:text-lg">{{ property.plans.length === 1 ? "Your plan" : "Your plans" }}</h2>
+        <section class="card-shadow rounded-3xl border border-primary/6 bg-white p-5 md:p-6 lg:self-start" :aria-labelledby="property.offer?.isVerified ? 'price-heading' : 'plans-heading'">
+          <h2 v-if="!property.offer?.isVerified" id="plans-heading" class="text-base font-extrabold text-primary lg:text-lg">{{ property.plans.length === 1 ? "Your plan" : "Your plans" }}</h2>
           <ul v-if="property.plans.length" class="mt-3 divide-y divide-primary/8">
             <li v-for="plan in property.plans" :key="plan.id" data-testid="property-plan" class="flex flex-wrap items-center gap-x-4 gap-y-1 py-4 last:pb-0">
               <div class="min-w-0 flex-1">
@@ -68,6 +74,11 @@ if (route.query.saved === "lawn") {
               <span class="rounded-full px-3 py-1 text-xs font-bold" :class="getStatusTone(plan.status)">{{ getStatusLabel(plan.status) }}</span>
             </li>
           </ul>
+          <PropertyPrice v-else-if="property.offer?.isVerified" :property="property" :offer="property.offer" class="mt-1" @started="started" />
+          <div v-else-if="property.offer && property.lawnArea" data-testid="price-waiting" class="mt-3">
+            <p class="text-lg font-black text-primary">Your price is on its way</p>
+            <p class="mt-1 text-sm leading-6 text-primary/65">We check your drawing within a working day, then show your price here.</p>
+          </div>
           <div v-else data-testid="property-plan" class="mt-3">
             <p class="text-lg font-black text-primary">No plan on this property</p>
             <p class="mt-1 text-sm leading-6 text-primary/65">

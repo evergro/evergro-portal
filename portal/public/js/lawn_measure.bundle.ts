@@ -1,7 +1,8 @@
 // The measuring map on the Address form in Desk (spec 019, phase 4). The drawing is the portal's own engine
 // (frontend/src/services/measure), so staff and customers draw the same way, with the same colours and areas.
-// Staff may always edit here, also when the measurement is verified. The server works the areas out again on save.
-import { formatSquareMetres, loadGoogleMaps, MEASURE_PALETTE, MEASURE_TYPES, MeasureEditor, parseShapes, PlaceSearch, type EditorState, type MeasureType } from "../../../frontend/src/services/measure/index";
+// A verified measurement shows read only (spec 030): the drawing, its totals, zoom and the search, no drawing tools.
+// The server works the areas out again on save, and refuses a changed drawing while it is verified.
+import { formatSquareMetres, loadGoogleMaps, MEASURE_PALETTE, MEASURE_TYPES, MeasureEditor, mountDeskSearch, parseShapes, PlaceSearch, type EditorState, type MeasureType } from "../../../frontend/src/services/measure/index";
 
 declare const frappe: any;
 declare const __: (text: string) => string;
@@ -13,10 +14,10 @@ function getKey(): Promise<string> {
 	return frappe.call({ method: "portal.api.portal.get_desk_map_key", type: "GET" }).then((response: any) => response.message);
 }
 
-async function mount(frm: any, wrapper: HTMLElement) {
+async function mount(frm: any, wrapper: HTMLElement, { isReadOnly = false } = {}) {
 	current?.destroy();
 	current = null;
-	wrapper.innerHTML = template();
+	wrapper.innerHTML = template(isReadOnly);
 	const maps = await loadGoogleMaps(getKey);
 	const search = new PlaceSearch(maps);
 	const centre = frm.doc.custom_latitude ? { lat: frm.doc.custom_latitude, lng: frm.doc.custom_longitude } : ((await search.findPlace(getAddressText(frm)))?.location ?? DEFAULT_CENTRE);
@@ -26,15 +27,23 @@ async function mount(frm: any, wrapper: HTMLElement) {
 		centre,
 		shapes: parseShapes(frm.doc.custom_lawn_shapes),
 		pin: frm.doc.custom_latitude ? centre : null,
+		isReadOnly,
 		onChange: (state) => editor && render(wrapper, state, frm, editor),
 		onPinMoved: (pin) => frm.set_value({ custom_latitude: pin.lat, custom_longitude: pin.lng }),
 	});
 	current = editor;
-	bindTools(wrapper, editor, search);
+	bindTools(wrapper, editor);
+	mountDeskSearch(wrapper.querySelector(".pm-search-box") as HTMLElement, {
+		search,
+		placeholder: __("Search for an address"),
+		onPlace: (place) => editor!.goTo(place.location, place.viewport),
+		translate: __,
+		onNotFound: () => frappe.show_alert({ message: __("No address found"), indicator: "orange" }),
+	});
 	render(wrapper, editor.getState(), frm, editor);
 }
 
-function bindTools(wrapper: HTMLElement, editor: MeasureEditor, search: PlaceSearch) {
+function bindTools(wrapper: HTMLElement, editor: MeasureEditor) {
 	const on = (selector: string, handler: (event: Event) => void) => wrapper.querySelector(selector)?.addEventListener("click", handler);
 	MEASURE_TYPES.forEach((type) => on(`[data-type="${type}"]`, () => editor.setType(type)));
 	on(".pm-undo", () => editor.undo());
@@ -42,52 +51,19 @@ function bindTools(wrapper: HTMLElement, editor: MeasureEditor, search: PlaceSea
 	on(".pm-delete", () => editor.deleteSelected());
 	on(".pm-pin", () => editor.setPinMovable(!editor.getState().isPinMovable));
 	on(".pm-add", () => editor.addCentrePoint());
+	on(".pm-zoom-in", () => editor.zoomBy(1));
+	on(".pm-zoom-out", () => editor.zoomBy(-1));
 	on(".pm-full", () => {
 		wrapper.querySelector(".pm-root")!.classList.toggle("pm-fullscreen");
 		updateFullScreenLabel(wrapper);
 	});
 	wrapper.addEventListener("keydown", (event) => editor.handleKey(event) && event.preventDefault());
-	bindSearch(wrapper, editor, search);
-}
-
-function bindSearch(wrapper: HTMLElement, editor: MeasureEditor, search: PlaceSearch) {
-	const input = wrapper.querySelector(".pm-search") as HTMLInputElement;
-	const list = wrapper.querySelector(".pm-suggestions") as HTMLElement;
-	let timer = 0;
-	input.addEventListener("input", () => {
-		window.clearTimeout(timer);
-		timer = window.setTimeout(async () => {
-			const suggestions = await search.getSuggestions(input.value);
-			list.innerHTML = "";
-			suggestions.forEach((suggestion) => {
-				const item = document.createElement("button");
-				item.type = "button";
-				item.className = "dropdown-item";
-				item.textContent = suggestion.text;
-				item.addEventListener("click", async () => {
-					list.innerHTML = "";
-					input.value = suggestion.text;
-					const place = await search.getPlace(suggestion);
-					if (place) editor.goTo(place.location, place.viewport);
-				});
-				list.appendChild(item);
-			});
-		}, 250);
-	});
-	input.addEventListener("keydown", async (event) => {
-		if (event.key !== "Enter") return;
-		event.preventDefault();
-		list.innerHTML = "";
-		const place = await search.findPlace(input.value);
-		if (place) editor.goTo(place.location, place.viewport);
-		else frappe.show_alert({ message: __("No address found"), indicator: "orange" });
-	});
 }
 
 function render(wrapper: HTMLElement, state: EditorState, frm: any, editor: MeasureEditor) {
 	MEASURE_TYPES.forEach((type) => {
 		const button = wrapper.querySelector(`[data-type="${type}"]`);
-		button?.classList.toggle("pm-active", state.type === type);
+		button?.classList.toggle("pm-active", !editor.isReadOnly && state.type === type);
 		const total = button?.querySelector(".pm-total");
 		if (total) total.textContent = formatSquareMetres(state.totals[type]);
 	});
@@ -98,7 +74,7 @@ function render(wrapper: HTMLElement, state: EditorState, frm: any, editor: Meas
 	if (pin) pin.textContent = state.isPinMovable ? __("Done") : state.hasPin ? __("Move pin") : __("Place pin");
 	pin?.classList.toggle("btn-primary", state.isPinMovable);
 	wrapper.querySelector(".pm-root")?.classList.toggle("pm-moving-pin", state.isPinMovable);
-	saveToForm(frm, editor, state);
+	if (!editor.isReadOnly) saveToForm(frm, editor, state);
 }
 
 // Only a real change dirties the form, so opening an Address does not ask to save it
@@ -130,14 +106,35 @@ function typeButton(type: MeasureType): string {
 	return `<button type="button" class="btn btn-default pm-type" data-type="${type}"><span class="pm-swatch" style="background:${colour.fill};border-color:${colour.stroke}"></span>${__(colour.label)} <b class="pm-total"></b></button>`;
 }
 
-function template(): string {
-	return `<div class="pm-root">
+// A total on a read-only map: the same look as the type button, but nothing to press
+function typeTotal(type: MeasureType): string {
+	const colour = MEASURE_PALETTE[type];
+	return `<span class="pm-type pm-type-total" data-type="${type}"><span class="pm-swatch" style="background:${colour.fill};border-color:${colour.stroke}"></span>${__(colour.label)} <b class="pm-total"></b></span>`;
+}
+
+function template(isReadOnly: boolean): string {
+	return `<div class="pm-root${isReadOnly ? " pm-read-only" : ""}">
+	${isReadOnly ? `<p class="pm-verified-note">${__("Verified by staff. To change the drawing, untick <b>Verified by staff</b> and save, then tick it again.")}</p>` : ""}
 	<div class="pm-bar">
-		<div class="pm-search-box"><input class="form-control pm-search" type="search" placeholder="${__("Search for an address")}" autocomplete="off"><div class="pm-suggestions dropdown-menu"></div></div>
+		<div class="pm-search-box"></div>
 		<button type="button" class="btn btn-default btn-sm pm-full">${__("Open full screen")}</button>
 	</div>
-	<div class="pm-map-box"><div class="pm-map" tabindex="0"></div><span class="pm-crosshair" aria-hidden="true"></span></div>
-	<div class="pm-tools">
+	<div class="pm-map-box"><div class="pm-map" tabindex="0"></div>${isReadOnly ? "" : `<span class="pm-crosshair" aria-hidden="true"></span>`}</div>
+	${isReadOnly ? readOnlyTools() : drawingTools()}
+</div>`;
+}
+
+function readOnlyTools(): string {
+	return `<div class="pm-tools">
+		${MEASURE_TYPES.map(typeTotal).join("")}
+		<span class="pm-gap"></span>
+		<button type="button" class="btn btn-default btn-sm pm-zoom-out" aria-label="${__("Zoom out")}">&minus;</button>
+		<button type="button" class="btn btn-default btn-sm pm-zoom-in" aria-label="${__("Zoom in")}">+</button>
+	</div>`;
+}
+
+function drawingTools(): string {
+	return `<div class="pm-tools">
 		${MEASURE_TYPES.map(typeButton).join("")}
 		<span class="pm-gap"></span>
 		<button type="button" class="btn btn-default btn-sm pm-pin">${__("Move pin")}</button>
@@ -146,8 +143,7 @@ function template(): string {
 		<button type="button" class="btn btn-default btn-sm pm-finish">${__("Finish")}</button>
 		<button type="button" class="btn btn-default btn-sm pm-delete">${__("Delete shape")}</button>
 	</div>
-	<p class="text-muted small pm-help">${__("Click the map to add points, or put the crosshair on a corner and press Add point. Click the first point, Finish or Enter to close a shape. Backspace undoes a point, Esc cancels. Click a shape's size to reshape, retype or delete it. Move pin, then move the map, then Done moves the pin.")}</p>
-</div>`;
+	<p class="text-muted small pm-help">${__("Click the map to add points, or put the crosshair on a corner and press Add point. Click the first point, Finish or Enter to close a shape. Backspace undoes a point, Esc cancels. Click a shape's size to reshape, retype or delete it. Move pin, then move the map, then Done moves the pin.")}</p>`;
 }
 
 frappe.provide("portal.lawn_measure");

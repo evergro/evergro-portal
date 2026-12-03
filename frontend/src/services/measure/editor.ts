@@ -1,4 +1,4 @@
-import { MEASURE_INK, MEASURE_PALETTE } from "./palette";
+import { MEASURE_INK, MEASURE_PALETTE, OUTLINE_INK } from "./palette";
 import { formatSquareMetres, getCentre, getDistance, getPathArea, getTotals, isClosable, MAXIMUM_POINTS, type LatLngLiteral, type MeasureShape, type MeasureTotals, type MeasureType } from "./shapes";
 
 // The drawing on the map, the same in the portal and on the Address form in Desk. It holds no UI of its own:
@@ -7,7 +7,10 @@ import { formatSquareMetres, getCentre, getDistance, getPathArea, getTotals, isC
 // not a finger onto a dot), and on a mouse a click adds one too. The first point, Finish or Enter closes the shape. Undo or Backspace
 // takes the last point off, Esc drops the shape being drawn. Tapping a shape's area label selects it, to drag its corners, retype or
 // delete it. Shapes never catch a tap meant for a new point, because paving often sits inside the grass.
-// The pin moves only after Move pin: it then follows the crosshair until Done.
+// The pin moves only after Move pin. With a mouse, the next click on the map is the new pin position. On touch the pin sits at the
+// centre of the map, the crosshair is hidden, and the pin follows the centre until Done.
+// While drawing, a dotted line runs from the last point to the cursor (mouse) or the crosshair (touch), and a second dotted line
+// from there back to the first point once there are three points, so the next edge and the closing edge are both visible.
 
 export type EditorState = {
   // The selected shape's type, else the type of the next shape
@@ -18,11 +21,17 @@ export type EditorState = {
   totals: MeasureTotals;
   hasPin: boolean;
   isPinMovable: boolean;
+  // The crosshair is for touch screens, and is hidden while the pin is being placed
+  isCrosshairShown: boolean;
 };
+
+// A shape shown for reference only (another Route Zone): faint, never clickable, with a text label
+export type MapOutline = { path: LatLngLiteral[]; label: string };
 
 export type EditorOptions = {
   centre: LatLngLiteral;
   shapes: MeasureShape[];
+  outlines?: MapOutline[];
   pin?: LatLngLiteral | null;
   isReadOnly?: boolean;
   // A click on the map adds a point. Off on touch screens, where Add point does it, so moving the map never adds a point.
@@ -32,7 +41,7 @@ export type EditorOptions = {
 };
 
 type DrawnShape = { type: MeasureType; polygon: any; label: any };
-type Drawing = { type: MeasureType; points: LatLngLiteral[]; line: any; guide: any; preview: any; vertices: any[]; label: any };
+type Drawing = { type: MeasureType; points: LatLngLiteral[]; line: any; guide: any; closingHint: any; preview: any; vertices: any[]; label: any };
 
 export class MeasureEditor {
   private map: any;
@@ -42,6 +51,8 @@ export class MeasureEditor {
   private selected: number | null = null;
   private drawType: MeasureType = "grass";
   private isPinMovable = false;
+  private pointer: LatLngLiteral | null = null;
+  private outlines: { polygon: any; label: any }[] = [];
   private Label: any;
 
   constructor(
@@ -53,11 +64,17 @@ export class MeasureEditor {
     // No Google controls at all (Street View, map type, zoom, camera): the screen around the map draws its own in the Evergro theme
     this.map = new maps.Map(element, { center: options.centre, zoom: 20, mapTypeId: "satellite", tilt: 0, disableDefaultUI: true, gestureHandling: "greedy", clickableIcons: false, keyboardShortcuts: false });
     if (options.pin) this.placePin(options.pin);
+    options.outlines?.forEach((outline) => this.addOutline(outline));
     options.shapes.forEach((shape) => this.addShape(shape.type, shape.path));
     if (!options.isReadOnly) this.map.addListener("click", (event: any) => this.tap(event.latLng.toJSON()));
     this.map.addListener("center_changed", () => this.followCentre());
+    if (!options.isReadOnly && this.isTapToAdd) this.map.addListener("mousemove", (event: any) => this.followPointer(event.latLng.toJSON()));
     this.fitShapes();
     this.redraw();
+  }
+
+  private get isTapToAdd(): boolean {
+    return this.options.isTapToAdd ?? true;
   }
 
   get isReadOnly(): boolean {
@@ -73,6 +90,7 @@ export class MeasureEditor {
       totals: getTotals(this.getShapes()),
       hasPin: Boolean(this.pin),
       isPinMovable: this.isPinMovable,
+      isCrosshairShown: !this.isTapToAdd && !this.isPinMovable,
     };
   }
 
@@ -90,6 +108,7 @@ export class MeasureEditor {
 
   // With a shape selected, retypes that shape only. Otherwise sets the type of the shape being drawn and of the next ones.
   setType(type: MeasureType) {
+    if (this.isReadOnly) return;
     if (this.selected !== null) this.shapes[this.selected].type = type;
     else {
       this.drawType = type;
@@ -110,13 +129,14 @@ export class MeasureEditor {
     this.map.setZoom(this.map.getZoom() + step);
   }
 
-  // Move pin: the pin jumps nowhere; the map comes to the pin, and the pin then follows the crosshair until Done
+  // Move pin. Mouse: the next click on the map is the new position. Touch: the pin sits at the centre of the map and follows
+  // it until Done.
   setPinMovable(isMovable: boolean) {
     if (this.isReadOnly || isMovable === this.isPinMovable) return;
     this.isPinMovable = isMovable;
-    if (isMovable && this.pin) this.map.panTo(this.getPin());
-    else if (isMovable) this.placePin(this.getCentre());
-    if (!isMovable && this.pin) this.options.onPinMoved?.(this.getPin()!);
+    if (isMovable && !this.isTapToAdd) this.placePin(this.getCentre());
+    if (!isMovable && this.pin && !this.isTapToAdd) this.options.onPinMoved?.(this.getPin()!);
+    this.updateGuides();
     this.emit();
   }
 
@@ -168,13 +188,24 @@ export class MeasureEditor {
     this.redraw();
   }
 
-  // Jumps to an address found by the search, and puts the pin there when the property has none yet.
-  // A pin already placed stays: moving it is deliberate (Move pin).
+  // Jumps to an address found by the search, close enough to draw, and puts the pin there when the property has none yet.
+  // A pin already placed stays: moving it is deliberate (Move pin). A read-only map only moves.
   goTo(location: LatLngLiteral, viewport: any | null) {
-    if (viewport) this.map.fitBounds(viewport);
-    else this.map.setCenter(location);
+    this.showPlace(location, viewport);
     if (!viewport || this.map.getZoom() < 19) this.map.setZoom(20);
     if (!this.isReadOnly && !this.pin) this.placePin(location, true);
+  }
+
+  // Shows a place found by the search at its own size, so a suburb fills the map (the zone map), but never closer than
+  // `maximumZoom`: a single building found by name would otherwise fill the screen. Never touches the pin.
+  showPlace(location: LatLngLiteral, viewport: any | null, maximumZoom = MAXIMUM_START_ZOOM) {
+    if (viewport) {
+      this.map.fitBounds(viewport);
+      this.maps.event.addListenerOnce(this.map, "idle", () => this.map.getZoom() > maximumZoom && this.map.setZoom(maximumZoom));
+    } else {
+      this.map.setCenter(location);
+      this.map.setZoom(maximumZoom);
+    }
   }
 
   // Desktop keys. Returns true when the key was used, so the caller can stop the browser's own action.
@@ -195,18 +226,32 @@ export class MeasureEditor {
       shape.polygon.setMap(null);
       shape.label.setMap(null);
     });
+    this.outlines.forEach((outline) => {
+      outline.polygon.setMap(null);
+      outline.label.setMap(null);
+    });
     this.pin?.setMap(null);
     this.maps.event.clearInstanceListeners(this.map);
   }
 
   private tap(point: LatLngLiteral) {
-    if (this.options.isTapToAdd ?? true) this.addPoint(point);
+    if (this.isPinMovable && this.isTapToAdd) {
+      this.placePin(point, true);
+      this.isPinMovable = false;
+      this.updateGuides();
+      this.emit();
+    } else if (this.isTapToAdd) this.addPoint(point);
     else if (this.selected !== null) this.select(null);
   }
 
   private followCentre() {
-    if (this.isPinMovable) this.pin?.setPosition(this.getCentre());
-    if (this.drawing) this.drawing.guide.setOptions({ path: this.getGuidePath(this.drawing) });
+    if (this.isPinMovable && !this.isTapToAdd) this.pin?.setPosition(this.getCentre());
+    this.updateGuides();
+  }
+
+  private followPointer(point: LatLngLiteral) {
+    this.pointer = point;
+    this.updateGuides();
   }
 
   // Close enough to the first corner, in metres: about 28 screen pixels at the current zoom
@@ -215,10 +260,19 @@ export class MeasureEditor {
     return metresPerPixel * 28;
   }
 
-  // Without tap-to-add, a thin line from the last corner to the crosshair shows where the next edge goes
-  private getGuidePath(drawing: Drawing): LatLngLiteral[] {
+  // Where the next corner would go: under the cursor with a mouse, at the crosshair on touch
+  private getAim(): LatLngLiteral | null {
+    return this.isTapToAdd ? this.pointer : this.getCentre();
+  }
+
+  // Dotted lines: last corner to the aim, and the aim back to the first corner once the shape could close
+  private updateGuides() {
+    const drawing = this.drawing;
+    if (!drawing) return;
+    const aim = this.isPinMovable ? null : this.getAim();
     const last = drawing.points[drawing.points.length - 1];
-    return this.options.isTapToAdd ?? true ? [] : last ? [last, this.getCentre()] : [];
+    drawing.guide.setOptions({ path: aim && last ? [last, aim] : [] });
+    drawing.closingHint.setOptions({ path: aim && isClosable(drawing.points) ? [aim, drawing.points[0]] : [] });
   }
 
   private placePin(position: LatLngLiteral, isMove = false) {
@@ -231,11 +285,19 @@ export class MeasureEditor {
     // A polygon made with a plain list keeps its own path, which getPath() returns (an MVCArray passed in breaks Google's code)
     const polygon = new this.maps.Polygon({ map: this.map, paths: [path], editable: false, clickable: false, ...getShapeStyle(type) });
     const shape: DrawnShape = { type, polygon, label: null };
-    shape.label = new this.Label(this.map, () => this.select(this.selected === this.shapes.indexOf(shape) ? null : this.shapes.indexOf(shape)));
+    // On a read-only map a label is not a button: there is nothing to select
+    shape.label = new this.Label(this.map, this.isReadOnly ? null : () => this.select(this.selected === this.shapes.indexOf(shape) ? null : this.shapes.indexOf(shape)));
     this.shapes.push(shape);
     // Only a selected shape is clickable; a click on it is a tap on the map
     polygon.addListener("click", (event: any) => this.tap(event.latLng.toJSON()));
     ["insert_at", "remove_at", "set_at"].forEach((name) => polygon.getPath().addListener(name, () => this.redraw()));
+  }
+
+  private addOutline({ path, label }: MapOutline) {
+    const polygon = new this.maps.Polygon({ map: this.map, paths: [path], clickable: false, zIndex: 0, strokeColor: OUTLINE_INK.stroke, strokeOpacity: OUTLINE_INK.strokeOpacity, strokeWeight: 1, fillColor: OUTLINE_INK.fill, fillOpacity: OUTLINE_INK.fillOpacity });
+    const note = new this.Label(this.map, null);
+    note.showNote(getCentre(path), label);
+    this.outlines.push({ polygon, label: note });
   }
 
   private startDrawing(): Drawing {
@@ -244,7 +306,8 @@ export class MeasureEditor {
       type: this.drawType,
       points: [],
       line: new this.maps.Polyline({ map: this.map, path: [], clickable: false, strokeColor: style.strokeColor, strokeWeight: 3 }),
-      guide: new this.maps.Polyline({ map: this.map, path: [], clickable: false, strokeColor: MEASURE_INK.vertex, strokeOpacity: 0.8, strokeWeight: 2 }),
+      guide: new this.maps.Polyline({ map: this.map, path: [], clickable: false, ...getDottedStyle(MEASURE_INK.vertex) }),
+      closingHint: new this.maps.Polyline({ map: this.map, path: [], clickable: false, ...getDottedStyle(MEASURE_INK.highlight) }),
       preview: new this.maps.Polygon({ map: this.map, paths: [[]], clickable: false, strokeOpacity: 0, fillColor: style.fillColor, fillOpacity: 0.25 }),
       vertices: [],
       label: new this.Label(this.map, null),
@@ -255,6 +318,7 @@ export class MeasureEditor {
     if (!this.drawing) return;
     this.drawing.line.setMap(null);
     this.drawing.guide.setMap(null);
+    this.drawing.closingHint.setMap(null);
     this.drawing.preview.setMap(null);
     this.drawing.vertices.forEach((vertex) => vertex.setMap(null));
     this.drawing.label.setMap(null);
@@ -274,8 +338,8 @@ export class MeasureEditor {
   private redrawDrawing(drawing: Drawing) {
     const style = getShapeStyle(drawing.type);
     drawing.line.setOptions({ path: drawing.points, strokeColor: style.strokeColor });
-    drawing.guide.setOptions({ path: this.getGuidePath(drawing) });
     drawing.preview.setOptions({ paths: [drawing.points], fillColor: style.fillColor });
+    this.updateGuides();
     drawing.vertices.forEach((vertex) => vertex.setMap(null));
     drawing.vertices = drawing.points.map((point, index) => this.makeVertex(point, index === 0 && isClosable(drawing.points), drawing.type));
     if (isClosable(drawing.points)) drawing.label.show(getCentre(drawing.points), formatSquareMetres(getPathArea(drawing.points)), drawing.type);
@@ -318,6 +382,12 @@ const getPath = (polygon: any): LatLngLiteral[] =>
     .getPath()
     .getArray()
     .map((point: any) => point.toJSON());
+
+// A dotted line: Google draws it as a row of short dashes along an invisible stroke
+const getDottedStyle = (color: string) => ({
+  strokeOpacity: 0,
+  icons: [{ icon: { path: "M 0,-1 0,1", strokeOpacity: 1, strokeColor: color, strokeWeight: 3, scale: 1 }, offset: "0", repeat: "10px" }],
+});
 
 const getShapeStyle = (type: MeasureType) => ({ fillColor: MEASURE_PALETTE[type].fill, fillOpacity: 0.45, strokeColor: MEASURE_PALETTE[type].stroke, strokeWeight: 2 });
 
@@ -363,6 +433,15 @@ function createLabelClass(maps: any) {
       this.element.textContent = text;
       this.element.style.borderLeft = `6px solid ${MEASURE_PALETTE[type].fill}`;
       this.element.style.outline = isSelected ? `3px solid ${MEASURE_INK.highlight}` : "none";
+      this.element.style.display = "block";
+      this.draw();
+    }
+
+    // A plain text label with no shape colour, for an outline
+    showNote(position: LatLngLiteral, text: string) {
+      this.position = position;
+      this.element.textContent = text;
+      this.element.style.opacity = "0.85";
       this.element.style.display = "block";
       this.draw();
     }

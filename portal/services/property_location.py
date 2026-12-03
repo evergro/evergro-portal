@@ -50,9 +50,17 @@ def set_location(address: str, latitude, longitude, shapes, customer: str) -> di
 	return properties.get_property(address, customer)
 
 
-def get_desk_map_key() -> str:
-	"""The same browser key, for staff on the Address form in Desk."""
+# Staff who use the maps in Desk: Address (Sales User) and Route Zone (Sales Manager writes it)
+DESK_MAP_ROLES = {"Sales User", "Sales Manager", "System Manager"}
+
+
+def assert_desk_map_user() -> None:
 	# only_for is skipped in tests, so the roles are checked here
-	if {"Sales User", "System Manager"}.isdisjoint(frappe.get_roles()):
+	if DESK_MAP_ROLES.isdisjoint(frappe.get_roles()):
 		raise frappe.PermissionError
+
+
+def get_desk_map_key() -> str:
+	"""The same browser key, for staff on the Address and Route Zone forms in Desk."""
+	assert_desk_map_user()
 	return get_map_config()["apiKey"]

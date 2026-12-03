@@ -44,7 +44,11 @@ app_license = "agpl-3.0"
 
 # include js in doctype views
 # Staff see the pin and the lawn outline on the Address form (spec 019, phase 3)
-doctype_js = {"Address": "public/js/address.js", "Subscription": "public/js/subscription.js"}
+doctype_js = {
+	"Address": "public/js/address.js",
+	"Quotation": "public/js/quotation.js",
+	"Subscription": "public/js/subscription.js",
+}
 doctype_list_js = {"Customer": "public/js/customer_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -167,6 +171,8 @@ fixtures = [
 					"Address-custom_lawn_map",
 					"Address-custom_route_zone",
 					"Subscription-custom_create_service_visits",
+					"Quotation-custom_subscription",
+					"Subscription Plan Detail-custom_first_invoice_discount_percent",
 					"Address-custom_property_section",
 					"Address-custom_property_column",
 					"Address-custom_lawn_map_section",
@@ -178,6 +184,12 @@ fixtures = [
 					"Company-custom_portal_section",
 					"Company-custom_portal_column",
 					"Company-custom_whatsapp",
+					"Campaign-custom_audience",
+					"Campaign-custom_terms",
+					"Campaign-custom_questions_section",
+					"Campaign-custom_questions",
+					"Campaign-custom_deals",
+					"Address-custom_beds_area",
 					"Campaign-custom_offer_section",
 					"Campaign-custom_slug",
 					"Campaign-custom_start_date",
@@ -190,7 +202,6 @@ fixtures = [
 					"Campaign-custom_reward_section",
 					"Campaign-custom_reward_type",
 					"Campaign-custom_reward_value",
-					"Campaign-custom_reward_customer_group",
 					"Campaign-custom_reward_column",
 					"Campaign-custom_referral_percent",
 					"Campaign-custom_referral_cap",
@@ -232,6 +243,7 @@ scheduler_events = {
 		"portal.services.referrals.sync_discounts",
 		"portal.services.quote_follow_up.assign_follow_ups",
 		"portal.services.visit_schedule.create_visits",
+		"portal.services.once_off_order.invoice_due_orders",
 	]
 }
 # scheduler_events = {
@@ -353,11 +365,23 @@ doc_events["User"]["validate"] = "portal.routing.validate_user"
 # A newly saved card becomes the customer's one card (spec 009, Decisions 1 and 2)
 doc_events["Paystack Customer Authorization"] = {"on_update": "portal.services.payments.keep_one_card"}
 # Every plan says how often the crew comes, for the visit budget and the portal's frequency (spec 008)
+# A campaign's questions and deals are checked when staff save it (spec 025)
+doc_events["Campaign"] = {
+	"validate": ["portal.services.offers.set_slug", "portal.services.offer_flow.validate_campaign"]
+}
 doc_events["Subscription Plan"] = {"validate": "portal.services.visit_budget.validate_visits_per_month"}
-doc_events["Sales Invoice"] = {"before_validate": "portal.services.billing_day.apply_billing_day"}
+# The billing day first, then the first invoice's line discounts from the offer (spec 029 Decision 8)
+doc_events["Sales Invoice"] = {
+	"before_validate": [
+		"portal.services.billing_day.apply_billing_day",
+		"portal.services.first_invoice_discount.apply_discounts",
+	],
+	"after_insert": "portal.services.first_invoice_discount.clear_discounts",
+}
 # The drawn shapes give the lawn and paving areas, and the lawn area gives the band (spec 019)
 doc_events["Address"] = {
 	"validate": [
+		"portal.services.lawn_shapes.assert_measure_unlocked",
 		"portal.services.lawn_shapes.set_areas_from_shapes",
 		"portal.services.area_pricing.set_area_band",
 		"portal.services.route_zones.set_address_zone",
@@ -369,4 +393,10 @@ doc_events["Lead"]["autoname"] = "portal.services.naming.name_lead"
 doc_events["CRM Lead"] = {"autoname": "portal.services.naming.name_crm_lead"}
 doc_events["Address"]["autoname"] = "portal.services.naming.name_address"
 # A picture of the front of the property, refreshed when its location changes (spec 023)
-doc_events["Address"]["on_update"] = "portal.services.front_image.queue_front_image"
+doc_events["Address"]["on_update"] = [
+	"portal.services.front_image.queue_front_image",
+	# A new, unchecked drawing asks staff to verify it (spec 028)
+	"portal.services.drawing_check.ask_to_check",
+	# A sign-up's price is checked against the verified drawing (spec 029)
+	"portal.services.verified_price.check_verified_price",
+]

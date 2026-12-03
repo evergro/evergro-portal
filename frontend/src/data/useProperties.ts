@@ -46,9 +46,17 @@ export function useSetPropertyLocation() {
       ? {
           resourceFetcher: async (params: { property_id: string; latitude: number; longitude: number; shapes: MeasureShape[] }) => {
             const totals = getTotals(params.shapes);
-            return { ...(await getProperty(params.property_id))!, latitude: params.latitude, longitude: params.longitude, lawnShapes: params.shapes, lawnArea: totals.grass || null, pavingArea: totals.paving || null };
+            return { ...(await getProperty(params.property_id))!, latitude: params.latitude, longitude: params.longitude, lawnShapes: params.shapes, lawnArea: totals.grass || null, pavingArea: totals.paving || null, bedsArea: totals.beds || null };
           },
         }
       : {}),
+  });
+}
+
+// Start this plan (spec 028): the server prices it again and refuses without a card (NoSavedCard)
+export function useStartPropertyPlan() {
+  return createResource<Property>({
+    url: `${config.apiPath}.start_property_plan`,
+    method: "POST",
   });
 }

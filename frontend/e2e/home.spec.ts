@@ -76,13 +76,13 @@ function seed(name: string) {
 test.describe('the getting started checklist', () => {
   test.afterAll(() => seed('make_old_member'))
 
-  test('a new customer sees four items and saving notification settings ticks the second', async ({ page }) => {
+  test('a new customer sees the guide and saving notification settings ticks its item', async ({ page }) => {
     seed('make_new_member')
     await login(page, customer)
     await page.goto('/portal')
     const checklist = page.getByTestId('checklist')
     await expect(checklist).toBeVisible()
-    await expect(checklist.getByRole('link')).toHaveCount(4)
+    await expect(checklist.getByRole('link')).toHaveCount(7)
     await expect(page.getByTestId('checklist-account')).toHaveAttribute('data-done', 'true')
     await expect(page.getByTestId('checklist-contact')).toHaveAttribute('data-done', 'false')
 
@@ -97,7 +97,7 @@ test.describe('the getting started checklist', () => {
     await expect(page.getByTestId('checklist-card')).toHaveAttribute('data-done', 'false')
   })
 
-  test('the checklist can be dismissed and a customer of 60 days does not see it', async ({ page }) => {
+  test('the guide can be closed and stays closed for that person on any device', async ({ page }) => {
     seed('make_new_member')
     await login(page, customer)
     await page.goto('/portal')
@@ -106,7 +106,6 @@ test.describe('the getting started checklist', () => {
     await page.reload()
     await expect(page.getByTestId('checklist')).toHaveCount(0)
     await page.evaluate(() => localStorage.clear())
-    seed('make_old_member')
     await page.reload()
     await expect(page.getByTestId('greeting')).toBeVisible()
     await expect(page.getByTestId('checklist')).toHaveCount(0)

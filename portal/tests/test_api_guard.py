@@ -19,6 +19,7 @@ OWNERSHIP_TESTED = {
 	"get_property",
 	"update_access_notes",
 	"set_property_location",
+	"start_property_plan",
 }
 RECORD_ARGUMENTS = {"name", "id", "customer", "invoice"}
 

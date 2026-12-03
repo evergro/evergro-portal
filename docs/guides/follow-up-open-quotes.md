@@ -9,19 +9,23 @@ When a quote is still Open 3, 7 and 14 days after its date, the customer gets a 
 - The default outgoing Email Account is the address replies should reach.
 - The quotation has a **Contact Email**. Without one the customer gets no email, but the agent still gets the ToDo.
 
-## 2. Choose the agent
+## 2. Who phones
+
+Each ToDo goes to the person the Quotation is **assigned** to in Desk. When nobody is assigned, it goes to the agent who **made** the Quotation (its owner). Nothing to set up for that.
+
+The setting **Quote follow-up agent** is only the fallback, for a quote that has neither, such as one made from the portal:
 
 1. Open **Evergro Portal Settings** in Desk.
-2. In **Quotes**, set **Quote follow-up agent** to the user who phones customers.
+2. In **Quotes**, set **Quote follow-up agent** to the user who phones those customers.
 3. Save.
 
 <img src="../images/guides/portal-settings-desk-light.webp" alt="Evergro Portal Settings in Desk in four sections of two columns: Profile and properties, Payments, Referrals, and Lawns and quotes with Largest lawn 5000 and an empty Quote follow-up agent with its help text Gets a ToDo to phone the customer when a quote is still Open 3, 7 and 14 days after its date">
 
-> **Warning:** With no agent set, no ToDo is made and an Error Log called "Quote follow-up has no agent" appears on each day a quote is due. The emails still go out.
+> **Warning:** With no assignee, no owner agent and no fallback agent, no ToDo is made and an Error Log called "Quote follow-up has no agent" appears on each day a quote is due. The emails still go out.
 
 ## 3. What happens
 
-Every day Frappe checks the three Notifications **Quote Follow-up Day 3**, **Day 7** and **Day 14**. A quote gets an email only while it is submitted and its status is Open. Once it is Ordered, Lost or Expired it gets nothing more. The same day the portal's daily job adds a ToDo for the agent, once for each quote and day. Staff change the wording or switch a day off by editing its Notification: Desk > **Notification**, search for `Quote Follow-up`.
+Every day Frappe checks the three Notifications **Quote Follow-up Day 3**, **Day 7** and **Day 14**. A quote gets an email only while it is submitted, its status is Open and no subscription was made from it (its **Subscription** field is empty, see [Quote from a verified property](quote-from-a-verified-property.md)). Once it is Ordered, Lost or Expired it gets nothing more. The same day the portal's daily job adds a ToDo for the agent, once for each quote and day. Staff change the wording or switch a day off by editing its Notification: Desk > **Notification**, search for `Quote Follow-up`.
 
 <img src="../images/guides/quote-follow-up-notifications-desk-light.webp" alt="The Notification list in Desk filtered to Quote Follow-up, showing three enabled notifications sent Days After, with the subjects Your Evergro quote, Any questions about quote, and Your Evergro quote again">
 
@@ -31,5 +35,5 @@ The agent finds the calls in their **ToDo** list (Desk > **ToDo**, or the bell).
 
 ## 4. Related pages
 
-- [Spec 020](../../specs/020-quote-follow-up.md)
+- [Spec 020](../../specs/done/020-quote-follow-up.md)
 - [Get help from the office](get-help.md)

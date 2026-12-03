@@ -19,7 +19,7 @@ A customer is a `Website User` with the `Customer` role, linked to one ERPNext `
 - After login, customers go to `/portal` and staff go to `/app`.
 - The portal screens and their URLs, from the design mockup. They show sample data. Each screen gets real data in its own spec.
 
-> **Note:** A logged-in customer who opens `/` lands in the portal, not on the landing page. [Spec 001](../../specs/001-login-landing-and-root-routing.md) changes this.
+> **Note:** A logged-in customer who opens `/` lands in the portal, not on the landing page. [Spec 001](../../specs/done/001-login-landing-and-root-routing.md) changes this.
 
 ## Related pages
 

@@ -1,7 +1,7 @@
 ---
 title: API methods
 ---
-Every method the Vue app calls. Customer methods live in `portal.api.portal` and need a logged-in customer. The full planned list is the method map in [spec 003](../../specs/003-customer-api-and-security.md).
+Every method the Vue app calls. Customer methods live in `portal.api.portal` and need a logged-in customer. The full planned list is the method map in [spec 003](../../specs/done/003-customer-api-and-security.md).
 
 ## Rules every method follows
 
@@ -183,6 +183,18 @@ Returns one property for **Property Details**, the same `Property` as in the lis
 ```ts
 const property = useProperty(() => route.params.id);
 ```
+
+`Property.offer` is **Your price** (spec 028): `null` while a plan runs on the property and in the list; else `{isVerified, packages, fortnightlyPackages, recommendationId, addOns, startDates, hasCard}`. An unverified drawing has `isVerified: false` and no packages. Prices come from `pricing.get_selling_rate` (Standard Selling, the item's stock unit, valid today).
+
+### start_property_plan
+
+`portal.api.portal.start_property_plan(property_id, package, frequency, add_ons, start_date)`
+
+Starts the chosen package on one of the customer's verified properties with no running plan, and returns the `Property` with its plan. POST. The price is worked out again on the server. Someone else's property gives `DoesNotExistError`; no active card with `recurring_consent` gives `NoSavedCard` (the screen opens **Active Card** with `?return=`); a day that is not one of `offer.startDates`, a once-off add-on, an unverified drawing or a second start is refused.
+
+### Desk methods for staff (spec 028)
+
+In `portal.api.staff`, for Sales User, Sales Manager and System Manager; each also checks the record's own permission. `get_property_prices(address, frequency)` (GET), `make_customer_from_lead(address)` (POST), `make_quotation(address, package, frequency, add_ons)` (POST, returns the Draft Quotation), `get_start_dates(quotation)` (GET) and `start_subscription(quotation, start_date)` (POST, also needs Subscription create, returns `{subscription, onceOff}`). See [Quote from a verified property](../guides/quote-from-a-verified-property.md).
 
 ### get_map_config
 
@@ -411,6 +423,20 @@ Called by the `/refer/<code>` page. POST, open to guests because the page is pub
 
 The same two numbers for guests on the promo pages. GET, open to guests because the pages are public, limited to 30 calls a minute for each IP address. It returns only `phone` and `whatsapp`.
 
+### get_open_days (guest)
+
+`portal.api.promo.get_open_days(slug, latitude, longitude)`
+
+The first visit days a visitor may choose on the details step of an offer (spec 029). POST, open to guests, limited to 30 calls a minute for each IP address. It returns five `OpenDay` rows, `{date, weekday}`: the pin's Route Zone's next open day at least `first_visit_lead_days` from today, then the four after it. A pin outside every zone, or an offer that has ended, gets an error.
+
+### start_subscription (guest)
+
+`portal.api.promo.start_subscription(slug, details, selection)`
+
+Signs a visitor up from an offer (spec 029). POST, open to guests because the offer is public, limited to 3 calls in 5 minutes for each IP address. `details` holds `name`, `phone`, `email`, `address`, `suburb`, `city`, `postal_code`, `consent`, `password` and an optional `birthday`; `selection` holds `answers`, `shapes`, `pin`, `package`, `frequency`, `add_ons`, `terms_version` and `start_date` (one of `get_open_days`, else the first). The server works the price out again from the shapes, then makes in one transaction the CRM Lead (or reuses it) with its notes, the Address, the Customer, the Contact, the User (Website User, role Customer, the visitor's password, no welcome email), the Portal User row, the Subscription, the billing day and the terms comment. Any error undoes all of it. Only then it logs the new user in.
+
+Response: `OfferSignUp` in `frontend/src/types/index.ts`: `redirect` (the card page, `/portal/account/payments/card?first=1`), `firstVisit`, `packageName`, `frequency`, `perMonth` and `onceOff`. A known email, a phone on a customer's contact, or a lead already converted all get one message: "We could not create an account with this email. If you already have one, please log in." A weak password, a pin outside the zones, a size we quote by hand, an add-on with no price or a day that is not open are refused with a plain message. A logged-in person is refused.
+
 ## Rollout (staff)
 
 Both methods need the `System Manager` role and take `customers` as a JSON list of customer names.
@@ -426,6 +452,26 @@ POST. Gives each customer a login and one invite email. Returns a list of `{cust
 `portal.api.rollout.get_rollout_status(customers)`
 
 GET. The rows of the Portal Rollout report for those customers: `customer`, `customer_name`, `mobile_no`, `email`, `is_subscriber`, `upcoming_visits`, `next_visit`, `has_card`, `status`. It never returns the card code.
+
+## Maps in Desk (staff)
+
+Both need the `Sales User`, `Sales Manager` or `System Manager` role; a customer or a guest gets a permission error.
+
+### get_desk_map_key
+
+`portal.api.portal.get_desk_map_key()`
+
+GET. The Google Maps browser key for the Address and Route Zone maps.
+
+### get_route_zone_outlines
+
+`portal.api.portal.get_route_zone_outlines()`
+
+GET. Every active Route Zone with a boundary, by name: a list of `{name, weekday, boundary}`, where `boundary` is the list of `{lat, lng}` corners. The Route Zone map draws them faint under the zone being edited (spec 030).
+
+```js
+frappe.call({ method: "portal.api.portal.get_route_zone_outlines", type: "GET" })
+```
 
 ## Other methods today
 

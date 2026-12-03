@@ -48,16 +48,19 @@ export interface HomeData {
   // A rescheduled or skipped visit to tell the customer about, or null
   notice: Visit | null;
   checklist: HomeChecklist;
-  // Made in the last 14 days and the checklist is not complete
-  isNewMember: boolean;
+  // Something is still to do and the customer has not closed the guide (remembered for that person)
+  isGuideShown: boolean;
 }
 
 // What the customer has set up, true when done
 export interface HomeChecklist {
   account: boolean;
+  profile: boolean;
+  property: boolean;
   contact: boolean;
   accessNotes: boolean;
   card: boolean;
+  billingDay: boolean;
 }
 
 export type PlanStatus = "Trialling" | "Active" | "Past Due Date" | "Unpaid";
@@ -84,16 +87,33 @@ export interface Property {
   lawnArea: number | null;
   areaBand: string | null;
   pavingArea: number | null;
+  bedsArea: number | null;
   // Every shape drawn, so a change starts from them and staff can check them
   lawnShapes: MeasureShape[];
   // Staff checked the measurement. The customer then sees it read only and the server refuses a change
   isLawnVerified: boolean;
   // The lawn is priced by size band (Evergro Portal Settings), so the band means something to the customer
   isBandPricing: boolean;
+  // Your price (spec 028): null while a plan runs, and in the list; only one property's page has it
+  offer: PropertyOffer | null;
+}
+
+// The packages priced from the verified drawing, and what Start this plan needs
+export interface PropertyOffer {
+  isVerified: boolean;
+  packages: OfferPackage[];
+  fortnightlyPackages: OfferPackage[];
+  recommendationId: string | null;
+  // Only monthly add-ons: a once-off one is booked by phone
+  addOns: OfferAddOn[];
+  // The zone's next open days (ISO dates). Empty: the property is in no zone yet
+  startDates: string[];
+  // A card with consent to charge it every month (spec 009); without one, the card page opens first
+  hasCard: boolean;
 }
 
 export interface MeasureShape {
-  type: "grass" | "paving";
+  type: "grass" | "paving" | "beds";
   path: LatLng[];
 }
 
@@ -293,14 +313,124 @@ export interface MemberPromo {
 }
 
 // A Campaign's public offer page (spec 024). An unknown or ended offer has only slug and isActive.
+export interface OfferPackage {
+  name: string;
+  summary: string;
+}
+
 export interface Offer {
   slug: string;
   isActive: boolean;
+  // For existing clients: a guest sees only this, and is asked to log in
+  isMembersOnly?: boolean;
   name?: string;
   headline?: string;
   offerText?: string;
   heroImage?: string | null;
   callToAction?: string;
+  // The campaign's full terms as safe HTML, and a short hash that names this wording
+  terms?: string;
+  termsVersion?: string | null;
   rewardLabel?: string | null;
   endsOn?: string | null;
+}
+
+// A Campaign's own questions and the priced packages of a measured property (spec 025)
+export interface OfferAnswer {
+  key: string;
+  label: string;
+  // A friendly line shown after the visitor picks this answer
+  reply: string;
+}
+export interface OfferQuestion {
+  key: string;
+  title: string;
+  why: string;
+  // A short human line before the question, and an image beside it on desktop
+  leadIn: string;
+  image: string | null;
+  answers: OfferAnswer[];
+}
+export interface OfferFlow {
+  offer: Offer;
+  questions: OfferQuestion[];
+}
+export interface OfferPackage {
+  id: string;
+  name: string;
+  tagline: string;
+  frequency: "Weekly" | "Fortnightly";
+  visitsPerMonth: number;
+  includes: string[];
+  // One line for each slice item the areas reach, with its m² and amount: what an invoice shows
+  lines: { item: string; label: string; measure: string; quantity: number; rate: number; amount: number }[];
+  // The total of each measured area, an area of 0 was not drawn
+  measures: { measure: string; label: string; area: number; perVisit: number }[];
+  perVisit: number | null;
+  perMonth: number | null;
+  monthlyExtra: number;
+  // The flat monthly item for this lawn's size (GreenCare small, medium or large), the quote's line
+  monthlyExtraItem: string | null;
+  isQuote: boolean;
+}
+export interface OfferAddOn {
+  id: string;
+  name: string;
+  description: string;
+  // A Month item is paid every month; any other unit buys it once (the clean-up). At most one of the two is set
+  perMonth: number | null;
+  onceOff: number | null;
+  ratePerSquareMetre: number | null;
+  isSuggested: boolean;
+}
+export interface OfferDeal {
+  type: string;
+  label: string;
+  value: number | null;
+  item: string | null;
+  couponCode: string | null;
+  package: string | null;
+}
+export interface OfferRecommendation {
+  packageId: string | null;
+  reasons: string[];
+}
+export interface OfferQuote {
+  outcome: "priced" | "quote" | "waitlist";
+  weekday?: string;
+  frequency?: "Weekly" | "Fortnightly";
+  areas?: Record<string, number>;
+  packages: OfferPackage[];
+  // The one package we recommend and why, in the visitor's own words (spec 026)
+  recommendation?: OfferRecommendation;
+  upsells?: { greenCarePerMonth: number | null; greenCarePackages: string[]; weeklyPerMonth: Record<string, number | null> };
+  addOns: OfferAddOn[];
+  deals: OfferDeal[];
+}
+
+// A first visit day the visitor may choose on the details step: the zone's next open days (spec 029)
+export interface OpenDay {
+  date: string;
+  weekday: string;
+}
+
+// What a sign-up from an offer made, for the card page and the success screen (spec 029)
+export interface OfferSignUp {
+  redirect: string;
+  firstVisit: string;
+  packageName: string;
+  frequency: "Weekly" | "Fortnightly";
+  perMonth: number;
+  onceOff: string[];
+}
+
+// An offer for existing clients, shown once as a popup on Home (spec 025)
+export interface MemberOffer {
+  id: string;
+  name: string;
+  headline: string;
+  offerText: string;
+  rewardLabel: string | null;
+  callToAction: string;
+  deals: string[];
 }

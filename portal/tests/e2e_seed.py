@@ -22,6 +22,7 @@ import frappe
 from frappe.utils import add_days, add_months, get_first_day, getdate, nowdate
 from frappe.utils.password import update_password
 
+from portal.services import lawn_shapes
 from portal.tests.utils import make_user
 from portal.tests.visit_utils import (
 	make_address,
@@ -434,6 +435,8 @@ def make_new_member(customer: str = "") -> None:
 	for address in linked:
 		frappe.db.set_value("Address", address, "custom_access_notes", "")
 	frappe.db.set_value("Customer", customer, "creation", frappe.utils.now())
+	frappe.db.delete("DefaultValue", {"defkey": "portal_home_guide_dismissed"})
+	frappe.clear_cache()
 	frappe.db.commit()
 
 
@@ -499,6 +502,8 @@ def seed_lawn(customer: str = "") -> None:
 		"parent",
 		order_by="creation asc",
 	)
+	# Unlocked first: the verified lock refuses a new drawing in the same save that unticks it
+	frappe.db.set_value("Address", address, "custom_lawn_verified", 0)
 	doc = frappe.get_doc("Address", address)
 	# A lawn of about 120 m² around the pin: 12 m by 10 m
 	north, east = 0.000108, 0.000100
@@ -528,6 +533,8 @@ def seed_measure_demo(
 	"""The demo property with two grass shapes and a paving shape, for the measuring screenshots (spec 019, phase 4).
 	`shapes` is a JSON list of [type, north, east, height, width] in metres from the pin; empty draws nothing."""
 	address = get_demo_address()
+	# Unlocked first, as in seed_lawn: a verified drawing cannot change in a save
+	frappe.db.set_value("Address", address, "custom_lawn_verified", 0)
 	doc = frappe.get_doc("Address", address)
 	doc.custom_latitude, doc.custom_longitude = latitude, longitude
 	doc.custom_lawn_shapes = (
@@ -555,6 +562,153 @@ def make_rectangle(latitude, longitude, kind, north, east, height, width) -> dic
 			{"lat": south, "lng": east_edge},
 		],
 	}
+
+
+MAP_ADDRESS_TITLES = {1: "E2E Verified Lawn", 0: "E2E Unverified Lawn"}
+
+
+def seed_verified_address() -> str:
+	"""A verified Address with a drawing, for the read-only map in Desk (spec 030). Returns its name."""
+	return make_map_address(verified=1)
+
+
+def seed_map_addresses() -> dict:
+	"""A verified and an unverified Address with a drawing, for the every-map search test (spec 030)."""
+	return {"verified": make_map_address(verified=1), "unverified": make_map_address(verified=0)}
+
+
+def make_map_address(verified: int) -> str:
+	"""An Address at the demo park with grass and paving, linked to no customer, so no portal test sees it."""
+	title = MAP_ADDRESS_TITLES[verified]
+	name = frappe.db.get_value("Address", {"address_title": title})
+	if not name:
+		name = (
+			frappe.get_doc(
+				{
+					"doctype": "Address",
+					"address_title": title,
+					"address_type": "Other",
+					"address_line1": "Zoo Lake Park",
+					"city": "Johannesburg",
+					"country": "South Africa",
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
+	latitude, longitude = DEMO_PARK
+	shapes = [
+		make_rectangle(latitude, longitude, *row)
+		for row in (("grass", -6, -8, 12, 10), ("paving", -6, 4, 6, 5))
+	]
+	totals = lawn_shapes.get_totals(shapes)
+	# Straight to the database: the verified lock refuses a changed drawing on save, which is what the test checks
+	frappe.db.set_value(
+		"Address",
+		name,
+		{
+			"custom_latitude": latitude,
+			"custom_longitude": longitude,
+			"custom_lawn_shapes": json.dumps(shapes),
+			"custom_lawn_area": totals["grass"],
+			"custom_paving_area": totals["paving"],
+			"custom_lawn_verified": verified,
+		},
+	)
+	frappe.db.commit()
+	return name
+
+
+# The worked example of spec 025 at the demo park: 700 m² of lawn, 150 m² of paving and 80 m² of beds
+PRICE_DEMO_SHAPES = (("grass", -14, -20, 25, 28), ("paving", 12, -20, 10, 15), ("beds", 12, -4, 8, 10))
+
+
+def seed_property_price(verified: int = 1) -> str:
+	"""The demo customer's second property (no plan) drawn at the park inside the Demo Tuesday zone, for Your price,
+	Make quotation and Start this plan (spec 028). Its subscriptions from an earlier run are deleted. Returns it."""
+	address = get_second_address(CUSTOMER)
+	for subscription in frappe.get_all("Subscription", {"custom_service_address": address}, pluck="name"):
+		frappe.db.delete("Service Visit", {"subscription": subscription})
+		frappe.delete_doc("Subscription", subscription, force=True)
+	latitude, longitude = DEMO_PARK
+	shapes = [make_rectangle(latitude, longitude, *row) for row in PRICE_DEMO_SHAPES]
+	totals = lawn_shapes.get_totals(shapes)
+	frappe.db.set_value(
+		"Address",
+		address,
+		{
+			"custom_latitude": latitude,
+			"custom_longitude": longitude,
+			"custom_lawn_shapes": json.dumps(shapes),
+			"custom_lawn_area": totals["grass"],
+			"custom_paving_area": totals["paving"],
+			"custom_beds_area": totals["beds"],
+			"custom_lawn_verified": verified,
+			"custom_route_zone": "Demo Tuesday zone"
+			if frappe.db.exists("Route Zone", "Demo Tuesday zone")
+			else None,
+		},
+	)
+	frappe.db.commit()
+	return address
+
+
+def clear_property_price() -> None:
+	"""The second property back to no drawing and no plan, as the properties tests expect it."""
+	address = seed_property_price(verified=0)
+	frappe.db.set_value(
+		"Address",
+		address,
+		{
+			"custom_lawn_shapes": None,
+			"custom_lawn_area": 0,
+			"custom_paving_area": 0,
+			"custom_beds_area": 0,
+			"custom_latitude": 0,
+			"custom_longitude": 0,
+			"custom_route_zone": None,
+		},
+	)
+	frappe.db.commit()
+
+
+def set_plan_card(consent: int = 1) -> None:
+	"""The demo customer's saved card, with or without consent to charge it monthly, for Start this plan (spec 028)."""
+	from portal.tests.payment_utils import make_card
+
+	if not frappe.db.exists("Paystack Customer Authorization", {"customer": CUSTOMER, "active": 1}):
+		make_card(CUSTOMER, "4242", default=1)
+	frappe.db.set_value(
+		"Paystack Customer Authorization", {"customer": CUSTOMER, "active": 1}, "recurring_consent", consent
+	)
+	frappe.db.commit()
+
+
+# Two small zones in Bloemfontein, far from every demo pin, so no offer or property test lands in them (spec 030)
+MAP_ZONES = (
+	("E2E map zone A", "Tuesday", -29.1200, 0.0025),
+	("E2E map zone B", "Thursday", -29.1225, 0.0004),
+)
+
+
+def seed_zone_map() -> list[str]:
+	"""Two neighbouring active zones for the zone map test. Safe to run again: it resets their boundaries."""
+	names = []
+	for name, weekday, north, height in MAP_ZONES:
+		boundary = [
+			{"lat": north, "lng": 26.2100},
+			{"lat": north, "lng": 26.2130},
+			{"lat": north - height, "lng": 26.2130},
+			{"lat": north - height, "lng": 26.2100},
+		]
+		if not frappe.db.exists("Route Zone", name):
+			frappe.get_doc({"doctype": "Route Zone", "zone_name": name, "weekday": weekday}).insert()
+		frappe.db.set_value(
+			"Route Zone", name, {"boundary": json.dumps(boundary), "is_active": 1, "weekday": weekday}
+		)
+		names.append(name)
+	frappe.db.commit()
+	return names
 
 
 def get_demo_address(customer: str = "") -> str:
@@ -721,6 +875,7 @@ def seed_offer():
 		"custom_offer_text": "Sign up before the end of the month.",
 		"custom_reward_type": "Discount %",
 		"custom_reward_value": 15,
+		"custom_terms": "<h3>Who this is for</h3><p>Terms for the e2e offer.</p>",
 		"custom_start_date": None,
 		"custom_end_date": add_days(nowdate(), 30),
 	}
@@ -729,3 +884,154 @@ def seed_offer():
 	doc.update({"campaign_name": "E2E offer", "naming_series": "SAL-CAM-.YYYY.-", **values})
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
+
+
+def seed_hero_offer():
+	"""A second running offer with a hero image, and the standard page (spec 025). Safe to run twice."""
+	from portal.services import offer_catalogue
+
+	seed_offer()
+	offer_catalogue.seed_standard_prices()
+	name = frappe.db.get_value("Campaign", {"custom_slug": "e2e-hero-offer"})
+	doc = frappe.get_doc("Campaign", name) if name else frappe.new_doc("Campaign")
+	doc.update(
+		{
+			"campaign_name": "E2E hero offer",
+			"naming_series": "SAL-CAM-.YYYY.-",
+			"custom_slug": "e2e-hero-offer",
+			"custom_headline": "Your first cut is on us",
+			"custom_offer_text": "Sign up before the end of the month.",
+			"custom_reward_type": "Discount %",
+			"custom_reward_value": 15,
+			"custom_hero_image": "/files/e2e-hero.jpg",
+			"custom_terms": "<h3>Who this is for</h3><p>Terms for the hero offer.</p>",
+		}
+	)
+	doc.save(ignore_permissions=True)
+	seed_members_offer()
+	frappe.db.commit()
+
+
+def seed_members_offer():
+	"""A running offer for existing clients, which a guest sees only as Log in (spec 025)."""
+	name = frappe.db.get_value("Campaign", {"custom_slug": "e2e-members-offer"})
+	doc = frappe.get_doc("Campaign", name) if name else frappe.new_doc("Campaign")
+	doc.update(
+		{
+			"campaign_name": "E2E members offer",
+			"naming_series": "SAL-CAM-.YYYY.-",
+			"custom_slug": "e2e-members-offer",
+			"custom_audience": "Existing clients",
+			"custom_headline": "For our customers",
+		}
+	)
+	doc.save(ignore_permissions=True)
+
+
+def seed_offer_flow():
+	"""The e2e-offer campaign with questions, the notes' rates and a Route Zone round -26.205, 28.005 (spec 025)."""
+	from portal.services import offer_catalogue
+	from portal.tests.test_route_zones import SQUARE
+
+	seed_offer()
+	offer_catalogue.seed()
+	if not frappe.db.exists("Route Zone", "E2E offer zone"):
+		frappe.get_doc(
+			{
+				"doctype": "Route Zone",
+				"zone_name": "E2E offer zone",
+				"weekday": "Tuesday",
+				"is_active": 1,
+				"boundary": json.dumps(SQUARE),
+			}
+		).insert(ignore_permissions=True)
+	campaign = frappe.get_doc("Campaign", frappe.db.get_value("Campaign", {"custom_slug": "e2e-offer"}))
+	if not campaign.custom_questions:
+		for key, question, answers in (
+			(
+				"goal",
+				"What do you want most?",
+				[("tidy", "Suggest package", "PKG-ESSENTIAL"), ("green", "Suggest package", "PKG-PREMIUM")],
+			),
+			(
+				"dog",
+				"Do you have a dog?",
+				[("yes", "Add add-on", "SRV-POOP-SCOOP-ADDON"), ("no", "Nothing", "")],
+			),
+		):
+			for answer, effect, value in answers:
+				campaign.append(
+					"custom_questions",
+					{
+						"question_key": key,
+						"question": question,
+						"answer_key": answer,
+						"answer_label": answer.title(),
+						"effect": effect,
+						"effect_value": value,
+					},
+				)
+		campaign.save(ignore_permissions=True)
+	seed_conversation_offer()
+	frappe.db.commit()
+
+
+def seed_conversation_offer():
+	"""/offer/e2e-conversation with the seeded conversation and no terms (spec 026). Safe to run twice."""
+	from portal.services import offer_questions
+
+	name = frappe.db.get_value("Campaign", {"custom_slug": "e2e-conversation"})
+	doc = frappe.get_doc("Campaign", name) if name else frappe.new_doc("Campaign")
+	doc.update(
+		{
+			"campaign_name": "E2E conversation",
+			"naming_series": "SAL-CAM-.YYYY.-",
+			"custom_slug": "e2e-conversation",
+			"custom_headline": "Your lawn, priced",
+			"custom_end_date": add_days(nowdate(), 30),
+		}
+	)
+	doc.set("custom_questions", offer_questions.get_rows())
+	doc.save(ignore_permissions=True)
+
+
+SIGN_UP_EMAILS = "e2e-signup-%@example.com"
+
+
+def get_spring_special_slug() -> str:
+	"""The Spring special's secret address on this site, made by seed_offer_flow's zone and the catalogue (spec 029)."""
+	seed_offer_flow()
+	from portal.services import offer_subscription
+
+	offer_subscription.seed_plans()
+	return frappe.db.get_value("Campaign", "Spring special", "custom_slug")
+
+
+def clear_offer_sign_ups() -> None:
+	"""Everything an e2e sign-up made (spec 029): the customers of the e2e-signup logins and their records."""
+	users = frappe.get_all("User", {"name": ["like", SIGN_UP_EMAILS]}, pluck="name")
+	customers = frappe.get_all("Portal User", {"user": ["in", users or [""]]}, pluck="parent")
+	for customer in customers:
+		delete_customer_records(customer)
+	for user in users:
+		frappe.delete_doc("User", user, force=True, ignore_permissions=True)
+	for lead in frappe.get_all("CRM Lead", {"email": ["like", SIGN_UP_EMAILS]}, pluck="name"):
+		frappe.delete_doc("CRM Lead", lead, force=True, ignore_permissions=True)
+	# The sign-up allows 3 calls in 5 minutes from one address; the tests run from this machine
+	frappe.cache.delete(frappe.cache.make_key("rl:portal.api.promo.start_subscription:127.0.0.1"))
+	frappe.db.commit()
+
+
+def delete_customer_records(customer: str) -> None:
+	for subscription in frappe.get_all("Subscription", {"party": customer}, pluck="name"):
+		delete_visit_names(frappe.get_all("Service Visit", {"subscription": subscription}, pluck="name"))
+		frappe.delete_doc("Subscription", subscription, force=True, ignore_permissions=True)
+	for doctype in ("Address", "Contact"):
+		names = frappe.get_all(
+			"Dynamic Link",
+			{"parenttype": doctype, "link_doctype": "Customer", "link_name": customer},
+			pluck="parent",
+		)
+		for name in names:
+			frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
+	frappe.delete_doc("Customer", customer, force=True, ignore_permissions=True)

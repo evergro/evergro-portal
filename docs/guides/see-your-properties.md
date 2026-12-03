@@ -40,6 +40,21 @@ On a phone each property is a card with:
 
 A property without a plan says **No plan on this property**, with a **Contact us** link to Support. To change a plan, contact us.
 
+### Your price
+
+When Evergro has checked the drawing of a property with no plan, the property shows **Your price** in place of the plan: the three packages priced from your grass, paving and beds, the one we recommend first. **Every week** and **Every 2 weeks** switch the prices. No VAT is added. While the drawing waits to be checked, the property says "We check your drawing within a working day, then show your price here."
+
+<img src="../images/guides/property-price-phone-light.webp" alt="Your price on a phone: Every week selected over Every 2 weeks, then Standard marked Recommended at R1 916 a month with 4 visits a month and a yellow Start this plan button, then Essential at R1 740 and Premium at R2 456, each with Start this plan">
+
+1. Select **Start this plan** on a package.
+2. Tick any add-ons. The month's total changes as you tick.
+3. Choose the day of the first visit: the next four days the crew works in your area. Your first invoice is made on that day and paid with your card.
+4. Select **Start on …**. The property now shows your plan, and the visits show on your Schedule.
+
+<img src="../images/guides/property-start-plan-phone-light.webp" alt="The Start your plan sheet on a phone: Standard, every week, four add-ons with Weekly Dog Poop Scoop ticked at R250 a month, the first visit days Tuesday 8, 15, 22 and 29 December with the 8th chosen, Each month R2 166, and the button Start on Tuesday 8 December">
+
+Without a saved card you agreed we may charge every month, the button says **Add a card first**: it opens **Active Card**, and after the card check you come back to your property. A once-off clean-up is booked with us by phone.
+
 <img src="../images/guides/property-phone-light.webp" alt="Property Details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, the last visit date, Your plans with Weekly Lawn Care R800 and Monthly Garden Care R600 both Active, the Access notes card with an Edit button, and the Lawn and paving card with the tiles Grass 120 m² and Paving Not measured yet, and a Change button">
 
 <img src="../images/guides/property-laptop-light.webp" alt="Property Details on a laptop: the lawn photo across the top, 24 Jacaranda Lane over Johannesburg, Your plans on the left with both plans Active, and on the right the Access notes card and the Lawn and paving card with the tiles Grass 120 m² and Paving Not measured yet">
@@ -64,11 +79,11 @@ On a laptop the keys work too: **Enter** finishes a shape, **Backspace** takes t
 
 <img src="../images/guides/measure-laptop-light.webp" alt="Measuring full screen on a laptop: the address search at the top right, two grass shapes and a paving shape on the satellite map, and a floating toolbar with the Grass and Paving totals, Undo, Finish, Delete, the keys Enter, Backspace and Esc, and Save">
 
-Once staff have checked the measurement it is locked. The card says **Verified by Evergro** and **View** opens the map read only with "Verified by Evergro. Contact us to change it."
+Once staff have checked the measurement it is locked. The card says **Verified by Evergro** and **View** opens the map read only with "Verified by Evergro. Contact us to change it." The address search still moves the map, so you can look around; it never changes the drawing.
 
-<img src="../images/guides/measure-verified-phone-light.webp" alt="A verified measurement on a phone: the shapes on the satellite map with their areas, the Grass and Paving totals, and the note Verified by Evergro. Contact us to change it.">
+<img src="../images/guides/measure-verified-phone-light.webp" alt="A verified measurement on a phone: Your measurement with the address search, the shapes on the satellite map with their areas, the Grass and Paving totals, and the note Verified by Evergro. Contact us to change it.">
 
-> **Note:** If the map does not load, the screen says **The map could not load. Please try again.** If Google refuses the site's key it says **The map is not available right now. Please contact us.**, and the browser console names the Google Cloud setting to check (the key's website restrictions, and Maps JavaScript API, Places API (New) and Geocoding API).
+> **Note:** If the map does not load, the screen says **The map could not load. Please try again.** If Google refuses the site's key it says **The map is not available right now. Please contact us.**, and the browser console names the Google Cloud setting to check (the key's website restrictions, and Maps JavaScript API, Places API (New) and Geocoding API). When only the search is refused, the map still works and the search says **Search is not available right now**: move the map by hand.
 
 More than the limit in **Evergro Portal Settings** (**Largest lawn**, 5,000 m² to start) of grass or of paving is refused.
 

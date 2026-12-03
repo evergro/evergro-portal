@@ -115,9 +115,11 @@ def serialize_property(
 	lawn_area: float | None = None,
 	area_band: str | None = None,
 	paving_area: float | None = None,
+	beds_area: float | None = None,
 	lawn_shapes: str | list | None = None,
 	is_lawn_verified: bool | int = False,
 	is_band_pricing: bool = False,
+	offer: dict | None = None,
 ) -> dict:
 	return {
 		"id": id,
@@ -131,12 +133,14 @@ def serialize_property(
 		"lawnArea": lawn_area or None,
 		"areaBand": area_band or None,
 		"pavingArea": paving_area or None,
+		"bedsArea": beds_area or None,
 		"lawnShapes": (
 			json.loads(lawn_shapes) if isinstance(lawn_shapes, str) and lawn_shapes else lawn_shapes
 		)
 		or [],
 		"isLawnVerified": bool(is_lawn_verified),
 		"isBandPricing": is_band_pricing,
+		"offer": offer,
 	}
 
 

@@ -15,7 +15,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Paystack Customer Authorization` | The one card (fields in spec 009) | Read, update through `frappe_paystack` |
 | `Email Template` `Portal Invite`, `Report` `Portal Rollout`, `Service Visit`, `Portal User` | The staff rollout (spec 017): the invite wording (fixture), the report of who can use the portal, and the invite that adds a `Portal User` row. The report reads `Paystack Customer Authorization.customer` and `active` only, never the card code | Staff with System Manager |
 | `Paystack Payment Log` | Payment page reference | Created by `frappe_paystack` |
-| `Lead`, `Lead Source` | Quote requests and waitlist from the promo flow | Create (guest, rate limited) |
+| `CRM Lead`, `CRM Lead Source`, `CRM Lead Status`, `FCRM Note` (Frappe CRM) | Offer, referral, quote and waitlist requests (specs 010, 025, 027): source `Offer page` or `Referral`, status `Waitlist` for a pin outside every zone (spec 027), the story and consent in notes | Create (guest, rate limited) |
 | `Company` | Support phone (`phone_no`) and WhatsApp (`custom_whatsapp`) of the default company | Read |
 | `Sales Order` | A once-off promo service, delivered and charged on the day of service | Create (spec 013) |
 | `Coupon Code` | Campaign discount tracking | Read |
@@ -33,12 +33,10 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Evergro Portal Settings` | Single | Largest profile picture (spec 007), longest access notes (spec 008), discount for each friend, most discount and the standard visit item group (spec 010), billing day change interval (spec 016), largest lawn (spec 019, `max_lawn_area`, 5000), the pricing method and the per m² rates (spec 019 Phase 6). Spec 020 adds `quote_follow_up_agent` (Link User, no default): who gets the ToDo to phone a customer about an Open quote. (`Portal Settings` already exists in Frappe, so this name is different. Frappe's own `max_file_size` is 25 MB, too big for a picture. Support numbers live on `Company`, spec 012) | 007, 008, 010, 016 |
 | `Lawn Area Band` | Normal, with child `Lawn Area Band Plan` | A range of lawn sizes in m² and the Subscription Plan for each frequency. No standard doctype holds a size range. The price stays on the standard Subscription Plan | 019 |
 | `Route Zone` | Normal | An area on the map worked on one weekday, with an optional crew (`Employee Group`) and a capacity per day. `Territory` sits on the Customer, and one customer's properties can be in different zones; the owner's diagram names it (route zone) | 021 |
-| `Promo Campaign` | Normal | Campaign copy, dates, discount and the link to a `Coupon Code` | 013 |
-| `Service Area` | Normal | Which addresses are priced automatically, quoted by hand, or waitlisted | 013 |
-| `Service Bundle` | Normal | A named bundle with what it includes | 013 |
-| `Service Bundle Include` | Child of Service Bundle | One included service per row | 013 |
-| `Service Bundle Price` | Child of Service Bundle | Tier to `Item` link. The price itself is read from `Item Price` | 013 |
-| `Promo Plan` | Normal | The ordered plan ladder the recommender picks from | 013 |
+| `Area Rate Slice` | Child of Evergro Portal Settings (`area_rates`) | The limits of a size slice (its rate is the Item Price of its item in Standard Selling, valid today), or a flat monthly price slice for a size range. `Item Price` has one rate per item and `Pricing Rule` slabs price the whole quantity at the slab rate, so neither gives tax-bracket slices | 025 |
+| `Campaign Question` | Child of Campaign (`custom_questions`) | One row for each answer option of a question (also the optional line before it, an image beside it on desktop, the reply after an answer and the reason shown on the plan), with its effect on package, add-on, frequency or measuring. Campaign has no questions. Frappe has no child of a child, so options share the table | 025 |
+| `Campaign Deal` | Child of Campaign (`custom_deals`) | Answer-driven deals (free add-on, percent off, coupon). Campaign has only the reward fields of spec 024 | 025 |
+| ~~`Promo Campaign`~~ | Not built | Replaced by the standard Campaign (spec 025) | 013 |
 
 ### Service Visit
 
@@ -88,23 +86,41 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 `zone_name` (Data, unique, the name), `weekday` (Select Monday to Saturday, required), `is_active` (Check, 1), `crew` (Link Employee Group), `capacity_per_day` (Int, 0 = no limit), `boundary` (JSON, hidden, the polygon `[{lat, lng}]`, checked like a lawn shape), `boundary_map` (HTML, the Desk map). Permissions: System Manager and Sales Manager write, Sales User read. Spec 021 also adds `Evergro Portal Settings.service_visit_weeks_ahead` (Int, 4).
 
-### Promo Campaign
+### Area Rate Slice, Campaign Question, Campaign Deal (spec 025)
 
-`slug` (unique), `campaign_name`, `headline`, `highlight`, `tagline`, `terms`, `badges` (Small Text, one per line), `discount_percent`, `hero_image` (Attach Image), `banner_title`, `banner_text`, `coupon_code` (Link Coupon Code), `valid_from`, `valid_to`, `max_new_customers`, `is_active`.
+`Area Rate Slice` rows sit in `Evergro Portal Settings.area_rates`: `item` (Link Item), `measure` (Lawn, Paving, Garden beds, Hedge), `from_area`, `to_area` (0 = no limit) and `is_flat_monthly_price`. It has no rate: the rate is the Item Price of the item in `Standard Selling` valid today (spec 025 Decision 27). Settings also gets `fortnightly_uplift_percent` (Percent, 0) and a third `pricing_method`, `Sliced per m²`. `Campaign Question` rows hold `question_key`, `question`, `why`, `lead_in`, `image`, `answer_key`, `answer_label`, `answer_reply`, `reason`, `effect` (Nothing, Suggest package, Add add-on, Set frequency) and `effect_value`. Spec 026 removes `answer_hint` and the effect `Ask to measure` (the drawing decides what is measured). `Campaign Deal` rows hold `deal_type`, `label`, `value`, `item`, `coupon_code`, `package` and `requires_answer`. The items, the three Product Bundles and the item groups `Offer Packages` and `Offer Add-ons` are records, seeded by a patch.
 
-### Service Area
+## Planned by specs 026 to 040 (2026-12-02)
 
-`area_name`, `keywords` (Small Text, one per line, matched against the typed address), `pricing_mode` (`Automatic`, `Manual quote`), `is_active`. An address that matches no area is waitlisted.
+Not built yet. Each has its reason and the standard doctypes considered in its spec's **Doctypes** table.
 
-### Service Bundle and Promo Plan
-
-`Service Bundle`: `bundle_name`, `tagline`, `includes` (child, `text`), `prices` (child: `tier` Select `Essential`, `Standard`, `Complete`, and `item` Link Item). `Promo Plan`: `plan_name`, `tagline`, `cadence` (`Weekly`, `Fortnightly`), `bundle` (Link Service Bundle), `includes_fertiliser` (Check), `sort_order` (Int).
+| Doctype | Field or record | Type | Why no standard one works | Spec |
+| :--- | :--- | :--- | :--- | :--- |
+| `CRM Lead Status` | Record `Waitlist` (type On Hold) | Record | A status, not a tag: CRM filters and groups by status | 027 |
+| `Address` | Linked to a `CRM Lead` through the standard `links` table | Record link | CRM Lead has no address or pin fields | 027 |
+| `Report` | **Waitlist by area**, **Properties by zone** | Script Reports | Reports, not fields | 027, 034 |
+| `Item`, `Item Price`, `UOM` | `CHG-CALLOUT` at R0.01 a unit (built); UOM `Month` for the monthly add-ons (built) | Records | The minimum call-out top-up as an invoice line priced by the list, in whole cents; a Month unit says an add-on's price is a month's | 028 |
+| `Subscription Plan` | One per priced item and frequency, Based On Price List (built, patch `seed_offer_subscription_plans`) | Records | Plans never hold money | 028 |
+| `Quotation` | `custom_subscription` | Link Subscription, read only, allow on submit | The follow-up Notifications read only the Quotation, and must stop once a subscription came from it (a condition cannot query, decisions #58). Built | 028 |
+| `Evergro Portal Settings` | `first_visit_lead_days` (built) | Int, 2 | Days staff have to verify a drawing before a first visit | 028 |
+| `Subscription Plan Detail` | `custom_first_invoice_discount_percent` (built) | Percent | Rewards and deals on the first invoice: the subscription's own discount is owned by the referral sync, and Pricing Rules and coupons skip subscription invoices | 029 |
+| `Customer Group` | `Residential` when missing (built by 028's Make customer) | Record | Production's group for homes; dev lacks it | 028, 029 |
+| `Item Group` | `Maintenance Services` when missing; the lawn slices, `SVC-PAVE` and `MAT-WASTE` move into it | Records | The standard visit group for referral discounts | 032 |
+| `Campaign` | **Refer a friend** | Record | The referral offer | 032 |
+| `Workspace`, `Module Onboarding`, `Onboarding Step` | **Evergro**, **Evergro setup** and eleven steps | Records | Standard onboarding | 031 |
+| `Email Template` | **Visit day change** | Fixture | The notice of a new visit day | 034 |
+| `Evergro Portal Settings` | `zone_change_notice_days` | Int, 7 | How far ahead a day change starts | 034 |
+| `Quotation Item` | `custom_is_optional` | Check | ERPNext's alternative items mean "instead of", not "as well as" | 035 |
+| `Evergro Portal Settings` | `quote_deposit_percent`, `quote_approval_limit` | Percent 50, Currency 5000 | No standard setting holds a deposit or an approval limit | 035 |
+| `Workflow`, `Role` | **Quotation approval**, **Founder** | Fixtures | Founder approval above the limit | 035 |
+| `Customer Notification Setting` | `channel` option `Push` | Select option | A channel is a row already | 036 |
+| `Company` | `custom_google_place_id` | Data | The review link is not an API place ID | 039 |
 
 ## Notifications (fixtures)
 
 | Notification | Why | Spec |
 | :--- | :--- | :--- |
-| `Quote Follow-up Day 3`, `Day 7`, `Day 14` | Standard ERPNext Notifications on `Quotation`, event Days After `transaction_date`, only while the status is Open. They email the customer the quote PDF. Shipped from the portal, the only app installed for customer-facing ERPNext behaviour | 020 |
+| `Quote Follow-up Day 3`, `Day 7`, `Day 14` | Standard ERPNext Notifications on `Quotation`, event Days After `transaction_date`, only while the status is Open and no subscription was made from the quote (`not doc.custom_subscription`, spec 028). They email the customer the quote PDF. Shipped from the portal, the only app installed for customer-facing ERPNext behaviour | 020 |
 
 ## Property setters (fixtures)
 
@@ -128,6 +144,9 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Address` | `custom_area_band` | Link Lawn Area Band, read only | The band the area falls in, so the price lookup and reports do not recompute it | 019 |
 | `Address` | `custom_lawn_verified` | Check | **Verified by staff**: staff checked the pin and the shapes. It locks the measurement for the customer: the portal shows it read only and `set_property_location` refuses a change. Staff still edit in Desk and a Desk save keeps it (owner review 2, 2026-12-01; it used to be cleared by a customer save). No standard field records this check | 019 |
 | `Address` | `custom_lawn_map` | HTML | Where the Desk form draws the measuring map (the portal's drawing engine). Holds no data | 019 |
+| `Address` | `custom_beds_area` | Float, read only | All the garden beds drawn, in m². Standard and Premium are priced per m² of beds. Worked out from the shapes on save; locked by **Verified by staff** | 025 |
+| `Campaign` | `custom_audience` | Select | **Audience**: New clients (public offer flow) or Existing clients (a popup on Home). Campaign has no audience field | 025 |
+| `Campaign` | `custom_questions_section`, `custom_questions`, `custom_deals` | Section, Table, Table | **Questions and deals** on the Campaign form | 025 |
 | `Subscription` | `custom_service_address` | Link Address | Ties a plan to one property | 008 |
 | `Subscription` | `custom_create_service_visits` | Check, default 0 | **Create service visits**: the daily job makes this plan's Service Visits on the zone's weekday. No standard field turns visit making on | 021 |
 | `Address` | `custom_route_zone` | Link Route Zone | The zone the property is in. Set by hand, or filled from the pin on save when empty. Address has no zone or territory field | 021 |
@@ -136,7 +155,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 | `Campaign` | `custom_start_date`, `custom_end_date` | Date | When the offer runs. Campaign has only email schedules, no dates | 024 |
 | `Campaign` | `custom_headline`, `custom_offer_text`, `custom_hero_image`, `custom_call_to_action` | Data, Small Text, Attach Image, Data | The landing page content. Campaign has only a description, which stays for staff | 024 |
 | `Campaign` | `custom_reward_section`, `custom_reward_column` | Section and Column Break | **Reward** on the Campaign form | 024 |
-| `Campaign` | `custom_reward_type`, `custom_reward_value`, `custom_reward_customer_group` | Select, Float, Link Customer Group | The offer's reward (Discount %, Fixed price, Customer group, Free first cut) and its value. Campaign has no fields for these | 024 |
+| `Campaign` | `custom_reward_type`, `custom_reward_value` | Select, Float | The offer's reward (Discount %, Fixed price, Free first cut, Referral discount) and its value. Campaign has no fields for these | 024 |
 | `Campaign` | `custom_referral_percent`, `custom_referral_cap` | Percent | The referral discount per active friend and its cap for this campaign. Campaign has no fields for these; Evergro Portal Settings keeps the defaults | 024 |
 | `Subscription Plan` | `custom_visits_per_month` | Int, required, at least 1 | Gives the frequency customers see and the budgeted hours | 006, 008 |
 | `Item` | `custom_target_hourly_rate` | Currency | Target revenue for each man-hour for that service | 006 |

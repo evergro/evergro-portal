@@ -81,7 +81,7 @@ function onKey(event: KeyboardEvent) {
 }
 
 function onKeyRejected() {
-  error.value = "The map is not available right now. Please contact us.";
+  error.value = "The map is not working right now. Please try again later, or contact us and we will measure your lawn for you.";
   isLoading.value = false;
 }
 
@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
         <AppIcon name="close" :size="22" />
       </router-link>
       <h1 class="min-w-0 flex-1 truncate text-base font-extrabold text-primary md:flex-none md:text-lg">{{ isVerified ? "Your measurement" : "Measure your lawn" }}</h1>
-      <div v-if="!isVerified" class="order-last w-full md:order-none md:ml-auto md:max-w-md">
+      <div class="order-last w-full md:order-none md:ml-auto md:max-w-md">
         <PlaceSearchBox :search="search" @found="goTo" />
       </div>
     </header>
@@ -112,7 +112,7 @@ onBeforeUnmount(() => {
       <div ref="mapElement" data-testid="measure-map" class="absolute inset-0 bg-primary-soft" />
       <template v-if="state && !isVerified">
         <!-- The crosshair: the spot Add point uses. It never takes a tap. -->
-        <div class="pointer-events-none absolute top-1/2 left-1/2 z-[1] size-11 -translate-x-1/2 -translate-y-1/2" data-testid="measure-crosshair" aria-hidden="true">
+        <div v-if="state.isCrosshairShown" class="pointer-events-none absolute top-1/2 left-1/2 z-[1] size-11 -translate-x-1/2 -translate-y-1/2" data-testid="measure-crosshair" aria-hidden="true">
           <span class="absolute inset-0 rounded-full border-[3px] border-white shadow-[0_0_0_1.5px_rgb(7_59_36/0.55),inset_0_0_0_1.5px_rgb(7_59_36/0.55)]" />
           <span class="absolute top-1/2 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_0_2px_rgb(7_59_36/0.8)]" />
         </div>

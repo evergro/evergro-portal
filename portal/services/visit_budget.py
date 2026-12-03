@@ -3,6 +3,9 @@ from erpnext.accounts.doctype.subscription_plan.subscription_plan import get_pla
 from frappe import _
 from frappe.utils import flt, to_timedelta
 
+from portal.services import pricing
+from portal.services.offer_pricing import PACKAGE_GROUP
+
 ITEM_RATE_FIELD = "custom_target_hourly_rate"
 COMPANY_RATE_FIELD = "custom_default_target_hourly_rate"
 VISITS_FIELD = "custom_visits_per_month"
@@ -16,6 +19,18 @@ def validate_visits_per_month(plan, method=None) -> None:
 				VISITS_FIELD, plan.name
 			)
 		)
+
+
+def get_package_plan(rows: list):
+	"""The plan of an offer package (spec 028 Decision 12), if the subscription has one."""
+	return next(
+		(
+			plan
+			for _row, plan in rows
+			if frappe.db.get_value("Item", plan.item, "item_group") == PACKAGE_GROUP
+		),
+		None,
+	)
 
 
 class VisitBudget:
@@ -56,6 +71,11 @@ class VisitBudget:
 				_("Subscription {0} is not for customer {1}.").format(visit.subscription, visit.customer)
 			)
 		rows = [(row, frappe.get_doc("Subscription Plan", row.plan)) for row in subscription.plans]
+		package = get_package_plan(rows)
+		if package and visit.service in (None, "", package.item):
+			# A package's visit earns every line billed at its frequency; GreenCare (once a month) is not this visit
+			visit.service = package.item
+			return [(row, plan) for row, plan in rows if plan.get(VISITS_FIELD) == package.get(VISITS_FIELD)]
 		if not visit.service and len({plan.item for _row, plan in rows}) == 1:
 			visit.service = rows[0][1].item
 		matching = [(row, plan) for row, plan in rows if plan.item == visit.service]
@@ -82,7 +102,9 @@ class VisitBudget:
 		if plan.price_determination == "Monthly Rate":
 			rate = flt(plan.cost)
 		else:
-			rate = flt(get_plan_rate(plan.name, row.qty, self.visit.customer))
+			rate = pricing.get_plan_rate(plan.name, self.visit.scheduled_date)
+			if rate is None:
+				rate = flt(get_plan_rate(plan.name, row.qty, self.visit.customer))
 		return rate * flt(row.qty) / visits_per_month
 
 	def get_target_rate(self) -> float:

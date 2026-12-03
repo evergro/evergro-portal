@@ -1,0 +1,107 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 19:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "question_key",
+  "question",
+  "why",
+  "lead_in",
+  "image",
+  "answer_key",
+  "answer_label",
+  "answer_reply",
+  "effect",
+  "effect_value",
+  "reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "question_key",
+   "fieldtype": "Data",
+   "label": "Question key",
+   "in_list_view": 1,
+   "reqd": 1,
+   "description": "A short word that stays the same, for example dog."
+  },
+  {
+   "fieldname": "question",
+   "fieldtype": "Data",
+   "label": "Question",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "why",
+   "fieldtype": "Small Text",
+   "label": "Why we ask"
+  },
+  {
+   "fieldname": "answer_key",
+   "fieldtype": "Data",
+   "label": "Answer key",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "answer_label",
+   "fieldtype": "Data",
+   "label": "Answer",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "effect",
+   "fieldtype": "Select",
+   "label": "Effect",
+   "in_list_view": 1,
+   "options": "Nothing\nSuggest package\nAdd add-on\nSet frequency",
+   "default": "Nothing",
+   "reqd": 1
+  },
+  {
+   "fieldname": "effect_value",
+   "fieldtype": "Data",
+   "label": "Effect value",
+   "in_list_view": 1,
+   "description": "Suggest package or Add add-on: the item code. Set frequency: Weekly or Fortnightly."
+  },
+  {
+   "fieldname": "lead_in",
+   "fieldtype": "Data",
+   "label": "Line before the question",
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "image",
+   "fieldtype": "Attach Image",
+   "label": "Image beside the question (desktop)",
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "answer_reply",
+   "fieldtype": "Data",
+   "label": "Reply after this answer",
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Data",
+   "label": "Why we suggest it (shown on the plan)",
+   "in_list_view": 0
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-02 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Campaign Question",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

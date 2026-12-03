@@ -144,14 +144,18 @@ portal/
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── pay-an-invoice.md
+│   │   ├── price-packages-and-offer-questions.md
+│   │   ├── quote-from-a-verified-property.md
 │   │   ├── refer-a-friend.md
 │   │   ├── run-a-campaign-offer.md
 │   │   ├── see-and-download-your-invoices.md
+│   │   ├── see-the-waitlist.md
 │   │   ├── see-whats-next-on-home.md
 │   │   ├── see-your-properties.md
 │   │   ├── see-your-visits.md
 │   │   ├── set-up-a-property.md
 │   │   ├── set-up-route-zones.md
+│   │   ├── sign-up-from-an-offer.md
 │   │   ├── switch-customer.md
 │   │   ├── update-your-card.md
 │   │   ├── update-your-profile.md
@@ -162,8 +166,10 @@ portal/
 │   │       ├── account-menu-laptop-light.webp
 │   │       ├── account-menu-phone-light.webp
 │   │       ├── account-phone-light.webp
+│   │       ├── address-make-quotation-desk-light.webp
 │   │       ├── address-measure-desk-light.webp
 │   │       ├── address-property-desk-light.webp
+│   │       ├── address-verified-map-desk-light.webp
 │   │       ├── area-pricing-settings-desk-light.webp
 │   │       ├── billing-date-phone-light.webp
 │   │       ├── billing-date-picker-phone-light.webp
@@ -198,9 +204,60 @@ portal/
 │   │       ├── not-linked-phone-light.webp
 │   │       ├── notifications-email-phone-light.webp
 │   │       ├── notifications-phone-light.webp
-│   │       ├── offer-ended-phone-light.webp
+│   │       ├── offer-address-desktop-dark.webp
+│   │       ├── offer-address-desktop-light.webp
+│   │       ├── offer-address-phone-dark.webp
+│   │       ├── offer-address-phone-light.webp
+│   │       ├── offer-details-phone-dark.webp
+│   │       ├── offer-details-phone-light.webp
+│   │       ├── offer-hero-laptop-dark.webp
+│   │       ├── offer-hero-laptop-light.webp
+│   │       ├── offer-hero-phone-dark.webp
+│   │       ├── offer-hero-phone-light.webp
+│   │       ├── offer-hero-phone-small-dark.webp
+│   │       ├── offer-hero-phone-small-light.webp
+│   │       ├── offer-hero-tablet-dark.webp
+│   │       ├── offer-hero-tablet-light.webp
+│   │       ├── offer-landing-laptop-dark.webp
+│   │       ├── offer-landing-laptop-light.webp
+│   │       ├── offer-landing-phone-dark.webp
+│   │       ├── offer-landing-phone-light.webp
+│   │       ├── offer-landing-phone-small-dark.webp
+│   │       ├── offer-landing-phone-small-light.webp
+│   │       ├── offer-landing-tablet-dark.webp
+│   │       ├── offer-landing-tablet-light.webp
 │   │       ├── offer-laptop-light.webp
+│   │       ├── offer-members-laptop-dark.webp
+│   │       ├── offer-members-laptop-light.webp
+│   │       ├── offer-members-phone-dark.webp
+│   │       ├── offer-members-phone-light.webp
+│   │       ├── offer-members-phone-small-dark.webp
+│   │       ├── offer-members-phone-small-light.webp
+│   │       ├── offer-members-tablet-dark.webp
+│   │       ├── offer-members-tablet-light.webp
 │   │       ├── offer-phone-light.webp
+│   │       ├── offer-plan-recommended-laptop-dark.webp
+│   │       ├── offer-plan-recommended-laptop-light.webp
+│   │       ├── offer-plan-recommended-phone-dark.webp
+│   │       ├── offer-plan-recommended-phone-light.webp
+│   │       ├── offer-question-desktop-dark.webp
+│   │       ├── offer-question-desktop-light.webp
+│   │       ├── offer-question-phone-dark.webp
+│   │       ├── offer-question-phone-light.webp
+│   │       ├── offer-standard-laptop-dark.webp
+│   │       ├── offer-standard-laptop-light.webp
+│   │       ├── offer-standard-phone-dark.webp
+│   │       ├── offer-standard-phone-light.webp
+│   │       ├── offer-standard-phone-small-dark.webp
+│   │       ├── offer-standard-phone-small-light.webp
+│   │       ├── offer-standard-tablet-dark.webp
+│   │       ├── offer-standard-tablet-light.webp
+│   │       ├── offer-success-phone-dark.webp
+│   │       ├── offer-success-phone-light.webp
+│   │       ├── offer-waitlist-phone-dark.webp
+│   │       ├── offer-waitlist-phone-light.webp
+│   │       ├── offer-working-out-phone-dark.webp
+│   │       ├── offer-working-out-phone-light.webp
 │   │       ├── password-phone-light.webp
 │   │       ├── portal-rollout-report-light.webp
 │   │       ├── portal-settings-desk-light.webp
@@ -213,6 +270,9 @@ portal/
 │   │       ├── property-laptop-light.webp
 │   │       ├── property-notes-phone-light.webp
 │   │       ├── property-phone-light.webp
+│   │       ├── property-price-phone-light.webp
+│   │       ├── property-start-plan-phone-light.webp
+│   │       ├── quotation-start-subscription-desk-light.webp
 │   │       ├── quote-follow-up-notifications-desk-light.webp
 │   │       ├── quote-follow-up-todo-desk-light.webp
 │   │       ├── refer-friend-laptop-light.webp
@@ -222,6 +282,7 @@ portal/
 │   │       ├── refer-phone-light.webp
 │   │       ├── refer-share-fallback-laptop-light.webp
 │   │       ├── route-zone-desk-light.webp
+│   │       ├── route-zone-search-desk-light.webp
 │   │       ├── schedule-calendar-phone-light.webp
 │   │       ├── schedule-laptop-light.webp
 │   │       ├── schedule-list-phone-light.webp
@@ -234,7 +295,8 @@ portal/
 │   │       ├── switch-customer-phone-light.webp
 │   │       ├── transactions-laptop-light.webp
 │   │       ├── transactions-phone-light.webp
-│   │       └── visit-phone-light.webp
+│   │       ├── visit-phone-light.webp
+│   │       └── waitlist-by-area-report-light.webp
 │   ├── introduction/
 │   │   ├── how-it-works.md
 │   │   └── what-is-the-portal.md
@@ -247,12 +309,15 @@ portal/
 │   │   └── extensions.json
 │   ├── e2e/
 │   │   ├── access.spec.ts
+│   │   ├── address-verified-map.spec.ts
 │   │   ├── billing-day.spec.ts
 │   │   ├── customers.spec.ts
 │   │   ├── dialog-no-shift.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-measure.spec.ts
 │   │   ├── docs-screenshots-notifications.spec.ts
+│   │   ├── docs-screenshots-offer-landing.spec.ts
+│   │   ├── docs-screenshots-offer.spec.ts
 │   │   ├── docs-screenshots-owner-review.spec.ts
 │   │   ├── docs-screenshots-payments.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
@@ -265,15 +330,22 @@ portal/
 │   │   ├── foundation.spec.ts
 │   │   ├── helpers.ts
 │   │   ├── home.spec.ts
+│   │   ├── maps-have-search.spec.ts
 │   │   ├── notifications.spec.ts
+│   │   ├── offer-flow.spec.ts
+│   │   ├── offer-sign-up.spec.ts
+│   │   ├── offer-waitlist.spec.ts
 │   │   ├── offer.spec.ts
 │   │   ├── payments.spec.ts
+│   │   ├── pixels.ts
 │   │   ├── profile.spec.ts
 │   │   ├── properties.spec.ts
 │   │   ├── property-location.spec.ts
+│   │   ├── property-price.spec.ts
 │   │   ├── refer-friend.spec.ts
 │   │   ├── refer.spec.ts
 │   │   ├── root.spec.ts
+│   │   ├── route-zone-map.spec.ts
 │   │   ├── schedule.spec.ts
 │   │   ├── session.spec.ts
 │   │   ├── shell.spec.ts
@@ -283,6 +355,7 @@ portal/
 │   ├── src/
 │   │   ├── assets/
 │   │   │   ├── logo-icon.svg
+│   │   │   ├── logo-wordmark-black.png
 │   │   │   └── logo-wordmark-white.png
 │   │   ├── components/
 │   │   │   ├── AccountMenu.vue
@@ -295,6 +368,8 @@ portal/
 │   │   │   ├── BeforeAfter.test.ts
 │   │   │   ├── BeforeAfter.vue
 │   │   │   ├── BottomTabBar.vue
+│   │   │   ├── brandLogo.test.ts
+│   │   │   ├── BrandLogo.vue
 │   │   │   ├── ConfirmDialog.vue
 │   │   │   ├── CustomerLine.vue
 │   │   │   ├── CustomerSelect.vue
@@ -325,10 +400,13 @@ portal/
 │   │   │   ├── useGoogleMaps.ts
 │   │   │   ├── useHome.test.ts
 │   │   │   ├── useHome.ts
+│   │   │   ├── useMemberOffer.ts
 │   │   │   ├── useNotificationSettings.test.ts
 │   │   │   ├── useNotificationSettings.ts
 │   │   │   ├── useOffer.test.ts
 │   │   │   ├── useOffer.ts
+│   │   │   ├── useOfferFlow.test.ts
+│   │   │   ├── useOfferFlow.ts
 │   │   │   ├── usePayments.test.ts
 │   │   │   ├── usePayments.ts
 │   │   │   ├── useProfile.test.ts
@@ -390,11 +468,15 @@ portal/
 │   │   ├── promo.py
 │   │   ├── referral.py
 │   │   ├── rollout.py
+│   │   ├── staff.py
 │   │   └── visit_schedule.py
 │   ├── config/
 │   │   └── __init__.py
 │   ├── evergro/
 │   │   ├── doctype/
+│   │   │   ├── area_rate_slice/
+│   │   │   ├── campaign_deal/
+│   │   │   ├── campaign_question/
 │   │   │   ├── customer_notification_setting/
 │   │   │   ├── customer_referral/
 │   │   │   ├── evergro_portal_settings/
@@ -407,6 +489,7 @@ portal/
 │   │   │   └── __init__.py
 │   │   ├── report/
 │   │   │   ├── portal_rollout/
+│   │   │   ├── waitlist_by_area/
 │   │   │   └── __init__.py
 │   │   └── __init__.py
 │   ├── fixtures/
@@ -421,11 +504,23 @@ portal/
 │   │   ├── __init__.py
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── fill_portal_settings_defaults.py
+│   │   ├── fix_offer_terms_billing_day.py
+│   │   ├── make_waitlist_lead_status.py
 │   │   ├── move_lawn_outline_to_shapes.py
+│   │   ├── move_slice_rates_to_item_prices.py
 │   │   ├── queue_front_images.py
+│   │   ├── refresh_offer_questions_and_standard_page.py
+│   │   ├── remove_campaign_customer_group_reward.py
 │   │   ├── remove_referral_base_url.py
+│   │   ├── replace_guessable_offer_slugs.py
+│   │   ├── rewrite_offer_questions_as_conversation.py
+│   │   ├── seed_offer_catalogue.py
+│   │   ├── seed_offer_subscription_plans.py
+│   │   ├── seed_spring_special_questions.py
+│   │   ├── seed_spring_special_terms.py
 │   │   ├── set_access_notes_limit.py
 │   │   ├── set_card_check_amount.py
+│   │   ├── set_desk_brand_assets.py
 │   │   ├── set_no_billing_day_limit.py
 │   │   └── set_password_link_expiry.py
 │   ├── public/
@@ -438,26 +533,44 @@ portal/
 │   │       ├── address.js
 │   │       ├── customer_list.js
 │   │       ├── lawn_measure.bundle.ts
+│   │       ├── quotation.js
 │   │       ├── route_zone_map.bundle.ts
 │   │       └── subscription.js
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── area_pricing.py
+│   │   ├── area_rates.py
 │   │   ├── billing_day.py
 │   │   ├── customer.py
+│   │   ├── drawing_check.py
+│   │   ├── first_invoice_discount.py
 │   │   ├── front_image.py
 │   │   ├── home.py
 │   │   ├── lawn_shapes.py
+│   │   ├── lead_customer.py
+│   │   ├── member_offers.py
 │   │   ├── naming.py
 │   │   ├── notifications.py
+│   │   ├── offer_catalogue.py
+│   │   ├── offer_flow.py
+│   │   ├── offer_pricing.py
+│   │   ├── offer_property.py
+│   │   ├── offer_questions.py
+│   │   ├── offer_quote.py
+│   │   ├── offer_sign_up.py
+│   │   ├── offer_subscription.py
 │   │   ├── offers.py
+│   │   ├── once_off_order.py
 │   │   ├── password.py
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
+│   │   ├── pricing.py
 │   │   ├── profile.py
 │   │   ├── profile_picture.py
 │   │   ├── properties.py
 │   │   ├── property_location.py
+│   │   ├── property_plan.py
+│   │   ├── property_quotation.py
 │   │   ├── quote_follow_up.py
 │   │   ├── referral_signup.py
 │   │   ├── referrals.py
@@ -465,9 +578,11 @@ portal/
 │   │   ├── route_zones.py
 │   │   ├── serializers.py
 │   │   ├── support.py
+│   │   ├── verified_price.py
 │   │   ├── visit_budget.py
 │   │   ├── visit_schedule.py
-│   │   └── visits.py
+│   │   ├── visits.py
+│   │   └── waitlist.py
 │   ├── templates/
 │   │   ├── emails/
 │   │   │   └── standard.html
@@ -484,24 +599,37 @@ portal/
 │   │   ├── test_billing_day.py
 │   │   ├── test_billing_day_api.py
 │   │   ├── test_boot.py
+│   │   ├── test_brand_assets.py
 │   │   ├── test_card_update.py
 │   │   ├── test_checkout_owner.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_email_dark_mode.py
+│   │   ├── test_first_invoice_discount.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_front_image.py
 │   │   ├── test_home.py
+│   │   ├── test_member_offers.py
 │   │   ├── test_naming.py
 │   │   ├── test_notifications.py
+│   │   ├── test_offer_api.py
+│   │   ├── test_offer_flow.py
+│   │   ├── test_offer_pricing.py
+│   │   ├── test_offer_sign_up.py
+│   │   ├── test_offer_subscription.py
+│   │   ├── test_offer_waitlist.py
 │   │   ├── test_offers.py
+│   │   ├── test_once_off_order.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
 │   │   ├── test_payments.py
 │   │   ├── test_photo_sync.py
+│   │   ├── test_pricing_reader.py
 │   │   ├── test_profile.py
 │   │   ├── test_profile_picture.py
 │   │   ├── test_properties.py
 │   │   ├── test_property_location.py
+│   │   ├── test_property_plan.py
+│   │   ├── test_property_quotation.py
 │   │   ├── test_quote_follow_up.py
 │   │   ├── test_refer_friend.py
 │   │   ├── test_referrals.py
@@ -515,11 +643,16 @@ portal/
 │   │   ├── test_subscription_checkout.py
 │   │   ├── test_subscription_override.py
 │   │   ├── test_support.py
+│   │   ├── test_verified_price.py
+│   │   ├── test_visit_budget.py
 │   │   ├── test_visit_permissions.py
 │   │   ├── test_visit_schedule.py
 │   │   ├── test_visits_api.py
+│   │   ├── test_waitlist_report.py
+│   │   ├── test_walkthrough_seed.py
 │   │   ├── utils.py
-│   │   └── visit_utils.py
+│   │   ├── visit_utils.py
+│   │   └── walkthrough_seed.py
 │   ├── www/
 │   │   ├── portal/
 │   │   │   ├── index.html
@@ -542,32 +675,50 @@ portal/
 │   ├── test_generate_tree.py
 │   └── to_webp.py
 ├── specs/
-│   ├── 001-login-landing-and-root-routing.md
-│   ├── 002-frontend-foundation-and-config.md
-│   ├── 003-customer-api-and-security.md
-│   ├── 004-app-shell-and-navigation.md
-│   ├── 005-home.md
-│   ├── 006-schedule-and-service-visits.md
-│   ├── 007-account-profile-and-password.md
-│   ├── 008-properties.md
-│   ├── 009-payments.md
-│   ├── 010-referrals.md
-│   ├── 011-notification-settings.md
-│   ├── 012-support.md
-│   ├── 013-promo-onboarding.md
-│   ├── 014-rename-app.md
-│   ├── 015-photo-sync.md
-│   ├── 016-billing-day.md
-│   ├── 017-portal-rollout.md
-│   ├── 018-senders-obey-notification-settings.md
-│   ├── 019-area-pricing-and-property-pin.md
-│   ├── 020-quote-follow-up.md
-│   ├── 021-route-zones-and-visits.md
-│   ├── 022-record-naming.md
-│   ├── 023-property-front-image.md
-│   ├── 024-campaign-offers.md
+│   ├── done/
+│   │   ├── 001-login-landing-and-root-routing.md
+│   │   ├── 002-frontend-foundation-and-config.md
+│   │   ├── 003-customer-api-and-security.md
+│   │   ├── 004-app-shell-and-navigation.md
+│   │   ├── 005-home.md
+│   │   ├── 006-schedule-and-service-visits.md
+│   │   ├── 007-account-profile-and-password.md
+│   │   ├── 008-properties.md
+│   │   ├── 009-payments.md
+│   │   ├── 010-referrals.md
+│   │   ├── 011-notification-settings.md
+│   │   ├── 012-support.md
+│   │   ├── 013-promo-onboarding.md
+│   │   ├── 014-rename-app.md
+│   │   ├── 015-photo-sync.md
+│   │   ├── 016-billing-day.md
+│   │   ├── 017-portal-rollout.md
+│   │   ├── 018-senders-obey-notification-settings.md
+│   │   ├── 019-area-pricing-and-property-pin.md
+│   │   ├── 020-quote-follow-up.md
+│   │   ├── 021-route-zones-and-visits.md
+│   │   ├── 022-record-naming.md
+│   │   ├── 023-property-front-image.md
+│   │   ├── 024-campaign-offers.md
+│   │   └── 025-offer-packages-and-questions.md
+│   ├── 026-offer-conversation-and-recommendation.md
+│   ├── 027-waitlist-outside-our-zones.md
+│   ├── 028-prices-from-a-verified-property.md
+│   ├── 029-offer-sign-up.md
+│   ├── 030-maps-read-only-and-place-search.md
+│   ├── 031-staff-setup-guide.md
+│   ├── 032-referral-sign-up-through-the-offer.md
+│   ├── 033-member-offers-and-birthday-month.md
+│   ├── 034-zones-in-daily-use.md
+│   ├── 035-quote-link-page.md
+│   ├── 036-installable-portal-and-push.md
+│   ├── 037-one-charge-on-the-billing-day.md
+│   ├── 038-production-go-live.md
+│   ├── 039-google-rating-on-our-pages.md
+│   ├── 040-end-to-end-walk-through-and-polish.md
 │   ├── _template.md
 │   ├── data-model.md
+│   ├── decisions-2026-12-02.md
 │   └── README.md
 ├── .editorconfig
 ├── .eslintrc

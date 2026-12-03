@@ -12,6 +12,7 @@
   "friend_section",
   "referred_name",
   "crm_lead",
+  "campaign",
   "column_break_friend",
   "referred_customer"
  ],
@@ -77,10 +78,18 @@
    "label": "Friend as a customer",
    "options": "Customer",
    "unique": 1
+  },
+  {
+   "description": "The Referral discount Campaign the friend joined through. Its percent and cap replace the Portal Settings ones for this friend. Empty: the Portal Settings apply.",
+   "fieldname": "campaign",
+   "fieldtype": "Link",
+   "label": "Campaign",
+   "options": "Campaign",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-01 18:00:00.000000",
+ "modified": "2026-12-02 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Customer Referral",

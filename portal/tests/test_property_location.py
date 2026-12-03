@@ -117,6 +117,47 @@ class TestSetPropertyLocation(FrappeTestCase):
 		self.assertEqual(json.loads(self.stored("custom_lawn_shapes")), [GRASS, PAVING])
 		self.assertEqual(self.stored("custom_lawn_verified"), 1)
 
+	def test_staff_cannot_change_a_verified_measurement_in_desk_either(self):
+		self.call()
+		frappe.db.set_value("Address", self.address, "custom_lawn_verified", 1)
+		frappe.set_user("Administrator")
+		for field, value in (
+			("custom_lawn_shapes", json.dumps([PAVING])),
+			("custom_lawn_area", 999),
+			("custom_paving_area", 999),
+			("custom_beds_area", 999),
+		):
+			doc = frappe.get_doc("Address", self.address)
+			doc.set(field, value)
+			with self.subTest(field=field), self.assertRaises(frappe.PermissionError):
+				doc.save()
+		# Other fields still save, and the measure is untouched
+		doc = frappe.get_doc("Address", self.address)
+		doc.address_line2 = "Unit 2"
+		doc.save()
+		self.assertEqual(json.loads(self.stored("custom_lawn_shapes")), [GRASS, PAVING])
+
+	def test_unticking_verified_lets_staff_and_the_customer_edit_and_ticking_locks_again(self):
+		self.call()
+		frappe.db.set_value("Address", self.address, "custom_lawn_verified", 1)
+		frappe.set_user("Administrator")
+		doc = frappe.get_doc("Address", self.address)
+		doc.custom_lawn_verified = 0
+		doc.save()
+		doc = frappe.get_doc("Address", self.address)
+		doc.custom_lawn_shapes = json.dumps([GRASS])
+		doc.save()
+		self.assertEqual(json.loads(self.stored("custom_lawn_shapes")), [GRASS])
+		self.call(shapes=[GRASS, PAVING])
+		self.assertEqual(json.loads(self.stored("custom_lawn_shapes")), [GRASS, PAVING])
+		frappe.set_user("Administrator")
+		doc = frappe.get_doc("Address", self.address)
+		doc.custom_lawn_verified = 1
+		doc.save()
+		with self.assertRaises(frappe.PermissionError):
+			self.call(shapes=[GRASS])
+		self.assertEqual(json.loads(self.stored("custom_lawn_shapes")), [GRASS, PAVING])
+
 	def test_the_property_says_when_it_is_verified(self):
 		self.assertFalse(self.call()["isLawnVerified"])
 		frappe.db.set_value("Address", self.address, "custom_lawn_verified", 1)

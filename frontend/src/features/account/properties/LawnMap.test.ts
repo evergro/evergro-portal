@@ -15,9 +15,11 @@ const property: Property = {
   lawnArea: 296,
   areaBand: "200 to 300 m²",
   pavingArea: 120,
+  bedsArea: null,
   lawnShapes: [],
   isLawnVerified: false,
   isBandPricing: true,
+  offer: null,
 };
 
 const mountCard = (values: Partial<Property>) => mount(LawnMap, { props: { property: { ...property, ...values } }, global: { stubs: { RouterLink: true } } });

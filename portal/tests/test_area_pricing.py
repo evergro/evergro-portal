@@ -242,14 +242,25 @@ class TestPriceByBand(AreaPricingTestCase):
 
 
 class TestPricingMethodDefault(AreaPricingTestCase):
-	def test_saved_settings_get_per_square_metre_and_a_chosen_method_stays(self):
+	def test_saved_settings_get_sliced_per_square_metre_and_a_chosen_method_stays(self):
 		from portal.patches.fill_portal_settings_defaults import execute
 
 		frappe.db.set_single_value(SETTINGS, "max_lawn_area", 5000)
 		frappe.db.delete("Singles", {"doctype": SETTINGS, "field": "pricing_method"})
 		execute()
 		execute()
-		self.assertEqual(frappe.db.get_single_value(SETTINGS, "pricing_method"), "Per m²")
+		self.assertEqual(frappe.db.get_single_value(SETTINGS, "pricing_method"), "Sliced per m²")
 		frappe.db.set_single_value(SETTINGS, "pricing_method", "Bands")
 		execute()
 		self.assertEqual(frappe.db.get_single_value(SETTINGS, "pricing_method"), "Bands")
+
+
+class TestSlicedPlans(AreaPricingTestCase):
+	def test_the_lawn_alone_is_priced_in_slices_with_the_minimum(self):
+		from portal.tests.test_offer_pricing import use_notes_rates
+
+		use_notes_rates()
+		frappe.db.set_single_value(SETTINGS, "pricing_method", "Sliced per m²")
+		weekly = area_pricing.get_area_price(700, 0)["plans"][0]
+		self.assertEqual((weekly["perVisit"], weekly["perMonth"]), (420, 1680))
+		self.assertEqual(area_pricing.get_area_price(50, 0)["plans"][0]["perVisit"], 250)

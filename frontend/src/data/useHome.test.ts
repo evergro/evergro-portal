@@ -8,8 +8,8 @@ const home: HomeData = {
   nextVisit: null,
   lastVisit: null,
   notice: null,
-  checklist: { account: true, contact: false, accessNotes: false, card: false },
-  isNewMember: true,
+  checklist: { account: true, profile: false, property: false, contact: false, accessNotes: false, card: false, billingDay: false },
+  isGuideShown: true,
 };
 
 describe("useHome", () => {

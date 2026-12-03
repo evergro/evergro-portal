@@ -12,7 +12,7 @@ from frappe import _
 from frappe.utils import flt
 
 SETTINGS = "Evergro Portal Settings"
-TYPES = ("grass", "paving")
+TYPES = ("grass", "paving", "beds")
 MINIMUM_POINTS = 3
 MAXIMUM_POINTS = 200
 MAXIMUM_SHAPES = 50
@@ -53,7 +53,10 @@ def get_totals(shapes: list[dict]) -> dict:
 
 def get_valid_shapes(value) -> list[dict]:
 	"""The shapes as a clean list, or a plain refusal. Each has a type and 3 to 200 points on the map."""
-	shapes = json.loads(value) if isinstance(value, str) else value
+	try:
+		shapes = json.loads(value) if isinstance(value, str) else value
+	except ValueError:
+		shapes = None
 	if not isinstance(shapes, list) or not 1 <= len(shapes) <= MAXIMUM_SHAPES:
 		frappe.throw(_("Draw at least one shape on the map."), InvalidShapes)
 	return [get_valid_shape(shape) for shape in shapes]
@@ -80,6 +83,33 @@ def assert_within_limit(totals: dict) -> None:
 		)
 
 
+MEASURE_FIELDS = ("custom_lawn_area", "custom_paving_area", "custom_beds_area")
+
+
+def assert_measure_unlocked(address, method=None) -> None:
+	"""Address validate hook, first in line: while the saved address is Verified by staff, the shapes and areas cannot
+	change for anyone. Staff untick the box and save, change the measure, then tick it again (spec 025)."""
+	before = address.get_doc_before_save()
+	if not before or not before.get("custom_lawn_verified"):
+		return
+	if get_shapes_text(before) != get_shapes_text(address) or any(
+		flt(before.get(field)) != flt(address.get(field)) for field in MEASURE_FIELDS
+	):
+		frappe.throw(
+			_(
+				"The measurement is verified. Untick Verified by staff and save before you change the lawn, paving or beds."
+			),
+			frappe.PermissionError,
+		)
+
+
+def get_shapes_text(address) -> str:
+	try:
+		return json.dumps(get_valid_shapes(address.get("custom_lawn_shapes") or "[]"), sort_keys=True)
+	except InvalidShapes:
+		return str(address.get("custom_lawn_shapes"))
+
+
 def set_areas_from_shapes(address, method=None) -> None:
 	"""Address validate hook: with shapes drawn, the lawn and paving areas follow them. Without, staff may type the areas."""
 	if not address.get("custom_lawn_shapes"):
@@ -90,3 +120,4 @@ def set_areas_from_shapes(address, method=None) -> None:
 	address.custom_lawn_shapes = json.dumps(shapes)
 	address.custom_lawn_area = totals["grass"]
 	address.custom_paving_area = totals["paving"]
+	address.custom_beds_area = totals["beds"]

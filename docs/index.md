@@ -38,8 +38,11 @@ The Evergro Portal is the customer app for Evergro Landscapers. Customers log in
 | [Add a service visit](guides/add-a-service-visit.md) | Staff, in Desk |
 | [Set up route zones and visits from subscriptions](guides/set-up-route-zones.md) | Staff, in Desk |
 | [Set up a property](guides/set-up-a-property.md) | Staff, in Desk |
+| [Quote from a verified property](guides/quote-from-a-verified-property.md) | Staff, in Desk |
 | [Follow up open quotes](guides/follow-up-open-quotes.md) | Staff, in Desk |
+| [Sign up from an offer](guides/sign-up-from-an-offer.md) | Guests on an offer page |
 | [Run a campaign offer](guides/run-a-campaign-offer.md) | Staff, in Desk |
+| [See the waitlist](guides/see-the-waitlist.md) | Staff, in Desk and CRM |
 | [Where to find it](guides/where-to-find-it.md) | Staff: where each new feature lives, with its screenshot |
 
 Guides for the other screens are written when each screen gets real data.

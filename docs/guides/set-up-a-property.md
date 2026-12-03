@@ -79,9 +79,23 @@ The Address form in Desk has a **Lawn and property** section with the same measu
 
 <img src="../images/guides/address-measure-desk-light.webp" alt="The Lawn and property section of an Address in Desk: the address search and Open full screen, a satellite map with a green grass shape and a brown paving shape and their areas, and under it Grass and Paving with their totals, Undo, Finish and Delete shape">
 
-Once **Verified by staff** is ticked the customer sees the measurement read only, and the portal refuses a change with "Verified by Evergro. Contact us to change it." Staff can still change it here, and saving keeps it verified. Untick it to let the customer measure again. Only Sales Users and System Managers get the map key.
+Once **Verified by staff** is ticked and saved, nobody can change the drawing: the customer sees it read only, the portal refuses a change with "Verified by Evergro. Contact us to change it.", and the server refuses a changed drawing from Desk too. Only Sales Users and System Managers get the map key.
 
-## 6. Related pages
+## 6. See a verified drawing
+
+A verified Address still shows its map, read only, so you can check what was approved. A green line above it says "Verified by staff. To change the drawing, untick **Verified by staff** and save, then tick it again."
+
+1. Open the Address and scroll to **Lawn map**. The pin and every shape show in their colours with their sizes, and **Grass**, **Paving** and **Garden beds** show their totals under the map.
+2. Use **+** and **−**, or scroll, to zoom. Type a place in **Search for an address** and press **Enter** to move the map there; the search never moves the pin and does not change the form.
+3. To change the drawing, untick **Verified by staff** and select **Save**. The drawing tools come back. Tick it again when you are done.
+
+<img src="../images/guides/address-verified-map-desk-light.webp" alt="A verified Address in Desk: a green line saying Verified by staff and how to change the drawing, the address search and Open full screen, a satellite map of a park with a 120 m² grass shape, a 30 m² paving shape and the pin, and under it the totals Grass 120 m², Paving 30 m² and Garden beds 0 m² with zoom out and zoom in buttons">
+
+Once the drawing is verified, a property with no plan is priced: the customer sees **Your price** in the portal, and **Evergro** > **Make quotation** on the Address makes the quote. See [Quote from a verified property](quote-from-a-verified-property.md).
+
+## 7. Related pages
+
+- [Quote from a verified property](quote-from-a-verified-property.md)
 
 - [See your properties](see-your-properties.md)
 - [Add a service visit](add-a-service-visit.md)

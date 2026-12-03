@@ -2,6 +2,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
+from portal.api import portal as portal_api
 from portal.api.portal import get_home
 from portal.services import notifications
 from portal.tests.payment_utils import make_card
@@ -189,10 +190,13 @@ class TestHomeChecklist(FrappeTestCase):
 		super().setUpClass()
 		cls.email = "home-checklist@example.com"
 		cls.customer = make_customer_with_login(cls.email, "Home Checklist Customer")
-		cls.other = make_customer_with_login("home-checklist-other@example.com", "Home Checklist Other")
+		cls.other_email = "home-checklist-other@example.com"
+		cls.other = make_customer_with_login(cls.other_email, "Home Checklist Other")
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
+		frappe.db.delete("DefaultValue", {"defkey": "portal_home_guide_dismissed"})
+		frappe.clear_cache()
 		frappe.db.delete("Customer Notification Setting")
 		frappe.db.set_value(
 			"Address", {"address_title": ["like", "Home Checklist%"]}, "custom_access_notes", ""
@@ -205,7 +209,16 @@ class TestHomeChecklist(FrappeTestCase):
 
 	def test_a_new_customer_has_only_the_account(self):
 		self.assertEqual(
-			self.get_checklist(), {"account": True, "contact": False, "accessNotes": False, "card": False}
+			self.get_checklist(),
+			{
+				"account": True,
+				"profile": False,
+				"property": False,
+				"contact": False,
+				"accessNotes": False,
+				"card": False,
+				"billingDay": False,
+			},
 		)
 
 	def test_the_response_has_the_keys_of_the_checklist_type(self):
@@ -240,20 +253,42 @@ class TestHomeChecklist(FrappeTestCase):
 		make_card(self.customer, "2222", active=1)
 		self.assertTrue(self.get_checklist()["card"])
 
-	def test_a_customer_made_today_is_new(self):
-		frappe.set_user(self.email)
-		self.assertTrue(get_home()["isNewMember"])
+	def test_the_profile_item_follows_the_mobile_number(self):
+		frappe.db.set_value("User", self.email, "mobile_no", "")
+		self.assertFalse(self.get_checklist()["profile"])
+		frappe.db.set_value("User", self.email, "mobile_no", "0825550123")
+		self.assertTrue(self.get_checklist()["profile"])
 
-	def test_a_customer_of_20_days_is_not_new(self):
-		frappe.db.set_value("Customer", self.customer, "creation", add_days(nowdate(), -20))
-		frappe.set_user(self.email)
-		self.assertFalse(get_home()["isNewMember"])
+	def test_the_property_item_needs_a_pin_and_a_lawn_area(self):
+		address = make_address(self.customer, "12 Notes Road")
+		self.assertFalse(self.get_checklist()["property"])
+		frappe.db.set_value("Address", address, {"custom_latitude": -26.2, "custom_longitude": 28.0})
+		self.assertFalse(self.get_checklist()["property"])
+		frappe.db.set_value("Address", address, "custom_lawn_area", 300)
+		self.assertTrue(self.get_checklist()["property"])
 
-	def test_a_new_customer_with_everything_done_is_not_new(self):
-		notifications.save_settings(self.customer, "email", {"promotions": True})
-		frappe.db.set_value(
-			"Address", make_address(self.customer, "11 Notes Road"), "custom_access_notes", "Gate"
-		)
-		make_card(self.customer, "3333")
+	def test_another_customers_measured_property_does_not_tick_it(self):
+		address = make_address(self.other, "13 Notes Road")
+		frappe.db.set_value("Address", address, {"custom_latitude": -26.2, "custom_lawn_area": 300})
+		self.assertFalse(self.get_checklist()["property"])
+
+	def test_the_billing_day_item_follows_the_day(self):
+		frappe.db.set_value("Customer", self.customer, "custom_billing_day", "")
+		self.assertFalse(self.get_checklist()["billingDay"])
+		frappe.db.set_value("Customer", self.customer, "custom_billing_day", "5")
+		self.assertTrue(self.get_checklist()["billingDay"])
+
+	def test_the_guide_shows_until_it_is_closed_and_the_choice_is_for_that_person_only(self):
 		frappe.set_user(self.email)
-		self.assertFalse(get_home()["isNewMember"])
+		self.assertTrue(get_home()["isGuideShown"])
+		portal_api.dismiss_home_guide()
+		self.assertFalse(get_home()["isGuideShown"])
+		frappe.set_user(self.other_email)
+		self.assertTrue(get_home()["isGuideShown"])
+
+	def test_the_closed_choice_survives_a_new_session(self):
+		frappe.set_user(self.email)
+		portal_api.dismiss_home_guide()
+		frappe.clear_cache(user=self.email)
+		frappe.local.session_obj = None
+		self.assertFalse(get_home()["isGuideShown"])

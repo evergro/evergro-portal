@@ -14,12 +14,16 @@ To find it: Desk (`/app`) > **Route Zone** (`/app/route-zone`) > **Add Route Zon
 
 ## 2. Draw a zone
 
-1. Open **Route Zone** > **Add Route Zone**, give it a **Zone** name (for example `Sky City North`) and the **Weekday** the crew works it. Select **Save** to get the map.
-2. Under **Area**, scroll to zoom and drag to move. Click each corner of the zone, then the first corner, **Finish** or **Enter**. Click the zone's size to drag its corners, or **Delete shape** to start again. Only the first shape is the zone.
-3. Optional: pick the **Crew** (an Employee Group) and set **Capacity per day**, the number of visits one zone-day holds (0 is no limit). A new customer is offered the first zone-day with room.
-4. Select **Save**.
+1. Open **Route Zone** > **Add Route Zone**, give it a **Zone** name (for example `Sky City North`) and the **Weekday** the crew works it.
+2. Under **Area**, type the suburb in **Search for a suburb or place** and pick it from the list, or press **Enter**. The map jumps there; it never zooms closer than a few streets, so a whole suburb fits. You can also scroll to zoom and drag to move. If Google refuses the search, the box says **Search is not available right now** and the browser console names the Google Cloud API to enable; the map still works.
+3. The other active zones show faint white with a label "{zone} · {weekday}", so you can draw next to them without drawing over one by accident. They cannot be clicked. Zones may still overlap; a pin in two zones goes to the first by name.
+4. Click each corner of the zone, then the first corner, **Finish** or **Enter**. Click the zone's size to drag its corners, or **Delete shape** to start again. Only the first shape is the zone.
+5. Optional: pick the **Crew** (an Employee Group) and set **Capacity per day**, the number of visits one zone-day holds (0 is no limit). A new customer is offered the first zone-day with room.
+6. Select **Save**.
 
 <img src="../images/guides/route-zone-desk-light.webp" alt="The Route Zone Demo Tuesday zone in Desk: Weekday Tuesday, Active ticked, an empty Crew, Capacity per day 8, each with its help text, and under Area a satellite map with the zone drawn as a green four-sided shape of 2 219 027 m², and the Undo, Finish and Delete shape buttons">
+
+<img src="../images/guides/route-zone-search-desk-light.webp" alt="A new Route Zone in Desk after a search for Parkview, Johannesburg: the search box, a satellite map with the new zone drawn in green over Parkview and, to its right, the faint white outline of Demo Tuesday zone with the label Demo Tuesday zone · Tuesday, and the Undo, Finish and Delete shape buttons">
 
 ## 3. Put a property in a zone
 

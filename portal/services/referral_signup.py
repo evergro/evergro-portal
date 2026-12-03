@@ -31,7 +31,7 @@ def get_referrer(code: str) -> str | None:
 	return frappe.db.get_value("Customer", {"custom_referral_code": code}, "name")
 
 
-def submit_referral(code: str, details: dict) -> None:
+def submit_referral(code: str, details: dict, campaign: str | None = None) -> None:
 	"""A lead for the office, and a Pending referral when the code is a customer's. The answer never says which."""
 	friend = get_valid_details(details)
 	if not frappe.db.exists("DocType", "CRM Lead"):
@@ -40,7 +40,7 @@ def submit_referral(code: str, details: dict) -> None:
 	lead = find_lead(friend) or make_lead(friend)
 	add_lead_note(lead, friend, code if referrer else None)
 	if referrer:
-		add_pending_referral(referrer, lead, friend["name"])
+		add_pending_referral(referrer, lead, friend["name"], get_referral_campaign(campaign))
 
 
 def get_valid_details(details: dict) -> dict:
@@ -58,9 +58,22 @@ def get_valid_details(details: dict) -> dict:
 		frappe.throw(_("Enter a valid email address."), InvalidReferralDetails)
 	if not friend["address"] or not friend["suburb"]:
 		frappe.throw(_("Please give your street address and suburb."), InvalidReferralDetails)
+	validate_place(details, friend)
 	if friend["frequency"] not in FREQUENCIES:
 		frappe.throw(_("Choose weekly or fortnightly."), InvalidReferralDetails)
 	return friend
+
+
+def validate_place(details: dict, friend: dict) -> None:
+	"""The offer flow also asks for city and a South African postal code (4 digits). Referrals do not send them."""
+	if "city" not in details and "postal_code" not in details:
+		return
+	friend["city"] = (details.get("city") or "").strip()
+	friend["postal_code"] = (details.get("postal_code") or "").strip()
+	if not friend["city"] or len(friend["city"]) > MAX_TEXT_LENGTH:
+		frappe.throw(_("Please give your city."), InvalidReferralDetails)
+	if not re.fullmatch(r"\d{4}", friend["postal_code"]):
+		frappe.throw(_("Enter a 4 digit postal code, like 2196."), InvalidReferralDetails)
 
 
 def find_lead(friend: dict) -> str | None:
@@ -76,11 +89,9 @@ def find_lead(friend: dict) -> str | None:
 	return None
 
 
-def make_lead(friend: dict) -> str:
-	if not frappe.db.exists("CRM Lead Source", LEAD_SOURCE):
-		frappe.get_doc({"doctype": "CRM Lead Source", "source_name": LEAD_SOURCE}).insert(
-			ignore_permissions=True
-		)
+def make_lead(friend: dict, source: str = LEAD_SOURCE) -> str:
+	if not frappe.db.exists("CRM Lead Source", source):
+		frappe.get_doc({"doctype": "CRM Lead Source", "source_name": source}).insert(ignore_permissions=True)
 	first_name, _separator, last_name = friend["name"].partition(" ")
 	lead = frappe.get_doc(
 		{
@@ -89,7 +100,7 @@ def make_lead(friend: dict) -> str:
 			"last_name": last_name,
 			"email": friend["email"],
 			"mobile_no": friend["phone"],
-			"source": LEAD_SOURCE,
+			"source": source,
 		}
 	)
 	lead.insert(ignore_permissions=True)
@@ -102,10 +113,14 @@ def add_lead_note(lead: str, friend: dict, code: str | None) -> None:
 		f"<p>Address: {frappe.utils.escape_html(friend['address'])}, {frappe.utils.escape_html(friend['suburb'])}</p>"
 		f"<p>Visits: {friend['frequency']}</p>"
 	)
+	add_note(lead, _("Referral page"), content)
+
+
+def add_note(lead: str, title: str, content: str) -> None:
 	frappe.get_doc(
 		{
 			"doctype": "FCRM Note",
-			"title": _("Referral page"),
+			"title": title,
 			"content": content,
 			"reference_doctype": "CRM Lead",
 			"reference_docname": lead,
@@ -113,7 +128,19 @@ def add_lead_note(lead: str, friend: dict, code: str | None) -> None:
 	).insert(ignore_permissions=True)
 
 
-def add_pending_referral(referrer: str, lead: str, friend_name: str) -> None:
+def get_referral_campaign(slug: str | None) -> str | None:
+	"""The running Referral discount Campaign behind a page address, else none, so the Settings percent applies."""
+	from portal.services import offers
+
+	name = offers.find_campaign_name(slug) if slug else None
+	if not name or not offers.get_offer(slug)["isActive"]:
+		return None
+	return (
+		name if frappe.db.get_value("Campaign", name, "custom_reward_type") == "Referral discount" else None
+	)
+
+
+def add_pending_referral(referrer: str, lead: str, friend_name: str, campaign: str | None = None) -> None:
 	if frappe.db.exists("Customer Referral", {"referrer": referrer, "crm_lead": lead}):
 		return
 	frappe.get_doc(
@@ -122,5 +149,6 @@ def add_pending_referral(referrer: str, lead: str, friend_name: str) -> None:
 			"referrer": referrer,
 			"referred_name": friend_name,
 			"crm_lead": lead,
+			"campaign": campaign,
 		}
 	).insert(ignore_permissions=True)

@@ -1,27 +1,44 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted } from "vue";
+import { useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
-import { joinWaitlist } from "@/services/api";
-import PromoShell from "./components/PromoShell.vue";
-import { offerStep, usePromoFlow } from "./usePromoFlow";
+import StepShell from "./components/StepShell.vue";
+import SupportMenu from "./components/SupportMenu.vue";
+import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
+import { shareWithNeighbour } from "./waitlist";
 
-const { state } = usePromoFlow();
-const saved = ref(false);
-onMounted(async () => {
-  await joinWaitlist({ address: state.address });
-  saved.value = true;
+// After the working-out moment, for a pin outside every zone: a warm no, and the waitlist (spec 027 Decision 3).
+// No price, no terms and no packages.
+const router = useRouter();
+const { state, reset } = usePromoFlow();
+const suburb = computed(() => state.waitlistSuburb || state.suburb);
+const firstName = computed(() => state.details.name.trim().split(/\s+/)[0] ?? "");
+const offerLink = computed(() => `${window.location.origin}${offerStep()}`);
+
+onMounted(() => {
+  if (!state.waitlistSuburb) router.replace(offerStep());
 });
+
+function backToOffer() {
+  const link = offerStep();
+  reset();
+  router.push(link);
+}
 </script>
 
 <template>
-  <PromoShell>
-    <div class="mx-auto flex min-h-[calc(100dvh-6rem)] max-w-lg flex-col px-4 pt-8 pb-4 md:min-h-0 md:pt-16">
-      <div class="my-auto text-center">
-        <span class="mx-auto grid size-16 place-items-center rounded-full bg-primary text-accent"><AppIcon name="pin" :size="30" /></span>
-        <h1 class="mt-6 text-3xl font-black tracking-tight text-primary">You’re on the waitlist.</h1>
-        <p class="mx-auto mt-3 max-w-sm text-sm leading-6 text-stone-600">We don’t service <strong class="text-primary">{{ state.address }}</strong> just yet, but we’ve added you to our waitlist and will let you know as soon as we reach your area.</p>
+  <StepShell is-wide :progress="getJourneyProgress('done')" has-no-close>
+    <template #actions><SupportMenu dark /></template>
+    <div class="mx-auto max-w-lg py-4" data-testid="offer-waitlist">
+      <span class="grid size-16 place-items-center rounded-full bg-accent text-primary"><AppIcon name="pin" :size="28" /></span>
+      <h1 class="mt-6 text-[clamp(1.75rem,4.6dvh,2.5rem)] leading-[1.05] font-black tracking-tight" data-testid="offer-waitlist-heading">We're not in {{ suburb }} yet.</h1>
+      <p class="mt-4 text-lg leading-7 text-white/80" data-testid="offer-waitlist-text">
+        Thank you<template v-if="firstName">, {{ firstName }}</template>. Our crews don't work in your area yet, so we can't give you a price today. You're on our waitlist, and we'll contact you as soon as we start near you. We open a new area when enough neighbours join, so sharing helps.
+      </p>
+      <div class="mt-8 grid gap-3 md:grid-cols-2">
+        <button type="button" class="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent font-bold text-primary active:scale-[0.98] motion-reduce:active:scale-100" data-testid="offer-waitlist-share" @click="shareWithNeighbour(offerLink)"><AppIcon name="message" :size="18" />Share with a neighbour</button>
+        <button type="button" class="flex h-12 items-center justify-center gap-2 rounded-xl border border-white/25 font-bold hover:bg-white/10" data-testid="offer-waitlist-back" @click="backToOffer">Back to the offer</button>
       </div>
-      <router-link :to="offerStep('address')" class="mt-8 flex min-h-14 items-center justify-center rounded-2xl border border-primary/15 bg-white px-5 font-bold text-primary">Try a different address</router-link>
     </div>
-  </PromoShell>
+  </StepShell>
 </template>

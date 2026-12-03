@@ -1,105 +1,152 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
-import AppButton from "@/components/AppButton.vue";
+import { computed, onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
-import { getHouseLayouts } from "@/services/api";
-import type { HouseLayout } from "@/types";
-import PlotDiagram from "./components/PlotDiagram.vue";
-import PromoShell from "./components/PromoShell.vue";
-import { offerStep, usePromoFlow } from "./usePromoFlow";
+import { useOfferFlow, useOpenDays, useStartSubscription, useSubmitOfferRequest } from "@/data/useOfferFlow";
+import StepAside from "./components/StepAside.vue";
+import StepShell from "./components/StepShell.vue";
+import SignUpFields from "./components/SignUpFields.vue";
+import StepSpinner from "./components/StepSpinner.vue";
+import WorkingOut from "./components/WorkingOut.vue";
+import { useAcknowledge, wait, withMinimumTime, ACKNOWLEDGE_MS, WORKING_OUT_MS } from "./feedback";
+import { getSignUpError } from "./signUp";
+import { getJourneyProgress, getStepBeforeDetails, offerStep, usePromoFlow } from "./usePromoFlow";
 
+// The last step: contact details and consent. A priced plan signs the visitor up here: a password, the first visit day,
+// then the account and the subscription in one call and on to the card check (spec 029). A size we quote by hand
+// still sends the office a lead with the whole selection (spec 025 Decision 14).
+// A pin outside every zone (spec 027) comes here straight from the measure step: no terms and no birthday, because
+// nothing is bought, then the working-out moment and the waitlist. The visitor is not told before that moment.
 const router = useRouter();
 const { state } = usePromoFlow();
-const layouts = ref<HouseLayout[]>([]);
-const section = ref<1 | 2>(1);
+const campaign = String(useRoute().params.campaign);
+const submit = useSubmitOfferRequest();
+const startSubscription = useStartSubscription();
+const openDays = useOpenDays();
+// Only in this page's memory: the password is sent once and never stored in the browser (013 Decision 9)
+const password = ref("");
+const flow = useOfferFlow(campaign);
+const offer = computed(() => flow.data?.offer);
+const isTermsOpen = ref(false);
+const hasAcceptedTerms = ref(false);
+const consent = ref(false);
 const error = ref("");
-
+const isSending = ref(false);
+const isWaitlist = computed(() => state.isWaitlisted);
+const isSignUp = computed(() => !isWaitlist.value && state.isPriced);
+const isWorkingOut = ref(false);
+const { isAcknowledged } = useAcknowledge();
+const input = "mt-1.5 h-12 w-full rounded-2xl border border-white/15 bg-white/10 px-4 text-base text-white focus:border-accent focus:outline-none";
+const CONSENT = "I agree that Evergro may contact me about this offer and keep my details for that.";
 const fields = [
   { key: "name", label: "Full name", type: "text", auto: "name" },
-  { key: "phone", label: "WhatsApp number", type: "tel", auto: "tel" },
+  { key: "phone", label: "Mobile number", type: "tel", auto: "tel" },
   { key: "email", label: "Email address", type: "email", auto: "email" },
 ] as const;
 
-onMounted(async () => (layouts.value = await getHouseLayouts()));
+onMounted(async () => {
+  if (!isSignUp.value || !state.pin) return;
+  const days = await openDays.submit({ slug: campaign, latitude: state.pin.lat, longitude: state.pin.lng }).catch(() => []);
+  if (!days?.some((day) => day.date === state.startDate)) state.startDate = days?.[0]?.date ?? "";
+});
 
-function next() {
-  section.value = 2;
+function getError(): string {
+  if (isSignUp.value) {
+    const { name, phone, email } = state.details;
+    return getSignUpError({ name, phone, email, password: password.value, startDate: state.startDate, consent: consent.value, hasTerms: !!offer.value?.terms, hasAcceptedTerms: hasAcceptedTerms.value });
+  }
+  if (!consent.value) return "Please tick the box so we may contact you.";
+  if (!isWaitlist.value && offer.value?.terms && !hasAcceptedTerms.value) return "Please read and accept the terms and conditions.";
+  return "";
 }
 
-function submit() {
-  if (!state.layoutId) {
-    error.value = "Pick the layout that looks most like your home.";
-    return;
+function getRequest() {
+  const birthday = isWaitlist.value ? "" : state.details.birthday;
+  return {
+    slug: campaign,
+    details: JSON.stringify({ ...state.details, birthday, address: state.street, suburb: state.suburb, city: state.city, postal_code: state.postalCode, consent: 1 }),
+    selection: JSON.stringify({ answers: state.answers, shapes: state.shapes, pin: state.pin, package: isWaitlist.value ? null : state.packageId, frequency: state.frequency || null, add_ons: isWaitlist.value ? [] : state.addOns, terms_version: offer.value?.termsVersion ?? null, start_date: isSignUp.value ? state.startDate : null }),
+  };
+}
+
+// The new customer is logged in by the answer, so the card page loads fresh with the new session
+async function signUp() {
+  const request = getRequest();
+  const details = { ...JSON.parse(request.details), password: password.value };
+  const answer = await startSubscription.submit({ ...request, details: JSON.stringify(details) });
+  state.signUp = answer!;
+  password.value = "";
+  isAcknowledged.value = true;
+  await wait(ACKNOWLEDGE_MS);
+  window.location.assign(answer!.redirect);
+}
+
+async function send() {
+  error.value = getError();
+  if (error.value) return;
+  isSending.value = true;
+  isWorkingOut.value = isWaitlist.value;
+  try {
+    if (isSignUp.value) return await signUp();
+    const answer = await withMinimumTime(submit.submit(getRequest()), isWaitlist.value ? WORKING_OUT_MS : undefined);
+    if (answer!.outcome === "waitlist") {
+      state.waitlistSuburb = answer!.suburb ?? state.suburb;
+      return router.push(offerStep("waitlist"));
+    }
+    isAcknowledged.value = true;
+    await wait(ACKNOWLEDGE_MS);
+    router.push({ path: offerStep("done"), query: { outcome: answer!.outcome } });
+  } catch (failure) {
+    isWorkingOut.value = false;
+    error.value = (failure as { messages?: string[] }).messages?.[0] ?? "Something went wrong. Please try again.";
+  } finally {
+    isSending.value = false;
   }
-  router.push(state.addressClass === "quote" ? offerStep("analysing") : offerStep("guide"));
 }
 </script>
 
 <template>
-  <PromoShell :step="2" :steps="3">
-    <!-- Blurred preview of the checkout the customer is heading towards -->
-    <div class="pointer-events-none mx-auto max-w-5xl px-4 pt-8 blur-md select-none md:px-8 md:pt-12" aria-hidden="true">
-      <div class="h-8 w-56 rounded-xl bg-primary/20" />
-      <div class="mt-6 grid gap-5 md:grid-cols-2">
-        <div class="card-shadow space-y-4 rounded-3xl bg-white p-6">
-          <div class="h-5 w-40 rounded-lg bg-primary/20" />
-          <div v-for="n in 4" :key="n" class="flex justify-between"><div class="h-4 w-32 rounded bg-stone-200" /><div class="h-4 w-16 rounded bg-primary/25" /></div>
-          <div class="h-12 rounded-2xl bg-primary/80" />
+  <StepShell :progress="getJourneyProgress('details', isWorkingOut ? 0.5 : 0)" :back-to="isWorkingOut ? undefined : offerStep(getStepBeforeDetails(isWaitlist))">
+    <WorkingOut v-if="isWorkingOut" />
+    <form v-else id="details-form" class="flex flex-col" novalidate @submit.prevent="send">
+      <h1 class="text-[clamp(1.5rem,4.2dvh,2rem)] leading-[1.1] font-black tracking-tight">{{ isSignUp ? "Start your plan" : "Where do we send your offer?" }}</h1>
+      <p class="mt-3 flex items-start justify-between gap-3 rounded-2xl bg-white/8 p-4 text-sm text-white/85" data-testid="offer-address-summary">
+        <span><span class="block font-bold text-white">Your lawn</span>{{ state.street }}, {{ state.suburb }}, {{ state.city }} {{ state.postalCode }}</span>
+        <router-link :to="offerStep('address')" class="shrink-0 font-bold text-accent underline underline-offset-4">Change</router-link>
+      </p>
+      <label v-for="field in fields" :key="field.key" class="mt-4 block text-sm font-bold">{{ field.label }}
+        <input v-model="state.details[field.key]" :type="field.type" :autocomplete="field.auto" :data-testid="`offer-${field.key}`" :class="input" />
+      </label>
+      <SignUpFields v-if="isSignUp" v-model:password="password" v-model:start-date="state.startDate" :open-days="openDays.data ?? []" :is-loading-days="openDays.loading" :input-class="input" />
+      <label v-if="!isWaitlist" class="mt-4 block text-sm font-bold">Birthday (optional)
+        <input v-model="state.details.birthday" type="date" data-testid="offer-birthday" :class="input" />
+        <span class="mt-1 block text-xs font-normal text-white/60">We use only the month, to plan a birthday-month treat for members. Skip it if you prefer.</span>
+      </label>
+      <label class="mt-5 flex items-start gap-3 text-sm text-white/85">
+        <input v-model="consent" type="checkbox" data-testid="offer-consent" class="mt-1 size-5 shrink-0 accent-[#E5D403]" />{{ CONSENT }}
+      </label>
+      <label v-if="offer?.terms && !isWaitlist" class="mt-3 flex items-start gap-3 text-sm text-white/85">
+        <input v-model="hasAcceptedTerms" type="checkbox" data-testid="offer-accept-terms" class="mt-1 size-5 shrink-0 accent-[#E5D403]" />
+        <span>I accept the <button type="button" class="font-bold underline underline-offset-4" data-testid="offer-terms-open" @click.prevent="isTermsOpen = true">terms and conditions</button>.</span>
+      </label>
+      <p v-if="error" role="alert" class="mt-3 text-sm font-semibold text-accent" data-testid="offer-error">{{ error }}</p>
+    </form>
+    <div v-if="isTermsOpen && offer?.terms" class="fixed inset-0 z-50 flex items-end bg-black/60 md:items-center md:justify-center" role="dialog" aria-modal="true" aria-label="Terms and conditions" @click.self="isTermsOpen = false">
+      <div class="safe-bottom max-h-[80dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 text-primary md:max-w-lg md:rounded-3xl">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="text-xl font-black">Terms and conditions</h2>
+          <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft" aria-label="Close" @click="isTermsOpen = false"><AppIcon name="close" :size="18" /></button>
         </div>
-        <div class="card-shadow space-y-4 rounded-3xl bg-white p-6">
-          <div class="h-5 w-32 rounded-lg bg-primary/20" />
-          <div v-for="n in 3" :key="n" class="h-12 rounded-2xl bg-stone-100" />
-          <div class="h-12 rounded-2xl bg-accent" />
-        </div>
+        <div class="mt-3 text-sm leading-6 [&_h3]:mt-4 [&_h3]:font-extrabold [&_p]:mt-1" v-html="offer.terms" />
       </div>
     </div>
-
-    <div class="fixed inset-0 z-40 flex items-end justify-center bg-primary/45 backdrop-blur-sm md:items-center md:p-6" role="dialog" aria-modal="true" aria-label="Your details and home layout">
-      <form class="safe-bottom flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[2rem] bg-white shadow-2xl md:rounded-[2rem]" @submit.prevent="section === 1 ? next() : submit()">
-        <div class="border-b border-primary/8 px-6 pt-6 pb-4">
-          <div class="flex items-center gap-3">
-            <template v-for="n in [1, 2]" :key="n">
-              <span class="grid size-8 place-items-center rounded-full text-sm font-black transition" :class="section >= n ? 'bg-primary text-white' : 'bg-primary-soft text-primary/50'">
-                <AppIcon v-if="section > n" name="check" :size="15" /><template v-else>{{ n }}</template>
-              </span>
-              <span class="text-sm font-bold" :class="section >= n ? 'text-primary' : 'text-primary/40'">{{ n === 1 ? "Your details" : "Your home" }}</span>
-              <span v-if="n === 1" class="h-px flex-1 bg-primary/12" />
-            </template>
-          </div>
-        </div>
-
-        <div class="flex-1 overflow-y-auto px-6 py-6">
-          <template v-if="section === 1">
-            <h2 class="text-2xl font-black tracking-tight text-primary">Almost there</h2>
-            <p class="mt-1 text-sm text-stone-500">Tell us who to send your price to.</p>
-            <div class="mt-5 space-y-4">
-              <label v-for="field in fields" :key="field.key" class="block">
-                <span class="mb-2 block text-sm font-bold text-primary">{{ field.label }}</span>
-                <input v-model="state.details[field.key]" required :type="field.type" :autocomplete="field.auto" class="min-h-12 w-full rounded-2xl border border-primary/12 bg-stone-50 px-4 text-base text-primary outline-none focus:border-primary focus:ring-3 focus:ring-primary/8" />
-              </label>
-            </div>
-          </template>
-          <template v-else>
-            <h2 class="text-2xl font-black tracking-tight text-primary">Which looks like your home?</h2>
-            <p class="mt-1 text-sm text-stone-500">Pick the closest match. We’ll ask a few quick questions next.</p>
-            <div class="mt-5 grid grid-cols-2 gap-3">
-              <button v-for="layout in layouts" :key="layout.id" type="button" class="rounded-2xl border p-2 text-left transition" :class="state.layoutId === layout.id ? 'border-primary bg-primary-soft ring-2 ring-primary' : 'border-primary/12 bg-white hover:bg-primary-soft/60'" :aria-pressed="state.layoutId === layout.id" @click="state.layoutId = layout.id; error = ''">
-                <PlotDiagram :layout="layout" :included="['outside', 'front', 'back']" />
-                <span class="mt-2 block px-1 text-sm font-extrabold text-primary">{{ layout.name }}</span>
-                <span class="block px-1 pb-1 text-xs text-stone-500">{{ layout.description }}</span>
-              </button>
-            </div>
-            <p v-if="error" class="mt-3 text-sm font-semibold text-red-600" role="alert">{{ error }}</p>
-          </template>
-        </div>
-
-        <div class="space-y-2 border-t border-primary/8 px-6 pt-4">
-          <AppButton type="submit">{{ section === 1 ? "Continue" : state.addressClass === "quote" ? "Get my quote" : "Start my plan questions" }}</AppButton>
-          <button v-if="section === 2" type="button" class="min-h-11 w-full text-sm font-bold text-primary/60" @click="section = 1">Back</button>
-          <router-link v-else :to="offerStep('locate')" class="flex min-h-11 items-center justify-center text-sm font-bold text-primary/60">Back to map</router-link>
-        </div>
-      </form>
-    </div>
-  </PromoShell>
+    <template #aside><StepAside /></template>
+    <template v-if="!isWorkingOut" #footer>
+      <button type="submit" form="details-form" data-testid="offer-send" :disabled="isSending" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-bold text-primary shadow-md shadow-black/25 active:scale-[0.98] disabled:opacity-80 motion-reduce:active:scale-100" :aria-busy="isSending">
+        <template v-if="isAcknowledged">Got it<AppIcon name="check" :size="18" /></template>
+        <template v-else-if="isSending"><StepSpinner />{{ isSignUp ? "Starting your plan…" : "Sending…" }}</template>
+        <template v-else>{{ isSignUp ? "Start my plan" : "Send" }}<AppIcon name="arrow" :size="18" /></template>
+      </button>
+    </template>
+  </StepShell>
 </template>

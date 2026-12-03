@@ -44,9 +44,21 @@ describe("PlaceSearch", () => {
     expect(searchByText).not.toHaveBeenCalled();
   });
 
-  it("finds nothing, without throwing, when neither service answers", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const search = new PlaceSearch(fakeMaps({ searchByText: vi.fn().mockRejectedValue(new Error("no")), geocode: geocoder(new Error("REQUEST_DENIED")) }));
+  it("finds nothing, without throwing, when neither service answers, and says once which APIs to enable", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const search = new PlaceSearch(fakeMaps({ suggestions: vi.fn().mockRejectedValue(new Error("no")), searchByText: vi.fn().mockRejectedValue(new Error("no")), geocode: geocoder(new Error("REQUEST_DENIED")) }));
+    expect(search.isAvailable).toBe(true);
     expect(await search.findPlace("Nowhere")).toBeNull();
+    expect(await search.getSuggestions("Nowhere")).toEqual([]);
+    expect(await search.findPlace("Nowhere")).toBeNull();
+    expect(search.isAvailable).toBe(false);
+    expect(errors.mock.calls.map(([line]) => line)).toEqual([expect.stringContaining("Places API (New)"), expect.stringContaining("Geocoding API")]);
+  });
+
+  it("stays available when geocoding only found nothing", async () => {
+    const zeroResults = Object.assign(new Error("Geocoding failed"), { code: "ZERO_RESULTS" });
+    const search = new PlaceSearch(fakeMaps({ searchByText: vi.fn().mockResolvedValue({ places: [] }), geocode: geocoder(zeroResults) }));
+    expect(await search.findPlace("Nowhere at all")).toBeNull();
+    expect(search.isAvailable).toBe(true);
   });
 });

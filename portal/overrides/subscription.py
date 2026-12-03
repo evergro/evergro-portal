@@ -1,9 +1,13 @@
 import frappe
-from erpnext.accounts.doctype.subscription.subscription import InvoiceCancelled, Subscription
+from erpnext.accounts.doctype.subscription.subscription import (
+	InvoiceCancelled,
+	Subscription,
+	get_prorata_factor,
+)
 from frappe import _
-from frappe.utils import getdate, nowdate
+from frappe.utils import cint, getdate, nowdate
 
-from portal.services import properties
+from portal.services import pricing, properties
 
 
 class EvergroSubscription(Subscription):
@@ -14,6 +18,25 @@ class EvergroSubscription(Subscription):
 	def validate(self) -> None:
 		super().validate()
 		properties.validate_service_address(self)
+
+	def get_items_from_plans(self, plans, prorate: int = 0) -> list[dict]:
+		"""ERPNext reads a price list plan's first Item Price, whatever its unit or dates. The portal's reader takes the
+		price in the item's unit valid on the period's first day (spec 028, decisions #57)."""
+		items = super().get_items_from_plans(plans, prorate)
+		factor = self.get_prorate_factor() if prorate else 1
+		for plan, item in zip(plans, items, strict=True):
+			rate = pricing.get_plan_rate(plan.plan, self.current_invoice_start)
+			if rate is not None:
+				item["rate"] = rate * factor
+		return items
+
+	def get_prorate_factor(self) -> float:
+		# The same factor ERPNext works out in get_items_from_plans
+		is_at_start = self.generate_invoice_at in (
+			"Beginning of the current subscription period",
+			"Days before the current subscription period",
+		)
+		return get_prorata_factor(self.current_invoice_end, self.current_invoice_start, cint(is_at_start))
 
 	@frappe.whitelist()
 	def cancel_subscription(self) -> None:

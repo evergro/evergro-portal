@@ -39,13 +39,16 @@
     "lastVisit",
     "notice",
     "checklist",
-    "isNewMember"
+    "isGuideShown"
   ],
   "HomeChecklist": [
     "account",
+    "profile",
+    "property",
     "contact",
     "accessNotes",
-    "card"
+    "card",
+    "billingDay"
   ],
   "PropertyPlan": [
     "id",
@@ -65,9 +68,20 @@
     "lawnArea",
     "areaBand",
     "pavingArea",
+    "bedsArea",
     "lawnShapes",
     "isLawnVerified",
-    "isBandPricing"
+    "isBandPricing",
+    "offer"
+  ],
+  "PropertyOffer": [
+    "isVerified",
+    "packages",
+    "fortnightlyPackages",
+    "recommendationId",
+    "addOns",
+    "startDates",
+    "hasCard"
   ],
   "MeasureShape": [
     "type",
@@ -230,15 +244,103 @@
     "cta",
     "confirmation"
   ],
+  "OfferPackage": [
+    "id",
+    "name",
+    "tagline",
+    "frequency",
+    "visitsPerMonth",
+    "includes",
+    "lines",
+    "measures",
+    "perVisit",
+    "perMonth",
+    "monthlyExtra",
+    "monthlyExtraItem",
+    "isQuote"
+  ],
   "Offer": [
     "slug",
     "isActive",
+    "isMembersOnly",
     "name",
     "headline",
     "offerText",
     "heroImage",
     "callToAction",
+    "terms",
+    "termsVersion",
     "rewardLabel",
     "endsOn"
+  ],
+  "OfferAnswer": [
+    "key",
+    "label",
+    "reply"
+  ],
+  "OfferQuestion": [
+    "key",
+    "title",
+    "why",
+    "leadIn",
+    "image",
+    "answers"
+  ],
+  "OfferFlow": [
+    "offer",
+    "questions"
+  ],
+  "OfferAddOn": [
+    "id",
+    "name",
+    "description",
+    "perMonth",
+    "onceOff",
+    "ratePerSquareMetre",
+    "isSuggested"
+  ],
+  "OfferDeal": [
+    "type",
+    "label",
+    "value",
+    "item",
+    "couponCode",
+    "package"
+  ],
+  "OfferRecommendation": [
+    "packageId",
+    "reasons"
+  ],
+  "OfferQuote": [
+    "outcome",
+    "weekday",
+    "frequency",
+    "areas",
+    "packages",
+    "recommendation",
+    "upsells",
+    "addOns",
+    "deals"
+  ],
+  "MemberOffer": [
+    "id",
+    "name",
+    "headline",
+    "offerText",
+    "rewardLabel",
+    "callToAction",
+    "deals"
+  ],
+  "OpenDay": [
+    "date",
+    "weekday"
+  ],
+  "OfferSignUp": [
+    "redirect",
+    "firstVisit",
+    "packageName",
+    "frequency",
+    "perMonth",
+    "onceOff"
   ]
 }

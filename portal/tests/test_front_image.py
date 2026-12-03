@@ -19,7 +19,27 @@ def make_jpeg() -> bytes:
 JPEG = make_jpeg()
 
 
+def get_customer() -> str:
+	name = frappe.db.get_value("Customer", {"customer_name": "Front image customer"})
+	if name:
+		return name
+	return (
+		frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_name": "Front image customer",
+				"customer_type": "Individual",
+				"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}),
+				"territory": frappe.db.get_value("Territory", {"is_group": 0}),
+			}
+		)
+		.insert(ignore_permissions=True)
+		.name
+	)
+
+
 def make_address(**values):
+	values.setdefault("links", [{"link_doctype": "Customer", "link_name": get_customer()}])
 	doc = frappe.get_doc(
 		{
 			"doctype": "Address",
@@ -90,6 +110,11 @@ class TestRefresh(FrontImageTestCase):
 	def test_a_new_address_queues_the_job(self, enqueue):
 		make_address()
 		enqueue.assert_called_once()
+
+	@patch("portal.services.front_image.frappe.enqueue")
+	def test_a_lead_property_costs_no_google_call(self, enqueue):
+		make_address(links=[])
+		enqueue.assert_not_called()
 
 	@patch("portal.services.front_image.frappe.enqueue")
 	def test_an_uploaded_photo_is_never_replaced(self, enqueue):

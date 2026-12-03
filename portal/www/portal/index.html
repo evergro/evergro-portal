@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Evergro Portal</title>
 <link rel="icon" type="image/svg+xml" href="/assets/portal/portal/favicon.svg">
+<!-- Offer pages are dark green from the first paint, so no light strip shows before the app starts (spec 025) -->
+<style>html.promo-page,html.promo-page body{background:#073b24;color-scheme:dark}</style>
+<script>if (/^\/offer\//.test(location.pathname)) document.documentElement.classList.add("promo-page");</script>
 {% for css in css_files %}
 <link rel="stylesheet" href="/assets/portal/portal/{{ css }}">
 {% endfor %}

@@ -7,6 +7,7 @@ from frappe import _
 from portal.services import (
 	billing_day,
 	home,
+	member_offers,
 	notifications,
 	password,
 	payments,
@@ -14,7 +15,9 @@ from portal.services import (
 	profile_picture,
 	properties,
 	property_location,
+	property_plan,
 	referrals,
+	route_zones,
 	serializers,
 	support,
 	visits,
@@ -64,6 +67,22 @@ def save_notification_settings(channel: str, settings: dict) -> dict:
 @frappe.whitelist()
 def get_home():
 	return home.get_home(get_customer_for_session())
+
+
+@frappe.whitelist(methods=["POST"])
+def dismiss_home_guide():
+	get_customer_for_session()
+	home.dismiss_guide()
+
+
+@frappe.whitelist(methods=["GET"])
+def get_member_offer():
+	return member_offers.get_member_offer(get_customer_for_session())
+
+
+@frappe.whitelist(methods=["POST"])
+def respond_to_member_offer(campaign: str, action: str):
+	member_offers.respond(get_customer_for_session(), campaign, action)
 
 
 @frappe.whitelist()
@@ -246,8 +265,21 @@ def get_desk_map_key() -> str:
 	return property_location.get_desk_map_key()
 
 
+@frappe.whitelist(methods=["GET"])
+def get_route_zone_outlines() -> list[dict]:
+	return route_zones.get_outlines()
+
+
 @frappe.whitelist(methods=["POST"])
 def set_property_location(property_id, latitude, longitude, shapes):
 	customer = get_customer_for_session()
 	properties.assert_owns_property(property_id, customer)
 	return property_location.set_location(property_id, latitude, longitude, shapes, customer)
+
+
+@frappe.whitelist(methods=["POST"])
+def start_property_plan(property_id, package, frequency, add_ons=None, start_date=None):
+	customer = get_customer_for_session()
+	properties.assert_owns_property(property_id, customer)
+	add_ons = frappe.parse_json(add_ons) if isinstance(add_ons, str) else add_ons
+	return property_plan.start_plan(property_id, customer, package, frequency, add_ons or [], start_date)

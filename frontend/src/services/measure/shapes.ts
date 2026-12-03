@@ -2,12 +2,12 @@
 // Plain functions with no Google or Vue, so the portal, Desk and the tests share them.
 // The server (portal/services/lawn_shapes.py) works the areas out again with the same formula and keeps its own.
 
-export type MeasureType = "grass" | "paving";
+export type MeasureType = "grass" | "paving" | "beds";
 export type LatLngLiteral = { lat: number; lng: number };
 export type MeasureShape = { type: MeasureType; path: LatLngLiteral[] };
 export type MeasureTotals = Record<MeasureType, number>;
 
-export const MEASURE_TYPES: MeasureType[] = ["grass", "paving"];
+export const MEASURE_TYPES: MeasureType[] = ["grass", "paving", "beds"];
 export const MINIMUM_POINTS = 3;
 export const MAXIMUM_POINTS = 200;
 
@@ -37,7 +37,7 @@ function getPolarTriangleArea(point: LatLngLiteral, previous: LatLngLiteral): nu
 }
 
 export function getTotals(shapes: MeasureShape[]): MeasureTotals {
-  const totals: MeasureTotals = { grass: 0, paving: 0 };
+  const totals: MeasureTotals = { grass: 0, paving: 0, beds: 0 };
   for (const shape of shapes) totals[shape.type] += getPathArea(shape.path);
   return totals;
 }

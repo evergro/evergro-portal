@@ -1,130 +1,157 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
+import { computed, onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
-import { getCampaign, recommendPlans } from "@/services/api";
-import type { Campaign, PlanRecommendation } from "@/types";
-import AnimatedPrice from "./components/AnimatedPrice.vue";
-import GuideShell from "./components/GuideShell.vue";
-import { offerStep, usePromoFlow } from "./usePromoFlow";
+import { formatRand, getQuoteParams, useOfferQuote } from "@/data/useOfferFlow";
+import StepShell from "./components/StepShell.vue";
+import StepSpinner from "./components/StepSpinner.vue";
+import { useAcknowledge, withMinimumTime } from "./feedback";
+import type { OfferAddOn } from "@/types";
+import { getMeasuredText, getPhoneOrder, PHONE_HEADING_ORDER } from "./plan";
+import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
 
+// The packages priced on the server from what the visitor drew, and the one we recommend with their reasons (specs 025, 026)
 const router = useRouter();
 const { state } = usePromoFlow();
-const result = ref<PlanRecommendation>();
-const campaign = ref<Campaign>();
-const building = ref(true);
-const stage = ref(0);
-const stages = ["Reading your answers", "Matching cut frequency", "Checking weed and bed needs", "Preparing your offers"];
-const selected = ref("");
-let timer = 0;
+const campaign = String(useRoute().params.campaign);
+const quoteResource = useOfferQuote();
+const failure = ref("");
+const quote = computed(() => quoteResource.data);
+const selected = computed(() => quote.value?.packages.find((item) => item.id === state.packageId));
+const upsell = computed(() => quote.value?.upsells);
+
+const recommendedId = computed(() => quote.value?.recommendation?.packageId ?? null);
+const recommended = computed(() => quote.value?.packages.find((item) => item.id === recommendedId.value));
+const phoneOrder = computed(() => getPhoneOrder(quote.value?.packages ?? [], recommendedId.value));
+const isRepricing = ref(false);
+// The plan shows once the price has been worked out in view and a package is chosen, so nothing changes under the eye
+const isReady = ref(false);
+
+async function load() {
+  await withMinimumTime(quoteResource.submit(getQuoteParams(campaign, state.answers, state.shapes, state.pin!, state.frequency)));
+  const ids = quote.value!.packages.map((item) => item.id);
+  if (!ids.includes(state.packageId)) state.packageId = recommendedId.value ?? ids[0] ?? "";
+}
 
 onMounted(async () => {
-  [result.value, campaign.value] = await Promise.all([recommendPlans(state.answers, state.tierId), getCampaign(state.campaign)]);
-  selected.value = state.planId && result.value.offers.some((o) => o.id === state.planId) ? state.planId : result.value.recommendedId;
-  timer = window.setInterval(() => {
-    if (stage.value < stages.length - 1) stage.value++;
-    else {
-      window.clearInterval(timer);
-      building.value = false;
+  if (!state.pin || !state.shapes.length) return router.replace(offerStep("measure"));
+  if (state.isWaitlisted) return router.replace(offerStep("details"));
+  try {
+    await load();
+    // A zone changed since the measure step: no price for this pin, so on to the details as the waitlist (spec 027)
+    if (quote.value!.outcome === "waitlist") {
+      state.isWaitlisted = true;
+      return router.replace(offerStep("details"));
     }
-  }, 700);
+    state.addOns = state.addOns.length ? state.addOns : quote.value!.addOns.filter((item) => item.isSuggested).map((item) => item.id);
+    isReady.value = true;
+  } catch (caught) {
+    failure.value = (caught as { messages?: string[] }).messages?.[0] ?? "We could not price your lawn. Please try again.";
+  }
 });
-onBeforeUnmount(() => window.clearInterval(timer));
 
-function choose() {
-  state.planId = selected.value;
-  router.push(offerStep("checkout"));
+// Every week instead: priced again on the spot, the visitor stays on the plan (spec 026 Decision 9)
+async function chooseWeekly() {
+  isRepricing.value = true;
+  state.frequency = "Weekly";
+  try {
+    await load();
+  } catch (caught) {
+    failure.value = (caught as { messages?: string[] }).messages?.[0] ?? "We could not price your lawn. Please try again.";
+  } finally {
+    isRepricing.value = false;
+  }
 }
-const cadenceLabel = (c: string) => (c === "weekly" ? "Weekly cuts" : "Fortnightly cuts");
+
+const toggle = (id: string) => (state.addOns = state.addOns.includes(id) ? state.addOns.filter((item) => item !== id) : [...state.addOns, id]);
+const priceText = (addOn: OfferAddOn) => (addOn.perMonth != null ? `${formatRand(addOn.perMonth)} a month` : addOn.onceOff != null ? `${formatRand(addOn.onceOff)} once-off` : "We confirm the price");
+const { isAcknowledged, acknowledge } = useAcknowledge();
+function next() {
+  state.isPriced = quote.value?.outcome === "priced" && !!selected.value && !selected.value.isQuote;
+  acknowledge(() => router.push(offerStep("details")));
+}
 </script>
 
 <template>
-  <GuideShell wide :back-to="offerStep('guide')">
-    <!-- Building -->
-    <div v-if="building" class="mx-auto flex flex-1 max-w-sm flex-col items-center justify-center text-center">
-      <div class="relative grid size-28 place-items-center">
-        <span class="absolute inset-0 animate-ping rounded-full bg-accent/30" />
-        <span class="relative grid size-20 place-items-center rounded-full bg-accent text-primary"><AppIcon name="leaf" :size="34" class="animate-pulse" /></span>
-      </div>
-      <h1 class="mt-8 text-2xl font-black tracking-tight uppercase">Building your plan</h1>
-      <ul class="mt-6 w-full space-y-2.5 text-left">
-        <li v-for="(label, i) in stages" :key="label" class="flex items-center gap-3 text-sm font-bold transition" :class="i <= stage ? 'text-white' : 'text-white/25'">
-          <span class="grid size-6 shrink-0 place-items-center rounded-full" :class="i < stage ? 'bg-accent text-primary' : i === stage ? 'bg-white/20' : 'bg-white/8'"><AppIcon v-if="i < stage" name="check" :size="13" /></span>{{ label }}
-        </li>
-      </ul>
-    </div>
+  <StepShell is-wide :progress="getJourneyProgress('plan')" :back-to="offerStep('measure')">
+    <p v-if="failure" role="alert" class="pt-8 text-lg font-bold text-accent" data-testid="offer-plan-error">{{ failure }}</p>
+    <p v-else-if="!quote || !isReady" class="flex items-center gap-3 pt-8 text-lg font-bold text-white" data-testid="offer-plan-loading" role="status"><StepSpinner />Working out your price…</p>
 
-    <!-- Offers -->
-    <div v-else-if="result" class="plan-in pb-32 md:pb-10">
+    <div v-else data-testid="offer-plan">
       <div class="max-w-xl pt-2">
-        <p class="text-xs font-extrabold tracking-[0.16em] text-accent uppercase">Your tailored offer</p>
-        <h1 class="mt-2 text-4xl leading-[1] font-black tracking-tight uppercase md:text-5xl">Here is what your lawn needs.</h1>
-        <p class="mt-3 text-white/65">Based on your answers, we recommend the plan below. You can pick a lighter or fuller one, and change it any time.</p>
+        <p class="text-xs font-extrabold tracking-[0.16em] text-accent uppercase">Your {{ quote.frequency === "Fortnightly" ? "fortnightly" : "weekly" }} plan</p>
+        <h1 class="mt-2 text-[clamp(2rem,5dvh,3rem)] leading-[1] font-black tracking-tight" data-testid="offer-plan-heading">{{ recommended ? `We recommend ${recommended.name}.` : "Pick your package." }}</h1>
+        <p class="mt-3 text-white/65">Priced from what you drew{{ quote.weekday ? `. We work in your area on ${quote.weekday}s` : "" }}. Prices are in rand. No VAT is added.</p>
       </div>
+      <p v-if="quote.outcome === 'quote'" class="mt-6 rounded-2xl bg-white/10 p-4 text-white/85" data-testid="offer-quote-only">Your lawn needs a quote by hand. Leave your details and we will phone you with a price.</p>
 
-      <section class="mt-6 rounded-3xl border border-white/12 bg-white/6 p-5">
-        <p class="text-xs font-extrabold tracking-[0.14em] text-accent uppercase">Why this plan</p>
-        <ul class="mt-3 grid gap-2.5 md:grid-cols-2">
-          <li v-for="reason in result.reasons" :key="reason" class="flex gap-3 text-sm leading-6 text-white/85">
-            <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent text-primary"><AppIcon name="check" :size="12" /></span>{{ reason }}
-          </li>
-        </ul>
-      </section>
-
-      <div class="mt-6 grid gap-4 md:grid-cols-3 md:items-stretch" role="radiogroup" aria-label="Plans">
+      <div class="mt-7 grid grid-cols-2 gap-3 md:grid-cols-3 md:items-stretch md:gap-4" role="radiogroup" aria-label="Packages">
+        <p v-if="recommended && quote.packages.length > 1" class="col-span-2 mt-3 text-xs font-extrabold tracking-[0.16em] text-white/60 uppercase [order:var(--phone-order)] md:hidden" :style="{ '--phone-order': PHONE_HEADING_ORDER }">Other packages</p>
         <button
-          v-for="offer in result.offers"
-          :key="offer.id"
+          v-for="item in quote.packages"
+          :key="item.id"
           type="button"
           role="radio"
-          :aria-checked="selected === offer.id"
-          class="relative flex flex-col rounded-3xl border p-5 text-left transition active:scale-[0.99]"
+          :aria-checked="state.packageId === item.id"
+          :data-testid="`offer-package-${item.id}`"
+          :data-recommended="item.id === recommendedId || undefined"
+          class="relative flex flex-col rounded-3xl border text-left transition [order:var(--phone-order)] active:scale-[0.99] motion-reduce:active:scale-100 md:[order:0]"
           :class="[
-            selected === offer.id ? 'border-accent bg-white text-primary ring-2 ring-accent' : 'border-white/15 bg-white/7 hover:bg-white/12',
-            offer.id === result.recommendedId ? 'md:-my-3 md:py-8' : '',
+            item.id === recommendedId ? 'col-span-2 p-5 md:col-span-1' : 'p-4 md:p-5',
+            state.packageId === item.id ? 'border-accent bg-white text-primary ring-2 ring-accent' : item.id === recommendedId ? 'border-accent/70 bg-white/10 hover:bg-white/14' : 'border-white/15 bg-white/7 hover:bg-white/12',
           ]"
-          @click="selected = offer.id"
+          :style="{ '--phone-order': phoneOrder[item.id] }"
+          @click="state.packageId = item.id"
         >
-          <span v-if="offer.id === result.recommendedId" class="absolute -top-3 left-5 rounded-full bg-accent px-3 py-1 text-xs font-extrabold text-primary shadow">Recommended for you</span>
-          <span class="flex items-start justify-between gap-3">
-            <span>
-              <span class="block text-xl font-black">{{ offer.name }}</span>
-              <span class="block text-sm" :class="selected === offer.id ? 'text-stone-500' : 'text-white/55'">{{ offer.tagline }}</span>
-            </span>
-            <span class="grid size-7 shrink-0 place-items-center rounded-full border-2" :class="selected === offer.id ? 'border-primary bg-primary text-accent' : 'border-white/30'"><AppIcon v-if="selected === offer.id" name="check" :size="14" /></span>
+          <span v-if="item.id === recommendedId" class="absolute -top-3 left-5 rounded-full bg-accent px-3 py-1 text-xs font-extrabold text-primary shadow" data-testid="offer-recommended-badge">Recommended for you</span>
+          <span class="block font-black" :class="item.id === recommendedId ? 'text-2xl' : 'text-lg md:text-xl'">{{ item.name }}</span>
+          <span class="text-sm" :class="[state.packageId === item.id ? 'text-stone-500' : 'text-white/55', item.id === recommendedId ? 'block' : 'hidden md:block']">{{ item.tagline }}</span>
+          <span v-if="item.perMonth != null" class="mt-4 block font-black tracking-tight" :class="item.id === recommendedId ? 'text-4xl' : 'text-2xl md:text-4xl'" data-testid="offer-package-price">{{ formatRand(item.perMonth) }}<span class="text-sm font-bold" :class="state.packageId === item.id ? 'text-primary/45' : 'text-white/50'"> /month</span></span>
+          <span v-else class="mt-4 block text-lg font-black md:text-xl">We quote this one</span>
+          <span class="mt-1 block text-sm font-bold" :class="state.packageId === item.id ? 'text-primary/60' : 'text-white/60'">{{ item.visitsPerMonth }} visits a month<template v-if="item.perVisit != null"><span class="hidden md:inline"> · {{ formatRand(item.perVisit) }} a visit</span></template></span>
+          <span class="mt-1 text-xs font-bold" :class="[state.packageId === item.id ? 'text-primary/60' : 'text-white/60', item.id === recommendedId ? 'block' : 'hidden md:block']" data-testid="offer-package-measured">{{ getMeasuredText(item) }}</span>
+          <span v-if="item.id === recommendedId && quote.recommendation?.reasons.length" class="mt-4 block rounded-2xl p-3" :class="state.packageId === item.id ? 'bg-primary-soft' : 'bg-white/8'" data-testid="offer-reasons">
+            <span class="flex items-center gap-2 text-sm font-black" :class="state.packageId === item.id ? 'text-primary' : 'text-accent'"><AppIcon name="spark" :size="14" />Why we recommend it</span>
+            <span v-for="reason in quote.recommendation.reasons" :key="reason" class="mt-1.5 flex gap-2 text-sm leading-5"><AppIcon name="check" :size="14" class="mt-0.5 shrink-0" />{{ reason }}</span>
           </span>
-          <span class="mt-5 block text-4xl font-black tracking-tight"><AnimatedPrice :value="offer.monthly" /><span class="text-sm font-bold" :class="selected === offer.id ? 'text-primary/45' : 'text-white/50'"> /month</span></span>
-          <span class="mt-1 block text-sm font-bold" :class="selected === offer.id ? 'text-emerald-700' : 'text-accent'">First month R{{ offer.firstMonth }} with {{ campaign?.name }}</span>
-          <span class="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold" :class="selected === offer.id ? 'bg-primary-soft text-primary' : 'bg-white/12'"><AppIcon name="calendar" :size="12" />{{ cadenceLabel(offer.cadence) }} · {{ offer.cutsPerMonth }} a month</span>
-          <span class="mt-4 block space-y-2 border-t pt-4" :class="selected === offer.id ? 'border-primary/10' : 'border-white/12'">
-            <span v-for="item in offer.includes" :key="item" class="flex items-center gap-2 text-sm"><AppIcon name="check" :size="14" class="shrink-0" :class="selected === offer.id ? 'text-primary' : 'text-accent'" />{{ item }}</span>
+          <span class="mt-4 space-y-2 border-t pt-4" :class="[state.packageId === item.id ? 'border-primary/10' : 'border-white/12', item.id === recommendedId ? 'block' : 'hidden md:block']">
+            <span v-for="line in item.includes" :key="line" class="flex items-start gap-2 text-sm"><AppIcon name="check" :size="14" class="mt-0.5 shrink-0" />{{ line }}</span>
           </span>
         </button>
       </div>
 
-      <section class="mt-8 grid gap-3 md:grid-cols-3">
-        <div v-for="item in [
-          { t: 'Why not a one-off gardener?', d: 'No call-outs, no no-shows. Your visits are scheduled and photographed.' },
-          { t: 'Why not DIY?', d: 'Get your weekends back. Our crew brings the equipment and takes the waste.' },
-          { t: 'Why Evergro?', d: 'Insured, same crew each time, and cancel any time with no contract.' },
-        ]" :key="item.t" class="rounded-2xl bg-accent p-4 text-primary">
-          <p class="font-black">{{ item.t }}</p>
-          <p class="mt-1 text-sm leading-5 text-primary/75">{{ item.d }}</p>
+      <section v-if="quote.deals.length" class="mt-6 grid gap-3 md:grid-cols-2" data-testid="offer-deals">
+        <p v-for="deal in quote.deals" :key="deal.label" class="flex items-center gap-3 rounded-2xl bg-accent p-4 font-black text-primary"><AppIcon name="spark" :size="18" />{{ deal.label }}</p>
+      </section>
+
+      <section v-if="selected && upsell?.greenCarePerMonth && upsell.greenCarePackages.includes(selected.id)" class="mt-6 rounded-2xl border border-white/15 bg-white/7 p-4" data-testid="offer-upsell-greencare">
+        <p class="font-black">Add GreenCare for {{ formatRand(upsell.greenCarePerMonth) }} a month</p>
+        <p class="mt-1 text-sm text-white/70">Fertiliser and aeration for a thick, green lawn. It comes with Premium.</p>
+      </section>
+      <section v-if="quote.frequency === 'Fortnightly' && selected && upsell?.weeklyPerMonth[selected.id]" class="mt-3 flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/7 p-4 md:flex-row md:items-center" data-testid="offer-upsell-weekly">
+        <span class="flex-1">
+          <span class="block font-black">Every week for {{ formatRand(upsell.weeklyPerMonth[selected.id]) }} a month</span>
+          <span class="mt-1 block text-sm text-white/70">Weekly cuts keep grass short and strong.</span>
+        </span>
+        <button type="button" class="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-accent px-5 font-bold text-accent hover:bg-accent/10 disabled:opacity-70" :disabled="isRepricing" data-testid="offer-weekly-instead" @click="chooseWeekly"><StepSpinner v-if="isRepricing" />Every week instead</button>
+      </section>
+
+      <section v-if="quote.addOns.length" class="mt-8">
+        <h2 class="text-xl font-black">Add-ons</h2>
+        <div class="mt-3 grid gap-3 md:grid-cols-2">
+          <button v-for="addOn in quote.addOns" :key="addOn.id" type="button" role="checkbox" :aria-checked="state.addOns.includes(addOn.id)" :data-testid="`offer-addon-${addOn.id}`" class="flex min-h-16 items-center gap-3 rounded-2xl border px-4 py-3 text-left" :class="state.addOns.includes(addOn.id) ? 'border-accent bg-accent text-primary' : 'border-white/15 bg-white/7'" @click="toggle(addOn.id)">
+            <span class="min-w-0 flex-1"><span class="block font-extrabold">{{ addOn.name }}</span><span class="block text-sm opacity-70">{{ addOn.ratePerSquareMetre ? `${formatRand(addOn.ratePerSquareMetre)} per m²` : priceText(addOn) }}</span></span>
+            <span class="grid size-7 shrink-0 place-items-center rounded-full border-2" :class="state.addOns.includes(addOn.id) ? 'border-primary bg-primary text-accent' : 'border-white/30'"><AppIcon v-if="state.addOns.includes(addOn.id)" name="check" :size="14" /></span>
+          </button>
         </div>
       </section>
 
-      <div class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-primary/95 px-4 pt-3 backdrop-blur-xl md:static md:mt-8 md:border-0 md:bg-transparent md:px-0">
-        <div class="mx-auto flex max-w-5xl flex-col gap-2 md:flex-row md:items-center md:justify-end md:gap-5">
-          <p class="text-sm text-white/70">Free cut applied to your first month. Cancel any time.</p>
-          <button type="button" class="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent px-8 font-extrabold text-primary shadow-lg shadow-black/20 active:scale-[0.98] md:min-w-64" @click="choose">Choose this plan<AppIcon name="arrow" :size="18" /></button>
-        </div>
-      </div>
     </div>
-  </GuideShell>
+    <template v-if="quote && isReady" #footer>
+      <button type="button" data-testid="offer-plan-next" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-bold text-primary shadow-md shadow-black/25 active:scale-[0.98] motion-reduce:active:scale-100" @click="next">
+        <template v-if="isAcknowledged">Got it<AppIcon name="check" :size="18" /></template>
+        <template v-else>{{ quote.outcome === "quote" ? "Ask for my quote" : "Continue" }}<AppIcon name="arrow" :size="18" /></template>
+      </button>
+    </template>
+  </StepShell>
 </template>
-
-<style scoped>
-.plan-in { animation: plan-in 0.5s ease-out; }
-@keyframes plan-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .plan-in { animation: none; } }
-</style>

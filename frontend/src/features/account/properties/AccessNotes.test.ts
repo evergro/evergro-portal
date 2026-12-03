@@ -15,9 +15,11 @@ const property: Property = {
   lawnArea: null,
   areaBand: null,
   pavingArea: null,
+  bedsArea: null,
     lawnShapes: [],
     isLawnVerified: false,
     isBandPricing: false,
+    offer: null,
 };
 
 async function mountNotes(result: () => Promise<unknown>) {
