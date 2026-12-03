@@ -1,6 +1,7 @@
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
+from portal.tests import walkthrough_seed
 from portal.tests.e2e_seed import make_png
 from portal.tests.utils import make_customer_with_login
 from portal.tests.visit_utils import make_address, make_visit
@@ -68,3 +69,10 @@ class TestVisitPermissions(FrappeTestCase):
 		self.assertTrue(self.can("read", self.my_photo, MINE))
 		self.assertFalse(self.can("read", self.their_photo, MINE))
 		self.assertFalse(self.can("read", self.my_photo, "Guest"))
+
+	def test_office_staff_read_visits_but_do_not_change_them(self):
+		# Spec 040: the walk-through staff (Sales Manager) checks the visits a subscription made
+		staff = walkthrough_seed.make_staff_user()
+		self.assertTrue(self.can("read", self.my_visit, staff))
+		self.assertFalse(self.can("write", self.my_visit, staff))
+		self.assertFalse(self.can("delete", self.my_visit, staff))
