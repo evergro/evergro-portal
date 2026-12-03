@@ -110,9 +110,9 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Workspace`, `Module Onboarding`, `Onboarding Step` | **Evergro**, **Evergro setup** and eleven steps | Records | Standard onboarding | 031 |
 | `Email Template` | **Visit day change** | Fixture | The notice of a new visit day | 034 |
 | `Evergro Portal Settings` | `zone_change_notice_days` | Int, 7 | How far ahead a day change starts | 034 |
-| `Quotation Item` | `custom_is_optional` | Check | ERPNext's alternative items mean "instead of", not "as well as" | 035 |
-| `Evergro Portal Settings` | `quote_deposit_percent`, `quote_approval_limit` | Percent 50, Currency 5000 | No standard setting holds a deposit or an approval limit | 035 |
-| `Workflow`, `Role` | **Quotation approval**, **Founder** | Fixtures | Founder approval above the limit | 035 |
+| `Quotation Item` | `custom_is_optional` (built) | Check | ERPNext's alternative items mean "instead of", not "as well as" | 035 |
+| `Evergro Portal Settings` | `quote_deposit_percent`, `quote_approval_limit` (built) | Percent 50, Currency 5000 | No standard setting holds a deposit or an approval limit | 035 |
+| `Workflow`, `Role`, `Workflow State`, `Workflow Action Master` | **Quotation approval**, **Founder**, states Draft, Pending approval, Cancelled, actions Submit, Request approval, Cancel (built) | Records made by the patch `make_quotation_approval_workflow` (fixtures load in file-name order, so the Workflow would load before its Role) | Founder approval above the limit | 035 |
 | `Customer Notification Setting` | `channel` option `Push` | Select option | A channel is a row already | 036 |
 | `Company` | `custom_google_place_id` | Data | The review link is not an API place ID | 039 |
 
@@ -120,7 +120,7 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 
 | Notification | Why | Spec |
 | :--- | :--- | :--- |
-| `Quote Follow-up Day 3`, `Day 7`, `Day 14` | Standard ERPNext Notifications on `Quotation`, event Days After `transaction_date`, only while the status is Open and no subscription was made from the quote (`not doc.custom_subscription`, spec 028). They email the customer the quote PDF. Shipped from the portal, the only app installed for customer-facing ERPNext behaviour | 020 |
+| `Quote Follow-up Day 1`, `Day 3`, `Day 7` | Days 1, 3 and 7 since spec 035 (the patch `remove_quote_follow_up_day_14` deletes the old Day 14); each email carries the quote link through the Jinja method `get_quote_link`. Standard ERPNext Notifications on `Quotation`, event Days After `transaction_date`, only while the status is Open and no subscription was made from the quote (`not doc.custom_subscription`, spec 028). They email the customer the quote PDF. Shipped from the portal, the only app installed for customer-facing ERPNext behaviour | 020 |
 
 ## Property setters (fixtures)
 

@@ -154,6 +154,7 @@ portal/
 │   │   ├── see-whats-next-on-home.md
 │   │   ├── see-your-properties.md
 │   │   ├── see-your-visits.md
+│   │   ├── send-a-quote-link.md
 │   │   ├── set-up-a-new-site.md
 │   │   ├── set-up-a-property.md
 │   │   ├── set-up-route-zones.md
@@ -280,9 +281,11 @@ portal/
 │   │       ├── property-phone-light.webp
 │   │       ├── property-price-phone-light.webp
 │   │       ├── property-start-plan-phone-light.webp
+│   │       ├── quotation-approval-desk-light.webp
 │   │       ├── quotation-start-subscription-desk-light.webp
 │   │       ├── quote-follow-up-notifications-desk-light.webp
 │   │       ├── quote-follow-up-todo-desk-light.webp
+│   │       ├── quote-link-phone-light.webp
 │   │       ├── refer-laptop-light.webp
 │   │       ├── refer-offer-clean-up-phone-dark.webp
 │   │       ├── refer-offer-clean-up-phone-light.webp
@@ -354,6 +357,7 @@ portal/
 │   │   ├── properties.spec.ts
 │   │   ├── property-location.spec.ts
 │   │   ├── property-price.spec.ts
+│   │   ├── quote-link.spec.ts
 │   │   ├── refer.spec.ts
 │   │   ├── root.spec.ts
 │   │   ├── route-zone-map.spec.ts
@@ -427,6 +431,8 @@ portal/
 │   │   │   ├── useProperties.ts
 │   │   │   ├── useReferral.test.ts
 │   │   │   ├── useReferral.ts
+│   │   │   ├── useSharedQuote.test.ts
+│   │   │   ├── useSharedQuote.ts
 │   │   │   ├── useSupport.test.ts
 │   │   │   ├── useSupport.ts
 │   │   │   ├── useSwitching.ts
@@ -436,6 +442,7 @@ portal/
 │   │   │   ├── home/
 │   │   │   ├── offer/
 │   │   │   ├── promo/
+│   │   │   ├── quote/
 │   │   │   ├── schedule/
 │   │   │   ├── shell/
 │   │   │   └── support/
@@ -536,6 +543,7 @@ portal/
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── fill_portal_settings_defaults.py
 │   │   ├── fix_offer_terms_billing_day.py
+│   │   ├── make_quotation_approval_workflow.py
 │   │   ├── make_waitlist_lead_status.py
 │   │   ├── move_lawn_outline_to_shapes.py
 │   │   ├── move_slice_rates_to_item_prices.py
@@ -543,6 +551,7 @@ portal/
 │   │   ├── queue_front_images.py
 │   │   ├── refresh_offer_questions_and_standard_page.py
 │   │   ├── remove_campaign_customer_group_reward.py
+│   │   ├── remove_quote_follow_up_day_14.py
 │   │   ├── remove_referral_base_url.py
 │   │   ├── replace_guessable_offer_slugs.py
 │   │   ├── rewrite_offer_questions_as_conversation.py
@@ -606,7 +615,10 @@ portal/
 │   │   ├── property_location.py
 │   │   ├── property_plan.py
 │   │   ├── property_quotation.py
+│   │   ├── quote_accept.py
+│   │   ├── quote_approval.py
 │   │   ├── quote_follow_up.py
+│   │   ├── quote_link.py
 │   │   ├── referral_signup.py
 │   │   ├── referrals.py
 │   │   ├── rollout.py
@@ -671,7 +683,9 @@ portal/
 │   │   ├── test_property_location.py
 │   │   ├── test_property_plan.py
 │   │   ├── test_property_quotation.py
+│   │   ├── test_quote_approval.py
 │   │   ├── test_quote_follow_up.py
+│   │   ├── test_quote_link.py
 │   │   ├── test_referral_sign_up.py
 │   │   ├── test_referrals.py
 │   │   ├── test_rollout.py

@@ -22,6 +22,8 @@
   "max_lawn_area",
   "column_break_lawns",
   "quote_follow_up_agent",
+  "quote_deposit_percent",
+  "quote_approval_limit",
   "area_pricing_section",
   "pricing_method",
   "weed_control_rate_per_square_metre",
@@ -146,11 +148,27 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Fallback only. Each follow-up ToDo (a phone call when a quote is still Open 3, 7 and 14 days after its date) goes to the person the Quotation is assigned to, else to the agent who made it. This person gets it when neither can be found, such as a quote from the portal.",
+   "description": "Fallback only. Each follow-up ToDo (a phone call when a quote is still Open 1, 3 and 7 days after its date) goes to the person the Quotation is assigned to, else to the agent who made it. This person gets it when neither can be found, such as a quote from the portal.",
    "fieldname": "quote_follow_up_agent",
    "fieldtype": "Link",
    "label": "Quote follow-up agent",
    "options": "User"
+  },
+  {
+   "default": "50",
+   "description": "What a customer pays up front when they accept a once-off quote on the quote link page, as a percent of the Sales Order (spec 035). A monthly service quote takes no deposit.",
+   "fieldname": "quote_deposit_percent",
+   "fieldtype": "Percent",
+   "label": "Quote deposit percent",
+   "non_negative": 1
+  },
+  {
+   "default": "5000",
+   "description": "A quote with a grand total above this needs a Founder to approve it before it is submitted (spec 035).",
+   "fieldname": "quote_approval_limit",
+   "fieldtype": "Currency",
+   "label": "Quote approval limit",
+   "non_negative": 1
   },
   {
    "description": "How a lawn's price is worked out. Per m²: the grass area times the rate, never below the minimum per visit. Bands: the Subscription Plan of the Lawn Area Band.",
@@ -249,7 +267,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-02 22:00:00.000000",
+ "modified": "2026-12-02 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

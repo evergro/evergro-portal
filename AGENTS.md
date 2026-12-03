@@ -19,6 +19,7 @@ A minimal customer app on Frappe/ERPNext v15: few screens, big clear cards, noth
 | `/portal/*` | Customers | The Vue app. A guest is sent to `/login` and back |
 | `/app` | Staff | Frappe Desk. Not changed by this app. Customers are refused |
 | `/offer/<campaign>`, `/offer/<campaign>/*` | Guests | The only public route for offers and promotions: the Campaign's offer page (spec 024), then the step-by-step flow: questions, measuring, price and sign-up (specs 025 to 029). The old `/promo` and `/start/*` redirect here |
+| `/quote/<name>?key=<key>` | Guests | A quote from its email link (spec 035): view it, tick extras, accept it and pay a deposit. The key is Frappe's Document Share Key |
 | `/refer/<code>` | Guests | A friend's referral link (spec 010): redirects to the referral offer `/offer/<campaign>?ref=<code>` (spec 032) |
 
 Business facts: ZAR, about 17 recurring customers, weekly maintenance billed monthly in advance, not VAT-registered. Customers are `Website User` accounts with the `Customer` role.
@@ -44,7 +45,7 @@ Business facts: ZAR, about 17 recurring customers, weekly maintenance billed mon
 - Use a `frappe-ui` component when we have no component for the job, or when its component does more than ours, fits the Evergro theme and makes the responsive layout easier. Otherwise keep the mockup component.
 - The API returns the exact shape of `src/types/index.ts`. The types are the contract.
 - The customer comes from the session, never from the client. Every `name` or `id` argument is checked for ownership (spec 003).
-- Customers use `/portal`. Staff use `/app`. Guests see `/`, `/login`, `/offer/*` and `/refer/<code>`.
+- Customers use `/portal`. Staff use `/app`. Guests see `/`, `/login`, `/offer/*`, `/quote/<name>?key=<key>` and `/refer/<code>`.
 - Never return, log or fetch with `get_all` the card `authorization_code`. It is a Password field.
 - Use standard doctypes first. A new doctype or custom field is allowed only when `specs/data-model.md` lists it with the reason no standard one works.
 - Fixtures hold custom fields. Doctypes live in the app. Patches are safe to run twice.

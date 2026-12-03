@@ -60,14 +60,14 @@ class TestQuoteFollowUp(FrappeTestCase):
 			filters={"name": ("like", "Quote Follow-up Day%"), "enabled": 1, "event": "Days After"},
 			pluck="days_in_advance",
 		)
-		self.assertEqual(sorted(days), [3, 7, 14])
+		self.assertEqual(sorted(days), [1, 3, 7])
 
-	def test_open_quotes_are_due_on_days_3_7_and_14_only(self):
-		due = {age: make_quotation(self.customer, age).name for age in (2, 3, 7, 14, 15)}
+	def test_open_quotes_are_due_on_days_1_3_and_7_only(self):
+		due = {age: make_quotation(self.customer, age).name for age in (0, 1, 3, 7, 8)}
 		names = self.due_names()
-		for age in (3, 7, 14):
+		for age in (1, 3, 7):
 			self.assertIn(due[age], names)
-		for age in (2, 15):
+		for age in (0, 8):
 			self.assertNotIn(due[age], names)
 
 	def test_ordered_lost_and_expired_quotes_are_not_due(self):
@@ -147,17 +147,20 @@ class TestQuoteFollowUp(FrappeTestCase):
 			"Company", company, {"phone_no": "082 000 1111", "custom_whatsapp": "27820002222"}
 		)
 		quotation = make_quotation(self.customer, 3)
-		for day in (3, 7, 14):
+		for day in (1, 3, 7):
 			notification = frappe.get_doc("Notification", f"Quote Follow-up Day {day}")
 			message = frappe.render_template(
 				notification.message, {"doc": quotation, "alert": notification}, restrict_globals=True
 			)
 			for text in (quotation.name, "082 000 1111", "27820002222", "Quote Follow-up Customer"):
 				self.assertIn(text, message)
+			# The link opens the quote page with the quote's own share key (spec 035)
+			key = frappe.db.get_value("Document Share Key", {"reference_docname": quotation.name}, "key")
+			self.assertIn(f"/quote/{quotation.name}?key={key}", message)
 			self.assertEqual(notification.recipients[0].receiver_by_document_field, "contact_email")
 			self.assertEqual(notification.attach_print, 1)
 
 	def test_emails_have_no_colour_block_for_dark_mode_to_recolour(self):
-		for day in (3, 7, 14):
+		for day in (1, 3, 7):
 			message = frappe.db.get_value("Notification", f"Quote Follow-up Day {day}", "message")
 			self.assertNotIn("background", message)

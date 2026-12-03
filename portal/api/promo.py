@@ -1,7 +1,16 @@
 import frappe
 from frappe.rate_limiter import rate_limit
 
-from portal.services import offer_flow, offer_quote, offer_sign_up, offers, property_location, support
+from portal.services import (
+	offer_flow,
+	offer_quote,
+	offer_sign_up,
+	offers,
+	property_location,
+	quote_accept,
+	quote_link,
+	support,
+)
 
 # An offer's address is a 40 character token or a short name (spec 025); anything longer is no offer of ours
 MAX_SLUG = 80
@@ -89,3 +98,18 @@ def get_open_days(slug: str, latitude: float, longitude: float):
 @rate_limit(limit=30, seconds=60)
 def get_offer_map_key():
 	return property_location.get_map_config()
+
+
+# A quote link is public by design: the Document Share Key in the link is the only proof, checked on every call (spec 035)
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+@rate_limit(limit=30, seconds=60)
+def get_shared_quote(name: str, key: str):
+	return quote_link.get_shared_quote(name, key)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=5, seconds=300)
+def accept_shared_quote(
+	name: str, key: str, accepted_by: str, optional_lines=None, terms_version: str | None = None
+):
+	return quote_accept.accept(name, key, accepted_by, frappe.parse_json(optional_lines) or [], terms_version)

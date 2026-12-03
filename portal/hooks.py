@@ -74,10 +74,8 @@ home_page = "index"
 # ----------
 
 # add methods and filters to jinja environment
-# jinja = {
-# 	"methods": "portal.utils.jinja_methods",
-# 	"filters": "portal.utils.jinja_filters"
-# }
+# The follow-up emails carry the quote link (spec 035)
+jinja = {"methods": ["portal.services.quote_link.get_quote_link"]}
 
 # Installation
 # ------------
@@ -131,6 +129,8 @@ website_route_rules = [
 	{"from_route": "/promo", "to_route": "portal"},
 	# The page a friend opens from a shared referral link (spec 010, phase 5)
 	{"from_route": "/refer/<code>", "to_route": "refer"},
+	# A guest opens a quote with its share key (spec 035)
+	{"from_route": "/quote/<path:app_path>", "to_route": "portal"},
 ]
 # permission_query_conditions = {
 # 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
@@ -172,6 +172,7 @@ fixtures = [
 					"Address-custom_route_zone",
 					"Subscription-custom_create_service_visits",
 					"Quotation-custom_subscription",
+					"Quotation Item-custom_is_optional",
 					"Subscription Plan Detail-custom_first_invoice_discount_percent",
 					"Address-custom_property_section",
 					"Address-custom_property_column",
@@ -386,6 +387,12 @@ doc_events["Campaign"] = {
 		# A member offer may only hold deals that change the plan by themselves (spec 033)
 		"portal.services.member_offer_plans.validate_member_deals",
 	]
+}
+# A submitted quote gets its guest link at once (spec 035)
+# Above the approval limit only a Founder may submit it (spec 035 Decision 7)
+doc_events["Quotation"] = {
+	"before_submit": "portal.services.quote_approval.check_approval",
+	"on_submit": "portal.services.quote_link.make_share_key",
 }
 doc_events["Subscription Plan"] = {"validate": "portal.services.visit_budget.validate_visits_per_month"}
 # The billing day first, then the first invoice's line discounts from the offer (spec 029 Decision 8)
