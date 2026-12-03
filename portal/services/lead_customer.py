@@ -4,9 +4,11 @@ with the same service."""
 
 import frappe
 from frappe import _
+from frappe.contacts.doctype.address.address import get_preferred_address
 from frappe.utils.nestedset import get_root_of
 
 from portal.services import naming
+from portal.services.properties import SERVICE
 
 LEAD = "CRM Lead"
 RESIDENTIAL = "Residential"
@@ -28,10 +30,22 @@ def make_customer_from_lead(address, ignore_permissions: bool = False) -> str:
 	lead_doc = frappe.get_doc(LEAD, lead)
 	customer = find_lead_customer(lead) or make_customer(lead_doc, address, ignore_permissions)
 	address.append("links", {"link_doctype": "Customer", "link_name": customer})
+	make_service_address(address)
 	address.save(ignore_permissions=ignore_permissions)
 	link_contact(get_contact(lead_doc), customer)
 	frappe.db.set_value(LEAD, lead, "converted", 1)
 	return customer
+
+
+def make_service_address(address) -> None:
+	"""The lead's garden becomes the customer's Service address, and its preferred billing address when none is, so a
+	new customer has one address and no Billing copy (owner, 2026-12-03, spec 041). A Billing address stays Billing."""
+	if address.address_type == "Other":
+		address.address_type = SERVICE
+	if address.address_type == SERVICE and not any(
+		get_preferred_address(link.link_doctype, link.link_name) for link in address.links
+	):
+		address.is_primary_address = 1
 
 
 def find_lead_customer(lead: str) -> str | None:

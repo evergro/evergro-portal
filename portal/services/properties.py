@@ -11,6 +11,10 @@ from portal.services.visit_budget import VISITS_FIELD
 # A plan the customer still has. Cancelled and Completed ones are history, not a plan on the property.
 RUNNING_STATUSES = ("Trialling", "Active", "Past Due Date", "Unpaid")
 SETTINGS = "Evergro Portal Settings"
+# Address types (spec 041): Service is a garden we look after, Billing is only where invoices go. A Property Setter adds
+# Service to the standard list.
+SERVICE = "Service"
+BILLING = "Billing"
 ADDRESS_FIELDS = [
 	"name",
 	"address_type",
@@ -85,12 +89,13 @@ def list_properties(customer: str) -> list[dict]:
 
 
 def is_property(address, addresses: list, customer: str) -> bool:
-	# A billing address is where invoices go, not a garden, once the customer has a service address.
-	# A running plan on it still makes it a property, so no plan disappears from the portal.
-	if address.address_type != "Billing":
+	"""A Service address is a garden. So is any other kind but Billing, for addresses made before the Service type
+	(Other, Shipping). A Billing address is where invoices go: a property only when the customer has nothing else, or
+	when a running plan is on it, so no plan disappears from the portal."""
+	if address.address_type != BILLING:
 		return True
-	has_other_kind = any(other.address_type != "Billing" for other in addresses)
-	return not has_other_kind or bool(get_plans(address.name, customer))
+	has_garden = any(other.address_type != BILLING for other in addresses)
+	return not has_garden or bool(get_plans(address.name, customer))
 
 
 def get_property(address: str, customer: str) -> dict:
