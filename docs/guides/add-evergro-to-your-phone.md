@@ -23,4 +23,4 @@ To find it: **Home** shows **Add Evergro to your home screen** on a phone from y
 ## Good to know
 
 - The installed portal always shows today's visits and invoices: it keeps only the app's own files on the phone, never your data.
-- Push notifications (the visit tomorrow, the visit done) come later: they need the push service to be switched on (spec 036 Phase 2).
+- Once installed, Home asks once whether to turn on notifications (the visit tomorrow, the visit done, invoices and more): see [See your notifications](see-your-notifications.md#3-get-them-as-push-notifications). On an iPhone the install card also says that notifications work only from the home-screen app.

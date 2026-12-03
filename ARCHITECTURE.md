@@ -153,6 +153,7 @@ portal/
 │   │   ├── see-and-download-your-invoices.md
 │   │   ├── see-the-waitlist.md
 │   │   ├── see-whats-next-on-home.md
+│   │   ├── see-your-notifications.md
 │   │   ├── see-your-properties.md
 │   │   ├── see-your-visits.md
 │   │   ├── send-a-quote-link.md
@@ -213,6 +214,8 @@ portal/
 │   │       ├── measure-verified-phone-light.webp
 │   │       ├── not-found-phone-light.webp
 │   │       ├── not-linked-phone-light.webp
+│   │       ├── notification-list-phone-light.webp
+│   │       ├── notification-panel-laptop-light.webp
 │   │       ├── notifications-email-phone-light.webp
 │   │       ├── notifications-phone-light.webp
 │   │       ├── offer-address-desktop-dark.webp
@@ -338,6 +341,7 @@ portal/
 │   │   ├── dialog-no-shift.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-measure.spec.ts
+│   │   ├── docs-screenshots-notification-list.spec.ts
 │   │   ├── docs-screenshots-notifications.spec.ts
 │   │   ├── docs-screenshots-offer-landing.spec.ts
 │   │   ├── docs-screenshots-offer.spec.ts

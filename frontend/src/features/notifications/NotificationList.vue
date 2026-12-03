@@ -60,9 +60,9 @@ function open(item: CustomerNotification) {
               <AppIcon :name="getKindStyle(item.kind).icon" :size="20" />
             </span>
             <span class="min-w-0 flex-1">
-              <span class="block font-extrabold leading-6 text-primary">
-                {{ item.title }}
-                <span v-if="!item.isRead" class="ml-1 inline-block size-2 rounded-full bg-primary align-middle" aria-label="Unread" />
+              <span class="flex items-start gap-2">
+                <span class="min-w-0 flex-1 font-extrabold leading-6 text-primary">{{ item.title }}</span>
+                <span v-if="!item.isRead" class="mt-2 size-2 shrink-0 rounded-full bg-primary" aria-label="Unread" />
               </span>
               <span class="mt-0.5 line-clamp-2 block text-sm leading-5 text-primary/65">{{ item.body }}</span>
               <span class="mt-1 block text-xs font-bold text-primary/40">{{ getRelativeTime(item.createdAt, now) }}</span>

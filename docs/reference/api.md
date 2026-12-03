@@ -409,6 +409,44 @@ Response: `NotificationSettings` in `frontend/src/types/index.ts`: `reminders`, 
 
 Saves switches for one channel and returns all five. POST. `settings` is an object with any of the five keys, each `true` or `false`. An unknown key or a value that is not a boolean is refused and nothing is saved.
 
+### get_notifications
+
+`portal.api.portal.get_notifications()`
+
+Returns the session user's own notifications, newest first, at most 50, and the unread count. GET. Only the portal's eight Notification Types are listed, never another Frappe alert.
+
+Response: `NotificationList` in `frontend/src/types/index.ts`: `unread` and `items`, each a `CustomerNotification` (`id`, `kind` such as `visit_tomorrow`, `title`, `body`, `link`, `isRead`, `createdAt` with the site's time zone).
+
+### mark_notification_read
+
+`portal.api.portal.mark_notification_read(notification_id)`
+
+Marks one of the session user's notifications read and returns `{unread}`. POST. Another user's id is refused with a permission error, as if it did not exist.
+
+### mark_all_notifications_read
+
+`portal.api.portal.mark_all_notifications_read()`
+
+Marks all the session user's portal notifications read. POST. Returns `{unread: 0}`.
+
+### get_push_status
+
+`portal.api.portal.get_push_status(endpoint=None)`
+
+Returns `PushStatus`: `publicKey` (the VAPID public key the browser subscribes with, public by design; made on first use when missing) and `isSubscribed` (this browser's `endpoint` is saved for the session user). GET. The private key is never returned.
+
+### save_push_subscription
+
+`portal.api.portal.save_push_subscription(subscription)`
+
+Saves this browser (`PushSubscription.toJSON()`: an https `endpoint` and `keys.p256dh`, `keys.auth`) for the session user, and the first time also the customer's **Push** settings with the defaults. POST. A subscription without them is refused.
+
+### delete_push_subscription
+
+`portal.api.portal.delete_push_subscription(endpoint)`
+
+Removes this browser. POST. Another user's browser is refused.
+
 ### get_support
 
 `portal.api.portal.get_support()`
