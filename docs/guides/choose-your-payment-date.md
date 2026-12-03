@@ -22,7 +22,7 @@ The picker shows your billing day in words: "1st of the month", "15th of the mon
 
 Invoices made from now on are due on this day. Invoices you already have keep their date, so a change never moves an unpaid invoice later.
 
-<img src="../images/guides/billing-date-phone-light.webp" alt="Payments on a phone: the list of Pay Current Invoice, Transactions and Active Card, and below it the Billing date card with "15th of the month" in the date picker">
+<img src="../images/guides/billing-date-phone-light.webp" alt="Payments on a phone: the list of Pay current invoice, Transactions and Active card, and below it the Billing date card with "15th of the month" in the date picker">
 
 <img src="../images/guides/billing-date-picker-phone-light.webp" alt="The Billing date picker open on a phone, a calendar for December 2026 with the 15th highlighted">
 

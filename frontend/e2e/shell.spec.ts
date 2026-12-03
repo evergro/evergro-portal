@@ -86,6 +86,67 @@ test('Back on a screen opened directly goes up one level', async ({ page }) => {
   await expect(page).toHaveURL(/\/portal\/account$/)
 })
 
+// Back on a phone: press it until the tab bar is back. It must end on the tab root and never bounce between two
+// screens (owner, 2026-12-03, spec 041)
+async function pressBackToTheTab(page: import('@playwright/test').Page) {
+  const seen: string[] = []
+  for (let press = 0; press < 6; press += 1) {
+    const back = page.getByRole('button', { name: 'Go back' }).first()
+    if (!(await back.isVisible())) break
+    const before = page.url()
+    await back.click()
+    await page.waitForURL((url) => url.href !== before)
+    // Let the next screen mount, so the next press is on its own Back
+    await page.waitForTimeout(500)
+    seen.push(new URL(page.url()).pathname)
+  }
+  return seen
+}
+
+test.describe('Back from a deep link on a phone', () => {
+  test.use({ viewport: { width: 414, height: 896 } })
+
+  test('the card page opened fresh goes up to Payments, then Account, and stops', async ({ page }) => {
+    needsCustomer()
+    await login(page, customer)
+    await page.goto('/portal/account/payments/card')
+    expect(await pressBackToTheTab(page)).toEqual(['/portal/account/payments', '/portal/account'])
+  })
+
+  test('Payments, the card and Back again never loop', async ({ page }) => {
+    needsCustomer()
+    await login(page, customer)
+    await page.goto('/portal/account/payments/card')
+    await page.getByRole('button', { name: 'Go back' }).first().click()
+    await page.getByRole('link', { name: /Active card/ }).click()
+    await expect(page).toHaveURL(/\/payments\/card$/)
+    expect(await pressBackToTheTab(page)).toEqual(['/portal/account/payments', '/portal/account'])
+  })
+
+  test('a property opened fresh goes up to My properties, then Account, and stops', async ({ page }) => {
+    needsCustomer()
+    await login(page, customer)
+    await page.goto('/portal/account/properties')
+    const href = await page.locator('a[href^="/portal/account/properties/"]').first().getAttribute('href')
+    await page.goto(href!)
+    expect(await pressBackToTheTab(page)).toEqual(['/portal/account/properties', '/portal/account'])
+  })
+})
+
+for (const path of ['/login', '/portal/account/profile', '/offer/spring-special/address']) {
+  test(`fields on ${path} are 16 px on a phone, so iOS does not zoom`, async ({ page }) => {
+    await page.setViewportSize({ width: 414, height: 896 })
+    if (path.startsWith('/portal')) {
+      needsCustomer()
+      await login(page, customer)
+    }
+    await page.goto(path)
+    const field = page.locator('input:visible:not([type=checkbox]):not([type=radio]), textarea:visible, select:visible').first()
+    await expect(field).toBeVisible()
+    expect(await field.evaluate((element) => getComputedStyle(element).fontSize)).toBe('16px')
+  })
+}
+
 const everyRoute = [...portalRoutes, ...publicRoutes]
 
 for (const width of [390, 320]) {

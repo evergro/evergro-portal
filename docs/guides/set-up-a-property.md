@@ -1,7 +1,7 @@
 ---
 title: Set up a property
 ---
-A customer's property in the portal is an **Address** linked to the customer. Its plan comes from a **Subscription** that points at the address. Staff set both up in Desk, and the customer sees them under **Account** > **My Properties**.
+A customer's property in the portal is an **Address** linked to the customer. Its plan comes from a **Subscription** that points at the address. Staff set both up in Desk, and the customer sees them under **Account** > **My properties**.
 
 To find it: Desk (`/app`) > **Address**, and Desk > **Subscription**.
 
@@ -18,9 +18,9 @@ To find it: Desk (`/app`) > **Address**, and Desk > **Subscription**.
 4. Optional: attach a photo of the garden in **Address Image**, and fill in **Access Notes** (gate code, pets, parking). The customer can change the notes in the portal.
 5. Select **Save**.
 
-The property shows in the customer's **My Properties** at once, oldest address first. A disabled address is hidden.
+The property shows in the customer's **My properties** at once, oldest address first. A disabled address is hidden.
 
-> **Note:** A customer often has a **Billing** address where the invoices go. Give the garden another **Address Type**, such as **Shipping**. When a customer has an address that is not **Billing**, their **Billing** addresses are hidden from **My Properties**, unless a running plan points at one. A customer with only **Billing** addresses sees all of them.
+> **Note:** A customer often has a **Billing** address where the invoices go. Give the garden another **Address Type**, such as **Shipping**. When a customer has an address that is not **Billing**, their **Billing** addresses are hidden from **My properties**, unless a running plan points at one. A customer with only **Billing** addresses sees all of them.
 
 ## 3. Put a plan on the property
 

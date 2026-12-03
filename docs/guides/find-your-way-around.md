@@ -5,7 +5,7 @@ The portal has four tabs: Home, Schedule, Support and Account. This page shows w
 
 To find it: log in at `/login`. The portal is at `/portal`.
 
-> **Note:** Today the offer and the Account screens other than **Your Profile** and **Change your password** show sample data. Real data arrives screen by screen, in specs 008 to 013.
+> **Note:** Today the offer and the Account screens other than **Your profile** and **Change your password** show sample data. Real data arrives screen by screen, in specs 008 to 013.
 
 ## 1. The tabs
 
@@ -33,7 +33,7 @@ On a laptop, select your name at the bottom of the side menu. On a phone, select
 
 ## 5. Going back
 
-Screens inside a tab have a back button. If you opened the screen from a link, Back goes up one level, for example from **Your Payments** to **Account**.
+Screens inside a tab have a back button. Back always goes up one level, for example from **Active card** to **Your payments**, then to **Account**, however you reached the screen, so it never sends you back and forth between two screens. The card check opened from a property goes back to that property.
 
 ## 6. When a page does not exist
 

@@ -16,12 +16,12 @@ const customer = useProfile();
 const confirmOpen = ref(false);
 const toast = ref("");
 const rows = [
-  { label: "Your Profile", icon: "user", to: "/portal/account/profile" },
+  { label: "Your profile", icon: "user", to: "/portal/account/profile" },
   { label: "Change your password", icon: "lock", to: "/portal/account/password" },
-  { label: "Your Payments", icon: "card", to: "/portal/account/payments" },
+  { label: "Your payments", icon: "card", to: "/portal/account/payments" },
   { label: "Refer a friend", icon: "gift", to: "/portal/account/refer" },
-  { label: "My Properties", icon: "map", to: "/portal/account/properties" },
-  { label: "Notification Settings", icon: "bell", to: "/portal/account/notifications" },
+  { label: "My properties", icon: "map", to: "/portal/account/properties" },
+  { label: "Notification settings", icon: "bell", to: "/portal/account/notifications" },
 ];
 
 </script>

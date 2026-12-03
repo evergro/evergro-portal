@@ -1,9 +1,9 @@
 ---
 title: Update your card
 ---
-**Active Card** shows the one card Evergro charges for your invoices. Add a card, or replace it, with a small card check that proves the card works.
+**Active card** shows the one card Evergro charges for your invoices. Add a card, or replace it, with a small card check that proves the card works.
 
-To find it: **Account** > **Payments** > **Active Card** (`/portal/account/payments/card`).
+To find it: **Account** > **Payments** > **Active card** (`/portal/account/payments/card`).
 
 ## 1. Before you start
 
@@ -15,7 +15,7 @@ To find it: **Account** > **Payments** > **Active Card** (`/portal/account/payme
 
 The card shows its brand, the last four digits and the expiry date. Paystack does not send the name on the card, so no name is shown. With no card yet you see **No card yet** and **Add card**.
 
-<img src="../images/guides/card-phone-light.webp" alt="Active Card on a phone: a green card with VISA, •••• •••• •••• 4242 and Expires 08/30, and an Update card button">
+<img src="../images/guides/card-phone-light.webp" alt="Active card on a phone: a green card with VISA, •••• •••• •••• 4242 and Expires 08/30, and an Update card button">
 
 ## 3. Update or add the card
 

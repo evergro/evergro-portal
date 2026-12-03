@@ -14,7 +14,7 @@ import StepSpinner from "./components/StepSpinner.vue";
 import { ACKNOWLEDGE_MS, wait } from "./feedback";
 import { getJourneyProgress, getStepAfterMeasure, offerStep, usePromoFlow } from "./usePromoFlow";
 
-// The property measure editor, for a guest: the same map, tools and areas as Account > My Properties (spec 025)
+// The property measure editor, for a guest: the same map, tools and areas as Account > My properties (spec 025)
 const router = useRouter();
 const { state } = usePromoFlow();
 const mapElement = ref<HTMLElement>();
