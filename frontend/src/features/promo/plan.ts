@@ -21,3 +21,11 @@ export function getMeasuredText(item: OfferPackage): string {
   const text = parts.join(", ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+// What the card pays each month: the package and the monthly add-ons, as the sign-up adds them up. A once-off add-on
+// is paid once and is not in it. Null when the package has no price (a quote).
+export function getMonthlyTotal(perMonth: number | null | undefined, addOns: OfferAddOn[], chosen: string[]): number | null {
+  if (perMonth == null) return null;
+  const extra = addOns.filter((addOn) => chosen.includes(addOn.id) && addOn.perMonth != null).reduce((sum, addOn) => sum + addOn.perMonth!, 0);
+  return Math.round((perMonth + extra) * 100) / 100;
+}
