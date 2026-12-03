@@ -83,8 +83,27 @@ def start_subscription(slug: str, details, selection):
 	frappe.local.login_manager.login_as(result["user"])
 	return {
 		key: result[key]
-		for key in ("redirect", "firstVisit", "packageName", "frequency", "perMonth", "onceOff")
+		for key in (
+			"redirect",
+			"firstVisit",
+			"packageName",
+			"frequency",
+			"perMonth",
+			"onceOff",
+			"onceOffTotal",
+			"payment",
+			"invoice",
+			"amountNow",
+		)
 	}
+
+
+# The amounts of each way to pay are public like the offer's prices (spec 043)
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=30, seconds=60)
+def get_payment_choices(slug: str, selection):
+	slug = check_slug(slug)
+	return offer_sign_up.get_payment_choices(slug, frappe.parse_json(selection))
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])

@@ -1048,7 +1048,25 @@ def clear_offer_sign_ups() -> None:
 	frappe.db.commit()
 
 
+def delete_customer_money(customer: str) -> None:
+	"""A sign-up that paid now (spec 043) left a paid invoice, its Payment Request and Payment Entry."""
+	for doctype, field in (
+		("Payment Entry", "party"),
+		("Payment Request", "party"),
+		("Sales Invoice", "customer"),
+	):
+		for name in frappe.get_all(doctype, {field: customer}, pluck="name", order_by="creation desc"):
+			doc = frappe.get_doc(doctype, name)
+			if doc.docstatus == 1:
+				doc.flags.ignore_links = True
+				doc.cancel()
+			frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
+			# The checkout's log, or a later invoice of the same name opens this one's amount
+			frappe.db.delete("Paystack Payment Log", {"linked_doctype": doctype, "linked_docname": name})
+
+
 def delete_customer_records(customer: str) -> None:
+	delete_customer_money(customer)
 	for subscription in frappe.get_all("Subscription", {"party": customer}, pluck="name"):
 		delete_visit_names(frappe.get_all("Service Visit", {"subscription": subscription}, pluck="name"))
 		frappe.delete_doc("Subscription", subscription, force=True, ignore_permissions=True)

@@ -231,6 +231,7 @@ class TestSignUpApi(SignUpCase):
 		answer = self.call()
 		self.assertEqual(answer["redirect"], "/portal/account/payments/card?first=1")
 		self.assertEqual(sorted(answer), sorted(get_type_keys("OfferSignUp")))
+		self.assertEqual((answer["payment"], answer["invoice"]), ("service_day", None))
 		days = promo_api.get_open_days(self.slug, PIN["lat"], PIN["lng"])
 		self.assertEqual(sorted(days[0]), sorted(get_type_keys("OpenDay")))
 		self.assertNotIn("user", answer)

@@ -6,6 +6,8 @@ import AppCard from "@/components/AppCard.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import { getOldestUnpaidInvoice, useStartInvoicePayment, useTransactions } from "@/data/usePayments";
 import { useCheckoutFrame } from "./useCheckoutFrame";
+import { formatRand } from "@/data/useOfferFlow";
+import { offerStep, usePromoFlow } from "@/features/promo/usePromoFlow";
 
 // The checkout itself is the frappe_paystack page in a frame, so guests paying from an email see the same page
 const route = useRoute();
@@ -27,6 +29,14 @@ watch(
 );
 watch(invoice, (name) => name && checkout.submit({ invoice: name }), { immediate: true });
 
+// Straight after a sign-up that pays now (spec 043): the payment is the last step, then the offer's success screen
+const isFirst = computed(() => route.query.first === "1");
+const signUp = usePromoFlow().state.signUp;
+const getDonePath = (paid: boolean) => ({ path: offerStep("done"), query: { outcome: "signed-up", paid: paid ? "1" : "0" } });
+watch(isPaid, (paid) => {
+  if (paid && isFirst.value) window.setTimeout(() => router.replace(getDonePath(true)), 1500);
+});
+
 const frameUrl = computed(() => (checkout.data ? `${checkout.data.url}?embed=1` : ""));
 const errorText = computed(() => {
   const error = checkout.error as { exc_type?: string; messages?: string[] } | null;
@@ -37,6 +47,12 @@ const errorText = computed(() => {
 
 <template>
   <div class="mx-auto max-w-6xl px-4 pt-6 md:px-8 md:pt-10">
+    <AppCard v-if="isFirst && !isPaid" class="mx-auto mb-5 max-w-xl !border-0 !bg-primary text-white" data-testid="checkout-first">
+      <p class="text-xs font-extrabold tracking-[0.16em] text-accent uppercase">Your plan is booked</p>
+      <p class="mt-1 text-xl font-black">One last step: pay {{ signUp ? formatRand(signUp.amountNow) : "your invoice" }}</p>
+      <p class="mt-2 text-sm leading-6 text-white/80">{{ signUp?.payment === "year" ? "Your first year" : "Your first month" }} of the {{ signUp?.packageName ?? "" }} plan. Tick that we may charge the card, so your card pays your next invoice on your billing day.</p>
+      <router-link :to="getDonePath(false)" class="mt-3 inline-block text-sm font-bold underline underline-offset-4" data-testid="checkout-first-later">Pay later</router-link>
+    </AppCard>
     <div v-if="isPaid" class="mx-auto max-w-xl py-10 md:py-20">
       <AppCard class="text-center">
         <span class="mx-auto grid size-16 place-items-center rounded-full bg-primary text-white">

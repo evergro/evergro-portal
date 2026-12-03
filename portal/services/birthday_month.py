@@ -5,7 +5,7 @@ skip Pricing Rules. GreenCare and add-ons keep their price."""
 import frappe
 from frappe.utils import add_days, add_months, date_diff, getdate, nowdate
 
-from portal.services import first_invoice_discount, offer_catalogue
+from portal.services import first_invoice_discount, offer_catalogue, offer_subscription
 
 PREMIUM = "PKG-PREMIUM"
 PERCENT = 50
@@ -20,17 +20,22 @@ def apply_birthday_discount(invoice, method=None) -> None:
 	if not invoice.is_new() or not invoice.get("subscription") or not invoice.get("from_date"):
 		return
 	subscription = frappe.get_doc("Subscription", invoice.subscription)
-	if not is_birthday_invoice(subscription, getdate(invoice.from_date)):
+	months = offer_subscription.get_months_per_invoice(subscription.name)
+	if not is_birthday_invoice(subscription, getdate(invoice.from_date), months):
 		return
 	visit_items = get_visit_items()
 	for item in invoice.items:
 		if item.item_code in visit_items:
-			first_invoice_discount.add_line_discount(item, PERCENT)
+			# A yearly invoice holds the birthday month: one month's worth of it (spec 043 Decision 10)
+			first_invoice_discount.add_line_discount(item, PERCENT / months)
 
 
-def is_birthday_invoice(subscription, period_start) -> bool:
+def is_birthday_invoice(subscription, period_start, months: int = 1) -> bool:
 	birthday = get_birthday(subscription.party)
-	return bool(birthday and birthday.month == period_start.month and is_eligible(subscription, period_start))
+	is_in_period = months >= offer_subscription.MONTHS_IN_YEAR or (
+		birthday and birthday.month == period_start.month
+	)
+	return bool(birthday and is_in_period and is_eligible(subscription, period_start))
 
 
 def is_eligible(subscription, period_start) -> bool:

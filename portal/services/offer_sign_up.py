@@ -19,6 +19,7 @@ from portal.services import (
 	property_quotation,
 	referral_signup,
 	route_zones,
+	sign_up_payment,
 )
 
 OPEN_DAYS = 5
@@ -58,6 +59,7 @@ def start_subscription(slug: str, details: dict, selection: dict) -> dict:
 	person = get_valid_person(details, selection)
 	offer_quote.assert_terms_accepted(slug, selection)
 	chosen = get_valid_choice(slug, selection)
+	chosen["payment"] = sign_up_payment.get_valid_choice(selection.get("payment"))
 	assert_new_person(person)
 	assert_not_own_referral(selection.get("ref"), person)
 	frappe.db.savepoint(SAVEPOINT)
@@ -105,6 +107,33 @@ def get_valid_choice(slug: str, selection: dict) -> dict:
 		"addOns": get_valid_add_ons(quote, selection.get("add_ons")),
 		"startDate": get_valid_start_date(zone, selection.get("start_date")),
 	}
+
+
+def get_payment_choices(slug: str, selection: dict) -> dict:
+	"""The amounts of each way to pay on Start your plan (spec 043), from the lines sign-up would make. The Address is
+	not saved yet, so its areas are the ones the server works out of the shapes, as the Address hook does."""
+	if not isinstance(selection, dict):
+		frappe.throw(_("We could not read your details."), SignUpRefused)
+	chosen = get_valid_choice(slug, selection)
+	areas = chosen["quote"]["areas"]
+	drawing = frappe._dict(
+		name=_("your lawn"),
+		custom_lawn_area=areas["lawn"],
+		custom_paving_area=areas["paving"],
+		custom_beds_area=areas["garden beds"],
+	)
+	package, frequency = chosen["package"], chosen["quote"]["frequency"]
+	lines = property_quotation.get_drawing_lines(drawing, package["id"], frequency, chosen["addOns"])
+	_rows, once_off = offer_subscription.get_plan_rows(lines)
+	offer = get_offer_discounts(slug, chosen, lines, once_off)
+	return sign_up_payment.get_choices(lines, once_off, offer["percents"])
+
+
+def get_offer_discounts(slug: str, chosen: dict, lines: list[dict], once_off: list[str]) -> dict:
+	"""The campaign's reward and the kept deals as first-invoice percents (spec 029 Decision 8)."""
+	campaign = offer_quote.get_running_campaign(slug)
+	deals = offer_quote.get_kept_deals(chosen["quote"]["deals"], once_off)
+	return first_invoice_discount.get_offer_percents(campaign, deals, chosen["package"], lines)
 
 
 def get_valid_add_ons(quote: dict, chosen) -> list[str]:
@@ -165,28 +194,34 @@ def make_records(slug: str, person: dict, selection: dict, chosen: dict) -> dict
 	package, frequency = chosen["package"], chosen["quote"]["frequency"]
 	lines = property_quotation.get_drawing_lines(address, package["id"], frequency, chosen["addOns"])
 	result = offer_subscription.make_subscription(
-		customer, address.name, lines, chosen["startDate"], ignore_permissions=True
+		customer,
+		address.name,
+		lines,
+		chosen["startDate"],
+		ignore_permissions=True,
+		interval=sign_up_payment.get_interval(chosen["payment"]),
 	)
 	referral_signup.add_signed_up_referral(selection.get("ref"), slug, lead, customer, person["name"])
-	campaign = offer_quote.get_running_campaign(slug)
-	deals = offer_quote.get_kept_deals(chosen["quote"]["deals"], result["onceOff"])
-	offer = first_invoice_discount.get_offer_percents(campaign, deals, package, lines)
+	offer = get_offer_discounts(slug, chosen, lines, result["onceOff"])
 	first_invoice_discount.set_offer_discounts(result["subscription"], offer)
 	once_off = [line for line in lines if line["item_code"] in result["onceOff"]]
 	if once_off:
 		once_off_order.make_order(customer, address.name, once_off, chosen["startDate"])
 	set_billing_day(customer, chosen["startDate"])
 	add_terms_comment(customer, slug)
+	# Last, so the first invoice takes the billing day and the offer's discounts (spec 043 Decision 3)
+	payment = sign_up_payment.get_payment_result(chosen["payment"], result["subscription"], CARD_PAGE)
 	return {
 		"user": user,
 		"customer": customer,
 		"subscription": result["subscription"],
 		"onceOff": result["onceOff"],
-		"redirect": CARD_PAGE,
 		"firstVisit": chosen["startDate"],
 		"packageName": package["name"],
 		"frequency": frequency,
 		"perMonth": get_monthly_total(lines, result["onceOff"]),
+		"onceOffTotal": get_once_off_total(lines, result["onceOff"]),
+		**payment,
 	}
 
 
@@ -248,6 +283,10 @@ def add_terms_comment(customer: str, slug: str) -> None:
 		return
 	content = f"<p><b>{_('Terms accepted: {0}').format(version)}</b></p><p>{now_datetime():%Y-%m-%d %H:%M}</p>{terms}"
 	frappe.get_doc("Customer", customer).add_comment("Comment", content)
+
+
+def get_once_off_total(lines: list[dict], once_off: list[str]) -> float:
+	return flt(sum(line["qty"] * line["rate"] for line in lines if line["item_code"] in once_off), 2)
 
 
 def get_monthly_total(lines: list[dict], once_off: list[str]) -> float:

@@ -13,6 +13,7 @@
   "card_check_amount",
   "column_break_payments",
   "billing_day_change_interval_days",
+  "annual_discount_percent",
   "referrals_section",
   "referral_percent_per_friend",
   "referral_percent_cap",
@@ -99,6 +100,14 @@
    "label": "Billing day change interval (days)",
    "non_negative": 1,
    "reqd": 1
+  },
+  {
+   "default": "10",
+   "description": "The discount on a plan paid a year upfront at sign-up. It is taken off every line of each yearly invoice, from the next yearly invoice when you change it.",
+   "fieldname": "annual_discount_percent",
+   "fieldtype": "Percent",
+   "label": "Discount for paying a year upfront",
+   "non_negative": 1
   },
   {
    "fieldname": "referrals_section",
@@ -305,7 +314,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-03 18:00:00.000000",
+ "modified": "2026-12-03 18:27:44.342565",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

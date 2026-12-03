@@ -448,6 +448,27 @@ export interface OfferSignUp {
   frequency: "Weekly" | "Fortnightly";
   perMonth: number;
   onceOff: string[];
+  onceOffTotal: number;
+  // How the new customer pays (spec 043): the card check, the month now or a year now
+  payment: PaymentChoiceId;
+  invoice: string | null;
+  amountNow: number;
+}
+
+export type PaymentChoiceId = "service_day" | "month" | "year";
+
+// One way to pay on Start your plan, with what it charges now (spec 043)
+export interface PaymentChoice {
+  id: PaymentChoiceId;
+  amountNow: number;
+  saving: number;
+}
+
+export interface PaymentChoices {
+  perMonth: number;
+  onceOffTotal: number;
+  annualPercent: number;
+  choices: PaymentChoice[];
 }
 
 // An offer for existing clients, shown once as a popup on Home (spec 025)

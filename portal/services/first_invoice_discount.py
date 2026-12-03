@@ -8,7 +8,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-from portal.services import offer_catalogue
+from portal.services import offer_catalogue, offer_subscription
 
 FIELD = "custom_first_invoice_discount_percent"
 SETTINGS = "Evergro Portal Settings"
@@ -25,13 +25,45 @@ def get_row_percents(subscription: str) -> dict[str, float]:
 
 
 def apply_discounts(invoice, method=None) -> None:
-	"""Sales Invoice before_validate, after the billing day. Only a new invoice made from a subscription."""
+	"""Sales Invoice before_validate, after the billing day. Only a new invoice made from a monthly subscription; a
+	yearly one takes its discounts as one amount in `apply_year_discount`."""
 	if not invoice.is_new() or not invoice.get("subscription"):
+		return
+	if offer_subscription.get_months_per_invoice(invoice.subscription) > 1:
 		return
 	percents = get_row_percents(invoice.subscription)
 	for item in invoice.items:
 		if percents.get(item.item_code):
 			set_line_discount(item, percents[item.item_code])
+
+
+def apply_year_discount(invoice, method=None) -> None:
+	"""Sales Invoice before_validate, last: a yearly invoice's one month of the offer and the annual discount as one
+	amount off the total, added to the referral's amount ERPNext copied from the Subscription (spec 043 Decisions 5
+	and 8). An amount, not a line percent: a line's rate has two decimals, and lines priced in cents a m² lose up to
+	half a percent when a percent is taken off each unit."""
+	if not invoice.is_new() or not invoice.get("subscription"):
+		return
+	months = offer_subscription.get_months_per_invoice(invoice.subscription)
+	if months == 1:
+		return
+	amounts = [(item.item_code, flt(item.qty * item.rate, 2)) for item in invoice.items]
+	discount = get_year_discount(amounts, get_row_percents(invoice.subscription), months)
+	invoice.additional_discount_percentage = 0
+	invoice.apply_discount_on = invoice.get("apply_discount_on") or "Grand Total"
+	invoice.discount_amount = flt(flt(invoice.get("discount_amount")) + discount, 2)
+
+
+def get_annual_percent() -> float:
+	return min(flt(frappe.db.get_single_value(SETTINGS, "annual_discount_percent")), 100)
+
+
+def get_year_discount(amounts: list[tuple[str, float]], percents: dict, months: int) -> float:
+	"""One month's worth of the first-invoice percents (item code to percent), then the annual discount on the rest.
+	Sign-up's amounts use this too, so the screen and the invoice agree."""
+	total = sum(amount for _item, amount in amounts)
+	offer = sum(amount / months * flt(percents.get(item)) / 100 for item, amount in amounts)
+	return flt(offer + (total - offer) * get_annual_percent() / 100, 2)
 
 
 def set_line_discount(item, percent: float) -> None:

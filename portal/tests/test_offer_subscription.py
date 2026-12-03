@@ -48,22 +48,24 @@ class TestPlanSeed(FrappeTestCase):
 		offer_subscription.seed_plans()
 		plans = frappe.get_all(
 			"Subscription Plan",
-			filters={"item": "SVC-LAWN-SM"},
+			filters={"item": "SVC-LAWN-SM", "billing_interval": "Month"},
 			fields=["custom_visits_per_month", "price_determination"],
 		)
 		self.assertEqual(sorted(plan.custom_visits_per_month for plan in plans), [2, 4])
 		self.assertEqual({plan.price_determination for plan in plans}, {"Based On Price List"})
 		self.assertEqual(
-			frappe.db.count("Subscription Plan", {"item": "SVC-GREENCARE-LG", "custom_visits_per_month": 1}),
+			frappe.db.count(
+				"Subscription Plan",
+				{"item": "SVC-GREENCARE-LG", "custom_visits_per_month": 1, "billing_interval": "Month"},
+			),
 			1,
 		)
 
 	def test_an_add_on_with_a_plan_gets_no_second_one(self):
 		offer_subscription.seed_plans()
-		count = frappe.db.count("Subscription Plan", {"item": "SRV-PAVE-WEED-ADDON"})
-		frappe.db.delete(
-			"Subscription Plan", {"item": "SRV-PAVE-WEED-ADDON", "plan_name": ["!=", "_Test Weed Plan"]}
-		)
+		monthly = {"item": "SRV-PAVE-WEED-ADDON", "billing_interval": "Month"}
+		count = frappe.db.count("Subscription Plan", monthly)
+		frappe.db.delete("Subscription Plan", {**monthly, "plan_name": ["!=", "_Test Weed Plan"]})
 		if not frappe.db.exists("Subscription Plan", "_Test Weed Plan"):
 			frappe.get_doc(
 				{
@@ -81,7 +83,7 @@ class TestPlanSeed(FrappeTestCase):
 		offer_subscription.seed_plans()
 		self.assertEqual(count, 1)
 		self.assertEqual(
-			frappe.get_all("Subscription Plan", {"item": "SRV-PAVE-WEED-ADDON"}, pluck="name"),
+			frappe.get_all("Subscription Plan", monthly, pluck="name"),
 			["_Test Weed Plan"],
 		)
 

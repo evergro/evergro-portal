@@ -2,9 +2,10 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
-import { useOfferFlow, useOpenDays, useStartSubscription, useSubmitOfferRequest } from "@/data/useOfferFlow";
+import { useOfferFlow, useOpenDays, usePaymentChoices, useStartSubscription, useSubmitOfferRequest } from "@/data/useOfferFlow";
 import StepAside from "./components/StepAside.vue";
 import StepShell from "./components/StepShell.vue";
+import PaymentChoiceFields from "./components/PaymentChoiceFields.vue";
 import SignUpFields from "./components/SignUpFields.vue";
 import StepSpinner from "./components/StepSpinner.vue";
 import WorkingOut from "./components/WorkingOut.vue";
@@ -23,6 +24,7 @@ const campaign = String(useRoute().params.campaign);
 const submit = useSubmitOfferRequest();
 const startSubscription = useStartSubscription();
 const openDays = useOpenDays();
+const paymentChoices = usePaymentChoices();
 // Only in this page's memory: the password is sent once and never stored in the browser (013 Decision 9)
 const password = ref("");
 const flow = useOfferFlow(campaign);
@@ -48,6 +50,8 @@ onMounted(async () => {
   if (!isSignUp.value || !state.pin) return;
   const days = await openDays.submit({ slug: campaign, latitude: state.pin.lat, longitude: state.pin.lng }).catch(() => []);
   if (!days?.some((day) => day.date === state.startDate)) state.startDate = days?.[0]?.date ?? "";
+  // The amounts of each way to pay, from the server's own price path (spec 043); sign-up works them out again
+  await paymentChoices.submit({ slug: campaign, selection: getRequest().selection }).catch(() => (state.payment = "service_day"));
 });
 
 function getError(): string {
@@ -65,7 +69,7 @@ function getRequest() {
   return {
     slug: campaign,
     details: JSON.stringify({ ...state.details, birthday, address: state.street, suburb: state.suburb, city: state.city, postal_code: state.postalCode, consent: 1 }),
-    selection: JSON.stringify({ answers: state.answers, shapes: state.shapes, pin: state.pin, package: isWaitlist.value ? null : state.packageId, frequency: state.frequency || null, add_ons: isWaitlist.value ? [] : state.addOns, terms_version: offer.value?.termsVersion ?? null, start_date: isSignUp.value ? state.startDate : null, ref: state.ref || null }),
+    selection: JSON.stringify({ answers: state.answers, shapes: state.shapes, pin: state.pin, package: isWaitlist.value ? null : state.packageId, frequency: state.frequency || null, add_ons: isWaitlist.value ? [] : state.addOns, terms_version: offer.value?.termsVersion ?? null, start_date: isSignUp.value ? state.startDate : null, payment: isSignUp.value ? state.payment : null, ref: state.ref || null }),
   };
 }
 
@@ -118,6 +122,7 @@ async function send() {
         <input v-model="state.details[field.key]" :type="field.type" :autocomplete="field.auto" :data-testid="`offer-${field.key}`" :class="input" />
       </label>
       <SignUpFields v-if="isSignUp" v-model:password="password" v-model:start-date="state.startDate" :open-days="openDays.data ?? []" :is-loading-days="openDays.loading" :input-class="input" />
+      <PaymentChoiceFields v-if="isSignUp && !paymentChoices.error" v-model="state.payment" :choices="paymentChoices.data ?? null" :is-loading="paymentChoices.loading" />
       <label v-if="!isWaitlist" class="mt-4 block text-sm font-bold">Birthday (optional)
         <input v-model="state.details.birthday" type="date" data-testid="offer-birthday" :class="input" />
         <span class="mt-1 block text-xs font-normal text-white/60">We use only the month, to plan a birthday-month treat for members. Skip it if you prefer.</span>

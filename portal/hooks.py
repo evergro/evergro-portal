@@ -424,6 +424,8 @@ doc_events["Sales Invoice"] = {
 		"portal.services.first_invoice_discount.apply_discounts",
 		# Premium's birthday month, combined with a first-invoice discount (spec 033 Decision 6)
 		"portal.services.birthday_month.apply_birthday_discount",
+		# A yearly invoice: one month of the offer and the annual discount as one amount, last (spec 043)
+		"portal.services.first_invoice_discount.apply_year_discount",
 	],
 	"after_insert": "portal.services.first_invoice_discount.clear_discounts",
 }

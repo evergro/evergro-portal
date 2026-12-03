@@ -89,7 +89,8 @@ class VisitBudget:
 
 	def get_revenue_per_visit(self, row_and_plan) -> float:
 		row, plan = row_and_plan
-		if plan.billing_interval != "Month" or plan.billing_interval_count != 1:
+		# A yearly plan's row is a month's quantity too (spec 043 Decision 14)
+		if plan.billing_interval not in ("Month", "Year") or plan.billing_interval_count != 1:
 			frappe.throw(
 				_("Subscription Plan {0} must bill every month to budget visit hours.").format(plan.name)
 			)

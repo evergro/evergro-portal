@@ -7,7 +7,7 @@ from erpnext.accounts.doctype.subscription.subscription import (
 from frappe import _
 from frappe.utils import cint, getdate, nowdate
 
-from portal.services import pricing, properties
+from portal.services import first_invoice_discount, offer_subscription, pricing, properties
 
 
 class EvergroSubscription(Subscription):
@@ -21,14 +21,25 @@ class EvergroSubscription(Subscription):
 
 	def get_items_from_plans(self, plans, prorate: int = 0) -> list[dict]:
 		"""ERPNext reads a price list plan's first Item Price, whatever its unit or dates. The portal's reader takes the
-		price in the item's unit valid on the period's first day (spec 028, decisions #57)."""
+		price in the item's unit valid on the period's first day (spec 028, decisions #57). A yearly plan's row holds a
+		month's quantity, so its invoice bills twelve of them (spec 043 Decision 4)."""
 		items = super().get_items_from_plans(plans, prorate)
 		factor = self.get_prorate_factor() if prorate else 1
 		for plan, item in zip(plans, items, strict=True):
 			rate = pricing.get_plan_rate(plan.plan, self.current_invoice_start)
 			if rate is not None:
 				item["rate"] = rate * factor
+			item["qty"] = plan.qty * offer_subscription.get_plan_months(plan.plan)
 		return items
+
+	def create_invoice(self, *args, **kwargs):
+		"""The invoice's after_insert hook clears the first-invoice percents in the database; ERPNext's `process` then
+		saves this document, which would write the old percents back from memory and give every next invoice the
+		offer again (found in spec 043)."""
+		invoice = super().create_invoice(*args, **kwargs)
+		for row in self.plans:
+			row.set(first_invoice_discount.FIELD, 0)
+		return invoice
 
 	def get_prorate_factor(self) -> float:
 		# The same factor ERPNext works out in get_items_from_plans

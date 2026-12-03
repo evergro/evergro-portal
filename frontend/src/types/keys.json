@@ -26,6 +26,16 @@
     "rescheduleDates",
     "request"
   ],
+  "VisitRequest": [
+    "state",
+    "requestedDate",
+    "note",
+    "declineReason"
+  ],
+  "RescheduleDate": [
+    "isoDate",
+    "label"
+  ],
   "ServiceOption": [
     "id",
     "name"
@@ -339,7 +349,22 @@
     "packageName",
     "frequency",
     "perMonth",
-    "onceOff"
+    "onceOff",
+    "onceOffTotal",
+    "payment",
+    "invoice",
+    "amountNow"
+  ],
+  "PaymentChoice": [
+    "id",
+    "amountNow",
+    "saving"
+  ],
+  "PaymentChoices": [
+    "perMonth",
+    "onceOffTotal",
+    "annualPercent",
+    "choices"
   ],
   "MemberOffer": [
     "id",
@@ -399,15 +424,5 @@
     "count",
     "url",
     "reviews"
-  ],
-  "VisitRequest": [
-    "state",
-    "requestedDate",
-    "note",
-    "declineReason"
-  ],
-  "RescheduleDate": [
-    "isoDate",
-    "label"
   ]
 }

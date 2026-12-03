@@ -6,13 +6,20 @@ import { getPhoneLink, getWhatsappLink, usePublicSupport } from "@/data/useSuppo
 import StepShell from "./components/StepShell.vue";
 import { formatRand } from "@/data/useOfferFlow";
 import { formatVisitDay, getSuccessLines } from "./signUp";
+import { getPaidLines } from "./paymentChoice";
 import { getJourneyProgress, usePromoFlow } from "./usePromoFlow";
 
 const route = useRoute();
 const { state, reset } = usePromoFlow();
 // After a sign-up and the card page (spec 029): what the server made, the first visit and what happens next
 const signUp = computed(() => (outcome.value === "signed-up" ? state.signUp : null));
-const successLines = computed(() => (signUp.value ? getSuccessLines(signUp.value, route.query.card === "saved") : []));
+// Paying now (spec 043) has its own lines: what was paid, or that the invoice waits, and when the next one comes
+const isPaid = computed(() => route.query.paid === "1");
+const isPayingNow = computed(() => !!signUp.value && (signUp.value.payment ?? "service_day") !== "service_day");
+const successLines = computed(() => {
+  if (!signUp.value) return [];
+  return isPayingNow.value ? getPaidLines(signUp.value, isPaid.value) : getSuccessLines(signUp.value, route.query.card === "saved");
+});
 function goToPortal() {
   reset();
   window.location.assign("/portal");
@@ -35,7 +42,7 @@ const message = computed(
       <h1 class="mt-6 text-center text-[clamp(1.5rem,4.2dvh,2rem)] leading-[1.1] font-black tracking-tight">Welcome to Evergro!</h1>
       <div class="mt-6 grid grid-cols-2 gap-3 text-primary">
         <p class="rounded-2xl bg-white p-4"><span class="block text-xs font-extrabold tracking-[0.12em] text-primary/50 uppercase">First visit</span><span class="mt-1 block text-lg leading-6 font-black" data-testid="offer-success-day">{{ formatVisitDay(signUp.firstVisit) }}</span></p>
-        <p class="rounded-2xl bg-white p-4"><span class="block text-xs font-extrabold tracking-[0.12em] text-primary/50 uppercase">{{ signUp.packageName }}</span><span class="mt-1 block text-lg leading-6 font-black" data-testid="offer-success-price">{{ formatRand(signUp.perMonth) }} a month</span></p>
+        <p class="rounded-2xl bg-white p-4"><template v-if="isPayingNow && isPaid"><span class="block text-xs font-extrabold tracking-[0.12em] text-primary/50 uppercase">Paid today</span><span class="mt-1 block text-lg leading-6 font-black" data-testid="offer-success-price">{{ formatRand(signUp.amountNow) }} for a {{ signUp.payment === "year" ? "year" : "month" }}</span></template><template v-else><span class="block text-xs font-extrabold tracking-[0.12em] text-primary/50 uppercase">{{ signUp.packageName }}</span><span class="mt-1 block text-lg leading-6 font-black" data-testid="offer-success-price">{{ formatRand(signUp.perMonth) }} a month</span></template></p>
       </div>
       <h2 class="mt-6 font-black">What happens next</h2>
       <ol class="mt-2 space-y-2">
