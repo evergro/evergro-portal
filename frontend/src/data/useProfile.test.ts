@@ -31,3 +31,10 @@ describe("useProfile", () => {
     expect(fetcher.mock.calls[0][0]).toMatchObject({ url: "portal.api.portal.get_profile", method: "GET" });
   });
 });
+
+describe("getLatestBirthday", () => {
+  it("is yesterday, across a month end", async () => {
+    const { getLatestBirthday } = await import("./useProfile");
+    expect(getLatestBirthday(new Date(2026, 11, 1, 9))).toBe("2026-11-30");
+  });
+});

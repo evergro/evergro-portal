@@ -21,7 +21,7 @@ To find it: the offer's address, `/offer/<campaign>`, then the offer's button th
    - **Pay on the service day**: R1 now saves your card; your card pays the month on your billing day, from your first visit.
    - **Pay this month now**: your first month, with the offer's discount, paid now. After that your card pays each month on your billing day.
    - **Pay a year upfront**: twelve months in one payment at the discount set by Evergro (10% today), less the offer's discount for one month. The card shows what you save against paying monthly. Your card pays again a year after your first visit.
-6. Optionally enter your birthday. Only the month is used, for the Premium birthday-month treat.
+6. Optionally choose your birthday in the calendar. Only the month is used, for the Premium birthday-month treat.
 7. Tick that Evergro may contact you, and accept the terms and conditions.
 8. Select **Start my plan**.
 

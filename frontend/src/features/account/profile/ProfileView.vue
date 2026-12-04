@@ -8,7 +8,7 @@ import AsyncState from "@/components/AsyncState.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import ThumbPage from "@/components/ThumbPage.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
-import { useProfile, useUpdateProfile } from "@/data/useProfile";
+import { getLatestBirthday, useProfile, useUpdateProfile } from "@/data/useProfile";
 import { isSouthAfricanMobile } from "./phone";
 import ProfilePicture from "./ProfilePicture.vue";
 
@@ -26,12 +26,7 @@ let resolveLeave: (leave: boolean) => void = () => {};
 const inputClass =
   "min-h-12 w-full rounded-2xl border bg-stone-50 px-4 text-sm outline-none focus:border-primary focus:ring-3 focus:ring-primary/8";
 
-// The last day a birthday may be: yesterday, in the customer's own time zone
-const latestBirthday = (() => {
-  const date = new Date();
-  date.setDate(date.getDate() - 1);
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
-})();
+const latestBirthday = getLatestBirthday();
 
 // A reload (after a photo upload, say) must not wipe what the customer is still typing,
 // so a field follows the server only while it holds the last saved value

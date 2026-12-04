@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import AppDatePicker from "@/components/AppDatePicker.vue";
 import AppIcon from "@/components/AppIcon.vue";
+import { getLatestBirthday } from "@/data/useProfile";
 import { useOfferFlow, useOpenDays, usePaymentChoices, useStartSubscription, useSubmitOfferRequest } from "@/data/useOfferFlow";
 import StepAside from "./components/StepAside.vue";
 import StepShell from "./components/StepShell.vue";
@@ -18,6 +20,7 @@ import { getJourneyProgress, getStepBeforeDetails, offerStep, usePromoFlow } fro
 // still sends the office a lead with the whole selection (spec 025 Decision 14).
 // A pin outside every zone (spec 027) comes here straight from the measure step: no terms and no birthday, because
 // nothing is bought, then the working-out moment and the waitlist. The visitor is not told before that moment.
+const latestBirthday = getLatestBirthday();
 const router = useRouter();
 const { state } = usePromoFlow();
 const campaign = String(useRoute().params.campaign);
@@ -123,10 +126,14 @@ async function send() {
       </label>
       <SignUpFields v-if="isSignUp" v-model:password="password" v-model:start-date="state.startDate" :open-days="openDays.data ?? []" :is-loading-days="openDays.loading" :input-class="input" />
       <PaymentChoiceFields v-if="isSignUp && !paymentChoices.error" v-model="state.payment" :choices="paymentChoices.data ?? null" :is-loading="paymentChoices.loading" />
-      <label v-if="!isWaitlist" class="mt-4 block text-sm font-bold">Birthday (optional)
-        <input v-model="state.details.birthday" type="date" data-testid="offer-birthday" :class="input" />
-        <span class="mt-1 block text-xs font-normal text-white/60">We use only the month, to plan a birthday-month treat for members. Skip it if you prefer.</span>
-      </label>
+      <!-- The portal's calendar in the offer's dark look, not the browser's own date field (mm/dd/yyyy on many phones) -->
+      <div v-if="!isWaitlist" class="mt-4" data-testid="offer-birthday">
+        <AppDatePicker id="offer-birthday" v-model="state.details.birthday" dark label="Birthday (optional)" placeholder="Choose your birthday" min="1900-01-01" :max="latestBirthday">
+          <template #note>
+            <span class="block text-xs font-normal text-white/60">We use only the month, to plan a birthday-month treat for members. Skip it if you prefer.</span>
+          </template>
+        </AppDatePicker>
+      </div>
       <label class="mt-5 flex items-start gap-3 text-sm text-white/85">
         <input v-model="consent" type="checkbox" data-testid="offer-consent" class="mt-1 size-5 shrink-0 accent-[#E5D403]" />{{ CONSENT }}
       </label>
