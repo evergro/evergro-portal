@@ -7,7 +7,7 @@ import StepShell from "./components/StepShell.vue";
 import StepSpinner from "./components/StepSpinner.vue";
 import { useAcknowledge, withMinimumTime } from "./feedback";
 import type { OfferAddOn } from "@/types";
-import { getAddOnPriceText, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isAddOnChoosable, isDealLost, PHONE_HEADING_ORDER } from "./plan";
+import { getAddOnPriceText, getPlanFeatures, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isAddOnChoosable, isDealLost, PHONE_HEADING_ORDER } from "./plan";
 import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // The packages priced on the server from what the visitor drew, and the one we recommend with their reasons (specs 025, 026)
@@ -27,6 +27,8 @@ const recommendedId = computed(() => quote.value?.recommendation?.packageId ?? n
 const recommended = computed(() => quote.value?.packages.find((item) => item.id === recommendedId.value));
 const hiddenPackages = computed(() => getHiddenPackages(quote.value?.packages ?? [], recommendedId.value));
 const shownPackages = computed(() => (quote.value?.packages ?? []).filter((item) => !hiddenPackages.value.some((hidden) => hidden.id === item.id)));
+// Read against every package in price order, so Premium says "Everything in Standard" even when Standard is hidden
+const features = computed(() => Object.fromEntries((quote.value?.packages ?? []).map((item) => [item.id, getPlanFeatures(quote.value!.packages, item)])));
 const phoneOrder = computed(() => getPhoneOrder(shownPackages.value, recommendedId.value));
 const isRepricing = ref(false);
 // The plan shows once the price has been worked out in view and a package is chosen, so nothing changes under the eye
@@ -112,17 +114,16 @@ function next() {
         >
           <span v-if="item.id === recommendedId" class="absolute -top-3 left-5 rounded-full bg-accent px-3 py-1 text-xs font-extrabold text-primary shadow" data-testid="offer-recommended-badge">Recommended for you</span>
           <span class="block font-black" :class="item.id === recommendedId ? 'text-2xl' : 'text-lg md:text-xl'">{{ item.name }}</span>
-          <span class="text-sm" :class="[state.packageId === item.id ? 'text-stone-500' : 'text-white/55', item.id === recommendedId ? 'block' : 'hidden md:block']">{{ item.tagline }}</span>
-          <span v-if="item.perMonth != null" class="mt-4 block font-black tracking-tight" :class="item.id === recommendedId ? 'text-4xl' : 'text-2xl md:text-4xl'" data-testid="offer-package-price">{{ formatRand(item.perMonth) }}<span class="text-sm font-bold" :class="state.packageId === item.id ? 'text-primary/45' : 'text-white/50'"> /month</span></span>
-          <span v-else class="mt-4 block text-lg font-black md:text-xl">We quote this one</span>
-          <span class="mt-1 block text-sm font-bold" :class="state.packageId === item.id ? 'text-primary/60' : 'text-white/60'">{{ item.visitsPerMonth }} visits a month<template v-if="item.perVisit != null"><span class="hidden md:inline"> · {{ formatRand(item.perVisit) }} a visit<template v-if="item.monthlyExtra"> + {{ formatRand(item.monthlyExtra) }} a month</template></span></template></span>
+          <span v-if="item.perMonth != null" class="mt-3 block font-black tracking-tight" :class="item.id === recommendedId ? 'text-4xl' : 'text-2xl md:text-4xl'" data-testid="offer-package-price">{{ formatRand(item.perMonth) }}<span class="text-sm font-bold" :class="state.packageId === item.id ? 'text-primary/45' : 'text-white/50'"> /month</span></span>
+          <span v-else class="mt-3 block text-lg font-black md:text-xl">We quote this one</span>
           <span class="mt-1 text-xs font-bold" :class="[state.packageId === item.id ? 'text-primary/60' : 'text-white/60', item.id === recommendedId ? 'block' : 'hidden md:block']" data-testid="offer-package-measured">{{ getMeasuredText(item) }}</span>
+          <span class="mt-4 space-y-2 border-t pt-4" :class="[state.packageId === item.id ? 'border-primary/10' : 'border-white/12', item.id === recommendedId ? 'block' : 'hidden md:block']" data-testid="offer-package-features">
+            <span v-if="features[item.id].basedOn" class="block text-sm font-black">Everything in {{ features[item.id].basedOn }}, plus:</span>
+            <span v-for="line in features[item.id].items" :key="line" class="flex items-start gap-2 text-sm"><AppIcon name="check" :size="14" class="mt-0.5 shrink-0" />{{ line }}</span>
+          </span>
           <span v-if="item.id === recommendedId && quote.recommendation?.reasons.length" class="mt-4 block rounded-2xl p-3" :class="state.packageId === item.id ? 'bg-primary-soft' : 'bg-white/8'" data-testid="offer-reasons">
             <span class="flex items-center gap-2 text-sm font-black" :class="state.packageId === item.id ? 'text-primary' : 'text-accent'"><AppIcon name="spark" :size="14" />Why we recommend it</span>
             <span v-for="reason in quote.recommendation.reasons" :key="reason" class="mt-1.5 flex gap-2 text-sm leading-5"><AppIcon name="check" :size="14" class="mt-0.5 shrink-0" />{{ reason }}</span>
-          </span>
-          <span class="mt-4 space-y-2 border-t pt-4" :class="[state.packageId === item.id ? 'border-primary/10' : 'border-white/12', item.id === recommendedId ? 'block' : 'hidden md:block']">
-            <span v-for="line in item.includes" :key="line" class="flex items-start gap-2 text-sm"><AppIcon name="check" :size="14" class="mt-0.5 shrink-0" />{{ line }}</span>
           </span>
         </button>
       </div>

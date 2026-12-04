@@ -6,7 +6,7 @@ import AppIcon from "@/components/AppIcon.vue";
 import { useStartPropertyPlan } from "@/data/useProperties";
 import { formatRand } from "@/data/useOfferFlow";
 import type { Property, PropertyOffer } from "@/types";
-import { getAddOnPriceText } from "@/features/promo/plan";
+import { getAddOnPriceText, getPlanFeatures } from "@/features/promo/plan";
 import { formatStartDate, getMonthlyTotal, getOnceOffTotal, getPriceCards, type Frequency } from "./price";
 
 // Your price on a property with no plan (spec 028): the packages priced from the drawing staff verified, and Start
@@ -18,6 +18,11 @@ const router = useRouter();
 
 const frequency = ref<Frequency>("Weekly");
 const cards = computed(() => getPriceCards(props.offer, frequency.value));
+// What each package adds to the one below it, read in price order (spec 045)
+const features = computed(() => {
+  const list = frequency.value === "Weekly" ? props.offer.packages : props.offer.fortnightlyPackages;
+  return Object.fromEntries(list.map((item) => [item.id, getPlanFeatures(list, item)]));
+});
 const packageId = ref(props.offer.recommendationId ?? "");
 const chosen = computed(() => cards.value.find((item) => item.id === packageId.value));
 const addOns = ref<string[]>([]);
@@ -65,21 +70,23 @@ async function confirm() {
       </div>
     </div>
 
-    <!-- One row for each package: the words on the left, the price and the button on the right from a small tablet up -->
+    <!-- One card for each package: the name, then the price and the button, then what it does or adds (spec 045) -->
     <ul class="mt-4 grid gap-3">
-      <li v-for="item in cards" :key="item.id" data-testid="price-package" class="rounded-2xl border p-4 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-6" :class="item.id === offer.recommendationId ? 'border-primary bg-primary text-white' : 'border-primary/10 bg-white text-primary'">
-        <div>
-          <p v-if="item.id === offer.recommendationId" class="mb-2 inline-flex w-fit items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-xs font-extrabold text-primary"><AppIcon name="star" :size="12" />Recommended</p>
-          <p class="text-lg font-black">{{ item.name }}</p>
-          <p class="mt-1 text-sm leading-5" :class="item.id === offer.recommendationId ? 'text-white/75' : 'text-primary/65'">{{ item.tagline }}</p>
+      <li v-for="item in cards" :key="item.id" data-testid="price-package" class="rounded-2xl border p-4" :class="item.id === offer.recommendationId ? 'border-primary bg-primary text-white' : 'border-primary/10 bg-white text-primary'">
+        <div class="sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <div>
+            <p v-if="item.id === offer.recommendationId" class="mb-2 inline-flex w-fit items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-xs font-extrabold text-primary"><AppIcon name="star" :size="12" />Recommended</p>
+            <p class="text-lg font-black">{{ item.name }}</p>
+            <p class="mt-1 font-black tracking-tight" data-testid="price-package-amount">
+              <template v-if="item.perMonth != null"><span class="text-3xl">{{ formatRand(item.perMonth) }}</span><span class="text-sm font-bold opacity-60"> /month</span></template>
+              <span v-else class="text-base">We confirm the price</span>
+            </p>
+          </div>
+          <button v-if="!item.isQuote" type="button" class="mt-3 min-h-11 w-full rounded-xl px-5 text-sm font-bold whitespace-nowrap sm:mt-0 sm:w-auto" :class="item.id === offer.recommendationId ? 'bg-accent text-primary' : 'bg-primary-soft text-primary'" :data-testid="`price-start-${item.id}`" @click="openSheet(item.id)">Start this plan</button>
         </div>
-        <div class="mt-3 sm:mt-0 sm:text-right">
-          <p class="font-black tracking-tight" data-testid="price-package-amount">
-            <template v-if="item.perMonth != null"><span class="text-3xl">{{ formatRand(item.perMonth) }}</span><span class="text-sm font-bold opacity-60"> /month</span></template>
-            <span v-else class="text-base">We confirm the price</span>
-          </p>
-          <p class="text-sm font-semibold opacity-70">{{ item.visitsPerMonth }} visits a month</p>
-          <button v-if="!item.isQuote" type="button" class="mt-3 min-h-11 w-full rounded-xl px-5 text-sm font-bold whitespace-nowrap sm:w-auto" :class="item.id === offer.recommendationId ? 'bg-accent text-primary' : 'bg-primary-soft text-primary'" :data-testid="`price-start-${item.id}`" @click="openSheet(item.id)">Start this plan</button>
+        <div class="mt-4 space-y-2 border-t pt-4" :class="item.id === offer.recommendationId ? 'border-white/15' : 'border-primary/10'" data-testid="price-package-features">
+          <p v-if="features[item.id]?.basedOn" class="text-sm font-black">Everything in {{ features[item.id].basedOn }}, plus:</p>
+          <p v-for="line in features[item.id]?.items" :key="line" class="flex items-start gap-2 text-sm"><AppIcon name="check" :size="14" class="mt-0.5 shrink-0" />{{ line }}</p>
         </div>
       </li>
     </ul>
