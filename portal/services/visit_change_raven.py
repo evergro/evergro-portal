@@ -23,20 +23,52 @@ def set_up() -> None:
 	get_channel(get_workspace())
 
 
-def post(visit, text: str, users: list[str]) -> None:
-	"""Never stops the skip or the request: a Raven failure is logged and the ToDos still go out."""
+def post(visit, text: str, users: list[str], is_reply: bool = False, is_linked: bool = True) -> None:
+	"""Never stops the skip or the request: a Raven failure is logged and the ToDos still go out. A reply goes in the
+	thread of the latest post about the visit, or stands alone when there is none (spec 045 Decision 12). A deleted
+	visit's post has no link: Raven checks the link exists, and a link would stop the delete."""
 	if not is_raven_installed():
 		return
 	frappe.db.savepoint("raven_post")
 	try:
 		channel = get_channel(get_workspace(must_exist=True))
 		add_members(channel, users)
-		get_bot().send_message(channel, text, link_doctype=visit.doctype, link_document=visit.name)
+		thread = get_latest_post(channel, visit.name) if is_reply else None
+		send(channel, text, visit if is_linked else None, thread)
 	except Exception:
 		frappe.db.rollback(save_point="raven_post")
 		frappe.log_error(
 			title="Raven post failed", reference_doctype=visit.doctype, reference_name=visit.name
 		)
+
+
+def get_latest_post(channel: str, visit_name: str) -> str | None:
+	return frappe.db.get_value(
+		"Raven Message",
+		{"channel_id": channel, "link_doctype": "Service Visit", "link_document": visit_name, "is_reply": 0},
+		"name",
+		order_by="creation desc",
+	)
+
+
+def send(channel: str, text: str, visit, thread: str | None) -> str:
+	bot = get_bot()
+	link = {"link_doctype": visit.doctype, "link_document": visit.name} if visit else {}
+	if not thread:
+		return bot.send_message(channel, text, **link)
+	# Raven's bot has no reply method: the same message as send_message, as a reply
+	message = {
+		"doctype": "Raven Message",
+		"channel_id": channel,
+		"text": text,
+		"message_type": "Text",
+		"is_bot_message": 1,
+		"bot": bot.raven_user,
+		"is_reply": 1,
+		"linked_message": thread,
+		**link,
+	}
+	return frappe.get_doc(message).insert(ignore_permissions=True).name
 
 
 def get_bot():

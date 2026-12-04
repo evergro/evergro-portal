@@ -10,7 +10,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, cint, getdate, now_datetime, to_timedelta
 
-from portal.services import customer_notifications, visit_change_alerts
+from portal.services import customer_notifications, visit_change_alerts, visit_change_raven
 from portal.services.serializers import get_visit_date_text
 
 SETTINGS = "Evergro Portal Settings"
@@ -89,6 +89,7 @@ def skip(name: str):
 	visit = frappe.get_doc(VISIT, name)
 	if not can_skip(visit):
 		frappe.throw(_("This visit can no longer be skipped."), frappe.ValidationError)
+	had_request = visit.customer_request == REQUESTED
 	visit.update(
 		{
 			"status": "Skipped",
@@ -104,7 +105,8 @@ def skip(name: str):
 	visit.save(ignore_permissions=True)
 	# A move that was waiting is answered by the skip
 	visit_change_alerts.close_todos(visit.name)
-	visit_change_alerts.alert_staff(visit, describe_skip(visit))
+	# In the request's Raven thread, so whoever read the request sees it is closed (spec 045 Decision 12)
+	visit_change_alerts.alert_staff(visit, describe_skip(visit), is_reply=had_request)
 	return visit
 
 
@@ -210,6 +212,28 @@ def notify_reschedule_answered(visit) -> None:
 		f"/portal/schedule/{shown}",
 		(VISIT, shown),
 		is_once=False,
+	)
+
+
+CLOSED_BY = {
+	"Skipped": _("skipped"),
+	"Completed": _("completed"),
+	"Rescheduled": _("moved"),
+	"Cancelled": _("cancelled"),
+}
+
+
+def close_request(visit, status: str) -> None:
+	"""The visit stopped being Upcoming, or was deleted, while a request to move it waited: its ToDos close and the
+	Raven thread says why (spec 045 Decision 11). The visit itself no longer shows the request."""
+	visit_change_alerts.close_todos(visit.name)
+	text = _("The request to move the visit of {0} on {1} is closed: the visit was {2}.").format(
+		get_customer_name(visit.customer),
+		get_visit_date_text(getdate(visit.scheduled_date)),
+		_(CLOSED_BY.get(status, status.lower())),
+	)
+	visit_change_raven.post(
+		visit, text, visit_change_alerts.get_accepting_users(), is_reply=True, is_linked=status != "Cancelled"
 	)
 
 
