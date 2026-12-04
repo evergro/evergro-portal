@@ -6,7 +6,8 @@ import AppIcon from "@/components/AppIcon.vue";
 import { useStartPropertyPlan } from "@/data/useProperties";
 import { formatRand } from "@/data/useOfferFlow";
 import type { Property, PropertyOffer } from "@/types";
-import { formatStartDate, getMonthlyTotal, getPriceCards, type Frequency } from "./price";
+import { getAddOnPriceText } from "@/features/promo/plan";
+import { formatStartDate, getMonthlyTotal, getOnceOffTotal, getPriceCards, type Frequency } from "./price";
 
 // Your price on a property with no plan (spec 028): the packages priced from the drawing staff verified, and Start
 // this plan. A property with a plan never shows a price: existing customers keep theirs (Decision 14)
@@ -22,6 +23,7 @@ const chosen = computed(() => cards.value.find((item) => item.id === packageId.v
 const addOns = ref<string[]>([]);
 const startDate = ref(props.offer.startDates[0] ?? "");
 const total = computed(() => getMonthlyTotal(props.offer, chosen.value, addOns.value));
+const onceOff = computed(() => getOnceOffTotal(props.offer, addOns.value));
 // The card page sends the customer back here with ?start=1, so the sheet opens again
 const isSheetOpen = ref(route.query.start === "1");
 const start = useStartPropertyPlan();
@@ -96,7 +98,7 @@ async function confirm() {
           <button v-for="addOn in offer.addOns" :key="addOn.id" type="button" role="checkbox" :aria-checked="addOns.includes(addOn.id)" class="mt-2 flex min-h-12 w-full items-center gap-3 rounded-2xl border px-4 py-2 text-left" :class="addOns.includes(addOn.id) ? 'border-primary bg-primary-soft' : 'border-primary/10'" :data-testid="`start-addon-${addOn.id}`" @click="toggle(addOn.id)">
             <span class="grid size-6 shrink-0 place-items-center rounded-full border-2" :class="addOns.includes(addOn.id) ? 'border-primary bg-primary text-accent' : 'border-primary/25'"><AppIcon v-if="addOns.includes(addOn.id)" name="check" :size="12" /></span>
             <span class="min-w-0 flex-1 text-sm font-bold text-primary">{{ addOn.name }}</span>
-            <span class="text-sm whitespace-nowrap text-primary/65">{{ formatRand(addOn.perMonth) }} a month</span>
+            <span class="text-right text-sm text-primary/65" data-testid="start-addon-price">{{ getAddOnPriceText(addOn) }}</span>
           </button>
         </fieldset>
 
@@ -113,6 +115,9 @@ async function confirm() {
 
         <p class="mt-5 flex items-baseline justify-between border-t border-primary/10 pt-4 font-black text-primary">
           <span>Each month</span><span class="text-2xl" data-testid="start-plan-total">{{ formatRand(total) }}</span>
+        </p>
+        <p v-if="onceOff" class="mt-1 flex items-baseline justify-between text-sm font-bold text-primary/70" data-testid="start-plan-once-off">
+          <span>Once-off on your first visit</span><span>{{ formatRand(onceOff) }}</span>
         </p>
         <p v-if="error" class="mt-3 text-sm font-semibold text-red-700" role="alert">{{ error }}</p>
         <div class="mt-5">

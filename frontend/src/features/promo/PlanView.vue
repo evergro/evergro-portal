@@ -7,7 +7,7 @@ import StepShell from "./components/StepShell.vue";
 import StepSpinner from "./components/StepSpinner.vue";
 import { useAcknowledge, withMinimumTime } from "./feedback";
 import type { OfferAddOn } from "@/types";
-import { getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
+import { getAddOnPriceText, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isAddOnChoosable, isDealLost, PHONE_HEADING_ORDER } from "./plan";
 import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // The packages priced on the server from what the visitor drew, and the one we recommend with their reasons (specs 025, 026)
@@ -68,8 +68,10 @@ async function chooseWeekly() {
   }
 }
 
-const toggle = (id: string) => (state.addOns = state.addOns.includes(id) ? state.addOns.filter((item) => item !== id) : [...state.addOns, id]);
-const priceText = (addOn: OfferAddOn) => (addOn.perMonth != null ? `${formatRand(addOn.perMonth)} a month` : addOn.onceOff != null ? `${formatRand(addOn.onceOff)} once-off` : "We confirm the price");
+const toggle = (addOn: OfferAddOn) => {
+  if (!isAddOnChoosable(addOn)) return;
+  state.addOns = state.addOns.includes(addOn.id) ? state.addOns.filter((item) => item !== addOn.id) : [...state.addOns, addOn.id];
+};
 const { isAcknowledged, acknowledge } = useAcknowledge();
 function next() {
   state.isPriced = quote.value?.outcome === "priced" && !!selected.value && !selected.value.isQuote;
@@ -153,9 +155,9 @@ function next() {
       <section v-if="quote.addOns.length" class="mt-8">
         <h2 class="text-xl font-black">Add-ons</h2>
         <div class="mt-3 grid gap-3 md:grid-cols-2">
-          <button v-for="addOn in quote.addOns" :key="addOn.id" type="button" role="checkbox" :aria-checked="state.addOns.includes(addOn.id)" :data-testid="`offer-addon-${addOn.id}`" class="flex min-h-16 items-center gap-3 rounded-2xl border px-4 py-3 text-left" :class="state.addOns.includes(addOn.id) ? 'border-accent bg-accent text-primary' : 'border-white/15 bg-white/7'" @click="toggle(addOn.id)">
-            <span class="min-w-0 flex-1"><span class="block font-extrabold">{{ addOn.name }}</span><span class="block text-sm opacity-70">{{ addOn.ratePerSquareMetre ? `${formatRand(addOn.ratePerSquareMetre)} per m²` : priceText(addOn) }}</span></span>
-            <span class="grid size-7 shrink-0 place-items-center rounded-full border-2" :class="state.addOns.includes(addOn.id) ? 'border-primary bg-primary text-accent' : 'border-white/30'"><AppIcon v-if="state.addOns.includes(addOn.id)" name="check" :size="14" /></span>
+          <button v-for="addOn in quote.addOns" :key="addOn.id" type="button" role="checkbox" :aria-checked="state.addOns.includes(addOn.id)" :aria-disabled="!isAddOnChoosable(addOn) || undefined" :data-testid="`offer-addon-${addOn.id}`" class="flex min-h-16 items-center gap-3 rounded-2xl border px-4 py-3 text-left" :class="[state.addOns.includes(addOn.id) ? 'border-accent bg-accent text-primary' : 'border-white/15 bg-white/7', !isAddOnChoosable(addOn) && 'cursor-default']" @click="toggle(addOn)">
+            <span class="min-w-0 flex-1"><span class="block font-extrabold">{{ addOn.name }}</span><span class="block text-sm opacity-70" data-testid="offer-addon-price">{{ getAddOnPriceText(addOn) }}</span></span>
+            <span v-if="isAddOnChoosable(addOn)" class="grid size-7 shrink-0 place-items-center rounded-full border-2" :class="state.addOns.includes(addOn.id) ? 'border-primary bg-primary text-accent' : 'border-white/30'"><AppIcon v-if="state.addOns.includes(addOn.id)" name="check" :size="14" /></span>
           </button>
         </div>
       </section>

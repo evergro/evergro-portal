@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OfferAddOn, OfferPackage, PropertyOffer } from "@/types";
-import { formatStartDate, getMonthlyTotal, getPriceCards } from "./price";
+import { formatStartDate, getMonthlyTotal, getOnceOffTotal, getPriceCards } from "./price";
 
 const make = (id: string, perMonth: number | null): OfferPackage => ({
   id,
@@ -18,7 +18,7 @@ const make = (id: string, perMonth: number | null): OfferPackage => ({
   monthlyExtraItem: null,
   isQuote: perMonth == null,
 });
-const poop: OfferAddOn = { id: "POOP", name: "Poop scoop", description: "", perMonth: 250, onceOff: null, ratePerSquareMetre: null, isSuggested: false };
+const poop: OfferAddOn = { id: "POOP", name: "Poop scoop", description: "", perMonth: 250, onceOff: null, ratePerSquareMetre: null, area: null, missingMeasure: null, isSuggested: false };
 const offer: PropertyOffer = {
   isVerified: true,
   packages: [make("ESSENTIAL", 1740), make("STANDARD", 1916), make("PREMIUM", 2456)],
@@ -49,5 +49,15 @@ describe("Your price", () => {
 
   it("says the start day with its weekday", () => {
     expect(formatStartDate("2026-12-08")).toBe("Tuesday 8 December");
+  });
+});
+
+describe("getOnceOffTotal", () => {
+  const cleanUp: OfferAddOn = { ...poop, id: "CLEAN", perMonth: null, onceOff: 1842 };
+  const withCleanUp = { ...offer, addOns: [poop, cleanUp] };
+  it("adds only the once-off add-ons chosen, which the month leaves out", () => {
+    expect(getOnceOffTotal(withCleanUp, ["POOP", "CLEAN"])).toBe(1842);
+    expect(getMonthlyTotal(withCleanUp, withCleanUp.packages[0], ["POOP", "CLEAN"])).toBe(1990);
+    expect(getOnceOffTotal(withCleanUp, ["POOP"])).toBe(0);
   });
 });

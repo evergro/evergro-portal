@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { OfferPackage } from "@/types";
-import { getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
+import type { OfferAddOn, OfferPackage } from "@/types";
+import { getAddOnPriceText, getPlanFeatures, isAddOnChoosable, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
 
 const make = (id: string, measures: OfferPackage["measures"] = []) => ({ id, measures }) as OfferPackage;
 const packages = [make("PKG-ESSENTIAL"), make("PKG-STANDARD"), make("PKG-PREMIUM")];
@@ -32,8 +32,8 @@ describe("getMeasuredText", () => {
 describe("isDealLost", () => {
   const deal = { type: "Free first cut", label: "Your first cut is free", value: null, item: null, couponCode: null, package: null, isLostWithCleanUp: true };
   const addOns = [
-    { id: "SRV-CLEANUP", name: "Clean-up", description: "", perMonth: null, onceOff: 650, ratePerSquareMetre: null, isSuggested: false },
-    { id: "SRV-POOL-SKIM-ADDON", name: "Pool", description: "", perMonth: 250, onceOff: null, ratePerSquareMetre: null, isSuggested: false },
+    { id: "SRV-CLEANUP", name: "Clean-up", description: "", perMonth: null, onceOff: 650, ratePerSquareMetre: null, area: null, missingMeasure: null, isSuggested: false },
+    { id: "SRV-POOL-SKIM-ADDON", name: "Pool", description: "", perMonth: 250, onceOff: null, ratePerSquareMetre: null, area: null, missingMeasure: null, isSuggested: false },
   ];
   it("loses a referral's free first cut when a once-off clean-up is chosen", () => {
     expect(isDealLost(deal, addOns, ["SRV-CLEANUP"])).toBe(true);
@@ -49,8 +49,8 @@ describe("isDealLost", () => {
 
 describe("getMonthlyTotal", () => {
   const addOns = [
-    { id: "SVC-POOP-SCOOP", name: "Poop scoop", description: "", perMonth: 250, onceOff: null, ratePerSquareMetre: null, isSuggested: true },
-    { id: "SRV-CLEANUP", name: "Clean-up", description: "", perMonth: null, onceOff: 650, ratePerSquareMetre: null, isSuggested: false },
+    { id: "SVC-POOP-SCOOP", name: "Poop scoop", description: "", perMonth: 250, onceOff: null, ratePerSquareMetre: null, area: null, missingMeasure: null, isSuggested: true },
+    { id: "SRV-CLEANUP", name: "Clean-up", description: "", perMonth: null, onceOff: 650, ratePerSquareMetre: null, area: null, missingMeasure: null, isSuggested: false },
   ];
   it("adds the chosen monthly add-ons to the package, as the sign-up does, and leaves out a once-off", () => {
     expect(getMonthlyTotal(1678.4, addOns, ["SVC-POOP-SCOOP", "SRV-CLEANUP"])).toBe(1928.4);
@@ -75,5 +75,35 @@ describe("getHiddenPackages", () => {
     expect(getHiddenPackages([essential, make("Standard", 1678.4, [["Lawn", 699], ["Garden beds", 20]])], "Essential")).toEqual([]);
     expect(getHiddenPackages([essential, standardNoBeds], "Standard")).toEqual([]);
     expect(getHiddenPackages([essential, make("Standard", 1800, [["Lawn", 699], ["Garden beds", 0]])], "Essential")).toEqual([]);
+  });
+});
+
+const addOn = (fields: Partial<OfferAddOn>) => ({ id: "X", name: "X", description: "", perMonth: null, onceOff: null, ratePerSquareMetre: null, area: null, missingMeasure: null, isSuggested: false, ...fields }) as OfferAddOn;
+
+describe("getAddOnPriceText", () => {
+  it("prices weed control for the paving drawn, a month", () => {
+    expect(getAddOnPriceText(addOn({ perMonth: 87, area: { measure: "paving", squareMetres: 150, rate: 0.58 } }))).toBe("R87 a month · 150 m² of paving");
+  });
+  it("asks for the paving when none is drawn, and the add-on cannot be chosen", () => {
+    const weed = addOn({ missingMeasure: "paving" });
+    expect(getAddOnPriceText(weed)).toBe("Draw your paving to see this price");
+    expect(isAddOnChoosable(weed)).toBe(false);
+  });
+  it("shows the clean-up once-off and a monthly add-on a month", () => {
+    expect(getAddOnPriceText(addOn({ onceOff: 1842 }))).toMatch(/^R1\s842 once-off$/);
+    expect(getAddOnPriceText(addOn({ perMonth: 250 }))).toBe("R250 a month");
+    expect(isAddOnChoosable(addOn({ onceOff: 1842 }))).toBe(true);
+  });
+});
+
+describe("getPlanFeatures", () => {
+  const plan = (id: string, name: string, includes: string[]) => ({ id, name, includes }) as OfferPackage;
+  const list = [plan("E", "Essential", ["Mowing", "Blowing", "Green waste"]), plan("S", "Standard", ["Mowing", "Blowing", "Beds", "Green waste"]), plan("P", "Premium", ["Mowing", "Blowing", "Beds", "Green waste", "GreenCare", "Birthday"])];
+  it("lists everything for the first package", () => {
+    expect(getPlanFeatures(list, list[0])).toEqual({ basedOn: null, items: ["Mowing", "Blowing", "Green waste"] });
+  });
+  it("lists only what each next package adds to the one before", () => {
+    expect(getPlanFeatures(list, list[1])).toEqual({ basedOn: "Essential", items: ["Beds"] });
+    expect(getPlanFeatures(list, list[2])).toEqual({ basedOn: "Standard", items: ["GreenCare", "Birthday"] });
   });
 });

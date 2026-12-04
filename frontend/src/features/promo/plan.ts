@@ -1,3 +1,4 @@
+import { formatRand } from "@/data/useOfferFlow";
 import type { OfferAddOn, OfferDeal, OfferPackage } from "@/types";
 
 // A referral's free first cut is not given when the visitor chooses a once-off clean-up (spec 032 Decision 5); the
@@ -42,4 +43,26 @@ export function getHiddenPackages(packages: OfferPackage[], recommendedId: strin
     const missing = item.measures.filter((row) => row.area <= 0 && !drawn.has(row.measure)).map((row) => MEASURE_NAMES[row.measure] ?? row.measure.toLowerCase());
     return missing.length ? [{ id: item.id, name: item.name, missing }] : [];
   });
+}
+
+// What an add-on costs this property (spec 045): a month, a month for the m² drawn (weed control on the paving), once
+// (the clean-up), or the area still to draw. An add-on waiting for a drawing cannot be chosen.
+export function getAddOnPriceText(addOn: OfferAddOn): string {
+  if (addOn.missingMeasure) return `Draw your ${addOn.missingMeasure} to see this price`;
+  if (addOn.area && addOn.perMonth != null) return `${formatRand(addOn.perMonth)} a month · ${addOn.area.squareMetres.toLocaleString("en-ZA")} m² of ${addOn.area.measure}`;
+  if (addOn.perMonth != null) return `${formatRand(addOn.perMonth)} a month`;
+  if (addOn.onceOff != null) return `${formatRand(addOn.onceOff)} once-off`;
+  if (addOn.ratePerSquareMetre) return `${formatRand(addOn.ratePerSquareMetre)} per m²`;
+  return "We confirm the price";
+}
+export const isAddOnChoosable = (addOn: OfferAddOn): boolean => !addOn.missingMeasure;
+
+// The plan cards (spec 045 Decision 13): the first package lists what it does; each next one says it has everything in
+// the one before and lists only what it adds.
+export type PlanFeatures = { basedOn: string | null; items: string[] };
+export function getPlanFeatures(packages: OfferPackage[], item: OfferPackage): PlanFeatures {
+  const index = packages.findIndex((other) => other.id === item.id);
+  const before = index > 0 ? packages[index - 1] : null;
+  if (!before) return { basedOn: null, items: item.includes };
+  return { basedOn: before.name, items: item.includes.filter((line) => !before.includes.includes(line)) };
 }

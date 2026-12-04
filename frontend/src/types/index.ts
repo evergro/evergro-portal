@@ -427,6 +427,10 @@ export interface OfferAddOn {
   perMonth: number | null;
   onceOff: number | null;
   ratePerSquareMetre: number | null;
+  // An add-on sold per m² of one drawn area, a month (pavement weed control): its m² and rate, in perMonth (spec 045)
+  area: { measure: string; squareMetres: number; rate: number } | null;
+  // The area to draw before it has a price ("paving"), else null
+  missingMeasure: string | null;
   isSuggested: boolean;
 }
 export interface OfferDeal {

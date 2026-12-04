@@ -24,7 +24,8 @@ class TestOnceOffOrder(SignUpCase):
 		)
 		self.assertEqual(len(invoices), 1)
 		invoice = frappe.get_doc("Sales Invoice", invoices[0])
-		self.assertEqual((invoice.due_date, invoice.grand_total), (getdate(nowdate()), 650))
+		# The clean-up is priced from the property's weekly Premium month (spec 045), as the order holds it
+		self.assertEqual((invoice.due_date, invoice.grand_total), (getdate(nowdate()), order.grand_total))
 
 	def test_the_monthly_total_leaves_the_clean_up_out(self):
 		with_clean_up = self.sign_up(selection=self.selection(add_ons=["SRV-CLEANUP"]))

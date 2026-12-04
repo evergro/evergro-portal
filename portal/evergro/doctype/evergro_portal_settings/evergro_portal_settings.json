@@ -34,6 +34,7 @@
   "fortnightly_rate_per_square_metre",
   "fortnightly_minimum_per_visit",
   "fortnightly_uplift_percent",
+  "clean_up_percent_of_premium",
   "area_rates_section",
   "area_rates",
   "visits_section",
@@ -242,6 +243,13 @@
    "label": "Fortnightly uplift on the weekly price per visit"
   },
   {
+   "default": "75",
+   "description": "The once-off clean-up costs this share of the property's weekly Premium month (4 visits and GreenCare for its lawn). 0 uses the clean-up's Item Price.",
+   "fieldname": "clean_up_percent_of_premium",
+   "fieldtype": "Percent",
+   "label": "Clean-up, % of the weekly Premium month"
+  },
+  {
    "description": "Used when the pricing method is Sliced per m². Here are only the slice limits. The rate of each slice is the Item Price of its item in the Standard Selling price list that is valid today, so change money there and add a new dated Item Price for an increase. A rate applies to the part of the area inside its slice, like tax brackets.",
    "fieldname": "area_rates_section",
    "fieldtype": "Section Break",
@@ -342,7 +350,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-03 22:00:00.000000",
+ "modified": "2026-12-04 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

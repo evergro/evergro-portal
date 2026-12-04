@@ -57,7 +57,7 @@ def get_quote(slug: str, answers: dict, shapes, pin: dict, frequency: str | None
 		effects = {**effects, "frequency": frequency, "isFrequencyChosen": True}
 	frequency = effects["frequency"] or FREQUENCIES[0]
 	packages = offer_pricing.get_packages(areas, frequency)
-	add_ons = get_add_ons(effects["addOns"])
+	add_ons = get_add_ons(effects["addOns"], areas)
 	return {
 		"outcome": "priced" if any(not package["isQuote"] for package in packages) else "quote",
 		"weekday": service["weekday"],
@@ -186,8 +186,10 @@ def get_upsells(packages: list[dict], areas: dict, frequency: str) -> dict:
 	return {"greenCarePerMonth": extra, "greenCarePackages": list(greencare), "weeklyPerMonth": weekly}
 
 
-def get_add_ons(suggested: list[str]) -> list[dict]:
-	return [{**add_on, "isSuggested": add_on["id"] in suggested} for add_on in offer_pricing.get_add_ons()]
+def get_add_ons(suggested: list[str], areas: dict) -> list[dict]:
+	return [
+		{**add_on, "isSuggested": add_on["id"] in suggested} for add_on in offer_pricing.get_add_ons(areas)
+	]
 
 
 def get_deals(campaign: str, answers: dict) -> list[dict]:

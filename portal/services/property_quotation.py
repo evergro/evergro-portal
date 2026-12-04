@@ -50,7 +50,7 @@ def get_property_prices(address, frequency: str) -> dict:
 		"packages": packages,
 		"recommendationId": recommendation["packageId"],
 		"addOns": [
-			add_on for add_on in offer_pricing.get_add_ons() if add_on["perMonth"] or add_on["onceOff"]
+			add_on for add_on in offer_pricing.get_add_ons(areas) if add_on["perMonth"] or add_on["onceOff"]
 		],
 	}
 
@@ -140,6 +140,13 @@ def get_add_on_line(add_on_id: str, add_ons: list[dict]) -> dict:
 		frappe.throw(_("Add-on {0} has no price.").format(add_on_id), PropertyNotPriced)
 	if add_on["onceOff"]:
 		return make_line(add_on_id, 1, add_on["onceOff"], _("{0}, once-off").format(add_on["name"]))
+	if add_on["area"]:
+		# The m² as the quantity at the rate per m², so the subscription row bills the same rand (spec 045 Decision 4)
+		area = add_on["area"]
+		description = _("{0}: {1} m² of {2}, a month").format(
+			add_on["name"], area["squareMetres"], _(area["measure"])
+		)
+		return make_line(add_on_id, area["squareMetres"], area["rate"], description)
 	return make_line(add_on_id, 1, add_on["perMonth"], _("{0}, a month").format(add_on["name"]))
 
 

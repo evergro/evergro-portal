@@ -95,7 +95,8 @@ ADD_ON_PRICES = {
 	"SRV-POOP-SCOOP-ADDON": 250,
 	"SRV-POOL-SKIM-ADDON": 250,
 	"SRV-BUNDLE-POOP-POOL-ADDON": 400,
-	"SRV-PAVE-WEED-ADDON": 60,
+	# Per m² of paving, a month (spec 045): production's R0.58 per Square Meter
+	"SRV-PAVE-WEED-ADDON": 0.58,
 	"SRV-CLEANUP": 650,
 }
 
@@ -366,7 +367,20 @@ def seed_standard_prices() -> None:
 	offer_questions.seed_questions(offers.STANDARD_NAME, [])
 
 
+def add_square_metre_unit(code: str) -> None:
+	"""ERPNext takes an Item Price only in a unit the item lists. An area add-on stays in Month and is priced per m²
+	(spec 045): one m² of it is one unit of its quantity, so the factor is 1, as production has it."""
+	item = frappe.get_doc("Item", code)
+	if any(row.uom == SQUARE_METRE for row in item.uoms):
+		return
+	item.append("uoms", {"uom": SQUARE_METRE, "conversion_factor": 1})
+	item.save(ignore_permissions=True)
+
+
 def seed_add_on_prices() -> None:
+	for code in pricing.AREA_ADD_ONS:
+		if frappe.db.exists("Item", code):
+			add_square_metre_unit(code)
 	for code, price in ADD_ON_PRICES.items():
 		if frappe.db.exists("Item Price", {"item_code": code, "price_list": "Standard Selling"}):
 			continue
@@ -377,6 +391,7 @@ def seed_add_on_prices() -> None:
 				"price_list": "Standard Selling",
 				"price_list_rate": price,
 				"currency": "ZAR",
+				"uom": pricing.SQUARE_METRE if code in pricing.AREA_ADD_ONS else None,
 			}
 		).insert()
 
