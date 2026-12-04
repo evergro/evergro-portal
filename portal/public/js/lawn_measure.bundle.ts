@@ -77,7 +77,29 @@ function render(wrapper: HTMLElement, state: EditorState, frm: any, editor: Meas
 	if (pin) pin.textContent = state.isPinMovable ? __("Done") : state.hasPin ? __("Move pin") : __("Place pin");
 	pin?.classList.toggle("btn-primary", state.isPinMovable);
 	wrapper.querySelector(".pm-root")?.classList.toggle("pm-moving-pin", state.isPinMovable);
+	renderShapes(wrapper, state, editor);
 	if (!editor.isReadOnly) saveToForm(frm, editor, state);
+}
+
+// Each shape's size under the map, since the shapes carry no label (spec 045); a click selects that shape to reshape it
+function renderShapes(wrapper: HTMLElement, state: EditorState, editor: MeasureEditor) {
+	const list = wrapper.querySelector(".pm-shapes");
+	if (!list) return;
+	list.replaceChildren(
+		...state.shapes.map((shape, index) => {
+			const chip = document.createElement(editor.isReadOnly ? "span" : "button");
+			chip.className = `pm-shape${state.selected === index ? " pm-active" : ""}`;
+			if (!editor.isReadOnly) {
+				chip.setAttribute("type", "button");
+				chip.addEventListener("click", () => editor.select(state.selected === index ? null : index));
+			}
+			const swatch = document.createElement("span");
+			swatch.className = "pm-swatch";
+			Object.assign(swatch.style, { background: MEASURE_PALETTE[shape.type].fill, borderColor: MEASURE_PALETTE[shape.type].stroke });
+			chip.append(swatch, `${__(MEASURE_PALETTE[shape.type].label)} ${formatSquareMetres(shape.area)}`);
+			return chip;
+		}),
+	);
 }
 
 // Only a real change dirties the form, so opening an Address does not ask to save it
@@ -124,6 +146,7 @@ function template(isReadOnly: boolean): string {
 	</div>
 	<div class="pm-map-box"><div class="pm-map" tabindex="0"></div>${isReadOnly ? "" : `<span class="pm-crosshair" aria-hidden="true">${CROSSHAIR}</span>`}</div>
 	${isReadOnly ? readOnlyTools() : drawingTools()}
+	<div class="pm-shapes" aria-label="${__("Shapes")}"></div>
 </div>`;
 }
 
@@ -146,7 +169,7 @@ function drawingTools(): string {
 		<button type="button" class="btn btn-default btn-sm pm-finish">${__("Finish")}</button>
 		<button type="button" class="btn btn-default btn-sm pm-delete">${__("Delete shape")}</button>
 	</div>
-	<p class="text-muted small pm-help">${__("Click the map to add points, or put the crosshair on a corner and press Add point. Click the first point, Finish or Enter to close a shape. Backspace undoes a point, Esc cancels. Click a shape's size to reshape, retype or delete it. Move pin, then move the map, then Done moves the pin.")}</p>`;
+	<p class="text-muted small pm-help">${__("Click the map to add points, or put the crosshair on a corner and press Add point. Click the first point, Finish or Enter to close a shape. Backspace undoes a point, Esc cancels. Click a shape's size under the map to reshape, retype or delete it. Move pin, then move the map, then Done moves the pin.")}</p>`;
 }
 
 frappe.provide("portal.lawn_measure");

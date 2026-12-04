@@ -103,6 +103,6 @@ async function next() {
       <p v-if="editorState && !error && !isMoving && !editorState.shapes.length && !editorState.drawing" class="pointer-events-none absolute inset-x-3 top-16 z-10 rounded-2xl bg-white/95 px-4 py-3 text-sm font-semibold text-primary shadow-lg md:inset-x-auto md:left-1/2 md:-translate-x-1/2" data-testid="measure-intro">Draw your lawn. Add paving and garden beds if you want us to look after them.</p>
       <p v-if="error" role="alert" class="absolute inset-x-3 top-16 z-10 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-red-700 shadow-lg md:inset-x-auto md:left-1/2 md:-translate-x-1/2" data-testid="measure-error">{{ error }}</p>
     </main>
-    <MeasureToolbar v-if="editorState" :state="editorState" :is-verified="false" :is-saving="false" :is-tap-to-add="isTapToAdd" @type="(type) => editor?.setType(type)" @add="editor?.addCentrePoint()" @undo="editor?.undo()" @finish="editor?.finish()" @delete="editor?.deleteSelected()" @save="next" />
+    <MeasureToolbar v-if="editorState" :state="editorState" :is-verified="false" :is-saving="false" :is-tap-to-add="isTapToAdd" @type="(type) => editor?.setType(type)" @add="editor?.addCentrePoint()" @undo="editor?.undo()" @finish="editor?.finish()" @delete="editor?.deleteSelected()" @select="(index) => editor?.select(index)" @save="next" />
   </div>
 </template>

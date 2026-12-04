@@ -23,3 +23,8 @@
 .pm-swatch { width: 14px; height: 14px; border: 2px solid; border-radius: 3px; }
 .pm-gap { flex: 1; }
 .pm-help { margin: 0; }
+/* Each shape's size under the map (spec 045): the shapes carry no label, and a click selects one */
+.pm-shapes { display: flex; flex-wrap: wrap; gap: var(--padding-xs); }
+.pm-shapes:empty { display: none; }
+.pm-shape { display: inline-flex; align-items: center; gap: var(--padding-xs); padding: 2px var(--padding-sm); border: 1px solid var(--border-color); border-radius: 999px; background: var(--card-bg); color: var(--text-color); font-size: var(--text-sm); }
+.pm-shape.pm-active { box-shadow: 0 0 0 2px var(--text-color) inset; }

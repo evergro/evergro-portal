@@ -1,12 +1,14 @@
 import { DOT_INK, MEASURE_INK, MEASURE_PALETTE, OUTLINE_INK } from "./palette";
-import { formatSquareMetres, getCentre, getDistance, getPathArea, getTotals, isClosable, MAXIMUM_POINTS, type LatLngLiteral, type MeasureShape, type MeasureTotals, type MeasureType } from "./shapes";
+import { getCentre, getDistance, getPathArea, getTotals, isClosable, MAXIMUM_POINTS, type LatLngLiteral, type MeasureShape, type MeasureTotals, type MeasureType } from "./shapes";
 
 // The drawing on the map, the same in the portal and on the Address form in Desk. It holds no UI of its own:
 // the screen around it shows the toolbar and reads `EditorState` from onChange.
 // Points: Add point puts the next corner where the crosshair in the middle of the map is (QuoteIQ style: the customer moves the map,
 // not a finger onto a dot), and on a mouse a click adds one too. The first point, Finish or Enter closes the shape. Undo or Backspace
-// takes the last point off, Esc drops the shape being drawn. Tapping a shape's area label selects it, to drag its corners, retype or
-// delete it. Shapes never catch a tap meant for a new point, because paving often sits inside the grass.
+// takes the last point off, Esc drops the shape being drawn. The shapes carry no size label, which hid the drawing (owner,
+// 2026-12-04): the screen lists each shape's size under the map, and tapping one there selects it (`select`), to drag its
+// corners, retype or delete it. Shapes never catch a tap meant for a new point, because paving often sits inside the grass.
+// With a mouse the cursor over a map that can be drawn on is a crosshair, so the next click reads as a point.
 // The pin moves only after Move pin. With a mouse, the next click on the map is the new pin position. On touch the pin sits at the
 // centre of the map, the crosshair is hidden, and the pin follows the centre until Done.
 // While drawing, a dotted line runs from the last point to the cursor (mouse) or the crosshair (touch), and a second dotted line
@@ -44,8 +46,8 @@ export type EditorOptions = {
   onPinMoved?: (pin: LatLngLiteral) => void;
 };
 
-type DrawnShape = { type: MeasureType; polygon: any; label: any };
-type Drawing = { type: MeasureType; points: LatLngLiteral[]; line: any; guide: any; closingHint: any; preview: any; vertices: any[]; label: any };
+type DrawnShape = { type: MeasureType; polygon: any };
+type Drawing = { type: MeasureType; points: LatLngLiteral[]; line: any; guide: any; closingHint: any; preview: any; vertices: any[] };
 
 export class MeasureEditor {
   private map: any;
@@ -67,7 +69,7 @@ export class MeasureEditor {
   ) {
     this.Label = createLabelClass(maps);
     // No Google controls at all (Street View, map type, zoom, camera): the screen around the map draws its own in the Evergro theme
-    this.map = new maps.Map(element, { center: options.centre, zoom: 20, mapTypeId: "satellite", tilt: 0, disableDefaultUI: true, gestureHandling: "greedy", clickableIcons: false, keyboardShortcuts: false });
+    this.map = new maps.Map(element, { center: options.centre, zoom: 20, mapTypeId: "satellite", tilt: 0, disableDefaultUI: true, gestureHandling: "greedy", clickableIcons: false, keyboardShortcuts: false, ...getCursor(options) });
     if (options.pin) this.placePin(options.pin);
     options.outlines?.forEach((outline) => this.addOutline(outline));
     options.dots?.forEach((dot) => this.addDot(dot));
@@ -181,7 +183,6 @@ export class MeasureEditor {
     if (this.selected === null) return;
     const [shape] = this.shapes.splice(this.selected, 1);
     shape.polygon.setMap(null);
-    shape.label.setMap(null);
     this.selected = null;
     this.emit();
   }
@@ -228,10 +229,7 @@ export class MeasureEditor {
 
   destroy() {
     this.clearDrawing();
-    this.shapes.forEach((shape) => {
-      shape.polygon.setMap(null);
-      shape.label.setMap(null);
-    });
+    this.shapes.forEach((shape) => shape.polygon.setMap(null));
     this.outlines.forEach((outline) => {
       outline.polygon.setMap(null);
       outline.label.setMap(null);
@@ -291,10 +289,7 @@ export class MeasureEditor {
   private addShape(type: MeasureType, path: LatLngLiteral[]) {
     // A polygon made with a plain list keeps its own path, which getPath() returns (an MVCArray passed in breaks Google's code)
     const polygon = new this.maps.Polygon({ map: this.map, paths: [path], editable: false, clickable: false, ...getShapeStyle(type) });
-    const shape: DrawnShape = { type, polygon, label: null };
-    // On a read-only map a label is not a button: there is nothing to select
-    shape.label = new this.Label(this.map, this.isReadOnly ? null : () => this.select(this.selected === this.shapes.indexOf(shape) ? null : this.shapes.indexOf(shape)));
-    this.shapes.push(shape);
+    this.shapes.push({ type, polygon });
     // Only a selected shape is clickable; a click on it is a tap on the map
     polygon.addListener("click", (event: any) => this.tap(event.latLng.toJSON()));
     ["insert_at", "remove_at", "set_at"].forEach((name) => polygon.getPath().addListener(name, () => this.redraw()));
@@ -302,7 +297,7 @@ export class MeasureEditor {
 
   private addOutline({ path, label }: MapOutline) {
     const polygon = new this.maps.Polygon({ map: this.map, paths: [path], clickable: false, zIndex: 0, strokeColor: OUTLINE_INK.stroke, strokeOpacity: OUTLINE_INK.strokeOpacity, strokeWeight: 1, fillColor: OUTLINE_INK.fill, fillOpacity: OUTLINE_INK.fillOpacity });
-    const note = new this.Label(this.map, null);
+    const note = new this.Label(this.map);
     note.showNote(getCentre(path), label);
     this.outlines.push({ polygon, label: note });
   }
@@ -322,7 +317,6 @@ export class MeasureEditor {
       closingHint: new this.maps.Polyline({ map: this.map, path: [], clickable: false, ...getDottedStyle(MEASURE_INK.highlight) }),
       preview: new this.maps.Polygon({ map: this.map, paths: [[]], clickable: false, strokeOpacity: 0, fillColor: style.fillColor, fillOpacity: 0.25 }),
       vertices: [],
-      label: new this.Label(this.map, null),
     };
   }
 
@@ -333,15 +327,12 @@ export class MeasureEditor {
     this.drawing.closingHint.setMap(null);
     this.drawing.preview.setMap(null);
     this.drawing.vertices.forEach((vertex) => vertex.setMap(null));
-    this.drawing.label.setMap(null);
     this.drawing = null;
   }
 
   private redraw() {
     this.shapes.forEach((shape, index) => {
-      const path = getPath(shape.polygon);
       shape.polygon.setOptions({ ...getShapeStyle(shape.type), strokeWeight: index === this.selected ? 4 : 2 });
-      shape.label.show(getCentre(path), formatSquareMetres(getPathArea(path)), shape.type, index === this.selected);
     });
     if (this.drawing) this.redrawDrawing(this.drawing);
     this.emit();
@@ -354,8 +345,6 @@ export class MeasureEditor {
     this.updateGuides();
     drawing.vertices.forEach((vertex) => vertex.setMap(null));
     drawing.vertices = drawing.points.map((point, index) => this.makeVertex(point, index === 0 && isClosable(drawing.points), drawing.type));
-    if (isClosable(drawing.points)) drawing.label.show(getCentre(drawing.points), formatSquareMetres(getPathArea(drawing.points)), drawing.type);
-    else drawing.label.hide();
   }
 
   // The first point grows and turns yellow once the shape can close, so it reads as "tap here to finish"
@@ -401,27 +390,22 @@ const getDottedStyle = (color: string) => ({
   icons: [{ icon: { path: "M 0,-1 0,1", strokeOpacity: 1, strokeColor: color, strokeWeight: 3, scale: 1 }, offset: "0", repeat: "10px" }],
 });
 
+// A crosshair over a map a mouse draws on; Google's own hand while it is dragged
+const getCursor = (options: EditorOptions) => (!options.isReadOnly && (options.isTapToAdd ?? true) ? { draggableCursor: "crosshair" } : {});
+
 const getShapeStyle = (type: MeasureType) => ({ fillColor: MEASURE_PALETTE[type].fill, fillOpacity: 0.45, strokeColor: MEASURE_PALETTE[type].stroke, strokeWeight: 2 });
 
-// A small area label drawn on the map (Google's marker labels have no background, so they vanish on a satellite photo)
+// A zone's name drawn on the zone map (Google's marker labels have no background, so they vanish on a satellite photo).
+// It never takes a tap.
 function createLabelClass(maps: any) {
-  return class AreaLabel extends maps.OverlayView {
+  return class MapNote extends maps.OverlayView {
     element = document.createElement("div");
     position: LatLngLiteral | null = null;
 
-    // A label with onSelect is a button: tapping it selects its shape. A label without one lets taps through.
-    constructor(map: any, onSelect: (() => void) | null) {
+    constructor(map: any) {
       super();
-      Object.assign(this.element.style, { position: "absolute", transform: "translate(-50%, -50%)", pointerEvents: onSelect ? "auto" : "none", cursor: onSelect ? "pointer" : "default", whiteSpace: "nowrap", padding: onSelect ? "7px 12px" : "3px 9px", borderRadius: "999px", background: "rgba(255,255,255,0.94)", color: MEASURE_INK.label, font: "700 12px/1.4 system-ui, sans-serif", boxShadow: "0 1px 4px rgba(0,0,0,0.35)", display: "none" });
+      Object.assign(this.element.style, { position: "absolute", transform: "translate(-50%, -50%)", pointerEvents: "none", whiteSpace: "nowrap", padding: "3px 9px", borderRadius: "999px", background: "rgba(255,255,255,0.94)", color: MEASURE_INK.label, font: "700 12px/1.4 system-ui, sans-serif", boxShadow: "0 1px 4px rgba(0,0,0,0.35)", display: "none" });
       this.element.dataset.measureLabel = "";
-      if (onSelect) {
-        this.element.setAttribute("role", "button");
-        this.element.addEventListener("click", (event) => {
-          event.stopPropagation();
-          onSelect();
-        });
-        maps.OverlayView.preventMapHitsAndGesturesFrom?.(this.element);
-      }
       this.setMap(map);
     }
 
@@ -440,26 +424,12 @@ function createLabelClass(maps: any) {
       this.element.remove();
     }
 
-    show(position: LatLngLiteral, text: string, type: MeasureType, isSelected = false) {
-      this.position = position;
-      this.element.textContent = text;
-      this.element.style.borderLeft = `6px solid ${MEASURE_PALETTE[type].fill}`;
-      this.element.style.outline = isSelected ? `3px solid ${MEASURE_INK.highlight}` : "none";
-      this.element.style.display = "block";
-      this.draw();
-    }
-
-    // A plain text label with no shape colour, for an outline
     showNote(position: LatLngLiteral, text: string) {
       this.position = position;
       this.element.textContent = text;
       this.element.style.opacity = "0.85";
       this.element.style.display = "block";
       this.draw();
-    }
-
-    hide() {
-      this.element.style.display = "none";
     }
   };
 }

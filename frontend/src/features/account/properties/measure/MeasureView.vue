@@ -145,6 +145,7 @@ onBeforeUnmount(() => {
       @undo="editor?.undo()"
       @finish="editor?.finish()"
       @delete="editor?.deleteSelected()"
+      @select="(index) => editor?.select(index)"
       @save="submit"
     />
   </div>

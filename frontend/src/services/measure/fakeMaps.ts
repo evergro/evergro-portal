@@ -113,7 +113,12 @@ export class FakeMarker extends Events {
 
 class FakePolyline extends FakePolygon {}
 
+// Every overlay made (a zone name), so a test can count them
+export const overlays: FakeOverlay[] = [];
 class FakeOverlay {
+  constructor() {
+    overlays.push(this);
+  }
   setMap() {}
   getPanes() {
     return { floatPane: { appendChild() {} } };

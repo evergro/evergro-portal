@@ -25,7 +25,9 @@ test('A verified Address shows its drawing read only, and a search moves the vie
   await expect(map.locator('[data-type="grass"] .pm-total')).toHaveText('120 m²')
   await expect(map.locator('[data-type="paving"] .pm-total')).toHaveText('30 m²')
   await map.locator('.pm-map').scrollIntoViewIfNeeded()
-  await expect(map.locator('[data-measure-label]').filter({ hasText: '120 m²' })).toBeInViewport()
+  // The size is listed under the map, not drawn on the shape (spec 045)
+  await expect(map.locator('.pm-shape').filter({ hasText: '120 m²' })).toBeVisible()
+  await expect(map.locator('[data-measure-label]')).toHaveCount(0)
   for (const tool of ['Add point', 'Move pin', 'Undo', 'Finish', 'Delete shape']) await expect(map.getByRole('button', { name: tool })).toHaveCount(0)
   await expect(map.getByRole('button', { name: 'Zoom in' })).toBeVisible()
 
@@ -34,8 +36,6 @@ test('A verified Address shows its drawing read only, and a search moves the vie
   const search = map.getByRole('searchbox', { name: 'Search for an address' })
   await search.fill('Heidelberg, Gauteng')
   await search.press('Enter')
-  // The labels follow the map: once the view leaves the park, the drawing's label is off screen
-  await expect(map.locator('[data-measure-label]').filter({ hasText: '120 m²' })).not.toBeInViewport({ timeout: 15_000 })
   expect(await pin()).toEqual(before)
   await map.getByRole('button', { name: 'Zoom out' }).click()
   await expect(page.locator('.indicator-pill').filter({ hasText: 'Not Saved' })).toHaveCount(0)
