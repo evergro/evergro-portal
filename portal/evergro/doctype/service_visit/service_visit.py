@@ -3,6 +3,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import to_timedelta
 
+from portal.services import visit_changes
 from portal.services.visit_budget import VisitBudget
 
 NEEDS_REASON = ("Skipped", "Rescheduled")
@@ -19,12 +20,29 @@ class ServiceVisit(Document):
 			self.set(fieldname, None)
 
 	def validate(self):
+		self.close_request_when_not_upcoming()
 		self.validate_reason()
 		self.validate_rescheduled_to()
 		self.validate_time_order("window_start", "window_end")
 		self.validate_time_order("arrival_time", "finish_time")
 		self.validate_crew()
 		VisitBudget(self).apply()
+
+	def on_update(self):
+		if self.flags.closed_request:
+			visit_changes.close_request(self, self.flags.closed_request)
+
+	def on_trash(self):
+		# A visit removed by staff or by a zone change is the "cancelled" case (spec 045 Decision 11)
+		if self.customer_request == visit_changes.REQUESTED:
+			visit_changes.close_request(self, "Cancelled")
+
+	def close_request_when_not_upcoming(self):
+		"""A request to move a visit is open only while the visit is Upcoming (spec 045 Decision 11). Staff skipping,
+		completing or moving it by hand answer it; the asked date and note stay for history."""
+		if self.customer_request == visit_changes.REQUESTED and self.status != "Upcoming":
+			self.customer_request = None
+			self.flags.closed_request = self.status
 
 	def validate_reason(self):
 		if self.status in NEEDS_REASON and not (self.reason or "").strip():

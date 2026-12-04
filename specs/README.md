@@ -29,6 +29,7 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 | 042 | [Skip and reschedule visits](042-skip-and-reschedule-visits.md) | `/portal/schedule/<id>`, Service Visit in Desk | 006, 021 | Done 2026-12-03 |
 | 043 | [Sign-up payment choice](043-sign-up-payment-choice.md) | Start your plan, the checkout after sign-up, yearly subscriptions | 029, 016, 032, 033 | Done 2026-12-03 (yearly consent in frappe_paystack blocked) |
 | 044 | [Notifications and push](044-notifications-and-push.md) | `/portal/notifications`, the bell, the desktop panel, Push on Notification settings | 011, 036, 042 | Done 2026-12-03 (a real push checked on production only) |
+| 045 | [Owner fixes of 2026-12-04](045-owner-fixes-2026-12-04.md) | Offer plan and add-ons, Your price, the measuring maps, Service Visit in Desk | 025, 028, 041, 042 | Done 2026-12-04 |
 
 ## Done
 

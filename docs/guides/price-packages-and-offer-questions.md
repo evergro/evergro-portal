@@ -72,12 +72,15 @@ The **Pricing method** must be **Sliced per m²**. **Minimum per visit** is the 
 
 ## 4. Add-ons and their prices
 
-An add-on is an **Item** in the item group **Offer Add-ons**. Its price is an **Item Price** on the **Standard Selling** price list, read in the item's own unit (its **Default Unit of Measure**): an item in **Month** is a price a month, any other unit a once-off price (the clean-up, in Nos, shows "R650 once-off"). A price in another unit is not read: production's weed control add-on has R0.58 per Square Meter but sells per Month, so it needs a Month price. An add-on with no price in its unit shows "We confirm the price". When the visitor's ticked add-ons change what the card pays each month, the line above **Continue** on the plan step gives the total, for example "R1 928,40 a month with your add-ons", the same amount the success screen shows after sign-up. A once-off add-on is not in it.
+An add-on is an **Item** in the item group **Offer Add-ons**. Its price is an **Item Price** on the **Standard Selling** price list, read in the item's own unit (its **Default Unit of Measure**): an item in **Month** is a price a month, any other unit a once-off price (the clean-up, in Nos, shows "R650 once-off"). An add-on with no price in its unit shows "We confirm the price". Two add-ons are priced for the property drawn (spec 045):
+
+- **Pavement weed control** (`SRV-PAVE-WEED-ADDON`): its Item Price per **Square Meter** (R0.58) times the paving m² drawn, a month, for example "R87 a month · 150 m² of paving". With no paving drawn it says "Draw your paving to see this price" and cannot be ticked. The item stays in Month and lists Square Meter among its units; the quote and subscription line holds the m² at the rate per m².
+- **Standard yard clean up** (`SRV-CLEANUP`): once-off, **Clean-up, % of the weekly Premium month** (Evergro Portal Settings, Area pricing, 75%) of what Premium costs this property every week for a month, GreenCare included, in whole rand. Set the share to 0 to sell it at its Item Price. A quote staff make by hand without a drawing uses the Item Price. When the visitor's ticked add-ons change what the card pays each month, the line above **Continue** on the plan step gives the total, for example "R1 928,40 a month with your add-ons", the same amount the success screen shows after sign-up. A once-off add-on is not in it.
 
 1. To add an add-on, create the Item and set its **Item Group** to **Offer Add-ons**.
 2. Open Desk > **Item Price**, add a row for the item on **Standard Selling**.
 
-Seeded add-ons: weekly dog poop scoop R250, weekly pool surface skim R250, both R400, pavement weed control R60 a month, standard yard clean up R650, hedge trim (R1.20 per m², confirmed by the office).
+Seeded add-ons: weekly dog poop scoop R250, weekly pool surface skim R250, both R400, pavement weed control R0.58 per m² of paving a month, standard yard clean up R650 (its price without a drawing), hedge trim (R1.20 per m², confirmed by the office).
 
 > Warning: on production the add-on items already exist in another item group. Set their **Item Group** to **Offer Add-ons** by hand, and the patch will not move them for you.
 
@@ -132,9 +135,9 @@ An ended, not started, draft or unknown offer address no longer shows "ended". T
 
 ![The same question on a phone: the line before it, the question, four answers without hint lines, the reply and why we ask](../images/guides/offer-question-phone-light.webp)
 
-![The plan on a laptop: We recommend Premium, the three packages in price order, Premium marked Recommended for you with its price, the areas it prices and Why we recommend it with four reasons](../images/guides/offer-plan-recommended-laptop-light.webp)
+![The plan on a laptop: We recommend Premium, the three packages in price order, each with its monthly price and the areas it prices, then a line; Essential lists mowing and edging, hard surface blowing and green waste, Standard says Everything in Essential, plus: garden bed turning and weeding, and Premium, marked Recommended for you, says Everything in Standard, plus: the birthday-month discount, free labour and GreenCare](../images/guides/offer-plan-recommended-laptop-light.webp)
 
-![The plan on a phone: We recommend Premium at the top with its price, the areas it prices and Why we recommend it, and a Continue button at the bottom](../images/guides/offer-plan-recommended-phone-light.webp)
+![The plan on a phone: We recommend Premium at the top with R2 442,40 a month and the areas it prices, a line, Everything in Standard, plus: and its three extras, and a Continue button at the bottom with the month including the add-ons](../images/guides/offer-plan-recommended-phone-light.webp)
 
 ![The address step on a laptop with street, suburb, city and a 4 digit postal code](../images/guides/offer-address-desktop-light.webp)
 

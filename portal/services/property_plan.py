@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import getdate
 
-from portal.services import offer_subscription, pricing, properties, property_quotation
+from portal.services import offer_subscription, once_off_order, properties, property_quotation
 from portal.services.area_pricing import FREQUENCIES
 
 AUTHORIZATION = "Paystack Customer Authorization"
@@ -35,7 +35,7 @@ def get_offer(address_name: str, customer: str) -> dict | None:
 		"packages": weekly["packages"],
 		"fortnightlyPackages": property_quotation.get_property_prices(address, "Fortnightly")["packages"],
 		"recommendationId": weekly["recommendationId"],
-		"addOns": [{**add_on, "isSuggested": False} for add_on in weekly["addOns"] if add_on["perMonth"]],
+		"addOns": [{**add_on, "isSuggested": False} for add_on in weekly["addOns"]],
 		"startDates": [str(day) for day in get_start_dates(address)],
 		"hasCard": has_card(customer),
 	}
@@ -62,8 +62,12 @@ def start_plan(
 	address = frappe.get_doc("Address", address_name)
 	if str(getdate(start_date)) not in [str(day) for day in get_start_dates(address)]:
 		frappe.throw(_("Choose one of the start days shown."))
-	if any(not pricing.is_monthly(add_on) for add_on in add_ons):
-		frappe.throw(_("A once-off add-on is booked with us by phone."))
 	lines = property_quotation.get_lines(address, package, frequency, add_ons)
-	offer_subscription.make_subscription(customer, address_name, lines, start_date, ignore_permissions=True)
+	result = offer_subscription.make_subscription(
+		customer, address_name, lines, start_date, ignore_permissions=True
+	)
+	# A clean-up is done and invoiced on the first visit day, as at sign-up (spec 045 Decision 8)
+	once_off = [line for line in lines if line["item_code"] in result["onceOff"]]
+	if once_off:
+		once_off_order.make_order(customer, address_name, once_off, start_date)
 	return properties.get_property(address_name, customer)

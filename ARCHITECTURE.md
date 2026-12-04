@@ -575,6 +575,7 @@ portal/
 │   │   └── subscription.py
 │   ├── patches/
 │   │   ├── __init__.py
+│   │   ├── add_approved_service_terms.py
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── fill_portal_settings_defaults.py
 │   │   ├── fix_offer_terms_billing_day.py
@@ -604,6 +605,7 @@ portal/
 │   │   ├── set_annual_discount_default.py
 │   │   ├── set_call_out_minimum_100.py
 │   │   ├── set_card_check_amount.py
+│   │   ├── set_clean_up_percent_default.py
 │   │   ├── set_desk_brand_assets.py
 │   │   ├── set_no_billing_day_limit.py
 │   │   ├── set_password_link_expiry.py
@@ -697,6 +699,8 @@ portal/
 │   │   ├── e2e_visit_changes_seed.py
 │   │   ├── payment_utils.py
 │   │   ├── rollout_utils.py
+│   │   ├── test_add_on_prices.py
+│   │   ├── test_address_search.py
 │   │   ├── test_api_guard.py
 │   │   ├── test_area_pricing.py
 │   │   ├── test_billing_day.py
@@ -751,6 +755,7 @@ portal/
 │   │   ├── test_rollout_invite.py
 │   │   ├── test_route_zones.py
 │   │   ├── test_routing.py
+│   │   ├── test_seed_existing_add_ons.py
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py
 │   │   ├── test_setup_guide.py
@@ -842,6 +847,7 @@ portal/
 │   ├── 042-skip-and-reschedule-visits.md
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
+│   ├── 045-owner-fixes-2026-12-04.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

@@ -10,17 +10,24 @@ from frappe.utils import flt, getdate, nowdate
 PRICE_LIST = "Standard Selling"
 # The unit of an add-on that is paid every month. Any other unit is a once-off price (spec 028, the clean-up)
 MONTH = "Month"
+SQUARE_METRE = "Square Meter"
+# A monthly add-on whose Item Price is per m² of one drawn area, sold by the month (spec 045 Decision 4). Production
+# sells pavement weed control at R0.58 per Square Meter on an item whose own unit is Month
+AREA_ADD_ONS = {"SRV-PAVE-WEED-ADDON": "Paving"}
 
 
-def get_selling_rate(item_code: str, on_date=None, price_list: str = PRICE_LIST) -> float | None:
-	"""The rate per stock unit valid on the day (today by default). None: no price, the office quotes."""
-	price = get_selling_price(item_code, on_date, price_list)
+def get_selling_rate(
+	item_code: str, on_date=None, price_list: str = PRICE_LIST, uom: str | None = None
+) -> float | None:
+	"""The rate per stock unit (or per `uom`) valid on the day (today by default). None: no price, the office quotes."""
+	price = get_selling_price(item_code, on_date, price_list, uom)
 	return flt(price.price_list_rate) if price else None
 
 
-def get_selling_price(item_code: str, on_date=None, price_list: str = PRICE_LIST):
+def get_selling_price(item_code: str, on_date=None, price_list: str = PRICE_LIST, uom: str | None = None):
 	day = getdate(on_date or nowdate())
 	stock_uom = frappe.db.get_value("Item", item_code, "stock_uom")
+	unit = uom or stock_uom
 	prices = frappe.get_all(
 		"Item Price",
 		filters={"item_code": item_code, "price_list": price_list, "selling": 1},
@@ -29,7 +36,7 @@ def get_selling_price(item_code: str, on_date=None, price_list: str = PRICE_LIST
 	)
 	# An Item Price saved without a unit is in the stock unit, as ERPNext reads it
 	return next(
-		(price for price in prices if (price.uom or stock_uom) == stock_uom and is_valid(price, day)), None
+		(price for price in prices if (price.uom or stock_uom) == unit and is_valid(price, day)), None
 	)
 
 
@@ -56,7 +63,11 @@ def get_plan_rate(plan: str, on_date=None) -> float | None:
 	if not frappe.db.exists("Item Price", {"item_code": item, "price_list": price_list}):
 		# No price at all (a package line): 0, as ERPNext reads it, without its read check on the plan
 		return 0.0
-	return get_selling_rate(item, on_date, price_list)
+	rate = get_selling_rate(item, on_date, price_list)
+	if rate is None and item in AREA_ADD_ONS:
+		# Its row holds the m², so the bill reads the rate per m² (spec 045 Decision 6)
+		rate = get_selling_rate(item, on_date, price_list, SQUARE_METRE)
+	return rate
 
 
 def get_billed_rate(plan: str, qty: float = 1, customer: str | None = None, on_date=None) -> float:

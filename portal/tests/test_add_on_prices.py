@@ -1,0 +1,115 @@
+"""The clean-up and the pavement weed control add-on, priced for the drawn property (spec 045 Phases 2 and 3)."""
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+
+from portal.services import offer_catalogue, offer_pricing, offer_subscription, pricing, property_quotation
+from portal.tests.test_offer_pricing import get_package, use_notes_rates
+from portal.tests.test_property_quotation import set_drawing
+from portal.tests.utils import make_customer_with_login
+from portal.tests.visit_utils import make_address
+
+SETTINGS = "Evergro Portal Settings"
+WEED = "SRV-PAVE-WEED-ADDON"
+CLEAN_UP = "SRV-CLEANUP"
+AREAS = {"Lawn": 700, "Paving": 150, "Garden beds": 80}
+
+
+def set_price(item: str, rate: float, uom: str) -> None:
+	if uom == pricing.SQUARE_METRE:
+		offer_catalogue.add_square_metre_unit(item)
+	frappe.db.delete("Item Price", {"item_code": item, "price_list": pricing.PRICE_LIST})
+	frappe.get_doc(
+		{
+			"doctype": "Item Price",
+			"item_code": item,
+			"price_list": pricing.PRICE_LIST,
+			"price_list_rate": rate,
+			"uom": uom,
+			"currency": "ZAR",
+		}
+	).insert(ignore_permissions=True)
+
+
+def get_add_on(item: str, areas: dict | None = AREAS) -> dict:
+	return next(row for row in offer_pricing.get_add_ons(areas) if row["id"] == item)
+
+
+class TestCleanUpPrice(FrappeTestCase):
+	def setUp(self):
+		use_notes_rates()
+		set_price(CLEAN_UP, 650, "Nos")
+		frappe.db.set_single_value(SETTINGS, "clean_up_percent_of_premium", 75)
+
+	def test_it_is_three_quarters_of_the_weekly_premium_month_once(self):
+		premium = get_package(AREAS, "PKG-PREMIUM")["perMonth"]
+		clean_up = get_add_on(CLEAN_UP)
+		self.assertEqual((clean_up["onceOff"], clean_up["perMonth"]), (round(premium * 0.75), None))
+
+	def test_it_reads_the_weekly_premium_when_fortnightly_was_chosen(self):
+		weekly = get_package(AREAS, "PKG-PREMIUM", "Weekly")["perMonth"]
+		self.assertNotEqual(weekly, get_package(AREAS, "PKG-PREMIUM", "Fortnightly")["perMonth"])
+		self.assertEqual(get_add_on(CLEAN_UP)["onceOff"], round(weekly * 0.75))
+
+	def test_the_share_is_a_setting(self):
+		frappe.db.set_single_value(SETTINGS, "clean_up_percent_of_premium", 50)
+		premium = get_package(AREAS, "PKG-PREMIUM")["perMonth"]
+		self.assertEqual(get_add_on(CLEAN_UP)["onceOff"], round(premium * 0.5))
+
+	def test_no_share_or_no_drawing_keeps_the_item_price(self):
+		self.assertEqual(get_add_on(CLEAN_UP, None)["onceOff"], 650)
+		frappe.db.set_single_value(SETTINGS, "clean_up_percent_of_premium", 0)
+		self.assertEqual(get_add_on(CLEAN_UP)["onceOff"], 650)
+
+	def test_a_lawn_premium_cannot_price_gets_no_clean_up_price(self):
+		self.assertIsNone(get_add_on(CLEAN_UP, {**AREAS, "Lawn": 1500})["onceOff"])
+
+	def test_the_quote_line_has_the_property_price(self):
+		customer = make_customer_with_login("clean-up-price@example.com", "Clean Up Price")
+		address = make_address(customer, "45 Clean Street", "Other")
+		set_drawing(address, 700, 150, 80)
+		doc = frappe.get_doc("Address", address)
+		lines = property_quotation.get_lines(doc, "PKG-ESSENTIAL", "Fortnightly", [CLEAN_UP])
+		line = next(line for line in lines if line["item_code"] == CLEAN_UP)
+		self.assertEqual((line["qty"], line["rate"]), (1, get_add_on(CLEAN_UP)["onceOff"]))
+
+
+class TestWeedControlAddOn(FrappeTestCase):
+	def setUp(self):
+		use_notes_rates()
+		set_price(WEED, 0.58, "Square Meter")
+
+	def test_it_is_the_rate_per_square_metre_times_the_paving_a_month(self):
+		weed = get_add_on(WEED)
+		self.assertEqual((weed["perMonth"], weed["onceOff"]), (87.0, None))
+		self.assertEqual(weed["area"], {"measure": "paving", "squareMetres": 150, "rate": 0.58})
+
+	def test_no_paving_waits_for_the_drawing(self):
+		weed = get_add_on(WEED, {**AREAS, "Paving": 0})
+		self.assertEqual((weed["perMonth"], weed["missingMeasure"]), (None, "paving"))
+
+	def test_the_line_bills_the_square_metres_at_the_rate(self):
+		customer = make_customer_with_login("weed-price@example.com", "Weed Price")
+		address = make_address(customer, "46 Weed Street", "Other")
+		set_drawing(address, 700, 150.4, 0)
+		doc = frappe.get_doc("Address", address)
+		lines = property_quotation.get_lines(doc, "PKG-ESSENTIAL", "Weekly", [WEED])
+		line = next(line for line in lines if line["item_code"] == WEED)
+		self.assertEqual((line["qty"], line["rate"], line["uom"]), (150, 0.58, "Month"))
+		set_drawing(address, 700, 0, 0)
+		with self.assertRaises(property_quotation.PropertyNotPriced):
+			property_quotation.get_lines(doc.reload(), "PKG-ESSENTIAL", "Weekly", [WEED])
+
+	def test_the_plan_bills_the_rate_per_square_metre(self):
+		offer_subscription.seed_plans()
+		plan = frappe.db.get_value(
+			"Subscription Plan",
+			{"item": WEED, "billing_interval": "Month", "price_determination": "Based On Price List"},
+		)
+		self.assertTrue(plan)
+		self.assertEqual(pricing.get_plan_rate(plan), 0.58)
+
+	def test_a_price_per_month_stays_a_price_a_month(self):
+		set_price(WEED, 60, "Month")
+		weed = get_add_on(WEED)
+		self.assertEqual((weed["perMonth"], weed["area"], weed["missingMeasure"]), (60, None, None))

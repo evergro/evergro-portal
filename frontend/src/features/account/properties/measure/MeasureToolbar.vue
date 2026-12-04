@@ -5,11 +5,12 @@ import type { EditorState } from "@/services/measure/editor";
 import { MEASURE_PALETTE } from "@/services/measure/palette";
 import { formatSquareMetres, MEASURE_TYPES, MINIMUM_POINTS, type MeasureType } from "@/services/measure/shapes";
 
-// The tools under the map: what to draw (each type with its running total), Add point, undo, finish, delete and save.
+// The tools under the map: what to draw (each type with its running total), each shape's size (tap one to change that
+// shape; the map itself carries no size labels, spec 045), Add point, undo, finish, delete and save.
 // A bottom sheet with big targets on a phone; a floating bar with the keyboard keys on a laptop.
 // isTapToAdd: a mouse can also click corners; a touch screen only uses Add point at the crosshair.
 const props = withDefaults(defineProps<{ state: EditorState; isVerified: boolean; isSaving: boolean; isTapToAdd: boolean; types?: MeasureType[] }>(), { types: () => MEASURE_TYPES });
-defineEmits<{ type: [type: MeasureType]; add: []; undo: []; finish: []; delete: []; save: [] }>();
+defineEmits<{ type: [type: MeasureType]; add: []; undo: []; finish: []; delete: []; save: []; select: [index: number | null] }>();
 
 const drawing = computed(() => props.state.drawing);
 const isSelected = computed(() => props.state.selected !== null);
@@ -23,7 +24,7 @@ const hint = computed(() => {
   if (drawing.value?.isClosable) return "Add the first point again, or tap Finish, to close the shape.";
   if (drawing.value) return `Move the map to the next corner and add it. ${MINIMUM_POINTS - drawing.value.points} more to make a shape.`;
   if (isSelected.value) return "Drag a corner to adjust this shape, change its type, or delete it.";
-  if (props.state.shapes.length) return `Add points to draw more ${noun.value}, or save. Tap a size to change that shape.`;
+  if (props.state.shapes.length) return `Add points to draw more ${noun.value}, or save. Tap a shape's size to change it.`;
   return props.isTapToAdd ? `Click each corner of your ${noun.value}. Click the first point again to close it.` : `Move the map so the crosshair sits on a corner of your ${noun.value}, then tap Add point.`;
 });
 
@@ -53,6 +54,22 @@ const canSave = computed(() => !props.isSaving && !props.state.isPinMovable && (
           <span class="block text-xs font-bold text-primary/60">{{ MEASURE_PALETTE[type].label }}</span>
           <span class="block text-base font-black text-primary" :data-testid="`measure-total-${type}`">{{ formatSquareMetres(getTotal(type)) }}</span>
         </span>
+      </component>
+    </div>
+
+    <div v-if="state.shapes.length" class="mt-2 flex flex-wrap gap-1.5" :role="isVerified ? undefined : 'group'" aria-label="Your shapes" data-testid="measure-shapes">
+      <component
+        :is="isVerified ? 'span' : 'button'"
+        v-for="(shape, index) in state.shapes"
+        :key="index"
+        :type="isVerified ? undefined : 'button'"
+        :aria-pressed="isVerified ? undefined : state.selected === index"
+        class="flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-bold text-primary"
+        :class="state.selected === index ? 'border-primary bg-primary-soft ring-2 ring-accent' : 'border-primary/10 bg-white'"
+        :data-testid="`measure-shape-${index}`"
+        @click="isVerified || $emit('select', state.selected === index ? null : index)"
+      >
+        <span class="size-3 shrink-0 rounded-sm border" :style="{ background: MEASURE_PALETTE[shape.type].fill, borderColor: MEASURE_PALETTE[shape.type].stroke }" aria-hidden="true" />{{ MEASURE_PALETTE[shape.type].label }} {{ formatSquareMetres(shape.area) }}
       </component>
     </div>
 

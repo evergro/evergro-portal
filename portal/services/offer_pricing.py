@@ -9,6 +9,9 @@ from portal.services.area_pricing import FREQUENCIES, SETTINGS, VISITS_PER_MONTH
 
 PACKAGE_GROUP = "Offer Packages"
 ADD_ON_GROUP = "Offer Add-ons"
+# The clean-up is priced from the property's weekly Premium month (spec 045)
+CLEAN_UP = "SRV-CLEANUP"
+PREMIUM = "PKG-PREMIUM"
 
 
 def get_packages(areas: dict, frequency: str) -> list[dict]:
@@ -113,30 +116,72 @@ def get_flat_labels(flat_rows: list[dict]) -> list[str]:
 	return [frappe.db.get_value("Item", sorted(names)[0], "item_name")] if names else []
 
 
-def get_add_ons() -> list[dict]:
-	"""Items staff put in the Offer Add-ons group. A price is shown only when staff entered one."""
+def get_add_ons(areas: dict | None = None) -> list[dict]:
+	"""Items staff put in the Offer Add-ons group. A price is shown only when staff entered one. With the drawn areas the
+	clean-up and the per m² add-ons are priced for the property (spec 045); without them the Item Price stands."""
 	items = frappe.get_all(
 		"Item",
 		filters={"item_group": ADD_ON_GROUP, "disabled": 0},
 		fields=["name", "item_name", "description"],
 	)
 	rows = area_rates.get_rate_rows()
-	return [get_add_on(item, rows) for item in items]
+	return [get_add_on(item, rows, areas) for item in items]
 
 
-def get_add_on(item, rows: list[dict]) -> dict:
+def get_add_on(item, rows: list[dict], areas: dict | None = None) -> dict:
 	"""An item with a slice is priced per m², so its Item Price is a rate. Otherwise the item's unit says what the
 	price buys: a Month is paid every month, anything else once (the clean-up)."""
 	rate = get_add_on_rate(item.name, rows)
-	price = None if rate else flt(pricing.get_selling_rate(item.name), 2) or None
 	is_monthly = pricing.is_monthly(item.name)
-	return {
+	add_on = {
 		"id": item.name,
 		"name": item.item_name,
 		"description": item.description or "",
-		"perMonth": price if is_monthly else None,
-		"onceOff": None if is_monthly else price,
+		"perMonth": None,
+		"onceOff": None,
 		"ratePerSquareMetre": rate,
+		"area": None,
+		"missingMeasure": None,
+	}
+	if rate:
+		return add_on
+	area_price = get_area_price(item.name, areas)
+	if area_price:
+		return {**add_on, **area_price}
+	price = get_price(item.name, areas)
+	return {**add_on, "perMonth": price if is_monthly else None, "onceOff": None if is_monthly else price}
+
+
+def get_price(item_code: str, areas: dict | None) -> float | None:
+	if item_code == CLEAN_UP and areas is not None:
+		percent = flt(frappe.db.get_single_value(SETTINGS, "clean_up_percent_of_premium"))
+		if percent:
+			return get_clean_up_price(areas, percent)
+	return flt(pricing.get_selling_rate(item_code), 2) or None
+
+
+def get_clean_up_price(areas: dict, percent: float) -> float | None:
+	"""A share of the property's weekly Premium month, 4 visits and GreenCare for its lawn, in whole rand (spec 045
+	Decisions 2 and 3). None when Premium is quoted by hand: then the office prices the clean-up too."""
+	premium = next((row for row in get_packages(areas, "Weekly") if row["id"] == PREMIUM), None)
+	if not premium or premium["perMonth"] is None:
+		return None
+	return float(round(premium["perMonth"] * percent / 100))
+
+
+def get_area_price(item_code: str, areas: dict | None) -> dict:
+	"""The rate per m² of its Item Price times the whole m² drawn, a month (spec 045 Decision 4). With nothing drawn of
+	that area the price waits for the drawing. Empty for an item with no price per m²: its own price stands."""
+	measure = pricing.AREA_ADD_ONS.get(item_code)
+	rate = pricing.get_selling_rate(item_code, uom=pricing.SQUARE_METRE) if measure else None
+	if rate is None:
+		return {}
+	square_metres = area_rates.get_whole_area((areas or {}).get(measure))
+	if not square_metres:
+		return {"missingMeasure": measure.lower()}
+	return {
+		"perMonth": flt(rate * square_metres, 2),
+		"area": {"measure": measure.lower(), "squareMetres": square_metres, "rate": flt(rate, 4)},
 	}
 
 

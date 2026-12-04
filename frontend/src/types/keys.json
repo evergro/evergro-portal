@@ -330,6 +330,8 @@
     "perMonth",
     "onceOff",
     "ratePerSquareMetre",
+    "area",
+    "missingMeasure",
     "isSuggested"
   ],
   "OfferDeal": [

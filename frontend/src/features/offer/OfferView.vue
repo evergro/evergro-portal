@@ -61,7 +61,7 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
             <router-link :to="`/offer/${offer.data.slug}/address`" data-testid="offer-cta" :class="buttonClass">{{ offer.data.callToAction }}<AppIcon name="arrow" :size="18" /></router-link>
             <p class="flex flex-wrap items-center justify-center gap-x-4 text-sm text-white/70 md:justify-start" data-testid="offer-info">
               <button v-if="offer.data.terms" type="button" class="min-h-11 font-bold underline underline-offset-4" data-testid="offer-details-open" @click="isTermsOpen = true">Terms and conditions</button>
-              <span>No contract, cancel any time</span>
+              <span>Cancel with 4 weeks' notice</span>
               <span v-if="offer.data.endsOn" class="font-bold text-accent">{{ formatEndsOn(offer.data.endsOn) }}</span>
             </p>
           </div>

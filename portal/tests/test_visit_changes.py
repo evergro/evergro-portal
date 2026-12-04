@@ -222,6 +222,38 @@ class TestVisitChanges(FrappeTestCase):
 		self.assertIn(STAFF, self.todos(visit.name, "Closed"))
 		self.assertIn(STAFF, self.todos(visit.name))
 
+	def test_staff_skipping_a_visit_closes_its_request(self):
+		"""The owner's bug of 2026-12-04: a visit skipped in Desk still said "Reschedule requested" (spec 045)."""
+		visit = self.visit(5)
+		day, _result = self.request(visit)
+		frappe.set_user("Administrator")
+		doc = frappe.get_doc("Service Visit", visit.name)
+		doc.update({"status": "Skipped", "reason": "The crew is off that week."})
+		doc.save()
+		self.assertIsNone(doc.customer_request)
+		self.assertEqual(str(doc.requested_date), day)
+		self.assertEqual(self.todos(visit.name), [])
+		self.assertIn(STAFF, self.todos(visit.name, "Closed"))
+		frappe.set_user(EMAIL)
+		self.assertIsNone(portal_api.get_visit(visit.name)["request"])
+
+	def test_deleting_a_visit_closes_its_request(self):
+		visit = self.visit(5)
+		self.request(visit)
+		frappe.set_user("Administrator")
+		frappe.delete_doc("Service Visit", visit.name, force=True)
+		self.assertEqual(self.todos(visit.name), [])
+
+	def test_an_upcoming_visit_saved_by_staff_keeps_its_request(self):
+		visit = self.visit(5)
+		self.request(visit)
+		frappe.set_user("Administrator")
+		doc = frappe.get_doc("Service Visit", visit.name)
+		doc.notes = "Gate code changed."
+		doc.save()
+		self.assertEqual(doc.customer_request, visit_changes.REQUESTED)
+		self.assertIn(STAFF, self.todos(visit.name))
+
 	def test_the_start_uses_the_window_or_midnight(self):
 		visit = self.visit(2)
 		self.assertEqual(visit_changes.get_start(visit).hour, 9)
@@ -265,6 +297,64 @@ class TestVisitChangesInRaven(FrappeTestCase):
 		self.assertFalse(
 			frappe.db.exists("Raven Channel Member", {"channel_id": self.channel, "user_id": EMAIL})
 		)
+
+	def ask_to_move(self):
+		visit = make_visit(
+			self.customer,
+			self.address,
+			scheduled_date=add_days(getdate(), 6),
+			window_start="09:00",
+			window_end="11:00",
+		)
+		# Visit names come back after a rolled-back test; an older test's posts would be another thread
+		frappe.db.delete("Raven Message", {"link_document": visit.name})
+		frappe.set_user(EMAIL)
+		day = portal_api.get_visit(visit.name)["rescheduleDates"][0]["isoDate"]
+		portal_api.request_reschedule(visit.name, day)
+		frappe.set_user("Administrator")
+		return visit.name
+
+	def thread(self, visit: str) -> tuple[str, list]:
+		first = frappe.get_all(
+			"Raven Message",
+			filters={"channel_id": self.channel, "link_document": visit, "is_reply": 0},
+			pluck="name",
+		)
+		self.assertEqual(len(first), 1)
+		replies = frappe.get_all(
+			"Raven Message",
+			filters={"channel_id": self.channel, "linked_message": first[0], "is_reply": 1},
+			pluck="text",
+		)
+		return first[0], replies
+
+	def test_staff_skipping_a_requested_visit_replies_in_its_thread(self):
+		visit = self.ask_to_move()
+		doc = frappe.get_doc("Service Visit", visit)
+		doc.update({"status": "Skipped", "reason": "Rain all week."})
+		doc.save()
+		_first, replies = self.thread(visit)
+		self.assertEqual(len(replies), 1)
+		self.assertIn("is closed: the visit was skipped", replies[0])
+
+	def test_a_customer_skip_after_a_request_replies_in_its_thread(self):
+		visit = self.ask_to_move()
+		frappe.set_user(EMAIL)
+		portal_api.skip_visit(visit)
+		frappe.set_user("Administrator")
+		_first, replies = self.thread(visit)
+		self.assertEqual(len(replies), 1)
+		self.assertIn("skipped the visit", replies[0])
+
+	def test_deleting_a_requested_visit_says_it_was_cancelled(self):
+		visit = self.ask_to_move()
+		first, _replies = self.thread(visit)
+		frappe.delete_doc("Service Visit", visit, force=True)
+		replies = frappe.get_all(
+			"Raven Message", filters={"linked_message": first, "is_reply": 1}, pluck="text"
+		)
+		self.assertEqual(len(replies), 1)
+		self.assertIn("is closed: the visit was cancelled", replies[0])
 
 	def test_set_up_twice_makes_one_channel(self):
 		visit_change_raven.set_up()

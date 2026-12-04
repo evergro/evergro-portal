@@ -3,6 +3,7 @@
 import json
 
 import frappe
+from frappe.tests.utils import FrappeTestCase
 
 from portal.api import promo as promo_api
 from portal.patches import fix_offer_terms_billing_day
@@ -59,7 +60,7 @@ class TestVerifiedPrice(SignUpCase):
 class TestTermsPatch(SignUpCase):
 	def test_only_the_seeded_text_changes_and_twice_is_safe(self):
 		frappe.set_user("Administrator")
-		seeded = offer_catalogue.SPRING_TERMS.strip()
+		seeded = offer_catalogue.SEEDED_SPRING_TERMS.strip()
 		old = seeded.replace(offer_catalogue.DUE_SENTENCE, offer_catalogue.OLD_DUE_SENTENCE)
 		campaign = frappe.db.get_value("Campaign", {"custom_slug": self.slug})
 		frappe.db.set_value("Campaign", campaign, "custom_terms", old)
@@ -96,3 +97,47 @@ class TestGuestLimits(SignUpCase):
 			if "erpnext/telephony" not in error:
 				self.assertNotIn(EMAIL, error)
 				self.assertNotIn(PHONE, error)
+
+
+class TestApprovedServiceTerms(FrappeTestCase):
+	"""The owner's clauses of 2026-12-04 (spec 045): seeded terms get them, edited terms stay."""
+
+	def test_seeded_terms_get_the_clauses_once_and_edited_ones_stay(self):
+		from portal.patches import add_approved_service_terms
+		from portal.services import referral_signup
+
+		names = []
+		for letter in "ABC":
+			title = f"Spec 045 terms {letter}"
+			if not frappe.db.exists("Campaign", {"campaign_name": title}):
+				frappe.get_doc(
+					{"doctype": "Campaign", "campaign_name": title, "naming_series": "SAL-CAM-.YYYY.-"}
+				).insert(ignore_permissions=True)
+			names.append(frappe.db.get_value("Campaign", {"campaign_name": title}))
+		old = [
+			offer_catalogue.SEEDED_STANDARD_TERMS.strip(),
+			referral_signup.get_referral_terms(is_seeded_text=True),
+			offer_catalogue.SEEDED_STANDARD_TERMS.strip() + "<p>Our own line.</p>",
+		]
+		for name, terms in zip(names, old, strict=False):
+			frappe.db.set_value("Campaign", name, "custom_terms", terms)
+		add_approved_service_terms.execute()
+		add_approved_service_terms.execute()
+		after = [frappe.db.get_value("Campaign", name, "custom_terms") for name in names]
+		self.assertEqual(after[0], offer_catalogue.STANDARD_TERMS)
+		self.assertEqual(after[1], referral_signup.get_referral_terms())
+		self.assertEqual(after[2], old[2])
+		self.assertEqual(after[0].count("<h3>Your service</h3>"), 1)
+		self.assertNotIn("one week's notice", after[0])
+		self.assertIn("<strong>Moving a visit.</strong> You can ask in the portal", after[1])
+
+	def test_the_offer_email_names_the_summer_special_and_the_notice(self):
+
+		with open(frappe.get_app_path("portal", "fixtures", "email_template.json")) as file:
+			html = next(row for row in json.load(file) if row["name"] == "Evergro Campaign Offer")[
+				"response_html"
+			]
+		self.assertIn("Cancel with 4 weeks' written notice.", html)
+		self.assertIn("Summer special", html)
+		self.assertIn("/offer/a4373a31ca1e9782c02a7ca8be01d822e9320963", html)
+		self.assertNotIn("No contract", html)

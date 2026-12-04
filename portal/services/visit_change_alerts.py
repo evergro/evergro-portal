@@ -29,7 +29,7 @@ def get_accepting_users() -> list[str]:
 	).run(pluck="name")
 
 
-def alert_staff(visit, text: str) -> None:
+def alert_staff(visit, text: str, is_reply: bool = False) -> None:
 	users = get_accepting_users()
 	for user in users:
 		frappe.get_doc(
@@ -42,7 +42,7 @@ def alert_staff(visit, text: str) -> None:
 				"priority": "High" if visit.customer_request == "Reschedule requested" else "Medium",
 			}
 		).insert(ignore_permissions=True)
-	visit_change_raven.post(visit, text, users)
+	visit_change_raven.post(visit, text, users, is_reply=is_reply)
 
 
 def close_todos(visit_name: str) -> None:

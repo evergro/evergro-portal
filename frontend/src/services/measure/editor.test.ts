@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MeasureEditor, type EditorState } from "./editor";
-import { createFakeMaps, type FakeMap, type FakeMarker } from "./fakeMaps";
+import { createFakeMaps, overlays, type FakeMap, type FakeMarker } from "./fakeMaps";
 
 const CENTRE = { lat: -26.1, lng: 28.0 };
 const GRASS = [
@@ -263,5 +263,30 @@ describe("dots (properties and waitlisted leads on the zone map)", () => {
     ]);
     map.tap({ lat: -26.205, lng: 28.005 });
     expect(getState().drawing?.points).toBe(1);
+  });
+});
+
+describe("sizes and the cursor (spec 045)", () => {
+  it("draws no size label on a shape or a shape being drawn, and still selects a shape from the list", () => {
+    const before = overlays.length;
+    const { editor, map, getState } = makeEditor({ shapes: [{ type: "grass", path: GRASS }] });
+    GRASS.slice(0, 3).forEach((point) => map.tap({ lat: point.lat - 0.001, lng: point.lng }));
+    expect(overlays.length).toBe(before);
+    expect(getState().shapes[0].area).toBeGreaterThan(0);
+    editor.cancel();
+    editor.select(0);
+    expect(getState().selected).toBe(0);
+  });
+
+  it("shows a crosshair cursor on a map a mouse draws on, and the hand elsewhere", () => {
+    expect(makeEditor().map.options.draggableCursor).toBe("crosshair");
+    expect(makeEditor({ isReadOnly: true }).map.options.draggableCursor).toBeUndefined();
+    expect(makeEditor({ isTapToAdd: false }).map.options.draggableCursor).toBeUndefined();
+  });
+
+  it("still names a zone on the zone map", () => {
+    const before = overlays.length;
+    makeEditor({ pin: null, outlines: [{ path: GRASS, label: "Zone A · Tuesday" }] });
+    expect(overlays.length).toBe(before + 1);
   });
 });

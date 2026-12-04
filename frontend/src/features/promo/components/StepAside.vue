@@ -3,7 +3,7 @@ import AppIcon from "@/components/AppIcon.vue";
 
 // Desktop only, beside the question or the form: a picture that backs it up, or the promises that make it safe to answer
 defineProps<{ image?: string | null }>();
-const promises = ["Photos after every visit", "Insured crew, same crew every week", "No contract, cancel any time"];
+const promises = ["Photos after every visit", "Insured crew, same crew every week", "Cancel with 4 weeks' notice"];
 </script>
 
 <template>
