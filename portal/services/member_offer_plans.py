@@ -182,7 +182,7 @@ def get_preview(customer: str, campaign: str, address: str) -> dict:
 
 
 def get_plan_name(plan: str) -> str:
-	return frappe.get_cached_value("Subscription Plan", plan, "plan_name") or plan
+	return properties.get_plan_label(plan)
 
 
 def apply_offer(customer: str, offer: dict, address: str) -> dict:

@@ -71,10 +71,11 @@ class TestYourPrice(FrappeTestCase):
 			self.address, "PKG-STANDARD", "Weekly", '["SRV-POOP-SCOOP-ADDON"]', start
 		)
 		self.assertIsNone(property_["offer"])
-		# The customer reads the package and the add-on, not one row for each slice
+		# The customer reads the package and the add-on, not one row for each slice, each named once in plain words
+		# with how often beside it (spec 040)
 		self.assertEqual(
-			[plan["name"] for plan in property_["plans"]],
-			["Standard package, weekly", "Weekly Dog Poop Scoop - Monthly Add-On"],
+			[(plan["name"], plan["frequency"]) for plan in property_["plans"]],
+			[("Standard package", "Weekly"), ("Weekly Dog Poop Scoop", "Monthly")],
 		)
 		subscription = frappe.get_doc("Subscription", {"custom_service_address": self.address})
 		self.assertEqual((subscription.party, str(subscription.start_date)), (self.customer, start))

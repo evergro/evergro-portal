@@ -1,3 +1,5 @@
+import re
+
 import frappe
 from frappe import _
 from frappe.utils import cint
@@ -190,11 +192,29 @@ def get_plan(row) -> dict:
 	return serialize_property_plan(
 		# The plan row's name, because one property can run the same plan twice
 		id=row.name,
-		name=plan.plan_name,
+		name=get_plan_label(row.plan),
 		# Required on new plans. An old plan saved without it shows no frequency rather than a guess
 		frequency=get_frequency_text(visits_per_month) if visits_per_month > 0 else None,
 		status=row.status,
 	)
+
+
+# The catalogue's add-on items end in "- Monthly Add-On"; the customer reads the service only (spec 040)
+ADD_ON_SUFFIX = re.compile(r"\s*-\s*(monthly\s+)?add-on$", re.IGNORECASE)
+
+
+def get_plan_label(plan_name: str) -> str:
+	"""A plan in the customer's words, without how often (shown beside it): "Standard package", "Weekly Dog Poop
+	Scoop". A plan staff made by hand keeps its own name."""
+	plan = frappe.get_cached_doc("Subscription Plan", plan_name)
+	item_name, group = frappe.get_cached_value("Item", plan.item, ["item_name", "item_group"]) or ("", "")
+	if group == PACKAGE_GROUP:
+		label = _("{0} package").format(item_name)
+	elif group == ADD_ON_GROUP:
+		label = ADD_ON_SUFFIX.sub("", item_name)
+	else:
+		return plan.plan_name
+	return _("{0}, paid yearly").format(label) if plan.billing_interval == "Year" else label
 
 
 def get_frequency_text(visits_per_month: int) -> str:
