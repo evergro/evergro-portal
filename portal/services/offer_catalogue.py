@@ -118,6 +118,7 @@ def seed() -> None:
 	set_monthly_units()
 	for code, name, unit, group in ITEMS:
 		make_item(code, name, unit, group or SERVICES)
+	move_existing_add_ons()
 	for weight, (code, name, tagline, children) in enumerate(PACKAGES, start=1):
 		make_item(code, name, "Nos", "Offer Packages", tagline, weight)
 		make_bundle(code, children)
@@ -169,6 +170,36 @@ def move_standard_visit_items() -> None:
 			frappe.db.set_value("Item", code, "item_group", MAINTENANCE)
 	if not frappe.db.get_single_value(SETTINGS, "referral_item_group"):
 		frappe.db.set_single_value(SETTINGS, "referral_item_group", MAINTENANCE)
+
+
+ADD_ONS_GROUP = "Offer Add-ons"
+
+
+def move_existing_add_ons() -> None:
+	"""Production already sells the add-ons from other groups, which carry its income accounts (Maintenance Services
+	4111, Once-Off Services 4112). Each add-on keeps that account as its own item default, then joins Offer Add-ons,
+	so the offer can list it and the books do not change (go-live of 2026-12-04)."""
+	for code, _name, _unit, group in ITEMS:
+		old_group = frappe.db.get_value("Item", code, "item_group")
+		if group != ADD_ONS_GROUP or not old_group or old_group == ADD_ONS_GROUP:
+			continue
+		item = frappe.get_doc("Item", code)
+		for default in get_group_defaults(old_group):
+			row = next((d for d in item.item_defaults if d.company == default.company), None)
+			if row is None:
+				row = item.append("item_defaults", {"company": default.company})
+			row.income_account = row.income_account or default.income_account
+			row.selling_cost_center = row.selling_cost_center or default.selling_cost_center
+		item.item_group = ADD_ONS_GROUP
+		item.save()
+
+
+def get_group_defaults(group: str) -> list:
+	return frappe.get_all(
+		"Item Default",
+		filters={"parenttype": "Item Group", "parent": group},
+		fields=["company", "income_account", "selling_cost_center"],
+	)
 
 
 def make_item_group(name: str) -> None:
