@@ -10,8 +10,9 @@ import { describeBillingDay, getBillingDayFromDate, getNextBillingDate, getTomor
 
 const billingDay = useBillingDay();
 const card = usePaymentMethod();
-// Only once the read says there is no card, so a customer with a card never sees the prompt flash
-const hasNoCard = computed(() => card.data === null && !card.loading && !card.error);
+// Only once the read says there is no card, so a customer with a card never sees the prompt flash. Frappe sends no
+// `message` when there is no card, so the answer is undefined, not null
+const hasNoCard = computed(() => card.fetched && card.data == null && !card.loading && !card.error);
 const update = useUpdateBillingDay();
 const pickedDate = ref("");
 const tomorrow = getTomorrow();

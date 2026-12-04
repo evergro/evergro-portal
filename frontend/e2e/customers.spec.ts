@@ -1,9 +1,20 @@
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { customer, login, multiple } from './helpers'
 
 const accountMenu = (page: Page) => page.getByRole('button', { name: 'Account menu' }).first()
 const currentRow = (page: Page, name: string) => page.getByRole('menuitem', { name: new RegExp(name) })
 const hasMultiple = Boolean(multiple.email && multiple.name && multiple.firstCustomer && multiple.secondCustomer)
+
+// The last chosen customer is remembered per person; a run that stopped half way must not decide where the next starts
+test.beforeEach(() => {
+  if (!hasMultiple) return
+  execFileSync('bench', ['--site', process.env.E2E_SITE ?? 'evergro.local', 'execute', 'portal.tests.e2e_seed.clear_active_customer'], {
+    cwd: join(import.meta.dirname, '..', '..', '..', '..'),
+    stdio: 'ignore',
+  })
+})
 
 // On a laptop the person and the customer are at the bottom of the side nav
 const sidebarCustomer = (page: Page) => page.locator('aside').getByRole('button', { name: 'Account menu' })

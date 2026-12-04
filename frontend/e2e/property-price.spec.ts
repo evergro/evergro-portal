@@ -58,5 +58,5 @@ test('Start this plan books the package with an add-on and the price gives way t
   await page.getByTestId('start-plan-confirm').click()
   await expect(page.getByTestId('property-price')).toHaveCount(0)
   await expect(page.getByTestId('property-plan')).toHaveCount(2)
-  await expect(page.getByTestId('property-plan').first()).toContainText('Standard package, weekly')
+  await expect(page.getByTestId('property-plan').first()).toContainText('Standard package')
 })

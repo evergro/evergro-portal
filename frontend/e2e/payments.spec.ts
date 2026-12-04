@@ -235,8 +235,9 @@ test('Update card runs a card check in the portal and says the card was updated'
 })
 
 test('Without a card, Payments starts with Add a card, which says it is a R1 check, and the card page says Pay R1 to add your card', async ({ page }) => {
-  // No card for this test only: the read is answered in the browser, so the demo card stays
-  await page.route('**/api/method/portal.api.portal.get_payment_method*', (route) => route.fulfill({ json: { message: null } }))
+  // No card for this test only: the read is answered in the browser, so the demo card stays. Frappe sends no
+  // `message` at all when a method returns None, so the answer is an empty object, as the server gives it
+  await page.route('**/api/method/portal.api.portal.get_payment_method*', (route) => route.fulfill({ json: {} }))
   await page.setViewportSize({ width: 414, height: 896 })
   await login(page, customer)
   await page.goto('/portal/account/payments')

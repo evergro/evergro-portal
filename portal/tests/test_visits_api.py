@@ -6,6 +6,9 @@ from portal.api import portal as portal_api
 from portal.tests.utils import get_type_keys, make_customer_with_login
 from portal.tests.visit_utils import make_address, make_employee, make_service_item, make_visit
 
+# Visits sit in this year and last year, so the dates read without a year whenever the suite runs.
+THIS_YEAR = getdate().year
+LAST_YEAR = THIS_YEAR - 1
 EMAIL = "visits-api@example.com"
 OTHER_EMAIL = "visits-api-other@example.com"
 
@@ -21,7 +24,7 @@ class TestVisitsApi(FrappeTestCase):
 		cls.sipho, cls.thabo = make_employee("Sipho"), make_employee("Thabo")
 		visit = cls.make_visit
 		cls.done = visit(
-			"2026-06-04",
+			f"{THIS_YEAR}-06-04",
 			status="Completed",
 			service="Test Garden Care",
 			window_start="09:00",
@@ -32,10 +35,12 @@ class TestVisitsApi(FrappeTestCase):
 			crew=[{"employee": cls.sipho}, {"employee": cls.thabo}],
 			team_note="Gate latched",
 		)
-		cls.later = visit("2026-07-02", status="Upcoming")
-		cls.moved = visit("2026-06-18", status="Rescheduled", reason="Rain", rescheduled_to=cls.later.name)
-		cls.skipped = visit("2025-05-07", status="Skipped", reason="Gate locked")
-		cls.theirs = make_visit(cls.other, make_address(cls.other), scheduled_date="2026-06-10")
+		cls.later = visit(f"{THIS_YEAR}-07-02", status="Upcoming")
+		cls.moved = visit(
+			f"{THIS_YEAR}-06-18", status="Rescheduled", reason="Rain", rescheduled_to=cls.later.name
+		)
+		cls.skipped = visit(f"{LAST_YEAR}-05-07", status="Skipped", reason="Gate locked")
+		cls.theirs = make_visit(cls.other, make_address(cls.other), scheduled_date=f"{THIS_YEAR}-06-10")
 
 	@classmethod
 	def make_visit(cls, scheduled_date, **values):
@@ -51,7 +56,9 @@ class TestVisitsApi(FrappeTestCase):
 		return [visit["id"] for visit in visits]
 
 	def test_a_month_gives_that_months_visits_in_date_order(self):
-		self.assertEqual(self.ids(portal_api.get_visits(month="2026-06")), [self.done.name, self.moved.name])
+		self.assertEqual(
+			self.ids(portal_api.get_visits(month=f"{THIS_YEAR}-06")), [self.done.name, self.moved.name]
+		)
 
 	def test_an_empty_month_gives_an_empty_list(self):
 		self.assertEqual(portal_api.get_visits(month="2024-01"), [])
@@ -84,11 +91,13 @@ class TestVisitsApi(FrappeTestCase):
 		self.assertEqual(self.ids(portal_api.get_visits(service="Test Garden Care")), [self.done.name])
 
 	def test_filter_by_year(self):
-		self.assertEqual(self.ids(portal_api.get_visits(year="2025")), [self.skipped.name])
+		self.assertEqual(self.ids(portal_api.get_visits(year=str(LAST_YEAR))), [self.skipped.name])
 
 	def test_filters_together(self):
-		self.assertEqual(self.ids(portal_api.get_visits(status="Completed", year="2026")), [self.done.name])
-		self.assertEqual(portal_api.get_visits(status="Completed", year="2025"), [])
+		self.assertEqual(
+			self.ids(portal_api.get_visits(status="Completed", year=str(THIS_YEAR))), [self.done.name]
+		)
+		self.assertEqual(portal_api.get_visits(status="Completed", year=str(LAST_YEAR)), [])
 
 	def test_an_unknown_status_gives_a_clear_error(self):
 		with self.assertRaisesRegex(frappe.ValidationError, "Unknown status"):
@@ -99,9 +108,10 @@ class TestVisitsApi(FrappeTestCase):
 
 	def test_a_completed_visit(self):
 		visit = portal_api.get_visit(self.done.name)
-		self.assertEqual(visit["date"], "Thursday 4 June")
-		self.assertEqual(visit["isoDate"], "2026-06-04")
-		self.assertEqual(visit["month"], "June 2026")
+		weekday = getdate(f"{THIS_YEAR}-06-04").strftime("%A")
+		self.assertEqual(visit["date"], f"{weekday} 4 June")
+		self.assertEqual(visit["isoDate"], f"{THIS_YEAR}-06-04")
+		self.assertEqual(visit["month"], f"June {THIS_YEAR}")
 		self.assertEqual(visit["day"], 4)
 		self.assertEqual(visit["timeWindow"], "09:00\u201311:00")
 		self.assertEqual((visit["arrival"], visit["finish"]), ("09:10", "10:35"))
@@ -114,7 +124,8 @@ class TestVisitsApi(FrappeTestCase):
 	def test_a_rescheduled_visit_has_the_reason_and_the_new_visit(self):
 		visit = portal_api.get_visit(self.moved.name)
 		self.assertEqual(visit["reason"], "Rain")
-		self.assertEqual(visit["newDate"], "Thursday 2 July")
+		weekday = getdate(f"{THIS_YEAR}-07-02").strftime("%A")
+		self.assertEqual(visit["newDate"], f"{weekday} 2 July")
 		self.assertEqual(visit["newVisitId"], self.later.name)
 
 	def test_the_budget_is_never_returned(self):

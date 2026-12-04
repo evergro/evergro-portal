@@ -84,6 +84,14 @@ def seed_accounts():
 	return {"customers": customers, "email": MULTI_EMAIL, "no_customer": NO_CUSTOMER_EMAIL}
 
 
+def clear_active_customer(user: str = MULTI_EMAIL) -> None:
+	"""Forget the person's last chosen customer, so the switching tests start on the first by name."""
+	from portal.services.customer import ACTIVE_CUSTOMER_KEY
+
+	frappe.defaults.clear_user_default(ACTIVE_CUSTOMER_KEY, user)
+	frappe.db.commit()
+
+
 def seed_properties():
 	"""Two properties for the schedule customer. The first has a photo, access notes and two running plans,
 	the second has none of them. Running it again puts back the access notes the tests change."""
@@ -166,9 +174,26 @@ def seed_payments():
 		frappe.throw(f"Run seed_schedule first: {CUSTOMER} does not exist.")
 	frappe.db.delete("Paystack Customer Authorization", {"customer": CUSTOMER})
 	card = make_card(CUSTOMER, "4242", default=1)
+	reset_checkout_address()
 	invoices = get_demo_invoices()
 	frappe.db.commit()
 	return {"customer": CUSTOMER, "card": card, "invoices": invoices}
+
+
+def reset_checkout_address() -> None:
+	"""The checkout edits the newest Billing address. Both demo addresses are Billing, and the home tests touch both,
+	so the first one (no suburb) is put back, which also makes it the newest: the edit test then knows what it changes."""
+	first = get_address(CUSTOMER)
+	frappe.db.set_value(
+		"Address",
+		first,
+		{
+			"address_line1": "24 Jacaranda Lane",
+			"address_line2": None,
+			"city": "Johannesburg",
+			"pincode": None,
+		},
+	)
 
 
 def get_demo_invoices() -> list[str]:
@@ -402,9 +427,16 @@ def set_billing_day(day: str = "", customer: str = "") -> None:
 
 
 def give_card_and_clear_billing_day(customer: str = OTHER_CUSTOMER) -> None:
-	"""A customer who may choose a payment date: one saved card, no day set, no earlier change (the other customer has no invoices)."""
+	"""A customer who may choose a payment date: one saved card, no day set, no earlier change and no invoice.
+
+	An overdue invoice blocks the change, so a hand check's subscription and its invoices are removed first."""
 	from portal.tests.payment_utils import make_card
 
+	for subscription in frappe.get_all(
+		"Subscription", {"party": customer, "status": ["!=", "Cancelled"]}, pluck="name"
+	):
+		frappe.get_doc("Subscription", subscription).cancel_subscription()
+	delete_customer_money(customer)
 	frappe.db.delete("Paystack Customer Authorization", {"customer": customer})
 	make_card(customer, "1111", default=1)
 	set_billing_day("", customer)

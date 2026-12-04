@@ -33,3 +33,10 @@ export function useUpdateProfile() {
     ...(config.useMockApi ? { resourceFetcher: async () => ({ status: "ok" }) } : {}),
   });
 }
+
+// The last day a birthday may be: yesterday, in the customer's own time zone (the profile and the sign-up)
+export function getLatestBirthday(today = new Date()): string {
+  const date = new Date(today);
+  date.setDate(date.getDate() - 1);
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+}

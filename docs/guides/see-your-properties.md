@@ -21,7 +21,7 @@ On a phone each property is a card with:
 - **Plan**: how often the crew comes, like **Weekly**, or **No plan**.
 - **Last visit**: the date of the last completed visit, or **No visits yet**.
 
-<img src="../images/guides/properties-phone-light.webp" alt="My properties on a phone with two cards. The first has a striped lawn photo with the tag Weekly Lawn Care R800 +1, the address 24 Jacaranda Lane, Johannesburg, Plan Weekly and Last visit 23 November 2026. The second has a leaf in place of a photo, the address 8 Oxford Road, Rosebank, Plan No plan and Last visit No visits yet">
+<img src="../images/guides/properties-phone-light.webp" alt="My properties on a phone with two cards. The first has a striped lawn photo with the tag Weekly Lawn Care R800 +1, the address 24 Jacaranda Lane, Johannesburg, Plan Weekly and Last visit Thursday 26 November, and View property. The second has a leaf in place of a photo, the address 8 Oxford Road, Rosebank, Plan No plan and Last visit No visits yet">
 
 <img src="../images/guides/properties-laptop-light.webp" alt="My properties on a laptop: one wide row per property. The first has the lawn photo on the left, 24 Jacaranda Lane over Johannesburg, the plans Weekly Lawn Care R800 (Weekly, Active) and Monthly Garden Care R600 (Monthly, Active), and Last visit 23 November 2026 on the right. The second, 8 Oxford Road in Rosebank, has a leaf in place of a photo, No plan on this property yet and No visits yet">
 

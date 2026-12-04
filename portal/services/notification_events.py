@@ -3,7 +3,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, flt, fmt_money, getdate
+from frappe.utils import add_days, flt, getdate
 
 from portal.services import member_offers, offers, referrals
 from portal.services.customer_notifications import get_customer_users, notify
@@ -14,8 +14,9 @@ VISIT = "Service Visit"
 
 
 def get_money(amount) -> str:
-	# A no-break space keeps "R 1 250.00" on one line on a phone
-	return fmt_money(flt(amount), currency="ZAR").replace(" ", "\u00a0")
+	""" "R1 250,00", as the portal's screens write rand (spec 040). A no-break space keeps it on one line on a phone."""
+	whole, cents = f"{flt(amount):,.2f}".split(".")
+	return f"R{whole.replace(',', chr(0xA0))},{cents}"
 
 
 def get_team(visit) -> str:
@@ -150,9 +151,9 @@ def send_referral_added(referral, method=None) -> None:
 		referral.referrer,
 		"Referral Added",
 		_("{0} used your link").format(referral.referred_name or _("A friend")),
-		_("You get {0}% off once they're a paying client.").format(frappe.utils.cint(percent))
+		_("You get {0}% off once they have an active plan.").format(frappe.utils.cint(percent))
 		if percent
-		else _("We'll let you know when they're a paying client."),
+		else _("We'll let you know when they have an active plan."),
 		"/portal/account/refer",
 		("Customer Referral", referral.name),
 	)

@@ -118,6 +118,8 @@ html.promo-page body {
   --ink-gray-9: var(--color-primary);
   --ink-gray-8: var(--color-primary);
   --ink-gray-7: var(--color-primary);
+  /* A light popup on the dark offer pages too (their color-scheme is dark) */
+  color-scheme: light;
   font-family: inherit;
 }
 /* A day of the next month that can be picked reads as a normal day. Only today and past dates, which carry data-disabled, stay faded. */

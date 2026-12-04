@@ -99,6 +99,7 @@ Deploys of `frappe_paystack` and `freepbx` beyond what the portal needs; the boo
 
 1. Phase 2 proposals, one by one (owner).
 2. Pilot names (owner, spec 017 question 1).
+3. Plan and add-on names on production (spec 040, 2026-12-03): the add-on Items are named like "Weekly Dog Poop Scoop - Monthly Add-On", and the Subscription Plans the portal seeds take the Item's name ("…, paid yearly" for the yearly twin). The portal now shows the customer "Weekly Dog Poop Scoop" and "Standard package" with how often beside it, so no rename is needed for the screens. Nothing on production is renamed by code. If the owner wants cleaner names in Desk and on invoices too, rename the Items' `item_name` by hand (the plan names are their document names and are linked from subscriptions; leave them).
 
 ## Progress
 

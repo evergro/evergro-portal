@@ -32,8 +32,15 @@ describe("payment choices", () => {
     expect(serviceDay.amount).toBe("R1 now");
     expect(serviceDay.detail).toContain(`${formatRand(1928.4)} a month`);
     expect(month.amount).toBe(`${formatRand(1446)} now`);
+    // Less than the monthly price only because of the offer: the card says so, and what comes after
+    expect(month.detail).toBe(`Your first month with this offer's discount, paid today. After that your card pays ${formatRand(1928.4)} a month on your billing day.`);
     expect(year).toMatchObject({ amount: `${formatRand(19526)} now`, badge: "10% off" });
     expect(year.detail).toContain(`You save ${formatRand(2133)}`);
+  });
+
+  it("says nothing of a discount when the first month costs the full price", () => {
+    const full = { ...choices, choices: [{ id: "month" as const, amountNow: 1928.4, saving: 0 }] };
+    expect(getChoiceText(full.choices[0], full).detail).toBe(`Your first month, paid today. After that your card pays ${formatRand(1928.4)} a month on your billing day.`);
   });
 
   it("moves a billing date to the last day of a shorter month", () => {

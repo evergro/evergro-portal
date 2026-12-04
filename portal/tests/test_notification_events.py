@@ -100,7 +100,7 @@ class TestNotificationEvents(FrappeTestCase):
 		logs = get_logs("Invoice Issued")
 		self.assertEqual(len(logs), 1)
 		self.assertIn("December invoice", logs[0].email_content)
-		self.assertIn("R\u00a01\u00a0250.00", logs[0].email_content)
+		self.assertIn("R1\u00a0250,00", logs[0].email_content)
 		self.assertIn(get_visit_date_text(getdate("2026-12-08")), logs[0].email_content)
 
 	def test_a_credit_note_tells_nobody(self):
@@ -123,7 +123,7 @@ class TestNotificationEvents(FrappeTestCase):
 		notification_events.send_payment_received(card_check)
 		logs = get_logs("Payment Received")
 		self.assertEqual(len(logs), 1)
-		self.assertIn("R\u00a01\u00a0250.00", logs[0].email_content)
+		self.assertIn("R1\u00a0250,00", logs[0].email_content)
 
 	def test_a_member_offer_only_for_a_customer_who_wants_promotions(self):
 		frappe.db.delete("Campaign", {"custom_audience": "Existing clients"})

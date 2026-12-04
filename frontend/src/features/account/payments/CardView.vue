@@ -51,7 +51,8 @@ watch(isPaid, (paid) => {
 </script>
 
 <template>
-  <ThumbPage :max-width="step === 'pay' ? 'max-w-6xl' : 'max-w-lg'">
+  <!-- Straight after a sign-up there are two cards, which read from the top, as Payments does (spec 040) -->
+  <ThumbPage :max-width="step === 'pay' ? 'max-w-6xl' : 'max-w-lg'" :align-top="isFirst">
     <AppCard v-if="isFirst && step !== 'success'" class="mb-5 !border-0 !bg-primary text-white" data-testid="card-first">
       <p class="text-xs font-extrabold tracking-[0.16em] text-accent uppercase">Your plan is booked</p>
       <p class="mt-1 text-xl font-black">One last step: your card</p>
