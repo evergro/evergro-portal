@@ -8,6 +8,7 @@ import BrandWave from "@/features/promo/components/BrandWave.vue";
 import GoogleRatingLine from "@/features/promo/components/GoogleRatingLine.vue";
 import SupportMenu from "@/features/promo/components/SupportMenu.vue";
 import { usePromoFlow } from "@/features/promo/usePromoFlow";
+import { isRewardInHeadline } from "./offerText";
 
 // One screen, never scrolled. Spacing follows one scale (8, 16, 32, 48): the pill, headline, yellow reward and text
 // sit 16 apart, the button is 32 below the text and the info line 8 below the button (owner, 2026-12-02).
@@ -19,6 +20,7 @@ const offer = useOffer(campaign, usePromoFlow().state.ref);
 const isTermsOpen = ref(false);
 const isPublic = computed(() => !!offer.data?.isActive && !offer.data.isMembersOnly);
 const hasHero = computed(() => isPublic.value && !!offer.data?.heroImage);
+const isRewardShown = computed(() => !!offer.data?.rewardLabel && !isRewardInHeadline(offer.data.headline, offer.data.rewardLabel));
 // An address that is not running (unknown, ended, not started, draft) lands on the standard page, like the server does
 watch(
   () => offer.data,
@@ -48,10 +50,11 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
       <div v-else-if="isPublic && offer.data" class="grid items-center gap-8 md:grid-cols-2 md:gap-12">
         <div class="flex min-w-0 flex-col items-start gap-4">
           <img v-if="hasHero" :src="offer.data.heroImage!" alt="" class="h-[13dvh] w-full rounded-2xl object-[50%_30%] object-cover md:hidden" data-testid="offer-hero-mobile" />
-          <p :class="pill"><AppIcon name="leaf" :size="15" />{{ offer.data.name }}</p>
-          <p v-if="offer.data.invitedBy" class="text-lg font-bold text-white" data-testid="offer-invited-by">{{ offer.data.invitedBy }} invited you</p>
+          <!-- A friend's link names the friend, not the campaign ("Refer a friend" read as if the visitor should refer) -->
+          <p v-if="offer.data.invitedBy" :class="pill" data-testid="offer-invited-by"><AppIcon name="leaf" :size="15" />{{ offer.data.invitedBy }} invited you</p>
+          <p v-else :class="pill"><AppIcon name="leaf" :size="15" />{{ offer.data.name }}</p>
           <h1 :class="headlineClass">{{ offer.data.headline }}</h1>
-          <p v-if="offer.data.rewardLabel" class="inline-block rounded-2xl bg-accent px-5 py-2 text-[clamp(1.5rem,6.5vw,2.75rem)] leading-none font-black text-primary" data-testid="offer-reward">{{ offer.data.rewardLabel }}</p>
+          <p v-if="isRewardShown" class="inline-block rounded-2xl bg-accent px-5 py-2 text-[clamp(1.5rem,6.5vw,2.75rem)] leading-none font-black text-primary" data-testid="offer-reward">{{ offer.data.rewardLabel }}</p>
           <p v-if="offer.data.offerText" :class="[bodyClass, 'line-clamp-3']">{{ offer.data.offerText }}</p>
           <GoogleRatingLine />
           <div class="mt-4 flex w-full flex-col items-stretch gap-2 md:items-start">
