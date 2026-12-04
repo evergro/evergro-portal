@@ -392,8 +392,11 @@ override_whitelisted_methods = {
 # ignore_translatable_strings_from = []
 
 after_install = "portal.install.check_shared_doctypes"
+# The quote follow-ups ship off; a migrate keeps the ones staff switched on (spec 045 Decision 1)
+before_migrate = ["portal.services.quote_follow_up.remember_switches"]
 after_migrate = [
 	"portal.install.check_shared_doctypes",
+	"portal.services.quote_follow_up.restore_switches",
 	# The staff setup guide ticks from the data a migrate may have changed (spec 031)
 	"portal.services.setup_guide.refresh",
 	# The Raven channel for skip and reschedule requests, made as Administrator when Raven is installed (spec 042)

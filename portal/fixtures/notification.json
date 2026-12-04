@@ -2,7 +2,7 @@
  {
   "doctype": "Notification",
   "name": "Quote Follow-up Day 1",
-  "enabled": 1,
+  "enabled": 0,
   "channel": "Email",
   "document_type": "Quotation",
   "event": "Days After",
@@ -25,7 +25,7 @@
  {
   "doctype": "Notification",
   "name": "Quote Follow-up Day 3",
-  "enabled": 1,
+  "enabled": 0,
   "channel": "Email",
   "document_type": "Quotation",
   "event": "Days After",
@@ -48,7 +48,7 @@
  {
   "doctype": "Notification",
   "name": "Quote Follow-up Day 7",
-  "enabled": 1,
+  "enabled": 0,
   "channel": "Email",
   "document_type": "Quotation",
   "event": "Days After",

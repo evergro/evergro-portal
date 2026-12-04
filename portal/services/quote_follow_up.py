@@ -61,11 +61,28 @@ def get_active_user(user: str | None) -> str | None:
 	return user if frappe.db.get_value("User", user, "enabled") else None
 
 
+def get_switched_on() -> list[str]:
+	return frappe.get_all(
+		"Notification", filters={"enabled": 1, "name": ("like", f"{NOTIFICATION_PREFIX}%")}, pluck="name"
+	)
+
+
+def remember_switches() -> None:
+	"""before_migrate. A migrate imports the fixture over the site's Notifications every time (Frappe passes force), so
+	the follow-ups staff switched on are noted here and switched on again after it (spec 045 Decision 1)."""
+	frappe.flags.quote_follow_ups_on = get_switched_on()
+
+
+def restore_switches() -> None:
+	"""after_migrate. The app owns the wording, the days and the condition; the site owns the on/off switch."""
+	for name in frappe.flags.pop("quote_follow_ups_on", None) or []:
+		if frappe.db.exists("Notification", name):
+			frappe.db.set_value("Notification", name, "enabled", 1)
+
+
 def get_due_follow_ups() -> list[tuple]:
 	due = []
-	for name in frappe.get_all(
-		"Notification", filters={"enabled": 1, "name": ("like", f"{NOTIFICATION_PREFIX}%")}, pluck="name"
-	):
+	for name in get_switched_on():
 		notification = frappe.get_doc("Notification", name)
 		for quotation in notification.get_documents_for_today():
 			due.append((quotation, notification.days_in_advance))

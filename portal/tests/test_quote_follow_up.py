@@ -1,13 +1,26 @@
+import json
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
-from portal.services.quote_follow_up import assign_follow_ups, get_due_follow_ups
+from portal.services.quote_follow_up import (
+	assign_follow_ups,
+	get_due_follow_ups,
+	remember_switches,
+	restore_switches,
+)
 from portal.tests.utils import make_customer_with_login
 
 SETTINGS = "Evergro Portal Settings"
 AGENT = "quote-agent@example.com"
 CUSTOMER_EMAIL = "quote-customer@example.com"
+FOLLOW_UPS = [f"Quote Follow-up Day {day}" for day in (1, 3, 7)]
+
+
+def switch_follow_ups(enabled: int) -> None:
+	for name in FOLLOW_UPS:
+		frappe.db.set_value("Notification", name, "enabled", enabled)
 
 
 def make_item() -> str:
@@ -50,6 +63,11 @@ class TestQuoteFollowUp(FrappeTestCase):
 				{"doctype": "User", "email": AGENT, "first_name": "Agent", "send_welcome_email": 0}
 			).insert(ignore_permissions=True)
 		frappe.db.set_single_value(SETTINGS, "quote_follow_up_agent", AGENT)
+		# They ship off (spec 045); these tests are about what they send once staff switch them on
+		switch_follow_ups(1)
+
+	def tearDown(self):
+		switch_follow_ups(0)
 
 	def due_names(self) -> set:
 		return {quotation.name for quotation, _day in get_due_follow_ups()}
@@ -57,10 +75,32 @@ class TestQuoteFollowUp(FrappeTestCase):
 	def test_three_notifications_ship_with_the_app(self):
 		days = frappe.get_all(
 			"Notification",
-			filters={"name": ("like", "Quote Follow-up Day%"), "enabled": 1, "event": "Days After"},
+			filters={"name": ("like", "Quote Follow-up Day%"), "event": "Days After"},
 			pluck="days_in_advance",
 		)
 		self.assertEqual(sorted(days), [1, 3, 7])
+
+	def test_they_ship_switched_off(self):
+		"""The owner switched them off on 2026-12-04; a migrate imports the fixture with force, so it must say off."""
+		path = frappe.get_app_path("portal", "fixtures", "notification.json")
+		with open(path) as file:
+			rows = [row for row in json.load(file) if row["name"] in FOLLOW_UPS]
+		self.assertEqual([row["enabled"] for row in rows], [0, 0, 0])
+
+	def test_a_migrate_keeps_the_switch_staff_turned_on(self):
+		switch_follow_ups(0)
+		frappe.db.set_value("Notification", "Quote Follow-up Day 3", "enabled", 1)
+		remember_switches()
+		# What the fixture import does: every one back to the file's value
+		switch_follow_ups(0)
+		restore_switches()
+		enabled = [frappe.db.get_value("Notification", name, "enabled") for name in FOLLOW_UPS]
+		self.assertEqual(enabled, [0, 1, 0])
+
+	def test_switched_off_follow_ups_give_no_todo(self):
+		switch_follow_ups(0)
+		make_quotation(self.customer, 3)
+		self.assertEqual(get_due_follow_ups(), [])
 
 	def test_open_quotes_are_due_on_days_1_3_and_7_only(self):
 		due = {age: make_quotation(self.customer, age).name for age in (0, 1, 3, 7, 8)}
