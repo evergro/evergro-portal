@@ -104,8 +104,7 @@ async function confirm() {
           <legend class="text-sm font-extrabold text-primary">Add-ons</legend>
           <button v-for="addOn in offer.addOns" :key="addOn.id" type="button" role="checkbox" :aria-checked="addOns.includes(addOn.id)" class="mt-2 flex min-h-12 w-full items-center gap-3 rounded-2xl border px-4 py-2 text-left" :class="addOns.includes(addOn.id) ? 'border-primary bg-primary-soft' : 'border-primary/10'" :data-testid="`start-addon-${addOn.id}`" @click="toggle(addOn.id)">
             <span class="grid size-6 shrink-0 place-items-center rounded-full border-2" :class="addOns.includes(addOn.id) ? 'border-primary bg-primary text-accent' : 'border-primary/25'"><AppIcon v-if="addOns.includes(addOn.id)" name="check" :size="12" /></span>
-            <span class="min-w-0 flex-1 text-sm font-bold text-primary">{{ addOn.name }}</span>
-            <span class="text-right text-sm text-primary/65" data-testid="start-addon-price">{{ getAddOnPriceText(addOn) }}</span>
+            <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-primary">{{ addOn.name }}</span><span class="block text-sm text-primary/65" data-testid="start-addon-price">{{ getAddOnPriceText(addOn) }}</span></span>
           </button>
         </fieldset>
 

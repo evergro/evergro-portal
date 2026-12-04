@@ -64,6 +64,7 @@ Customers skip a visit or ask to move it in the portal (spec 042). Everyone whos
 
 - **Accept reschedule** makes a new visit on the asked date (same property, plan, window and crew) and marks this one **Rescheduled** with a link to it.
 - **Decline reschedule** asks for a reason, which the customer sees. The visit stays on its date.
+- A request is open only while the visit is **Upcoming**. When you set the visit to **Skipped**, **Completed** or **Rescheduled** by hand, or delete it, the request closes: its ToDos close, the visit no longer says **Reschedule requested** in the portal, and the bot replies in the request's Raven thread that it is closed and why (spec 045).
 
 Either answer closes the request's ToDos and tells the customer in the portal's notifications, and as a push when they allowed visit reminders ([See your notifications](see-your-notifications.md)). The cut-offs and the window are in **Evergro Portal Settings > Skip and reschedule**: skip cut-off 0 hours, reschedule cut-off 48 hours, window 14 days.
 

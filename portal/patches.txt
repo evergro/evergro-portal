@@ -45,3 +45,4 @@ portal.patches.seed_yearly_subscription_plans
 portal.patches.set_annual_discount_default
 portal.patches.make_vapid_keys
 portal.patches.set_clean_up_percent_default
+portal.patches.add_approved_service_terms

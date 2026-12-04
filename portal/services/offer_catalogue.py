@@ -401,7 +401,7 @@ OLD_DUE_SENTENCE = "The invoice is due on the 1st of the month."
 DUE_SENTENCE = "Your invoice is due on your billing day each month: the same day of the month as your first visit, which you can change in the portal."
 
 # DRAFT for lawyer review (build order item 17g). Plain English, from the notes' SLA; edited by staff in Desk.
-SPRING_TERMS = """
+SEEDED_SPRING_TERMS = """
 <h3>Who this offer is for</h3>
 <p>This offer is for new clients who sign up through this page. Your first cut is free unless the lawn needs a clean-up first. The offer runs between the start and end dates shown on the offer page.</p>
 <h3>Prices</h3>
@@ -426,7 +426,7 @@ def seed_terms(campaign_name: str) -> None:
 
 
 # DRAFT for lawyer review (build order item 17g). The business's general terms, with no promotion rules.
-STANDARD_TERMS = """
+SEEDED_STANDARD_TERMS = """
 <h3>About these terms</h3>
 <p>These are the terms for lawn and garden care from Evergro Landscapers. A special offer may add to them, and its own terms say so.</p>
 <h3>Prices</h3>
@@ -440,3 +440,73 @@ STANDARD_TERMS = """
 <h3>Your details</h3>
 <p>We use your details only to give you a price and to contact you about your service, as the Protection of Personal Information Act requires. You can ask us to see or delete them at any time.</p>
 """
+
+# The owner approved these clauses on 2026-12-04 and they are on production (spec 045). Production removed the old move
+# sentence and added them after each Campaign's terms, so a new site's seeded terms are built the same way.
+OLD_MOVE_SENTENCE = " You can ask to move a visit with one week's notice, subject to availability."
+SERVICE_TERMS_MARKER = "<!-- evergro-terms-2026-12-04 -->"
+SERVICE_CLAUSES = [
+	(
+		"Saving a card",
+		"To save your card we ask Paystack to take R1 from it. This checks that the card works. We take the R1 off your next invoice.",
+	),
+	(
+		"Paying at sign-up",
+		"When you sign up you choose how to pay: on the day of your first visit, now for your first month, or now for a whole year. A year paid upfront costs 12 months less 10%. Your billing day stays the day of the month of your first visit.",
+	),
+	(
+		"Paying for a year and cancelling",
+		"If you paid for a year and cancel, we refund the months after your notice period ends, at the monthly price without the yearly discount, less any offer you received. We refund within 14 days.",
+	),
+	(
+		"Skipping a visit",
+		"You can skip a visit in the portal any time before it starts. The crew will not come and your monthly price does not change.",
+	),
+	(
+		"Moving a visit",
+		"You can ask in the portal to move a visit up to 48 hours before it starts, to a weekday within the next 14 days. We confirm or decline the request. Until we confirm, the visit stays on its day.",
+	),
+	(
+		"When we change your visit day",
+		"We plan visits by area. If we need to move your regular visit day, we email you at least 7 days before the change. Visits before that date stay as they are.",
+	),
+	(
+		"Weather",
+		"If rain or unsafe weather stops a visit, we come back within 3 working days where we can. If we cannot, the visit is credited on your next invoice.",
+	),
+	(
+		"Price changes",
+		"We may change our prices. We tell you at least 30 days before a new price applies to your plan. You may cancel before it starts.",
+	),
+	(
+		"Late payment",
+		"We send a reminder 3, 7 and 14 days after the due date. On the 14th day a late fee of 10% of the invoice is added. If an invoice is 14 days overdue we pause your visits until it is paid. Paused visits are not refunded.",
+	),
+	(
+		"Cancelling",
+		"To cancel, tell us in writing (email or WhatsApp) 4 weeks before. You pay for visits until the notice ends. Package benefits end when you cancel or transfer your service.",
+	),
+	(
+		"Premium benefits",
+		"After 6 months of active service in a row, Premium members get 50% off their fee in their birthday month. Premium members also get free labour for over-seeding, lawn dressing and mulching when they buy the materials from Evergro.",
+	),
+	(
+		"Photos and location",
+		"Our crew may take photos of your garden before and after a visit, and record their location on arrival, to show you the work and to plan routes. We keep them only for your service, and you can ask us to delete them.",
+	),
+]
+
+
+def get_service_terms_html() -> str:
+	parts = [SERVICE_TERMS_MARKER, "<h3>Your service</h3>"]
+	parts += [f"<p><strong>{heading}.</strong> {text}</p>" for heading, text in SERVICE_CLAUSES]
+	return "\n".join(parts)
+
+
+def with_service_terms(terms: str) -> str:
+	"""What production made of seeded terms on 2026-12-04: the old move sentence out, the approved clauses after."""
+	return terms.strip().replace(OLD_MOVE_SENTENCE, "") + "\n" + get_service_terms_html()
+
+
+SPRING_TERMS = with_service_terms(SEEDED_SPRING_TERMS)
+STANDARD_TERMS = with_service_terms(SEEDED_STANDARD_TERMS)

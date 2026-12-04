@@ -24,7 +24,7 @@ const hint = computed(() => {
   if (drawing.value?.isClosable) return "Add the first point again, or tap Finish, to close the shape.";
   if (drawing.value) return `Move the map to the next corner and add it. ${MINIMUM_POINTS - drawing.value.points} more to make a shape.`;
   if (isSelected.value) return "Drag a corner to adjust this shape, change its type, or delete it.";
-  if (props.state.shapes.length) return `Add points to draw more ${noun.value}, or save. Tap a shape's size below to change it.`;
+  if (props.state.shapes.length) return `Add points to draw more ${noun.value}, or save. Tap a shape's size to change it.`;
   return props.isTapToAdd ? `Click each corner of your ${noun.value}. Click the first point again to close it.` : `Move the map so the crosshair sits on a corner of your ${noun.value}, then tap Add point.`;
 });
 

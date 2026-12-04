@@ -234,6 +234,17 @@ REFERRAL_TERMS = """
 """
 
 
+def get_referral_terms(is_seeded_text: bool = False) -> str:
+	"""The referral rules before the business's terms. `is_seeded_text`: as first seeded, before spec 045's clauses."""
+	from portal.services import offer_catalogue
+
+	if is_seeded_text:
+		return REFERRAL_TERMS.strip() + offer_catalogue.SEEDED_STANDARD_TERMS.strip()
+	return offer_catalogue.with_service_terms(
+		REFERRAL_TERMS.strip() + offer_catalogue.SEEDED_STANDARD_TERMS.strip()
+	)
+
+
 def seed_referral_campaign() -> None:
 	"""The referral offer (spec 032 Decision 8), only when no Referral discount Campaign exists. The percent and cap are
 	the settings' values now; staff edit the Campaign in Desk afterwards."""
@@ -254,7 +265,7 @@ def seed_referral_campaign() -> None:
 			"custom_headline": REFERRAL_HEADLINE,
 			"custom_offer_text": REFERRAL_TEXT,
 			"custom_call_to_action": "Get my price",
-			"custom_terms": REFERRAL_TERMS.strip() + offer_catalogue.STANDARD_TERMS.strip(),
+			"custom_terms": get_referral_terms(),
 		}
 	).insert(ignore_permissions=True)
 	offer_questions.seed_questions(REFERRAL_CAMPAIGN, REFERRAL_DEALS)

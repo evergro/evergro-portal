@@ -50,6 +50,7 @@ Settings for the portal, in Desk at `/app/evergro-portal-settings`. One record (
 | `max_access_notes_length` | The most characters in a property's access notes | 500 until someone saves another value |
 | `max_lawn_area` | The largest lawn a customer may draw, in m² | 5000 (spec 019) |
 | `referral_percent_per_friend`, `referral_percent_cap`, `referral_item_group` | The discount for each active friend (10), the most discount (100) and the Item Group of the standard visit items | A migrate sets the group to **Maintenance Services** when it is empty (spec 032). The lawn slices, paving and green waste sit there; beds, GreenCare and add-ons do not, so they are never discounted. The discount uses the rate the invoice bills, so a plan priced from the price list counts. With an empty group no referral discount is applied (spec 010) |
+| `clean_up_percent_of_premium` | The once-off clean-up's price as a share of the property's weekly Premium month (4 visits and GreenCare for its lawn), in whole rand | 75 (owner, 2026-12-04; spec 045). 0 uses the clean-up's Item Price. A quote without a drawing always uses the Item Price |
 
 ### Lawn Area Band
 

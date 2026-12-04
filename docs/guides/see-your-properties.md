@@ -42,18 +42,18 @@ A property without a plan says **No plan on this property**, with a **Contact us
 
 ### Your price
 
-When Evergro has checked the drawing of a property with no plan, the property shows **Your price** in place of the plan: the three packages priced from your grass, paving and beds, the one we recommend first. **Every week** and **Every 2 weeks** switch the prices. No VAT is added. While the drawing waits to be checked, the property says "We check your drawing within a working day, then show your price here."
+When Evergro has checked the drawing of a property with no plan, the property shows **Your price** in place of the plan: the three packages priced from your grass, paving and beds, the one we recommend first. Each package shows its price a month and, under a line, what it does: Essential lists its work, and Standard and Premium say **Everything in Essential, plus:** or **Everything in Standard, plus:** and list only what they add. Premium's price includes GreenCare. **Every week** and **Every 2 weeks** switch the prices. No VAT is added. While the drawing waits to be checked, the property says "We check your drawing within a working day, then show your price here."
 
-<img src="../images/guides/property-price-phone-light.webp" alt="Your price on a phone: Every week selected over Every 2 weeks, then Standard marked Recommended at R1 916 a month with 4 visits a month and a yellow Start this plan button, then Essential at R1 740 and Premium at R2 456, each with Start this plan">
+<img src="../images/guides/property-price-phone-light.webp" alt="Your price on a phone: Every week selected over Every 2 weeks, then Standard marked Recommended at R1 916 a month with a yellow Start this plan button, a line, and Everything in Essential, plus: Garden bed turning and weeding; then Essential at R1 740 a month listing mowing and edging, hard surface blowing and green waste">
 
 1. Select **Start this plan** on a package.
-2. Tick any add-ons. The month's total changes as you tick.
+2. Tick any add-ons. The month's total changes as you tick. Weed control is priced for your paving, and the clean-up is a once-off price for your property, shown under the month as **Once-off on your first visit**; it is done and invoiced on your first visit day.
 3. Choose the day of the first visit: the next four days the crew works in your area. Your first invoice is made on that day and paid with your card.
 4. Select **Start on …**. The property now shows your plan, and the visits show on your Schedule.
 
-<img src="../images/guides/property-start-plan-phone-light.webp" alt="The Start your plan sheet on a phone: Standard, every week, four add-ons with Weekly Dog Poop Scoop ticked at R250 a month, the first visit days Tuesday 8, 15, 22 and 29 December with the 8th chosen, Each month R2 166, and the button Start on Tuesday 8 December">
+<img src="../images/guides/property-start-plan-phone-light.webp" alt="The Start your plan sheet on a phone: Pavement Weed Control ticked at R87 a month for 150 m² of paving, three monthly add-ons unticked, Standard Yard Clean Up ticked at R1 842 once-off, the first visit days Tuesday 8, 15, 22 and 29 December with the 8th chosen, Each month R2 003, Once-off on your first visit R1 842, and the button Start on Tuesday 8 December">
 
-Without a saved card you agreed we may charge every month, the button says **Add a card first**: it opens **Active card**, and after the card check you come back to your property. A once-off clean-up is booked with us by phone.
+Without a saved card you agreed we may charge every month, the button says **Add a card first**: it opens **Active card**, and after the card check you come back to your property. 
 
 <img src="../images/guides/property-phone-light.webp" alt="Property details on a phone: the lawn photo, 24 Jacaranda Lane, Johannesburg, the last visit date, Your plans with Weekly Lawn Care R800 and Monthly Garden Care R600 both Active, the Access notes card with an Edit button, and the Lawn and paving card with the tiles Grass 120 m² and Paving Not measured yet, and a Change button">
 
@@ -67,21 +67,21 @@ Without a saved card you agreed we may charge every month, the button says **Add
 
 1. Select **Measure** (or **Change** when something is already drawn) on **Lawn and paving**. The map opens full screen (`/portal/account/properties/<address>/measure`), with **Search for an address** at the top and the tools at the bottom.
 2. Type the street in **Search for an address** and pick it from the list. The satellite map jumps there and, when the property has no pin yet, puts the pin on it.
-3. **Grass** is selected. Move the map with your finger until the crosshair in the middle sits on a corner of the lawn, then tap **Add point**. Move to the next corner and add it, and so on round the lawn. A thin line shows where the next edge goes. Add the first corner again, or select **Finish**, to close the shape. Its area shows on the map and in the **Grass** total. **Undo** takes the last point off. On a laptop you can also click each corner straight on the map.
+3. **Grass** is selected. Move the map with your finger until the crosshair in the middle sits on a corner of the lawn, then tap **Add point**. Move to the next corner and add it, and so on round the lawn. A thin line shows where the next edge goes. Add the first corner again, or select **Finish**, to close the shape. Its size shows in the **Grass** total and in the list of shapes under the map. The map itself shows no sizes, so the drawing stays clear. **Undo** takes the last point off. On a laptop you can also click each corner straight on the map.
 4. Draw the back lawn the same way. Then select **Paving** and draw the driveway and paths, also where they sit inside the lawn. Paving is brown, grass is green, and each has its own total.
-5. To change a shape, tap its size on the map: drag a corner, select **Grass** or **Paving** to change its type, or **Delete** it. Tap the size again to let it go.
+5. To change a shape, tap its size in the list under the map: drag a corner, select **Grass** or **Paving** to change its type, or **Delete** it. Tap the size again to let it go.
 6. If the pin is not on your house, tap **Move pin**, move the map until the pin is on the house, and tap **Done**. The pin never moves by accident: it stays put until you tap **Move pin**. The **+** and **−** buttons zoom.
 7. Select **Save**. You are back on the property with **Lawn saved** and both areas. When lawns are priced by size band the card shows the band too, or **We will quote you by hand** when no band fits.
 
-On a laptop the keys work too: **Enter** finishes a shape, **Backspace** takes the last point off and **Esc** drops the shape you are drawing.
+On a laptop the cursor over the map is a crosshair: the next click adds a point, or puts the pin after **Move pin**. The keys work too: **Enter** finishes a shape, **Backspace** takes the last point off and **Esc** drops the shape you are drawing.
 
-<img src="../images/guides/measure-phone-light.webp" alt="Measuring full screen on a phone: the close button, Measure your lawn and an address search at the top, a satellite map with a green grass shape and a brown paving shape, each with its area in a white label, and at the bottom the Grass and Paving totals, a hint, Undo, Finish, Delete and Save">
+<img src="../images/guides/measure-phone-light.webp" alt="Measuring full screen on a phone: the close button, Measure your lawn and an address search at the top, a satellite map with two green grass shapes and a brown paving shape and no labels on them, and at the bottom the Grass, Paving and Garden beds totals, a list of the shapes with their sizes (Grass 216 m², Grass 80 m², Paving 120 m²), a hint, Undo, Finish, Delete and Save">
 
-<img src="../images/guides/measure-laptop-light.webp" alt="Measuring full screen on a laptop: the address search at the top right, two grass shapes and a paving shape on the satellite map, and a floating toolbar with the Grass and Paving totals, Undo, Finish, Delete, the keys Enter, Backspace and Esc, and Save">
+<img src="../images/guides/measure-laptop-light.webp" alt="Measuring full screen on a laptop: the address search at the top right, two grass shapes and a paving shape on the satellite map with no labels on them, and a floating toolbar with the Grass, Paving and Garden beds totals, the list of shapes with their sizes, Undo, Finish, Delete, the keys Enter, Backspace and Esc, and Save">
 
 Once staff have checked the measurement it is locked. The card says **Verified by Evergro** and **View** opens the map read only with "Verified by Evergro. Contact us to change it." The address search still moves the map, so you can look around; it never changes the drawing.
 
-<img src="../images/guides/measure-verified-phone-light.webp" alt="A verified measurement on a phone: Your measurement with the address search, the shapes on the satellite map with their areas, the Grass and Paving totals, and the note Verified by Evergro. Contact us to change it.">
+<img src="../images/guides/measure-verified-phone-light.webp" alt="A verified measurement on a phone: Your measurement with the address search, the shapes on the satellite map, the Grass, Paving and Garden beds totals with the size of each shape under them, and the note Verified by Evergro. Contact us to change it.">
 
 > **Note:** If the map does not load, the screen says **The map could not load. Please try again.** If Google refuses the site's key it says **The map is not available right now. Please contact us.**, and the browser console names the Google Cloud setting to check (the key's website restrictions, and Maps JavaScript API, Places API (New) and Geocoding API). When only the search is refused, the map still works and the search says **Search is not available right now**: move the map by hand.
 
