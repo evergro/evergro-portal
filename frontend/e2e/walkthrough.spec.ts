@@ -33,7 +33,8 @@ const overflowing: string[] = []
 
 async function shot(page: Page, journey: string, step: string, device: string) {
   await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => undefined)
-  await page.waitForTimeout(400)
+  // The journey's progress bar slides for 700 ms
+  await page.waitForTimeout(900)
   mkdirSync(directory, { recursive: true })
   await page.screenshot({ path: join(directory, `${journey}-${step}-${device}.png`), fullPage: true })
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
@@ -110,6 +111,13 @@ for (const device of DEVICES) {
     await page.getByTestId('offer-phone').fill(`082 ${String(Date.now()).slice(-7)}`)
     await page.getByTestId('offer-email').fill(`e2e-signup-walk-${device.name}-${Date.now()}@example.com`)
     await page.getByTestId('offer-password').fill('Green lawns 4 every Tuesday!')
+    // The birthday is the portal's calendar in the offer's dark look, not the browser's date field
+    await page.locator('#offer-birthday').evaluate((field) => field.scrollIntoView({ block: 'center' }))
+    await page.locator('#offer-birthday').click()
+    await expect(page.getByRole('grid', { name: 'Calendar dates' })).toBeVisible()
+    await page.waitForTimeout(600)
+    await page.screenshot({ path: join(directory, `customer-06-birthday-${device.name}.png`) })
+    await page.keyboard.press('Escape')
     // The three ways to pay (spec 043): a shot with the year chosen, then back to the R1 card check
     await page.getByTestId('offer-payment-year').click()
     await shot(page, 'customer', '06-payment-choice', device.name)
