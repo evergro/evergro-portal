@@ -245,6 +245,8 @@ fixtures = [
 					"Sales Invoice-allocate_advances_automatically-default",
 					# Address type Service: a garden we look after (spec 041)
 					"Address-address_type-options",
+					# Address links show the street, suburb and city, not the country (spec 040)
+					"Address-main-search_fields",
 				],
 			]
 		],
