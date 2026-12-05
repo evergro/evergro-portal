@@ -79,6 +79,12 @@ def send_visit_done(visit, method=None) -> None:
 	)
 
 
+def get_checkout_link(invoice: str) -> str:
+	"""The portal's own checkout for one invoice (spec 049 Decision 4): Pay now, and Update card, since paying with a new
+	card saves it."""
+	return f"/portal/account/payments/checkout?invoice={invoice}"
+
+
 def send_invoice_issued(invoice, method=None) -> None:
 	"""Sales Invoice on_submit: a customer's invoice, never a credit note."""
 	if invoice.is_return or not get_customer_users(invoice.customer):
@@ -92,7 +98,7 @@ def send_invoice_issued(invoice, method=None) -> None:
 		"Invoice Issued",
 		_("Invoice ready"),
 		body,
-		"/portal/account/payments",
+		get_checkout_link(invoice.name),
 		("Sales Invoice", invoice.name),
 	)
 

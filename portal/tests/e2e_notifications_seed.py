@@ -77,3 +77,25 @@ def age_logs(ages: dict) -> None:
 				add_to_date(now_datetime(), **delta),
 				update_modified=False,
 			)
+
+
+def send_new_notification() -> str:
+	"""A row that arrives while the portal is open, for the desktop toast (spec 049): a reschedule answer, which may come
+	more than once for one visit."""
+	from portal.services.customer_notifications import notify
+
+	customer = frappe.db.get_value("Customer", {"customer_name": CUSTOMER}, "name")
+	visit = frappe.get_all(
+		"Service Visit", {"customer": customer}, pluck="name", order_by="scheduled_date desc"
+	)[0]
+	logs = notify(
+		customer,
+		"Visit Moved",
+		"Visit moved to Thursday",
+		"Your reschedule request was accepted. New date: Thursday, 09:00 to 11:00.",
+		f"/portal/schedule/{visit}",
+		("Service Visit", visit),
+		is_once=False,
+	)
+	frappe.db.commit()
+	return logs[0]

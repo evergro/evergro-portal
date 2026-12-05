@@ -71,6 +71,15 @@ html.promo-page body {
 }
 
 @layer utilities {
+  /* A row of chips that scrolls sideways on a phone without a scrollbar under it */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .safe-bottom {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }

@@ -8,6 +8,7 @@ import NotLinkedScreen from "@/components/NotLinkedScreen.vue";
 import SwitchingScreen from "@/components/SwitchingScreen.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
 import { markNotificationRead } from "@/data/useNotifications";
+import NotificationToast from "@/features/notifications/NotificationToast.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -44,6 +45,7 @@ watch(
     </main>
     <BottomTabBar v-if="showTabs" />
     <ToastMessage :message="toast" />
+    <NotificationToast />
     <SwitchingScreen />
     <NotLinkedScreen />
   </div>

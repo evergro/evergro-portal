@@ -10,7 +10,12 @@ no_cache = 1
 
 
 def get_boot() -> dict:
-	return {"csrf_token": frappe.sessions.get_csrf_token()}
+	"""The socket.io room is the site's (spec 049 Decision 5). Behind a proxy it is the page's own origin; Frappe's
+	development server runs it on its own port, as Desk's `get_host` does."""
+	boot = {"csrf_token": frappe.sessions.get_csrf_token(), "sitename": frappe.local.site}
+	if frappe.conf.developer_mode:
+		boot["socketio_port"] = frappe.conf.socketio_port or 9000
+	return boot
 
 
 def get_context(context):
