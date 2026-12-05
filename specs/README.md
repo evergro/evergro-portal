@@ -32,6 +32,7 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 | 045 | [Owner fixes of 2026-12-04](045-owner-fixes-2026-12-04.md) | Offer plan and add-ons, Your price, the measuring maps, Service Visit in Desk | 025, 028, 041, 042 | Done 2026-12-04 |
 | 046 | [Customer defaults](046-customer-defaults.md) | Payment terms, price list, territory, standard terms, the quick entry's Service address, the setup guide step | 031, 041 | Done 2026-12-05 |
 | 047 | [Street address autocomplete](047-address-autocomplete.md) | `/offer/<slug>/address` | 030 | Done 2026-12-05 |
+| 048 | [Offer flow round 5](048-offer-flow-round-5.md) | `/offer/<slug>/*`, the new `/offer/<slug>/start` | 029, 043, 045 | In progress |
 
 ## Done
 

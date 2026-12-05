@@ -1,0 +1,116 @@
+# Offer flow round 5
+
+Date: 2026-12-05
+Status: **In progress** on `feat/048-offer-flow-round-5`.
+
+## Problem
+
+The owner went through the offer on 2026-12-05 and listed ten things. The clean-up can be unticked by someone whose lawn has not been cut in months, and offered to someone whose lawn was cut last week. The year upfront does not show how its price is made, and the month now does not say the first cut is free. The price shows before we know who the visitor is, and Start your plan is a long form. First visit days can fall on a public holiday. The measure map has no help on the map itself, the question pictures repeat the hero, and on a phone the landing page's hero is a thin strip over a lot of empty space.
+
+## Goal
+
+A visitor answers, draws, leaves their details, watches the price being worked out and then sees their plan; Start your plan asks only what is left (password, first visit day, how to pay, terms) under a summary of their details. Every rand on the screen is the one the invoice will have, with the working shown. No service day we offer is a public holiday. The clean-up follows the last-cut answer. The map, the questions and the landing page explain themselves on a phone.
+
+## Decisions
+
+The owner's ten asks of 2026-12-05 are binding: (1) "Longer than that" adds the clean-up ticked and locked, any other answer hides it; (2, 10) question images, with a small default photo library per question key instead of the hero; (3) a dismissible how-to at the top of the measure map; (4) no public holiday offered as a service, first visit or reschedule day, from the ERPNext Holiday List; (5) the annual working, "12 months less 10%" and less the free cut; (6) "R600 now (1st cut R140 FREE)"; (7) the working-out screen for everyone; (8) the order address, questions, measure, details with consent, working out, plan, Start your plan with a summary and Edit; (9) on a phone the hero stays a top banner, taller, with less empty space. Decisions the build agent took are also rows 203 and up in [the decisions file](decisions-2026-12-02.md).
+
+| # | Decision | Choice |
+| :--- | :--- | :--- |
+| 1 | Clean-up rule | On the server, in `offer_quote.get_add_ons`: the clean-up (`offer_pricing.CLEAN_UP`) is in the quote's add-ons only when an answer's effect adds it (the seeded "Longer than that"), and then it carries `isRequired: true`. Any other answer: it is not in the list at all. Sign-up (`offer_sign_up.get_valid_add_ons`) always adds a required add-on, whatever the browser sent, and refuses an add-on that is not in the quote. The plan shows a required add-on ticked with a lock and "Needed first: your lawn has not been cut in a while" and ignores taps. Your price in the portal (spec 045 Decision 8) has no questions and is not changed |
+| 2 | Annual maths | The year is: 12 × the month (the lines' own amounts, once-off lines left out), less the annual discount on all twelve months, less the offer's first-month discount (the free first cut) in full. Before this spec the free cut came off first and the 10% was taken from the rest, which made the year R14 dearer on the owner's example (R7 866 against R7 852). `first_invoice_discount.get_year_discount` changes to the owner's order; the invoice hook and the screen both use it, so they agree. `get_choices` returns the working (`year.working`: `months`, `perMonth`, `total`, `annualPercent`, `annualDiscount`, `offerDiscount`, `offerLabel`), each part rounded to cents the way the invoice's `discount_amount` is |
+| 3 | Month label | `choices.firstCutFree` is the rand amount of the free first cut on the first month when the only first-month discount is a free first cut (the campaign's reward or a kept deal). Then "Pay this month now" reads "R600 now (1st cut R140 FREE)". Any other offer discount keeps spec 043's wording. The year's working names the free cut "less your free 1st cut" and any other offer discount "less this offer's discount" |
+| 4 | Flow order | `/offer/<c>/address` → `questions` → `measure` → `details` (name, mobile, email, consent; the same form for everyone, as the waitlist form was, so nothing tells a visitor outside our zones before the moment) → the working-out screen → `plan` (served) or `waitlist` (not served) → `start` (served and priced). The working-out screen shows on `details` while the waitlist request is sent, and on `plan` while the price is worked out, for at least `WORKING_OUT_MS`, with the same three lines |
+| 5 | Start your plan | A new step `/offer/<c>/start`: a summary card with the name, mobile, email and address and one **Edit** link to `details?then=start`; then the password, first visit day, how to pay and the terms. A package we quote by hand (outcome `quote`, or a package with no price) uses the same step with only the summary, the terms and **Ask for my quote**, which sends the office the lead as before |
+| 6 | Birthday | Leaves the offer: the details form is the waitlist form and Start your plan has only what the owner listed. A customer adds it in the portal under Profile, which already has it (spec 033). The lead note no longer has a birthday month |
+| 7 | Consent | Ticked on the details step and kept in the flow's session state; every request sends `consent: 1` only when it was ticked. The server checks it as before |
+| 8 | Public holidays | ERPNext's **Holiday List** of the default Company (`Company.default_holiday_list`). `public_holidays.get_holidays(start, end)` reads its Holiday rows (weekly offs too, if staff added them). `route_zones.get_next_open_day` skips a holiday to the next zone weekday, so the first visit (offer), Start this plan (portal) and the staff quote's start dates skip it; `visit_changes.get_reschedule_dates` leaves holidays out. Visits made from a subscription (spec 021) are not moved: staff move one by hand |
+| 9 | Seeding holidays | Patch `seed_public_holidays` (and `public_holidays.seed()`): South Africa's public holidays of 2026 and 2027 from the Public Holidays Act: 1 January, 21 March, Good Friday, Family Day (Easter Monday), 27 April, 1 May, 16 June, 9 August, 24 September, 16 December, 25 and 26 December; one on a Sunday adds the Monday after ("Human Rights Day (observed)"), unless that Monday is already a holiday. A Company with no list gets a new **South Africa Public Holidays** list, set as its default. A list that does not cover a year is widened to cover it. Only missing dates are added. Safe twice. Election days are added by staff when they are declared |
+| 10 | Question images | Desk wins: the Campaign Question row's **Image** (any row of the question; before, only the first row was read). Else a default photo by question key from `portal/public/images/questions/`, chosen in `offer_flow.QUESTION_PHOTOS` (goal, look, frequency: lawn; bother, beds, wow: beds; home, dog: dog; pool: pool; lastcut: overgrown). Else no picture: the promises list, never the hero |
+| 11 | The photo library | Five pictures, `lawn`, `beds`, `dog`, `pool`, `overgrown`, as WebP in the app (served from `/assets/portal/images/questions/`). Agents may not download stock photos on this server, so the five are brand illustrations drawn for this spec; to use real photos, replace the files with the same names (WebP, 4:3), or set the Image on the Campaign Question in Desk |
+| 12 | Map help | A white card at the top of the measure map: "How to measure", three short lines (tap the map for each corner, tap the first corner to close the shape, pick Grass, Paving or Beds first) and a close button. Closed, it stays closed for the visit (flow state); a **?** button brings it back. It replaces the old intro line |
+| 13 | Address suggestions near Gauteng | `PlaceSearch.getSuggestions(input, bias)` takes an optional location bias; only the offer's street field passes `GAUTENG_BIAS`, a 50 km circle round Johannesburg and Alberton (-26.24, 28.08), still restricted to `za`. The map search of spec 030 passes nothing and is unchanged |
+| 14 | Landing page on a phone | The hero is a banner at the top under the logo: full width in the 16 px gutter, `clamp(13rem, 36dvh, 22rem)` tall, cropped from the image's upper middle. The content follows straight under it (no vertical centring), and the button sits at the end of the content. Desktop is unchanged |
+| 15 | Progress bar | Stages address, questions, measure, details, plan, start, done |
+
+## Doctypes
+
+| Doctype | Standard or ours | What it does in this feature | New field or record, and why no standard one works |
+| :--- | :--- | :--- | :--- |
+| `Holiday List`, `Holiday` | Standard (ERPNext) | The public holidays no service day may fall on | Records only: the South Africa holidays of 2026 and 2027, and a list for a Company with none |
+| `Company` | Standard | `default_holiday_list` names the list | None |
+| `Campaign Question` | Ours (spec 025) | Its existing `image` field wins over the default photo | None |
+| `Route Zone`, `Service Visit` | Ours | Open days and reschedule days skip holidays | None |
+| `Subscription`, `Sales Invoice` | Standard | The year's first invoice takes the new discount order | None |
+
+## Data
+
+- Records: `Holiday` rows on the default Company's Holiday List; a **South Africa Public Holidays** list where the Company has none.
+- Patch `portal.patches.seed_public_holidays`. Safe twice.
+- Files: `portal/public/images/questions/{lawn,beds,dog,pool,overgrown}.webp`.
+- No new field or setting.
+
+## Phases
+
+### Phase 1: public holidays
+
+- Build: `public_holidays` service and the seed patch; `get_next_open_day` and `get_reschedule_dates` skip holidays.
+- Check automatically: backend tests: the 2026 and 2027 dates with the Sunday rule, the seed twice, a list widened, open days and reschedule days skip a holiday.
+- Check by hand: migrate `evergro.local`; the Evergro Company has the list with 2026 and 2027; the offer's first visit days skip 16 December.
+
+### Phase 2: the clean-up follows the last cut
+
+- Build: `isRequired` and the hidden clean-up on the server; sign-up adds a required add-on; the locked add-on on the plan.
+- Check automatically: backend tests for both answers and for sign-up without the clean-up; Vitest for the locked add-on text.
+- Check by hand: the plan after "Longer than that" and after "In the last two weeks" at 1280 and 414 px.
+
+### Phase 3: the annual working and the free cut
+
+- Build: the new year discount order, the working and `firstCutFree` in `get_choices`, the texts on Start your plan.
+- Check automatically: backend test of the owner's example (12 × R740, 10%, R140 → R7 852) on the screen numbers and on a real yearly first invoice; Vitest for the texts.
+- Check by hand: Start your plan with the Summer special at 1280 and 414 px.
+
+### Phase 4: the new order and Start your plan
+
+- Build: the details step as the contact form for everyone, the working-out screen on details and plan, the `start` step with the summary and Edit, the progress stages, the request path for a quote.
+- Check automatically: Vitest for the flow helpers; Playwright `offer-flow`, `offer-sign-up`, `offer-waitlist`, `offer-referral` in the new order.
+- Check by hand: the whole flow at 1280 and 414 px, served and not served.
+
+### Phase 5: map help and Gauteng suggestions
+
+- Build: the help card and its **?**; the location bias on the offer's street field.
+- Check automatically: Vitest for `getSuggestions` with and without a bias; Playwright: the help closes and comes back; the autocomplete test sees the bias.
+- Check by hand: the measure step at 1280 and 414 px.
+
+### Phase 6: question pictures
+
+- Build: the five pictures, `QUESTION_PHOTOS`, the image from any row, no hero fallback.
+- Check automatically: backend tests for Desk winning, the default by key and none.
+- Check by hand: the questions at 1280 px (the picture shows on a desktop only).
+
+### Phase 7: landing page on a phone
+
+- Build: the banner hero and the content under it.
+- Check automatically: `offer.spec.ts` (the hero is at the top and the button is on screen at 414 × 896 and 375 × 667).
+- Check by hand: the landing page at 1280 and 414 px, with and without a hero.
+
+## Tests
+
+- Backend: `test_public_holidays` (new), `test_offer_clean_up_rule` (new), `test_sign_up_payment`, `test_offer_flow_images` (new), `test_visit_changes`, `test_offer_sign_up`.
+- Vitest: `plan.test.ts`, `paymentChoice.test.ts`, `places.test.ts`, `usePromoFlow.test.ts`.
+- Playwright: `offer-flow`, `offer-sign-up`, `offer-waitlist`, `offer-referral`, `offer`, `offer-address-autocomplete`.
+
+## Out of scope
+
+- Moving visits a subscription already made off a holiday.
+- Election and other ad hoc holidays (staff add them to the list).
+- Real stock photos (Decision 11).
+- Changing Your price in the portal.
+
+## Open questions
+
+None. Decisions taken without the owner are in the decisions file.
+
+## Progress
+
+- 2026-12-05: Spec written.
