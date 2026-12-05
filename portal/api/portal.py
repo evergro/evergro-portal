@@ -148,6 +148,11 @@ def accept_quote(
 
 
 @frappe.whitelist(methods=["POST"])
+def pay_quote(name: str):
+	return quote_portal.pay(get_customer_for_session(), name)
+
+
+@frappe.whitelist(methods=["POST"])
 def decline_quote(name: str, reason: str, note: str | None = None):
 	return quote_portal.decline(get_customer_for_session(), name, reason, note)
 

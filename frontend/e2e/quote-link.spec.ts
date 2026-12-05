@@ -33,6 +33,7 @@ test('a guest adds an extra, sees Pre-pay and accepts to the checkout', async ({
   await expect(page.getByTestId('quote-total-mobile')).toHaveText(/^R6\s200,00$/)
   await page.getByTestId('quote-accept-open-mobile').click()
   await expect(page.getByTestId('quote-pay-prepay')).toContainText(/R5\s890,00/)
+  await expect(page.getByTestId('quote-prepay-warning')).toHaveText('The discount falls away if unpaid after 7 days.')
   await expect(page.getByTestId('quote-name')).toHaveValue('E2E Quote Customer')
   await page.getByTestId('quote-name').fill('')
   await page.getByTestId('quote-accept-button').click()
@@ -79,6 +80,25 @@ test('a guest declines with a reason and reopens', async ({ page }) => {
   await expect(page.getByTestId('quote-declined')).toBeVisible()
   await page.getByTestId('quote-reopen').click()
   await expect(page.getByTestId('quote-accept-open-mobile')).toBeVisible()
+})
+
+test('after the Pre-pay discount lapsed, the expired link and the portal take the full price', async ({ page }) => {
+  const [name, link] = bench('seed_lapsed_quote').split('|')
+  for (const width of [414, 1280]) {
+    await page.setViewportSize({ width, height: 896 })
+    await page.goto(link)
+    await expect(page.getByTestId('quote-lapsed')).toBeVisible()
+    await expect(page.getByTestId('quote-pay-balance')).toContainText(/R6\s000,00/)
+    await expect(page.getByTestId('quote-accept-open')).toHaveCount(0)
+  }
+  await logIn(page)
+  await page.goto(`/portal/quotes/${name}`)
+  await page.getByTestId('quote-pay-balance').click()
+  await page.waitForURL(/\/paystack-checkout\//)
+  const checkout = page.url()
+  await page.goto(link)
+  await page.getByTestId('quote-pay-balance').click()
+  await page.waitForURL(checkout)
 })
 
 test('the customer opens it from Home inside the portal, and the X removes the card', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SharedQuoteLine } from "@/types";
-import { getPayments, getShownQuote, getTotals } from "./quoteTotals";
+import { getPayments, getPrepayWarning, getShownQuote, getTotals } from "./quoteTotals";
 
 const line = (id: string, amount: number, isOptional = false, frequency: "monthly" | "once" = "once"): SharedQuoteLine => ({ id, name: id, description: "", qty: 1, amount, isOptional, frequency });
 const terms = { kind: "once" as const, depositPercent: 50, prepayPercent: 5, prepayMinimum: 5000 };
@@ -33,5 +33,13 @@ describe("getShownQuote", () => {
   it("shows a quote as accepted as soon as it was accepted, before it is fetched again", () => {
     expect(getShownQuote({ status: "open" as const }, { next: "deposit", url: "/paystack-checkout/x" }).status).toBe("accepted");
     expect(getShownQuote({ status: "open" as const }, null).status).toBe("open");
+  });
+});
+
+describe("getPrepayWarning", () => {
+  it("names the days to pay, and says nothing when the discount never falls away", () => {
+    expect(getPrepayWarning(7)).toBe("The discount falls away if unpaid after 7 days.");
+    expect(getPrepayWarning(1)).toBe("The discount falls away if unpaid after 1 day.");
+    expect(getPrepayWarning(0)).toBe("");
   });
 });

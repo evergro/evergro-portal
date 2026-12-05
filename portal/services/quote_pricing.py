@@ -15,6 +15,7 @@ def get_payment_terms() -> dict:
 		"depositPercent": get_setting("quote_deposit_percent"),
 		"prepayPercent": get_setting("prepay_discount_percent"),
 		"prepayMinimum": get_setting("prepay_discount_minimum"),
+		"prepayUnpaidDays": int(get_setting("prepay_unpaid_days")),
 	}
 
 

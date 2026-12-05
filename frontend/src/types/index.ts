@@ -569,10 +569,14 @@ export interface SharedQuote {
   status: "open" | "accepted" | "declined" | "closed";
   canReopen: boolean;
   depositUrl: string | null;
-  pdfUrl: string;
+  // The Pre-pay discount lapsed unpaid: the full price still to pay
+  lapsedBalance: number | null;
+  pdfUrl: string | null;
   depositPercent: number;
   prepayPercent: number;
   prepayMinimum: number;
+  // Days a Pre-pay order may stay unpaid before the discount falls away; 0 never
+  prepayUnpaidDays: number;
 }
 
 export interface QuoteAcceptance {

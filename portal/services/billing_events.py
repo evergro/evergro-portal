@@ -2,17 +2,23 @@
 an overdue invoice, paused visits and a referral reward. frappe_paystack's own documents are hooked from the portal's
 hooks, so that app is not changed (Decision 9). Each goes through `notify`, one per login, kind and record."""
 
+from urllib.parse import urlparse
+
 import frappe
 from frappe import _
 from frappe.utils import add_months, date_diff, flt, getdate
 
-from portal.services import referrals
+from portal.services import quote_link, referrals
 from portal.services.customer_notifications import get_customer_users, notify
 from portal.services.notification_events import get_checkout_link, get_money
+from portal.services.notifications import is_message_allowed
 
 CARD = "Paystack Customer Authorization"
 CARD_LINK = "/portal/account/payments/card"
 SERVICE_PAUSED_TAG = "Service Paused"
+PREPAY_LAPSED = "Pre-pay Discount Lapsed"
+# The Notification's Method: nothing else is called by this name
+PREPAY_LAPSED_METHOD = "portal_prepay_lapsed"
 
 
 def send_quote_sent(quotation, method=None) -> None:
@@ -27,6 +33,34 @@ def send_quote_sent(quotation, method=None) -> None:
 		f"/portal/quotes/{quotation.name}",
 		("Quotation", quotation.name),
 	)
+
+
+def send_prepay_lapsed(order, quotation) -> bool:
+	"""The order that replaced an unpaid Pre-pay order (spec 050): the portal notification, and the email of the
+	Notification **Pre-pay Discount Lapsed** where the customer takes invoice emails. True when the email was made."""
+	link = f"/portal/quotes/{quotation.name}"
+	if quotation.quotation_to != "Customer":
+		# A Lead's quote has no portal address, only its key
+		link = "{0.path}?{0.query}".format(urlparse(quote_link.get_quote_link(quotation.name)))
+	notify(
+		order.customer,
+		"Pre-pay Lapsed",
+		_("Pre-pay discount lapsed"),
+		_("Your Pre-pay discount on quote {0} has lapsed. You can still pay the full price of {1}.").format(
+			quotation.name, get_money(order.grand_total)
+		),
+		link,
+		("Sales Order", order.name),
+	)
+	if not order.contact_email:
+		# Saved, because the Notification reads the order again
+		email = frappe.db.get_value("Customer", order.customer, "email_id")
+		order.db_set("contact_email", email, update_modified=False)
+	is_due = is_message_allowed(order.customer, "email", "invoices") and bool(order.contact_email)
+	if not is_due or not frappe.db.get_value("Notification", PREPAY_LAPSED, "enabled"):
+		return False
+	order.run_method(PREPAY_LAPSED_METHOD)
+	return True
 
 
 def get_card_text(card) -> str:

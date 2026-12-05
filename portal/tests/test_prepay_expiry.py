@@ -6,14 +6,24 @@ import frappe
 from frappe.utils import add_days, nowdate
 from frappe_paystack.utils import customer_emails
 
-from portal.services import prepay_expiry, quote_accept, quote_link, quote_portal
+from portal.api import promo
+from portal.services import (
+	notifications,
+	prepay_balance,
+	prepay_expiry,
+	quote_accept,
+	quote_decline,
+	quote_link,
+	quote_portal,
+)
 from portal.tests.test_quote_page import EMAIL, QuotePageCase
+from portal.tests.utils import get_type_keys
 
 PAYSTACK = "frappe_paystack.utils.attempts.paystack_transaction"
 SETTINGS = "Evergro Portal Settings"
 
 
-class TestPrepayExpiry(QuotePageCase):
+class PrepayCase(QuotePageCase):
 	def setUp(self):
 		super().setUp()
 		frappe.db.set_single_value(SETTINGS, "prepay_unpaid_days", 7)
@@ -45,6 +55,8 @@ class TestPrepayExpiry(QuotePageCase):
 	def get_log(self, order):
 		return frappe.db.get_value("Paystack Payment Log", {"linked_docname": order}, "name")
 
+
+class TestPrepayExpiry(PrepayCase):
 	def test_acceptance_marks_only_a_prepay_order(self):
 		_, prepay = self.make_order(days_ago=0)
 		frappe.set_user(EMAIL)
@@ -68,7 +80,8 @@ class TestPrepayExpiry(QuotePageCase):
 		):
 			prepay_expiry.remove_unpaid_discounts()
 			prepay_expiry.remove_unpaid_discounts()
-		emails = [call for call in enqueue.call_args_list if "_email" in str(call.args[:1])]
+		# frappe_paystack's own payment link email is not queued
+		emails = [call for call in enqueue.call_args_list if "_emails." in str(call.args[:1])]
 		self.assertEqual(emails, [])
 		self.assertEqual(frappe.db.get_value("Sales Order", name, "docstatus"), 2)
 		[amended_name] = self.get_amendments(name)
@@ -155,3 +168,109 @@ class TestPrepayExpiry(QuotePageCase):
 		self.assertEqual(frappe.db.get_value("Sales Order", failing, "docstatus"), 1)
 		self.assertEqual(len(self.get_amendments(other)), 1)
 		self.assertTrue(frappe.db.exists("Error Log", {"reference_name": failing}))
+
+
+class TestLapsedPayment(PrepayCase):
+	"""After the discount lapsed, the same quote link takes the full price."""
+
+	def lapse(self, **values):
+		quotation, name = self.make_order()
+		if values:
+			frappe.db.set_value("Quotation", quotation.name, values)
+		prepay_expiry.remove_unpaid_discounts()
+		[amended] = self.get_amendments(name)
+		return quotation, amended
+
+	def get_requests(self, order):
+		return frappe.get_all("Payment Request", {"reference_name": order, "docstatus": 1}, pluck="name")
+
+	def get_emails(self, order):
+		filters = {"reference_doctype": "Sales Order", "reference_name": order}
+		return frappe.get_all("Communication", filters, ["content", "recipients"])
+
+	def get_key_after_expiry(self, quotation):
+		"""The quote and its key ran out yesterday."""
+		key = quote_link.get_share_key(quotation)
+		yesterday = add_days(nowdate(), -1)
+		frappe.db.set_value("Quotation", quotation.name, "valid_till", yesterday)
+		frappe.db.set_value("Document Share Key", {"key": key}, "expires_on", yesterday)
+		return key
+
+	def test_the_customer_is_told_once_with_the_quote_link(self):
+		frappe.db.set_value("Customer", self.customer, "email_id", EMAIL)
+		quotation, amended = self.lapse()
+		prepay_expiry.remove_unpaid_discounts()
+		[email] = self.get_emails(amended)
+		self.assertEqual(email.recipients, EMAIL)
+		self.assertIn(f"/quote/{quotation.name}?key=", email.content)
+		self.assertIn(frappe.get_doc("Sales Order", amended).get_formatted("grand_total"), email.content)
+		# Only this order's: the checkout commits, so earlier tests' rows stay
+		filters = {"type": "Pre-pay Lapsed", "for_user": EMAIL, "document_name": amended}
+		self.assertEqual(
+			frappe.get_all("Notification Log", filters, pluck="link"), [f"/portal/quotes/{quotation.name}"]
+		)
+
+	def test_invoice_emails_switched_off_sends_no_email(self):
+		frappe.db.set_value("Customer", self.customer, "email_id", EMAIL)
+		frappe.set_user("Administrator")
+		notifications.save_settings(self.customer, "email", {"invoices": False})
+		frappe.set_user(EMAIL)
+		_, amended = self.lapse()
+		self.assertEqual(self.get_emails(amended), [])
+
+	def test_the_full_price_is_paid_with_one_link_however_often_the_page_loads(self):
+		quotation, amended = self.lapse()
+		data = quote_portal.get_quote(self.customer, quotation.name)
+		data = quote_portal.get_quote(self.customer, quotation.name)
+		self.assertEqual(list(data), get_type_keys("SharedQuote"))
+		self.assertEqual(
+			(data["status"], data["lapsedBalance"], data["depositUrl"]), ("accepted", 6000, None)
+		)
+		self.assertEqual(self.get_requests(amended), [])
+		frappe.set_user(EMAIL)
+		first = quote_portal.pay(self.customer, quotation.name)
+		self.assertEqual(quote_portal.pay(self.customer, quotation.name), first)
+		[request] = self.get_requests(amended)
+		self.assertEqual(frappe.db.get_value("Payment Request", request, "grand_total"), 6000)
+		self.assertTrue(first["url"].startswith("/paystack-checkout/"))
+
+	def test_an_expired_checkout_link_is_replaced(self):
+		quotation, amended = self.lapse()
+		frappe.set_user(EMAIL)
+		first = quote_portal.pay(self.customer, quotation.name)
+		frappe.db.set_value(
+			"Paystack Payment Log", first["url"].rsplit("/", 1)[-1], "expires_at", add_days(nowdate(), -1)
+		)
+		second = quote_portal.pay(self.customer, quotation.name)
+		self.assertNotEqual(second, first)
+		self.assertEqual(len(self.get_requests(amended)), 1)
+
+	def test_an_expired_link_still_pays_but_accepts_nothing(self):
+		quotation, amended = self.lapse()
+		key = self.get_key_after_expiry(quotation)
+		frappe.set_user("Guest")
+		data = promo.get_shared_quote(quotation.name, key)
+		self.assertEqual((data["status"], data["lapsedBalance"], data["pdfUrl"]), ("accepted", 6000, None))
+		self.assertTrue(prepay_balance.pay(quotation.name)["url"])
+		for call in (
+			lambda: quote_accept.accept(quotation.name, key, "Thandi", [], data["termsVersion"]),
+			lambda: quote_decline.decline(quotation, "Too expensive"),
+			lambda: quote_decline.reopen(quotation),
+		):
+			with self.assertRaises(frappe.ValidationError):
+				call()
+		# Paid: the link has nothing left to do and is expired like any other
+		frappe.set_user("Administrator")
+		frappe.db.set_value("Sales Order", amended, "advance_paid", 6000)
+		with self.assertRaises(quote_link.InvalidQuoteLink):
+			quote_link.get_shared_quote(quotation.name, key)
+		with self.assertRaises(prepay_balance.NothingToPay):
+			prepay_balance.pay(quotation.name)
+
+	def test_a_staff_amendment_of_the_new_order_can_still_be_paid(self):
+		_, amended = self.lapse()
+		self.assertTrue(prepay_balance.has_lapsed_prepay(amended))
+
+	def test_a_deposit_order_has_no_balance_to_pay(self):
+		quotation, _ = self.make_order("deposit")
+		self.assertIsNone(prepay_balance.get_balance(quotation.name))

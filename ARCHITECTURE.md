@@ -302,6 +302,7 @@ portal/
 │   │       ├── quote-follow-up-notifications-desk-light.webp
 │   │       ├── quote-follow-up-todo-desk-light.webp
 │   │       ├── quote-home-card-phone-light.webp
+│   │       ├── quote-lapsed-phone-light.webp
 │   │       ├── quote-link-phone-light.webp
 │   │       ├── quote-portal-laptop-light.webp
 │   │       ├── refer-laptop-light.webp
@@ -687,6 +688,7 @@ portal/
 │   │   ├── password.py
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
+│   │   ├── prepay_balance.py
 │   │   ├── prepay_expiry.py
 │   │   ├── pricing.py
 │   │   ├── profile.py

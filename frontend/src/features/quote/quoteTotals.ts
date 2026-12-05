@@ -30,3 +30,7 @@ export function getPayments(quote: Terms, total: number) {
   const saving = hasPrepay ? part(total, quote.prepayPercent) : 0;
   return { deposit: part(total, quote.depositPercent), prepay: Math.round((total - saving) * 100) / 100, saving, hasPrepay };
 }
+
+// The one line under Pre-pay; none when an unpaid order keeps its discount
+export const getPrepayWarning = (days: number): string =>
+  days > 0 ? `The discount falls away if unpaid after ${days} ${days === 1 ? "day" : "days"}.` : "";

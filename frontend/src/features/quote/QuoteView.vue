@@ -20,7 +20,7 @@ const route = useRoute();
 const inPortal = !route.meta.bare;
 const name = String(route.params.name ?? "");
 const key = inPortal ? null : String(route.query.key ?? "");
-const { quote, accept, decline, reopen } = useQuote(name, key);
+const { quote, accept, pay, decline, reopen } = useQuote(name, key);
 
 const added = ref<string[]>([]);
 const sheet = ref<"" | "pay" | "decline">("");
@@ -28,7 +28,7 @@ const error = ref("");
 const result = ref<QuoteAcceptance | null>(null);
 const shown = computed(() => (quote.data ? getShownQuote(quote.data, result.value) : null));
 const totals = computed(() => (shown.value ? getTotals(shown.value, added.value) : null));
-const busy = computed(() => accept.resource.loading || decline.resource.loading || reopen.resource.loading);
+const busy = computed(() => accept.resource.loading || pay.resource.loading || decline.resource.loading || reopen.resource.loading);
 watch(sheet, () => (error.value = ""));
 
 async function run(action: () => Promise<void>) {
@@ -48,6 +48,8 @@ const sendAccept = (values: { accepted_by: string; payment: Payment }) =>
     if (result.value.url) window.location.assign(result.value.url);
     else await quote.reload();
   });
+
+const sendPayment = () => run(async () => window.location.assign((await pay.send()).url));
 
 const sendDecline = (values: { reason: string; note: string }) =>
   run(async () => {
@@ -77,7 +79,7 @@ const sendReopen = () => run(async () => quote.setData(await reopen.send()));
 
       <template v-else-if="shown && totals">
         <QuoteHero :quote="shown" />
-        <QuoteOutcome class="mt-5" :quote="shown" :result="result" :busy="busy" :error="error" :in-portal="inPortal" @reopen="sendReopen" />
+        <QuoteOutcome class="mt-5" :quote="shown" :result="result" :busy="busy" :error="error" :in-portal="inPortal" @reopen="sendReopen" @pay="sendPayment" />
         <div class="mt-6 grid items-start gap-6 md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem] lg:gap-10">
           <QuoteLines v-model="added" :quote="shown" />
           <QuoteSummary :quote="shown" :totals="totals" :in-portal="inPortal" @accept="sheet = 'pay'" @decline="sheet = 'decline'" />

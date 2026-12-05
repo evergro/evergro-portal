@@ -438,10 +438,12 @@
     "status",
     "canReopen",
     "depositUrl",
+    "lapsedBalance",
     "pdfUrl",
     "depositPercent",
     "prepayPercent",
-    "prepayMinimum"
+    "prepayMinimum",
+    "prepayUnpaidDays"
   ],
   "QuoteAcceptance": [
     "next",

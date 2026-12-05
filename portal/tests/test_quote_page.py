@@ -79,6 +79,7 @@ class TestPortalQuote(QuotePageCase):
 		for call in (
 			lambda: quote_portal.get_quote(self.other, quotation.name),
 			lambda: quote_portal.accept(self.other, quotation.name, "X", [], None, "deposit"),
+			lambda: quote_portal.pay(self.other, quotation.name),
 			lambda: quote_portal.decline(self.other, quotation.name, "Too expensive"),
 			lambda: quote_portal.reopen(self.other, quotation.name),
 			lambda: quote_portal.dismiss_card(self.other, quotation.name),

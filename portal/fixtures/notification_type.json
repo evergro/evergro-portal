@@ -174,5 +174,13 @@
   "enabled": 1,
   "docstatus": 0,
   "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Pre-pay Lapsed",
+  "type_name": "Pre-pay Lapsed",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-06 08:00:00.000000"
  }
 ]

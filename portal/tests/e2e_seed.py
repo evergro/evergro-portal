@@ -1321,6 +1321,29 @@ def seed_quote_page(rate: int = 6000) -> str:
 	return f"{name}|{link}"
 
 
+def seed_lapsed_quote() -> str:
+	"""A Pre-pay order of the quote customer left unpaid past its days and amended by the daily job's own code, with the
+	quote expired (spec 050). Returns "name|guest link"."""
+	from frappe.utils import add_days, nowdate
+
+	from portal.services import prepay_expiry, quote_accept, quote_link
+
+	name, link = seed_quote_page().split("|")
+	key = link.split("key=")[-1]
+	version = quote_link.get_shared_quote(name, key)["termsVersion"]
+	quote_accept.accept(name, key, "Thandi Mokoena", [], version, "prepay")
+	order = frappe.db.get_value("Sales Order Item", {"prevdoc_docname": name, "docstatus": 1}, "parent")
+	days = frappe.db.get_single_value("Evergro Portal Settings", "prepay_unpaid_days")
+	frappe.db.set_value("Sales Order", order, "custom_prepay_accepted_on", add_days(nowdate(), -days - 1))
+	# Only this order: the daily job would amend the owner's own test orders too
+	prepay_expiry.remove_discount(order)
+	yesterday = add_days(nowdate(), -1)
+	frappe.db.set_value("Quotation", name, "valid_till", yesterday)
+	frappe.db.set_value("Document Share Key", {"key": key}, "expires_on", yesterday)
+	frappe.db.commit()
+	return f"{name}|{link}"
+
+
 def make_quote_session() -> str:
 	"""A session for the quote customer, so the tests need no password."""
 	return make_login_session(QUOTE_EMAIL)

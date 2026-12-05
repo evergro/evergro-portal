@@ -47,6 +47,7 @@ Every message is a standard **Notification Log** for each login of the customer,
 | Visit Day Changed | A property moves to a zone on another weekday | Visit reminders |
 | Visit Done | A visit is saved as Completed | Visit completed |
 | Quote Sent | A quotation is submitted for a customer with a login | Payment receipts and reminders |
+| Pre-pay Lapsed | An unpaid Pre-pay order loses its discount | Payment receipts and reminders |
 | Invoice Issued | A customer invoice is submitted (not a credit note) | Payment receipts and reminders |
 | Payment Received | A payment towards an invoice is submitted (not the R1 card check) | Payment receipts and reminders |
 | Card Saved | A card is saved | Payment receipts and reminders |

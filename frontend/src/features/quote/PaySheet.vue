@@ -4,7 +4,7 @@ import AppButton from "@/components/AppButton.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import { formatMoney } from "@/data/useQuote";
 import type { SharedQuote } from "@/types";
-import { getPayments, type Payment } from "./quoteTotals";
+import { getPayments, getPrepayWarning, type Payment } from "./quoteTotals";
 import QuoteSheet from "./QuoteSheet.vue";
 
 const props = defineProps<{ quote: SharedQuote; total: number; busy: boolean; error: string }>();
@@ -17,8 +17,8 @@ const isTermsShown = ref(false);
 const payments = computed(() => getPayments(props.quote, props.total));
 const choices = computed(() => {
   const { deposit, prepay, saving, hasPrepay } = payments.value;
-  const list = [{ id: "deposit" as Payment, title: "Pay a deposit", text: `${props.quote.depositPercent}% now, ${formatMoney(props.total - deposit)} when the work is done`, amount: deposit, badge: "" }];
-  if (hasPrepay) list.push({ id: "prepay", title: "Pre-pay", text: `${props.quote.prepayPercent}% off, nothing left to pay`, amount: prepay, badge: `Save ${formatMoney(saving)}` });
+  const list = [{ id: "deposit" as Payment, title: "Pay a deposit", text: `${props.quote.depositPercent}% now, ${formatMoney(props.total - deposit)} when the work is done`, amount: deposit, badge: "", warning: "" }];
+  if (hasPrepay) list.push({ id: "prepay", title: "Pre-pay", text: `${props.quote.prepayPercent}% off, nothing left to pay`, amount: prepay, badge: `Save ${formatMoney(saving)}`, warning: getPrepayWarning(props.quote.prepayUnpaidDays) });
   return list;
 });
 const payNow = computed(() => choices.value.find((choice) => choice.id === payment.value)?.amount ?? 0);
@@ -36,7 +36,7 @@ function send() {
       <button v-for="choice in choices" :key="choice.id" type="button" role="radio" :aria-checked="payment === choice.id" :data-testid="`quote-pay-${choice.id}`" class="relative flex min-h-20 w-full items-center gap-4 rounded-2xl border p-4 text-left transition" :class="payment === choice.id ? 'border-primary bg-primary-soft ring-2 ring-primary' : 'border-primary/12'" @click="payment = choice.id">
         <span v-if="choice.badge" class="absolute -top-2.5 right-4 rounded-full bg-accent px-2.5 py-0.5 text-[0.7rem] font-extrabold text-primary">{{ choice.badge }}</span>
         <span class="grid size-6 shrink-0 place-items-center rounded-full border-2" :class="payment === choice.id ? 'border-primary bg-primary text-white' : 'border-primary/25'"><AppIcon v-if="payment === choice.id" name="check" :size="13" /></span>
-        <span class="flex-1"><span class="block font-extrabold text-primary">{{ choice.title }}</span><span class="text-sm text-stone-500">{{ choice.text }}</span></span>
+        <span class="flex-1"><span class="block font-extrabold text-primary">{{ choice.title }}</span><span class="text-sm text-stone-500">{{ choice.text }}</span><span v-if="choice.warning" class="mt-1 block text-xs font-semibold leading-5 text-primary/70" data-testid="quote-prepay-warning">{{ choice.warning }}</span></span>
         <span class="text-lg font-black tabular-nums text-primary">{{ formatMoney(choice.amount) }}</span>
       </button>
     </div>

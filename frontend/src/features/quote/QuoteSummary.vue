@@ -38,7 +38,7 @@ const totalLabel = computed(() => (props.quote.kind === "plan" ? "First payment"
           <div class="flex items-end justify-between"><dt class="font-bold text-primary">{{ totalLabel }}</dt><dd class="text-3xl font-black tabular-nums tracking-tight text-primary" data-testid="quote-total">{{ formatMoney(totals.total) }}</dd></div>
         </dl>
         <p class="mt-2 text-xs text-stone-500">{{ isOpen && note ? `No VAT is added. ${note}` : "No VAT is added." }}</p>
-        <a :href="quote.pdfUrl" class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary hover:underline" data-testid="quote-pdf"><AppIcon name="download" :size="17" />Download PDF</a>
+        <a v-if="quote.pdfUrl" :href="quote.pdfUrl" class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary hover:underline" data-testid="quote-pdf"><AppIcon name="download" :size="17" />Download PDF</a>
       </div>
       <div v-if="isOpen" class="hidden space-y-1 bg-primary-soft/60 p-4 md:block">
         <AppButton data-testid="quote-accept-open" @click="emit('accept')">Accept quote<AppIcon name="arrow" :size="17" /></AppButton>
