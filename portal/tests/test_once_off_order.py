@@ -3,13 +3,26 @@
 import frappe
 from frappe.utils import getdate, nowdate
 
-from portal.services import once_off_order
+from portal.services import offers, once_off_order
+from portal.tests.test_offer_flow import make_question
 from portal.tests.test_offer_sign_up import SignUpCase
 
 
 class TestOnceOffOrder(SignUpCase):
+	def setUp(self):
+		super().setUp()
+		frappe.set_user("Administrator")
+		campaign = frappe.get_doc("Campaign", offers.find_campaign_name(self.slug))
+		campaign.append("custom_questions", make_question("lastcut", "long", "Add add-on", "SRV-CLEANUP"))
+		campaign.save(ignore_permissions=True)
+		frappe.set_user("Guest")
+
 	def test_a_clean_up_gets_one_invoice_on_its_delivery_date_and_none_twice(self):
-		result = self.sign_up(selection=self.selection(add_ons=["SRV-POOP-SCOOP-ADDON", "SRV-CLEANUP"]))
+		result = self.sign_up(
+			selection=self.selection(
+				answers={"lastcut": "long"}, add_ons=["SRV-POOP-SCOOP-ADDON", "SRV-CLEANUP"]
+			)
+		)
 		frappe.set_user("Administrator")
 		self.assertEqual(result["onceOff"], ["SRV-CLEANUP"])
 		order = frappe.get_doc("Sales Order", {"customer": result["customer"]})
@@ -28,7 +41,9 @@ class TestOnceOffOrder(SignUpCase):
 		self.assertEqual((invoice.due_date, invoice.grand_total), (getdate(nowdate()), order.grand_total))
 
 	def test_the_monthly_total_leaves_the_clean_up_out(self):
-		with_clean_up = self.sign_up(selection=self.selection(add_ons=["SRV-CLEANUP"]))
+		with_clean_up = self.sign_up(
+			selection=self.selection(answers={"lastcut": "long"}, add_ons=["SRV-CLEANUP"])
+		)
 		self.assertNotIn(
 			"SRV-CLEANUP",
 			[row.plan for row in frappe.get_doc("Subscription", with_clean_up["subscription"]).plans],
