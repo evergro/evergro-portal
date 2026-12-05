@@ -2,7 +2,7 @@
 // A place search moves the map, and the other active zones show faint with their weekday, so a new zone is not drawn over one
 // by accident (spec 030). Overlaps stay allowed. The zone's served properties show as green dots and waitlisted leads inside it
 // as yellow ones, with their counts under the map (spec 034).
-import { getCentre, loadGoogleMaps, MeasureEditor, mountDeskSearch, PlaceSearch, type EditorState, type LatLngLiteral, type MapDot, type MapOutline } from "../../../frontend/src/services/measure/index";
+import { getCentre, loadGoogleMaps, loadWhenVisible, MeasureEditor, mountDeskSearch, PlaceSearch, type EditorState, type LatLngLiteral, type MapDot, type MapOutline } from "../../../frontend/src/services/measure/index";
 
 declare const frappe: any;
 declare const __: (text: string, values?: unknown[]) => string;
@@ -45,7 +45,10 @@ function showCounts(wrapper: HTMLElement, pins: ZonePins) {
 async function mount(frm: any, wrapper: HTMLElement) {
 	current?.destroy();
 	wrapper.innerHTML = template();
-	const [maps, outlines, pins] = await Promise.all([loadGoogleMaps(getKey), getOtherZones(frm), getPins(frm)]);
+	const box = wrapper.querySelector(".pm-map-box") as HTMLElement;
+	const loaded = await loadWhenVisible(box, () => Promise.all([loadGoogleMaps(getKey), getOtherZones(frm), getPins(frm)]));
+	if (!loaded) return;
+	const [maps, outlines, pins] = loaded;
 	showCounts(wrapper, pins);
 	const boundary: LatLngLiteral[] = frm.doc.boundary ? JSON.parse(frm.doc.boundary) : [];
 	let editor: MeasureEditor | null = null;

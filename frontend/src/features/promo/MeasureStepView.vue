@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import MapCrosshair from "@/components/MapCrosshair.vue";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
 import MeasureToolbar from "@/features/account/properties/measure/MeasureToolbar.vue";
@@ -9,6 +9,7 @@ import { fetchGuestMapKey, fetchServiceArea } from "@/data/useOfferFlow";
 import { MeasureEditor, type EditorState } from "@/services/measure/editor";
 import { KEY_REJECTED_EVENT, loadGoogleMaps } from "@/services/measure/loader";
 import { PlaceSearch, type FoundPlace } from "@/services/measure/places";
+import { loadWhenVisible } from "@/services/measure/sharedMap";
 import { getCentre } from "@/services/measure/shapes";
 import JourneyProgress from "./components/JourneyProgress.vue";
 import StepSpinner from "./components/StepSpinner.vue";
@@ -28,13 +29,16 @@ const isTapToAdd = window.matchMedia?.("(pointer: fine)").matches ?? true;
 const DEFAULT_CENTRE = { lat: -26.2, lng: 28.05 };
 
 onMounted(async () => {
+  window.addEventListener(KEY_REJECTED_EVENT, onKeyRejected);
   try {
-    const maps = await loadGoogleMaps(fetchGuestMapKey);
-    await nextTick();
+    const maps = await loadWhenVisible(mapElement.value!, () => loadGoogleMaps(fetchGuestMapKey));
+    if (!maps) return;
     search.value = new PlaceSearch(maps);
     // A place picked on the address step already gave the pin (spec 047)
     const found = state.shapes.length || state.pin ? null : await search.value.findPlace(`${state.street}, ${state.suburb}`);
     const centre = state.pin ?? (state.shapes.length ? getCentre(state.shapes[0].path) : (found?.location ?? DEFAULT_CENTRE));
+    // Left the step while looking: the map now belongs to the next screen
+    if (!mapElement.value) return;
     editor.value = new MeasureEditor(maps, mapElement.value!, { centre, shapes: state.shapes, pin: state.pin ?? centre, isTapToAdd, onChange: (next) => (editorState.value = next) });
   } catch (failure) {
     console.error("The measuring map failed to load", failure);
@@ -42,7 +46,6 @@ onMounted(async () => {
   } finally {
     isLoading.value = false;
   }
-  window.addEventListener(KEY_REJECTED_EVENT, onKeyRejected);
 });
 onBeforeUnmount(() => {
   window.removeEventListener(KEY_REJECTED_EVENT, onKeyRejected);

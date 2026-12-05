@@ -1,5 +1,6 @@
 import { capZoom, createDot, createLabelClass, showPlaceOnMap } from "./overlays";
 import { MEASURE_INK, MEASURE_PALETTE, OUTLINE_INK } from "./palette";
+import { borrowMap } from "./sharedMap";
 import { getCentre, getDistance, getPathArea, getTotals, isClosable, MAXIMUM_POINTS, type LatLngLiteral, type MeasureShape, type MeasureTotals, type MeasureType } from "./shapes";
 
 // The drawing on the map, the same in the portal and on the Address form in Desk. It holds no UI of its own:
@@ -61,6 +62,8 @@ export class MeasureEditor {
   private pointer: LatLngLiteral | null = null;
   private outlines: { polygon: any; label: any }[] = [];
   private dots: any[] = [];
+  // The map outlives the editor (one a page), so each listener put on it is taken off again
+  private listeners: any[] = [];
   private Label: any;
 
   constructor(
@@ -70,14 +73,14 @@ export class MeasureEditor {
   ) {
     this.Label = createLabelClass(maps);
     // No Google controls at all (Street View, map type, zoom, camera): the screen around the map draws its own in the Evergro theme
-    this.map = new maps.Map(element, { center: options.centre, zoom: 20, mapTypeId: "satellite", tilt: 0, disableDefaultUI: true, gestureHandling: "greedy", clickableIcons: false, keyboardShortcuts: false, ...getCursor(options) });
+    this.map = borrowMap(maps, element, { center: options.centre, zoom: 20, ...getCursor(options) }, () => this.destroy());
     if (options.pin) this.placePin(options.pin);
     options.outlines?.forEach((outline) => this.addOutline(outline));
     options.dots?.forEach((dot) => this.addDot(dot));
     options.shapes.forEach((shape) => this.addShape(shape.type, shape.path));
-    if (!options.isReadOnly) this.map.addListener("click", (event: any) => this.tap(event.latLng.toJSON()));
-    this.map.addListener("center_changed", () => this.followCentre());
-    if (!options.isReadOnly && this.isTapToAdd) this.map.addListener("mousemove", (event: any) => this.followPointer(event.latLng.toJSON()));
+    if (!options.isReadOnly) this.listen("click", (event: any) => this.tap(event.latLng.toJSON()));
+    this.listen("center_changed", () => this.followCentre());
+    if (!options.isReadOnly && this.isTapToAdd) this.listen("mousemove", (event: any) => this.followPointer(event.latLng.toJSON()));
     this.fitShapes();
     this.redraw();
   }
@@ -207,7 +210,7 @@ export class MeasureEditor {
   // Shows a place found by the search at its own size, so a suburb fills the map (the zone map), but never closer than
   // `maximumZoom`: a single building found by name would otherwise fill the screen. Never touches the pin.
   showPlace(location: LatLngLiteral, viewport: any | null, maximumZoom = MAXIMUM_START_ZOOM) {
-    showPlaceOnMap(this.maps, this.map, location, viewport, maximumZoom);
+    this.listeners.push(showPlaceOnMap(this.maps, this.map, location, viewport, maximumZoom));
   }
 
   // Desktop keys. Returns true when the key was used, so the caller can stop the browser's own action.
@@ -231,7 +234,12 @@ export class MeasureEditor {
     });
     this.dots.forEach((dot) => dot.setMap(null));
     this.pin?.setMap(null);
-    this.maps.event.clearInstanceListeners(this.map);
+    this.listeners.forEach((listener) => listener?.remove());
+    this.listeners = [];
+  }
+
+  private listen(event: string, handler: (event?: any) => void) {
+    this.listeners.push(this.map.addListener(event, handler));
   }
 
   private tap(point: LatLngLiteral) {
@@ -361,7 +369,7 @@ export class MeasureEditor {
     points.forEach((point) => bounds.extend(point));
     this.map.fitBounds(bounds, 48);
     // A small lawn would zoom past the deepest satellite photos, which shows grey tiles
-    capZoom(this.maps, this.map, MAXIMUM_START_ZOOM);
+    this.listeners.push(capZoom(this.maps, this.map, MAXIMUM_START_ZOOM));
   }
 
   private emit() {

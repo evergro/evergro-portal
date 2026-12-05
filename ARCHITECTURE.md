@@ -119,6 +119,8 @@ A shared doctype is used by more than one Evergro app. Each app creates it only 
 - Every record id from the client is checked against that customer, and a record that is not theirs answers "not found".
 - Customers are `Website User` accounts, so Frappe refuses them at `/app`.
 - The Google Maps browser key comes from the site config `google_maps_api_key`, never from the repo. It is restricted to the site's domains in Google Cloud.
+- Google bills each map and lookup (spec 051). A page makes one `google.maps.Map` and screens borrow it (`services/measure/sharedMap.ts`), nothing loads until a map's box is on screen, and found places are kept in `localStorage` for 30 days (`placeCache.ts`).
+- The Map view of Route Zone is ours: `route_zone_list.js` replaces `setup_view` and `refresh` of `frappe.views.MapView` for that doctype only. A Frappe upgrade that changes those two needs a check.
 - The card `authorization_code` is a Password field. It is read only inside the server with `get_password` and never returned or logged.
 
 ## File tree
@@ -135,6 +137,7 @@ portal/
 │   ├── guides/
 │   │   ├── add-a-service-visit.md
 │   │   ├── add-evergro-to-your-phone.md
+│   │   ├── cap-google-maps-spending.md
 │   │   ├── change-your-password.md
 │   │   ├── choose-your-notifications.md
 │   │   ├── choose-your-payment-date.md
@@ -152,6 +155,7 @@ portal/
 │   │   ├── run-a-campaign-offer.md
 │   │   ├── see-and-download-your-invoices.md
 │   │   ├── see-the-waitlist.md
+│   │   ├── see-the-zone-map.md
 │   │   ├── see-whats-next-on-home.md
 │   │   ├── see-your-notifications.md
 │   │   ├── see-your-properties.md
@@ -328,7 +332,11 @@ portal/
 │   │       ├── visit-phone-light.webp
 │   │       ├── visit-skip-phone-light.webp
 │   │       ├── visit-waiting-phone-light.webp
-│   │       └── waitlist-by-area-report-light.webp
+│   │       ├── waitlist-by-area-report-light.webp
+│   │       ├── zone-map-card-desk-dark.webp
+│   │       ├── zone-map-card-desk-light.webp
+│   │       ├── zone-map-desk-dark.webp
+│   │       └── zone-map-desk-light.webp
 │   ├── introduction/
 │   │   ├── how-it-works.md
 │   │   └── what-is-the-portal.md
@@ -362,6 +370,7 @@ portal/
 │   │   ├── docs-screenshots-schedule.spec.ts
 │   │   ├── docs-screenshots-support.spec.ts
 │   │   ├── docs-screenshots-visit-changes.spec.ts
+│   │   ├── docs-screenshots-zone-map.spec.ts
 │   │   ├── docs-screenshots-zones.spec.ts
 │   │   ├── docs-screenshots.spec.ts
 │   │   ├── foundation.spec.ts
@@ -377,6 +386,7 @@ portal/
 │   │   ├── offer-sign-up.spec.ts
 │   │   ├── offer-waitlist.spec.ts
 │   │   ├── offer.spec.ts
+│   │   ├── one-map.spec.ts
 │   │   ├── payments.spec.ts
 │   │   ├── pixels.ts
 │   │   ├── profile.spec.ts

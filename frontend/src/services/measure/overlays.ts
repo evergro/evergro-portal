@@ -7,14 +7,14 @@ export type DotKind = "property" | "unzoned" | "waiting";
 
 // Shows a place at its own size, so a suburb fills the map, but never closer than `maximumZoom`: a single building found
 // by name would otherwise fill the screen
+// Returns the listener of the zoom cap, if one was needed.
 export function showPlaceOnMap(maps: any, map: any, location: LatLngLiteral, viewport: any | null, maximumZoom: number) {
   if (viewport) {
     map.fitBounds(viewport);
-    capZoom(maps, map, maximumZoom);
-  } else {
-    map.setCenter(location);
-    map.setZoom(maximumZoom);
+    return capZoom(maps, map, maximumZoom);
   }
+  map.setCenter(location);
+  map.setZoom(maximumZoom);
 }
 
 // After a fit has settled. Returns the listener, so a screen can remove it when it leaves the map

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { customer, login, staff, type Account } from './helpers'
 
 // Every map in the app has a place search, and when Google refuses search the box says so and the map still draws
@@ -56,6 +56,12 @@ async function openOfferMeasure(page: Page) {
   }
 }
 
+// A map loads only once its box is on screen (spec 051): on a Desk form it is below the fold
+async function scrollToMap(map: Locator, item: MapCase) {
+  if (item.message !== DESK_SEARCH.message) return
+  await map.locator('.pm-map-box').scrollIntoViewIfNeeded({ timeout: 30_000 })
+}
+
 // Places (New) and the Geocoding service answer as if the key did not allow them
 async function refuseSearch(page: Page) {
   await page.route('https://places.googleapis.com/**', (route) => route.fulfill({ status: 403, contentType: 'application/json', body: '{"error":{"code":403,"status":"PERMISSION_DENIED"}}' }))
@@ -67,6 +73,7 @@ for (const item of MAPS) {
     if (item.account) await login(page, item.account)
     await item.open(page)
     const map = page.locator(item.map)
+    await scrollToMap(map, item)
     await expect(map.getByText('Report a map error')).toBeVisible({ timeout: 30_000 })
     await expect(map.locator(item.search)).toBeVisible()
   })
@@ -78,6 +85,7 @@ for (const item of MAPS) {
     if (item.account) await login(page, item.account)
     await item.open(page)
     const map = page.locator(item.map)
+    await scrollToMap(map, item)
     await expect(map.getByText('Report a map error')).toBeVisible({ timeout: 30_000 })
     const search = map.locator(item.search)
     await search.fill('Heidelberg, Gauteng')

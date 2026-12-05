@@ -20,6 +20,7 @@ test('A verified Address shows its drawing read only, and a search moves the vie
   await login(page, staff)
   await page.goto(`/app/address/${encodeURIComponent(address)}`)
   const map = page.locator('[data-fieldname="custom_lawn_map"]')
+  await map.locator('.pm-map-box').scrollIntoViewIfNeeded({ timeout: 30_000 })
   await expect(map.locator('.pm-map').getByText('Report a map error')).toBeVisible({ timeout: 30_000 })
   await expect(map.getByText('Verified by staff. To change the drawing, untick')).toBeVisible()
   await expect(map.locator('[data-type="grass"] .pm-total')).toHaveText('120 m²')

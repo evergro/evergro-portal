@@ -14,7 +14,7 @@ const INSIDE_GRASS = { lat: -26.1001, lng: 28.0001 };
 function makeEditor(options: Partial<ConstructorParameters<typeof MeasureEditor>[2]> = {}) {
   const maps = createFakeMaps();
   let state: EditorState | null = null;
-  const editor = new MeasureEditor(maps, {} as HTMLElement, { centre: CENTRE, shapes: [], pin: CENTRE, isTapToAdd: true, onChange: (next) => (state = next), ...options });
+  const editor = new MeasureEditor(maps, document.createElement("div"), { centre: CENTRE, shapes: [], pin: CENTRE, isTapToAdd: true, onChange: (next) => (state = next), ...options });
   const map = (editor as any).map as FakeMap;
   return { editor, map, getState: () => state!, pin: () => (editor as any).pin as FakeMarker };
 }
@@ -280,8 +280,8 @@ describe("sizes and the cursor (spec 045)", () => {
 
   it("shows a crosshair cursor on a map a mouse draws on, and the hand elsewhere", () => {
     expect(makeEditor().map.options.draggableCursor).toBe("crosshair");
-    expect(makeEditor({ isReadOnly: true }).map.options.draggableCursor).toBeUndefined();
-    expect(makeEditor({ isTapToAdd: false }).map.options.draggableCursor).toBeUndefined();
+    expect(makeEditor({ isReadOnly: true }).map.options.draggableCursor).toBeNull();
+    expect(makeEditor({ isTapToAdd: false }).map.options.draggableCursor).toBeNull();
   });
 
   it("still names a zone on the zone map", () => {

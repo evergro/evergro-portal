@@ -1,5 +1,6 @@
 import { capZoom, createDot, createLabelClass, showPlaceOnMap, type DotKind } from "./overlays";
 import { OUTLINE_INK } from "./palette";
+import { borrowMap } from "./sharedMap";
 import { getCentre, type LatLngLiteral } from "./shapes";
 
 // The map of every zone and property (spec 051), the Map view of Route Zone in Desk. It only shows: nothing is drawn or saved.
@@ -36,6 +37,9 @@ export function getLegend(data: ZoneMapData): LegendEntry[] {
 export class ZoneOverview {
   private map: any;
   private overlays: any[] = [];
+  private listeners: any[] = [];
+  // True once another screen has taken the page's map
+  isReleased = false;
   private Label: any;
 
   constructor(
@@ -44,7 +48,10 @@ export class ZoneOverview {
     private onPick: (pick: MapPick) => void = () => {},
   ) {
     this.Label = createLabelClass(maps);
-    this.map = new maps.Map(element, { center: DEFAULT_CENTRE, zoom: 11, mapTypeId: "hybrid", tilt: 0, disableDefaultUI: true, zoomControl: true, gestureHandling: "greedy", clickableIcons: false });
+    this.map = borrowMap(maps, element, { center: DEFAULT_CENTRE, zoom: 11, mapTypeId: "hybrid", zoomControl: true }, () => {
+      this.destroy();
+      this.isReleased = true;
+    });
   }
 
   // Replaces what is on the map and leaves the camera where it is; `fit` moves it
@@ -62,11 +69,11 @@ export class ZoneOverview {
     const bounds = new this.maps.LatLngBounds();
     points.forEach(({ lat, lng }) => bounds.extend({ lat, lng }));
     this.map.fitBounds(bounds, 32);
-    capZoom(this.maps, this.map, MAXIMUM_ZOOM);
+    this.listeners.push(capZoom(this.maps, this.map, MAXIMUM_ZOOM));
   }
 
   showPlace(location: LatLngLiteral, viewport: any | null) {
-    showPlaceOnMap(this.maps, this.map, location, viewport, MAXIMUM_ZOOM);
+    this.listeners.push(showPlaceOnMap(this.maps, this.map, location, viewport, MAXIMUM_ZOOM));
   }
 
   // Moves to what a search found: a whole zone, or one dot with its streets around it
@@ -77,6 +84,8 @@ export class ZoneOverview {
 
   destroy() {
     this.clear();
+    this.listeners.forEach((listener) => listener?.remove());
+    this.listeners = [];
   }
 
   private clear() {

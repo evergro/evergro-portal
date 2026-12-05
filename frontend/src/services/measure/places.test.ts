@@ -12,7 +12,11 @@ function fakeMaps({ suggestions = vi.fn(), searchByText = vi.fn(), geocode = geo
   return { places: { AutocompleteSessionToken: vi.fn(), AutocompleteSuggestion: { fetchAutocompleteSuggestions: suggestions }, Place: { searchByText } }, Geocoder: geocode };
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  localStorage.clear();
+});
 
 describe("PlaceSearch", () => {
   it("suggests South African addresses from Places", async () => {
@@ -83,5 +87,48 @@ describe("PlaceSearch", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const place = { fetchFields: vi.fn().mockRejectedValue(new Error("PERMISSION_DENIED")) };
     expect(await new PlaceSearch(fakeMaps()).getAddress({ text: "14 Waterval", prediction: { toPlace: () => place } })).toBeNull();
+  });
+});
+
+describe("remembered places (spec 051)", () => {
+  const found = () => vi.fn().mockResolvedValue({ places: [{ location: location(-26.5, 28.3), viewport: null }] });
+  const suggestion = (fetchFields = vi.fn()) => ({ text: "1 Main Road", prediction: { placeId: "abc", toPlace: () => ({ fetchFields, location: location(-26, 28), viewport: null }) } });
+
+  it("answers the same search again without calling Google", async () => {
+    const searchByText = found();
+    await new PlaceSearch(fakeMaps({ searchByText })).findPlace("Sky City");
+    const again = fakeMaps({ searchByText: vi.fn() });
+    expect(await new PlaceSearch(again).findPlace("  sky   CITY ")).toEqual({ location: { lat: -26.5, lng: 28.3 }, viewport: null });
+    expect(again.places.Place.searchByText).not.toHaveBeenCalled();
+    expect(searchByText).toHaveBeenCalledOnce();
+  });
+
+  it("asks for a picked suggestion's details once", async () => {
+    const fetchFields = vi.fn();
+    const search = new PlaceSearch(fakeMaps());
+    await search.getPlace(suggestion(fetchFields));
+    expect(await search.getPlace(suggestion(fetchFields))).toEqual({ location: { lat: -26, lng: 28 }, viewport: null });
+    expect(fetchFields).toHaveBeenCalledOnce();
+  });
+
+  it("forgets after 30 days, and deletes what is older", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime("2027-01-01T00:00:00Z");
+    const searchByText = found();
+    await new PlaceSearch(fakeMaps({ searchByText })).findPlace("Sky City");
+    vi.setSystemTime("2027-01-30T23:00:00Z");
+    await new PlaceSearch(fakeMaps({ searchByText })).findPlace("Sky City");
+    expect(searchByText).toHaveBeenCalledOnce();
+    vi.setSystemTime("2027-01-31T00:00:00Z");
+    new PlaceSearch(fakeMaps());
+    expect(Object.keys(localStorage)).toEqual([]);
+  });
+
+  it("does not remember that nothing was found", async () => {
+    const searchByText = vi.fn().mockResolvedValue({ places: [] });
+    const search = new PlaceSearch(fakeMaps({ searchByText }));
+    await search.findPlace("Nowhere");
+    await search.findPlace("Nowhere");
+    expect(searchByText).toHaveBeenCalledTimes(2);
   });
 });

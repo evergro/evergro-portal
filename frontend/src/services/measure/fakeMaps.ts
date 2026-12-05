@@ -27,6 +27,9 @@ class FakePath extends Events {
   }
 }
 
+// Every map made, so a test can see there is one a page
+export const madeMaps: FakeMap[] = [];
+
 export class FakeMap extends Events {
   centre: LatLngLiteral;
   zoom = 20;
@@ -34,6 +37,12 @@ export class FakeMap extends Events {
   constructor(_element: unknown, public options: any) {
     super();
     this.centre = options.center;
+    madeMaps.push(this);
+  }
+  setOptions(options: any) {
+    Object.assign(this.options, options);
+    if (options.center) this.centre = options.center;
+    if (options.zoom) this.zoom = options.zoom;
   }
   getCenter() {
     return latLng(this.centre);

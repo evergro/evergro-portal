@@ -18,6 +18,7 @@ test('The zone map has a search that moves it, and the neighbouring zone shows f
   await login(page, staff)
   await page.goto('/app/route-zone/E2E map zone A')
   const map = page.locator('[data-fieldname="boundary_map"]')
+  await map.locator('.pm-map-box').scrollIntoViewIfNeeded({ timeout: 30_000 })
   await expect(map.locator('.pm-map').getByText('Report a map error')).toBeVisible({ timeout: 30_000 })
   const neighbour = map.locator('[data-measure-label]').filter({ hasText: 'E2E map zone B · Thursday' })
   await expect(neighbour).toHaveCount(1)

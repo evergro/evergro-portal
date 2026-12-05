@@ -43,6 +43,7 @@ test('route zone, address and subscription in Desk', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 })
   await login(page, staff)
   await page.goto('/app/route-zone/Demo%20Tuesday%20zone')
+  await page.locator('.pm-map-box').scrollIntoViewIfNeeded({ timeout: 30_000 })
   await page.locator('.pm-map').getByText('Report a map error').waitFor({ timeout: 30_000 })
   await shot(page, 'route-zone-desk')
   await page.goto('/app/address/E2E%20Schedule%20Customer-Billing')

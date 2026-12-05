@@ -7,4 +7,5 @@ export * from "./overview";
 export * from "./overviewDetails";
 export * from "./palette";
 export * from "./places";
+export * from "./sharedMap";
 export * from "./shapes";

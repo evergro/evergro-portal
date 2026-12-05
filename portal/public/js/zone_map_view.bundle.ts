@@ -1,12 +1,12 @@
 // The Map view of Route Zone in Desk (spec 051): every zone and property on one map, with a legend, a search and a card for
 // what was clicked.
 // route_zone_list.js puts it in place of Frappe's own Map view.
-import { DOT_INK, findInZoneMap, getCard, getLegend, loadGoogleMaps, mountDeskSearch, PlaceSearch, ZoneOverview, type MapPick, type ZoneMapData } from "../../../frontend/src/services/measure/index";
+import { DOT_INK, findInZoneMap, getCard, getLegend, loadGoogleMaps, loadWhenVisible, mountDeskSearch, PlaceSearch, ZoneOverview, type MapPick, type ZoneMapData } from "../../../frontend/src/services/measure/index";
 
 declare const frappe: any;
 declare const __: (text: string, values?: unknown[]) => string;
 
-type Screen = { wrapper: HTMLElement; overview: ZoneOverview; data: ZoneMapData };
+type Screen = { wrapper: HTMLElement; root: HTMLElement; overview: ZoneOverview; data: ZoneMapData };
 let current: Screen | null = null;
 
 function getKey(): Promise<string> {
@@ -17,12 +17,17 @@ function getData(): Promise<ZoneMapData> {
 	return frappe.call({ method: "portal.api.portal.get_zone_map", type: "GET" }).then((response: any) => response.message);
 }
 
+// A refresh of the screen that still holds the map redraws the data and keeps where the user had moved to
 async function mount(wrapper: HTMLElement) {
+	if (current && !current.overview.isReleased && wrapper.contains(current.root)) return redraw(current);
 	wrapper.innerHTML = template();
-	const [maps, data] = await Promise.all([loadGoogleMaps(getKey), getData()]);
+	const root = wrapper.firstElementChild as HTMLElement;
+	const loaded = await loadWhenVisible(root.querySelector(".pm-map-box") as HTMLElement, () => Promise.all([loadGoogleMaps(getKey), getData()]));
+	if (!loaded) return;
+	const [maps, data] = loaded;
 	current?.overview.destroy();
 	const overview = new ZoneOverview(maps, wrapper.querySelector(".zm-map") as HTMLElement, showCard);
-	current = { wrapper, overview, data };
+	current = { wrapper, root, overview, data };
 	show(data);
 	overview.fit(data);
 	mountSearch(maps);
@@ -73,6 +78,12 @@ function element(tag: string, className: string, text: string): HTMLElement {
 	node.className = className;
 	node.textContent = text;
 	return node;
+}
+
+// The map may have gone to another screen while the data was on its way
+async function redraw(screen: Screen) {
+	const data = await getData();
+	if (!screen.overview.isReleased) show(data);
 }
 
 function show(data: ZoneMapData) {

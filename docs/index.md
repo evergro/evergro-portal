@@ -40,6 +40,8 @@ The Evergro Portal is the customer app for Evergro Landscapers. Customers log in
 | [Add a service visit](guides/add-a-service-visit.md) | Staff, in Desk |
 | [Set up a new site with the setup guide](guides/set-up-a-new-site.md) | Staff, in Desk |
 | [Set up route zones and visits from subscriptions](guides/set-up-route-zones.md) | Staff, in Desk |
+| [See every zone and property on one map](guides/see-the-zone-map.md) | Staff, in Desk |
+| [Cap what Google Maps can cost](guides/cap-google-maps-spending.md) | The owner, in Google Cloud |
 | [Set up a property](guides/set-up-a-property.md) | Staff, in Desk |
 | [Quote from a verified property](guides/quote-from-a-verified-property.md) | Staff, in Desk |
 | [Follow up open quotes](guides/follow-up-open-quotes.md) | Staff, in Desk |
