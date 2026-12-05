@@ -27,6 +27,7 @@ SETTING_KINDS = {
 	"Referral Active": "referrals",
 	# Spec 049 Decision 7: visits are reminders, money and the account are payment receipts and reminders
 	"Quote Sent": "invoices",
+	"Pre-pay Lapsed": "invoices",
 	"Card Saved": "invoices",
 	"Payment Failed": "invoices",
 	"Invoice Overdue": "invoices",

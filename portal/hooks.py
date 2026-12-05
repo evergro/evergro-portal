@@ -167,6 +167,8 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Billing Day Changed",
 	"Card Expiring",
 	"Referral Reward",
+	# Spec 050
+	"Pre-pay Lapsed",
 ]
 notification_skip_email_types = CUSTOMER_NOTIFICATION_TYPES
 
@@ -249,7 +251,22 @@ fixtures = [
 	# The kinds of the portal's own notifications: the bell's list and the push read them (spec 044)
 	{"doctype": "Notification Type", "filters": [["name", "in", CUSTOMER_NOTIFICATION_TYPES]]},
 	# Customer emails on days 3, 7 and 14 of an Open quote (spec 020)
-	{"doctype": "Notification", "filters": [["name", "like", "Quote Follow-up Day%"]]},
+	# And the email when an unpaid Pre-pay order lost its discount (spec 050). One entry: a doctype has one fixture file
+	{
+		"doctype": "Notification",
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Quote Follow-up Day 1",
+					"Quote Follow-up Day 3",
+					"Quote Follow-up Day 7",
+					"Pre-pay Discount Lapsed",
+				],
+			]
+		],
+	},
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
 	{
 		"doctype": "Property Setter",

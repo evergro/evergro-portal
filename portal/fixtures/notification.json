@@ -67,5 +67,27 @@
   "is_standard": 0,
   "modified": "2026-12-02 20:00:00.000000",
   "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Pre-pay Discount Lapsed",
+  "enabled": 1,
+  "channel": "Email",
+  "document_type": "Sales Order",
+  "event": "Method",
+  "method": "portal_prepay_lapsed",
+  "condition": "doc.docstatus == 1",
+  "subject": "Your Pre-pay discount on quote {{ doc.get('items')[0].prevdoc_docname }} has lapsed",
+  "message_type": "HTML",
+  "message": "<p>Hi {{ doc.customer_name }},</p>\n<p>You chose to Pre-pay quote {{ doc.get('items')[0].prevdoc_docname }}, and we have not received the payment, so the Pre-pay discount has lapsed.</p>\n<p>You can still pay the full price of {{ doc.get_formatted('grand_total') }}.</p>\n<p><a href=\"{{ get_quote_link(doc.get('items')[0].prevdoc_docname) }}\">Pay the full price online</a>. It opens on your phone, no login needed.</p>\n<p>If you have already paid, please tell us and we will sort it out.</p>\n{% set company = frappe.db.get_value('Company', doc.company, ['company_name', 'phone_no', 'custom_whatsapp'], as_dict=True) %}\n<p>You can reply to this email{% if company.phone_no %}, call us on {{ company.phone_no }}{% endif %}{% if company.custom_whatsapp %} or WhatsApp us on {{ company.custom_whatsapp }}{% endif %}.</p>\n<p>{{ company.company_name }}</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "contact_email"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-06 08:00:00.000000",
+  "docstatus": 0
  }
 ]

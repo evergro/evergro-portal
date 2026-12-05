@@ -33,6 +33,9 @@ test('a guest adds an extra, sees Pre-pay and accepts to the checkout', async ({
   await expect(page.getByTestId('quote-total-mobile')).toHaveText(/^R6\s200,00$/)
   await page.getByTestId('quote-accept-open-mobile').click()
   await expect(page.getByTestId('quote-pay-prepay')).toContainText(/R5\s890,00/)
+  await expect(page.getByTestId('quote-prepay-warning')).toHaveText('The discount falls away if unpaid after 7 days.')
+  await expect(page.getByTestId('quote-name')).toHaveValue('E2E Quote Customer')
+  await page.getByTestId('quote-name').fill('')
   await page.getByTestId('quote-accept-button').click()
   await expect(page.getByTestId('quote-error')).toContainText('full name')
   await page.getByTestId('quote-name').fill('Thandi Mokoena')
@@ -44,6 +47,30 @@ test('a guest adds an extra, sees Pre-pay and accepts to the checkout', async ({
   await expect(page.getByTestId('quote-pay-deposit')).toBeVisible()
 })
 
+// The checkout is held back (204 keeps the browser on the page), as a person sees it after pressing Back from it
+async function expectAccepted(page: Page) {
+  await expect(page.getByTestId('quote-accepted')).toBeVisible()
+  await expect(page.getByTestId('quote-accepted-badge')).toBeVisible()
+  for (const id of ['quote-accept-open', 'quote-accept-open-mobile', 'quote-decline-open', 'quote-decline-open-mobile']) await expect(page.getByTestId(id)).toHaveCount(0)
+}
+
+for (const [door, width] of [['link', 414], ['link', 1280], ['portal', 414], ['portal', 1280]] as const) {
+  test(`right after accepting at ${width} px (${door}) the page is accepted, and stays so on a fresh load`, async ({ page }) => {
+    const { name, link } = seed()
+    await page.setViewportSize({ width, height: 896 })
+    if (door === 'portal') await logIn(page)
+    await page.route('**/paystack-checkout/**', (route) => route.fulfill({ status: 204 }))
+    await page.goto(door === 'portal' ? `/portal/quotes/${name}` : link)
+    await page.getByTestId(width < 768 ? 'quote-accept-open-mobile' : 'quote-accept-open').click()
+    await page.getByTestId('quote-name').fill('Thandi Mokoena')
+    await page.getByTestId('quote-accept-button').click()
+    await expectAccepted(page)
+    await page.reload()
+    await expectAccepted(page)
+    await expect(page.getByTestId('quote-pay-deposit')).toBeVisible()
+  })
+}
+
 test('a guest declines with a reason and reopens', async ({ page }) => {
   await page.goto(seed().link)
   await page.getByTestId('quote-decline-open-mobile').click()
@@ -53,6 +80,25 @@ test('a guest declines with a reason and reopens', async ({ page }) => {
   await expect(page.getByTestId('quote-declined')).toBeVisible()
   await page.getByTestId('quote-reopen').click()
   await expect(page.getByTestId('quote-accept-open-mobile')).toBeVisible()
+})
+
+test('after the Pre-pay discount lapsed, the expired link and the portal take the full price', async ({ page }) => {
+  const [name, link] = bench('seed_lapsed_quote').split('|')
+  for (const width of [414, 1280]) {
+    await page.setViewportSize({ width, height: 896 })
+    await page.goto(link)
+    await expect(page.getByTestId('quote-lapsed')).toBeVisible()
+    await expect(page.getByTestId('quote-pay-balance')).toContainText(/R6\s000,00/)
+    await expect(page.getByTestId('quote-accept-open')).toHaveCount(0)
+  }
+  await logIn(page)
+  await page.goto(`/portal/quotes/${name}`)
+  await page.getByTestId('quote-pay-balance').click()
+  await page.waitForURL(/\/paystack-checkout\//)
+  const checkout = page.url()
+  await page.goto(link)
+  await page.getByTestId('quote-pay-balance').click()
+  await page.waitForURL(checkout)
 })
 
 test('the customer opens it from Home inside the portal, and the X removes the card', async ({ page }) => {

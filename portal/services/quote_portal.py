@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, nowdate
 
-from portal.services import quote_accept, quote_decline, quote_link
+from portal.services import prepay_balance, quote_accept, quote_decline, quote_link
 
 DISMISSED = "portal_quote_card_{0}"
 
@@ -20,12 +20,18 @@ def get_owned_quotation(customer: str, name):
 
 
 def get_quote(customer: str, name) -> dict:
-	return quote_link.serialize_quote(get_owned_quotation(customer, name))
+	data = quote_link.serialize_quote(get_owned_quotation(customer, name))
+	# Inside the portal we know who is looking, who may not be the quote's contact
+	return {**data, "acceptName": frappe.utils.get_fullname(frappe.session.user)}
 
 
 def accept(customer: str, name, accepted_by, optional_lines, terms_version, payment) -> dict:
 	quotation = get_owned_quotation(customer, name)
 	return quote_accept.accept_quotation(quotation, accepted_by, optional_lines, terms_version, payment)
+
+
+def pay(customer: str, name) -> dict:
+	return prepay_balance.pay(get_owned_quotation(customer, name).name)
 
 
 def decline(customer: str, name, reason, note=None) -> dict:

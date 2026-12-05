@@ -427,6 +427,7 @@
     "date",
     "validTill",
     "customerName",
+    "acceptName",
     "property",
     "kind",
     "lines",
@@ -437,10 +438,12 @@
     "status",
     "canReopen",
     "depositUrl",
+    "lapsedBalance",
     "pdfUrl",
     "depositPercent",
     "prepayPercent",
-    "prepayMinimum"
+    "prepayMinimum",
+    "prepayUnpaidDays"
   ],
   "QuoteAcceptance": [
     "next",

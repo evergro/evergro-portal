@@ -26,10 +26,16 @@ A customer opens a quote from the email (no menu) or from a notification or Home
 | 9 | Home card (owner) | The newest open quote shows a card on Home. It goes when declined, accepted or expired, or when the customer presses its X (remembered per quote as a user default) |
 | 10 | Notification | **Quote sent** now opens `/portal/quotes/<name>`; the email keeps the guest link |
 | 11 | No Founder approval for now (owner, 2026-12-05: "only the Pre-pay discount") | Patch `switch_off_quote_approval`: `quote_approval_limit` 0 and the Workflow **Quotation approval** inactive; the field defaults to 0. Code and records stay. A new install marks patches done without running them, so it has no Workflow and no limit |
-| 12 | Unpaid Pre-pay loses the 5% (owner, 2026-12-05) | A daily job (`services/prepay_expiry.py`) cancels and amends the order once `prepay_unpaid_days` (7) have fully passed and nothing at all was paid. The amended order has the quote's own discount, if any. The customer is not emailed |
+| 12 | Unpaid Pre-pay loses the 5% (owner, 2026-12-05) | A daily job (`services/prepay_expiry.py`) cancels and amends the order once `prepay_unpaid_days` (7) have fully passed and nothing at all was paid. The amended order has the quote's own discount, if any. The customer is told once (Decision 19) |
 | 13 | How a Pre-pay order is known | `Sales Order.custom_prepay_accepted_on`, set at acceptance. Orders accepted before this change have none and are not touched |
-| 14 | Old payment link | The Payment Request is cancelled and its logs expired with `frappe_paystack`'s `retire_request`; no new link is made, so the quote page offers none |
-| 15 | No order email | `frappe_paystack` emails a link for a submitted order and has no per-document switch, so `get_email_kind` is patched to answer none while the amended order is submitted |
+| 14 | Old payment link | The Payment Request is cancelled and its logs expired with `frappe_paystack`'s `retire_request`. A new link is made only when the customer presses **Pay** (Decision 18) |
+| 15 | No order email (changed 2026-12-06) | The amended order is submitted with `frappe_paystack`'s per-document switch `doc.flags[SKIP_EMAIL_FLAG]`; a `frappe_paystack` without it stops the job with an error. Replaces the earlier patch of `get_email_kind` |
+| 16 | Accepted is final on the page (owner, 2026-12-06) | As soon as acceptance answers, the page shows **Accepted** (hero badge) without **Accept** or **Not for me**, before any reload. Cause: the page went to the checkout without fetching the quote again, so Back showed it open |
+| 17 | Your name is prefilled (owner, 2026-12-06) | The quote's `contact_display`, else the customer name; in the portal the logged-in person's name (assumption: the person logged in, even when not the quote's contact). Still editable and recorded as before |
+| 18 | The same link takes the full price (owner, 2026-12-06) | `/quote/<name>?key=` and `/portal/quotes/<name>` offer **Pay** for the amended order's whole outstanding amount. An expired share key opens the page only while that is unpaid; accept, decline and reopen stay refused. The order is known as lapsed when it has no `custom_prepay_accepted_on` but was amended from one that has it, so no new field. The link is made on the press (a POST), an open one is reused, an expired one is retired and remade |
+| 19 | The customer is told (owner, 2026-12-06) | Notification **Pre-pay Discount Lapsed** (email) and a **Pre-pay Lapsed** portal notification, once, in the same savepoint as the amendment |
+| 20 | The days are on the page (owner, 2026-12-06) | Under Pre-pay: "The discount falls away if unpaid after N days."; hidden when N is 0 |
+| 21 | Assumptions (agent, 2026-12-06, owner away) | The email obeys **Invoices and payments** like the other pay-link emails; it falls back to the Customer's email; it ships enabled and a migrate re-enables it; after payment an expired link is invalid again; no PDF link once the quote has expired and the discount lapsed; a Lead's quote notification, if the customer has a login, links to the guest link; a billed, **On Hold** or **Closed** order is not offered for payment |
 
 ## Doctypes
 
@@ -45,8 +51,10 @@ A customer opens a quote from the email (no menu) or from a notification or Home
 
 - Settings above; patch `add_quote_decline_and_prepay` (the reasons and the two defaults).
 - `Evergro Portal Settings.prepay_unpaid_days`, `Sales Order.custom_prepay_accepted_on`; patch `switch_off_quote_approval`.
-- Guest API: `get_shared_quote`, `accept_shared_quote(…, payment)`, `decline_shared_quote`, `reopen_shared_quote`.
-- Customer API: `get_quote`, `accept_quote`, `decline_quote`, `reopen_quote`, `dismiss_quote_card`. The customer comes from the session and must be the quote's party.
+- `Evergro Portal Settings.prepay_unpaid_days` is also sent to the page as `prepayUnpaidDays`.
+- Notification **Pre-pay Discount Lapsed** and Notification Type **Pre-pay Lapsed** (fixtures).
+- Guest API: `pay_shared_quote`, `get_shared_quote`, `accept_shared_quote(…, payment)`, `decline_shared_quote`, `reopen_shared_quote`.
+- Customer API: `pay_quote`, `get_quote`, `accept_quote`, `decline_quote`, `reopen_quote`, `dismiss_quote_card`. The customer comes from the session and must be the quote's party.
 
 ## Phases
 
@@ -83,3 +91,5 @@ Counter offers; an **Account** > **Quotes** list; discussing a quote on the page
 - 2026-12-05: Spec written from the owner's answers of 2026-12-05.
 - 2026-12-05: Phases 1 to 3 built. Changes from the plan: the page takes the total from the required lines plus the added extras; Home's card shows the same figure, not `grand_total`, which counts optional lines. The mockup's camera icon is the eye. Tests: `test_quote_page` (9), `test_quote_link`, Vitest, `quote-link.spec.ts` (4). Checked at 390 and 1280 px in Chromium, not WebKit. Note: the approval limit and the Pre-pay minimum are both R5,000, so every quote that offers Pre-pay needs Founder approval first.
 - 2026-12-05: Follow-ups (Decisions 11 to 15): Founder approval off, unpaid Pre-pay loses the discount. The earlier note that every Pre-pay quote needs approval no longer applies. Tests: `test_prepay_expiry` (7), `test_quote_approval` (5), `test_quote_page` (9), `test_quote_link` (8); full backend suite 939 tests, 1 error (`test_download_returns_the_invoice_pdf`, wkhtmltopdf), 1 skipped. The Paystack side is tested with `paystack_transaction` mocked, not against Paystack.
+- 2026-12-06: Decisions 16 and 17. `quote-link.spec.ts` accepts at 414 and 1280 px at both addresses with the checkout held back; it fails without the fix. Assumption: a monthly plan needs no change of its own, as the same acceptance answer drives the page. Dev quotes of the owner were not accepted.
+- 2026-12-06: Decisions 18 to 21 built (`services/prepay_balance.py`). Tests: `test_prepay_expiry` (15), `test_quote_page` (10), `test_quote_link` (8), Vitest, `quote-link.spec.ts` (9). Checked at 414 and 1280 px in Chromium; WebKit does not start on this server (missing system libraries). The Paystack side is mocked in backend tests.

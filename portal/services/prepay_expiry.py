@@ -1,10 +1,7 @@
 """A Pre-pay order that is still completely unpaid loses its discount (spec 050).
 
-A daily job cancels the order and amends it at the quote's price, as staff would with **Amend**. The customer is not
-emailed. Any sign of money, or of work already billed or delivered, leaves the order alone."""
-
-from contextlib import contextmanager
-from unittest.mock import patch
+A daily job cancels the order and amends it at the quote's price, as staff would with **Amend**, and tells the customer
+once, with the quote's link, where the full price can be paid (`prepay_balance`). Any sign of money, or of work already billed or delivered, leaves the order alone."""
 
 import frappe
 from frappe import _
@@ -12,6 +9,7 @@ from frappe.utils import add_days, cint, flt, nowdate
 from frappe_paystack.utils import customer_emails
 from frappe_paystack.utils.attempts import RETRYABLE_STATUSES, last_transaction, retire_request
 
+from portal.services import billing_events
 from portal.services.area_pricing import SETTINGS
 
 ORDER = "Sales Order"
@@ -24,6 +22,8 @@ UNPAID_REQUEST_STATUS = "Requested"
 
 def remove_unpaid_discounts() -> None:
 	"""Daily. One failure is logged and the others go on; an amended order is never picked up again."""
+	# Before any order is touched, so a frappe_paystack without the switch stops the whole job
+	get_skip_email_flag()
 	for name in get_expired_orders():
 		frappe.db.savepoint("prepay_expiry")
 		try:
@@ -55,6 +55,7 @@ def get_expired_orders() -> list[str]:
 
 def remove_discount(name: str) -> str | None:
 	"""The amended order's name, or None when the order is left alone."""
+	get_skip_email_flag()
 	# Locks the order, so a payment cannot be booked against it while it is replaced
 	frappe.db.get_value(ORDER, name, "name", for_update=True)
 	order = frappe.get_doc(ORDER, name)
@@ -67,7 +68,8 @@ def remove_discount(name: str) -> str | None:
 	# Cancelling set the quote Open; unticked extras would now leave it Partially Ordered
 	for quote, status in statuses.items():
 		frappe.db.set_value("Quotation", quote, "status", status)
-	add_comments(order, amended, quotations)
+	is_emailed = tell_customer(amended, quotations)
+	add_comments(order, amended, quotations, is_emailed)
 	return amended.name
 
 
@@ -168,24 +170,40 @@ def make_amended_order(order):
 	# Rebuilt from the full total
 	amended.set("payment_schedule", [])
 	amended.flags.ignore_permissions = True
-	with without_order_email():
-		amended.insert()
-		amended.submit()
+	amended.flags[get_skip_email_flag()] = True
+	amended.insert()
+	amended.submit()
 	return amended
 
 
-@contextmanager
-def without_order_email():
-	"""frappe_paystack emails a payment link for a submitted order and has no switch for one document (spec 050)."""
-	with patch.object(customer_emails, "get_email_kind", return_value=None):
-		yield
+def get_skip_email_flag() -> str:
+	"""frappe_paystack's switch that submits an order without its payment link email (spec 050)."""
+	flag = getattr(customer_emails, "SKIP_EMAIL_FLAG", None)
+	if not flag:
+		frappe.throw(
+			_("Update frappe_paystack: it cannot skip the order email (SKIP_EMAIL_FLAG is missing).")
+		)
+	return flag
 
 
-def add_comments(order, amended, quotations: set) -> None:
+def tell_customer(amended, quotations: set) -> bool:
+	"""One message for one amendment, in the same savepoint: a failed run leaves neither."""
+	name = next(iter(sorted(quotations)), None)
+	return bool(name) and billing_events.send_prepay_lapsed(amended, frappe.get_doc("Quotation", name))
+
+
+def add_comments(order, amended, quotations: set, is_emailed: bool) -> None:
 	text = _(
 		"The Pre-pay order {0} was still unpaid, so its discount was removed. It is cancelled and replaced by {1} "
-		"at {2}. The customer was not emailed."
+		"at {2}."
 	).format(order.name, amended.name, frappe.format_value(amended.grand_total, {"fieldtype": "Currency"}))
+	text += " " + (
+		_("The customer was emailed the quote link to pay the full price.")
+		if is_emailed
+		else _(
+			"The customer was not emailed (no email address, or emails switched off): please contact them."
+		)
+	)
 	amended.add_comment("Comment", text)
 	for quote in quotations:
 		frappe.get_doc("Quotation", quote).add_comment("Comment", text)

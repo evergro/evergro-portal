@@ -31,6 +31,7 @@ OWNERSHIP_TESTED = {
 	# test_quote_page.TestPortalQuote.test_another_customer_is_refused_every_action (spec 050)
 	"get_quote",
 	"accept_quote",
+	"pay_quote",
 	"decline_quote",
 	"reopen_quote",
 	"dismiss_quote_card",

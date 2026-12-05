@@ -7,6 +7,7 @@ from portal.services import (
 	offer_quote,
 	offer_sign_up,
 	offers,
+	prepay_balance,
 	property_location,
 	quote_accept,
 	quote_decline,
@@ -140,6 +141,12 @@ def accept_shared_quote(
 ):
 	lines = frappe.parse_json(optional_lines) or []
 	return quote_accept.accept(name, key, accepted_by, lines, terms_version, payment)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=10, seconds=300)
+def pay_shared_quote(name: str, key: str):
+	return prepay_balance.pay(quote_link.get_valid_quotation(name, key).name)
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])

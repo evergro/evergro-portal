@@ -555,6 +555,8 @@ export interface SharedQuote {
   date: string;
   validTill: string | null;
   customerName: string;
+  // Who is expected to accept: fills "Your name" in the sheet, still editable
+  acceptName: string;
   property: string | null;
   // A plan quote starts a subscription; a once-off quote takes a deposit or Pre-pay (spec 050)
   kind: "plan" | "once";
@@ -567,10 +569,14 @@ export interface SharedQuote {
   status: "open" | "accepted" | "declined" | "closed";
   canReopen: boolean;
   depositUrl: string | null;
-  pdfUrl: string;
+  // The Pre-pay discount lapsed unpaid: the full price still to pay
+  lapsedBalance: number | null;
+  pdfUrl: string | null;
   depositPercent: number;
   prepayPercent: number;
   prepayMinimum: number;
+  // Days a Pre-pay order may stay unpaid before the discount falls away; 0 never
+  prepayUnpaidDays: number;
 }
 
 export interface QuoteAcceptance {

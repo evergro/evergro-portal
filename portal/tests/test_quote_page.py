@@ -79,12 +79,29 @@ class TestPortalQuote(QuotePageCase):
 		for call in (
 			lambda: quote_portal.get_quote(self.other, quotation.name),
 			lambda: quote_portal.accept(self.other, quotation.name, "X", [], None, "deposit"),
+			lambda: quote_portal.pay(self.other, quotation.name),
 			lambda: quote_portal.decline(self.other, quotation.name, "Too expensive"),
 			lambda: quote_portal.reopen(self.other, quotation.name),
 			lambda: quote_portal.dismiss_card(self.other, quotation.name),
 		):
 			with self.assertRaises(frappe.PermissionError):
 				call()
+
+
+class TestAcceptName(QuotePageCase):
+	def test_the_guest_gets_the_contact_and_the_portal_the_person_logged_in(self):
+		quotation = self.make_quote()
+		quotation.db_set("contact_display", "Sipho Contact", update_modified=False)
+		key = quote_link.get_share_key(quotation)
+		self.assertEqual(quote_link.get_shared_quote(quotation.name, key)["acceptName"], "Sipho Contact")
+		self.assertEqual(
+			quote_portal.get_quote(self.customer, quotation.name)["acceptName"],
+			frappe.utils.get_fullname(EMAIL),
+		)
+		quotation.db_set("contact_display", "", update_modified=False)
+		self.assertEqual(
+			quote_link.get_shared_quote(quotation.name, key)["acceptName"], "Quote Page Customer"
+		)
 
 
 class TestDecline(QuotePageCase):

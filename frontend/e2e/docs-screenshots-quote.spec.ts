@@ -38,4 +38,8 @@ test('the quotation page on a phone and a laptop', async ({ page }) => {
   await page.goto(`/portal/quotes/${name}`)
   await page.getByTestId('quote-lines').waitFor()
   await shot('quote-portal-laptop')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(bench('seed_lapsed_quote').split('|')[1])
+  await page.getByTestId('quote-pay-balance').waitFor()
+  await shot('quote-lapsed-phone')
 })

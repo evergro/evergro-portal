@@ -16,6 +16,7 @@ export function useQuote(name: string, key: string | null) {
   return {
     quote,
     accept: post<QuoteAcceptance>("accept_quote", "accept_shared_quote"),
+    pay: post<{ url: string }>("pay_quote", "pay_shared_quote"),
     decline: post<SharedQuote>("decline_quote", "decline_shared_quote"),
     reopen: post<SharedQuote>("reopen_quote", "reopen_shared_quote"),
   };

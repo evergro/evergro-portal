@@ -1,7 +1,9 @@
 """The quote link page: a guest opens a submitted quote with Frappe's Document Share Key (spec 035).
 
 The key is valid until the quote's valid-till date and is checked on every request. A wrong, missing or expired key,
-or a quote that is not submitted, gives the same answer, so the link cannot be probed."""
+or a quote that is not submitted, gives the same answer, so the link cannot be probed. An expired key still opens a quote
+whose Pre-pay discount lapsed while the full price is unpaid (spec 050); such a quote is accepted, so only paying is
+left."""
 
 from urllib.parse import urlencode
 
@@ -9,7 +11,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, get_url, getdate, strip_html
 
-from portal.services import offer_subscription, offers, pricing, quote_pricing
+from portal.services import offer_subscription, offers, prepay_balance, pricing, quote_pricing
 
 SHARE_KEY = "Document Share Key"
 QUOTE_PATH = "/quote"
@@ -49,7 +51,9 @@ def get_valid_quotation(name, key):
 		{"reference_doctype": "Quotation", "reference_docname": name, "key": key},
 		"expires_on",
 	)
-	if not expires_on or getdate(expires_on) < getdate():
+	if not expires_on:
+		raise_invalid()
+	if getdate(expires_on) < getdate() and not prepay_balance.get_lapsed_order(name):
 		raise_invalid()
 	quotation = frappe.get_doc("Quotation", name)
 	if quotation.docstatus != 1:
@@ -69,11 +73,13 @@ def serialize_quote(quotation) -> dict:
 	"""The page's payload, for the guest link and for the customer inside the portal (spec 050)."""
 	status = get_status(quotation)
 	is_plan = any(offer_subscription.is_package(row.item_code) for row in quotation.items)
+	balance = prepay_balance.get_balance(quotation.name) if status == "accepted" else None
 	return {
 		"name": quotation.name,
 		"date": str(quotation.transaction_date),
 		"validTill": str(quotation.valid_till) if quotation.valid_till else None,
 		"customerName": quotation.customer_name or quotation.party_name,
+		"acceptName": get_contact_name(quotation),
 		"property": get_property_line(quotation.shipping_address_name),
 		"kind": "plan" if is_plan else "once",
 		"lines": [serialize_line(row, is_plan) for row in quotation.items],
@@ -83,10 +89,18 @@ def serialize_quote(quotation) -> dict:
 		"termsVersion": offers.get_terms_version(quotation.terms),
 		"status": status,
 		"canReopen": status == "declined" and not is_expired(quotation),
-		"depositUrl": get_open_deposit_url(quotation.name) if status == "accepted" else None,
-		"pdfUrl": get_pdf_url(quotation),
+		"depositUrl": get_open_deposit_url(quotation.name)
+		if status == "accepted" and balance is None
+		else None,
+		"lapsedBalance": balance,
+		# The PDF is opened with the share key, which has run out once the quote has
+		"pdfUrl": None if balance is not None and is_expired(quotation) else get_pdf_url(quotation),
 		**quote_pricing.get_payment_terms(),
 	}
+
+
+def get_contact_name(quotation) -> str:
+	return (quotation.contact_display or "").strip() or quotation.customer_name or quotation.party_name
 
 
 def get_status(quotation) -> str:
