@@ -113,12 +113,17 @@ class TestChoices(PaymentCase):
 		working, year = answer["yearWorking"], answer["byId"]["year"]["amountNow"]
 		self.assertTrue(working["isFreeCut"])
 		self.assertEqual(working["total"], flt(12 * answer["perMonth"], 2))
-		self.assertAlmostEqual(
-			working["total"] - working["annualDiscount"] - working["offerDiscount"], year, delta=0.5
+		self.assertEqual(
+			flt(
+				working["total"] - working["annualDiscount"] - working["offerDiscount"] + working["rounding"],
+				2,
+			),
+			year,
 		)
+		self.assertLessEqual(abs(working["rounding"]), 0.5)
 		self.assertEqual(answer["firstCutFree"], working["offerDiscount"])
 		self.assertAlmostEqual(
-			answer["byId"]["month"]["amountNow"], answer["perMonth"] - answer["firstCutFree"], delta=0.01
+			answer["byId"]["month"]["amountNow"], answer["perMonth"] - answer["firstCutFree"], delta=0.5
 		)
 
 	def test_another_first_month_discount_is_not_called_a_free_cut(self):

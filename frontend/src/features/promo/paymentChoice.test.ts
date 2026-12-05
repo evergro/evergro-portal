@@ -6,7 +6,7 @@ import { formatLaterDate, getChoiceText, getPaidLines, getYearWorking } from "./
 const choices: PaymentChoices = {
   perMonth: 1928.4,
   firstCutFree: 0,
-  yearWorking: { months: 12, perMonth: 1928.4, total: 23140.8, annualDiscount: 2314.08, offerDiscount: 482.1, isFreeCut: false, amount: 20344.62 },
+  yearWorking: { months: 12, perMonth: 1928.4, total: 23140.8, annualDiscount: 2314.08, offerDiscount: 482.1, isFreeCut: false, rounding: 0, amount: 20344.62 },
   onceOffTotal: 0,
   annualPercent: 10,
   choices: [
@@ -46,7 +46,7 @@ describe("payment choices", () => {
   });
 
   it("shows the year's working with the invoice's numbers (spec 048)", () => {
-    const working = { months: 12, perMonth: 740, total: 8880, annualDiscount: 888, offerDiscount: 140, isFreeCut: true, amount: 7852 };
+    const working = { months: 12, perMonth: 740, total: 8880, annualDiscount: 888, offerDiscount: 140, isFreeCut: true, rounding: 0, amount: 7852 };
     expect(getYearWorking(working, 10, 7852)).toEqual([
       { label: "12 × R740", amount: `${formatRand(8880)}` },
       { label: "Less 10%", amount: "−R888" },
@@ -55,6 +55,8 @@ describe("payment choices", () => {
     ]);
     expect(getYearWorking({ ...working, isFreeCut: false }, 10, 7852)[2].label).toBe("Less this offer's discount");
     expect(getYearWorking({ ...working, offerDiscount: 0 }, 10, 7992)).toHaveLength(3);
+    // The invoice rounds to the rand, so the lines still add up to what is paid
+    expect(getYearWorking({ ...working, offerDiscount: 140.32, rounding: 0.32 }, 10, 7852)[3]).toEqual({ label: "Rounded to the rand", amount: "+R0,32" });
   });
 
   it("says nothing of a discount when the first month costs the full price", () => {

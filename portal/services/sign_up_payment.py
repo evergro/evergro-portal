@@ -35,8 +35,10 @@ def get_year_working(lines: list[dict], once_off: list[str], percents: dict, mon
 		(line["item_code"], line["rate"], line["qty"]) for line in lines if line["item_code"] not in once_off
 	]
 	parts = first_invoice_discount.get_year_parts(rows, percents, months)
-	amount = get_rounded(parts["total"] - parts["annualDiscount"] - parts["offerDiscount"])
-	return {"months": months, **parts, "amount": amount}
+	exact = flt(parts["total"] - parts["annualDiscount"] - parts["offerDiscount"], 2)
+	amount = get_rounded(exact)
+	# The invoice's own rounding adjustment, so the lines on the screen add up to what is paid
+	return {"months": months, **parts, "rounding": flt(amount - exact, 2), "amount": amount}
 
 
 def get_invoice_total(lines: list[dict], once_off: list[str], percents: dict, months: int) -> float:
@@ -77,7 +79,8 @@ def get_choices(lines: list[dict], once_off: list[str], percents: dict, is_free_
 	card_check = get_card_check_amount()
 	return {
 		"perMonth": per_month,
-		"firstCutFree": max(0, flt(per_month - month, 2)) if is_free_cut else 0,
+		# The same rand the year's working takes off; the month's invoice then rounds its total to the rand
+		"firstCutFree": working["offerDiscount"] if is_free_cut else 0,
 		"yearWorking": {**working, "perMonth": per_month, "isFreeCut": is_free_cut},
 		"onceOffTotal": flt(
 			sum(line["qty"] * line["rate"] for line in lines if line["item_code"] in once_off), 2

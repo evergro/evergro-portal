@@ -43,6 +43,7 @@ export function getYearWorking(working: YearWorking | undefined, annualPercent: 
   const lines: WorkingLine[] = [{ label: `${working.months} × ${formatRand(working.perMonth)}`, amount: formatRand(working.total) }];
   if (working.annualDiscount > 0) lines.push({ label: `Less ${annualPercent}%`, amount: `−${formatRand(working.annualDiscount)}` });
   if (working.offerDiscount > 0) lines.push({ label: working.isFreeCut ? "Less your free 1st cut" : "Less this offer's discount", amount: `−${formatRand(working.offerDiscount)}` });
+  if (Math.abs(working.rounding) >= 0.01) lines.push({ label: "Rounded to the rand", amount: `${working.rounding > 0 ? "+" : "−"}${formatRand(Math.abs(working.rounding))}` });
   lines.push({ label: "You pay now", amount: formatRand(amountNow), isTotal: true });
   return lines;
 }

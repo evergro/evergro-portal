@@ -501,6 +501,8 @@ export interface YearWorking {
   // The offer's first-month discount, the free first cut when isFreeCut
   offerDiscount: number;
   isFreeCut: boolean;
+  // The invoice rounds its total to the rand; this is that adjustment
+  rounding: number;
   amount: number;
 }
 

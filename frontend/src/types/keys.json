@@ -454,6 +454,7 @@
     "annualDiscount",
     "offerDiscount",
     "isFreeCut",
+    "rounding",
     "amount"
   ]
 }
