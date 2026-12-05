@@ -15,6 +15,6 @@ export const MEASURE_INK = { label: "#073b24", highlight: "#e5d403", vertex: "#f
 // Other zones on the zone map: faint white, so they read on a satellite photo without looking like the zone being drawn
 export const OUTLINE_INK = { stroke: "#ffffff", strokeOpacity: 0.7, fill: "#ffffff", fillOpacity: 0.12 };
 
-// Pins on the zone map (spec 034): the zone's served properties in brand dark green (it reads on the zone's green fill), waitlisted leads in brand yellow,
-// both with a white ring so they read on a satellite photo
-export const DOT_INK = { property: "#073b24", waiting: "#e5d403", ring: "#ffffff" };
+// Pins on the zone maps (spec 034, 051): properties in a zone in brand dark green (it reads on the zone's green fill), properties
+// with no zone in red, waitlisted leads in brand yellow, all with a white ring so they read on a satellite photo
+export const DOT_INK = { property: "#073b24", unzoned: "#d92d20", waiting: "#e5d403", ring: "#ffffff" };

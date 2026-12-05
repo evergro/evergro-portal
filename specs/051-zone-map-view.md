@@ -77,3 +77,4 @@ Capacity per zone; editing zones on the list map; clustering; a server side geoc
 ## Progress
 
 - 2026-12-05: Spec written from the owner's answers of 2026-12-05.
+- 2026-12-05: Phase 1 built. `portal/services/zone_map.py` (`get_zone_map`), `ZoneOverview` in `frontend/src/services/measure/overview.ts`, `route_zone_list.js` replaces `setup_view` and `refresh` of `frappe.views.MapView` for Route Zone only. Zone counts: properties by their Route Zone field, waiting people by pin inside the area. Disabled addresses are left out; an Address of both a customer and a waitlisted lead shows as the customer's. The map is `hybrid` (satellite with place names) so suburbs are readable when zoomed out. Checked: backend tests on `test-portal.local`, `zone-map-view` e2e on `evergro.local`.

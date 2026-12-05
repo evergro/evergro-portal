@@ -25,6 +25,7 @@ from portal.services import (
 	support,
 	visit_changes,
 	visits,
+	zone_map,
 	zone_properties,
 )
 from portal.services.customer import (
@@ -383,6 +384,12 @@ def get_route_zone_outlines() -> list[dict]:
 def get_route_zone_pins(zone: str) -> dict:
 	# Staff on the Route Zone form (spec 034); a customer is refused by the role check
 	return zone_properties.get_pins(zone)
+
+
+@frappe.whitelist(methods=["GET"])
+def get_zone_map() -> dict:
+	# The Map view of Route Zone in Desk (spec 051); a customer is refused by the role check
+	return zone_map.get_zone_map()
 
 
 @frappe.whitelist(methods=["POST"])

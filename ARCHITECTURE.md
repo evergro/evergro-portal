@@ -393,7 +393,8 @@ portal/
 │   │   ├── shell.spec.ts
 │   │   ├── support.spec.ts
 │   │   ├── visit-changes.spec.ts
-│   │   └── walkthrough.spec.ts
+│   │   ├── walkthrough.spec.ts
+│   │   └── zone-map-view.spec.ts
 │   ├── public/
 │   │   ├── icons/
 │   │   │   ├── apple-touch-icon.png
@@ -639,7 +640,8 @@ portal/
 │   │       ├── lawn_measure.bundle.ts
 │   │       ├── quotation.js
 │   │       ├── route_zone_map.bundle.ts
-│   │       └── subscription.js
+│   │       ├── subscription.js
+│   │       └── zone_map_view.bundle.ts
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── area_pricing.py
@@ -709,6 +711,7 @@ portal/
 │   │   ├── visits.py
 │   │   ├── waitlist.py
 │   │   ├── zone_change.py
+│   │   ├── zone_map.py
 │   │   └── zone_properties.py
 │   ├── templates/
 │   │   ├── emails/
@@ -802,6 +805,7 @@ portal/
 │   │   ├── test_waitlist_report.py
 │   │   ├── test_walkthrough_seed.py
 │   │   ├── test_zone_change.py
+│   │   ├── test_zone_map.py
 │   │   ├── utils.py
 │   │   ├── visit_utils.py
 │   │   └── walkthrough_seed.py

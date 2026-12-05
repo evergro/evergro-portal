@@ -20,8 +20,8 @@ def assert_staff() -> None:
 		raise frappe.PermissionError(_("Only staff can see the properties of a zone."))
 
 
-def get_property_rows(zone: str | None = None) -> list[dict]:
-	"""One row per Address with a running subscription, the first subscription when it has several."""
+def get_running_subscriptions() -> dict:
+	"""Address name to its running subscription, the oldest one when it has several."""
 	subscriptions = frappe.get_all(
 		"Subscription",
 		filters={"status": ["in", RUNNING_STATUSES], "custom_service_address": ["is", "set"]},
@@ -31,6 +31,12 @@ def get_property_rows(zone: str | None = None) -> list[dict]:
 	rows = {}
 	for subscription in subscriptions:
 		rows.setdefault(subscription.address, subscription)
+	return rows
+
+
+def get_property_rows(zone: str | None = None) -> list[dict]:
+	"""One row per Address with a running subscription, the first subscription when it has several."""
+	rows = get_running_subscriptions()
 	addresses = {
 		row.name: row
 		for row in frappe.get_all(

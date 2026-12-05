@@ -2,6 +2,8 @@ export * from "./address";
 export * from "./deskSearch";
 export * from "./editor";
 export * from "./loader";
+export * from "./overlays";
+export * from "./overview";
 export * from "./palette";
 export * from "./places";
 export * from "./shapes";

@@ -28,3 +28,9 @@
 .pm-shapes:empty { display: none; }
 .pm-shape { display: inline-flex; align-items: center; gap: var(--padding-xs); padding: 2px var(--padding-sm); border: 1px solid var(--border-color); border-radius: 999px; background: var(--card-bg); color: var(--text-color); font-size: var(--text-sm); }
 .pm-shape.pm-active { box-shadow: 0 0 0 2px var(--text-color) inset; }
+/* The Map view of Route Zone (spec 051) */
+.zm-root { padding: var(--padding-sm); }
+.zm-map { height: calc(100vh - 200px); min-height: 360px; width: 100%; border-radius: var(--border-radius-md); background: var(--subtle-fg); }
+.zm-legend { display: flex; flex-wrap: wrap; gap: var(--padding-md); }
+.zm-legend-entry { display: inline-flex; align-items: center; gap: var(--padding-xs); }
+.zm-dot { width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--border-color); }
