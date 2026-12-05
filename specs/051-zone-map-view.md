@@ -1,0 +1,79 @@
+# Map view of Route Zones in Desk, and Google Maps savings
+
+Date: 2026-12-05
+Status: **In progress.**
+
+## Problem
+
+Staff can see only one zone at a time, on its form, so they cannot see which areas we cover, which properties have no zone or where people are waiting. Every map open and address search is also a new paid Google request.
+
+## Goal
+
+Staff choose **Map** in the Route Zone list's view switcher and see every zone and property on one map, search it, and click a zone or dot for details and links. The same work costs fewer Google requests.
+
+## Decisions
+
+| # | Decision | Choice |
+| :--- | :--- | :--- |
+| 1 | Where (owner) | The **Map** entry of the list view switcher on Route Zone, at `/app/route-zone/view/map`. The map only, inside Desk, zoomed out to show all zones |
+| 2 | Which dots (owner) | Every customer Address with a pin, with or without a running subscription. Green = has a Route Zone, red = none, yellow = Address of a waitlisted CRM Lead |
+| 3 | Search (owner) | Our zones, customers and addresses first (filtered in the browser, free), then Google address search |
+| 4 | Click | A card on the map. Zone: name, weekday, crew, active, number of properties and waiting, link to the zone. Property: customer, address, zone, running subscription, links. Waiting: lead, address, link |
+| 5 | Who sees it | The staff roles of spec 034 (Sales User, Sales Manager, System Manager) with read on Route Zone. Others are refused |
+| 6 | Capacity | Not shown (not asked for) |
+| 7 | One map (owner) | A page creates one Google map and reuses it when a screen opens again, in the Desk views and the measuring screens |
+| 8 | Load when visible (owner) | Google Maps loads only when the map's box is on screen |
+| 9 | Remembered lookups (owner) | Found places and their coordinates are kept in the browser's `localStorage` for 30 days, no longer (Google's terms). Suggestion lists are not stored. Per browser, not shared: a shared server cache would let a guest write what others read (assumed) |
+| 10 | Never stored (owner) | Map images and tiles |
+| 11 | Spending cap (owner) | The owner sets daily quota caps in Google Cloud; the steps are in the docs |
+
+## Doctypes
+
+| Doctype | Standard or ours | What it does in this feature | New field or record, and why no standard one works |
+| :--- | :--- | :--- | :--- |
+| `Route Zone` | Ours | The outlines and the list view | None |
+| `Address` | Standard | The property and its pin | None |
+| `Customer`, `Subscription` | Standard | The card's details | None |
+| `CRM Lead` | Standard (CRM) | Waitlisted people | None |
+
+Frappe's own Map view is Leaflet with one point per record of the listed doctype; it cannot draw our zones with other doctypes' points, so Route Zone replaces its body and keeps its menu entry and route.
+
+## Data
+
+No new fields, settings or patches. One staff API, `get_zone_map`: zones (name, weekday, crew, active, boundary), properties and waiting people with a pin.
+
+## Phases
+
+### Phase 1: the map with zones and dots
+
+- Build: the Map menu entry, `get_zone_map`, zones and coloured dots fitted to the view, a legend with counts.
+- Check automatically: backend tests for the payload, the colours' data and refusal of a customer; Playwright opens the view from the switcher.
+- Check by hand: `/app/route-zone` > Map on `evergro.local`.
+
+### Phase 2: cards and search
+
+- Build: Decisions 3 and 4.
+- Check automatically: Vitest for the local search; Playwright clicks a result and sees its card.
+- Check by hand: search a zone, a customer and a suburb; click a zone and a dot.
+
+### Phase 3: savings and docs
+
+- Build: Decisions 7 to 11, guide, screenshots.
+- Check automatically: Vitest for the 30 day expiry, a cache hit that calls no Google service, and one map instance across two mounts.
+- Check by hand: open a zone form twice and search the same place twice; the browser's network tab shows no second lookup.
+
+## Tests
+
+As in the phases. Existing map tests (`route-zone-map`, `route-zone-pins`, `maps-have-search`, the measure unit tests) keep passing.
+
+## Out of scope
+
+Capacity per zone; editing zones on the list map; clustering; a server side geocode cache; changes to how zones are assigned.
+
+## Open questions
+
+1. (assumed) Decision 9: remembered per browser.
+
+## Progress
+
+- 2026-12-05: Spec written from the owner's answers of 2026-12-05.
