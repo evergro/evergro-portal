@@ -74,6 +74,7 @@ def serialize_quote(quotation) -> dict:
 		"date": str(quotation.transaction_date),
 		"validTill": str(quotation.valid_till) if quotation.valid_till else None,
 		"customerName": quotation.customer_name or quotation.party_name,
+		"acceptName": get_contact_name(quotation),
 		"property": get_property_line(quotation.shipping_address_name),
 		"kind": "plan" if is_plan else "once",
 		"lines": [serialize_line(row, is_plan) for row in quotation.items],
@@ -87,6 +88,10 @@ def serialize_quote(quotation) -> dict:
 		"pdfUrl": get_pdf_url(quotation),
 		**quote_pricing.get_payment_terms(),
 	}
+
+
+def get_contact_name(quotation) -> str:
+	return (quotation.contact_display or "").strip() or quotation.customer_name or quotation.party_name
 
 
 def get_status(quotation) -> str:

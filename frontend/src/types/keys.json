@@ -427,6 +427,7 @@
     "date",
     "validTill",
     "customerName",
+    "acceptName",
     "property",
     "kind",
     "lines",

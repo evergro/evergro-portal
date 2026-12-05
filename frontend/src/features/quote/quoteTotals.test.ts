@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SharedQuoteLine } from "@/types";
-import { getPayments, getTotals } from "./quoteTotals";
+import { getPayments, getShownQuote, getTotals } from "./quoteTotals";
 
 const line = (id: string, amount: number, isOptional = false, frequency: "monthly" | "once" = "once"): SharedQuoteLine => ({ id, name: id, description: "", qty: 1, amount, isOptional, frequency });
 const terms = { kind: "once" as const, depositPercent: 50, prepayPercent: 5, prepayMinimum: 5000 };
@@ -26,5 +26,12 @@ describe("getPayments", () => {
 
   it("takes nothing now for a monthly plan", () => {
     expect(getPayments({ ...terms, kind: "plan" }, 9000)).toMatchObject({ deposit: 0, hasPrepay: false });
+  });
+});
+
+describe("getShownQuote", () => {
+  it("shows a quote as accepted as soon as it was accepted, before it is fetched again", () => {
+    expect(getShownQuote({ status: "open" as const }, { next: "deposit", url: "/paystack-checkout/x" }).status).toBe("accepted");
+    expect(getShownQuote({ status: "open" as const }, null).status).toBe("open");
   });
 });

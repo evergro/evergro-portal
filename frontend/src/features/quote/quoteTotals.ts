@@ -1,4 +1,4 @@
-import type { SharedQuote, SharedQuoteLine } from "@/types";
+import type { QuoteAcceptance, SharedQuote, SharedQuoteLine } from "@/types";
 
 export type Payment = "deposit" | "prepay";
 
@@ -14,6 +14,10 @@ export function getTotals(quote: Pick<SharedQuote, "lines">, added: string[]) {
   const once = sum(chosen.filter((line) => line.frequency === "once"));
   return { chosen, monthly, once, total: sum(chosen) };
 }
+
+// Once the person has accepted, the quote in hand is old: the page may leave for the checkout and come back with Back
+export const getShownQuote = <T extends Pick<SharedQuote, "status">>(quote: T, result: QuoteAcceptance | null): T =>
+  result ? { ...quote, status: "accepted" } : quote;
 
 type Terms = Pick<SharedQuote, "kind" | "depositPercent" | "prepayPercent" | "prepayMinimum">;
 

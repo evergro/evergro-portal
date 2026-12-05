@@ -87,6 +87,22 @@ class TestPortalQuote(QuotePageCase):
 				call()
 
 
+class TestAcceptName(QuotePageCase):
+	def test_the_guest_gets_the_contact_and_the_portal_the_person_logged_in(self):
+		quotation = self.make_quote()
+		quotation.db_set("contact_display", "Sipho Contact", update_modified=False)
+		key = quote_link.get_share_key(quotation)
+		self.assertEqual(quote_link.get_shared_quote(quotation.name, key)["acceptName"], "Sipho Contact")
+		self.assertEqual(
+			quote_portal.get_quote(self.customer, quotation.name)["acceptName"],
+			frappe.utils.get_fullname(EMAIL),
+		)
+		quotation.db_set("contact_display", "", update_modified=False)
+		self.assertEqual(
+			quote_link.get_shared_quote(quotation.name, key)["acceptName"], "Quote Page Customer"
+		)
+
+
 class TestDecline(QuotePageCase):
 	def test_decline_marks_it_lost_with_the_reason_and_reopen_opens_it_again(self):
 		quotation = self.make_quote()

@@ -26,7 +26,7 @@ On submit the quote gets its link, valid until the quote's **Valid Till** date. 
 
 <img src="../images/guides/quote-link-phone-light.webp" alt="The quote page on a phone: a green block with the quote number, valid until date and Hi E2E Quote Customer, your quote is ready, then what is included, an extra with an Add button, and a bottom bar with the total, Accept and Not for me">
 
-**Accept** asks how much to pay (**Pay a deposit**, or **Pre-pay** when it applies), and the customer's name. The terms open under **Read the terms**. **Download PDF** under the summary gives the standard quote PDF.
+**Accept** asks how much to pay (**Pay a deposit**, or **Pre-pay** when it applies), and the customer's name. **Your name** is already filled in (the quote's contact, or inside the portal the person logged in) and can be changed. The terms open under **Read the terms**. **Download PDF** under the summary gives the standard quote PDF.
 
 <img src="../images/guides/quote-accept-phone-light.webp" alt="The accept sheet on a phone: Pay a deposit R3 000, Pre-pay R5 700 with Save R300, Your name, Read the terms and Pay R3 000">
 
@@ -43,7 +43,7 @@ A customer with a login also gets the **Quote sent** notification and a **Your q
 - **Pre-pay** puts the discount on the Sales Order (**Additional Discount Percentage**), sets **Pre-pay accepted on** and opens the checkout for the whole amount.
 - **An unpaid Pre-pay order loses the discount.** When **Pre-pay days to pay** have fully passed after acceptance and nothing at all was paid, a daily job cancels the order and submits an amended one (its number ends in `-1`) at the quote's price, with a **Comment** on it and on the quote. The old payment link stops working. The customer is not emailed and the quote page offers no payment, so contact them and send a link from the new order. The order is left alone when there is any sign of money (a Payment Entry or Journal Entry on it, an unallocated receipt from the customer since acceptance, money on a Paystack Payment Log, or money Paystack holds), when it is already invoiced or delivered, or when it is **On Hold** or **Closed**.
 - **Any other quote** becomes a submitted **Sales Order** without the unticked extras, delivered after **First visit lead days**, and the quote is **Ordered**. The customer goes straight to the Paystack checkout for the deposit. If they leave it, opening the link again offers the payment until it is paid. The deposit is booked against the Sales Order.
-- A quote can be accepted once. The follow-up emails stop.
+- A quote can be accepted once. The follow-up emails stop. The page shows **Accepted** at once, with no **Accept** or **Not for me** buttons, and offers only the payment still due.
 
 ## 6. When the customer declines
 

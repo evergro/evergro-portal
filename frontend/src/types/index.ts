@@ -555,6 +555,8 @@ export interface SharedQuote {
   date: string;
   validTill: string | null;
   customerName: string;
+  // Who is expected to accept: fills "Your name" in the sheet, still editable
+  acceptName: string;
   property: string | null;
   // A plan quote starts a subscription; a once-off quote takes a deposit or Pre-pay (spec 050)
   kind: "plan" | "once";

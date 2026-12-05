@@ -30,6 +30,8 @@ A customer opens a quote from the email (no menu) or from a notification or Home
 | 13 | How a Pre-pay order is known | `Sales Order.custom_prepay_accepted_on`, set at acceptance. Orders accepted before this change have none and are not touched |
 | 14 | Old payment link | The Payment Request is cancelled and its logs expired with `frappe_paystack`'s `retire_request`; no new link is made, so the quote page offers none |
 | 15 | No order email | `frappe_paystack` emails a link for a submitted order and has no per-document switch, so `get_email_kind` is patched to answer none while the amended order is submitted |
+| 16 | Accepted is final on the page (owner, 2026-12-06) | As soon as acceptance answers, the page shows **Accepted** (hero badge) without **Accept** or **Not for me**, before any reload. Cause: the page went to the checkout without fetching the quote again, so Back showed it open |
+| 17 | Your name is prefilled (owner, 2026-12-06) | The quote's `contact_display`, else the customer name; in the portal the logged-in person's name (assumption: the person logged in, even when not the quote's contact). Still editable and recorded as before |
 
 ## Doctypes
 
@@ -83,3 +85,4 @@ Counter offers; an **Account** > **Quotes** list; discussing a quote on the page
 - 2026-12-05: Spec written from the owner's answers of 2026-12-05.
 - 2026-12-05: Phases 1 to 3 built. Changes from the plan: the page takes the total from the required lines plus the added extras; Home's card shows the same figure, not `grand_total`, which counts optional lines. The mockup's camera icon is the eye. Tests: `test_quote_page` (9), `test_quote_link`, Vitest, `quote-link.spec.ts` (4). Checked at 390 and 1280 px in Chromium, not WebKit. Note: the approval limit and the Pre-pay minimum are both R5,000, so every quote that offers Pre-pay needs Founder approval first.
 - 2026-12-05: Follow-ups (Decisions 11 to 15): Founder approval off, unpaid Pre-pay loses the discount. The earlier note that every Pre-pay quote needs approval no longer applies. Tests: `test_prepay_expiry` (7), `test_quote_approval` (5), `test_quote_page` (9), `test_quote_link` (8); full backend suite 939 tests, 1 error (`test_download_returns_the_invoice_pdf`, wkhtmltopdf), 1 skipped. The Paystack side is tested with `paystack_transaction` mocked, not against Paystack.
+- 2026-12-06: Decisions 16 and 17. `quote-link.spec.ts` accepts at 414 and 1280 px at both addresses with the checkout held back; it fails without the fix. Assumption: a monthly plan needs no change of its own, as the same acceptance answer drives the page. Dev quotes of the owner were not accepted.

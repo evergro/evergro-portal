@@ -20,7 +20,9 @@ def get_owned_quotation(customer: str, name):
 
 
 def get_quote(customer: str, name) -> dict:
-	return quote_link.serialize_quote(get_owned_quotation(customer, name))
+	data = quote_link.serialize_quote(get_owned_quotation(customer, name))
+	# Inside the portal we know who is looking, who may not be the quote's contact
+	return {**data, "acceptName": frappe.utils.get_fullname(frappe.session.user)}
 
 
 def accept(customer: str, name, accepted_by, optional_lines, terms_version, payment) -> dict:

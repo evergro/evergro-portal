@@ -11,7 +11,7 @@ const props = defineProps<{ quote: SharedQuote; total: number; busy: boolean; er
 const emit = defineEmits<{ close: []; accept: [values: { accepted_by: string; payment: Payment }] }>();
 
 const payment = ref<Payment>("deposit");
-const acceptedBy = ref("");
+const acceptedBy = ref(props.quote.acceptName);
 const isNameMissing = ref(false);
 const isTermsShown = ref(false);
 const payments = computed(() => getPayments(props.quote, props.total));

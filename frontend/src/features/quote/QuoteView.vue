@@ -11,7 +11,7 @@ import PaySheet from "./PaySheet.vue";
 import QuoteHero from "./QuoteHero.vue";
 import QuoteLines from "./QuoteLines.vue";
 import QuoteOutcome from "./QuoteOutcome.vue";
-import { getTotals, type Payment } from "./quoteTotals";
+import { getShownQuote, getTotals, type Payment } from "./quoteTotals";
 import QuoteSummary from "./QuoteSummary.vue";
 
 // One page for a guest with the link from the email (/quote/<name>?key=) and for the customer inside the portal
@@ -26,7 +26,8 @@ const added = ref<string[]>([]);
 const sheet = ref<"" | "pay" | "decline">("");
 const error = ref("");
 const result = ref<QuoteAcceptance | null>(null);
-const totals = computed(() => (quote.data ? getTotals(quote.data, added.value) : null));
+const shown = computed(() => (quote.data ? getShownQuote(quote.data, result.value) : null));
+const totals = computed(() => (shown.value ? getTotals(shown.value, added.value) : null));
 const busy = computed(() => accept.resource.loading || decline.resource.loading || reopen.resource.loading);
 watch(sheet, () => (error.value = ""));
 
@@ -67,21 +68,21 @@ const sendReopen = () => run(async () => quote.setData(await reopen.send()));
       </div>
     </header>
 
-    <div class="mx-auto w-full max-w-6xl px-4 pt-5 md:px-8 md:pt-8" :class="quote.data?.status === 'open' ? 'pb-40 md:pb-12' : 'pb-12'">
+    <div class="mx-auto w-full max-w-6xl px-4 pt-5 md:px-8 md:pt-8" :class="shown?.status === 'open' ? 'pb-40 md:pb-12' : 'pb-12'">
       <div v-if="quote.error && !inPortal" class="py-10" data-testid="quote-invalid">
         <h1 class="text-2xl font-black text-primary">This link is not valid</h1>
         <p class="mt-2 text-stone-600">It may have expired, or it was copied only in part. Please call or WhatsApp us from Support and we will send you a new one.</p>
       </div>
       <AsyncState v-else-if="!quote.data" :resource="quote" />
 
-      <template v-else-if="totals">
-        <QuoteHero :quote="quote.data" />
-        <QuoteOutcome class="mt-5" :quote="quote.data" :result="result" :busy="busy" :error="error" :in-portal="inPortal" @reopen="sendReopen" />
+      <template v-else-if="shown && totals">
+        <QuoteHero :quote="shown" />
+        <QuoteOutcome class="mt-5" :quote="shown" :result="result" :busy="busy" :error="error" :in-portal="inPortal" @reopen="sendReopen" />
         <div class="mt-6 grid items-start gap-6 md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem] lg:gap-10">
-          <QuoteLines v-model="added" :quote="quote.data" />
-          <QuoteSummary :quote="quote.data" :totals="totals" :in-portal="inPortal" @accept="sheet = 'pay'" @decline="sheet = 'decline'" />
+          <QuoteLines v-model="added" :quote="shown" />
+          <QuoteSummary :quote="shown" :totals="totals" :in-portal="inPortal" @accept="sheet = 'pay'" @decline="sheet = 'decline'" />
         </div>
-        <PaySheet v-if="sheet === 'pay'" :quote="quote.data" :total="totals.total" :busy="busy" :error="error" @close="sheet = ''" @accept="sendAccept" />
+        <PaySheet v-if="sheet === 'pay'" :quote="shown" :total="totals.total" :busy="busy" :error="error" @close="sheet = ''" @accept="sendAccept" />
         <DeclineSheet v-if="sheet === 'decline'" :busy="busy" :error="error" @close="sheet = ''" @decline="sendDecline" />
       </template>
     </div>
