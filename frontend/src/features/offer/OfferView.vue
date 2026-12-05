@@ -7,10 +7,13 @@ import { formatEndsOn, useOffer } from "@/data/useOffer";
 import BrandWave from "@/features/promo/components/BrandWave.vue";
 import GoogleRatingLine from "@/features/promo/components/GoogleRatingLine.vue";
 import SupportMenu from "@/features/promo/components/SupportMenu.vue";
+import { usePhoneScreen } from "@/features/promo/phoneScreen";
 import { usePromoFlow } from "@/features/promo/usePromoFlow";
+import OfferStory from "./OfferStory.vue";
 import { isRewardInHeadline } from "./offerText";
 
-// One screen, never scrolled. Spacing follows one scale (8, 16, 32, 48): the pill, headline, yellow reward and text
+// One screen, never scrolled. On a phone a running offer is the full-screen story (spec 049 Decision 15); from md up
+// this layout is unchanged. Spacing follows one scale (8, 16, 32, 48): the pill, headline, yellow reward and text
 // sit 16 apart, the button is 32 below the text and the info line 8 below the button (owner, 2026-12-02).
 const route = useRoute();
 const router = useRouter();
@@ -18,6 +21,7 @@ const campaign = String(route.params.campaign ?? "");
 usePromoFlow().state.campaign = campaign;
 const offer = useOffer(campaign, usePromoFlow().state.ref);
 const isTermsOpen = ref(false);
+const isPhone = usePhoneScreen();
 const isPublic = computed(() => !!offer.data?.isActive && !offer.data.isMembersOnly);
 const hasHero = computed(() => isPublic.value && !!offer.data?.heroImage);
 const isRewardShown = computed(() => !!offer.data?.rewardLabel && !isRewardInHeadline(offer.data.headline, offer.data.rewardLabel));
@@ -37,6 +41,8 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
 
 <template>
   <div class="relative flex h-dvh flex-col overflow-hidden bg-primary text-white" data-testid="offer">
+    <OfferStory v-if="isPhone && isPublic && offer.data" :offer="offer.data" :is-reward-shown="isRewardShown" @terms="isTermsOpen = true" />
+    <template v-else>
     <header class="safe-top relative z-30 shrink-0">
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:h-20 md:px-8">
         <router-link to="/" aria-label="Evergro home"><BrandLogo on="dark" /></router-link>
@@ -49,7 +55,6 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
 
       <div v-else-if="isPublic && offer.data" class="grid items-center gap-8 md:grid-cols-2 md:gap-12">
         <div class="flex min-w-0 flex-col items-start gap-4">
-          <img v-if="hasHero" :src="offer.data.heroImage!" alt="" class="h-[13dvh] w-full rounded-2xl object-[50%_30%] object-cover md:hidden" data-testid="offer-hero-mobile" />
           <!-- A friend's link names the friend, not the campaign ("Refer a friend" read as if the visitor should refer) -->
           <p v-if="offer.data.invitedBy" :class="pill" data-testid="offer-invited-by"><AppIcon name="leaf" :size="15" />{{ offer.data.invitedBy }} invited you</p>
           <p v-else :class="pill"><AppIcon name="leaf" :size="15" />{{ offer.data.name }}</p>
@@ -89,6 +94,7 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
     </main>
 
     <BrandWave class="relative z-0" />
+    </template>
 
     <div v-if="isTermsOpen && offer.data" class="absolute inset-0 z-20 flex items-end bg-black/60 md:items-center md:justify-center" role="dialog" aria-modal="true" aria-label="Terms and conditions" data-testid="offer-details" @click.self="isTermsOpen = false">
       <div class="safe-bottom max-h-[80dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 text-primary md:max-w-lg md:rounded-3xl">
