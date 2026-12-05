@@ -126,7 +126,27 @@ def get_payment_choices(slug: str, selection: dict) -> dict:
 	lines = property_quotation.get_drawing_lines(drawing, package["id"], frequency, chosen["addOns"])
 	_rows, once_off = offer_subscription.get_plan_rows(lines)
 	offer = get_offer_discounts(slug, chosen, lines, once_off)
-	return sign_up_payment.get_choices(lines, once_off, offer["percents"])
+	is_free_cut = is_free_cut_only(slug, chosen, once_off)
+	return sign_up_payment.get_choices(lines, once_off, offer["percents"], is_free_cut)
+
+
+DISCOUNT_REWARDS = ("Free first cut", "Discount %", "Fixed price")
+DISCOUNT_DEALS = ("Free first cut", "Percent off first month", "Free add-on")
+
+
+def is_free_cut_only(slug: str, chosen: dict, once_off: list[str]) -> bool:
+	"""Whether every first-month discount of this sign-up is a free first cut, so the screen may name it (spec 048)."""
+	campaign = offer_quote.get_running_campaign(slug)
+	reward = frappe.db.get_value("Campaign", campaign, "custom_reward_type")
+	package = chosen["package"]["id"]
+	deals = offer_quote.get_kept_deals(chosen["quote"]["deals"], once_off)
+	sources = [reward] if reward in DISCOUNT_REWARDS else []
+	sources += [
+		deal["type"]
+		for deal in deals
+		if deal["type"] in DISCOUNT_DEALS and deal.get("package") in (None, "", package)
+	]
+	return bool(sources) and all(source == "Free first cut" for source in sources)
 
 
 def get_offer_discounts(slug: str, chosen: dict, lines: list[dict], once_off: list[str]) -> dict:

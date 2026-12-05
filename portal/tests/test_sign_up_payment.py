@@ -86,15 +86,46 @@ class TestChoices(PaymentCase):
 		offer = answer["perMonth"] - month
 		self.assertGreater(offer, 0)
 		# The month now is rounded to the rand and its percents are taken off each unit, so it is a rand or two out
-		self.assertAlmostEqual(year, (12 * answer["perMonth"] - offer) * 0.9, delta=3)
+		# The owner's order (spec 048): 10% off all twelve months, then the free cut in full
+		self.assertAlmostEqual(year, 12 * answer["perMonth"] * 0.9 - offer, delta=3)
 		self.assertAlmostEqual(
 			answer["byId"]["year"]["saving"], month + 11 * round(answer["perMonth"]) - year, delta=1
 		)
 
 	def test_the_discount_is_the_setting(self):
-		before = self.choices()["byId"]["year"]["amountNow"]
+		answer = self.choices()
+		offer = answer["yearWorking"]["offerDiscount"]
+		before = answer["byId"]["year"]["amountNow"]
 		frappe.db.set_single_value(SETTINGS, "annual_discount_percent", 20)
-		self.assertAlmostEqual(self.choices()["byId"]["year"]["amountNow"], before / 0.9 * 0.8, delta=1)
+		after = self.choices()["byId"]["year"]["amountNow"]
+		self.assertAlmostEqual(after, (before + offer) / 0.9 * 0.8 - offer, delta=1)
+
+	def test_the_owners_example_12_months_less_10_percent_less_the_free_cut(self):
+		lines = [{"item_code": "PKG-STANDARD", "rate": 740, "qty": 1}]
+		working = sign_up_payment.get_year_working(lines, [], {"PKG-STANDARD": 140 / 740 * 100}, 12)
+		self.assertEqual(
+			(working["total"], working["annualDiscount"], working["offerDiscount"], working["amount"]),
+			(8880, 888, 140, 7852),
+		)
+
+	def test_the_working_adds_up_to_the_year_and_names_the_free_cut(self):
+		answer = self.choices(answers={})
+		working, year = answer["yearWorking"], answer["byId"]["year"]["amountNow"]
+		self.assertTrue(working["isFreeCut"])
+		self.assertEqual(working["total"], flt(12 * answer["perMonth"], 2))
+		self.assertAlmostEqual(
+			working["total"] - working["annualDiscount"] - working["offerDiscount"], year, delta=0.5
+		)
+		self.assertEqual(answer["firstCutFree"], working["offerDiscount"])
+		self.assertAlmostEqual(
+			answer["byId"]["month"]["amountNow"], answer["perMonth"] - answer["firstCutFree"], delta=0.01
+		)
+
+	def test_another_first_month_discount_is_not_called_a_free_cut(self):
+		# goal:green also earns the GreenCare deal, a free add-on
+		answer = self.choices(answers={"goal": "green"})
+		self.assertFalse(answer["yearWorking"]["isFreeCut"])
+		self.assertEqual(answer["firstCutFree"], 0)
 
 	def test_an_unknown_way_to_pay_is_refused_and_nothing_is_made(self):
 		with self.assertRaises(frappe.ValidationError):

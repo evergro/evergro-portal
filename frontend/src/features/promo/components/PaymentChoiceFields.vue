@@ -35,6 +35,12 @@ const rows = computed(() => (props.choices ? props.choices.choices.map((choice) 
             <span class="text-lg font-black text-accent" :data-testid="`offer-payment-${row.id}-amount`">{{ row.amount }}</span>
           </span>
           <span class="mt-1 block text-sm leading-5 text-white/70">{{ row.detail }}</span>
+          <!-- The year's working with the invoice's own numbers (spec 048) -->
+          <span v-if="row.working.length" class="mt-3 block border-t border-white/12 pt-2 text-sm" :data-testid="`offer-payment-${row.id}-working`">
+            <span v-for="line in row.working" :key="line.label" class="flex justify-between gap-3 py-0.5" :class="line.isTotal ? 'mt-1 border-t border-white/12 pt-1.5 font-black text-white' : 'text-white/75'">
+              <span>{{ line.label }}</span><span class="tabular-nums" :class="line.isTotal ? '' : 'font-bold'">{{ line.amount }}</span>
+            </span>
+          </span>
         </span>
       </button>
     </div>
