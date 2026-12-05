@@ -3,7 +3,7 @@ import { onBeforeUnmount, ref, shallowRef } from "vue";
 import { fetchGuestMapKey } from "@/data/useOfferFlow";
 import type { FoundAddress } from "@/services/measure/address";
 import { loadGoogleMaps } from "@/services/measure/loader";
-import { PlaceSearch, type PlaceSuggestion } from "@/services/measure/places";
+import { GAUTENG_BIAS, PlaceSearch, type PlaceSuggestion } from "@/services/measure/places";
 
 // Street address with Google suggestions in South Africa (spec 047). A pick fills the whole address; without Google
 // it is a plain input and nothing shows (Decision 5).
@@ -45,7 +45,8 @@ function suggest() {
   window.clearTimeout(timer);
   timer = window.setTimeout(async () => {
     const text = street.value;
-    const found = (await search.value?.getSuggestions(text)) ?? [];
+    // Our crews work in Gauteng, so nearby streets come first (spec 048 Decision 13)
+    const found = (await search.value?.getSuggestions(text, GAUTENG_BIAS)) ?? [];
     // An answer to older text is dropped, so a slow reply never shows the wrong list
     if (text !== street.value) return;
     suggestions.value = found.slice(0, 5);

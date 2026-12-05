@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 
-// Spec 027: a pin outside every Route Zone goes through the same steps, skips the plan, sees the working-out moment
-// and then the waitlist. The map needs a Google key with billing, so the drawing is put in the flow state and the
+// Spec 027: a pin outside every Route Zone goes through the same steps, sees the working-out moment and then the
+// waitlist. Spec 048: everyone fills the same details form, so nothing tells the visitor before that moment. The map needs a Google key with billing, so the drawing is put in the flow state and the
 // measure step's own Save is pressed, which checks the area on the server.
 const site = process.env.E2E_SITE ?? 'evergro.local'
 const bench = (...args: string[]) => execFileSync('bench', ['--site', site, ...args], { cwd: join(import.meta.dirname, '..', '..', '..', '..'), stdio: 'ignore' })
@@ -62,8 +62,33 @@ test('a pin outside every zone goes questions, measure, details, the working-out
   await expect(page).toHaveURL(/\/offer\/e2e-offer$/)
 })
 
-test('a pin inside a zone still goes to the plan after the measure step', async ({ page }) => {
+test('a pin inside a zone gets the same details form, the same working-out moment and then the plan', async ({ page }) => {
   await answerAndMeasure(page, { lat: -26.205, lng: 28.005 })
+  await expect(page).toHaveURL(/\/offer\/e2e-offer\/details/)
+  await expect(page.getByTestId('offer-accept-terms')).toHaveCount(0)
+  await page.getByTestId('offer-name').fill('Sam Served')
+  await page.getByTestId('offer-phone').fill('082 555 0145')
+  await page.getByTestId('offer-email').fill('e2e-served@example.com')
+  await page.getByTestId('offer-consent').check()
+  await page.getByTestId('offer-send').click()
+  await expect(page.getByTestId('offer-working-out')).toContainText('Checking your area')
   await expect(page).toHaveURL(/\/offer\/e2e-offer\/plan/)
   await expect(page.getByTestId('offer-plan')).toBeVisible()
+})
+
+// Spec 048 Decision 12: the how-to card at the top of the map closes, stays closed for the visit and comes back on ?
+test('the map help closes, stays closed and comes back', async ({ page }) => {
+  await page.goto('/offer/e2e-offer/address')
+  await page.evaluate(() => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'e2e-offer', street: '12 Acacia Road', suburb: 'Rosebank', city: 'Johannesburg', postalCode: '2196', pin: { lat: -26.205, lng: 28.005 } })))
+  await page.goto('/offer/e2e-offer/measure')
+  const help = page.getByTestId('measure-help')
+  await expect(help).toBeVisible({ timeout: 20_000 })
+  await expect(help).toContainText('Grass, Paving or Garden beds')
+  await page.getByTestId('measure-help-close').click()
+  await expect(help).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByTestId('measure-help-open')).toBeVisible({ timeout: 20_000 })
+  await expect(help).toHaveCount(0)
+  await page.getByTestId('measure-help-open').click()
+  await expect(help).toBeVisible()
 })

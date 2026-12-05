@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PlaceSearch } from "./places";
+import { GAUTENG_BIAS, PlaceSearch } from "./places";
 
 const location = (lat: number, lng: number) => ({ toJSON: () => ({ lat, lng }) });
 // Google's Geocoder is a class, so the fake is one too
@@ -20,6 +20,14 @@ describe("PlaceSearch", () => {
     const search = new PlaceSearch(fakeMaps({ suggestions }));
     expect((await search.getSuggestions("12 Main"))[0].text).toBe("12 Main Road, Fourways");
     expect(suggestions.mock.calls[0][0]).toMatchObject({ input: "12 Main", includedRegionCodes: ["za"] });
+    // The map search has no bias (spec 030)
+    expect(suggestions.mock.calls[0][0]).not.toHaveProperty("locationBias");
+  });
+
+  it("ranks Gauteng first for the offer's street, still only in South Africa (spec 048)", async () => {
+    const suggestions = vi.fn().mockResolvedValue({ suggestions: [] });
+    await new PlaceSearch(fakeMaps({ suggestions })).getSuggestions("14 Waterval", GAUTENG_BIAS);
+    expect(suggestions.mock.calls[0][0]).toMatchObject({ includedRegionCodes: ["za"], locationBias: { center: { lat: -26.24, lng: 28.08 }, radius: 50_000 } });
   });
 
   it("waits for three letters", async () => {

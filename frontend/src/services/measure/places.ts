@@ -3,6 +3,11 @@ import type { LatLngLiteral } from "./shapes";
 
 export type PlaceSuggestion = { text: string; prediction: any };
 export type FoundPlace = { location: LatLngLiteral; viewport: any | null };
+// A circle Google ranks suggestions near first, without leaving out places outside it
+export type LocationBias = { center: LatLngLiteral; radius: number };
+
+// The offer's street field (spec 048 Decision 13): round Johannesburg and Alberton, 50 km (Google's largest bias circle)
+export const GAUTENG_BIAS: LocationBias = { center: { lat: -26.24, lng: 28.08 }, radius: 50_000 };
 
 // What every search box says when Google refuses both Places and Geocoding (spec 030 Decision 5)
 export const SEARCH_UNAVAILABLE = "Search is not available right now";
@@ -23,12 +28,13 @@ export class PlaceSearch {
     return this.isPlacesAvailable || this.isGeocodingAvailable;
   }
 
-  async getSuggestions(input: string): Promise<PlaceSuggestion[]> {
+  // `bias` ranks nearby places first; the results stay limited to South Africa. The map search passes none (spec 030)
+  async getSuggestions(input: string, bias?: LocationBias): Promise<PlaceSuggestion[]> {
     const places = this.maps.places;
     if (!this.isPlacesAvailable || !places?.AutocompleteSuggestion || input.trim().length < 3) return [];
     this.session ??= new places.AutocompleteSessionToken();
     try {
-      const { suggestions } = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({ input, includedRegionCodes: ["za"], sessionToken: this.session });
+      const { suggestions } = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({ input, includedRegionCodes: ["za"], sessionToken: this.session, ...(bias ? { locationBias: bias } : {}) });
       return suggestions.filter((item: any) => item.placePrediction).map((item: any) => ({ text: item.placePrediction.text.toString(), prediction: item.placePrediction }));
     } catch {
       this.refusePlaces();
