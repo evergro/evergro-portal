@@ -267,6 +267,8 @@ portal/
 │   │       ├── offer-standard-phone-small-light.webp
 │   │       ├── offer-standard-tablet-dark.webp
 │   │       ├── offer-standard-tablet-light.webp
+│   │       ├── offer-start-phone-dark.webp
+│   │       ├── offer-start-phone-light.webp
 │   │       ├── offer-success-phone-dark.webp
 │   │       ├── offer-success-phone-light.webp
 │   │       ├── offer-waitlist-phone-dark.webp
@@ -812,6 +814,8 @@ portal/
 │   └── to_webp.py
 ├── specs/
 │   ├── assets/
+│   │   ├── notification desktop with new notification.png
+│   │   ├── notification mobile ui with new notification..png
 │   │   ├── notification-desktop-ui.png
 │   │   ├── notification-ui-mockup.png
 │   │   └── promo full screen.png
@@ -840,30 +844,30 @@ portal/
 │   │   ├── 022-record-naming.md
 │   │   ├── 023-property-front-image.md
 │   │   ├── 024-campaign-offers.md
-│   │   └── 025-offer-packages-and-questions.md
-│   ├── 026-offer-conversation-and-recommendation.md
-│   ├── 027-waitlist-outside-our-zones.md
-│   ├── 028-prices-from-a-verified-property.md
-│   ├── 029-offer-sign-up.md
-│   ├── 030-maps-read-only-and-place-search.md
-│   ├── 031-staff-setup-guide.md
-│   ├── 032-referral-sign-up-through-the-offer.md
-│   ├── 033-member-offers-and-birthday-month.md
-│   ├── 034-zones-in-daily-use.md
+│   │   ├── 025-offer-packages-and-questions.md
+│   │   ├── 026-offer-conversation-and-recommendation.md
+│   │   ├── 027-waitlist-outside-our-zones.md
+│   │   ├── 028-prices-from-a-verified-property.md
+│   │   ├── 029-offer-sign-up.md
+│   │   ├── 030-maps-read-only-and-place-search.md
+│   │   ├── 031-staff-setup-guide.md
+│   │   ├── 032-referral-sign-up-through-the-offer.md
+│   │   ├── 033-member-offers-and-birthday-month.md
+│   │   ├── 034-zones-in-daily-use.md
+│   │   ├── 041-owner-review-fixes.md
+│   │   ├── 042-skip-and-reschedule-visits.md
+│   │   ├── 045-owner-fixes-2026-12-04.md
+│   │   ├── 046-customer-defaults.md
+│   │   ├── 047-address-autocomplete.md
+│   │   └── 048-offer-flow-round-5.md
 │   ├── 035-quote-link-page.md
 │   ├── 036-installable-portal-and-push.md
 │   ├── 037-one-charge-on-the-billing-day.md
 │   ├── 038-production-go-live.md
 │   ├── 039-google-rating-on-our-pages.md
 │   ├── 040-end-to-end-walk-through-and-polish.md
-│   ├── 041-owner-review-fixes.md
-│   ├── 042-skip-and-reschedule-visits.md
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
-│   ├── 045-owner-fixes-2026-12-04.md
-│   ├── 046-customer-defaults.md
-│   ├── 047-address-autocomplete.md
-│   ├── 048-offer-flow-round-5.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

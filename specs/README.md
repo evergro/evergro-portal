@@ -10,29 +10,29 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 
 | # | Spec | Screens | Needs | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| 026 | [Offer questions as a conversation, and the recommended package](026-offer-conversation-and-recommendation.md) | `/offer/<slug>/questions`, `measure`, `plan` | 025 | Done 2026-12-02 |
-| 027 | [Waitlist outside our zones](027-waitlist-outside-our-zones.md) | the offer steps, Desk report | 026 | Done 2026-12-02 |
-| 028 | [Prices from a verified property](028-prices-from-a-verified-property.md) | Address and Quotation in Desk, **Your price** on `PropertyView` | 027 Phase 1 | Done |
-| 029 | [Offer sign-up: account, subscription and the R1 card check](029-offer-sign-up.md) | `/offer/<slug>/details`, `done`, `CardView` | 028 | Done |
-| 030 | [Maps: view a verified drawing, and a place search on every map](030-maps-read-only-and-place-search.md) | every map | none | Done (Phases 0 to 3) |
-| 031 | [Staff setup guide](031-staff-setup-guide.md) | **Evergro** workspace in Desk | 027, 028 | Done |
-| 032 | [Referral sign-up through the offer flow](032-referral-sign-up-through-the-offer.md) | `/refer/<code>` → `/offer/<slug>` | 029 | Done |
-| 033 | [Member offers on the plan, and the Premium birthday month](033-member-offers-and-birthday-month.md) | the member popup and a card on `HomeView` | 028, 029 | Draft |
-| 034 | [Zones in daily use](034-zones-in-daily-use.md) | Route Zone map, Desk report | 030 | Draft |
+| 026 | [Offer questions as a conversation, and the recommended package](done/026-offer-conversation-and-recommendation.md) | `/offer/<slug>/questions`, `measure`, `plan` | 025 | Done 2026-12-02 |
+| 027 | [Waitlist outside our zones](done/027-waitlist-outside-our-zones.md) | the offer steps, Desk report | 026 | Done 2026-12-02 |
+| 028 | [Prices from a verified property](done/028-prices-from-a-verified-property.md) | Address and Quotation in Desk, **Your price** on `PropertyView` | 027 Phase 1 | Done |
+| 029 | [Offer sign-up: account, subscription and the R1 card check](done/029-offer-sign-up.md) | `/offer/<slug>/details`, `done`, `CardView` | 028 | Done |
+| 030 | [Maps: view a verified drawing, and a place search on every map](done/030-maps-read-only-and-place-search.md) | every map | none | Done (Phases 0 to 3) |
+| 031 | [Staff setup guide](done/031-staff-setup-guide.md) | **Evergro** workspace in Desk | 027, 028 | Done |
+| 032 | [Referral sign-up through the offer flow](done/032-referral-sign-up-through-the-offer.md) | `/refer/<code>` → `/offer/<slug>` | 029 | Done |
+| 033 | [Member offers on the plan, and the Premium birthday month](done/033-member-offers-and-birthday-month.md) | the member popup and a card on `HomeView` | 028, 029 | Done |
+| 034 | [Zones in daily use](done/034-zones-in-daily-use.md) | Route Zone map, Desk report | 030 | Done |
 | 035 | [Quote link page: view, accept and pay a deposit](035-quote-link-page.md) | `/quote/<name>` | 028 | Draft |
 | 036 | [Installable portal and push notifications](036-installable-portal-and-push.md) | the whole portal, **Notifications** | none | Draft |
 | 037 | [One charge on the billing day](037-one-charge-on-the-billing-day.md) | `TransactionsView` | a `frappe_paystack` spec | Blocked |
 | 038 | [Production go-live of the built portal work](038-production-go-live.md) | none | the owner | Blocked |
 | 039 | [Google rating on our pages](039-google-rating-on-our-pages.md) | `/`, `/offer/<slug>` | Google billing (038) | Draft |
 | 040 | [End-to-end walk-through and polish](040-end-to-end-walk-through-and-polish.md) | everything | 026 to 036, 039 | Draft |
-| 041 | [Owner review fixes of 2026-12-03](041-owner-review-fixes.md) | Payments, card check, measure, offer plan, landing, Desk Subscription | 040 | Done 2026-12-03 |
-| 042 | [Skip and reschedule visits](042-skip-and-reschedule-visits.md) | `/portal/schedule/<id>`, Service Visit in Desk | 006, 021 | Done 2026-12-03 |
+| 041 | [Owner review fixes of 2026-12-03](done/041-owner-review-fixes.md) | Payments, card check, measure, offer plan, landing, Desk Subscription | 040 | Done 2026-12-03 |
+| 042 | [Skip and reschedule visits](done/042-skip-and-reschedule-visits.md) | `/portal/schedule/<id>`, Service Visit in Desk | 006, 021 | Done 2026-12-03 |
 | 043 | [Sign-up payment choice](043-sign-up-payment-choice.md) | Start your plan, the checkout after sign-up, yearly subscriptions | 029, 016, 032, 033 | Done 2026-12-03 (yearly consent in frappe_paystack blocked) |
 | 044 | [Notifications and push](044-notifications-and-push.md) | `/portal/notifications`, the bell, the desktop panel, Push on Notification settings | 011, 036, 042 | Done 2026-12-03 (a real push checked on production only) |
-| 045 | [Owner fixes of 2026-12-04](045-owner-fixes-2026-12-04.md) | Offer plan and add-ons, Your price, the measuring maps, Service Visit in Desk | 025, 028, 041, 042 | Done 2026-12-04 |
-| 046 | [Customer defaults](046-customer-defaults.md) | Payment terms, price list, territory, standard terms, the quick entry's Service address, the setup guide step | 031, 041 | Done 2026-12-05 |
-| 047 | [Street address autocomplete](047-address-autocomplete.md) | `/offer/<slug>/address` | 030 | Done 2026-12-05 |
-| 048 | [Offer flow round 5](048-offer-flow-round-5.md) | `/offer/<slug>/*`, the new `/offer/<slug>/start` | 029, 043, 045 | In progress |
+| 045 | [Owner fixes of 2026-12-04](done/045-owner-fixes-2026-12-04.md) | Offer plan and add-ons, Your price, the measuring maps, Service Visit in Desk | 025, 028, 041, 042 | Done 2026-12-04 |
+| 046 | [Customer defaults](done/046-customer-defaults.md) | Payment terms, price list, territory, standard terms, the quick entry's Service address, the setup guide step | 031, 041 | Done 2026-12-05 |
+| 047 | [Street address autocomplete](done/047-address-autocomplete.md) | `/offer/<slug>/address` | 030 | Done 2026-12-05 |
+| 048 | [Offer flow round 5](done/048-offer-flow-round-5.md) | `/offer/<slug>/*`, the new `/offer/<slug>/start` | 029, 043, 045 | Done 2026-12-05 (ask 9 moved to 049) |
 
 ## Done
 

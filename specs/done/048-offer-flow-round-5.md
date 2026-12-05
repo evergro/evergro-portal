@@ -1,7 +1,7 @@
 # Offer flow round 5
 
 Date: 2026-12-05
-Status: **In progress** on `feat/048-offer-flow-round-5`.
+Status: **Done** on `feat/048-offer-flow-round-5` (ask 9, the phone landing page, moved to spec 049).
 
 ## Problem
 
@@ -13,7 +13,7 @@ A visitor answers, draws, leaves their details, watches the price being worked o
 
 ## Decisions
 
-The owner's ten asks of 2026-12-05 are binding: (1) "Longer than that" adds the clean-up ticked and locked, any other answer hides it; (2, 10) question images, with a small default photo library per question key instead of the hero; (3) a dismissible how-to at the top of the measure map; (4) no public holiday offered as a service, first visit or reschedule day, from the ERPNext Holiday List; (5) the annual working, "12 months less 10%" and less the free cut; (6) "R600 now (1st cut R140 FREE)"; (7) the working-out screen for everyone; (8) the order address, questions, measure, details with consent, working out, plan, Start your plan with a summary and Edit; (9) on a phone the hero stays a top banner, taller, with less empty space; the owner later replaced (9) with spec 049. Decisions the build agent took are also rows 203 and up in [the decisions file](decisions-2026-12-02.md).
+The owner's ten asks of 2026-12-05 are binding: (1) "Longer than that" adds the clean-up ticked and locked, any other answer hides it; (2, 10) question images, with a small default photo library per question key instead of the hero; (3) a dismissible how-to at the top of the measure map; (4) no public holiday offered as a service, first visit or reschedule day, from the ERPNext Holiday List; (5) the annual working, "12 months less 10%" and less the free cut; (6) "R600 now (1st cut R140 FREE)"; (7) the working-out screen for everyone; (8) the order address, questions, measure, details with consent, working out, plan, Start your plan with a summary and Edit; (9) on a phone the hero stays a top banner, taller, with less empty space; the owner later replaced (9) with spec 049. Decisions the build agent took are also rows 203 to 214 in [the decisions file](../decisions-2026-12-02.md).
 
 | # | Decision | Choice |
 | :--- | :--- | :--- |

@@ -1,7 +1,7 @@
 # Property front image
 
 Date: 2026-12-01
-Status: **Done (Phase 1).** **Google billing and the production patch are in [spec 038](../038-production-go-live.md) Phase 3; lead addresses get no image ([spec 027](../027-waitlist-outside-our-zones.md) Decision 9).**
+Status: **Done (Phase 1).** **Google billing and the production patch are in [spec 038](../038-production-go-live.md) Phase 3; lead addresses get no image ([spec 027](027-waitlist-outside-our-zones.md) Decision 9).**
 
 ## Problem
 

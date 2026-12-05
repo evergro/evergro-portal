@@ -8,15 +8,15 @@ Build agents follow this order. One spec at a time, its phases back to back (lan
 
 | Order | Spec and phases | Needs | Why here |
 | :--- | :--- | :--- | :--- |
-| 1 | [030](030-maps-read-only-and-place-search.md) Phases 0 to 3: verified drawing visible in Desk, search on every map | Nothing | Small. Staff need it to verify drawings (028) and to draw zones (031 puts zones first) |
-| 2 | [026](026-offer-conversation-and-recommendation.md) Phases 0 to 2: the conversation and the recommended package | Nothing | The flow on the open branch; the owner's most visible ask |
-| 3 | [027](027-waitlist-outside-our-zones.md) Phases 0 to 3: the waitlist | 026 (the details step it reuses) | Every request gets a real Address (Decision 7), which 028 and 029 use |
-| 4 | [028](028-prices-from-a-verified-property.md) Phases 0 to 3: prices from a verified property | 027 Phase 1 | The money engine: one price reader, plans from the price list, subscription from a quote |
-| 5 | [029](029-offer-sign-up.md) Phases 0 to 4: sign-up, subscription, R1 card check | 028 Phases 1 and 2 | Ends the offer flow. The owner merges the 025 branch after it |
-| 6 | [032](032-referral-sign-up-through-the-offer.md) Phases 0 to 2: referral sign-up | 029 | Phase 1 (the referral discount on price-list plans) is a real bug fix; it can go earlier if a lane is free |
-| 7 | [031](031-staff-setup-guide.md) Phases 0 to 2: the staff setup guide | 027, 028 (the steps point at their records) | Needed before go-live; checks read the data the earlier specs make |
-| 8 | [033](033-member-offers-and-birthday-month.md) Phases 0 to 3: member offers on the plan, birthday month | 028, 029 Phase 3 | Uses the first-invoice discount field |
-| 9 | [034](034-zones-in-daily-use.md) Phases 0 to 3: zones in daily use | 030 Phase 2 | Re-zoning (order 17f) |
+| 1 | [030](done/030-maps-read-only-and-place-search.md) Phases 0 to 3: verified drawing visible in Desk, search on every map | Nothing | Small. Staff need it to verify drawings (028) and to draw zones (031 puts zones first) |
+| 2 | [026](done/026-offer-conversation-and-recommendation.md) Phases 0 to 2: the conversation and the recommended package | Nothing | The flow on the open branch; the owner's most visible ask |
+| 3 | [027](done/027-waitlist-outside-our-zones.md) Phases 0 to 3: the waitlist | 026 (the details step it reuses) | Every request gets a real Address (Decision 7), which 028 and 029 use |
+| 4 | [028](done/028-prices-from-a-verified-property.md) Phases 0 to 3: prices from a verified property | 027 Phase 1 | The money engine: one price reader, plans from the price list, subscription from a quote |
+| 5 | [029](done/029-offer-sign-up.md) Phases 0 to 4: sign-up, subscription, R1 card check | 028 Phases 1 and 2 | Ends the offer flow. The owner merges the 025 branch after it |
+| 6 | [032](done/032-referral-sign-up-through-the-offer.md) Phases 0 to 2: referral sign-up | 029 | Phase 1 (the referral discount on price-list plans) is a real bug fix; it can go earlier if a lane is free |
+| 7 | [031](done/031-staff-setup-guide.md) Phases 0 to 2: the staff setup guide | 027, 028 (the steps point at their records) | Needed before go-live; checks read the data the earlier specs make |
+| 8 | [033](done/033-member-offers-and-birthday-month.md) Phases 0 to 3: member offers on the plan, birthday month | 028, 029 Phase 3 | Uses the first-invoice discount field |
+| 9 | [034](done/034-zones-in-daily-use.md) Phases 0 to 3: zones in daily use | 030 Phase 2 | Re-zoning (order 17f) |
 | 10 | [035](035-quote-link-page.md) Phases 0 to 3: quote link page | 028 | The owner's quote follow-up on days 1, 3, 7 |
 | 11 | [036](036-installable-portal-and-push.md) Phases 0 to 2: installable portal and push | Nothing | Phase 2 may wait for the push relay credentials (open question) |
 | 12 | [039](039-google-rating-on-our-pages.md) Phases 0 and 1: Google rating | Google billing (038 Phase 3) | Blocked until billing is on; build with a mocked Google meanwhile |
@@ -268,6 +268,17 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 201 | No portal address form gets the autocomplete: customers cannot add or edit an address in the portal | My properties only shows addresses; new ones come from an offer or Desk | spec 047 Decision 11 | Use `StreetAddressInput` in a future form |
 | 202 | The postal code examples in the error messages say "like 1449" (client and server) | The owner's new field examples (14 Watervalspruit Street, Sky City, Alberton, 1449) | spec 047 Decision 8, `referral_signup.validate_place` | Change the two strings |
 | 203 | frappe-ui's Dialog scroll container takes pointer events while open (`index.css`), so a tap reaches the dialog's buttons on iOS Safari | Owner, 2026-12-05: the member offer popup's Not now and Yes please did nothing. The container inherits reka-ui's `pointer-events: none` from the body; iOS does not hit-test children of such a scroll layer. Chromium cannot show the failure, only the cause | spec 048 Progress, `MemberOfferDialog`, `VisitChangeCard` | Remove the rule once frappe-ui sets it itself |
+| 204 | The clean-up rule is keyed on the clean-up item (`offer_pricing.CLEAN_UP`): an answer that adds it makes it required, without one it is not offered; sign-up adds a required add-on itself. `OfferAddOn.isRequired` is optional | Explicit over a rule for every once-off add-on; Your price has no questions and does not send it | spec 048 Decision 1, `offer_quote.get_add_ons`, `offer_sign_up.get_valid_add_ons` | Change `get_add_ons` |
+| 205 | The year upfront takes 10% off all twelve months, then the free first cut in full (before: the cut first, then 10% of the rest). The invoice hook and the screen use the same `get_year_parts` | The owner's working (12 × R740 = R8 880, less 10% R888, less R140 = R7 852); the customer pays R14 less on that example | spec 048 Decision 2, `first_invoice_discount` | Change `get_year_parts` |
+| 206 | The free cut on the year is the month's own per-line discount, and the year's working shows the invoice's rounding to the rand as its own line | One free-cut amount on both cards, and lines that add up to what is paid | spec 048 Progress, `sign_up_payment.get_year_working` | Drop the rounding line in `getYearWorking` |
+| 207 | The birthday leaves the offer; customers add it under Profile | The details form is the waitlist's form, and the owner listed Start your plan's fields | spec 048 Decision 6 | Put `AppDatePicker` back on `StartView` |
+| 208 | A served visitor's details stay in the browser until sign-up or a quote request; only the waitlist sends them at the details step | No lead for a visitor who stops at the price, and no second lead when they sign up | spec 048 Decision 4, `DetailsView` | Send `submit_offer_request` on the details step for everyone |
+| 209 | **Edit** on Start your plan opens the details with `?then=start`, whose button reads **Save** and returns straight to Start your plan | The price does not need working out again for a new name or phone | spec 048 Decision 5 | Drop the query |
+| 210 | A holiday moves the open day to the next zone weekday; reschedule days leave holidays out; visits already made are not moved | Offering the next real crew day; moving made visits changes customers' plans and is staff's call | spec 048 Decision 8, `route_zones.get_next_open_day`, `visit_changes` | Move visits in `visit_schedule` |
+| 211 | The holiday seed makes **South Africa Public Holidays** as the Company's default when it has none, and widens a list that does not cover 2026 and 2027 | A Company may have no list (dev had none); ERPNext refuses a holiday outside the list's dates | spec 048 Decision 9, `public_holidays.seed` | Seed only into an existing list |
+| 212 | The five default question pictures are brand illustrations, not stock photos; a photo with the same file name replaces one | Agents may not download stock photos on this server | spec 048 Decision 11 | Replace the WebP files |
+| 213 | Address suggestions on the offer's street field are biased to a 50 km circle round (-26.24, 28.08), still limited to South Africa; the map search has no bias | Our crews work round Johannesburg and Alberton; 50 km is Google's largest bias circle | spec 048 Decision 13, `GAUTENG_BIAS` | Change `GAUTENG_BIAS` |
+| 214 | Closing the map help is kept in the flow's session state, with a ? button to bring it back | Per visit, like the rest of the flow | spec 048 Decision 12 | Keep it in localStorage instead |
 
 ## Grill
 
