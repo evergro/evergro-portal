@@ -16,7 +16,8 @@ export function getActiveTab(path: string): string | null {
 // Where Back goes on a screen that was opened directly: one level up, never above Home
 export function getParentPath(path: string): string {
   const parent = path.replace(/\/+$/, "").split("/").slice(0, -1).join("/");
-  return parent.startsWith("/portal") ? parent : "/portal";
+  // There is no list of quotes yet (spec 050), so a quote sits under Home
+  return parent.startsWith("/portal") && parent !== "/portal/quotes" ? parent : "/portal";
 }
 
 // Back always goes to the logical parent (owner, 2026-12-03). Going back in history only when the entry before is that

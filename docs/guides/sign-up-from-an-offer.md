@@ -36,7 +36,7 @@ On a phone, each question reads as the next page of the offer's story: its pictu
 3. Under **How do you want to pay?**, choose one of three. Each shows exactly what it charges now:
    - **Pay on the service day**: R1 now saves your card; your card pays the month on your billing day, from your first visit.
    - **Pay this month now**: your first month, paid now. When the offer gives a free first cut it says so, like "R600 now (1st cut R140 FREE)". After that your card pays each month on your billing day.
-   - **Pay a year upfront**: twelve months in one payment. The card shows the working with the invoice's own numbers: 12 × the month, less the yearly discount set by Evergro (10% today), less your free 1st cut (or this offer's discount), and **You pay now**. When the invoice rounds its total to the rand, a **Rounded to the rand** line shows that too. Your card pays again a year after your first visit.
+   - **Pre-pay a year**: twelve months in one payment. The card shows the working with the invoice's own numbers: 12 × the month, less the yearly discount set by Evergro (10% today), less your free 1st cut (or this offer's discount), and **You pay now**. When the invoice rounds its total to the rand, a **Rounded to the rand** line shows that too. Your card pays again a year after your first visit.
 4. Accept the terms and conditions.
 5. Select **Start my plan**.
 
@@ -52,7 +52,7 @@ When an email or a phone number already belongs to an account, the step says "We
 
 You are now logged in.
 
-If you chose **Pay this month now** or **Pay a year upfront**, the secure payment page opens with "Your plan is booked. One last step: pay R…". Tick that Evergro may charge the card and pay in Paystack's window. The card is saved for your next invoices. Select **Pay later** to leave it: the invoice stays, due on your first visit day, and you can pay it from **Your payments**.
+If you chose **Pay this month now** or **Pre-pay a year**, the secure payment page opens with "Your plan is booked. One last step: pay R…". Tick that Evergro may charge the card and pay in Paystack's window. The card is saved for your next invoices. Select **Pay later** to leave it: the invoice stays, due on your first visit day, and you can pay it from **Your payments**.
 
 If you chose **Pay on the service day**, **Active card** opens with "Your plan is booked. One last step: your card".
 

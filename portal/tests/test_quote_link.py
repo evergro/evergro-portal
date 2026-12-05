@@ -21,9 +21,14 @@ TERMS = "<p>Paid within 7 days.</p><script>alert(1)</script>"
 
 
 def make_once_off_quote(
-	customer: str, optional_rates=(), valid_days: int = 30, submit: bool = True, terms: str = TERMS
+	customer: str,
+	optional_rates=(),
+	valid_days: int = 30,
+	submit: bool = True,
+	terms: str = TERMS,
+	rate: float = 1000,
 ):
-	items = [{"item_code": make_item(), "qty": 1, "rate": 1000, "description": "Clear the back garden"}]
+	items = [{"item_code": make_item(), "qty": 1, "rate": rate, "description": "Clear the back garden"}]
 	items += [
 		{
 			"item_code": make_item(),

@@ -28,6 +28,12 @@ OWNERSHIP_TESTED = {
 	"request_reschedule",
 	# test_customer_notifications.TestCustomerNotifications.test_another_users_row_is_refused (spec 044)
 	"mark_notification_read",
+	# test_quote_page.TestPortalQuote.test_another_customer_is_refused_every_action (spec 050)
+	"get_quote",
+	"accept_quote",
+	"decline_quote",
+	"reopen_quote",
+	"dismiss_quote_card",
 }
 RECORD_ARGUMENTS = {"name", "id", "customer", "invoice"}
 

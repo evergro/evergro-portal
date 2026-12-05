@@ -294,9 +294,13 @@ portal/
 │   │       ├── property-start-plan-phone-light.webp
 │   │       ├── quotation-approval-desk-light.webp
 │   │       ├── quotation-start-subscription-desk-light.webp
+│   │       ├── quote-accept-phone-light.webp
+│   │       ├── quote-decline-phone-light.webp
 │   │       ├── quote-follow-up-notifications-desk-light.webp
 │   │       ├── quote-follow-up-todo-desk-light.webp
+│   │       ├── quote-home-card-phone-light.webp
 │   │       ├── quote-link-phone-light.webp
+│   │       ├── quote-portal-laptop-light.webp
 │   │       ├── refer-laptop-light.webp
 │   │       ├── refer-offer-clean-up-phone-dark.webp
 │   │       ├── refer-offer-clean-up-phone-light.webp
@@ -354,6 +358,7 @@ portal/
 │   │   ├── docs-screenshots-payments.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
+│   │   ├── docs-screenshots-quote.spec.ts
 │   │   ├── docs-screenshots-refer.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
 │   │   ├── docs-screenshots-support.spec.ts
@@ -467,10 +472,9 @@ portal/
 │   │   │   ├── useProperties.test.ts
 │   │   │   ├── useProperties.ts
 │   │   │   ├── usePush.ts
+│   │   │   ├── useQuote.ts
 │   │   │   ├── useReferral.test.ts
 │   │   │   ├── useReferral.ts
-│   │   │   ├── useSharedQuote.test.ts
-│   │   │   ├── useSharedQuote.ts
 │   │   │   ├── useSupport.test.ts
 │   │   │   ├── useSupport.ts
 │   │   │   ├── useSwitching.ts
@@ -584,6 +588,7 @@ portal/
 │   ├── patches/
 │   │   ├── __init__.py
 │   │   ├── add_approved_service_terms.py
+│   │   ├── add_quote_decline_and_prepay.py
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── fill_portal_settings_defaults.py
 │   │   ├── fix_offer_terms_billing_day.py
@@ -681,8 +686,11 @@ portal/
 │   │   ├── push.py
 │   │   ├── quote_accept.py
 │   │   ├── quote_approval.py
+│   │   ├── quote_decline.py
 │   │   ├── quote_follow_up.py
 │   │   ├── quote_link.py
+│   │   ├── quote_portal.py
+│   │   ├── quote_pricing.py
 │   │   ├── referral_signup.py
 │   │   ├── referrals.py
 │   │   ├── rollout.py
@@ -767,6 +775,7 @@ portal/
 │   │   ├── test_quote_approval.py
 │   │   ├── test_quote_follow_up.py
 │   │   ├── test_quote_link.py
+│   │   ├── test_quote_page.py
 │   │   ├── test_referral_sign_up.py
 │   │   ├── test_referrals.py
 │   │   ├── test_rollout.py
@@ -866,7 +875,8 @@ portal/
 │   │   ├── 046-customer-defaults.md
 │   │   ├── 047-address-autocomplete.md
 │   │   ├── 048-offer-flow-round-5.md
-│   │   └── 049-notifications-offers-and-mobile-landing.md
+│   │   ├── 049-notifications-offers-and-mobile-landing.md
+│   │   └── 050-quotation-page.md
 │   ├── 035-quote-link-page.md
 │   ├── 036-installable-portal-and-push.md
 │   ├── 037-one-charge-on-the-billing-day.md

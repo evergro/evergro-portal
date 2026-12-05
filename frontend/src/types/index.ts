@@ -72,6 +72,8 @@ export interface HomeData {
   isGuideShown: boolean;
   // Premium's birthday month, shown in the month before when the next invoice gets it (spec 033), else null
   birthdayMonth: { month: string; percent: number } | null;
+  // The newest open quote the customer has not closed (spec 050)
+  openQuote: { id: string; total: number; validTill: string } | null;
 }
 
 // What the customer has set up, true when done
@@ -540,10 +542,12 @@ export interface MemberOfferPreview {
 // The quote link page (spec 035): a guest opens a submitted quote with its share key
 export interface SharedQuoteLine {
   id: string;
+  name: string;
   description: string;
   qty: number;
   amount: number;
   isOptional: boolean;
+  frequency: "monthly" | "once";
 }
 
 export interface SharedQuote {
@@ -552,14 +556,21 @@ export interface SharedQuote {
   validTill: string | null;
   customerName: string;
   property: string | null;
+  // A plan quote starts a subscription; a once-off quote takes a deposit or Pre-pay (spec 050)
+  kind: "plan" | "once";
   lines: SharedQuoteLine[];
   // The required lines only; a ticked optional line adds to it
   total: number;
   currency: string;
   terms: string;
   termsVersion: string | null;
-  status: "open" | "accepted" | "closed";
+  status: "open" | "accepted" | "declined" | "closed";
+  canReopen: boolean;
   depositUrl: string | null;
+  pdfUrl: string;
+  depositPercent: number;
+  prepayPercent: number;
+  prepayMinimum: number;
 }
 
 export interface QuoteAcceptance {

@@ -26,7 +26,7 @@ export function getChoiceText(choice: PaymentChoice, choices: PaymentChoices): C
     // Without a discount set there is nothing to boast about, so the card says only what it is
     const hasDiscount = choices.annualPercent > 0 && choice.saving > 0;
     const discount = hasDiscount ? `. You save ${formatRand(choice.saving)}` : "";
-    return { title: "Pay a year upfront", amount: now, badge: hasDiscount ? `${choices.annualPercent}% off` : "", working: getYearWorking(choices.yearWorking, choices.annualPercent, choice.amountNow), detail: `Twelve months in one payment${discount}. Your card pays again in a year.` };
+    return { title: "Pre-pay a year", amount: now, badge: hasDiscount ? `${choices.annualPercent}% off` : "", working: getYearWorking(choices.yearWorking, choices.annualPercent, choice.amountNow), detail: `Twelve months in one payment${discount}. Your card pays again in a year.` };
   }
   return {
     title: "Pay on the service day",

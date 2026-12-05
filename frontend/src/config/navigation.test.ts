@@ -23,10 +23,12 @@ describe("getActiveTab", () => {
   });
 
   it("lights a tab for every portal route the router declares, by its first segment", () => {
-    // The bell's list belongs to no tab (spec 044)
-    const portalRoutes = staticRoutes.filter((route) => route.path.startsWith("/portal") && route.path !== "/portal/notifications");
+    // The bell's list (spec 044) and a quote (spec 050) belong to no tab
+    const portalRoutes = staticRoutes.filter((route) => route.path.startsWith("/portal") && route.path !== "/portal/notifications" && !route.path.startsWith("/portal/quotes"));
     expect(portalRoutes.length).toBeGreaterThan(15);
     expect(getActiveTab("/portal/notifications")).toBeNull();
+    expect(getActiveTab("/portal/quotes/x")).toBeNull();
+    expect(getParentPath("/portal/quotes/x")).toBe("/portal");
     for (const route of portalRoutes) {
       const path = route.path.replace(/:\w+/g, "x");
       const [, , segment] = path.split("/");

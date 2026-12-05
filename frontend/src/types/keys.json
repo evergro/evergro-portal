@@ -54,7 +54,8 @@
     "notice",
     "checklist",
     "isGuideShown",
-    "birthdayMonth"
+    "birthdayMonth",
+    "openQuote"
   ],
   "HomeChecklist": [
     "account",
@@ -414,10 +415,12 @@
   ],
   "SharedQuoteLine": [
     "id",
+    "name",
     "description",
     "qty",
     "amount",
-    "isOptional"
+    "isOptional",
+    "frequency"
   ],
   "SharedQuote": [
     "name",
@@ -425,13 +428,19 @@
     "validTill",
     "customerName",
     "property",
+    "kind",
     "lines",
     "total",
     "currency",
     "terms",
     "termsVersion",
     "status",
-    "depositUrl"
+    "canReopen",
+    "depositUrl",
+    "pdfUrl",
+    "depositPercent",
+    "prepayPercent",
+    "prepayMinimum"
   ],
   "QuoteAcceptance": [
     "next",

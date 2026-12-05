@@ -9,6 +9,7 @@ from portal.services import (
 	offers,
 	property_location,
 	quote_accept,
+	quote_decline,
 	quote_link,
 	support,
 )
@@ -130,9 +131,29 @@ def get_shared_quote(name: str, key: str):
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=5, seconds=300)
 def accept_shared_quote(
-	name: str, key: str, accepted_by: str, optional_lines=None, terms_version: str | None = None
+	name: str,
+	key: str,
+	accepted_by: str,
+	optional_lines=None,
+	terms_version: str | None = None,
+	payment: str = "deposit",
 ):
-	return quote_accept.accept(name, key, accepted_by, frappe.parse_json(optional_lines) or [], terms_version)
+	lines = frappe.parse_json(optional_lines) or []
+	return quote_accept.accept(name, key, accepted_by, lines, terms_version, payment)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=10, seconds=300)
+def decline_shared_quote(name: str, key: str, reason: str, note: str | None = None):
+	quote_decline.decline(quote_link.get_valid_quotation(name, key), reason, note)
+	return quote_link.get_shared_quote(name, key)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=10, seconds=300)
+def reopen_shared_quote(name: str, key: str):
+	quote_decline.reopen(quote_link.get_valid_quotation(name, key))
+	return quote_link.get_shared_quote(name, key)
 
 
 # Evergro's Google rating is public by design (spec 039); from the cache only, so a guest never makes us call Google
