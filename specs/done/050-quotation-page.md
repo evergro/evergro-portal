@@ -25,6 +25,11 @@ A customer opens a quote from the email (no menu) or from a notification or Home
 | 8 | Core lines | A line that is not optional is locked ("Included") |
 | 9 | Home card (owner) | The newest open quote shows a card on Home. It goes when declined, accepted or expired, or when the customer presses its X (remembered per quote as a user default) |
 | 10 | Notification | **Quote sent** now opens `/portal/quotes/<name>`; the email keeps the guest link |
+| 11 | No Founder approval for now (owner, 2026-12-05: "only the Pre-pay discount") | Patch `switch_off_quote_approval`: `quote_approval_limit` 0 and the Workflow **Quotation approval** inactive; the field defaults to 0. Code and records stay. A new install marks patches done without running them, so it has no Workflow and no limit |
+| 12 | Unpaid Pre-pay loses the 5% (owner, 2026-12-05) | A daily job (`services/prepay_expiry.py`) cancels and amends the order once `prepay_unpaid_days` (7) have fully passed and nothing at all was paid. The amended order has the quote's own discount, if any. The customer is not emailed |
+| 13 | How a Pre-pay order is known | `Sales Order.custom_prepay_accepted_on`, set at acceptance. Orders accepted before this change have none and are not touched |
+| 14 | Old payment link | The Payment Request is cancelled and its logs expired with `frappe_paystack`'s `retire_request`; no new link is made, so the quote page offers none |
+| 15 | No order email | `frappe_paystack` emails a link for a submitted order and has no per-document switch, so `get_email_kind` is patched to answer none while the amended order is submitted |
 
 ## Doctypes
 
@@ -39,6 +44,7 @@ A customer opens a quote from the email (no menu) or from a notification or Home
 ## Data
 
 - Settings above; patch `add_quote_decline_and_prepay` (the reasons and the two defaults).
+- `Evergro Portal Settings.prepay_unpaid_days`, `Sales Order.custom_prepay_accepted_on`; patch `switch_off_quote_approval`.
 - Guest API: `get_shared_quote`, `accept_shared_quote(…, payment)`, `decline_shared_quote`, `reopen_shared_quote`.
 - Customer API: `get_quote`, `accept_quote`, `decline_quote`, `reopen_quote`, `dismiss_quote_card`. The customer comes from the session and must be the quote's party.
 
@@ -62,7 +68,7 @@ A customer opens a quote from the email (no menu) or from a notification or Home
 
 ## Tests
 
-`portal/tests/test_quote_link.py`, `test_quote_page.py`; Vitest for the totals; Playwright `quote-link.spec.ts`.
+`portal/tests/test_quote_link.py`, `test_quote_page.py`, `test_prepay_expiry.py`, `test_quote_approval.py`; Vitest for the totals; Playwright `quote-link.spec.ts`.
 
 ## Out of scope
 
@@ -70,9 +76,10 @@ Counter offers; an **Account** > **Quotes** list; discussing a quote on the page
 
 ## Open questions
 
-1. (assumed) A Pre-pay discount is put on the Sales Order when the customer chooses Pre-pay. If they leave the checkout without paying, the order still carries the discount; the page keeps offering the payment, and the office sees the acceptance comment.
+1. Closed (owner, 2026-12-05). An order left unpaid after choosing Pre-pay keeps the discount for `prepay_unpaid_days`, then loses it (Decision 12).
 
 ## Progress
 
 - 2026-12-05: Spec written from the owner's answers of 2026-12-05.
 - 2026-12-05: Phases 1 to 3 built. Changes from the plan: the page takes the total from the required lines plus the added extras; Home's card shows the same figure, not `grand_total`, which counts optional lines. The mockup's camera icon is the eye. Tests: `test_quote_page` (9), `test_quote_link`, Vitest, `quote-link.spec.ts` (4). Checked at 390 and 1280 px in Chromium, not WebKit. Note: the approval limit and the Pre-pay minimum are both R5,000, so every quote that offers Pre-pay needs Founder approval first.
+- 2026-12-05: Follow-ups (Decisions 11 to 15): Founder approval off, unpaid Pre-pay loses the discount. The earlier note that every Pre-pay quote needs approval no longer applies. Tests: `test_prepay_expiry` (7), `test_quote_approval` (5), `test_quote_page` (9), `test_quote_link` (8); full backend suite 939 tests, 1 error (`test_download_returns_the_invoice_pdf`, wkhtmltopdf), 1 skipped. The Paystack side is tested with `paystack_transaction` mocked, not against Paystack.

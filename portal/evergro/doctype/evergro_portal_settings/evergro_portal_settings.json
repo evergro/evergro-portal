@@ -27,6 +27,7 @@
   "quote_approval_limit",
   "prepay_discount_percent",
   "prepay_discount_minimum",
+  "prepay_unpaid_days",
   "area_pricing_section",
   "pricing_method",
   "weed_control_rate_per_square_metre",
@@ -184,8 +185,8 @@
    "non_negative": 1
   },
   {
-   "default": "5000",
-   "description": "A quote with a grand total above this needs a Founder to approve it before it is submitted (spec 035).",
+   "default": "0",
+   "description": "A quote above this needs a Founder before it is submitted. 0 switches approval off. To switch it back on, set the amount here and tick Is Active on the Workflow \"Quotation approval\".",
    "fieldname": "quote_approval_limit",
    "fieldtype": "Currency",
    "label": "Quote approval limit",
@@ -205,6 +206,14 @@
    "fieldname": "prepay_discount_minimum",
    "fieldtype": "Currency",
    "label": "Pre-pay minimum amount",
+   "non_negative": 1
+  },
+  {
+   "default": "7",
+   "description": "A Pre-pay order with nothing paid this many days after acceptance is amended without the discount. 0 never removes it.",
+   "fieldname": "prepay_unpaid_days",
+   "fieldtype": "Int",
+   "label": "Pre-pay days to pay",
    "non_negative": 1
   },
   {
@@ -369,7 +378,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-05 18:00:00.000000",
+ "modified": "2026-12-05 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",
