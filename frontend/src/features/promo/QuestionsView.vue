@@ -19,8 +19,9 @@ const question = computed(() => questions.value[index.value]);
 const picked = computed(() => question.value?.answers.find((answer) => answer.key === state.answers[question.value.key]));
 // An answer counts as a step of the journey the moment it is given, so the one bar moves with every tap
 const progress = computed(() => getJourneyProgress("questions", questions.value.length ? (index.value + (picked.value ? 1 : 0)) / questions.value.length : 0));
-// The picture beside the question on a desktop: the question's own, else the campaign's hero image
-const image = computed(() => question.value?.image || flow.data?.offer.heroImage || null);
+// The picture beside the question on a desktop: the question's own or its default by key, from the server; else the
+// promises. Never the hero, which the offer page already showed (spec 048 Decision 10)
+const image = computed(() => question.value?.image ?? null);
 let timer = 0;
 
 // An offer that is not running goes to the standard page, like the offer page does

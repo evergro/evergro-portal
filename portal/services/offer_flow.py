@@ -8,6 +8,30 @@ from portal.services.area_pricing import FREQUENCIES
 
 DEAL_TYPES_WITH_ITEM = ("Free add-on",)
 
+# The default picture of a question with no Image of its own (spec 048 Decisions 10 and 11), by question key. The files
+# are in portal/public/images/questions; a real photo with the same name replaces one. Other keys get no picture.
+QUESTION_PHOTOS_PATH = "/assets/portal/images/questions/{0}.webp"
+QUESTION_PHOTOS = {
+	"goal": "lawn",
+	"look": "lawn",
+	"frequency": "lawn",
+	"bother": "beds",
+	"beds": "beds",
+	"wow": "beds",
+	"home": "dog",
+	"dog": "dog",
+	"pool": "pool",
+	"lastcut": "overgrown",
+}
+
+
+def get_question_image(key: str, own: str | None) -> str | None:
+	"""Desk wins: the question's own Image, else the default picture for its key, else none (never the hero)."""
+	if own:
+		return own
+	photo = QUESTION_PHOTOS.get(key)
+	return QUESTION_PHOTOS_PATH.format(photo) if photo else None
+
 
 def get_flow(slug: str) -> dict:
 	"""The offer and its questions in order. An unknown or ended campaign answers like the offer page does."""
@@ -48,10 +72,12 @@ def get_questions(campaign: str) -> list[dict]:
 				"title": row.question,
 				"why": row.why or "",
 				"leadIn": row.lead_in or "",
-				"image": offers.get_public_image(row.image),
+				"image": None,
 				"answers": [],
 			},
 		)
+		# Staff may set the Image on any row of the question, not only the first
+		question["image"] = question["image"] or offers.get_public_image(row.image)
 		question["answers"].append(
 			{
 				"key": row.answer_key,
@@ -59,7 +85,10 @@ def get_questions(campaign: str) -> list[dict]:
 				"reply": row.answer_reply or "",
 			}
 		)
-	return list(questions.values())
+	return [
+		{**question, "image": get_question_image(question["key"], question["image"])}
+		for question in questions.values()
+	]
 
 
 def get_effects(campaign: str, answers: dict) -> dict:

@@ -197,3 +197,4 @@ Layout only: no fieldname or type of a data field changed. Each standard doctype
 ## Static content kept in the frontend (v1)
 
 Marketing copy that changes rarely stays in `frontend/src/config/promo/*.json`, reviewed in pull requests: guide questions, intro slides, FAQs, how-it-works steps, analysis steps, house layouts, map config, member promos. Move one into a doctype only when someone other than a developer needs to edit it. The Google Maps key is never in these files: it comes from the site config `google_maps_api_key` through `get_map_config` (spec 013).
+- Question pictures (spec 048): `portal/public/images/questions/{lawn,beds,dog,pool,overgrown}.webp`, the default picture of a Campaign Question by key (`offer_flow.QUESTION_PHOTOS`). The Campaign Question's own **Image** wins.
