@@ -39,37 +39,43 @@ export function getRelativeTime(createdAt: string, now: Date): string {
   return minutes < 60 ? `${minutes} min ago` : `${Math.floor(minutes / 60)} h ago`;
 }
 
-// The icon tile's colours come from the theme; red only for money that failed or is late
-const VISIT = "bg-primary-soft text-primary";
-const MONEY = "bg-stone-100 text-stone-700";
-const ALERT = "bg-red-50 text-red-700";
-const GOOD = "bg-emerald-50 text-emerald-700";
+// The event catalogue of the owner's mockup source (`specs/assets/MVP Customer Web App`, notificationApi.ts): each
+// kind's icon, tone, chip and action label. The title, body and link come from the server's row.
+// Changes from the mockup (owner, 2026-12-05): Quote sent reads "Review quote" and opens the quote link page; Payment
+// failed opens the checkout for its invoice, where paying with a new card saves it.
+const TONES = {
+  info: "bg-primary-soft text-primary",
+  success: "bg-emerald-100 text-emerald-800",
+  warning: "bg-accent text-primary",
+  danger: "bg-red-100 text-red-700",
+};
+const kind = (icon: string, tone: keyof typeof TONES, category: Category, action: string): Kind => ({ icon, tone: TONES[tone], category, action });
 const KINDS: Record<string, Kind> = {
-  visit_tomorrow: { icon: "calendar", tone: VISIT, category: "visits", action: "View visit" },
-  visit_moved: { icon: "clock", tone: VISIT, category: "visits", action: "View visit" },
-  visit_done: { icon: "check", tone: GOOD, category: "visits", action: "See photos" },
-  visit_scheduled: { icon: "calendar", tone: VISIT, category: "visits", action: "View visits" },
-  visit_skipped: { icon: "undo", tone: VISIT, category: "visits", action: "View visit" },
-  visit_change_requested: { icon: "clock", tone: VISIT, category: "visits", action: "View visit" },
-  visit_day_changed: { icon: "calendar", tone: "bg-accent-soft text-primary", category: "visits", action: "View schedule" },
-  invoice_issued: { icon: "card", tone: MONEY, category: "billing", action: "Pay now" },
-  payment_received: { icon: "check", tone: GOOD, category: "billing", action: "View receipt" },
-  payment_failed: { icon: "card", tone: ALERT, category: "billing", action: "Update card" },
-  invoice_overdue: { icon: "clock", tone: ALERT, category: "billing", action: "Pay now" },
-  service_paused: { icon: "lock", tone: ALERT, category: "billing", action: "View payments" },
-  quote_sent: { icon: "spark", tone: VISIT, category: "billing", action: "Review quote" },
-  card_saved: { icon: "shield", tone: GOOD, category: "billing", action: "View card" },
-  card_expiring: { icon: "card", tone: "bg-amber-50 text-amber-700", category: "billing", action: "Update card" },
-  member_offer: { icon: "gift", tone: "bg-accent text-primary", category: "offers", action: "See offer" },
-  referral_added: { icon: "user", tone: VISIT, category: "referrals", action: "Refer a friend" },
-  referral_active: { icon: "star", tone: "bg-accent-soft text-primary", category: "referrals", action: "Refer a friend" },
-  referral_reward: { icon: "gift", tone: GOOD, category: "referrals", action: "Refer a friend" },
-  plan_started: { icon: "leaf", tone: GOOD, category: "account", action: "See my plan" },
-  plan_changed: { icon: "leaf", tone: VISIT, category: "account", action: "See my plan" },
-  billing_day_changed: { icon: "calendar", tone: MONEY, category: "account", action: "View payments" },
+  visit_tomorrow: kind("calendar", "info", "visits", "View visit"),
+  visit_done: kind("check", "success", "visits", "See photos"),
+  visit_moved: kind("clock", "info", "visits", "View visit"),
+  visit_scheduled: kind("calendar", "info", "visits", "See schedule"),
+  visit_skipped: kind("calendar", "info", "visits", "View visit"),
+  visit_change_requested: kind("clock", "info", "visits", "View visit"),
+  visit_day_changed: kind("calendar", "info", "visits", "See schedule"),
+  quote_sent: kind("spark", "info", "account", "Review quote"),
+  plan_started: kind("leaf", "success", "account", "View plan"),
+  plan_changed: kind("leaf", "info", "account", "View plan"),
+  invoice_issued: kind("card", "info", "billing", "Pay now"),
+  payment_received: kind("check", "success", "billing", "View transactions"),
+  card_saved: kind("card", "success", "billing", "View card"),
+  payment_failed: kind("card", "danger", "billing", "Update card"),
+  invoice_overdue: kind("clock", "warning", "billing", "Pay now"),
+  service_paused: kind("lock", "danger", "billing", "Pay now"),
+  billing_day_changed: kind("calendar", "info", "billing", "View payments"),
+  card_expiring: kind("card", "warning", "billing", "Update card"),
+  member_offer: kind("gift", "info", "offers", "See offer"),
+  referral_added: kind("user", "info", "referrals", "View referrals"),
+  referral_active: kind("check", "success", "referrals", "View referrals"),
+  referral_reward: kind("gift", "success", "referrals", "View rewards"),
 };
 
-const UNKNOWN: Kind = { icon: "bell", tone: VISIT, category: "account", action: "Open" };
+const UNKNOWN: Kind = kind("bell", "info", "account", "Open");
 export const getKind = (kind: string): Kind => KINDS[kind] ?? UNKNOWN;
 
 export function filterNotifications(items: CustomerNotification[], category: string): CustomerNotification[] {

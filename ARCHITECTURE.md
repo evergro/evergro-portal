@@ -343,6 +343,7 @@ portal/
 │   │   ├── dialog-no-shift.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-measure.spec.ts
+│   │   ├── docs-screenshots-member-offer.spec.ts
 │   │   ├── docs-screenshots-notification-list.spec.ts
 │   │   ├── docs-screenshots-notifications.spec.ts
 │   │   ├── docs-screenshots-offer-landing.spec.ts
@@ -449,6 +450,7 @@ portal/
 │   │   │   ├── useHome.test.ts
 │   │   │   ├── useHome.ts
 │   │   │   ├── useMemberOffer.ts
+│   │   │   ├── useNotificationRealtime.ts
 │   │   │   ├── useNotifications.ts
 │   │   │   ├── useNotificationSettings.test.ts
 │   │   │   ├── useNotificationSettings.ts
@@ -636,6 +638,7 @@ portal/
 │   │   ├── area_pricing.py
 │   │   ├── area_rates.py
 │   │   ├── billing_day.py
+│   │   ├── billing_events.py
 │   │   ├── birthday_month.py
 │   │   ├── customer.py
 │   │   ├── customer_defaults.py
@@ -733,6 +736,7 @@ portal/
 │   │   ├── test_member_offers.py
 │   │   ├── test_naming.py
 │   │   ├── test_notification_events.py
+│   │   ├── test_notification_events_more.py
 │   │   ├── test_notifications.py
 │   │   ├── test_offer_api.py
 │   │   ├── test_offer_clean_up_rule.py

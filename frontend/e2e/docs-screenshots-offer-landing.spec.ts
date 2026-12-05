@@ -21,3 +21,14 @@ for (const scheme of ['light', 'dark'] as const) {
     })
   }
 }
+
+// Spec 049: a question as the next page of the story on a phone
+test('a question on a phone', async ({ page }) => {
+  mkdirSync(directory, { recursive: true })
+  await page.setViewportSize({ width: 414, height: 896 })
+  await page.goto('/offer/standard/address')
+  await page.evaluate(() => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'standard', street: '12 Acacia Road', suburb: 'Rosebank', city: 'Johannesburg', postalCode: '2196', pin: { lat: -26.205, lng: 28.005 }, shapes: [] })))
+  await page.goto('/offer/standard/questions')
+  await page.waitForTimeout(1200)
+  await page.screenshot({ path: join(directory, 'offer-question-phone-light.png') })
+})

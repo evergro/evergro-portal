@@ -1,5 +1,5 @@
 import { io, type Socket } from "socket.io-client";
-import { ref } from "vue";
+import { reactive } from "vue";
 import { getArrived } from "@/features/notifications/notificationList";
 import type { CustomerNotification } from "@/types";
 import { useNotifications } from "./useNotifications";
@@ -14,7 +14,15 @@ declare global {
 }
 
 let socket: Socket | null = null;
-const arrived = ref<CustomerNotification | null>(null);
+// The toasts on screen, newest last, at most three (the mockup's NotificationToasts), each gone after 7 seconds
+const toasts = reactive<CustomerNotification[]>([]);
+const MAX_TOASTS = 3;
+const SHOWN_MS = 7000;
+
+export function dismissToast(id: string) {
+  const index = toasts.findIndex((toast) => toast.id === id);
+  if (index >= 0) toasts.splice(index, 1);
+}
 
 export function getSocketUrl(location: Pick<Location, "protocol" | "hostname" | "origin">, site: string, port?: number): string {
   const host = port ? `${location.protocol}//${location.hostname}:${port}` : location.origin;
@@ -26,7 +34,11 @@ async function showArrived() {
   const list = useNotifications();
   const before = list.data ? new Set<string>(list.data.items.map((item: CustomerNotification) => item.id)) : null;
   await list.reload();
-  if (before) arrived.value = getArrived(before, list.data?.items ?? []) ?? arrived.value;
+  const arrived = before ? getArrived(before, list.data?.items ?? []) : null;
+  if (!arrived) return;
+  toasts.push(arrived);
+  if (toasts.length > MAX_TOASTS) toasts.shift();
+  window.setTimeout(() => dismissToast(arrived.id), SHOWN_MS);
 }
 
 export function useNotificationRealtime() {
@@ -34,5 +46,5 @@ export function useNotificationRealtime() {
     socket = io(getSocketUrl(window.location, window.sitename, window.socketio_port), { withCredentials: true, reconnectionAttempts: 3 });
     socket.on("notification", () => void showArrived());
   }
-  return { arrived, dismiss: () => (arrived.value = null) };
+  return { toasts, dismissToast };
 }

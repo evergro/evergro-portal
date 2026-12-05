@@ -8,7 +8,7 @@ onMounted(() => useNotifications().reload());
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl px-4 pt-4 md:px-8 md:pt-8" data-testid="notifications-page">
+  <div class="mx-auto w-full max-w-3xl px-4 pt-5 md:px-8 md:pt-10" data-testid="notifications-page">
     <NotificationList />
   </div>
 </template>

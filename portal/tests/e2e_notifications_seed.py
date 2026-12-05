@@ -91,8 +91,8 @@ def send_new_notification() -> str:
 	logs = notify(
 		customer,
 		"Visit Moved",
-		"Visit moved to Thursday",
-		"Your reschedule request was accepted. New date: Thursday, 09:00 to 11:00.",
+		"Visit moved",
+		"Your reschedule request was accepted. New date: Thursday 10 December.",
 		f"/portal/schedule/{visit}",
 		("Service Visit", visit),
 		is_once=False,
@@ -133,6 +133,7 @@ def seed_showcase() -> dict:
 				overdue_payments=[frappe._dict(sales_invoice=invoice.name)],
 				dunning_fee=0,
 				total_outstanding=650,
+				posting_date=getdate(),
 			)
 		)
 	with patch("portal.services.quote_link.get_share_key", return_value="demo"):

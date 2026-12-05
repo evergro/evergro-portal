@@ -39,17 +39,18 @@ def send_visit_reminder(visit) -> None:
 	window = RANGE_DASH.join(
 		part for part in (format_time(visit.window_start), format_time(visit.window_end)) if part
 	)
-	when = get_visit_date_text(getdate(visit.scheduled_date)) + (f", {window}" if window else "")
 	place = get_property_text(visit.address)
 	body = (
-		_("{0} arrive {1}").format(get_team(visit), when)
-		+ (_(" at {0}").format(place) if place else "")
-		+ "."
+		_("Your garden visit is tomorrow")
+		+ (f", {window}" if window else "")
+		+ (_(", at {0}").format(place) if place else "")
+		+ ". "
+		+ _("Please make sure the gate is open.")
 	)
 	notify(
 		visit.customer,
 		"Visit Tomorrow",
-		_("We're coming tomorrow"),
+		_("Visit tomorrow"),
 		body,
 		f"/portal/schedule/{visit.name}",
 		(VISIT, visit.name),
@@ -72,7 +73,7 @@ def send_visit_done(visit, method=None) -> None:
 	notify(
 		visit.customer,
 		"Visit Done",
-		_("Visit completed"),
+		_("Visit done"),
 		body,
 		f"/portal/schedule/{visit.name}",
 		(VISIT, visit.name),
@@ -90,14 +91,13 @@ def send_invoice_issued(invoice, method=None) -> None:
 	# A free once-off order (a member offer's free clean-up, spec 049) bills R0: nothing to tell
 	if invoice.is_return or not flt(invoice.grand_total) or not get_customer_users(invoice.customer):
 		return
-	month = getdate(invoice.get("from_date") or invoice.posting_date).strftime("%B")
-	body = _("Your {0} invoice is ready. Total {1}, due {2}.").format(
-		month, get_money(invoice.grand_total), get_visit_date_text(getdate(invoice.due_date))
+	body = _("Invoice {0} for {1} is ready to pay. Due {2}.").format(
+		invoice.name, get_money(invoice.grand_total), get_visit_date_text(getdate(invoice.due_date))
 	)
 	notify(
 		invoice.customer,
 		"Invoice Issued",
-		_("Invoice ready"),
+		_("Invoice issued"),
 		body,
 		get_checkout_link(invoice.name),
 		("Sales Invoice", invoice.name),
@@ -114,7 +114,12 @@ def send_payment_received(payment, method=None) -> None:
 		payment.party,
 		"Payment Received",
 		_("Payment received"),
-		_("Thank you. We received {0}.").format(get_money(payment.paid_amount)),
+		_("Thank you. We received {0} against {1}.").format(
+			get_money(payment.paid_amount),
+			next(
+				row.reference_name for row in payment.references if row.reference_doctype == "Sales Invoice"
+			),
+		),
 		"/portal/account/payments/transactions",
 		("Payment Entry", payment.name),
 	)
@@ -157,10 +162,14 @@ def send_referral_added(referral, method=None) -> None:
 	notify(
 		referral.referrer,
 		"Referral Added",
-		_("{0} used your link").format(referral.referred_name or _("A friend")),
-		_("You get {0}% off once they have an active plan.").format(frappe.utils.cint(percent))
+		_("Referral added"),
+		_("{0} signed up with your link. You get {1}% off once they start paying.").format(
+			referral.referred_name or _("A friend"), frappe.utils.cint(percent)
+		)
 		if percent
-		else _("We'll let you know when they have an active plan."),
+		else _("{0} signed up with your link. We'll tell you when they start paying.").format(
+			referral.referred_name or _("A friend")
+		),
 		"/portal/account/refer",
 		("Customer Referral", referral.name),
 	)
@@ -179,9 +188,10 @@ def send_referrer_friends_active(referrer: str) -> None:
 		notify(
 			referrer,
 			"Referral Active",
-			_("{0} is now a client").format(referral.get("referred_name") or _("Your friend")),
-			_("Your referral discount is now {0}%.").format(
-				frappe.utils.cint(referrals.get_discount_percent(referrer))
+			_("Referral active"),
+			_("{0} has started paying. Your referral discount is now {1}%.").format(
+				referral.get("referred_name") or _("Your friend"),
+				frappe.utils.cint(referrals.get_discount_percent(referrer)),
 			),
 			"/portal/account/refer",
 			("Customer Referral", referral.get("name")),
@@ -198,7 +208,7 @@ def send_visits_scheduled(subscription, names: list[str], is_first: bool) -> Non
 		return
 	if is_first:
 		first = visits[0]
-		body = _("Your first visit is {0}. You'll find every visit on your Schedule.")
+		body = _("Your visits are booked. Your first is {0}.")
 		send_visits_booked(
 			subscription, first, body.format(get_visit_date_text(getdate(first.scheduled_date)))
 		)
@@ -206,7 +216,9 @@ def send_visits_scheduled(subscription, names: list[str], is_first: bool) -> Non
 	for visit in visits:
 		if not has_month_visit_before(subscription.name, visit):
 			day = getdate(visit.scheduled_date)
-			body = _("Your {0} visits start on {1}.").format(day.strftime("%B"), get_visit_date_text(day))
+			body = _("Your {0} visits are booked. Your first is {1}.").format(
+				day.strftime("%B"), get_visit_date_text(day)
+			)
 			send_visits_booked(subscription, visit, body)
 
 
@@ -240,7 +252,7 @@ def send_visit_skipped(visit) -> None:
 		visit.customer,
 		"Visit Skipped",
 		_("Visit skipped"),
-		_("We won't come on {0}. Your price does not change.").format(
+		_("Done. We have skipped your {0} visit. Your price does not change.").format(
 			get_visit_date_text(getdate(visit.scheduled_date))
 		),
 		f"/portal/schedule/{visit.name}",
@@ -253,8 +265,8 @@ def send_visit_change_requested(visit) -> None:
 	notify(
 		visit.customer,
 		"Visit Change Requested",
-		_("Request received"),
-		_("You asked to move {0} to {1}. We'll confirm soon.").format(
+		_("Move request received"),
+		_("We have your request to move {0} to {1} and will confirm shortly.").format(
 			get_visit_date_text(getdate(visit.scheduled_date)),
 			get_visit_date_text(getdate(visit.requested_date)),
 		),
@@ -269,8 +281,8 @@ def send_visit_day_changed(customer: str, address, new_day: str, start_date) -> 
 	notify(
 		customer,
 		"Visit Day Changed",
-		_("Your visit day is changing"),
-		_("From {0} the crew comes on {1}s at {2}.").format(
+		_("Visit day changed"),
+		_("Your zone changed, so from {0} your visits at {2} are on {1}s.").format(
 			get_visit_date_text(getdate(start_date)), new_day, get_property_text(address.name)
 		),
 		"/portal/schedule",
@@ -287,8 +299,8 @@ def send_plan_started(subscription, method=None) -> None:
 	notify(
 		subscription.party,
 		"Plan Started",
-		_("Your plan has started"),
-		_("Your plan at {0} starts on {1}.").format(
+		_("Plan started"),
+		_("Your plan at {0} is active from {1}.").format(
 			get_property_text(address), get_visit_date_text(getdate(subscription.start_date))
 		),
 		f"/portal/account/properties/{address}",
@@ -316,7 +328,7 @@ def send_plan_changed(subscription, method=None) -> None:
 	notify(
 		subscription.party,
 		"Plan Changed",
-		_("Your plan changed"),
+		_("Plan changed"),
 		_("Your plan at {0} is now {1} a month, from your next invoice.").format(
 			get_property_text(address) if address else _("your property"),
 			get_money(get_monthly_price(rows, subscription.party)),
@@ -334,7 +346,7 @@ def send_billing_day_changed(customer: str, day: int, end_of_month: int) -> None
 		customer,
 		"Billing Day Changed",
 		_("Billing day changed"),
-		_("Your invoices now come on {0} of each month.").format(when),
+		_("You will now be billed on {0} of each month.").format(when),
 		"/portal/account/payments",
 		("Customer", customer),
 		is_once=False,

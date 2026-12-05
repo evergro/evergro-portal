@@ -16,6 +16,8 @@ from portal.tests.visit_utils import make_address, make_plan, make_service_item,
 EMAIL = "events-more@example.com"
 SEND = "portal.services.push.webpush"
 INVOICE = frappe._dict(name="SINV-MORE-1", customer=None, grand_total=650, due_date="2026-12-03")
+# frappe_paystack's reminders: day 3, and day 14 with the late fee
+DAY_3, DAY_14 = "2026-12-06", "2026-12-17"
 
 
 def get_logs(kind: str) -> list:
@@ -99,17 +101,22 @@ class TestNotificationEventsMore(FrappeTestCase):
 	def test_overdue_reminders_and_the_late_fee(self):
 		rows = [frappe._dict(sales_invoice=INVOICE.name)]
 		first = frappe._dict(
-			name="DUN-1", customer=self.customer, overdue_payments=rows, dunning_fee=0, total_outstanding=650
+			name="DUN-1",
+			customer=self.customer,
+			overdue_payments=rows,
+			dunning_fee=0,
+			total_outstanding=650,
+			posting_date=DAY_3,
 		)
-		third = frappe._dict(first, name="DUN-3", dunning_fee=65)
+		third = frappe._dict(first, name="DUN-3", dunning_fee=65, posting_date=DAY_14)
 		with patch.object(billing_events, "get_invoice", return_value=INVOICE):
 			billing_events.send_invoice_overdue(first)
 			billing_events.send_invoice_overdue(first)
 			billing_events.send_invoice_overdue(third)
 		logs = get_logs("Invoice Overdue")
-		self.assertEqual([log.subject for log in logs], ["Invoice overdue", "Late fee added"])
-		self.assertIn(f"was due {get_visit_date_text(getdate(INVOICE.due_date))}", logs[0].email_content)
-		self.assertIn("late fee of R65,00", logs[1].email_content)
+		self.assertEqual([log.subject for log in logs], ["Invoice 3 days overdue", "Late fee added"])
+		self.assertIn("SINV-MORE-1 for R650,00 is 3 days overdue", logs[0].email_content)
+		self.assertIn("14 days overdue, so a late fee of R65,00", logs[1].email_content)
 		self.assertTrue(all(log.link.endswith("invoice=SINV-MORE-1") for log in logs))
 
 	def test_service_paused_on_the_tag_only(self):
@@ -119,7 +126,7 @@ class TestNotificationEventsMore(FrappeTestCase):
 		billing_events.send_service_paused(frappe._dict(tag, tag="VIP"))
 		billing_events.send_service_paused(tag)
 		billing_events.send_service_paused(tag)
-		self.assertEqual([log.subject for log in get_logs("Service Paused")], ["Visits paused"])
+		self.assertEqual([log.subject for log in get_logs("Service Paused")], ["Service paused"])
 
 	def test_card_expiring_a_month_before_once(self):
 		month = add_months(getdate(), 1)
@@ -185,8 +192,8 @@ class TestNotificationEventsMore(FrappeTestCase):
 		notification_events.send_visits_scheduled(subscription, [third.name], is_first=False)
 		logs = get_logs("Visit Scheduled")
 		self.assertEqual([log.document_name for log in logs], [first.name, third.name])
-		self.assertIn("Your first visit is", logs[0].email_content)
-		self.assertIn(f"Your {next_month.strftime('%B')} visits start on", logs[1].email_content)
+		self.assertIn("Your visits are booked. Your first is", logs[0].email_content)
+		self.assertIn(f"Your {next_month.strftime('%B')} visits are booked", logs[1].email_content)
 
 	def test_visit_skipped_and_move_requested_confirmations(self):
 		visit = make_visit(self.customer, self.address, scheduled_date=add_days(getdate(), 10))
@@ -206,7 +213,7 @@ class TestNotificationEventsMore(FrappeTestCase):
 			self.customer, address, "Wednesday", add_days(getdate(), 14)
 		)
 		logs = get_logs("Visit Day Changed")
-		self.assertIn("the crew comes on Wednesdays at 12 Oak Street", logs[0].email_content)
+		self.assertIn("your visits at 12 Oak Street, Johannesburg are on Wednesdays", logs[0].email_content)
 
 	def test_billing_day_changed(self):
 		notification_events.send_billing_day_changed(self.customer, 25, 31)
@@ -215,8 +222,8 @@ class TestNotificationEventsMore(FrappeTestCase):
 		self.assertEqual(
 			bodies,
 			[
-				"Your invoices now come on the 25th of each month.",
-				"Your invoices now come on the last day of each month.",
+				"You will now be billed on the 25th of each month.",
+				"You will now be billed on the last day of each month.",
 			],
 		)
 

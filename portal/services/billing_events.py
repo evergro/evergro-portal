@@ -4,12 +4,11 @@ hooks, so that app is not changed (Decision 9). Each goes through `notify`, one 
 
 import frappe
 from frappe import _
-from frappe.utils import add_months, flt, getdate
+from frappe.utils import add_months, date_diff, flt, getdate
 
 from portal.services import quote_link, referrals
 from portal.services.customer_notifications import get_customer_users, notify
 from portal.services.notification_events import get_checkout_link, get_money
-from portal.services.serializers import get_visit_date_text
 
 CARD = "Paystack Customer Authorization"
 CARD_LINK = "/portal/account/payments/card"
@@ -43,7 +42,7 @@ def send_card_saved(card, method=None) -> None:
 		card.customer,
 		"Card Saved",
 		_("Card saved"),
-		_("Your {0} is saved for your monthly invoices.").format(get_card_text(card)),
+		_("Your {0} is saved for automatic payments.").format(get_card_text(card)),
 		CARD_LINK,
 		(CARD, card.name),
 	)
@@ -80,17 +79,16 @@ def send_invoice_overdue(dunning, method=None) -> None:
 	invoice = next((row.sales_invoice for row in dunning.overdue_payments if row.sales_invoice), None)
 	if not invoice:
 		return
+	days = date_diff(getdate(dunning.posting_date), getdate(get_invoice(invoice).due_date))
 	if flt(dunning.dunning_fee):
 		title = _("Late fee added")
-		body = _("{0} is overdue, so a late fee of {1} applies. Pay now to keep your visits going.").format(
-			invoice, get_money(dunning.dunning_fee)
-		)
+		body = _(
+			"{0} is {1} days overdue, so a late fee of {2} applies. Pay now to keep your visits going."
+		).format(invoice, days, get_money(dunning.dunning_fee))
 	else:
-		title = _("Invoice overdue")
-		body = _("{0} for {1} was due {2}. Please pay it now.").format(
-			invoice,
-			get_money(dunning.total_outstanding),
-			get_visit_date_text(getdate(get_invoice(invoice).due_date)),
+		title = _("Invoice {0} days overdue").format(days)
+		body = _("{0} for {1} is {2} days overdue. Pay now to stay on track.").format(
+			invoice, get_money(dunning.total_outstanding), days
 		)
 	notify(
 		dunning.customer,
@@ -109,9 +107,9 @@ def send_service_paused(tag_link, method=None) -> None:
 	notify(
 		tag_link.document_name,
 		"Service Paused",
-		_("Visits paused"),
-		_("An invoice is overdue, so your visits are paused. They start again once it is paid."),
-		"/portal/account/payments",
+		_("Service paused"),
+		_("An invoice is overdue, so your visits are paused until it is paid."),
+		"/portal/account/payments/checkout",
 		("Tag Link", tag_link.name),
 	)
 
@@ -128,8 +126,8 @@ def send_cards_expiring() -> None:
 			notify(
 				card.customer,
 				"Card Expiring",
-				_("Your card expires soon"),
-				_("Your {0} expires at the end of {1}. Add your new card before then.").format(
+				_("Card expiring soon"),
+				_("Your {0} expires at the end of {1}. Add a new card to avoid a failed payment.").format(
 					get_card_text(card), month.strftime("%B")
 				),
 				CARD_LINK,
@@ -152,7 +150,7 @@ def send_referral_reward(invoice, method=None) -> None:
 	notify(
 		invoice.customer,
 		"Referral Reward",
-		_("Referral reward earned"),
+		_("Reward earned"),
 		_("Your referral discount took {0} off {1}.").format(get_money(amount), invoice.name),
 		"/portal/account/refer",
 		("Sales Invoice", invoice.name),
