@@ -21,6 +21,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Coupon Code` | Campaign discount tracking | Read |
 | `Item`, `Item Price` | Promo prices per bundle and tier | Read |
 | `Payment Terms Template`, `Customer Group`, `Territory`, `Selling Settings`, `Accounts Settings`, `Terms and Conditions` | Customer defaults (spec 046): **Due on Receipt** on the Company and Residential, Residential's **Standard Selling** price list, territory **South Africa**, fetch payment terms, **Standard Quotation Terms** (the Company's default selling terms) and **Standard Invoice Terms**. Patches `set_customer_defaults` and `seed_standard_terms` fill only empty values | Create when missing, fill empty values |
+| `Holiday List`, `Holiday`, `Company.default_holiday_list` | Public holidays (spec 048): no first visit, Start this plan or reschedule day falls on a date of the default Company's Holiday List. Patch `seed_public_holidays` adds South Africa's public holidays of 2026 and 2027 (Sunday rule included) only where missing; a Company with no list gets **South Africa Public Holidays** as its default, a list that does not cover the years is widened | Create when missing, add missing dates |
 
 ## New doctypes
 

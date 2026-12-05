@@ -10,7 +10,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, cint, getdate, now_datetime, to_timedelta
 
-from portal.services import customer_notifications, visit_change_alerts, visit_change_raven
+from portal.services import customer_notifications, public_holidays, visit_change_alerts, visit_change_raven
 from portal.services.serializers import get_visit_date_text
 
 SETTINGS = "Evergro Portal Settings"
@@ -41,7 +41,8 @@ def can_skip(visit) -> bool:
 
 
 def get_reschedule_dates(visit) -> list:
-	"""Weekdays from tomorrow to the end of the window, without days the customer already has a visit (Decision 5)."""
+	"""Weekdays from tomorrow to the end of the window, without days the customer already has a visit (Decision 5) and
+	without public holidays (spec 048)."""
 	if visit.customer_request == REQUESTED or not is_before_cut_off(visit, "reschedule_cut_off_hours"):
 		return []
 	today = getdate()
@@ -59,6 +60,7 @@ def get_reschedule_dates(visit) -> list:
 		)
 	}
 	taken.add(getdate(visit.scheduled_date))
+	taken |= public_holidays.get_holidays(today, last)
 	days = (add_days(today, offset) for offset in range(1, (last - today).days + 1))
 	return [day for day in days if day.weekday() < 5 and day not in taken]
 
