@@ -48,6 +48,7 @@ Response: `Customer` in `frontend/src/types/index.ts`.
 | Key | Source |
 | :--- | :--- |
 | `name` | `User.full_name` |
+| `openQuote` | The newest open, still valid Quotation of the customer whose card this person has not closed: `{id, total, validTill}` (total without optional lines), else `null` |
 | `firstName` | `User.first_name`, else the first word of `full_name` |
 | `customerName` | `Customer.customer_name` of the active customer. Shown under the name |
 | `email` | The login |
@@ -499,13 +500,25 @@ The amounts of **How do you want to pay?** on Start your plan (spec 043). POST, 
 
 `portal.api.promo.get_shared_quote(name, key)`
 
-The quote link page (spec 035). GET, open to guests because the Document Share Key in the link is the proof, limited to 30 calls a minute for each IP address. A wrong, missing or expired key, or a quote that is not submitted, gets the one error "This link is not valid." (404). Response: `SharedQuote` in `frontend/src/types/index.ts`: `name`, `date`, `validTill`, `customerName`, `property`, `lines` (`id`, `description`, `qty`, `amount`, `isOptional`), `total` (the required lines only), `currency`, `terms` (cleaned HTML), `termsVersion`, `status` (`open`, `accepted` or `closed`) and `depositUrl` (an accepted quote's unpaid deposit checkout, else `null`).
+The quote link page (spec 035). GET, open to guests because the Document Share Key in the link is the proof, limited to 30 calls a minute for each IP address. A wrong, missing or expired key, or a quote that is not submitted, gets the one error "This link is not valid." (404). Response: `SharedQuote` in `frontend/src/types/index.ts`: `name`, `date`, `validTill`, `customerName`, `property`, `kind` (`plan` or `once`), `lines` (`id`, `name`, `description`, `qty`, `amount`, `isOptional`, `frequency`), `total` (the required lines only), `currency`, `terms` (cleaned HTML), `termsVersion`, `status` (`open`, `accepted`, `declined` or `closed`), `canReopen`, `depositUrl` (an accepted quote's unpaid checkout, else `null`), `pdfUrl`, `depositPercent`, `prepayPercent` and `prepayMinimum`.
 
 ### accept_shared_quote (guest)
 
-`portal.api.promo.accept_shared_quote(name, key, accepted_by, optional_lines, terms_version)`
+`portal.api.promo.accept_shared_quote(name, key, accepted_by, optional_lines, terms_version, payment='deposit')`
 
-Accepts the quote (spec 035). POST, open to guests with the key, limited to 5 calls in 5 minutes for each IP address. `optional_lines` is a JSON list of the ticked optional line ids; `terms_version` must match the terms shown. A quote with a package line starts the subscription and sends the portal invite: `{next: "invite", startDate, isInvited}`. Any other quote becomes a submitted Sales Order without the unticked lines and answers `{next: "deposit", deposit, url}` with the frappe_paystack checkout path (or `next: "done"` when the deposit percent is 0). A Comment on the quote records the name, time, ticked lines and terms version. An accepted or closed quote, an unknown line, a blank name or changed terms are refused.
+Accepts the quote (spec 035). POST, open to guests with the key, limited to 5 calls in 5 minutes for each IP address. `optional_lines` is a JSON list of the ticked optional line ids; `terms_version` must match the terms shown. A quote with a package line starts the subscription and sends the portal invite: `{next: "invite", startDate, isInvited}`. Any other quote becomes a submitted Sales Order without the unticked lines and answers `{next: "deposit", deposit, url}` with the frappe_paystack checkout path (or `next: "done"` when the deposit percent is 0). With `payment='prepay'` the order gets the Pre-pay discount and `deposit` is the whole amount; refused at or below the minimum. A Comment on the quote records the name, time, ticked lines and terms version. An accepted or closed quote, an unknown line, a blank name or changed terms are refused.
+
+### decline_shared_quote, reopen_shared_quote (guest)
+
+`portal.api.promo.decline_shared_quote(name, key, reason, note=None)` and `reopen_shared_quote(name, key)`
+
+POST, 10 calls in 5 minutes for each IP address. `reason` is a **Quotation Lost Reason** of the page: Too expensive, Found someone else, Not needed now, Wrong scope, Something else. Reopen works only while the quote is declined and still valid. Both answer the `SharedQuote`.
+
+### get_quote, accept_quote, decline_quote, reopen_quote, dismiss_quote_card
+
+`portal.api.portal.*(name, …)`
+
+The same page inside the portal, with the same arguments and answers without `key`. The quote must be submitted and addressed to the session's customer, else a permission error. `dismiss_quote_card(name)` hides the Home card of that quote for this person.
 
 ### get_google_rating (guest)
 

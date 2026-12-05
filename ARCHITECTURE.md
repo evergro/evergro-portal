@@ -294,9 +294,13 @@ portal/
 │   │       ├── property-start-plan-phone-light.webp
 │   │       ├── quotation-approval-desk-light.webp
 │   │       ├── quotation-start-subscription-desk-light.webp
+│   │       ├── quote-accept-phone-light.webp
+│   │       ├── quote-decline-phone-light.webp
 │   │       ├── quote-follow-up-notifications-desk-light.webp
 │   │       ├── quote-follow-up-todo-desk-light.webp
+│   │       ├── quote-home-card-phone-light.webp
 │   │       ├── quote-link-phone-light.webp
+│   │       ├── quote-portal-laptop-light.webp
 │   │       ├── refer-laptop-light.webp
 │   │       ├── refer-offer-clean-up-phone-dark.webp
 │   │       ├── refer-offer-clean-up-phone-light.webp
@@ -354,6 +358,7 @@ portal/
 │   │   ├── docs-screenshots-payments.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
+│   │   ├── docs-screenshots-quote.spec.ts
 │   │   ├── docs-screenshots-refer.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
 │   │   ├── docs-screenshots-support.spec.ts
@@ -467,10 +472,9 @@ portal/
 │   │   │   ├── useProperties.test.ts
 │   │   │   ├── useProperties.ts
 │   │   │   ├── usePush.ts
+│   │   │   ├── useQuote.ts
 │   │   │   ├── useReferral.test.ts
 │   │   │   ├── useReferral.ts
-│   │   │   ├── useSharedQuote.test.ts
-│   │   │   ├── useSharedQuote.ts
 │   │   │   ├── useSupport.test.ts
 │   │   │   ├── useSupport.ts
 │   │   │   ├── useSwitching.ts

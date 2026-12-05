@@ -1,36 +1,71 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
-// A guest opens a quote from the email link, ticks an extra, accepts it and is sent to the deposit (spec 035)
+// The quotation page, from the email link and inside the portal (specs 035 and 050)
 const site = process.env.E2E_SITE ?? 'evergro.local'
 const bench = (method: string) =>
   execFileSync('bench', ['--site', site, 'execute', `portal.tests.e2e_seed.${method}`], { cwd: join(import.meta.dirname, '..', '..', '..', '..'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n').pop()!.replace(/^"|"$/g, '')
+const seed = () => {
+  const [name, link] = bench('seed_quote_page').split('|')
+  return { name, link }
+}
+async function logIn(page: Page) {
+  await page.goto('/login')
+  await page.context().addCookies([{ name: 'sid', value: bench('make_quote_session'), domain: new URL(page.url()).hostname, path: '/' }])
+}
 
 test.use({ viewport: { width: 414, height: 896 } })
-test.setTimeout(90_000)
+test.setTimeout(120_000)
+test.describe.configure({ mode: 'serial' })
 
 test('a wrong key shows the one not-valid page', async ({ page }) => {
-  const link = bench('seed_quote_link')
-  await page.goto(link.replace(/key=.*/, 'key=wrong'))
+  await page.goto(seed().link.replace(/key=.*/, 'key=wrong'))
   await expect(page.getByTestId('quote-invalid')).toContainText('This link is not valid')
   await expect(page.getByTestId('quote-lines')).toHaveCount(0)
 })
 
-test('ticking an extra adds it to the total, and accepting opens the deposit', async ({ page }) => {
-  await page.goto(bench('seed_quote_link'))
-  await expect(page.getByTestId('quote-total')).toHaveText(/^R1\s000,00$/)
-  await page.getByText('Extra 200').click()
-  await expect(page.getByTestId('quote-total')).toHaveText(/^R1\s200,00$/)
+test('a guest adds an extra, sees Pre-pay and accepts to the checkout', async ({ page }) => {
+  const { link } = seed()
+  await page.goto(link)
+  await expect(page.getByTestId('quote-total-mobile')).toHaveText(/^R6\s000,00$/)
+  await page.locator('[data-testid^=quote-optional-]').first().click()
+  await expect(page.getByTestId('quote-total-mobile')).toHaveText(/^R6\s200,00$/)
+  await page.getByTestId('quote-accept-open-mobile').click()
+  await expect(page.getByTestId('quote-pay-prepay')).toContainText(/R5\s890,00/)
   await page.getByTestId('quote-accept-button').click()
   await expect(page.getByTestId('quote-error')).toContainText('full name')
   await page.getByTestId('quote-name').fill('Thandi Mokoena')
+  await page.getByTestId('quote-pay-prepay').click()
   await page.getByTestId('quote-accept-button').click()
-  await expect(page.getByTestId('quote-accepted')).toContainText('R600')
-  await expect(page.getByTestId('quote-pay-deposit')).toHaveAttribute('href', /^\/paystack-checkout\//)
-  // Opened again, the link says it is accepted and still offers the deposit
-  await page.reload()
-  await expect(page.getByTestId('quote-accepted')).toContainText('This quote is accepted')
+  await page.waitForURL(/\/paystack-checkout\//)
+  await page.goto(link)
+  await expect(page.getByTestId('quote-accepted')).toContainText('within one working day')
   await expect(page.getByTestId('quote-pay-deposit')).toBeVisible()
-  await expect(page.getByTestId('quote-accept')).toHaveCount(0)
+})
+
+test('a guest declines with a reason and reopens', async ({ page }) => {
+  await page.goto(seed().link)
+  await page.getByTestId('quote-decline-open-mobile').click()
+  await expect(page.getByTestId('quote-decline-confirm')).toBeDisabled()
+  await page.getByRole('radio', { name: 'It costs too much' }).click()
+  await page.getByTestId('quote-decline-confirm').click()
+  await expect(page.getByTestId('quote-declined')).toBeVisible()
+  await page.getByTestId('quote-reopen').click()
+  await expect(page.getByTestId('quote-accept-open-mobile')).toBeVisible()
+})
+
+test('the customer opens it from Home inside the portal, and the X removes the card', async ({ page }) => {
+  const { name } = seed()
+  await logIn(page)
+  await page.goto('/portal')
+  await page.getByTestId('open-quote-review').click()
+  await expect(page).toHaveURL(new RegExp(`/portal/quotes/${name}$`))
+  await expect(page.getByTestId('quote-lines')).toBeVisible()
+  await page.goto('/portal')
+  await page.getByTestId('open-quote-close').click()
+  await expect(page.getByTestId('open-quote-card')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('navigation').first()).toBeVisible()
+  await expect(page.getByTestId('open-quote-card')).toHaveCount(0)
 })

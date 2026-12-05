@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import type { SharedQuoteLine } from "@/types";
+import { getPayments, getTotals } from "./quoteTotals";
+
+const line = (id: string, amount: number, isOptional = false, frequency: "monthly" | "once" = "once"): SharedQuoteLine => ({ id, name: id, description: "", qty: 1, amount, isOptional, frequency });
+const terms = { kind: "once" as const, depositPercent: 50, prepayPercent: 5, prepayMinimum: 5000 };
+
+describe("getTotals", () => {
+  const quote = { lines: [line("plan", 800, false, "monthly"), line("clean", 1000), line("extra", 200, true)] };
+
+  it("leaves an optional line out until it is added", () => {
+    expect(getTotals(quote, []).total).toBe(1800);
+    expect(getTotals(quote, ["extra"])).toMatchObject({ total: 2000, monthly: 800, once: 1200 });
+  });
+
+  it("never adds a required line twice", () => {
+    expect(getTotals(quote, ["clean"]).total).toBe(1800);
+  });
+});
+
+describe("getPayments", () => {
+  it("offers Pre-pay only above the minimum", () => {
+    expect(getPayments(terms, 5000)).toMatchObject({ hasPrepay: false, deposit: 2500 });
+    expect(getPayments(terms, 6000)).toMatchObject({ hasPrepay: true, deposit: 3000, prepay: 5700, saving: 300 });
+  });
+
+  it("takes nothing now for a monthly plan", () => {
+    expect(getPayments({ ...terms, kind: "plan" }, 9000)).toMatchObject({ deposit: 0, hasPrepay: false });
+  });
+});

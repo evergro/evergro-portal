@@ -10,7 +10,7 @@ const home: HomeData = {
   notice: null,
   checklist: { account: true, profile: false, property: false, contact: false, accessNotes: false, card: false, billingDay: false },
   isGuideShown: true,
-  birthdayMonth: null,
+  birthdayMonth: null, openQuote: null,
 };
 
 describe("useHome", () => {

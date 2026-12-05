@@ -118,6 +118,8 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Evergro Portal Settings` | `zone_change_notice_days` | Int, 7 | How far ahead a day change starts | 034 |
 | `Quotation Item` | `custom_is_optional` (built) | Check | ERPNext's alternative items mean "instead of", not "as well as" | 035 |
 | `Evergro Portal Settings` | `quote_deposit_percent`, `quote_approval_limit` (built) | Percent 50, Currency 5000 | No standard setting holds a deposit or an approval limit | 035 |
+| `Evergro Portal Settings` | `prepay_discount_percent`, `prepay_discount_minimum` (built) | Percent 5, Currency 5000 | No standard setting holds a discount for paying an order up front | 050 |
+| `Quotation Lost Reason` | Too expensive, Found someone else, Not needed now, Wrong scope, Something else (built, patch `add_quote_decline_and_prepay`) | Records | ERPNext's own reasons for a Lost quote | 050 |
 | `Workflow`, `Role`, `Workflow State`, `Workflow Action Master` | **Quotation approval**, **Founder**, states Draft, Pending approval, Cancelled, actions Submit, Request approval, Cancel (built) | Records made by the patch `make_quotation_approval_workflow` (fixtures load in file-name order, so the Workflow would load before its Role) | Founder approval above the limit | 035 |
 | `Customer Notification Setting` | `channel` option `Push` (built; off until allowed) | Select option | A channel is a row already | 036 |
 | `Company` | `custom_google_place_id` (built) | Data | The review link is not an API place ID | 039 |

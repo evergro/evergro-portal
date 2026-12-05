@@ -1,7 +1,7 @@
 # Quotation page: the mockup's look, for guests and inside the portal
 
 Date: 2026-12-05
-Status: **In progress.** Builds on spec 035.
+Status: **Built** (2026-12-05), on `feat/050-quotation-page`; waits for the owner's check. Builds on spec 035.
 
 ## Problem
 
@@ -75,3 +75,4 @@ Counter offers; an **Account** > **Quotes** list; discussing a quote on the page
 ## Progress
 
 - 2026-12-05: Spec written from the owner's answers of 2026-12-05.
+- 2026-12-05: Phases 1 to 3 built. Changes from the plan: the page takes the total from the required lines plus the added extras; Home's card shows the same figure, not `grand_total`, which counts optional lines. The mockup's camera icon is the eye. Tests: `test_quote_page` (9), `test_quote_link`, Vitest, `quote-link.spec.ts` (4). Checked at 390 and 1280 px in Chromium, not WebKit. Note: the approval limit and the Pre-pay minimum are both R5,000, so every quote that offers Pre-pay needs Founder approval first.

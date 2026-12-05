@@ -788,12 +788,15 @@ def get_referral_code() -> str:
 
 def make_referrer_session() -> str:
 	"""A session for the demo customer's login, which has no password on this machine; `end_referrer_sessions` removes it."""
+	return make_login_session(frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user"))
+
+
+def make_login_session(user: str) -> str:
 	from frappe.auth import CookieManager
 	from frappe.sessions import Session
 	from werkzeug.test import EnvironBuilder
 	from werkzeug.wrappers import Request
 
-	user = frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")
 	frappe.local.request = Request(EnvironBuilder().get_environ())
 	frappe.local.request_ip = "127.0.0.1"
 	frappe.local.cookie_manager = CookieManager()
@@ -1273,7 +1276,7 @@ QUOTE_CUSTOMER = "E2E Quote Customer"
 QUOTE_EMAIL = "e2e-quote@example.com"
 
 
-def seed_quote_link() -> str:
+def seed_quote_link(rate: float = 1000) -> str:
 	"""A submitted once-off quote of R1,000 with two optional extras (R200, R300), and its link (spec 035)."""
 	from portal.services import quote_link
 	from portal.tests.test_quote_link import make_once_off_quote
@@ -1284,12 +1287,43 @@ def seed_quote_link() -> str:
 		from portal.tests.utils import make_customer_with_login
 
 		customer = make_customer_with_login(QUOTE_EMAIL, QUOTE_CUSTOMER)
+	# A big demo quote would wait for a Founder, so the limit is raised for this one submit and put back
+	limit = frappe.db.get_single_value("Evergro Portal Settings", "quote_approval_limit")
+	frappe.db.set_single_value("Evergro Portal Settings", "quote_approval_limit", 1_000_000)
 	quotation = make_once_off_quote(
-		customer, optional_rates=[200, 300], terms="<p>The balance is paid when the work is done.</p>"
+		customer,
+		optional_rates=[200, 300],
+		terms="<p>The balance is paid when the work is done.</p>",
+		rate=rate,
 	)
+	frappe.db.set_single_value("Evergro Portal Settings", "quote_approval_limit", limit)
 	frappe.db.commit()
 	link = urlsplit(quote_link.get_quote_link(quotation.name))
 	return f"{link.path}?{link.query}"
+
+
+def seed_quote_page(rate: int = 6000) -> str:
+	"""A fresh open quote for the quote customer with a login: a line of `rate` and one extra of R200 (spec 050).
+	Earlier open quotes of that customer are closed, so Home shows this one. Returns "name|guest link"."""
+	from portal.patches import add_quote_decline_and_prepay
+
+	add_quote_decline_and_prepay.execute()
+	link = seed_quote_link(rate)
+	name = link.split("?")[0].rsplit("/", 1)[-1]
+	customer = frappe.db.get_value("Quotation", name, "party_name")
+	frappe.db.set_value(
+		"Quotation",
+		{"party_name": customer, "status": "Open", "name": ["!=", name]},
+		"status",
+		"Cancelled",
+	)
+	frappe.db.commit()
+	return f"{name}|{link}"
+
+
+def make_quote_session() -> str:
+	"""A session for the quote customer, so the tests need no password."""
+	return make_login_session(QUOTE_EMAIL)
 
 
 def seed_google_rating() -> None:
