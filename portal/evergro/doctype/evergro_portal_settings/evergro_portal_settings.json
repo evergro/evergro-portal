@@ -25,6 +25,8 @@
   "quote_follow_up_agent",
   "quote_deposit_percent",
   "quote_approval_limit",
+  "prepay_discount_percent",
+  "prepay_discount_minimum",
   "area_pricing_section",
   "pricing_method",
   "weed_control_rate_per_square_metre",
@@ -108,10 +110,10 @@
   },
   {
    "default": "10",
-   "description": "The discount on a plan paid a year upfront at sign-up. It is taken off every line of each yearly invoice, from the next yearly invoice when you change it.",
+   "description": "The discount on a plan Pre-paid for a year at sign-up. It is taken off every line of each yearly invoice, from the next yearly invoice when you change it.",
    "fieldname": "annual_discount_percent",
    "fieldtype": "Percent",
-   "label": "Discount for paying a year upfront",
+   "label": "Discount for Pre-paying a year",
    "non_negative": 1
   },
   {
@@ -155,10 +157,10 @@
   },
   {
    "default": "5000",
-   "description": "The largest lawn area a customer may draw, in m². It stops a slipped click from pricing a farm.",
+   "description": "The largest lawn area a customer may draw, in m\u00b2. It stops a slipped click from pricing a farm.",
    "fieldname": "max_lawn_area",
    "fieldtype": "Int",
-   "label": "Largest lawn (m²)",
+   "label": "Largest lawn (m\u00b2)",
    "non_negative": 1,
    "reqd": 1
   },
@@ -190,17 +192,33 @@
    "non_negative": 1
   },
   {
-   "description": "How a lawn's price is worked out. Per m²: the grass area times the rate, never below the minimum per visit. Bands: the Subscription Plan of the Lawn Area Band.",
+   "default": "5",
+   "description": "The discount when a customer pays a whole once-off quote now (Pre-pay) on the quote page. 0 switches Pre-pay off.",
+   "fieldname": "prepay_discount_percent",
+   "fieldtype": "Percent",
+   "label": "Pre-pay discount percent",
+   "non_negative": 1
+  },
+  {
+   "default": "5000",
+   "description": "Pre-pay is offered only on once-off quotes with a total above this.",
+   "fieldname": "prepay_discount_minimum",
+   "fieldtype": "Currency",
+   "label": "Pre-pay minimum amount",
+   "non_negative": 1
+  },
+  {
+   "description": "How a lawn's price is worked out. Per m\u00b2: the grass area times the rate, never below the minimum per visit. Bands: the Subscription Plan of the Lawn Area Band.",
    "fieldname": "area_pricing_section",
    "fieldtype": "Section Break",
    "label": "Area pricing"
   },
   {
-   "default": "Sliced per m²",
+   "default": "Sliced per m\u00b2",
    "fieldname": "pricing_method",
    "fieldtype": "Select",
    "label": "Pricing method",
-   "options": "Per m²\nSliced per m²\nBands",
+   "options": "Per m\u00b2\nSliced per m\u00b2\nBands",
    "reqd": 1
   },
   {
@@ -208,7 +226,7 @@
    "description": "A price for each treatment. Empty: weed control is quoted by hand.",
    "fieldname": "weed_control_rate_per_square_metre",
    "fieldtype": "Currency",
-   "label": "Weed control rate per m² of paving"
+   "label": "Weed control rate per m\u00b2 of paving"
   },
   {
    "fieldname": "column_break_area_pricing",
@@ -218,7 +236,7 @@
    "description": "Empty: weekly is not offered at a set price.",
    "fieldname": "weekly_rate_per_square_metre",
    "fieldtype": "Currency",
-   "label": "Weekly rate per m² (per visit)"
+   "label": "Weekly rate per m\u00b2 (per visit)"
   },
   {
    "fieldname": "weekly_minimum_per_visit",
@@ -229,7 +247,7 @@
    "description": "Empty: fortnightly is not offered at a set price.",
    "fieldname": "fortnightly_rate_per_square_metre",
    "fieldtype": "Currency",
-   "label": "Fortnightly rate per m² (per visit)"
+   "label": "Fortnightly rate per m\u00b2 (per visit)"
   },
   {
    "fieldname": "fortnightly_minimum_per_visit",
@@ -251,7 +269,7 @@
    "label": "Clean-up, % of the weekly Premium month"
   },
   {
-   "description": "Used when the pricing method is Sliced per m². Here are only the slice limits. The rate of each slice is the Item Price of its item in the Standard Selling price list that is valid today, so change money there and add a new dated Item Price for an increase. A rate applies to the part of the area inside its slice, like tax brackets.",
+   "description": "Used when the pricing method is Sliced per m\u00b2. Here are only the slice limits. The rate of each slice is the Item Price of its item in the Standard Selling price list that is valid today, so change money there and add a new dated Item Price for an increase. A rate applies to the part of the area inside its slice, like tax brackets.",
    "fieldname": "area_rates_section",
    "fieldtype": "Section Break",
    "label": "Sliced rates"
@@ -351,7 +369,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-05 09:00:00.000000",
+ "modified": "2026-12-05 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

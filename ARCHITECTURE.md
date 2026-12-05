@@ -584,6 +584,7 @@ portal/
 │   ├── patches/
 │   │   ├── __init__.py
 │   │   ├── add_approved_service_terms.py
+│   │   ├── add_quote_decline_and_prepay.py
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── fill_portal_settings_defaults.py
 │   │   ├── fix_offer_terms_billing_day.py
@@ -681,8 +682,11 @@ portal/
 │   │   ├── push.py
 │   │   ├── quote_accept.py
 │   │   ├── quote_approval.py
+│   │   ├── quote_decline.py
 │   │   ├── quote_follow_up.py
 │   │   ├── quote_link.py
+│   │   ├── quote_portal.py
+│   │   ├── quote_pricing.py
 │   │   ├── referral_signup.py
 │   │   ├── referrals.py
 │   │   ├── rollout.py
@@ -767,6 +771,7 @@ portal/
 │   │   ├── test_quote_approval.py
 │   │   ├── test_quote_follow_up.py
 │   │   ├── test_quote_link.py
+│   │   ├── test_quote_page.py
 │   │   ├── test_referral_sign_up.py
 │   │   ├── test_referrals.py
 │   │   ├── test_rollout.py

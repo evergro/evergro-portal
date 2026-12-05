@@ -3,11 +3,13 @@
 The key is valid until the quote's valid-till date and is checked on every request. A wrong, missing or expired key,
 or a quote that is not submitted, gives the same answer, so the link cannot be probed."""
 
+from urllib.parse import urlencode
+
 import frappe
 from frappe import _
 from frappe.utils import flt, get_url, getdate, strip_html
 
-from portal.services import offers
+from portal.services import offer_subscription, offers, pricing, quote_pricing
 
 SHARE_KEY = "Document Share Key"
 QUOTE_PATH = "/quote"
@@ -60,29 +62,50 @@ def raise_invalid():
 
 
 def get_shared_quote(name, key) -> dict:
-	quotation = get_valid_quotation(name, key)
+	return serialize_quote(get_valid_quotation(name, key))
+
+
+def serialize_quote(quotation) -> dict:
+	"""The page's payload, for the guest link and for the customer inside the portal (spec 050)."""
+	status = get_status(quotation)
+	is_plan = any(offer_subscription.is_package(row.item_code) for row in quotation.items)
 	return {
 		"name": quotation.name,
 		"date": str(quotation.transaction_date),
 		"validTill": str(quotation.valid_till) if quotation.valid_till else None,
 		"customerName": quotation.customer_name or quotation.party_name,
 		"property": get_property_line(quotation.shipping_address_name),
-		"lines": [serialize_line(row) for row in quotation.items],
+		"kind": "plan" if is_plan else "once",
+		"lines": [serialize_line(row, is_plan) for row in quotation.items],
 		"total": flt(sum(row.amount for row in quotation.items if not row.get("custom_is_optional")), 2),
 		"currency": quotation.currency,
 		"terms": offers.get_terms(quotation.terms),
 		"termsVersion": offers.get_terms_version(quotation.terms),
-		"status": get_status(quotation),
-		"depositUrl": get_open_deposit_url(quotation.name) if get_status(quotation) == "accepted" else None,
+		"status": status,
+		"canReopen": status == "declined" and not is_expired(quotation),
+		"depositUrl": get_open_deposit_url(quotation.name) if status == "accepted" else None,
+		"pdfUrl": get_pdf_url(quotation),
+		**quote_pricing.get_payment_terms(),
 	}
 
 
 def get_status(quotation) -> str:
 	if quotation.status in ACCEPTED_STATUSES or quotation.get("custom_subscription"):
 		return "accepted"
-	if quotation.status != "Open":
+	if quotation.status == "Lost":
+		return "declined"
+	if quotation.status != "Open" or is_expired(quotation):
 		return "closed"
 	return "open"
+
+
+def is_expired(quotation) -> bool:
+	return bool(quotation.valid_till) and getdate(quotation.valid_till) < getdate()
+
+
+def get_pdf_url(quotation) -> str:
+	query = urlencode({"doctype": "Quotation", "name": quotation.name, "key": get_share_key(quotation)})
+	return f"/api/method/frappe.utils.print_format.download_pdf?{query}"
 
 
 def get_property_line(address: str | None) -> str | None:
@@ -92,13 +115,20 @@ def get_property_line(address: str | None) -> str | None:
 	return ", ".join(part for part in (line1, line2, city) if part)
 
 
-def serialize_line(row) -> dict:
+def serialize_line(row, is_plan: bool) -> dict:
+	name = (row.item_name or row.item_code or "").strip()
+	description = strip_html(row.description or "").strip()
+	is_monthly = is_plan and (
+		offer_subscription.is_package(row.item_code) or pricing.is_monthly(row.item_code)
+	)
 	return {
 		"id": row.name,
-		"description": strip_html(row.description or row.item_name or "").strip(),
+		"name": name or description,
+		"description": "" if description == name else description,
 		"qty": flt(row.qty),
 		"amount": flt(row.amount, 2),
 		"isOptional": bool(row.get("custom_is_optional")),
+		"frequency": "monthly" if is_monthly else "once",
 	}
 
 

@@ -12,18 +12,26 @@ from frappe import _
 from frappe.utils import add_days, cint, flt, now_datetime, nowdate
 from frappe_paystack.api import make_payment_link_for_owner
 
-from portal.services import offer_subscription, offers, once_off_order, quote_link, rollout
+from portal.services import offer_subscription, offers, once_off_order, quote_link, quote_pricing, rollout
 from portal.services.area_pricing import SETTINGS
 
 MAX_NAME = 140
+DEPOSIT, PREPAY = "deposit", "prepay"
 
 
 class QuoteNotAcceptable(frappe.ValidationError):
 	pass
 
 
-def accept(name, key, accepted_by, optional_lines: list, terms_version) -> dict:
+def accept(name, key, accepted_by, optional_lines: list, terms_version, payment: str = DEPOSIT) -> dict:
 	quotation = quote_link.get_valid_quotation(name, key)
+	return accept_quotation(quotation, accepted_by, optional_lines, terms_version, payment)
+
+
+def accept_quotation(quotation, accepted_by, optional_lines: list, terms_version, payment=DEPOSIT) -> dict:
+	"""The caller has already checked who may accept this quote: the share key, or the session's customer."""
+	if payment not in (DEPOSIT, PREPAY):
+		frappe.throw(_("Choose a deposit or Pre-pay."), QuoteNotAcceptable)
 	# Locks the quote, so two taps or two people cannot accept it twice
 	frappe.db.get_value("Quotation", quotation.name, "status", for_update=True)
 	quotation.reload()
@@ -40,7 +48,7 @@ def accept(name, key, accepted_by, optional_lines: list, terms_version) -> dict:
 		if any(offer_subscription.is_package(row.item_code) for row in rows):
 			result = start_subscription(quotation, customer_name, rows)
 		else:
-			result = make_sales_order(quotation, rows)
+			result = make_sales_order(quotation, rows, payment)
 	add_acceptance_comment(quotation, accepted_by, ticked, terms_version)
 	return result
 
@@ -88,8 +96,9 @@ def invite_to_portal(customer: str) -> str | None:
 	return rollout.invite_customer(customer, rows[0] if rows else None, resend=False)["outcome"]
 
 
-def make_sales_order(quotation, rows) -> dict:
-	"""ERPNext's own Sales Order from the quote, without the unticked optional lines, and the deposit's checkout."""
+def make_sales_order(quotation, rows, payment: str) -> dict:
+	"""ERPNext's own Sales Order from the quote, without the unticked optional lines, and the checkout of the deposit or
+	of the whole amount (Pre-pay, spec 050)."""
 	keep = {row.name for row in rows}
 	order = _make_sales_order(quotation.name, ignore_permissions=True)
 	order.items = [item for item in order.items if item.quotation_item in keep]
@@ -97,17 +106,28 @@ def make_sales_order(quotation, rows) -> dict:
 	order.delivery_date = delivery_date
 	for item in order.items:
 		item.delivery_date = delivery_date
+	if payment == PREPAY:
+		add_prepay_discount(order)
 	order.insert(ignore_permissions=True)
 	order.submit()
 	# The unticked extras were declined, not still owed: the quote is Ordered, not Partially Ordered (decisions)
 	frappe.db.set_value("Quotation", quotation.name, "status", "Ordered")
-	amount = get_deposit_amount(order)
+	amount = flt(order.grand_total, 2) if payment == PREPAY else get_deposit_amount(order)
 	url = make_payment_link_for_owner(order, amount) if amount > 0 else ""
 	return {
 		"next": "deposit" if url else "done",
 		"deposit": amount,
 		"url": urlparse(url).path if url else None,
 	}
+
+
+def add_prepay_discount(order) -> None:
+	"""ERPNext's own additional discount, only when the order is above the minimum."""
+	order.run_method("calculate_taxes_and_totals")
+	if not quote_pricing.has_prepay_discount(flt(order.grand_total)):
+		frappe.throw(_("Pre-pay is not offered for this amount."), QuoteNotAcceptable)
+	order.apply_discount_on = "Grand Total"
+	order.additional_discount_percentage = quote_pricing.get_setting("prepay_discount_percent")
 
 
 def get_deposit_amount(order) -> float:

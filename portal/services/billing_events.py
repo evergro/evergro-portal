@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_months, date_diff, flt, getdate
 
-from portal.services import quote_link, referrals
+from portal.services import referrals
 from portal.services.customer_notifications import get_customer_users, notify
 from portal.services.notification_events import get_checkout_link, get_money
 
@@ -24,7 +24,7 @@ def send_quote_sent(quotation, method=None) -> None:
 		"Quote Sent",
 		_("Quote sent"),
 		_("Your custom quote {0} is ready. Accept it to start your plan.").format(quotation.name),
-		f"{quote_link.QUOTE_PATH}/{quotation.name}?key={quote_link.get_share_key(quotation)}",
+		f"/portal/quotes/{quotation.name}",
 		("Quotation", quotation.name),
 	)
 

@@ -64,7 +64,7 @@ class TestNotificationEventsMore(FrappeTestCase):
 		logs = get_logs("Quote Sent")
 		self.assertEqual(len(logs), 1)
 		self.assertIn("QTN-MORE-1 is ready", logs[0].email_content)
-		self.assertEqual(logs[0].link, "/quote/QTN-MORE-1?key=abc123")
+		self.assertEqual(logs[0].link, "/portal/quotes/QTN-MORE-1")
 
 	def test_a_quote_for_a_lead_writes_nothing(self):
 		billing_events.send_quote_sent(frappe._dict(name="QTN-2", quotation_to="Lead", party_name="LEAD-1"))

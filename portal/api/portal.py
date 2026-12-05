@@ -18,6 +18,7 @@ from portal.services import (
 	property_location,
 	property_plan,
 	push,
+	quote_portal,
 	referrals,
 	route_zones,
 	serializers,
@@ -125,6 +126,39 @@ def get_home():
 def dismiss_home_guide():
 	get_customer_for_session()
 	home.dismiss_guide()
+
+
+@frappe.whitelist(methods=["GET"])
+def get_quote(name: str):
+	return quote_portal.get_quote(get_customer_for_session(), name)
+
+
+@frappe.whitelist(methods=["POST"])
+def accept_quote(
+	name: str,
+	accepted_by: str,
+	optional_lines=None,
+	terms_version: str | None = None,
+	payment: str = "deposit",
+):
+	lines = frappe.parse_json(optional_lines) or []
+	customer = get_customer_for_session()
+	return quote_portal.accept(customer, name, accepted_by, lines, terms_version, payment)
+
+
+@frappe.whitelist(methods=["POST"])
+def decline_quote(name: str, reason: str, note: str | None = None):
+	return quote_portal.decline(get_customer_for_session(), name, reason, note)
+
+
+@frappe.whitelist(methods=["POST"])
+def reopen_quote(name: str):
+	return quote_portal.reopen(get_customer_for_session(), name)
+
+
+@frappe.whitelist(methods=["POST"])
+def dismiss_quote_card(name: str):
+	quote_portal.dismiss_card(get_customer_for_session(), name)
 
 
 @frappe.whitelist(methods=["GET"])
