@@ -5,10 +5,11 @@ import AppIcon from "@/components/AppIcon.vue";
 import { formatRand, getQuoteParams, useOfferQuote } from "@/data/useOfferFlow";
 import StepShell from "./components/StepShell.vue";
 import StepSpinner from "./components/StepSpinner.vue";
-import { useAcknowledge, withMinimumTime } from "./feedback";
+import WorkingOut from "./components/WorkingOut.vue";
+import { useAcknowledge, withMinimumTime, WORKING_OUT_MS } from "./feedback";
 import type { OfferAddOn } from "@/types";
 import { getAddOnPriceText, getPlanFeatures, getStartingAddOns, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isAddOnChoosable, isDealLost, PHONE_HEADING_ORDER } from "./plan";
-import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
+import { getJourneyProgress, hasContactDetails, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // The packages priced on the server from what the visitor drew, and the one we recommend with their reasons (specs 025, 026)
 const router = useRouter();
@@ -34,18 +35,19 @@ const isRepricing = ref(false);
 // The plan shows once the price has been worked out in view and a package is chosen, so nothing changes under the eye
 const isReady = ref(false);
 
-async function load() {
-  await withMinimumTime(quoteResource.submit(getQuoteParams(campaign, state.answers, state.shapes, state.pin!, state.frequency)));
+// The first price is worked out under the working-out screen, as long as the waitlist's (spec 048 Decision 4)
+async function load(minimumMs?: number) {
+  await withMinimumTime(quoteResource.submit(getQuoteParams(campaign, state.answers, state.shapes, state.pin!, state.frequency)), minimumMs);
   const ids = shownPackages.value.map((item) => item.id);
   if (!ids.includes(state.packageId)) state.packageId = recommendedId.value ?? ids[0] ?? "";
 }
 
 onMounted(async () => {
   if (!state.pin || !state.shapes.length) return router.replace(offerStep("measure"));
-  if (state.isWaitlisted) return router.replace(offerStep("details"));
+  if (state.isWaitlisted || !hasContactDetails(state)) return router.replace(offerStep("details"));
   try {
-    await load();
-    // A zone changed since the measure step: no price for this pin, so on to the details as the waitlist (spec 027)
+    await load(WORKING_OUT_MS);
+    // A zone changed since the measure step: no price for this pin, so back to the details to join the waitlist (spec 027)
     if (quote.value!.outcome === "waitlist") {
       state.isWaitlisted = true;
       return router.replace(offerStep("details"));
@@ -77,14 +79,14 @@ const toggle = (addOn: OfferAddOn) => {
 const { isAcknowledged, acknowledge } = useAcknowledge();
 function next() {
   state.isPriced = quote.value?.outcome === "priced" && !!selected.value && !selected.value.isQuote;
-  acknowledge(() => router.push(offerStep("details")));
+  acknowledge(() => router.push(offerStep("start")));
 }
 </script>
 
 <template>
-  <StepShell is-wide :progress="getJourneyProgress('plan')" :back-to="offerStep('measure')">
+  <StepShell is-wide :progress="getJourneyProgress('plan', isReady ? 0 : -0.5)" :back-to="offerStep('details')">
     <p v-if="failure" role="alert" class="pt-8 text-lg font-bold text-accent" data-testid="offer-plan-error">{{ failure }}</p>
-    <p v-else-if="!quote || !isReady" class="flex items-center gap-3 pt-8 text-lg font-bold text-white" data-testid="offer-plan-loading" role="status"><StepSpinner />Working out your price…</p>
+    <div v-else-if="!quote || !isReady" class="mx-auto w-full max-w-md pt-[12dvh] md:mx-0" data-testid="offer-plan-loading"><WorkingOut /></div>
 
     <div v-else data-testid="offer-plan">
       <div class="max-w-xl pt-2">

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 // A guest goes through a Campaign's steps with real data (spec 025). The map needs a Google key with billing, so
 // the drawn shapes are put in the flow state, as the measure step would leave them.
@@ -11,11 +11,23 @@ const rectangle = (lat: number, lng: number, north: number, east: number) => {
   return [{ lat, lng }, { lat: lat + dLat, lng }, { lat: lat + dLat, lng: lng + dLng }, { lat, lng: lng + dLng }]
 }
 
+// The conversation's replies and the working-out screen take longer than the default 30 seconds
+test.setTimeout(90_000)
 test.beforeAll(() => {
   execFileSync('bench', ['--site', site, 'execute', 'portal.tests.e2e_seed.seed_offer_flow'], { cwd: join(import.meta.dirname, '..', '..', '..', '..'), stdio: 'ignore' })
 })
 
-test('a guest answers the questions, sees priced packages and reaches the sign-up', async ({ page }) => {
+async function fillDetails(page: Page, email = 'e2e-offer-guest@example.com') {
+  await page.getByTestId('offer-name').fill('E2E Guest')
+  await page.getByTestId('offer-phone').fill('082 555 0177')
+  await page.getByTestId('offer-email').fill(email)
+  await page.getByTestId('offer-consent').check()
+}
+
+// Spec 048: address, questions, measure, the details with consent, the working out, the plan, then Start your plan
+test('a guest leaves their details before the price, then starts the plan with only what is left', async ({ page }) => {
+  await page.goto('/offer/e2e-offer/address')
+  await page.evaluate(() => sessionStorage.removeItem('evergro-offer-flow'))
   await page.goto('/offer/e2e-offer/address')
   await page.getByTestId('offer-street').fill('12 Acacia Road')
   await page.getByTestId('offer-suburb').fill('Rosebank')
@@ -35,33 +47,53 @@ test('a guest answers the questions, sees priced packages and reaches the sign-u
     const state = JSON.parse(sessionStorage.getItem('evergro-offer-flow')!)
     sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ ...state, shapes, pin: { lat: -26.205, lng: 28.005 } }))
   }, [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }])
+  // The plan needs the details first
   await page.goto('/offer/e2e-offer/plan')
-  // The price is worked out in view: a spinner shows for at least a moment, then the plan
-  await expect(page.getByTestId('offer-plan-loading')).toBeVisible()
-  await expect(page.getByTestId('offer-plan')).toBeVisible()
-  await expect(page.getByTestId('offer-package-PKG-PREMIUM')).toHaveAttribute('aria-checked', 'true')
-  await expect(page.getByTestId('offer-package-PKG-ESSENTIAL').getByTestId('offer-package-price')).toContainText('R1')
-  await expect(page.getByTestId('offer-addon-SRV-POOP-SCOOP-ADDON')).toHaveAttribute('aria-checked', 'true')
-  // A once-off add-on says so, not "a month" (spec 028); the clean-up is priced from this lawn (spec 045)
-  await expect(page.getByTestId('offer-addon-SRV-CLEANUP')).toContainText(/R[\d\s\u00a0]+ once-off/)
-  await page.getByTestId('offer-plan-next').click()
-
+  await expect(page).toHaveURL(/\/offer\/e2e-offer\/details/)
   await expect(page.getByTestId('offer-address-summary')).toContainText('Johannesburg 2196')
-  // A priced plan signs the visitor up on this step (spec 029); offer-sign-up.spec.ts goes on from here
-  await expect(page.getByRole('heading', { name: 'Start your plan' })).toBeVisible()
+  await expect(page.getByTestId('offer-details-form')).not.toContainText('Birthday')
   await page.getByTestId('offer-name').fill('E2E Guest')
   await page.getByTestId('offer-phone').fill('082 555 0177')
   await page.getByTestId('offer-email').fill('e2e-offer-guest@example.com')
   await page.getByTestId('offer-send').click()
-  await expect(page.getByTestId('offer-error')).toContainText('at least 8')
-  await page.getByTestId('offer-password').fill('Green lawns 4 every Tuesday!')
-  await page.getByTestId('offer-send').click()
   await expect(page.getByTestId('offer-error')).toContainText('tick the box')
   await page.getByTestId('offer-consent').check()
+  await page.getByTestId('offer-send').click()
+
+  // The same working-out screen the waitlist has, then the plan
+  await expect(page).toHaveURL(/\/offer\/e2e-offer\/plan/)
+  await expect(page.getByTestId('offer-working-out')).toBeVisible()
+  await expect(page.getByTestId('offer-plan')).toBeVisible()
+  await expect(page.getByTestId('offer-package-PKG-PREMIUM')).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByTestId('offer-package-PKG-ESSENTIAL').getByTestId('offer-package-price')).toContainText('R1')
+  await expect(page.getByTestId('offer-addon-SRV-POOP-SCOOP-ADDON')).toHaveAttribute('aria-checked', 'true')
+  // No last-cut answer of "Longer than that": no clean-up at all (spec 048 Decision 1)
+  await expect(page.getByTestId('offer-addon-SRV-CLEANUP')).toHaveCount(0)
+  await page.getByTestId('offer-plan-next').click()
+
+  // Start your plan: the details as a summary with Edit, no name, phone or email fields (spec 048 Decision 5)
+  await expect(page).toHaveURL(/\/offer\/e2e-offer\/start/)
+  await expect(page.getByRole('heading', { name: 'Start your plan' })).toBeVisible()
+  await expect(page.getByTestId('offer-details-summary')).toContainText('E2E Guest')
+  await expect(page.getByTestId('offer-details-summary')).toContainText('e2e-offer-guest@example.com')
+  await expect(page.getByTestId('offer-details-summary')).toContainText('Johannesburg 2196')
+  await expect(page.getByTestId('offer-name')).toHaveCount(0)
+  await expect(page.getByTestId('offer-consent')).toHaveCount(0)
+  await page.getByTestId('offer-send').click()
+  await expect(page.getByTestId('offer-error')).toContainText('at least 8')
+  await page.getByTestId('offer-password').fill('Green lawns 4 every Tuesday!')
   await page.getByTestId('offer-send').click()
   await expect(page.getByTestId('offer-error')).toContainText('accept the terms and conditions')
   await expect(page.locator('label').filter({ has: page.getByTestId('offer-accept-terms') })).toHaveText('I accept the terms and conditions.')
   await expect(page.getByTestId('offer-send')).toHaveText(/Start my plan/)
+
+  // Edit goes to the details and Save comes straight back
+  await page.getByTestId('offer-details-edit').click()
+  await expect(page).toHaveURL(/\/details\?then=start/)
+  await page.getByTestId('offer-name').fill('E2E Guest Edited')
+  await page.getByTestId('offer-send').click()
+  await expect(page).toHaveURL(/\/offer\/e2e-offer\/start/)
+  await expect(page.getByTestId('offer-details-summary')).toContainText('E2E Guest Edited')
 })
 
 // Spec 026: a natural conversation, then one recommended package with the visitor's reasons and the others beside it
@@ -75,7 +107,7 @@ test('the conversation leads to Standard for drawn beds, and the visitor can pic
   await page.getByTestId('offer-postal-code').fill('2196')
   await page.getByTestId('offer-address-next').click()
   await expect(page.getByTestId('offer-question')).toHaveText('What do you mostly use your garden for?')
-  const answers = ['goal-simple', 'today-self', 'lastcut-recent', 'bother-time', 'home-none', 'look-sharp', 'access-open', 'wow-done']
+  const answers = ['goal-simple', 'today-self', 'lastcut-long', 'bother-time', 'home-none', 'look-sharp', 'access-open', 'wow-done']
   for (const answer of answers) {
     const button = page.getByTestId(`offer-answer-${answer}`)
     await expect(button).toBeVisible()
@@ -89,7 +121,9 @@ test('the conversation leads to Standard for drawn beds, and the visitor can pic
     const state = JSON.parse(sessionStorage.getItem('evergro-offer-flow')!)
     sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ ...state, shapes, pin: { lat: -26.205, lng: 28.005 } }))
   }, [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }, { type: 'beds', path: rectangle(-26.2052, 28.005, 8, 10) }])
-  await page.goto('/offer/e2e-conversation/plan')
+  await page.goto('/offer/e2e-conversation/details')
+  await fillDetails(page)
+  await page.getByTestId('offer-send').click()
   await expect(page.getByTestId('offer-plan-heading')).toHaveText('We recommend Standard.')
   const standard = page.getByTestId('offer-package-PKG-STANDARD')
   await expect(standard).toHaveAttribute('aria-checked', 'true')
@@ -107,18 +141,25 @@ test('the conversation leads to Standard for drawn beds, and the visitor can pic
   // No paving drawn: weed control waits for it; the clean-up has its once-off price for this lawn
   await expect(page.getByTestId('offer-addon-SRV-PAVE-WEED-ADDON')).toContainText('Draw your paving to see this price')
   await expect(page.getByTestId('offer-addon-SRV-PAVE-WEED-ADDON')).toHaveAttribute('aria-disabled', 'true')
-  await expect(page.getByTestId('offer-addon-SRV-CLEANUP')).toContainText(/R[\d\s\u00a0]+ once-off/)
+  // "Longer than that": the clean-up is ticked, locked and priced for this lawn (spec 048 Decision 1)
+  const cleanUp = page.getByTestId('offer-addon-SRV-CLEANUP')
+  await expect(cleanUp).toContainText(/R[\d\s\u00a0]+ once-off/)
+  await expect(cleanUp).toHaveAttribute('aria-checked', 'true')
+  await expect(cleanUp.getByTestId('offer-addon-required')).toBeVisible()
+  await expect(cleanUp).toHaveAttribute('aria-disabled', 'true')
+  await cleanUp.click({ force: true })
+  await expect(cleanUp).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByTestId('offer-upsell-weekly')).toHaveCount(0)
   await page.getByTestId('offer-package-PKG-PREMIUM').click()
   await expect(page.getByTestId('offer-package-PKG-PREMIUM').getByTestId('offer-package-features')).toContainText('Everything in Standard, plus:')
   await expect(page.getByTestId('offer-package-PKG-PREMIUM')).toHaveAttribute('aria-checked', 'true')
   await page.getByTestId('offer-plan-next').click()
-  await expect(page).toHaveURL(/\/offer\/e2e-conversation\/details/)
+  await expect(page).toHaveURL(/\/offer\/e2e-conversation\/start/)
 })
 
 test('a visitor who is fine with a little growth can choose every week on the plan', async ({ page }) => {
   await page.goto('/offer/e2e-conversation/address')
-  await page.evaluate((shapes) => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'e2e-conversation', street: '1 Oak Road', suburb: 'Rosebank', city: 'Johannesburg', postalCode: '2196', answers: { look: 'relaxed' }, shapes, pin: { lat: -26.205, lng: 28.005 } })), [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }])
+  await page.evaluate((shapes) => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'e2e-conversation', street: '1 Oak Road', suburb: 'Rosebank', city: 'Johannesburg', postalCode: '2196', answers: { look: 'relaxed' }, shapes, pin: { lat: -26.205, lng: 28.005 }, details: { name: 'E2E Guest', phone: '082 555 0177', email: 'e2e@example.com' }, consent: true })), [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }])
   await page.goto('/offer/e2e-conversation/plan')
   await expect(page.getByTestId('offer-plan')).toContainText('fortnightly plan')
   await page.getByTestId('offer-weekly-instead').click()
