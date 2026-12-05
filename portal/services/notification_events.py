@@ -39,17 +39,18 @@ def send_visit_reminder(visit) -> None:
 	window = RANGE_DASH.join(
 		part for part in (format_time(visit.window_start), format_time(visit.window_end)) if part
 	)
-	when = get_visit_date_text(getdate(visit.scheduled_date)) + (f", {window}" if window else "")
 	place = get_property_text(visit.address)
 	body = (
-		_("{0} arrive {1}").format(get_team(visit), when)
-		+ (_(" at {0}").format(place) if place else "")
-		+ "."
+		_("Your garden visit is tomorrow")
+		+ (f", {window}" if window else "")
+		+ (_(", at {0}").format(place) if place else "")
+		+ ". "
+		+ _("Please make sure the gate is open.")
 	)
 	notify(
 		visit.customer,
 		"Visit Tomorrow",
-		_("We're coming tomorrow"),
+		_("Visit tomorrow"),
 		body,
 		f"/portal/schedule/{visit.name}",
 		(VISIT, visit.name),
@@ -72,27 +73,33 @@ def send_visit_done(visit, method=None) -> None:
 	notify(
 		visit.customer,
 		"Visit Done",
-		_("Visit completed"),
+		_("Visit done"),
 		body,
 		f"/portal/schedule/{visit.name}",
 		(VISIT, visit.name),
 	)
 
 
+def get_checkout_link(invoice: str) -> str:
+	"""The portal's own checkout for one invoice (spec 049 Decision 4): Pay now, and Update card, since paying with a new
+	card saves it."""
+	return f"/portal/account/payments/checkout?invoice={invoice}"
+
+
 def send_invoice_issued(invoice, method=None) -> None:
 	"""Sales Invoice on_submit: a customer's invoice, never a credit note."""
-	if invoice.is_return or not get_customer_users(invoice.customer):
+	# A free once-off order (a member offer's free clean-up, spec 049) bills R0: nothing to tell
+	if invoice.is_return or not flt(invoice.grand_total) or not get_customer_users(invoice.customer):
 		return
-	month = getdate(invoice.get("from_date") or invoice.posting_date).strftime("%B")
-	body = _("Your {0} invoice is ready. Total {1}, due {2}.").format(
-		month, get_money(invoice.grand_total), get_visit_date_text(getdate(invoice.due_date))
+	body = _("Invoice {0} for {1} is ready to pay. Due {2}.").format(
+		invoice.name, get_money(invoice.grand_total), get_visit_date_text(getdate(invoice.due_date))
 	)
 	notify(
 		invoice.customer,
 		"Invoice Issued",
-		_("Invoice ready"),
+		_("Invoice issued"),
 		body,
-		"/portal/account/payments",
+		get_checkout_link(invoice.name),
 		("Sales Invoice", invoice.name),
 	)
 
@@ -107,7 +114,12 @@ def send_payment_received(payment, method=None) -> None:
 		payment.party,
 		"Payment Received",
 		_("Payment received"),
-		_("Thank you. We received {0}.").format(get_money(payment.paid_amount)),
+		_("Thank you. We received {0} against {1}.").format(
+			get_money(payment.paid_amount),
+			next(
+				row.reference_name for row in payment.references if row.reference_doctype == "Sales Invoice"
+			),
+		),
 		"/portal/account/payments/transactions",
 		("Payment Entry", payment.name),
 	)
@@ -150,10 +162,14 @@ def send_referral_added(referral, method=None) -> None:
 	notify(
 		referral.referrer,
 		"Referral Added",
-		_("{0} used your link").format(referral.referred_name or _("A friend")),
-		_("You get {0}% off once they have an active plan.").format(frappe.utils.cint(percent))
+		_("Referral added"),
+		_("{0} signed up with your link. You get {1}% off once they start paying.").format(
+			referral.referred_name or _("A friend"), frappe.utils.cint(percent)
+		)
 		if percent
-		else _("We'll let you know when they have an active plan."),
+		else _("{0} signed up with your link. We'll tell you when they start paying.").format(
+			referral.referred_name or _("A friend")
+		),
 		"/portal/account/refer",
 		("Customer Referral", referral.name),
 	)
@@ -172,10 +188,171 @@ def send_referrer_friends_active(referrer: str) -> None:
 		notify(
 			referrer,
 			"Referral Active",
-			_("{0} is now a client").format(referral.get("referred_name") or _("Your friend")),
-			_("Your referral discount is now {0}%.").format(
-				frappe.utils.cint(referrals.get_discount_percent(referrer))
+			_("Referral active"),
+			_("{0} has started paying. Your referral discount is now {1}%.").format(
+				referral.get("referred_name") or _("Your friend"),
+				frappe.utils.cint(referrals.get_discount_percent(referrer)),
 			),
 			"/portal/account/refer",
 			("Customer Referral", referral.get("name")),
 		)
+
+
+def send_visits_scheduled(subscription, names: list[str], is_first: bool) -> None:
+	"""New visits of one subscription (Decision 10): the first visit at the start, then once when a month opens, so the
+	rolling daily job does not write a row each week."""
+	visits = frappe.get_all(
+		VISIT, filters={"name": ["in", names]}, fields=["name", "scheduled_date"], order_by="scheduled_date"
+	)
+	if not visits:
+		return
+	if is_first:
+		first = visits[0]
+		body = _("Your visits are booked. Your first is {0}.")
+		send_visits_booked(
+			subscription, first, body.format(get_visit_date_text(getdate(first.scheduled_date)))
+		)
+		return
+	for visit in visits:
+		if not has_month_visit_before(subscription.name, visit):
+			day = getdate(visit.scheduled_date)
+			body = _("Your {0} visits are booked. Your first is {1}.").format(
+				day.strftime("%B"), get_visit_date_text(day)
+			)
+			send_visits_booked(subscription, visit, body)
+
+
+def has_month_visit_before(subscription: str, visit) -> bool:
+	day = getdate(visit.scheduled_date)
+	return bool(
+		frappe.db.exists(
+			VISIT,
+			{
+				"subscription": subscription,
+				"scheduled_date": ["between", [day.replace(day=1), add_days(day, -1)]],
+			},
+		)
+	)
+
+
+def send_visits_booked(subscription, visit, body: str) -> None:
+	notify(
+		subscription.party,
+		"Visit Scheduled",
+		_("Visits booked"),
+		body,
+		f"/portal/schedule/{visit.name}",
+		(VISIT, visit.name),
+	)
+
+
+def send_visit_skipped(visit) -> None:
+	"""The customer skipped a visit: the confirmation."""
+	notify(
+		visit.customer,
+		"Visit Skipped",
+		_("Visit skipped"),
+		_("Done. We have skipped your {0} visit. Your price does not change.").format(
+			get_visit_date_text(getdate(visit.scheduled_date))
+		),
+		f"/portal/schedule/{visit.name}",
+		(VISIT, visit.name),
+	)
+
+
+def send_visit_change_requested(visit) -> None:
+	"""The customer asked to move a visit: the confirmation. A new request after a decline is a new row (Decision 8)."""
+	notify(
+		visit.customer,
+		"Visit Change Requested",
+		_("Move request received"),
+		_("We have your request to move {0} to {1} and will confirm shortly.").format(
+			get_visit_date_text(getdate(visit.scheduled_date)),
+			get_visit_date_text(getdate(visit.requested_date)),
+		),
+		f"/portal/schedule/{visit.name}",
+		(VISIT, visit.name),
+		is_once=False,
+	)
+
+
+def send_visit_day_changed(customer: str, address, new_day: str, start_date) -> None:
+	"""The property moved to a zone with another weekday (spec 034): until now an email only."""
+	notify(
+		customer,
+		"Visit Day Changed",
+		_("Visit day changed"),
+		_("Your zone changed, so from {0} your visits at {2} are on {1}s.").format(
+			get_visit_date_text(getdate(start_date)), new_day, get_property_text(address.name)
+		),
+		"/portal/schedule",
+		("Address", address.name),
+		is_once=False,
+	)
+
+
+def send_plan_started(subscription, method=None) -> None:
+	"""Subscription after_insert: the customer's plan for a property."""
+	if subscription.party_type != "Customer" or not subscription.get("custom_service_address"):
+		return
+	address = subscription.custom_service_address
+	notify(
+		subscription.party,
+		"Plan Started",
+		_("Plan started"),
+		_("Your plan at {0} is active from {1}.").format(
+			get_property_text(address), get_visit_date_text(getdate(subscription.start_date))
+		),
+		f"/portal/account/properties/{address}",
+		("Subscription", subscription.name),
+	)
+
+
+def get_plan_rows(subscription) -> set:
+	return {(row.plan, frappe.utils.cint(row.qty)) for row in subscription.get("plans") or []}
+
+
+def send_plan_changed(subscription, method=None) -> None:
+	"""Subscription on_update: its plan rows changed (a member offer, staff in Desk). One row per change."""
+	before = subscription.get_doc_before_save()
+	if (
+		not before
+		or subscription.party_type != "Customer"
+		or get_plan_rows(before) == get_plan_rows(subscription)
+	):
+		return
+	from portal.services.member_offer_plans import get_monthly_price
+
+	address = subscription.get("custom_service_address")
+	rows = [{"plan": row.plan, "qty": frappe.utils.cint(row.qty)} for row in subscription.plans]
+	notify(
+		subscription.party,
+		"Plan Changed",
+		_("Plan changed"),
+		_("Your plan at {0} is now {1} a month, from your next invoice.").format(
+			get_property_text(address) if address else _("your property"),
+			get_money(get_monthly_price(rows, subscription.party)),
+		),
+		f"/portal/account/properties/{address}" if address else "/portal/account/properties",
+		("Subscription", subscription.name),
+		is_once=False,
+	)
+
+
+def send_billing_day_changed(customer: str, day: int, end_of_month: int) -> None:
+	"""The customer picked a new billing day. One row per change (Decision 8)."""
+	when = _("the last day") if day >= end_of_month else _("the {0}").format(get_ordinal(day))
+	notify(
+		customer,
+		"Billing Day Changed",
+		_("Billing day changed"),
+		_("You will now be billed on {0} of each month.").format(when),
+		"/portal/account/payments",
+		("Customer", customer),
+		is_once=False,
+	)
+
+
+def get_ordinal(day: int) -> str:
+	suffix = "th" if 10 <= day % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
+	return f"{day}{suffix}"

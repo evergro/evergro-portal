@@ -1165,6 +1165,52 @@ def clear_member_offer_plan() -> None:
 	frappe.db.commit()
 
 
+def seed_member_offer_clean_up() -> str:
+	"""The member offer plan, with the members offer holding a half-price clean-up instead (spec 049 Decision 14)."""
+	from portal.services.offer_pricing import CLEAN_UP
+
+	subscription = seed_member_offer_plan()
+	campaign = frappe.get_doc("Campaign", {"custom_slug": "e2e-members-offer"})
+	campaign.custom_deals = []
+	campaign.append(
+		"custom_deals",
+		{
+			"deal_type": "Percent off first month",
+			"label": "Half-price clean-up",
+			"item": CLEAN_UP,
+			"value": 50,
+		},
+	)
+	campaign.save(ignore_permissions=True)
+	frappe.db.commit()
+	return subscription
+
+
+def clear_member_offer_clean_up() -> None:
+	"""The clean-up's unpaid invoice and its order cancelled, so the demo customer owes nothing new."""
+	from portal.services.offer_pricing import CLEAN_UP
+
+	for doctype, child in (("Sales Invoice", "Sales Invoice Item"), ("Sales Order", "Sales Order Item")):
+		parents = frappe.get_all(child, filters={"item_code": CLEAN_UP}, pluck="parent", distinct=True)
+		for name in frappe.get_all(
+			doctype,
+			filters={"name": ["in", parents or [""]], "customer": CUSTOMER, "docstatus": 1},
+			pluck="name",
+		):
+			# The checkout opened a Payment Request for the invoice: it goes first
+			for request in frappe.get_all("Payment Request", {"reference_name": name}, ["name", "docstatus"]):
+				request_doc = frappe.get_doc("Payment Request", request.name)
+				request_doc.flags.ignore_permissions = True
+				if request.docstatus == 1:
+					request_doc.cancel()
+				else:
+					request_doc.delete(ignore_permissions=True)
+			doc = frappe.get_doc(doctype, name)
+			doc.flags.ignore_permissions = True
+			doc.cancel()
+	clear_member_offer_plan()
+
+
 def seed_birthday_month() -> str:
 	"""The member offer plan made Premium and seven months old, and the demo person's birthday next month, so Home shows
 	the birthday card (spec 033). The next invoice stays in the future, so the scheduler bills nothing early."""

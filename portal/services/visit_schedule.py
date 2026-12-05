@@ -32,8 +32,9 @@ def create_visits() -> None:
 			frappe.log_error(title=f"Service visits not created for {subscription}")
 
 
-def create_visits_for_subscription(name: str) -> list[str]:
-	"""Makes the missing visits for one subscription and returns their names."""
+def create_visits_for_subscription(name: str, is_announced: bool = True) -> list[str]:
+	"""Makes the missing visits for one subscription and returns their names. With `is_announced`, the customer is told
+	(spec 049 Decision 10); a zone change tells them its own way."""
 	subscription = frappe.get_doc("Subscription", name)
 	zone = get_zone(subscription)
 	weekday = frappe.db.get_value("Route Zone", zone, "weekday")
@@ -45,11 +46,16 @@ def create_visits_for_subscription(name: str) -> list[str]:
 	moved_to = {visit.rescheduled_to for visit in visits if visit.rescheduled_to}
 	taken = {get_week(visit.scheduled_date) for visit in visits if visit.name not in moved_to}
 	crew = get_crew(zone)
-	return [
+	names = [
 		make_visit(subscription, day, crew).name
 		for day in get_visit_dates(subscription, weekday)
 		if get_week(day) not in taken
 	]
+	if names and is_announced:
+		from portal.services.notification_events import send_visits_scheduled
+
+		send_visits_scheduled(subscription, names, is_first=not visits)
+	return names
 
 
 def get_week(day) -> tuple[int, int]:

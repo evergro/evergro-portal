@@ -343,6 +343,7 @@ portal/
 │   │   ├── dialog-no-shift.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-measure.spec.ts
+│   │   ├── docs-screenshots-member-offer.spec.ts
 │   │   ├── docs-screenshots-notification-list.spec.ts
 │   │   ├── docs-screenshots-notifications.spec.ts
 │   │   ├── docs-screenshots-offer-landing.spec.ts
@@ -449,6 +450,7 @@ portal/
 │   │   │   ├── useHome.test.ts
 │   │   │   ├── useHome.ts
 │   │   │   ├── useMemberOffer.ts
+│   │   │   ├── useNotificationRealtime.ts
 │   │   │   ├── useNotifications.ts
 │   │   │   ├── useNotificationSettings.test.ts
 │   │   │   ├── useNotificationSettings.ts
@@ -636,6 +638,7 @@ portal/
 │   │   ├── area_pricing.py
 │   │   ├── area_rates.py
 │   │   ├── billing_day.py
+│   │   ├── billing_events.py
 │   │   ├── birthday_month.py
 │   │   ├── customer.py
 │   │   ├── customer_defaults.py
@@ -733,6 +736,7 @@ portal/
 │   │   ├── test_member_offers.py
 │   │   ├── test_naming.py
 │   │   ├── test_notification_events.py
+│   │   ├── test_notification_events_more.py
 │   │   ├── test_notifications.py
 │   │   ├── test_offer_api.py
 │   │   ├── test_offer_clean_up_rule.py
@@ -814,11 +818,11 @@ portal/
 │   └── to_webp.py
 ├── specs/
 │   ├── assets/
-│   │   ├── notification desktop with new notification.png
-│   │   ├── notification mobile ui with new notification..png
 │   │   ├── notification-desktop-ui.png
+│   │   ├── notification-desktop-with-new-notification.png
+│   │   ├── notification-mobile-with-new-notification.png
 │   │   ├── notification-ui-mockup.png
-│   │   └── promo full screen.png
+│   │   └── promo-full-screen.png
 │   ├── done/
 │   │   ├── 001-login-landing-and-root-routing.md
 │   │   ├── 002-frontend-foundation-and-config.md
@@ -868,6 +872,7 @@ portal/
 │   ├── 040-end-to-end-walk-through-and-polish.md
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
+│   ├── 049-notifications-offers-and-mobile-landing.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

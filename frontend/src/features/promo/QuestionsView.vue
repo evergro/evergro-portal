@@ -19,8 +19,8 @@ const question = computed(() => questions.value[index.value]);
 const picked = computed(() => question.value?.answers.find((answer) => answer.key === state.answers[question.value.key]));
 // An answer counts as a step of the journey the moment it is given, so the one bar moves with every tap
 const progress = computed(() => getJourneyProgress("questions", questions.value.length ? (index.value + (picked.value ? 1 : 0)) / questions.value.length : 0));
-// The picture beside the question on a desktop: the question's own or its default by key, from the server; else the
-// promises. Never the hero, which the offer page already showed (spec 048 Decision 10)
+// The picture beside the question on a desktop, and full-bleed behind it on a phone (spec 049 Decision 16): the
+// question's own or its default by key, from the server; else the promises. Never the hero (spec 048 Decision 10)
 const image = computed(() => question.value?.image ?? null);
 let timer = 0;
 
@@ -56,7 +56,7 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 </script>
 
 <template>
-  <StepShell :progress="progress">
+  <StepShell :progress="progress" is-story :story-image="image">
     <template #back>
       <button type="button" class="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/15" aria-label="Back" @click="back"><AppIcon name="back" :size="20" /></button>
     </template>

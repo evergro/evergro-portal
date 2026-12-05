@@ -188,3 +188,38 @@ test('the offer page and the landing page show the cached Google rating', async 
     run('restore_google_rating')
   }
 })
+
+// Spec 049 Decisions 15 and 16: on a phone the offer is a full-screen story and the questions follow it; desktop is unchanged
+test('on a phone the offer is a full-screen story with Skip, the button, the terms and the notice', async ({ page }) => {
+  await page.setViewportSize({ width: 414, height: 896 })
+  await page.goto('/offer/e2e-hero-offer')
+  await expect(page.getByTestId('offer-story')).toBeVisible()
+  const hero = await page.getByTestId('offer-hero-mobile').boundingBox()
+  expect(hero).toMatchObject({ x: 0, y: 0, width: 414, height: 896 })
+  await expect(page.getByTestId('offer-skip')).toHaveAttribute('href', /\/offer\/e2e-hero-offer\/address$/)
+  await expect(page.getByTestId('offer-cta')).toHaveAttribute('href', /\/offer\/e2e-hero-offer\/address$/)
+  await expect(page.getByTestId('google-rating')).toBeVisible()
+  const footer = page.getByTestId('offer-story-footer')
+  await expect(footer).toContainText("4 weeks' notice")
+  await expect(page.getByTestId('offer-story')).not.toContainText(/cancel any ?time/i)
+  await page.getByTestId('offer-details-open').click()
+  await expect(page.getByTestId('offer-terms')).toBeVisible()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.getByTestId('offer-story')).toHaveCount(0)
+  await expect(page.getByTestId('offer-hero')).toBeVisible()
+})
+
+test('on a phone a question shows its picture full-bleed and the answers at the bottom', async ({ page }) => {
+  await page.setViewportSize({ width: 414, height: 896 })
+  await page.goto('/offer/standard/address')
+  await page.evaluate((state) => sessionStorage.setItem('evergro-offer-flow', JSON.stringify(state)), FLOW_STATE)
+  await page.goto('/offer/standard/questions')
+  const picture = page.getByTestId('step-story-image')
+  await expect(picture).toBeVisible()
+  expect(await picture.boundingBox()).toMatchObject({ x: 0, width: 414, height: 896 })
+  const lastAnswer = await page.locator('[data-testid^=offer-answer-]').last().boundingBox()
+  expect(lastAnswer!.y).toBeGreaterThan(896 / 2)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(picture).toBeHidden()
+  await expect(page.getByTestId('step-aside')).toBeVisible()
+})

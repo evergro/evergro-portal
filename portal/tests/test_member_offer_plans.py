@@ -169,3 +169,61 @@ class TestPackageUpgrade(MemberPlanCase):
 				"ToDo", {"reference_name": self.subscription, "description": ["like", "%by hand%"]}
 			)
 		)
+
+
+class TestOnceOffDeal(MemberPlanCase):
+	"""A once-off add-on in a member offer (spec 049 Decision 14): the day is asked, the money is invoiced now and paid in
+	the portal's own checkout; a free one has nothing to pay."""
+
+	def make_clean_up_offer(self, percent: float | None):
+		from portal.services.offer_pricing import CLEAN_UP
+
+		deal = (
+			{"deal_type": "Free add-on", "label": "Free clean-up", "item": CLEAN_UP}
+			if percent is None
+			else {
+				"deal_type": "Percent off first month",
+				"label": "Half-price clean-up",
+				"item": CLEAN_UP,
+				"value": percent,
+			}
+		)
+		return self.make_offer(deal)
+
+	def test_a_paid_once_off_asks_the_day_and_invoices_it_now(self):
+		campaign = self.make_clean_up_offer(50)
+		frappe.set_user(EMAIL)
+		preview = portal_api.get_member_offer_preview(campaign, self.address)
+		self.assertEqual(len(preview["onceOff"]), 1)
+		self.assertGreater(preview["amountNow"], 0)
+		self.assertTrue(preview["startDates"])
+		self.assertEqual(preview["perMonthAfter"], preview["perMonthBefore"])
+		with self.assertRaises(frappe.ValidationError):
+			portal_api.respond_to_member_offer(campaign, "accepted", self.address)
+		day = preview["startDates"][1]
+		items_before = self.items()
+		result = portal_api.respond_to_member_offer(campaign, "accepted", self.address, day)
+		frappe.set_user("Administrator")
+		invoice = frappe.get_doc("Sales Invoice", result["invoice"])
+		self.assertEqual((invoice.docstatus, invoice.customer), (1, self.customer))
+		self.assertEqual(flt(invoice.outstanding_amount), preview["amountNow"])
+		self.assertEqual(str(invoice.due_date), frappe.utils.nowdate())
+		order = invoice.items[0].sales_order
+		self.assertEqual(str(frappe.db.get_value("Sales Order", order, "delivery_date")), day)
+		self.assertEqual(self.items(), items_before)
+
+	def test_a_free_once_off_has_nothing_to_pay(self):
+		campaign = self.make_clean_up_offer(None)
+		frappe.set_user(EMAIL)
+		preview = portal_api.get_member_offer_preview(campaign, self.address)
+		self.assertEqual(preview["amountNow"], 0)
+		result = portal_api.respond_to_member_offer(
+			campaign, "accepted", self.address, preview["startDates"][0]
+		)
+		self.assertIsNone(result["invoice"])
+
+	def test_a_day_outside_the_offered_days_is_refused(self):
+		campaign = self.make_clean_up_offer(50)
+		frappe.set_user(EMAIL)
+		with self.assertRaises(frappe.ValidationError):
+			portal_api.respond_to_member_offer(campaign, "accepted", self.address, "2020-01-01")

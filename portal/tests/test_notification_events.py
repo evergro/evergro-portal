@@ -62,8 +62,8 @@ class TestNotificationEvents(FrappeTestCase):
 		notification_events.send_visit_reminders()
 		logs = get_logs("Visit Tomorrow")
 		self.assertEqual(len(logs), 1)
-		self.assertEqual(logs[0].subject, "We're coming tomorrow")
-		self.assertIn(get_visit_date_text(add_days(getdate(), 1)), logs[0].email_content)
+		self.assertEqual(logs[0].subject, "Visit tomorrow")
+		self.assertIn("Your garden visit is tomorrow", logs[0].email_content)
 		self.assertIn(f"08:00{RANGE_DASH}10:00", logs[0].email_content)
 		self.assertIn("12 Oak Street", logs[0].email_content)
 		self.assertEqual(logs[0].link, f"/portal/schedule/{visit.name}")
@@ -99,7 +99,7 @@ class TestNotificationEvents(FrappeTestCase):
 		notification_events.send_invoice_issued(invoice)
 		logs = get_logs("Invoice Issued")
 		self.assertEqual(len(logs), 1)
-		self.assertIn("December invoice", logs[0].email_content)
+		self.assertIn("Invoice SINV-EVENTS-1 for", logs[0].email_content)
 		self.assertIn("R1\u00a0250,00", logs[0].email_content)
 		self.assertIn(get_visit_date_text(getdate("2026-12-08")), logs[0].email_content)
 
@@ -149,14 +149,16 @@ class TestNotificationEvents(FrappeTestCase):
 		referral = frappe.get_doc(
 			{"doctype": "Customer Referral", "referrer": self.customer, "referred_name": "Thandi Events"}
 		).insert(ignore_permissions=True)
-		self.assertEqual(get_logs("Referral Added")[0].subject, "Thandi Events used your link")
+		self.assertEqual(get_logs("Referral Added")[0].subject, "Referral added")
+		self.assertIn("Thandi Events signed up with your link", get_logs("Referral Added")[0].email_content)
 		status = "portal.services.referrals.get_friend_status"
 		with patch(status, return_value="Active"):
 			notification_events.send_referrals_active()
 			notification_events.send_referrals_active()
 		logs = get_logs("Referral Active")
 		self.assertEqual([log.document_name for log in logs], [referral.name])
-		self.assertEqual(logs[0].subject, "Thandi Events is now a client")
+		self.assertEqual(logs[0].subject, "Referral active")
+		self.assertIn("Thandi Events has started paying", logs[0].email_content)
 
 	def test_the_push_obeys_the_setting_of_its_kind(self):
 		self.subscribe(reminders=False, invoices=True)

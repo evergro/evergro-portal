@@ -4,7 +4,7 @@ the customer is told by email (spec 034 Decisions 4 to 6). Visits up to the noti
 import frappe
 from frappe.utils import add_days, cint, flt, format_date, getdate
 
-from portal.services import notifications, offer_subscription, properties
+from portal.services import notification_events, notifications, offer_subscription, properties
 from portal.services.route_zones import get_first_zone_day
 
 SETTINGS = "Evergro Portal Settings"
@@ -25,12 +25,14 @@ def move_visits(address, method=None) -> None:
 	for subscription in subscriptions:
 		for visit in get_movable_visits(subscription.name, notice_date):
 			frappe.delete_doc("Service Visit", visit, ignore_permissions=True, force=True)
-		offer_subscription.make_first_visits(subscription.name)
+		offer_subscription.make_first_visits(subscription.name, is_announced=False)
 	start_date = get_first_new_visit(subscriptions, notice_date) or get_first_zone_day(
 		new_day, add_days(notice_date, 1)
 	)
 	for customer in {subscription.party for subscription in subscriptions}:
 		send_notice(customer, address, old_day, new_day, start_date)
+		# The bell's list and the push as well as the email (spec 049)
+		notification_events.send_visit_day_changed(customer, address, new_day, start_date)
 
 
 def get_first_new_visit(subscriptions: list, notice_date):

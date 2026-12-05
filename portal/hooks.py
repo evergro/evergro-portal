@@ -152,6 +152,21 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Member Offer",
 	"Referral Added",
 	"Referral Active",
+	# Spec 049
+	"Quote Sent",
+	"Card Saved",
+	"Payment Failed",
+	"Invoice Overdue",
+	"Service Paused",
+	"Visit Scheduled",
+	"Visit Skipped",
+	"Visit Change Requested",
+	"Visit Day Changed",
+	"Plan Started",
+	"Plan Changed",
+	"Billing Day Changed",
+	"Card Expiring",
+	"Referral Reward",
 ]
 notification_skip_email_types = CUSTOMER_NOTIFICATION_TYPES
 
@@ -282,6 +297,8 @@ scheduler_events = {
 		"portal.services.notification_events.send_referrals_active",
 		# A running offer for existing clients, once to each who wants promotions (spec 044)
 		"portal.services.notification_events.send_member_offers",
+		# A card that expires at the end of next month, once (spec 049)
+		"portal.services.billing_events.send_cards_expiring",
 		# Evergro's Google rating for the public pages, only when a place ID is set (spec 039)
 		"portal.services.google_rating.refresh",
 	],
@@ -423,7 +440,11 @@ doc_events["Customer"]["after_insert"] = "portal.services.notifications.save_def
 # A customer stays a Website User and lands in the portal (spec 017, Decisions 15 and 16)
 doc_events["User"]["validate"] = "portal.routing.validate_user"
 # A newly saved card becomes the customer's one card (spec 009, Decisions 1 and 2)
-doc_events["Paystack Customer Authorization"] = {"on_update": "portal.services.payments.keep_one_card"}
+doc_events["Paystack Customer Authorization"] = {
+	"on_update": "portal.services.payments.keep_one_card",
+	# Card saved: the R1 card check or any saved card (spec 049)
+	"after_insert": "portal.services.billing_events.send_card_saved",
+}
 # Every plan says how often the crew comes, for the visit budget and the portal's frequency (spec 008)
 # A campaign's questions and deals are checked when staff save it (spec 025)
 doc_events["Campaign"] = {
@@ -438,7 +459,11 @@ doc_events["Campaign"] = {
 # Above the approval limit only a Founder may submit it (spec 035 Decision 7)
 doc_events["Quotation"] = {
 	"before_submit": "portal.services.quote_approval.check_approval",
-	"on_submit": "portal.services.quote_link.make_share_key",
+	# The quote's own row and push, after its key exists (spec 049)
+	"on_submit": [
+		"portal.services.quote_link.make_share_key",
+		"portal.services.billing_events.send_quote_sent",
+	],
 }
 doc_events["Subscription Plan"] = {"validate": "portal.services.visit_budget.validate_visits_per_month"}
 # The billing day first, then the first invoice's line discounts from the offer (spec 029 Decision 8)
@@ -506,6 +531,19 @@ doc_events["Customer"]["on_update"].append("portal.services.customer_defaults.ma
 
 # The customer's notifications: the bell's list and a push where their settings allow it (spec 044)
 doc_events["Service Visit"] = {"on_update": "portal.services.notification_events.send_visit_done"}
-doc_events["Sales Invoice"]["on_submit"] = "portal.services.notification_events.send_invoice_issued"
 doc_events["Payment Entry"] = {"on_submit": "portal.services.notification_events.send_payment_received"}
 doc_events["Customer Referral"] = {"after_insert": "portal.services.notification_events.send_referral_added"}
+
+# More of what the customer is told (spec 049). frappe_paystack's documents are hooked here, so that app is not changed
+doc_events["Sales Invoice"]["on_submit"] = [
+	"portal.services.notification_events.send_invoice_issued",
+	"portal.services.billing_events.send_referral_reward",
+]
+# frappe_paystack marks a declined charge Failed with db_set, which runs on_change, not on_update
+doc_events["Paystack Payment Log"] = {"on_change": "portal.services.billing_events.send_payment_failed"}
+doc_events["Dunning"] = {"on_submit": "portal.services.billing_events.send_invoice_overdue"}
+doc_events["Tag Link"] = {"after_insert": "portal.services.billing_events.send_service_paused"}
+doc_events["Subscription"] = {
+	"after_insert": "portal.services.notification_events.send_plan_started",
+	"on_update": "portal.services.notification_events.send_plan_changed",
+}

@@ -70,7 +70,9 @@ def get_preview(customer: str, campaign: str, property_id: str) -> dict:
 	return member_offer_plans.get_preview(customer, campaign, property_id)
 
 
-def respond(customer: str, campaign: str, action: str, property_id: str | None = None) -> dict | None:
+def respond(
+	customer: str, campaign: str, action: str, property_id: str | None = None, day: str | None = None
+) -> dict | None:
 	"""Accepting changes the plan of the chosen property (spec 033); an offer without deals, or a customer without a
 	running plan, still goes to the agent as a ToDo."""
 	if action not in ACTIONS:
@@ -78,12 +80,12 @@ def respond(customer: str, campaign: str, action: str, property_id: str | None =
 	offer = get_shown_offer(customer, campaign)
 	result = None
 	if action == "accepted":
-		result = accept(customer, offer, property_id)
+		result = accept(customer, offer, property_id, day)
 	frappe.defaults.set_user_default(get_answer_key(campaign), action, frappe.session.user)
 	return result
 
 
-def accept(customer: str, offer: dict, property_id: str | None) -> dict | None:
+def accept(customer: str, offer: dict, property_id: str | None, day: str | None = None) -> dict | None:
 	if not member_offer_plans.get_deals(offer["id"]) or not offer["properties"]:
 		add_follow_up(customer, offer)
 		return None
@@ -91,7 +93,7 @@ def accept(customer: str, offer: dict, property_id: str | None) -> dict | None:
 		property_id = offer["properties"][0]["id"]
 	if not property_id:
 		frappe.throw(_("Choose the property for this offer."))
-	return member_offer_plans.apply_offer(customer, offer, property_id)
+	return member_offer_plans.apply_offer(customer, offer, property_id, day)
 
 
 def add_follow_up(customer: str, offer: dict) -> None:

@@ -1,46 +1,89 @@
 import type { CustomerNotification } from "@/types";
 
-// How the bell's list reads (spec 044, the owner's mockup): Today, This week, Earlier, and a short relative time
+// How the notifications page reads (spec 049, the owner's mockups): chips, Today and Earlier, a short relative time,
+// and for each kind its icon, its chip and the action under the row
 export type NotificationGroup = { label: string; items: CustomerNotification[] };
+export type Category = "visits" | "billing" | "offers" | "referrals" | "account";
+type Kind = { icon: string; tone: string; category: Category; action: string };
+
+export const CATEGORIES: { id: Category | "all"; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "visits", label: "Visits" },
+  { id: "billing", label: "Billing" },
+  { id: "offers", label: "Offers" },
+  { id: "referrals", label: "Referrals" },
+  { id: "account", label: "Account" },
+];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const WEEK_DAYS = 7;
-
 const startOfDay = (date: Date): number => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
 export function getGroupLabel(createdAt: string, now: Date): string {
-  const created = new Date(createdAt);
-  const today = startOfDay(now);
-  if (created.getTime() >= today) return "Today";
-  return created.getTime() >= today - (WEEK_DAYS - 1) * DAY_MS ? "This week" : "Earlier";
+  return new Date(createdAt).getTime() >= startOfDay(now) ? "Today" : "Earlier";
 }
 
 export function groupNotifications(items: CustomerNotification[], now: Date): NotificationGroup[] {
-  const groups: NotificationGroup[] = ["Today", "This week", "Earlier"].map((label) => ({ label, items: [] }));
+  const groups: NotificationGroup[] = ["Today", "Earlier"].map((label) => ({ label, items: [] }));
   for (const item of items) groups.find((group) => group.label === getGroupLabel(item.createdAt, now))!.items.push(item);
   return groups.filter((group) => group.items.length);
 }
 
 export function getRelativeTime(createdAt: string, now: Date): string {
-  const minutes = Math.floor((now.getTime() - new Date(createdAt).getTime()) / 60000);
+  const created = new Date(createdAt);
+  const days = Math.round((startOfDay(now) - startOfDay(created)) / DAY_MS);
+  if (days === 1) return "Yesterday";
+  if (days > 1 && days < 7) return `${days} days ago`;
+  if (days >= 7) return created.toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
+  const minutes = Math.floor((now.getTime() - created.getTime()) / 60000);
   if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)}h ago`;
-  const days = Math.floor(minutes / (24 * 60));
-  if (days < 30) return `${days}d ago`;
-  return new Date(createdAt).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
+  return minutes < 60 ? `${minutes} min ago` : `${Math.floor(minutes / 60)} h ago`;
 }
 
-// The icon and its colours for each kind, from the theme only. An unknown kind still shows the bell
-const KINDS: Record<string, { icon: string; tone: string }> = {
-  visit_tomorrow: { icon: "calendar", tone: "bg-primary-soft text-primary" },
-  visit_moved: { icon: "calendar", tone: "bg-accent-soft text-primary" },
-  visit_done: { icon: "check", tone: "bg-emerald-100 text-emerald-700" },
-  invoice_issued: { icon: "card", tone: "bg-stone-100 text-stone-700" },
-  payment_received: { icon: "check", tone: "bg-emerald-50 text-emerald-700" },
-  member_offer: { icon: "gift", tone: "bg-amber-100 text-amber-700" },
-  referral_added: { icon: "user", tone: "bg-primary-soft text-primary" },
-  referral_active: { icon: "star", tone: "bg-accent-soft text-primary" },
+// The event catalogue of the owner's mockup source (`specs/assets/MVP Customer Web App`, notificationApi.ts): each
+// kind's icon, tone, chip and action label. The title, body and link come from the server's row.
+// Changes from the mockup (owner, 2026-12-05): Quote sent reads "Review quote" and opens the quote link page; Payment
+// failed opens the checkout for its invoice, where paying with a new card saves it.
+const TONES = {
+  info: "bg-primary-soft text-primary",
+  success: "bg-emerald-100 text-emerald-800",
+  warning: "bg-accent text-primary",
+  danger: "bg-red-100 text-red-700",
+};
+const kind = (icon: string, tone: keyof typeof TONES, category: Category, action: string): Kind => ({ icon, tone: TONES[tone], category, action });
+const KINDS: Record<string, Kind> = {
+  visit_tomorrow: kind("calendar", "info", "visits", "View visit"),
+  visit_done: kind("check", "success", "visits", "See photos"),
+  visit_moved: kind("clock", "info", "visits", "View visit"),
+  visit_scheduled: kind("calendar", "info", "visits", "See schedule"),
+  visit_skipped: kind("calendar", "info", "visits", "View visit"),
+  visit_change_requested: kind("clock", "info", "visits", "View visit"),
+  visit_day_changed: kind("calendar", "info", "visits", "See schedule"),
+  quote_sent: kind("spark", "info", "account", "Review quote"),
+  plan_started: kind("leaf", "success", "account", "View plan"),
+  plan_changed: kind("leaf", "info", "account", "View plan"),
+  invoice_issued: kind("card", "info", "billing", "Pay now"),
+  payment_received: kind("check", "success", "billing", "View transactions"),
+  card_saved: kind("card", "success", "billing", "View card"),
+  payment_failed: kind("card", "danger", "billing", "Update card"),
+  invoice_overdue: kind("clock", "warning", "billing", "Pay now"),
+  service_paused: kind("lock", "danger", "billing", "Pay now"),
+  billing_day_changed: kind("calendar", "info", "billing", "View payments"),
+  card_expiring: kind("card", "warning", "billing", "Update card"),
+  member_offer: kind("gift", "info", "offers", "See offer"),
+  referral_added: kind("user", "info", "referrals", "View referrals"),
+  referral_active: kind("check", "success", "referrals", "View referrals"),
+  referral_reward: kind("gift", "success", "referrals", "View rewards"),
 };
 
-export const getKindStyle = (kind: string) => KINDS[kind] ?? { icon: "bell", tone: "bg-primary-soft text-primary" };
+const UNKNOWN: Kind = kind("bell", "info", "account", "Open");
+export const getKind = (kind: string): Kind => KINDS[kind] ?? UNKNOWN;
+
+export function filterNotifications(items: CustomerNotification[], category: string): CustomerNotification[] {
+  if (!CATEGORIES.some((chip) => chip.id === category) || category === "all") return items;
+  return items.filter((item) => getKind(item.kind).category === category);
+}
+
+// The toast shows only a row that arrived after the list was first read: the newest unread one not seen before
+export function getArrived(known: Set<string>, items: CustomerNotification[]): CustomerNotification | null {
+  return items.find((item) => !item.isRead && !known.has(item.id)) ?? null;
+}

@@ -347,15 +347,6 @@ export interface PlanRecommendation {
   reasons: string[];
 }
 
-export interface MemberPromo {
-  id: string;
-  badge: string;
-  title: string;
-  text: string;
-  cta: string;
-  confirmation: string;
-}
-
 // A Campaign's public offer page (spec 024). An unknown or ended offer has only slug and isActive.
 export interface OfferPackage {
   name: string;
@@ -538,6 +529,12 @@ export interface MemberOfferPreview {
   hasChange: boolean;
   // A deal the office adds by hand (an upgrade on an old plan)
   isByHand: boolean;
+  // A once-off deal (the clean-up, spec 049): its price after the deal, the days it can be done, and the total due now
+  onceOff: { name: string; amount: number }[];
+  amountNow: number;
+  startDates: string[];
+  // After Yes: the invoice to pay in the checkout, when money is due now
+  invoice?: string | null;
 }
 
 // The quote link page (spec 035): a guest opens a submitted quote with its share key

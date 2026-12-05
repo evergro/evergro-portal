@@ -62,5 +62,117 @@
   "enabled": 1,
   "docstatus": 0,
   "modified": "2026-12-03 22:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Quote Sent",
+  "type_name": "Quote Sent",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Card Saved",
+  "type_name": "Card Saved",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Payment Failed",
+  "type_name": "Payment Failed",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Invoice Overdue",
+  "type_name": "Invoice Overdue",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Service Paused",
+  "type_name": "Service Paused",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Visit Scheduled",
+  "type_name": "Visit Scheduled",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Visit Skipped",
+  "type_name": "Visit Skipped",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Visit Change Requested",
+  "type_name": "Visit Change Requested",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Visit Day Changed",
+  "type_name": "Visit Day Changed",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Plan Started",
+  "type_name": "Plan Started",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Plan Changed",
+  "type_name": "Plan Changed",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Billing Day Changed",
+  "type_name": "Billing Day Changed",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Card Expiring",
+  "type_name": "Card Expiring",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Referral Reward",
+  "type_name": "Referral Reward",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-05 18:00:00.000000"
  }
 ]

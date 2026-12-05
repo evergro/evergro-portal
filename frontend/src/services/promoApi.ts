@@ -3,7 +3,6 @@ import type {
   Campaign,
   GuideQuestion,
   IntroSlide,
-  MemberPromo,
   PlanOffer,
   PlanRecommendation,
   TierId,
@@ -315,27 +314,6 @@ export function recommendPlans(answers: Record<string, string>, tierId: TierId):
 
   return Promise.resolve({ offers, recommendedId: ladder[rung].id, reasons: reasons.slice(0, 4) })
 }
-
-const memberPromos: MemberPromo[] = [
-  {
-    id: "fertiliser-50",
-    badge: "Member offer",
-    title: "50% off fertilisation",
-    text: "Feed your lawn this season at half price. We add it to your next visit, no extra trip needed.",
-    cta: "Add to my next visit",
-    confirmation: "Fertilisation added at 50% off",
-  },
-  {
-    id: "free-cut",
-    badge: "Free cut",
-    title: "One weekly cut on us",
-    text: "Add a second property and one of its first four weekly cuts is free, 25% off your first month there.",
-    cta: "Add a property",
-    confirmation: "We will call you to set up your second property",
-  },
-]
-
-export const getMemberPromos = () => wait(memberPromos)
 
 export const getOffer = ({ slug, ref }: { slug: string; ref?: string }) =>
   wait({ slug, isActive: true, name: campaign.name, headline: "Your first cut is on us", offerText: campaign.tagline, heroImage: campaign.heroImage, callToAction: "Get my price", rewardLabel: "First cut free", endsOn: null, invitedBy: ref ? "Lindiwe" : null })
