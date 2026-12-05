@@ -3,7 +3,7 @@ title: Sign up from an offer
 ---
 A visitor who gets a price on an offer page can start their plan there and then: they choose a password, their first visit day and how to pay, the portal makes their account and their plan, and they either save their card with R1 or pay the first month, or a year at a discount, there and then. Nobody at the office types anything. A lawn we quote by hand still ends as a request the office phones about, and a place outside our zones goes on the waitlist (see [See the waitlist](see-the-waitlist.md)).
 
-To find it: the offer's address, `/offer/<campaign>`, then the offer's button through the steps to the details step at `/offer/<campaign>/details`.
+To find it: the offer's address, `/offer/<campaign>`, then the offer's button through the steps: the address, the questions, the drawing, your details at `/offer/<campaign>/details`, the plan at `/offer/<campaign>/plan`, and **Start your plan** at `/offer/<campaign>/start`.
 
 ## 1. Before you start
 
@@ -11,25 +11,40 @@ To find it: the offer's address, `/offer/<campaign>`, then the offer's button th
 - The plan step showed a price for the chosen package. A package that says "We quote this one" sends a request instead.
 - The visitor has no login yet. Someone who already has an account logs in and adds a property in the portal (see [See your properties](see-your-properties.md)).
 
-## 2. Start the plan
+## 2. Leave your details, see your price
 
-1. On the plan step, choose a package and any add-ons, then select **Continue**. The details step is called **Start your plan**.
-2. Enter your full name, mobile number and email address.
-3. Choose a password of at least 8 characters. The eye button shows what you typed. The password is checked against the site's password rules when you send it, and it is never kept in the browser.
-4. Under **Your first visit**, the first open day of your area's crew is chosen for you: at least two days from today. Tap a later day to start then. Your first invoice comes on that day, and its day of the month becomes your billing day.
-5. Under **How do you want to pay?**, choose one of three. Each shows exactly what it charges now:
+1. After drawing your lawn, the details step asks **Where do we send your price?**: your full name, mobile number and email address, and a tick that Evergro may contact you about the offer. Everyone gets this same short form, also a property outside our zones. Select **See my price**.
+
+<img src="../images/guides/offer-details-phone-light.webp" alt="The details step on a phone: Where do we send your price?, Your lawn 12 Acacia Road, Rosebank, Johannesburg 2196 with Change, Full name Thandi Mokoena, Mobile number 082 555 0290, Email address thandi@example.com, the contact tick and the See my price button">
+
+2. **One moment…** ticks off Checking your area, Measuring your lawn and Working out your price, then the plan shows. Outside our zones the same screen leads to the waitlist instead (see [See the waitlist](see-the-waitlist.md)).
+
+<img src="../images/guides/offer-working-out-phone-light.webp" alt="The working-out screen on a phone: One moment… with Checking your area under way and Measuring your lawn and Working out your price still to come">
+
+3. On the plan, choose a package and any add-ons, then select **Continue**. When you answered that the lawn was last cut **Longer than that**, the once-off clean-up is ticked with a lock and "Needed first: your lawn has not been cut in a while"; it cannot be taken off. After any other answer the clean-up is not offered.
+
+## 3. Start the plan
+
+**Start your plan** shows your details at the top as a summary. Select **Edit** to change them: **Save** brings you straight back. Then:
+
+1. Choose a password of at least 8 characters. The eye button shows what you typed. The password is checked against the site's password rules when you send it, and it is never kept in the browser.
+2. Under **Your first visit**, the first open day of your area's crew is chosen for you: at least two days from today, never a public holiday on the Company's holiday list. Tap a later day to start then. Your first invoice comes on that day, and its day of the month becomes your billing day.
+3. Under **How do you want to pay?**, choose one of three. Each shows exactly what it charges now:
    - **Pay on the service day**: R1 now saves your card; your card pays the month on your billing day, from your first visit.
-   - **Pay this month now**: your first month, with the offer's discount, paid now. After that your card pays each month on your billing day.
-   - **Pay a year upfront**: twelve months in one payment at the discount set by Evergro (10% today), less the offer's discount for one month. The card shows what you save against paying monthly. Your card pays again a year after your first visit.
-6. Optionally choose your birthday in the calendar. Only the month is used, for the Premium birthday-month treat.
-7. Tick that Evergro may contact you, and accept the terms and conditions.
-8. Select **Start my plan**.
+   - **Pay this month now**: your first month, paid now. When the offer gives a free first cut it says so, like "R600 now (1st cut R140 FREE)". After that your card pays each month on your billing day.
+   - **Pay a year upfront**: twelve months in one payment. The card shows the working with the invoice's own numbers: 12 × the month, less the yearly discount set by Evergro (10% today), less your free 1st cut (or this offer's discount), and **You pay now**. When the invoice rounds its total to the rand, a **Rounded to the rand** line shows that too. Your card pays again a year after your first visit.
+4. Accept the terms and conditions.
+5. Select **Start my plan**.
 
-<img src="../images/guides/offer-details-phone-light.webp" alt="The Start your plan step on a phone, scrolled to How do you want to pay?: Pay on the service day R1 now, Pay this month now R1 274 now, and Pay a year upfront with a 10% off badge, R18 028 now and You save R2 001, chosen; below them the birthday, the two consent boxes and the Start my plan button">
+<img src="../images/guides/offer-start-phone-light.webp" alt="Start your plan on a phone: the summary Thandi Mokoena, 082 555 0290, thandi@example.com, 12 Acacia Road, Rosebank, Johannesburg 2196 with Edit; Choose a password filled in; Your first visit with Tuesday 8 December chosen and four later Tuesdays; and How do you want to pay? with Pay on the service day R1 now chosen; the Start my plan button at the bottom">
+
+The birthday is no longer asked here. A customer adds it in the portal under **Profile**, for the Premium birthday-month treat.
+
+A package we quote by hand shows **Ask for your quote** on this step instead: the summary, the terms and **Ask for my quote**, and the office phones you with a price.
 
 When an email or a phone number already belongs to an account, the step says "We could not create an account with this email. If you already have one, please log in." It never says which. A weak password, a day that is no longer open, or a price that changed since the plan step gets its own plain message, and nothing is made.
 
-## 3. Add your card, or pay now
+## 4. Add your card, or pay now
 
 You are now logged in.
 
@@ -42,7 +57,7 @@ If you chose **Pay on the service day**, **Active card** opens with "Your plan i
 
 Select **Skip for now** to add the card later. Your account and plan stay, Home's **Finish setting up your account** shows **Add your payment card**, and the first invoice is emailed with a link to pay.
 
-## 4. What happens next
+## 5. What happens next
 
 The success screen shows your first visit day, your package and its price a month (or, when you paid now, what you paid today), and what happens next.
 
@@ -57,7 +72,7 @@ The success screen shows your first visit day, your package and its price a mont
 
 Select **Go to my portal** to open Home.
 
-## 5. Related pages
+## 6. Related pages
 
 - [Quote from a verified property](quote-from-a-verified-property.md#5-after-a-sign-up-from-an-offer): what staff see after a sign-up
 - [Update your card](update-your-card.md)

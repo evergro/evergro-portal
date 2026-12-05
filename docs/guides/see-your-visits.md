@@ -60,7 +60,7 @@ Open an upcoming visit. **Change this visit** offers what you can do now.
 ![A visit on a laptop with the Change this visit card and its two buttons, Ask to move it and Skip this visit](../images/guides/visit-change-laptop-light.webp)
 
 - **Skip this visit**: any time before the visit starts. Select **Skip visit** to confirm. The crew does not come and your price does not change. A skipped visit cannot be undone in the portal; contact Evergro from **Support** if you change your mind.
-- **Ask to move it**: up to 48 hours before the visit. Pick a weekday (Monday to Friday) in the next two weeks, add a note if you like, and select **Ask to move it**.
+- **Ask to move it**: up to 48 hours before the visit. Pick a weekday (Monday to Friday) in the next two weeks, other than a public holiday, add a note if you like, and select **Ask to move it**.
 
 ![The skip question on a phone: The crew won't come on Tuesday 8 December, with Keep visit and Skip visit](../images/guides/visit-skip-phone-light.webp)
 

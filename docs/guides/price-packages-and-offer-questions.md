@@ -102,7 +102,7 @@ No question asks whether the visitor has paving or garden beds: every visitor ca
 Make the questions read like a chat, not a form. Ask about the household and the garden, never "what do you want from a menu". An answer should say what it means in the visitor's words: **Always sharp** sets weekly, **A little growth is fine** sets fortnightly, and no answer says "every week". There is no hint line under an answer; the plan explains each package. Four more fields on the row make it feel human:
 
 - **Line before the question** (on the first row of a question): a short human line, for example "Let's start with the fun part."
-- **Image beside the question (desktop)**: a picture that backs the question up, such as a real crew photo or a before and after. With none, the Campaign's **Hero image** is used, and with none of those the desktop shows three promises (photos after every visit, insured crew, no contract).
+- **Image beside the question (desktop)**: a picture that backs the question up, such as a real crew photo or a before and after. Set it on any row of the question. With none, the portal's default picture for the question's key is used (lawn for goal, look and frequency; garden beds for bother, beds and wow; a dog for home and dog; a pool for pool; long grass for lastcut). These live in `portal/public/images/questions/` and a real photo with the same name replaces one. Any other key shows three promises (photos after every visit, insured crew, cancel with 4 weeks' notice). The hero image is never repeated here.
 - **Reply after this answer**: a friendly line shown for a moment after the visitor picks it.
 - **Why we suggest it**: shown on the plan step inside the recommended package under **Why we recommend it**, for example "You have a dog, so we added the weekly poop scoop." Fill it on every answer that suggests a package, adds an add-on or sets the frequency. A reason shows only when its answer shaped the plan: a vote for a package that was not recommended says nothing. At most four reasons show, in question order.
 
@@ -131,7 +131,7 @@ An ended, not started, draft or unknown offer address no longer shows "ended". T
 
 ## 7. The questions on a phone and a laptop
 
-![A question on a laptop: A quick one about your home, Is there a dog or a pool we should plan for, four answers with A dog (or two) chosen, the reply Dogs are welcome and why we ask, and the promises on the right](../images/guides/offer-question-desktop-light.webp)
+![A question on a laptop: Let's start with the fun part, What do you mostly use your garden for?, four answers with The kids play on it chosen, the reply Lovely. We'll keep it soft and tidy for them, why we ask, and on the right the default lawn picture of a yellow mower on a striped lawn](../images/guides/offer-question-desktop-light.webp)
 
 ![The same question on a phone: the line before it, the question, four answers without hint lines, the reply and why we ask](../images/guides/offer-question-phone-light.webp)
 
