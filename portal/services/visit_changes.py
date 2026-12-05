@@ -109,6 +109,7 @@ def skip(name: str):
 	visit_change_alerts.close_todos(visit.name)
 	# In the request's Raven thread, so whoever read the request sees it is closed (spec 045 Decision 12)
 	visit_change_alerts.alert_staff(visit, describe_skip(visit), is_reply=had_request)
+	send_confirmation("send_visit_skipped", visit)
 	return visit
 
 
@@ -132,7 +133,16 @@ def request_reschedule(name: str, date: str, note: str | None = None):
 	)
 	visit.save(ignore_permissions=True)
 	visit_change_alerts.alert_staff(visit, describe_request(visit))
+	send_confirmation("send_visit_change_requested", visit)
 	return visit
+
+
+def send_confirmation(event: str, visit) -> None:
+	"""The customer's own row and push for what they just did (spec 049). Imported here: the events read Home, which
+	reads this module."""
+	from portal.services import notification_events
+
+	getattr(notification_events, event)(visit)
 
 
 def parse_date(value) -> datetime.date:

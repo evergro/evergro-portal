@@ -25,6 +25,21 @@ SETTING_KINDS = {
 	"Member Offer": "promotions",
 	"Referral Added": "referrals",
 	"Referral Active": "referrals",
+	# Spec 049 Decision 7: visits are reminders, money and the account are payment receipts and reminders
+	"Quote Sent": "invoices",
+	"Card Saved": "invoices",
+	"Payment Failed": "invoices",
+	"Invoice Overdue": "invoices",
+	"Service Paused": "invoices",
+	"Visit Scheduled": "reminders",
+	"Visit Skipped": "reminders",
+	"Visit Change Requested": "reminders",
+	"Visit Day Changed": "reminders",
+	"Plan Started": "invoices",
+	"Plan Changed": "invoices",
+	"Billing Day Changed": "invoices",
+	"Card Expiring": "invoices",
+	"Referral Reward": "referrals",
 }
 
 

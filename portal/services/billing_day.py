@@ -112,4 +112,7 @@ def update_billing_day(customer: str, day) -> dict:
 	if reason:
 		frappe.throw(reason)
 	frappe.db.set_value("Customer", customer, {BILLING_DAY_FIELD: str(day), CHANGED_ON_FIELD: nowdate()})
+	from portal.services.notification_events import send_billing_day_changed
+
+	send_billing_day_changed(customer, day, END_OF_MONTH)
 	return get_billing_day_state(customer)

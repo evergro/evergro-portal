@@ -58,7 +58,7 @@ def demo_invoice(customer: str):
 	"""Only what the event reads: the demo needs the message, not an invoice in the books."""
 	first = getdate().replace(day=1)
 	return frappe._dict(
-		name=f"E2E-NOTIFY-{customer}",
+		name="INV-DEMO-1048",
 		customer=customer,
 		is_return=0,
 		posting_date=first,
@@ -99,3 +99,50 @@ def send_new_notification() -> str:
 	)
 	frappe.db.commit()
 	return logs[0]
+
+
+def seed_showcase() -> dict:
+	"""Every kind of spec 049 on the same login, through the real events, for the docs screenshots and the hand check."""
+	from unittest.mock import patch
+
+	from portal.services import billing_events
+
+	result = seed_notifications()
+	customer = result["customer"]
+	invoice = demo_invoice(customer)
+	visit = frappe.get_all(
+		"Service Visit", {"customer": customer}, pluck="name", order_by="scheduled_date desc"
+	)[0]
+	visit = frappe.get_doc("Service Visit", visit)
+	invoice.due_date = add_days(getdate(), -3)
+	with patch.object(billing_events, "get_invoice", return_value=frappe._dict(invoice)):
+		billing_events.send_payment_failed(
+			frappe._dict(
+				name="E2E-PSLOG-1",
+				status="Failed",
+				linked_doctype="Sales Invoice",
+				linked_docname=invoice.name,
+				customer_authorization="E2E-CARD",
+				amount=650,
+			)
+		)
+		billing_events.send_invoice_overdue(
+			frappe._dict(
+				name="E2E-DUN-1",
+				customer=customer,
+				overdue_payments=[frappe._dict(sales_invoice=invoice.name)],
+				dunning_fee=0,
+				total_outstanding=650,
+			)
+		)
+	with patch("portal.services.quote_link.get_share_key", return_value="demo"):
+		billing_events.send_quote_sent(
+			frappe._dict(name="E2E-QTN-1", quotation_to="Customer", party_name=customer)
+		)
+	notification_events.send_visit_skipped(visit)
+	notification_events.send_billing_day_changed(customer, 25, 31)
+	age_logs(
+		{"Billing Day Changed": {"days": -4}, "Visit Skipped": {"days": -3}, "Invoice Overdue": {"hours": -5}}
+	)
+	frappe.db.commit()
+	return {"customer": customer}
