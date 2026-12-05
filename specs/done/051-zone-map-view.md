@@ -1,7 +1,7 @@
 # Map view of Route Zones in Desk, and Google Maps savings
 
 Date: 2026-12-05
-Status: **Built, waiting for the owner's check.**
+Status: **Done** (2026-12-06): squash merged into local `main`; the owner checks it after.
 
 ## Problem
 

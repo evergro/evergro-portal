@@ -35,7 +35,7 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 | 048 | [Offer flow round 5](done/048-offer-flow-round-5.md) | `/offer/<slug>/*`, the new `/offer/<slug>/start` | 029, 043, 045 | Done 2026-12-05 (ask 9 moved to 049) |
 | 049 | [Notifications page and events, branded member offer, full-screen mobile offer](done/049-notifications-offers-and-mobile-landing.md) | `/portal/notifications`, the desktop toasts, the member offer popup, `/offer/<slug>` and its questions on a phone | 044, 033, 048 | Done 2026-12-05 |
 | 050 | [Quotation page](done/050-quotation-page.md) | `/quote/<name>`, `/portal/quotes/<name>`, Home | 035, 049 | Done 2026-12-05 |
-| 051 | [Map view of Route Zones](051-zone-map-view.md) | `/app/route-zone/view/map`, the maps | 021, 034 | In progress |
+| 051 | [Map view of Route Zones](done/051-zone-map-view.md) | `/app/route-zone/view/map`, the maps | 021, 034 | Done 2026-12-06; owner check left |
 
 ## Done
 

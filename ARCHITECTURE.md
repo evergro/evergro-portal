@@ -894,7 +894,8 @@ portal/
 │   │   ├── 047-address-autocomplete.md
 │   │   ├── 048-offer-flow-round-5.md
 │   │   ├── 049-notifications-offers-and-mobile-landing.md
-│   │   └── 050-quotation-page.md
+│   │   ├── 050-quotation-page.md
+│   │   └── 051-zone-map-view.md
 │   ├── 035-quote-link-page.md
 │   ├── 036-installable-portal-and-push.md
 │   ├── 037-one-charge-on-the-billing-day.md
@@ -903,7 +904,6 @@ portal/
 │   ├── 040-end-to-end-walk-through-and-polish.md
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
-│   ├── 051-zone-map-view.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md
