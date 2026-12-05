@@ -13,6 +13,10 @@ To find it: the offer's address, `/offer/<campaign>`, then the offer's button th
 
 ## 2. Leave your details, see your price
 
+On a phone, each question reads as the next page of the offer's story: its picture fills the screen and the answers sit at the bottom.
+
+<img src="../images/guides/offer-question-phone-light.webp" alt="A question on a phone: a progress bar, What do you mostly use your garden for, four answers and Why we ask">
+
 1. After drawing your lawn, the details step asks **Where do we send your price?**: your full name, mobile number and email address, and a tick that Evergro may contact you about the offer. Everyone gets this same short form, also a property outside our zones. Select **See my price**.
 
 <img src="../images/guides/offer-details-phone-light.webp" alt="The details step on a phone: Where do we send your price?, Your lawn 12 Acacia Road, Rosebank, Johannesburg 2196 with Change, Full name Thandi Mokoena, Mobile number 082 555 0290, Email address thandi@example.com, the contact tick and the See my price button">

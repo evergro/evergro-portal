@@ -1,7 +1,7 @@
 ---
 title: See your notifications
 ---
-The bell lists what happened lately: the crew coming tomorrow, a visit done, an answer to a reschedule request, an invoice, a payment, an offer for you and news about friends you referred. When the portal is installed on your phone, the same messages can come as push notifications.
+**Notifications** lists what happened lately with your visits, money, offers, referrals and account. When the portal is installed on your phone, the same messages can come as push notifications.
 
 To find it: the bell on **Home** on a phone (`/portal/notifications`), or **Notifications** in the side menu on a computer.
 
@@ -11,17 +11,19 @@ To find it: the bell on **Home** on a phone (`/portal/notifications`), or **Noti
 
 ## 2. Read your notifications
 
-1. On a phone, tap the bell at the top of **Home**. The number on it is how many you have not read.
-2. On a computer, select **Notifications** in the side menu. A panel slides out beside the menu.
-3. The newest are on top, grouped as **Today**, **This week** and **Earlier**. A dot marks the ones you have not read, and **3 new** at the top counts them.
-4. Tap a notification. It is marked read and opens its screen: the visit, your payments, your referrals or Home for an offer.
-5. Select **Mark all read** to clear the count.
+1. On a phone, tap the bell at the top of **Home**. On a computer, select **Notifications** in the side menu. Both open the same page, and the number on the bell is how many you have not read.
+2. The newest are on top, grouped as **Today** and **Earlier**. A tinted row with a dot is unread. The top line counts them, for example **8 unread**, or says **You're all caught up**.
+3. Select **All**, **Visits**, **Billing**, **Offers**, **Referrals** or **Account** to filter. On a phone, swipe the row of filters sideways.
+4. Tap a row, or the action under it such as **Pay now**, **Update card**, **View visit** or **Review quote**. The row is marked read and the screen that settles it opens.
+5. Select **Mark all read** to clear the count. It shows only while something is unread. The pen beside it opens **Notification settings**.
 
-<img src="../images/guides/notification-list-phone-light.webp" alt="Notifications on a phone: a yellow 3 new pill and Mark all read, then Today with We're coming tomorrow and Thandi Mokoena used your link, This week with Visit completed, and Earlier with a read Invoice ready, each with an icon, a one-line summary and how long ago">
+<img src="../images/guides/notification-list-phone-light.webp" alt="Notifications on a phone: 8 unread, Mark all read and a pen, filter chips, then Today with Quote sent and Review quote, Payment failed and Update card, Visit tomorrow and View visit">
 
-On a computer, press **Escape**, select the cross or click beside the panel to close it.
+<img src="../images/guides/notification-page-laptop-light.webp" alt="Notifications on a laptop: the dark side menu with the count 8, the filter chips and one card of tinted unread rows, each with an icon, a title, a line of text, the time and an action">
 
-<img src="../images/guides/notification-panel-laptop-light.webp" alt="The Schedule screen on a laptop with the Notifications panel open beside the dark side menu, showing the same grouped list and the Notifications item in the menu with the count 3">
+On a computer, a notification that arrives while the portal is open also shows as a small card at the top right. Select it to open its screen, or the cross to close it. It leaves by itself after a few seconds, and at most three show at once.
+
+<img src="../images/guides/notification-toast-laptop-light.webp" alt="A card at the top right of the Notifications page saying Visit moved, the new date, Just now and View visit">
 
 ## 3. Get them as push notifications
 
@@ -33,17 +35,31 @@ On a computer, press **Escape**, select the cross or click beside the panel to c
 
 ## 4. For staff: how it works
 
-Every message is a standard **Notification Log** for each login of the customer, with one **Notification Type** per kind (**Visit Tomorrow**, **Visit Done**, **Visit Moved**, **Invoice Issued**, **Payment Received**, **Member Offer**, **Referral Added**, **Referral Active**). The list and the push read the same row, and a login gets one row per kind and record, so a job that runs twice sends nothing twice. Frappe never emails these rows; email follows the customer's email settings.
+Every message is a standard **Notification Log** for each login of the customer, with one **Notification Type** per kind. The list, the desktop card and the push read the same row, so they use the same words. A login gets one row per kind and record, so a job that runs twice sends nothing twice. A skip, a move request, a visit day change and a billing day change write a row each time. Frappe never emails these rows; email follows the customer's email settings.
 
-| Event | When | Push setting |
+| Notification Type | When | Push setting |
 | :--- | :--- | :--- |
-| We're coming tomorrow | 17:00 the day before, for every Upcoming visit | Visit reminders |
-| Visit completed | When a visit is saved as Completed | Visit completed |
-| Visit moved, or We couldn't move your visit | When staff accept or decline a reschedule request | Visit reminders |
-| Invoice ready | When a customer invoice is submitted (not a credit note) | Payment receipts and reminders |
-| Payment received | When a payment towards an invoice is submitted (the R1 card check sends nothing) | Payment receipts and reminders |
-| An offer's headline | Daily, once for each running offer for existing clients, only to customers with promotions on | Promotions |
-| A friend used your link, A friend is now a client | When a friend signs up through the link, and the day they become a paying client | Referral updates |
+| Visit Tomorrow | 17:00 the day before an Upcoming visit | Visit reminders |
+| Visit Moved | Staff accept or decline a reschedule request | Visit reminders |
+| Visit Scheduled | New visits are made | Visit reminders |
+| Visit Skipped | The customer skips a visit | Visit reminders |
+| Visit Change Requested | The customer asks to move a visit | Visit reminders |
+| Visit Day Changed | A property moves to a zone on another weekday | Visit reminders |
+| Visit Done | A visit is saved as Completed | Visit completed |
+| Quote Sent | A quotation is submitted for a customer with a login | Payment receipts and reminders |
+| Invoice Issued | A customer invoice is submitted (not a credit note) | Payment receipts and reminders |
+| Payment Received | A payment towards an invoice is submitted (not the R1 card check) | Payment receipts and reminders |
+| Card Saved | A card is saved | Payment receipts and reminders |
+| Payment Failed | A card charge is declined | Payment receipts and reminders |
+| Invoice Overdue | A **Dunning** is submitted, including the late fee | Payment receipts and reminders |
+| Service Paused | Visits are paused for an overdue invoice | Payment receipts and reminders |
+| Plan Started | A subscription starts | Payment receipts and reminders |
+| Plan Changed | A subscription's plan changes | Payment receipts and reminders |
+| Billing Day Changed | The customer changes the billing day | Payment receipts and reminders |
+| Card Expiring | Daily check, before the saved card expires | Payment receipts and reminders |
+| Member Offer | Daily, once for each running offer for existing clients, only with promotions on | Promotions |
+| Referral Added, Referral Active | A friend signs up through the link, and becomes a paying client | Referral updates |
+| Referral Reward | A referral discount comes off an invoice | Referral updates |
 
 The push uses our own keys (VAPID), made once by `bench migrate` and kept in **Evergro Portal Settings** > **Push notifications**; never change them, or every phone stops getting pushes until the customer turns them on again. Each browser that allows push is a **Web Push Subscription**. A browser that the push service no longer knows is deleted at the next push.
 

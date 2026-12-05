@@ -198,6 +198,8 @@ portal/
 │   │       ├── home-checklist-phone-light.webp
 │   │       ├── home-laptop-light.webp
 │   │       ├── home-last-visit-phone-light.webp
+│   │       ├── home-member-offer-day-phone-light.webp
+│   │       ├── home-member-offer-phone-light.webp
 │   │       ├── home-nothing-booked-phone-light.webp
 │   │       ├── home-phone-light.webp
 │   │       ├── home-visits-laptop-light.webp
@@ -215,7 +217,8 @@ portal/
 │   │       ├── not-found-phone-light.webp
 │   │       ├── not-linked-phone-light.webp
 │   │       ├── notification-list-phone-light.webp
-│   │       ├── notification-panel-laptop-light.webp
+│   │       ├── notification-page-laptop-light.webp
+│   │       ├── notification-toast-laptop-light.webp
 │   │       ├── notifications-email-phone-light.webp
 │   │       ├── notifications-phone-light.webp
 │   │       ├── offer-address-desktop-dark.webp
@@ -249,7 +252,6 @@ portal/
 │   │       ├── offer-members-phone-small-light.webp
 │   │       ├── offer-members-tablet-dark.webp
 │   │       ├── offer-members-tablet-light.webp
-│   │       ├── offer-phone-light.webp
 │   │       ├── offer-plan-recommended-laptop-dark.webp
 │   │       ├── offer-plan-recommended-laptop-light.webp
 │   │       ├── offer-plan-recommended-phone-dark.webp
@@ -863,7 +865,8 @@ portal/
 │   │   ├── 045-owner-fixes-2026-12-04.md
 │   │   ├── 046-customer-defaults.md
 │   │   ├── 047-address-autocomplete.md
-│   │   └── 048-offer-flow-round-5.md
+│   │   ├── 048-offer-flow-round-5.md
+│   │   └── 049-notifications-offers-and-mobile-landing.md
 │   ├── 035-quote-link-page.md
 │   ├── 036-installable-portal-and-push.md
 │   ├── 037-one-charge-on-the-billing-day.md
@@ -872,7 +875,6 @@ portal/
 │   ├── 040-end-to-end-walk-through-and-polish.md
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
-│   ├── 049-notifications-offers-and-mobile-landing.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

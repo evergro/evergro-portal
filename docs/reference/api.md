@@ -413,7 +413,7 @@ Saves switches for one channel and returns all five. POST. `settings` is an obje
 
 `portal.api.portal.get_notifications()`
 
-Returns the session user's own notifications, newest first, at most 50, and the unread count. GET. Only the portal's eight Notification Types are listed, never another Frappe alert.
+Returns the session user's own notifications, newest first, at most 50, and the unread count. GET. Only the portal's own Notification Types are listed, never another Frappe alert.
 
 Response: `NotificationList` in `frontend/src/types/index.ts`: `unread` and `items`, each a `CustomerNotification` (`id`, `kind` such as `visit_tomorrow`, `title`, `body`, `link`, `isRead`, `createdAt` with the site's time zone).
 
@@ -512,6 +512,33 @@ Accepts the quote (spec 035). POST, open to guests with the key, limited to 5 ca
 `portal.api.promo.get_google_rating()`
 
 Evergro's Google rating (spec 039). GET, open to guests, limited to 30 calls a minute for each IP address. It reads the Redis cache only and never calls Google. Response: `GoogleRating` (`rating`, `count`, `url`, `reviews` with `author`, `photo`, `rating`, `text`, `when`) or `null` when the cache is empty.
+
+### get_member_offer
+
+`portal.api.portal.get_member_offer()`
+
+Returns the first running offer for existing clients that this person has not answered, or `null`. GET. `null` while the getting started guide shows, or without promotions on. Response: `MemberOffer`.
+
+### get_member_offer_preview
+
+`portal.api.portal.get_member_offer_preview(campaign, property_id)`
+
+What accepting would do to one property: price a month before and after, once-off lines, the amount due now and the days to choose from. GET. The property must be the customer's. Response: `MemberOfferPreview`.
+
+### respond_to_member_offer
+
+`portal.api.portal.respond_to_member_offer(campaign, action, property_id=None, day=None)`
+
+Answers the offer. POST. Only the offer the customer is being shown is accepted.
+
+| Argument | Type | Notes |
+| :--- | :--- | :--- |
+| `campaign` | string | The offer's id |
+| `action` | string | `accepted` or `dismissed` |
+| `property_id` | string | Needed when there is more than one property with a plan |
+| `day` | string | `YYYY-MM-DD`, one of the preview's `startDates`. Needed for a once-off deal |
+
+Returns `null` when dismissed or left for the office, else the preview with `invoice`: the invoice to pay now, or `null`.
 
 ## Rollout (staff)
 

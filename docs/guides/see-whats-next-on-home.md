@@ -49,7 +49,11 @@ On the Premium package, your birthday month is half price: the invoice whose mon
 
 <img src="../images/guides/home-birthday-phone-light.webp" alt="Home on a phone for the demo customer: a yellow card with a gift icon saying Happy birthday month ahead, Your January invoice is 50% off, above the rescheduled visit notice and the Next visit card">
 
-When we run an offer for existing customers, it shows once as a popup on Home. Select its button, choose the property when you have more than one, and the popup shows your new price a month. **Yes, add it** changes your plan straight away; the deal comes off your next invoice. A plan our team must change by hand says so, and we phone you.
+When we run an offer for existing customers, it shows once as a popup on Home. Select its button and choose the property when you have more than one. A plan change shows your new price a month, and **Yes, add it** changes your plan straight away; the deal comes off your next invoice, and **See my plan** shows it. A once-off job, such as a clean-up, also asks which day we should come; **Yes, pay** books it and opens the checkout. A plan our team must change by hand says so, and we phone you.
+
+<img src="../images/guides/home-member-offer-phone-light.webp" alt="Home on a phone with a dark green popup: a gift icon, E2E members offer, For our customers, Half-price clean-up, Yes please and Maybe later">
+
+<img src="../images/guides/home-member-offer-day-phone-light.webp" alt="The popup's next step: two properties, Standard Yard Clean Up R921, four Tuesdays to choose from, Yes, pay R921 and Not now">
 
 ## 6. The getting started checklist
 

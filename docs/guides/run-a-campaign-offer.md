@@ -10,7 +10,9 @@ Staff set up an offer on an ERPNext **Campaign**. It gets its own public page, `
 3. Under **Reward** choose the **Reward type** and its value. For a referral campaign choose **Referral discount**: **Referral discount per friend** and **Referral discount cap** then appear, and apply to friends who sign up through this campaign. Make one campaign for referrals and set them there. Other reward types do not show these two fields.
 4. Save and open `/offer/<page address>`. The button opens WhatsApp with the offer named, or phones the office when no WhatsApp number is set.
 
-![The offer page on a phone: the campaign name, a big headline, the reward in yellow, the offer text and a yellow Get my price button](../images/guides/offer-phone-light.webp)
+On a phone the offer fills the screen as a story: the picture behind, **Support** and **Skip** (straight to the address step) at the top, and at the bottom the headline, reward, text, Google rating, button, terms and a short footer line. A laptop keeps the offer beside the picture.
+
+![The offer on a phone filling the screen: four progress bars, Support and Skip, E2E offer, Your first cut is on us, 15% off, the Google rating, Get my price, Terms and conditions and the footer line](../images/guides/offer-landing-phone-light.webp)
 
 ![The offer page on a laptop with the headline, reward and button on the left](../images/guides/offer-laptop-light.webp)
 
@@ -18,7 +20,7 @@ Before **Starts on**, after **Ends on**, or for an address that does not exist, 
 
 A Campaign with a **Hero image** shows it clean beside the offer, with no tint or text over it. Without one, a laptop shows a clean brand panel of mowing stripes. The landing page never shows the packages; they come after the visitor has answered the questions and drawn the lawn.
 
-![The offer page with a hero image on a phone: the image, the headline, the reward, three package chips and one button](../images/guides/offer-hero-phone-small-light.webp)
+![The offer with a hero image on a small phone: the image behind a dark green shade, the headline, 15% off, the Google rating and Get my price](../images/guides/offer-hero-phone-small-light.webp)
 
 An offer for **Existing clients** shows a guest only "Log in to see this offer".
 
@@ -51,7 +53,7 @@ Set **Audience** on the Campaign (under **Offer page**) to **Existing clients**.
 
 Write the offer's full terms in the Campaign's **Terms** field (Desk > **Campaign** > **Offer page**). The offer page shows a **Terms and conditions** link that opens them, and the sign-up asks the visitor to tick **I accept the terms**. Each acceptance is saved as a note on the lead with the version, the date and the exact words. Editing the terms makes a new version, so a visitor with an old page open must reload before they can accept. The Spring special has draft terms that a lawyer must review before they go live. The ended-offer page shows no terms.
 
-![The offer page on a phone, light theme. It has the real Evergro logo, the offer headline, one button and a Terms link, and it does not scroll.](../images/guides/offer-landing-phone-light.webp)
-![The offer page on a phone, dark theme. It has the real Evergro logo, the offer headline, one button and a Terms link, and it does not scroll.](../images/guides/offer-landing-phone-dark.webp)
-![The standard page on a phone, light theme, with a Terms and conditions link under the button.](../images/guides/offer-standard-phone-light.webp)
-![The standard page on a phone, dark theme, with a Terms and conditions link under the button.](../images/guides/offer-standard-phone-dark.webp)
+![The offer filling a phone screen, light theme: Skip at the top, the headline, reward, Get my price and Terms and conditions](../images/guides/offer-landing-phone-light.webp)
+![The offer filling a phone screen, dark theme: Skip at the top, the headline, reward, Get my price and Terms and conditions](../images/guides/offer-landing-phone-dark.webp)
+![The standard prices page on a phone, light theme: Your lawn, priced, Get my price and Terms and conditions](../images/guides/offer-standard-phone-light.webp)
+![The standard prices page on a phone, dark theme: Your lawn, priced, Get my price and Terms and conditions](../images/guides/offer-standard-phone-dark.webp)
