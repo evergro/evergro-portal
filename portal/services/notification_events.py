@@ -87,7 +87,8 @@ def get_checkout_link(invoice: str) -> str:
 
 def send_invoice_issued(invoice, method=None) -> None:
 	"""Sales Invoice on_submit: a customer's invoice, never a credit note."""
-	if invoice.is_return or not get_customer_users(invoice.customer):
+	# A free once-off order (a member offer's free clean-up, spec 049) bills R0: nothing to tell
+	if invoice.is_return or not flt(invoice.grand_total) or not get_customer_users(invoice.customer):
 		return
 	month = getdate(invoice.get("from_date") or invoice.posting_date).strftime("%B")
 	body = _("Your {0} invoice is ready. Total {1}, due {2}.").format(

@@ -268,14 +268,6 @@
     "recommendedId",
     "reasons"
   ],
-  "MemberPromo": [
-    "id",
-    "badge",
-    "title",
-    "text",
-    "cta",
-    "confirmation"
-  ],
   "OfferPackage": [
     "id",
     "name",
@@ -380,6 +372,16 @@
     "amountNow",
     "saving"
   ],
+  "YearWorking": [
+    "months",
+    "perMonth",
+    "total",
+    "annualDiscount",
+    "offerDiscount",
+    "isFreeCut",
+    "rounding",
+    "amount"
+  ],
   "PaymentChoices": [
     "perMonth",
     "firstCutFree",
@@ -404,7 +406,11 @@
     "perMonthAfter",
     "added",
     "hasChange",
-    "isByHand"
+    "isByHand",
+    "onceOff",
+    "amountNow",
+    "startDates",
+    "invoice"
   ],
   "SharedQuoteLine": [
     "id",
@@ -446,15 +452,5 @@
     "count",
     "url",
     "reviews"
-  ],
-  "YearWorking": [
-    "months",
-    "perMonth",
-    "total",
-    "annualDiscount",
-    "offerDiscount",
-    "isFreeCut",
-    "rounding",
-    "amount"
   ]
 }

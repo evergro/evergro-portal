@@ -5,12 +5,14 @@ price. ERPNext invoices every plan row each period, so a change counts from the 
 
 import frappe
 from frappe import _
-from frappe.utils import cint, flt, fmt_money
+from frappe.utils import cint, flt, fmt_money, getdate, rounded
 
 from portal.services import (
 	first_invoice_discount,
+	offer_pricing,
 	offer_subscription,
 	offers,
+	once_off_order,
 	pricing,
 	properties,
 	property_quotation,
@@ -32,6 +34,8 @@ def validate_member_deals(campaign, method=None) -> None:
 	if campaign.get("custom_audience") != offers.EXISTING_CLIENTS:
 		return
 	for row in campaign.get("custom_deals") or []:
+		if is_once_off_deal(row):
+			continue
 		if (
 			row.deal_type == FREE_ADD_ON
 			and frappe.db.get_value("Item", row.item, "item_group") == ADD_ON_GROUP
@@ -44,10 +48,20 @@ def validate_member_deals(campaign, method=None) -> None:
 			continue
 		frappe.throw(
 			_(
-				"Deal row {0}: an offer for existing clients can give a Free add-on (an item in Offer Add-ons) or "
-				"Percent off first month with a Package, so accepting it changes the plan by itself."
+				"Deal row {0}: an offer for existing clients can give a Free add-on (an item in Offer Add-ons), "
+				"Percent off first month with a Package, or Percent off first month with a once-off add-on Item "
+				"(the clean-up), so accepting it changes the plan or orders the work by itself."
 			).format(row.idx)
 		)
+
+
+def is_once_off(item: str | None) -> bool:
+	return bool(item) and offer_subscription.is_add_on(item) and not pricing.is_monthly(item)
+
+
+def is_once_off_deal(deal) -> bool:
+	"""A once-off add-on, free or at a percent off (spec 049 Decision 14): ordered for a day, paid now."""
+	return deal.deal_type in (FREE_ADD_ON, UPGRADE) and not deal.get("package") and is_once_off(deal.item)
 
 
 def get_deals(campaign: str) -> list:
@@ -104,6 +118,8 @@ def get_changes(subscription, campaign: str) -> dict:
 	rows = [{"plan": row.plan, "qty": cint(row.qty), "percent": 0} for row in subscription.plans]
 	added, removed, todos = [], [], []
 	for deal in get_deals(campaign):
+		if is_once_off_deal(deal):
+			continue
 		if deal.deal_type == FREE_ADD_ON:
 			added += get_add_on_rows(rows + added, deal)
 		elif deal.deal_type == UPGRADE:
@@ -171,24 +187,58 @@ def get_preview(customer: str, campaign: str, address: str) -> dict:
 	changes = get_changes(subscription, campaign)
 	before = [{"plan": row.plan, "qty": cint(row.qty), "name": row.name} for row in subscription.plans]
 	after = [row for row in before if row["name"] not in changes["removed"]] + changes["added"]
+	once_off = get_once_off(campaign, address)
 	return {
+		"onceOff": [{"name": row["name"], "amount": row["amount"]} for row in once_off],
+		"amountNow": flt(sum(row["amount"] for row in once_off), 2),
+		"startDates": [str(day) for day in offer_subscription.get_start_dates(address)] if once_off else [],
 		"propertyId": address,
 		"perMonthBefore": flt(get_monthly_price(before, customer), 2),
 		"perMonthAfter": flt(get_monthly_price(after, customer), 2),
 		"added": [get_plan_name(row["plan"]) for row in changes["added"]],
-		"hasChange": bool(changes["added"] or changes["removed"]),
+		"hasChange": bool(changes["added"] or changes["removed"] or once_off),
 		"isByHand": bool(changes["todos"]),
 	}
+
+
+def get_once_off(campaign: str, address: str) -> list[dict]:
+	"""Each once-off deal at the property's own price (the clean-up from its drawing, spec 045), less the deal."""
+	rows = []
+	for deal in get_deals(campaign):
+		if not is_once_off_deal(deal):
+			continue
+		price = get_once_off_price(address, deal.item)
+		percent = 100 if deal.deal_type == FREE_ADD_ON else flt(deal.value)
+		rows.append(
+			{
+				"item": deal.item,
+				"name": frappe.db.get_value("Item", deal.item, "item_name"),
+				# To the whole rand, as the invoice rounds, so the price shown is the price paid
+				"amount": flt(rounded(price * (100 - percent) / 100)),
+			}
+		)
+	return rows
+
+
+def get_once_off_price(address: str, item: str) -> float:
+	areas = property_quotation.get_areas(frappe.get_doc("Address", address))
+	price = next((row["onceOff"] for row in offer_pricing.get_add_ons(areas) if row["id"] == item), None)
+	if price is None:
+		frappe.throw(_("{0} has no price for this property yet. Please contact us.").format(item))
+	return flt(price)
 
 
 def get_plan_name(plan: str) -> str:
 	return properties.get_plan_label(plan)
 
 
-def apply_offer(customer: str, offer: dict, address: str) -> dict:
-	"""Accepting: change the plan, write what changed on the Subscription, and hand an old plan's upgrade to the agent."""
+def apply_offer(customer: str, offer: dict, address: str, day=None) -> dict:
+	"""Accepting: change the plan, write what changed on the Subscription, order a once-off deal for the chosen day and
+	invoice it now, and hand an old plan's upgrade to the agent. The invoice is paid in the portal's own checkout."""
 	subscription = get_owned_subscription(address, customer)
 	preview = get_preview(customer, offer["id"], address)
+	if preview["onceOff"] and str(getdate(day) if day else "") not in preview["startDates"]:
+		frappe.throw(_("Choose one of the days shown."))
 	changes = get_changes(subscription, offer["id"])
 	if changes["added"] or changes["removed"]:
 		subscription.plans = [row for row in subscription.plans if row.name not in changes["removed"]]
@@ -199,6 +249,7 @@ def apply_offer(customer: str, offer: dict, address: str) -> dict:
 			)
 		subscription.save(ignore_permissions=True)
 		subscription.add_comment("Comment", get_comment(offer, preview))
+	preview["invoice"] = order_once_off(customer, offer["id"], address, day) if preview["onceOff"] else None
 	for label in changes["todos"]:
 		first_invoice_discount.add_agent_todo(
 			"Subscription",
@@ -208,6 +259,18 @@ def apply_offer(customer: str, offer: dict, address: str) -> dict:
 			),
 		)
 	return preview
+
+
+def order_once_off(customer: str, campaign: str, address: str, day) -> str | None:
+	"""The Sales Order for the day and its invoice now (spec 049 Decision 14). Returns the invoice when money is due."""
+	lines = [
+		{"item_code": row["item"], "qty": 1, "rate": row["amount"], "description": row["name"]}
+		for row in get_once_off(campaign, address)
+	]
+	with once_off_order.as_system_user():
+		order = once_off_order.insert_order(customer, address, lines, day)
+		invoice = once_off_order.make_invoice(order)
+	return invoice if sum(line["rate"] for line in lines) > 0 else None
 
 
 def get_comment(offer: dict, preview: dict) -> str:
