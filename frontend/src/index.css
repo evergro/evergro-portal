@@ -133,3 +133,11 @@ html.promo-page body {
     scrollbar-gutter: stable;
   }
 }
+
+/* frappe-ui 1.2's Dialog puts its content in a fixed scroll container that inherits reka-ui's `pointer-events: none` from
+   the body; only the content gets `auto`. iOS Safari does not hit-test a child of a pointer-events-none scroll layer, so
+   no button in a dialog answered a tap (owner, 2026-12-05). While the dialog is open the container takes pointer events
+   itself; a tap on it outside the content still counts as outside and closes a dismissible dialog. */
+.dialog-scroll-container:not(.pointer-events-none) {
+  pointer-events: auto;
+}

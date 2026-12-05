@@ -267,6 +267,7 @@ You saw all four lawn items, SM, MED, LG and XL, in one bundle. That is on purpo
 | 200 | Street address keeps `autocomplete="address-line1"` beside Google's list | A saved browser address fills all four fields in one tap too | spec 047 Decision 10 | Set `autocomplete="off"` on the field |
 | 201 | No portal address form gets the autocomplete: customers cannot add or edit an address in the portal | My properties only shows addresses; new ones come from an offer or Desk | spec 047 Decision 11 | Use `StreetAddressInput` in a future form |
 | 202 | The postal code examples in the error messages say "like 1449" (client and server) | The owner's new field examples (14 Watervalspruit Street, Sky City, Alberton, 1449) | spec 047 Decision 8, `referral_signup.validate_place` | Change the two strings |
+| 203 | frappe-ui's Dialog scroll container takes pointer events while open (`index.css`), so a tap reaches the dialog's buttons on iOS Safari | Owner, 2026-12-05: the member offer popup's Not now and Yes please did nothing. The container inherits reka-ui's `pointer-events: none` from the body; iOS does not hit-test children of such a scroll layer. Chromium cannot show the failure, only the cause | spec 048 Progress, `MemberOfferDialog`, `VisitChangeCard` | Remove the rule once frappe-ui sets it itself |
 
 ## Grill
 
