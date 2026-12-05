@@ -26,6 +26,7 @@ A quick map of the features added or changed in the owner's reviews of 2026-12-0
 | Referred friends as leads | Staff | CRM > **Leads**, source **Referral**, and Desk > **Customer Referral** (`/app/customer-referral`) | | [Refer a friend](refer-a-friend.md#3-for-staff-set-it-up) |
 | The setup guide (every step a new site needs) | System Manager, Sales Manager | Desk > **Evergro** (`/app/evergro`) | [desk](../images/guides/evergro-setup-guide-desk-light.webp), [phone](../images/guides/evergro-workspace-phone-light.webp) | [Set up a new site](set-up-a-new-site.md) |
 | Route zones (weekday, crew, capacity, area on the map) | Staff | Desk > **Route Zone** (`/app/route-zone`) | [form](../images/guides/route-zone-desk-light.webp) | [Set up route zones](set-up-route-zones.md) |
+| Every zone and property on one map | Staff | Desk > **Route Zone** > view switcher > **Map** (`/app/route-zone/view/map`) | [map](../images/guides/zone-map-desk-light.webp) | [See every zone and property on one map](see-the-zone-map.md) |
 | A property's zone | Staff | Desk > **Address** > **Lawn and property** > **Route zone** | [form](../images/guides/address-property-desk-light.webp) | [Set up route zones](set-up-route-zones.md#3-put-a-property-in-a-zone) |
 | Visits from a subscription, **Create visits now** | Staff | Desk > **Subscription** > **Create service visits** | [form](../images/guides/subscription-create-visits-desk-light.webp) | [Set up route zones](set-up-route-zones.md#4-let-the-subscription-make-its-visits) |
 

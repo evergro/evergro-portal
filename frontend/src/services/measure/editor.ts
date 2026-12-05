@@ -1,4 +1,6 @@
-import { DOT_INK, MEASURE_INK, MEASURE_PALETTE, OUTLINE_INK } from "./palette";
+import { capZoom, createDot, createLabelClass, showPlaceOnMap } from "./overlays";
+import { MEASURE_INK, MEASURE_PALETTE, OUTLINE_INK } from "./palette";
+import { borrowMap } from "./sharedMap";
 import { getCentre, getDistance, getPathArea, getTotals, isClosable, MAXIMUM_POINTS, type LatLngLiteral, type MeasureShape, type MeasureTotals, type MeasureType } from "./shapes";
 
 // The drawing on the map, the same in the portal and on the Address form in Desk. It holds no UI of its own:
@@ -60,6 +62,8 @@ export class MeasureEditor {
   private pointer: LatLngLiteral | null = null;
   private outlines: { polygon: any; label: any }[] = [];
   private dots: any[] = [];
+  // The map outlives the editor (one a page), so each listener put on it is taken off again
+  private listeners: any[] = [];
   private Label: any;
 
   constructor(
@@ -69,14 +73,14 @@ export class MeasureEditor {
   ) {
     this.Label = createLabelClass(maps);
     // No Google controls at all (Street View, map type, zoom, camera): the screen around the map draws its own in the Evergro theme
-    this.map = new maps.Map(element, { center: options.centre, zoom: 20, mapTypeId: "satellite", tilt: 0, disableDefaultUI: true, gestureHandling: "greedy", clickableIcons: false, keyboardShortcuts: false, ...getCursor(options) });
+    this.map = borrowMap(maps, element, { center: options.centre, zoom: 20, ...getCursor(options) }, () => this.destroy());
     if (options.pin) this.placePin(options.pin);
     options.outlines?.forEach((outline) => this.addOutline(outline));
     options.dots?.forEach((dot) => this.addDot(dot));
     options.shapes.forEach((shape) => this.addShape(shape.type, shape.path));
-    if (!options.isReadOnly) this.map.addListener("click", (event: any) => this.tap(event.latLng.toJSON()));
-    this.map.addListener("center_changed", () => this.followCentre());
-    if (!options.isReadOnly && this.isTapToAdd) this.map.addListener("mousemove", (event: any) => this.followPointer(event.latLng.toJSON()));
+    if (!options.isReadOnly) this.listen("click", (event: any) => this.tap(event.latLng.toJSON()));
+    this.listen("center_changed", () => this.followCentre());
+    if (!options.isReadOnly && this.isTapToAdd) this.listen("mousemove", (event: any) => this.followPointer(event.latLng.toJSON()));
     this.fitShapes();
     this.redraw();
   }
@@ -206,13 +210,7 @@ export class MeasureEditor {
   // Shows a place found by the search at its own size, so a suburb fills the map (the zone map), but never closer than
   // `maximumZoom`: a single building found by name would otherwise fill the screen. Never touches the pin.
   showPlace(location: LatLngLiteral, viewport: any | null, maximumZoom = MAXIMUM_START_ZOOM) {
-    if (viewport) {
-      this.map.fitBounds(viewport);
-      this.maps.event.addListenerOnce(this.map, "idle", () => this.map.getZoom() > maximumZoom && this.map.setZoom(maximumZoom));
-    } else {
-      this.map.setCenter(location);
-      this.map.setZoom(maximumZoom);
-    }
+    this.listeners.push(showPlaceOnMap(this.maps, this.map, location, viewport, maximumZoom));
   }
 
   // Desktop keys. Returns true when the key was used, so the caller can stop the browser's own action.
@@ -236,7 +234,12 @@ export class MeasureEditor {
     });
     this.dots.forEach((dot) => dot.setMap(null));
     this.pin?.setMap(null);
-    this.maps.event.clearInstanceListeners(this.map);
+    this.listeners.forEach((listener) => listener?.remove());
+    this.listeners = [];
+  }
+
+  private listen(event: string, handler: (event?: any) => void) {
+    this.listeners.push(this.map.addListener(event, handler));
   }
 
   private tap(point: LatLngLiteral) {
@@ -303,8 +306,7 @@ export class MeasureEditor {
   }
 
   private addDot({ position, kind }: MapDot) {
-    const icon = { path: this.maps.SymbolPath.CIRCLE, scale: 6, fillColor: DOT_INK[kind], fillOpacity: 1, strokeColor: DOT_INK.ring, strokeWeight: 2 };
-    this.dots.push(new this.maps.Marker({ map: this.map, position, icon, clickable: false, zIndex: 900 }));
+    this.dots.push(createDot(this.maps, this.map, position, kind));
   }
 
   private startDrawing(): Drawing {
@@ -367,7 +369,7 @@ export class MeasureEditor {
     points.forEach((point) => bounds.extend(point));
     this.map.fitBounds(bounds, 48);
     // A small lawn would zoom past the deepest satellite photos, which shows grey tiles
-    this.maps.event.addListenerOnce(this.map, "idle", () => this.map.getZoom() > MAXIMUM_START_ZOOM && this.map.setZoom(MAXIMUM_START_ZOOM));
+    this.listeners.push(capZoom(this.maps, this.map, MAXIMUM_START_ZOOM));
   }
 
   private emit() {
@@ -394,42 +396,3 @@ const getDottedStyle = (color: string) => ({
 const getCursor = (options: EditorOptions) => (!options.isReadOnly && (options.isTapToAdd ?? true) ? { draggableCursor: "crosshair" } : {});
 
 const getShapeStyle = (type: MeasureType) => ({ fillColor: MEASURE_PALETTE[type].fill, fillOpacity: 0.45, strokeColor: MEASURE_PALETTE[type].stroke, strokeWeight: 2 });
-
-// A zone's name drawn on the zone map (Google's marker labels have no background, so they vanish on a satellite photo).
-// It never takes a tap.
-function createLabelClass(maps: any) {
-  return class MapNote extends maps.OverlayView {
-    element = document.createElement("div");
-    position: LatLngLiteral | null = null;
-
-    constructor(map: any) {
-      super();
-      Object.assign(this.element.style, { position: "absolute", transform: "translate(-50%, -50%)", pointerEvents: "none", whiteSpace: "nowrap", padding: "3px 9px", borderRadius: "999px", background: "rgba(255,255,255,0.94)", color: MEASURE_INK.label, font: "700 12px/1.4 system-ui, sans-serif", boxShadow: "0 1px 4px rgba(0,0,0,0.35)", display: "none" });
-      this.element.dataset.measureLabel = "";
-      this.setMap(map);
-    }
-
-    onAdd() {
-      (this as any).getPanes().floatPane.appendChild(this.element);
-    }
-
-    draw() {
-      const point = this.position && (this as any).getProjection()?.fromLatLngToDivPixel(this.position);
-      if (!point) return;
-      this.element.style.left = `${point.x}px`;
-      this.element.style.top = `${point.y}px`;
-    }
-
-    onRemove() {
-      this.element.remove();
-    }
-
-    showNote(position: LatLngLiteral, text: string) {
-      this.position = position;
-      this.element.textContent = text;
-      this.element.style.opacity = "0.85";
-      this.element.style.display = "block";
-      this.draw();
-    }
-  };
-}

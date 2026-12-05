@@ -49,6 +49,7 @@ No first visit day (offer sign-up, Start this plan, a staff quote's start dates)
 
 ## Related
 
+- [See every zone and property on one map](see-the-zone-map.md)
 - [Add a service visit](add-a-service-visit.md)
 - [Set up a property](set-up-a-property.md)
 - [See your visits](see-your-visits.md)

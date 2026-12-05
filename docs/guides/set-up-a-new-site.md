@@ -48,5 +48,6 @@ A step ticks from the data, not from a click: opening a step's screen does not t
 ## 5. Related pages
 
 - [Set up route zones](set-up-route-zones.md)
+- [Cap what Google Maps can cost](cap-google-maps-spending.md)
 - [Price packages and offer questions](price-packages-and-offer-questions.md)
 - [Where to find it](where-to-find-it.md)

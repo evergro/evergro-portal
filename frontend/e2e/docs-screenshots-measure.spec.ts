@@ -66,6 +66,7 @@ test('Desk forms', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 })
   await login(page, staff)
   await page.goto('/app/address/E2E%20Schedule%20Customer-Billing')
+  await page.locator('.pm-map-box').scrollIntoViewIfNeeded({ timeout: 30_000 })
   await page.locator('.pm-map').getByText('Report a map error').waitFor({ timeout: 30_000 })
   await page.locator('[data-fieldname="custom_property_section"]').first().scrollIntoViewIfNeeded()
   await page.evaluate(() => window.scrollBy(0, -60))

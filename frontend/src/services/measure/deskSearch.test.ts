@@ -75,4 +75,23 @@ describe("the Desk search box", () => {
     await pause();
     expect(onNotFound).toHaveBeenCalledTimes(1);
   });
+
+  it("lists our own results at once, and Enter takes the first without asking Google", async () => {
+    const pick = vi.fn();
+    const findPlace = vi.fn();
+    const getSuggestions = vi.fn().mockResolvedValue([{ text: "Sky City, Gauteng", prediction: {} }]);
+    const container = document.createElement("div");
+    mountDeskSearch(container, { search: { findPlace, getSuggestions } as unknown as PlaceSearch, placeholder: "Search", onPlace: vi.fn(), onNotFound: vi.fn(), delay: 0, getLocalResults: () => [{ text: "Sky City North", pick }] });
+    const input = container.querySelector("input")!;
+    const texts = () => [...container.querySelectorAll(".dropdown-item")].map((item) => item.textContent);
+    input.value = "sky";
+    input.dispatchEvent(new Event("input"));
+    expect(texts()).toEqual(["Sky City North"]);
+    await pause();
+    expect(texts()).toEqual(["Sky City North", "Sky City, Gauteng"]);
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    await pause();
+    expect(pick).toHaveBeenCalledOnce();
+    expect(findPlace).not.toHaveBeenCalled();
+  });
 });

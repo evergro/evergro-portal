@@ -3,7 +3,11 @@ import { SEARCH_UNAVAILABLE, type FoundPlace, type PlaceSearch } from "./places"
 // The place search box on the Desk maps (Address and Route Zone), in plain DOM with Desk's Bootstrap classes.
 // The portal draws the same search with the Vue `PlaceSearchBox`; both use `PlaceSearch`.
 
+// A result from data the screen already holds: listed before Google's, and picking it costs nothing
+export type LocalResult = { text: string; pick: () => void };
+
 export type DeskSearchOptions = {
+  getLocalResults?: (text: string) => LocalResult[];
   search: PlaceSearch;
   placeholder: string;
   onPlace: (place: FoundPlace) => void;
@@ -26,6 +30,7 @@ export function mountDeskSearch(container: HTMLElement, options: DeskSearchOptio
   let timer = 0;
   input.addEventListener("input", () => {
     window.clearTimeout(timer);
+    showResults(list, getLocalItems(input, list, options));
     timer = window.setTimeout(() => showSuggestions(input, list, options), options.delay ?? 250);
   });
   // Leaving the box closes the list; a suggestion keeps the focus on mousedown, so picking one still works
@@ -39,6 +44,8 @@ export function mountDeskSearch(container: HTMLElement, options: DeskSearchOptio
     // Suggestions still on their way would open the list again over the map
     window.clearTimeout(timer);
     list.innerHTML = "";
+    const local = options.getLocalResults?.(input.value)[0];
+    if (local) return local.pick();
     const place = await options.search.findPlace(input.value);
     message.hidden = options.search.isAvailable;
     if (place) options.onPlace(place);
@@ -46,21 +53,43 @@ export function mountDeskSearch(container: HTMLElement, options: DeskSearchOptio
   });
 }
 
+type Item = { text: string; choose: () => void };
+
+function getLocalItems(input: HTMLInputElement, list: HTMLElement, options: DeskSearchOptions): Item[] {
+  return (options.getLocalResults?.(input.value) ?? []).map((result) => ({
+    text: result.text,
+    choose: () => {
+      list.innerHTML = "";
+      input.value = result.text;
+      result.pick();
+    },
+  }));
+}
+
 async function showSuggestions(input: HTMLInputElement, list: HTMLElement, options: DeskSearchOptions) {
   const suggestions = await options.search.getSuggestions(input.value);
-  list.innerHTML = "";
-  suggestions.forEach((suggestion) => {
-    const item = document.createElement("button");
-    item.type = "button";
-    item.className = "dropdown-item";
-    item.textContent = suggestion.text;
-    item.addEventListener("mousedown", (event) => event.preventDefault());
-    item.addEventListener("click", async () => {
+  const remote = suggestions.map((suggestion) => ({
+    text: suggestion.text,
+    choose: async () => {
       list.innerHTML = "";
       input.value = suggestion.text;
       const place = await options.search.getPlace(suggestion);
       if (place) options.onPlace(place);
-    });
-    list.appendChild(item);
-  });
+    },
+  }));
+  showResults(list, [...getLocalItems(input, list, options), ...remote]);
+}
+
+function showResults(list: HTMLElement, items: Item[]) {
+  list.replaceChildren(
+    ...items.map(({ text, choose }) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "dropdown-item";
+      item.textContent = text;
+      item.addEventListener("mousedown", (event) => event.preventDefault());
+      item.addEventListener("click", choose);
+      return item;
+    }),
+  );
 }

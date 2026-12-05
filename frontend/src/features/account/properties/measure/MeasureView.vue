@@ -8,6 +8,7 @@ import { useProperty, useSetPropertyLocation } from "@/data/useProperties";
 import { KEY_REJECTED_EVENT } from "@/services/measure/loader";
 import { MeasureEditor, type EditorState } from "@/services/measure/editor";
 import { PlaceSearch, type FoundPlace } from "@/services/measure/places";
+import { loadWhenVisible } from "@/services/measure/sharedMap";
 import { getCentre, type LatLngLiteral } from "@/services/measure/shapes";
 import MeasureToolbar from "./MeasureToolbar.vue";
 import PlaceSearchBox from "./PlaceSearchBox.vue";
@@ -36,12 +37,15 @@ watch(property, (value) => value && !editor.value && start(), { immediate: true 
 
 async function start() {
   try {
-    const maps = await loadGoogleMaps();
     await nextTick();
+    const maps = await loadWhenVisible(mapElement.value!, () => loadGoogleMaps());
+    if (!maps) return;
     search.value = new PlaceSearch(maps);
     const centre = await getStartCentre();
     const shapes = property.value!.lawnShapes;
     const pin = property.value!.latitude ? { lat: property.value!.latitude, lng: property.value!.longitude! } : isVerified.value ? null : centre;
+    // Left the screen while looking: the map now belongs to the next one
+    if (!mapElement.value) return;
     editor.value = new MeasureEditor(maps, mapElement.value!, { centre, shapes, pin, isReadOnly: isVerified.value, isTapToAdd, onChange: (next) => (state.value = next) });
   } catch (failure) {
     // The cause (a rejected key, a blocked script) is in the console for staff. The customer gets a plain line.

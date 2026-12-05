@@ -28,3 +28,16 @@
 .pm-shapes:empty { display: none; }
 .pm-shape { display: inline-flex; align-items: center; gap: var(--padding-xs); padding: 2px var(--padding-sm); border: 1px solid var(--border-color); border-radius: 999px; background: var(--card-bg); color: var(--text-color); font-size: var(--text-sm); }
 .pm-shape.pm-active { box-shadow: 0 0 0 2px var(--text-color) inset; }
+/* The Map view of Route Zone (spec 051) */
+.zm-root { padding: var(--padding-sm); }
+.zm-card { position: absolute; top: var(--padding-sm); left: var(--padding-sm); width: 18rem; max-width: calc(100% - 2 * var(--padding-sm)); max-height: calc(100% - 2 * var(--padding-sm)); overflow: auto; padding: var(--padding-md); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); background: var(--card-bg); color: var(--text-color); box-shadow: var(--shadow-lg); }
+.zm-card h5 { margin: 0 0 var(--padding-sm); padding-right: var(--padding-lg); overflow-wrap: anywhere; }
+.zm-close { position: absolute; top: var(--padding-sm); right: var(--padding-sm); }
+.zm-details { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--padding-sm); margin: 0 0 var(--padding-sm); }
+.zm-details dt { font-weight: normal; }
+.zm-details dd { margin: 0; overflow-wrap: anywhere; }
+.zm-links { display: flex; flex-wrap: wrap; gap: var(--padding-xs); }
+.zm-map { height: calc(100vh - 250px); min-height: 360px; width: 100%; border-radius: var(--border-radius-md); background: var(--subtle-fg); }
+.zm-legend { display: flex; flex-wrap: wrap; gap: var(--padding-md); }
+.zm-legend-entry { display: inline-flex; align-items: center; gap: var(--padding-xs); }
+.zm-dot { width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--border-color); }

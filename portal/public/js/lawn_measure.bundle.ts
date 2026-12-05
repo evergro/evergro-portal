@@ -2,7 +2,7 @@
 // (frontend/src/services/measure), so staff and customers draw the same way, with the same colours and areas.
 // A verified measurement shows read only (spec 030): the drawing, its totals, zoom and the search, no drawing tools.
 // The server works the areas out again on save, and refuses a changed drawing while it is verified.
-import { formatSquareMetres, loadGoogleMaps, MEASURE_PALETTE, MEASURE_TYPES, MeasureEditor, mountDeskSearch, parseShapes, PlaceSearch, type EditorState, type MeasureType } from "../../../frontend/src/services/measure/index";
+import { formatSquareMetres, loadGoogleMaps, loadWhenVisible, MEASURE_PALETTE, MEASURE_TYPES, MeasureEditor, mountDeskSearch, parseShapes, PlaceSearch, type EditorState, type MeasureType } from "../../../frontend/src/services/measure/index";
 
 // The same crosshair as the portal's MapCrosshair.vue (spec 041): a solid dot on the exact point and four arms around it
 const CROSSHAIR = `<svg viewBox="0 0 48 48"><g stroke-linecap="round"><path d="M24 3v12M24 33v12M3 24h12M33 24h12" stroke="white" stroke-width="6"/><path d="M24 3v12M24 33v12M3 24h12M33 24h12" stroke="currentColor" stroke-width="2.5"/></g><circle cx="24" cy="24" r="7" fill="white"/><circle cx="24" cy="24" r="4.5" fill="currentColor"/></svg>`;
@@ -21,9 +21,15 @@ async function mount(frm: any, wrapper: HTMLElement, { isReadOnly = false } = {}
 	current?.destroy();
 	current = null;
 	wrapper.innerHTML = template(isReadOnly);
-	const maps = await loadGoogleMaps(getKey);
-	const search = new PlaceSearch(maps);
-	const centre = frm.doc.custom_latitude ? { lat: frm.doc.custom_latitude, lng: frm.doc.custom_longitude } : ((await search.findPlace(getAddressText(frm)))?.location ?? DEFAULT_CENTRE);
+	const box = wrapper.querySelector(".pm-map-box") as HTMLElement;
+	const loaded = await loadWhenVisible(box, async () => {
+		const maps = await loadGoogleMaps(getKey);
+		const search = new PlaceSearch(maps);
+		const centre = frm.doc.custom_latitude ? { lat: frm.doc.custom_latitude, lng: frm.doc.custom_longitude } : ((await search.findPlace(getAddressText(frm)))?.location ?? DEFAULT_CENTRE);
+		return { maps, search, centre };
+	});
+	if (!loaded) return;
+	const { maps, search, centre } = loaded;
 	// The editor reports its first state while it is being made, before `editor` is set; the render below covers that
 	let editor: MeasureEditor | null = null;
 	editor = new MeasureEditor(maps, wrapper.querySelector(".pm-map") as HTMLElement, {

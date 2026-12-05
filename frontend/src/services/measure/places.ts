@@ -1,4 +1,5 @@
 import { getAddressParts, type FoundAddress } from "./address";
+import { dropExpiredPlaces, readPlace, writePlace } from "./placeCache";
 import type { LatLngLiteral } from "./shapes";
 
 export type PlaceSuggestion = { text: string; prediction: any };
@@ -16,12 +17,26 @@ export const SEARCH_UNAVAILABLE = "Search is not available right now";
 // When Places is not enabled on the key, suggestions are empty and findPlace geocodes the typed text instead.
 // Google Cloud needs Maps JavaScript API, Places API (New) and Geocoding API enabled on the key.
 // A refusal is written to the console once per service, naming the API to enable; the map itself keeps working.
+// A plain object, so a place reads the same from Google and from the browser's memory; fitBounds takes either
+const toFoundPlace = (location: any, viewport: any): FoundPlace => ({ location: location.toJSON(), viewport: viewport?.toJSON?.() ?? viewport ?? null });
+
+// The remembered answer, else Google's. Nothing found is not remembered: it may be found tomorrow.
+async function remember<Found>(key: string | undefined, lookUp: () => Promise<Found | null>): Promise<Found | null> {
+  const kept = key ? readPlace<Found>(key) : null;
+  if (kept) return kept;
+  const found = await lookUp();
+  if (key && found) writePlace(key, found);
+  return found;
+}
+
 export class PlaceSearch {
   private session: any = null;
   private isPlacesAvailable = true;
   private isGeocodingAvailable = true;
 
-  constructor(private maps: any) {}
+  constructor(private maps: any) {
+    dropExpiredPlaces();
+  }
 
   // False once Google has refused both services: no search can work until the key is fixed
   get isAvailable(): boolean {
@@ -43,21 +58,28 @@ export class PlaceSearch {
   }
 
   async getPlace(suggestion: PlaceSuggestion): Promise<FoundPlace | null> {
-    const place = suggestion.prediction.toPlace();
-    await place.fetchFields({ fields: ["location", "viewport"] });
+    const id = suggestion.prediction.placeId;
+    const found = await remember(id && `place:${id}`, async () => {
+      const place = suggestion.prediction.toPlace();
+      await place.fetchFields({ fields: ["location", "viewport"] });
+      return place.location ? toFoundPlace(place.location, place.viewport) : null;
+    });
     this.session = null;
-    return place.location ? { location: place.location.toJSON(), viewport: place.viewport ?? null } : null;
+    return found;
   }
 
   // The address parts of a picked suggestion, for the offer's address step (spec 047). Null when Google refuses the details.
   async getAddress(suggestion: PlaceSuggestion): Promise<FoundAddress | null> {
     const prediction = suggestion.prediction;
     try {
-      const place = prediction.toPlace();
-      await place.fetchFields({ fields: ["addressComponents", "location"] });
+      const found = await remember(prediction.placeId && `address:${prediction.placeId}`, async () => {
+        const place = prediction.toPlace();
+        await place.fetchFields({ fields: ["addressComponents", "location"] });
+        const firstLine = prediction.mainText?.toString() ?? suggestion.text.split(",")[0];
+        return { ...getAddressParts(place.addressComponents ?? [], firstLine), location: place.location?.toJSON() ?? null };
+      });
       this.session = null;
-      const firstLine = prediction.mainText?.toString() ?? suggestion.text.split(",")[0];
-      return { ...getAddressParts(place.addressComponents ?? [], firstLine), location: place.location?.toJSON() ?? null };
+      return found;
     } catch {
       this.refusePlaces();
       return null;
@@ -67,8 +89,9 @@ export class PlaceSearch {
   // What Enter does without picking a suggestion, and how the map finds a property with no pin.
   // Places Text Search first; the Geocoding API is the fallback when Places is not enabled on the key.
   async findPlace(text: string): Promise<FoundPlace | null> {
-    if (!text.trim()) return null;
-    return (await this.searchText(text)) ?? (await this.geocode(text));
+    const words = text.trim().replace(/\s+/g, " ").toLowerCase();
+    if (!words) return null;
+    return remember(`find:${words}`, async () => (await this.searchText(text)) ?? (await this.geocode(text)));
   }
 
   private async searchText(text: string): Promise<FoundPlace | null> {
@@ -77,7 +100,7 @@ export class PlaceSearch {
     try {
       const { places } = await Place.searchByText({ textQuery: text, fields: ["location", "viewport"], region: "za", maxResultCount: 1 });
       const place = places?.[0];
-      return place?.location ? { location: place.location.toJSON(), viewport: place.viewport ?? null } : null;
+      return place?.location ? toFoundPlace(place.location, place.viewport) : null;
     } catch {
       this.refusePlaces();
       return null;
@@ -92,7 +115,7 @@ export class PlaceSearch {
       return null;
     });
     const result = answer?.results?.[0];
-    return result ? { location: result.geometry.location.toJSON(), viewport: result.geometry.viewport ?? null } : null;
+    return result ? toFoundPlace(result.geometry.location, result.geometry.viewport) : null;
   }
 
   private refusePlaces() {
