@@ -432,6 +432,8 @@ export interface OfferAddOn {
   // The area to draw before it has a price ("paving"), else null
   missingMeasure: string | null;
   isSuggested: boolean;
+  // Added by an answer and cannot be taken off: the clean-up after "Longer than that" (spec 048)
+  isRequired?: boolean;
 }
 export interface OfferDeal {
   type: string;

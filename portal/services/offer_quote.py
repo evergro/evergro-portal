@@ -187,9 +187,15 @@ def get_upsells(packages: list[dict], areas: dict, frequency: str) -> dict:
 
 
 def get_add_ons(suggested: list[str], areas: dict) -> list[dict]:
-	return [
-		{**add_on, "isSuggested": add_on["id"] in suggested} for add_on in offer_pricing.get_add_ons(areas)
-	]
+	"""The clean-up follows the last-cut answer (spec 048 Decision 1): an answer that adds it makes it required, and
+	without one it is not offered at all."""
+	rows = []
+	for add_on in offer_pricing.get_add_ons(areas):
+		is_clean_up = add_on["id"] == offer_pricing.CLEAN_UP
+		if is_clean_up and add_on["id"] not in suggested:
+			continue
+		rows.append({**add_on, "isSuggested": add_on["id"] in suggested, "isRequired": is_clean_up})
+	return rows
 
 
 def get_deals(campaign: str, answers: dict) -> list[dict]:

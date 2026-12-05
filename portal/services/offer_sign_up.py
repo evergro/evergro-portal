@@ -137,11 +137,13 @@ def get_offer_discounts(slug: str, chosen: dict, lines: list[dict], once_off: li
 
 
 def get_valid_add_ons(quote: dict, chosen) -> list[str]:
+	"""The chosen add-ons, each priced in the quote, and every required one whatever the browser sent (spec 048)."""
 	priced = {row["id"] for row in quote["addOns"] if row["perMonth"] or row["onceOff"]}
+	required = [row["id"] for row in quote["addOns"] if row.get("isRequired") and row["id"] in priced]
 	chosen = chosen or []
 	if not isinstance(chosen, list) or any(add_on not in priced for add_on in chosen):
 		frappe.throw(_("One of your add-ons has no price. Remove it and try again."), SignUpRefused)
-	return list(dict.fromkeys(chosen))
+	return list(dict.fromkeys(chosen + required))
 
 
 def get_valid_start_date(zone: str, chosen) -> str:

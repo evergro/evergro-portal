@@ -7,7 +7,7 @@ import StepShell from "./components/StepShell.vue";
 import StepSpinner from "./components/StepSpinner.vue";
 import { useAcknowledge, withMinimumTime } from "./feedback";
 import type { OfferAddOn } from "@/types";
-import { getAddOnPriceText, getPlanFeatures, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isAddOnChoosable, isDealLost, PHONE_HEADING_ORDER } from "./plan";
+import { getAddOnPriceText, getPlanFeatures, getStartingAddOns, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isAddOnChoosable, isDealLost, PHONE_HEADING_ORDER } from "./plan";
 import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // The packages priced on the server from what the visitor drew, and the one we recommend with their reasons (specs 025, 026)
@@ -50,7 +50,7 @@ onMounted(async () => {
       state.isWaitlisted = true;
       return router.replace(offerStep("details"));
     }
-    state.addOns = state.addOns.length ? state.addOns : quote.value!.addOns.filter((item) => item.isSuggested).map((item) => item.id);
+    state.addOns = getStartingAddOns(quote.value!.addOns, state.addOns);
     isReady.value = true;
   } catch (caught) {
     failure.value = (caught as { messages?: string[] }).messages?.[0] ?? "We could not price your lawn. Please try again.";
@@ -157,8 +157,9 @@ function next() {
         <h2 class="text-xl font-black">Add-ons</h2>
         <div class="mt-3 grid gap-3 md:grid-cols-2">
           <button v-for="addOn in quote.addOns" :key="addOn.id" type="button" role="checkbox" :aria-checked="state.addOns.includes(addOn.id)" :aria-disabled="!isAddOnChoosable(addOn) || undefined" :data-testid="`offer-addon-${addOn.id}`" class="flex min-h-16 items-center gap-3 rounded-2xl border px-4 py-3 text-left" :class="[state.addOns.includes(addOn.id) ? 'border-accent bg-accent text-primary' : 'border-white/15 bg-white/7', !isAddOnChoosable(addOn) && 'cursor-default']" @click="toggle(addOn)">
-            <span class="min-w-0 flex-1"><span class="block font-extrabold">{{ addOn.name }}</span><span class="block text-sm opacity-70" data-testid="offer-addon-price">{{ getAddOnPriceText(addOn) }}</span></span>
-            <span v-if="isAddOnChoosable(addOn)" class="grid size-7 shrink-0 place-items-center rounded-full border-2" :class="state.addOns.includes(addOn.id) ? 'border-primary bg-primary text-accent' : 'border-white/30'"><AppIcon v-if="state.addOns.includes(addOn.id)" name="check" :size="14" /></span>
+            <span class="min-w-0 flex-1"><span class="block font-extrabold">{{ addOn.name }}</span><span class="block text-sm opacity-70" data-testid="offer-addon-price">{{ getAddOnPriceText(addOn) }}</span><span v-if="addOn.isRequired" class="mt-0.5 block text-sm font-bold" data-testid="offer-addon-required">Needed first: your lawn has not been cut in a while</span></span>
+            <span v-if="addOn.isRequired" class="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-accent" aria-hidden="true"><AppIcon name="lock" :size="14" /></span>
+            <span v-else-if="isAddOnChoosable(addOn)" class="grid size-7 shrink-0 place-items-center rounded-full border-2" :class="state.addOns.includes(addOn.id) ? 'border-primary bg-primary text-accent' : 'border-white/30'"><AppIcon v-if="state.addOns.includes(addOn.id)" name="check" :size="14" /></span>
           </button>
         </div>
       </section>

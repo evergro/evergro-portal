@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OfferAddOn, OfferPackage } from "@/types";
-import { getAddOnPriceText, getPlanFeatures, isAddOnChoosable, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
+import { getAddOnPriceText, getPlanFeatures, getStartingAddOns, isAddOnChoosable, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
 
 const make = (id: string, measures: OfferPackage["measures"] = []) => ({ id, measures }) as OfferPackage;
 const packages = [make("PKG-ESSENTIAL"), make("PKG-STANDARD"), make("PKG-PREMIUM")];
@@ -105,5 +105,24 @@ describe("getPlanFeatures", () => {
   it("lists only what each next package adds to the one before", () => {
     expect(getPlanFeatures(list, list[1])).toEqual({ basedOn: "Essential", items: ["Beds"] });
     expect(getPlanFeatures(list, list[2])).toEqual({ basedOn: "Standard", items: ["GreenCare", "Birthday"] });
+  });
+});
+
+describe("the clean-up after Longer than that (spec 048)", () => {
+  const required = addOn({ id: "SRV-CLEANUP", onceOff: 650, isSuggested: true, isRequired: true });
+  const pool = addOn({ id: "POOL", perMonth: 250 });
+
+  it("cannot be unticked", () => {
+    expect(isAddOnChoosable(required)).toBe(false);
+    expect(isAddOnChoosable(pool)).toBe(true);
+  });
+
+  it("is always ticked, also over the visitor's earlier choice", () => {
+    expect(getStartingAddOns([required, pool], ["POOL"])).toEqual(["POOL", "SRV-CLEANUP"]);
+    expect(getStartingAddOns([required, pool], [])).toEqual(["SRV-CLEANUP"]);
+  });
+
+  it("drops an earlier choice that is no longer offered", () => {
+    expect(getStartingAddOns([pool], ["SRV-CLEANUP"])).toEqual([]);
   });
 });

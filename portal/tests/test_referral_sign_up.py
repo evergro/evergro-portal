@@ -8,6 +8,7 @@ from frappe.utils import nowdate
 
 from portal.services import offer_quote, offers, referral_signup, referrals
 from portal.tests.test_offer_api import OUTSIDE
+from portal.tests.test_offer_flow import make_question
 from portal.tests.test_offer_sign_up import EMAIL, PHONE, SignUpCase
 from portal.tests.utils import make_customer_with_login
 
@@ -122,6 +123,15 @@ class TestSignUpWithACode(ReferralCase):
 
 
 class TestFreeFirstCut(ReferralCase):
+	def setUp(self):
+		super().setUp()
+		# The clean-up is offered only after "Longer than that" (spec 048 Decision 1)
+		frappe.set_user("Administrator")
+		campaign = frappe.get_doc("Campaign", self.campaign)
+		campaign.append("custom_questions", make_question("lastcut", "long", "Add add-on", "SRV-CLEANUP"))
+		campaign.save(ignore_permissions=True)
+		frappe.set_user("Guest")
+
 	def get_percents(self, result) -> set:
 		return set(
 			frappe.get_all(
@@ -138,12 +148,12 @@ class TestFreeFirstCut(ReferralCase):
 		self.assertEqual(self.get_percents(self.sign_up(selection=self.selection(answers={}))), {25})
 
 	def test_choosing_the_clean_up_removes_the_free_first_cut(self):
-		result = self.sign_up(selection=self.selection(answers={}, add_ons=["SRV-CLEANUP"]))
+		result = self.sign_up(selection=self.selection(answers={"lastcut": "long"}, add_ons=["SRV-CLEANUP"]))
 		self.assertEqual(self.get_percents(result), set())
 
 	def test_another_campaigns_free_cut_stays_with_a_clean_up(self):
 		frappe.db.set_value("Campaign", self.campaign, "custom_reward_type", "")
-		result = self.sign_up(selection=self.selection(answers={}, add_ons=["SRV-CLEANUP"]))
+		result = self.sign_up(selection=self.selection(answers={"lastcut": "long"}, add_ons=["SRV-CLEANUP"]))
 		self.assertEqual(self.get_percents(result), {25})
 
 
