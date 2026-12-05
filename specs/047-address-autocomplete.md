@@ -1,7 +1,7 @@
 # Street address autocomplete
 
 Date: 2026-12-05
-Status: **In progress** on `feat/047-address-autocomplete`.
+Status: **Done** on `feat/047-address-autocomplete`.
 
 ## Problem
 
@@ -23,7 +23,7 @@ A visitor types a few letters of their street address and sees South African sug
 | 6 | The pin on the measure step | A picked place's location is kept as the flow's `pin` when no lawn is drawn yet, so the measure map opens on the house without a second Google lookup. Typing in Street address after a pick clears that pin (again only when nothing is drawn), and the measure step finds the typed address as before. Drawn shapes always win, as today |
 | 7 | Server check | Unchanged: `referral_signup.validate_place` still refuses a postal code that is not 4 digits; the client check on Continue stays |
 | 8 | Examples in the fields | Owner, 2026-12-05: Street address "14 Watervalspruit Street", Suburb "Sky City", City "Alberton", Postal code "1449". The postal code messages say "like 1449" on the client and the server |
-| 9 | Phone layout | Inputs stay 16 px (no iOS zoom). The list opens under the field inside the step's scroll area, at most five rows of at least 44 px, and does not clip at 414 px. On a narrow screen the field scrolls to the top of the step's scroll area when it gets focus, so the list sits above the keyboard. A row is picked on `click`; `mousedown` is prevented so the field keeps focus on desktop and touch |
+| 9 | Phone layout | Inputs stay 16 px (no iOS zoom). The list shows at most five rows of at least 44 px. It opens on the side of the field with more visible room, measured against the visual viewport (which the keyboard shrinks) and the step's scroll area (which clips it), up to 320 px and scrolling inside when shorter, so it is never cut off or behind the keyboard. On a narrow screen the field also scrolls to the top of the step's scroll area on focus. A row is picked on `click`; `mousedown` is prevented so the field keeps focus, and the list closes 200 ms after blur so a tap that blurs first still lands |
 | 10 | Browser autofill | Street address keeps `autocomplete="address-line1"`: a saved address still fills all four fields in one tap, which is the same result |
 | 11 | The portal's property address | The portal has no form where a customer adds or edits an address: My properties only shows them, and new properties come from an offer or from staff in Desk (spec 008, 019). Nothing to change there. Desk's Address map already has the spec 030 search |
 
@@ -63,3 +63,4 @@ None. Decisions 3, 4, 6, 9, 10 and 11 were taken without the owner and are in `d
 ## Progress
 
 - 2026-12-05: Spec written.
+- 2026-12-05: Phase 1 done. `getAddressParts` (`services/measure/address.ts`), `PlaceSearch.getAddress`, `StreetAddressInput` on the address step, the picked pin on the measure step, the owner's examples and "like 1449" in both postal code messages. Changes from the plan, found in the browser with the real key: (1) the suggestion list is a `shallowRef`, because a Vue proxy round Google's prediction breaks `toPlace()` (Google keeps private fields); the Playwright fake now has a private field so this fails without the fix (checked by reverting it). (2) Text typed while Google was still loading got no suggestions until the next key; the field now asks once Google has loaded. (3) The list placement (Decision 9) replaced the plan's "open under the field": at 414 x 500 (a phone with the keyboard up) the list was clipped by the step's scroll area. (4) The street value is bold like the other fields (the label now sits beside the input, not round it, so the list is not part of the field's name). Google does not know "14 Watervalspruit Street" as an address (Places returns nothing for it), so the hand check used "12 Main Road": Melville, Johannesburg, 2072 filled in one tap at 1280 and 414 px, and the measure map opened on the house with no Text Search or Geocoding call. Mobile was checked in Chromium (WebKit cannot start on this server); the owner should try it on the iPhone XR. Tests: Vitest 51 files / 261 tests pass; backend `test_referral_sign_up` passes; Playwright `offer-address-autocomplete.spec.ts` with `offer-flow`, `offer` and `offer-referral`: 61 passed. Guide screenshots `offer-address-*` retaken with the new examples.

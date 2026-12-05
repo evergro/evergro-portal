@@ -61,4 +61,19 @@ describe("PlaceSearch", () => {
     expect(await search.findPlace("Nowhere at all")).toBeNull();
     expect(search.isAvailable).toBe(true);
   });
+
+  it("reads a picked suggestion's address and location, and starts a new session", async () => {
+    const fetchFields = vi.fn().mockResolvedValue(undefined);
+    const place = { fetchFields, location: location(-26.3, 28.1), addressComponents: [{ longText: "14", types: ["street_number"] }, { longText: "Watervalspruit Street", types: ["route"] }, { longText: "Sky City", types: ["sublocality_level_1"] }, { longText: "Alberton", types: ["locality"] }, { longText: "1449", types: ["postal_code"] }] };
+    const search = new PlaceSearch(fakeMaps());
+    const address = await search.getAddress({ text: "14 Watervalspruit Street, Sky City", prediction: { toPlace: () => place } });
+    expect(address).toEqual({ street: "14 Watervalspruit Street", suburb: "Sky City", city: "Alberton", postalCode: "1449", location: { lat: -26.3, lng: 28.1 } });
+    expect(fetchFields).toHaveBeenCalledWith({ fields: ["addressComponents", "location"] });
+  });
+
+  it("gives no address, without throwing, when Google refuses the details", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const place = { fetchFields: vi.fn().mockRejectedValue(new Error("PERMISSION_DENIED")) };
+    expect(await new PlaceSearch(fakeMaps()).getAddress({ text: "14 Waterval", prediction: { toPlace: () => place } })).toBeNull();
+  });
 });

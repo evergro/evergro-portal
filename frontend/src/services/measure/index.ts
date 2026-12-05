@@ -1,3 +1,4 @@
+export * from "./address";
 export * from "./deskSearch";
 export * from "./editor";
 export * from "./loader";
