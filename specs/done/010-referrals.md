@@ -1,7 +1,7 @@
 # Referrals
 
 Date: 2026-12-01
-Status: **Phases 1 to 4 done and merged into `main` (`3ad1291`, 2026-12-01). Phase 5 (the friend's page) done (`0fd7303`, owner review of 2026-12-01).** Creates `Customer Referral`, the referral settings and the discount sync. **Phase 6 moved to [spec 032](../032-referral-sign-up-through-the-offer.md) (2026-12-02).**
+Status: **Phases 1 to 4 done and merged into `main` (`3ad1291`, 2026-12-01). Phase 5 (the friend's page) done (`0fd7303`, owner review of 2026-12-01).** Creates `Customer Referral`, the referral settings and the discount sync. **Phase 6 moved to [spec 032](032-referral-sign-up-through-the-offer.md) (2026-12-02).**
 
 ## Problem
 

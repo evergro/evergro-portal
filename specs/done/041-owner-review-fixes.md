@@ -13,7 +13,7 @@ A customer can move around the portal, add a card and fill in forms on a phone w
 
 ## Decisions
 
-The owner's answers of 2026-12-03 are binding and are not re-decided here. Decisions taken by the build agent are also rows 130 and up in [the decisions file](decisions-2026-12-02.md).
+The owner's answers of 2026-12-03 are binding and are not re-decided here. Decisions taken by the build agent are also rows 130 and up in [the decisions file](../decisions-2026-12-02.md).
 
 | # | Decision | Choice |
 | :--- | :--- | :--- |

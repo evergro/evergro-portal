@@ -43,6 +43,10 @@ Visits are made on the zone's weekday, from today (or the subscription's start) 
 
 > **Note:** A subscription whose address has no zone, or whose plan or budget is not set up, gets no visits. The daily job writes it to the **Error Log** (`/app/error-log`) as "Service visits not created for …" and carries on with the others.
 
+## 5. Public holidays
+
+No first visit day (offer sign-up, Start this plan, a staff quote's start dates) and no day a customer may ask to move a visit to is a public holiday. The days come from the **Holiday List** set as **Default Holiday List** on the Company. A migrate adds South Africa's public holidays of 2026 and 2027 to it, with a Sunday holiday moved to the Monday, and makes **South Africa Public Holidays** for a Company with none. Add an election day or another one-off holiday to that list in Desk (**Holiday List**, the **Holidays** table). Visits a subscription already made are not moved: move one by hand on the Service Visit.
+
 ## Related
 
 - [Add a service visit](add-a-service-visit.md)

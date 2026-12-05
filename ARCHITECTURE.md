@@ -267,6 +267,8 @@ portal/
 │   │       ├── offer-standard-phone-small-light.webp
 │   │       ├── offer-standard-tablet-dark.webp
 │   │       ├── offer-standard-tablet-light.webp
+│   │       ├── offer-start-phone-dark.webp
+│   │       ├── offer-start-phone-light.webp
 │   │       ├── offer-success-phone-dark.webp
 │   │       ├── offer-success-phone-light.webp
 │   │       ├── offer-waitlist-phone-dark.webp
@@ -599,6 +601,7 @@ portal/
 │   │   ├── save_notification_defaults.py
 │   │   ├── seed_offer_catalogue.py
 │   │   ├── seed_offer_subscription_plans.py
+│   │   ├── seed_public_holidays.py
 │   │   ├── seed_referral_campaign.py
 │   │   ├── seed_spring_special_questions.py
 │   │   ├── seed_spring_special_terms.py
@@ -618,6 +621,7 @@ portal/
 │   │   ├── css/
 │   │   │   └── lawn_measure.bundle.css
 │   │   ├── images/
+│   │   │   ├── questions/
 │   │   │   ├── Logo Landscape Black.png
 │   │   │   └── Logo Landscape White.png
 │   │   └── js/
@@ -668,6 +672,7 @@ portal/
 │   │   ├── property_location.py
 │   │   ├── property_plan.py
 │   │   ├── property_quotation.py
+│   │   ├── public_holidays.py
 │   │   ├── push.py
 │   │   ├── quote_accept.py
 │   │   ├── quote_approval.py
@@ -730,6 +735,7 @@ portal/
 │   │   ├── test_notification_events.py
 │   │   ├── test_notifications.py
 │   │   ├── test_offer_api.py
+│   │   ├── test_offer_clean_up_rule.py
 │   │   ├── test_offer_flow.py
 │   │   ├── test_offer_pricing.py
 │   │   ├── test_offer_sign_up.py
@@ -750,6 +756,7 @@ portal/
 │   │   ├── test_property_location.py
 │   │   ├── test_property_plan.py
 │   │   ├── test_property_quotation.py
+│   │   ├── test_public_holidays.py
 │   │   ├── test_push.py
 │   │   ├── test_quote_approval.py
 │   │   ├── test_quote_follow_up.py
@@ -807,7 +814,11 @@ portal/
 │   └── to_webp.py
 ├── specs/
 │   ├── assets/
-│   │   └── notification-ui-mockup.png
+│   │   ├── notification desktop with new notification.png
+│   │   ├── notification mobile ui with new notification..png
+│   │   ├── notification-desktop-ui.png
+│   │   ├── notification-ui-mockup.png
+│   │   └── promo full screen.png
 │   ├── done/
 │   │   ├── 001-login-landing-and-root-routing.md
 │   │   ├── 002-frontend-foundation-and-config.md
@@ -833,29 +844,30 @@ portal/
 │   │   ├── 022-record-naming.md
 │   │   ├── 023-property-front-image.md
 │   │   ├── 024-campaign-offers.md
-│   │   └── 025-offer-packages-and-questions.md
-│   ├── 026-offer-conversation-and-recommendation.md
-│   ├── 027-waitlist-outside-our-zones.md
-│   ├── 028-prices-from-a-verified-property.md
-│   ├── 029-offer-sign-up.md
-│   ├── 030-maps-read-only-and-place-search.md
-│   ├── 031-staff-setup-guide.md
-│   ├── 032-referral-sign-up-through-the-offer.md
-│   ├── 033-member-offers-and-birthday-month.md
-│   ├── 034-zones-in-daily-use.md
+│   │   ├── 025-offer-packages-and-questions.md
+│   │   ├── 026-offer-conversation-and-recommendation.md
+│   │   ├── 027-waitlist-outside-our-zones.md
+│   │   ├── 028-prices-from-a-verified-property.md
+│   │   ├── 029-offer-sign-up.md
+│   │   ├── 030-maps-read-only-and-place-search.md
+│   │   ├── 031-staff-setup-guide.md
+│   │   ├── 032-referral-sign-up-through-the-offer.md
+│   │   ├── 033-member-offers-and-birthday-month.md
+│   │   ├── 034-zones-in-daily-use.md
+│   │   ├── 041-owner-review-fixes.md
+│   │   ├── 042-skip-and-reschedule-visits.md
+│   │   ├── 045-owner-fixes-2026-12-04.md
+│   │   ├── 046-customer-defaults.md
+│   │   ├── 047-address-autocomplete.md
+│   │   └── 048-offer-flow-round-5.md
 │   ├── 035-quote-link-page.md
 │   ├── 036-installable-portal-and-push.md
 │   ├── 037-one-charge-on-the-billing-day.md
 │   ├── 038-production-go-live.md
 │   ├── 039-google-rating-on-our-pages.md
 │   ├── 040-end-to-end-walk-through-and-polish.md
-│   ├── 041-owner-review-fixes.md
-│   ├── 042-skip-and-reschedule-visits.md
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
-│   ├── 045-owner-fixes-2026-12-04.md
-│   ├── 046-customer-defaults.md
-│   ├── 047-address-autocomplete.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

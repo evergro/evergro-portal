@@ -21,6 +21,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Coupon Code` | Campaign discount tracking | Read |
 | `Item`, `Item Price` | Promo prices per bundle and tier | Read |
 | `Payment Terms Template`, `Customer Group`, `Territory`, `Selling Settings`, `Accounts Settings`, `Terms and Conditions` | Customer defaults (spec 046): **Due on Receipt** on the Company and Residential, Residential's **Standard Selling** price list, territory **South Africa**, fetch payment terms, **Standard Quotation Terms** (the Company's default selling terms) and **Standard Invoice Terms**. Patches `set_customer_defaults` and `seed_standard_terms` fill only empty values | Create when missing, fill empty values |
+| `Holiday List`, `Holiday`, `Company.default_holiday_list` | Public holidays (spec 048): no first visit, Start this plan or reschedule day falls on a date of the default Company's Holiday List. Patch `seed_public_holidays` adds South Africa's public holidays of 2026 and 2027 (Sunday rule included) only where missing; a Company with no list gets **South Africa Public Holidays** as its default, a list that does not cover the years is widened | Create when missing, add missing dates |
 
 ## New doctypes
 
@@ -196,3 +197,4 @@ Layout only: no fieldname or type of a data field changed. Each standard doctype
 ## Static content kept in the frontend (v1)
 
 Marketing copy that changes rarely stays in `frontend/src/config/promo/*.json`, reviewed in pull requests: guide questions, intro slides, FAQs, how-it-works steps, analysis steps, house layouts, map config, member promos. Move one into a doctype only when someone other than a developer needs to edit it. The Google Maps key is never in these files: it comes from the site config `google_maps_api_key` through `get_map_config` (spec 013).
+- Question pictures (spec 048): `portal/public/images/questions/{lawn,beds,dog,pool,overgrown}.webp`, the default picture of a Campaign Question by key (`offer_flow.QUESTION_PHOTOS`). The Campaign Question's own **Image** wins.

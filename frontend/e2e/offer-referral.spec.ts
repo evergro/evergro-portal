@@ -40,11 +40,12 @@ async function reachDetails(page: Page) {
   await page.getByTestId('offer-postal-code').fill('2196')
   await page.getByTestId('offer-address-next').click()
   await expect(page).toHaveURL(/\/questions/)
-  await page.evaluate((shapes) => {
+  await page.evaluate((given) => {
     const state = JSON.parse(sessionStorage.getItem('evergro-offer-flow')!)
-    sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ ...state, shapes, pin: { lat: -26.205, lng: 28.005 } }))
-  // Garden beds too: Standard shows only when beds are drawn (spec 041)
-  }, [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }, { type: 'beds', path: rectangle(-26.2052, 28.0045, 3, 4) }])
+    const [shapes, details] = given
+    sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ ...state, shapes, pin: { lat: -26.205, lng: 28.005 }, details, consent: true }))
+  // Garden beds too: Standard shows only when beds are drawn (spec 041). The details step comes before the plan (spec 048)
+  }, [[{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }, { type: 'beds', path: rectangle(-26.2052, 28.0045, 3, 4) }], { name: 'Sipho Friend', phone: `082 ${String(Date.now()).slice(-7)}`, email: `e2e-signup-referral-${Date.now()}@example.com` }] as const)
   await page.goto(page.url().replace(/questions.*$/, 'plan'))
   await page.getByTestId('offer-package-PKG-STANDARD').click()
 }
@@ -61,11 +62,8 @@ test('a friend signs up from the link and the referrer sees them', async ({ page
   await expect(page.getByTestId('offer-deals')).toContainText('Your first cut is free')
   await page.getByTestId('offer-plan-next').click()
   await expect(page.getByRole('heading', { name: 'Start your plan' })).toBeVisible()
-  await page.getByTestId('offer-name').fill('Sipho Friend')
-  await page.getByTestId('offer-phone').fill(`082 ${String(Date.now()).slice(-7)}`)
-  await page.getByTestId('offer-email').fill(`e2e-signup-referral-${Date.now()}@example.com`)
+  await expect(page.getByTestId('offer-details-summary')).toContainText('Sipho Friend')
   await page.getByTestId('offer-password').fill('Green lawns 4 every Tuesday!')
-  await page.getByTestId('offer-consent').check()
   await page.getByTestId('offer-accept-terms').check()
   await page.getByTestId('offer-send').click()
   await expect(page).toHaveURL(/\/portal\/account\/payments\/card\?first=1/, { timeout: 30_000 })

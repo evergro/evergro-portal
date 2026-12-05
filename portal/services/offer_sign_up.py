@@ -126,7 +126,27 @@ def get_payment_choices(slug: str, selection: dict) -> dict:
 	lines = property_quotation.get_drawing_lines(drawing, package["id"], frequency, chosen["addOns"])
 	_rows, once_off = offer_subscription.get_plan_rows(lines)
 	offer = get_offer_discounts(slug, chosen, lines, once_off)
-	return sign_up_payment.get_choices(lines, once_off, offer["percents"])
+	is_free_cut = is_free_cut_only(slug, chosen, once_off)
+	return sign_up_payment.get_choices(lines, once_off, offer["percents"], is_free_cut)
+
+
+DISCOUNT_REWARDS = ("Free first cut", "Discount %", "Fixed price")
+DISCOUNT_DEALS = ("Free first cut", "Percent off first month", "Free add-on")
+
+
+def is_free_cut_only(slug: str, chosen: dict, once_off: list[str]) -> bool:
+	"""Whether every first-month discount of this sign-up is a free first cut, so the screen may name it (spec 048)."""
+	campaign = offer_quote.get_running_campaign(slug)
+	reward = frappe.db.get_value("Campaign", campaign, "custom_reward_type")
+	package = chosen["package"]["id"]
+	deals = offer_quote.get_kept_deals(chosen["quote"]["deals"], once_off)
+	sources = [reward] if reward in DISCOUNT_REWARDS else []
+	sources += [
+		deal["type"]
+		for deal in deals
+		if deal["type"] in DISCOUNT_DEALS and deal.get("package") in (None, "", package)
+	]
+	return bool(sources) and all(source == "Free first cut" for source in sources)
 
 
 def get_offer_discounts(slug: str, chosen: dict, lines: list[dict], once_off: list[str]) -> dict:
@@ -137,11 +157,13 @@ def get_offer_discounts(slug: str, chosen: dict, lines: list[dict], once_off: li
 
 
 def get_valid_add_ons(quote: dict, chosen) -> list[str]:
+	"""The chosen add-ons, each priced in the quote, and every required one whatever the browser sent (spec 048)."""
 	priced = {row["id"] for row in quote["addOns"] if row["perMonth"] or row["onceOff"]}
+	required = [row["id"] for row in quote["addOns"] if row.get("isRequired") and row["id"] in priced]
 	chosen = chosen or []
 	if not isinstance(chosen, list) or any(add_on not in priced for add_on in chosen):
 		frappe.throw(_("One of your add-ons has no price. Remove it and try again."), SignUpRefused)
-	return list(dict.fromkeys(chosen))
+	return list(dict.fromkeys(chosen + required))
 
 
 def get_valid_start_date(zone: str, chosen) -> str:

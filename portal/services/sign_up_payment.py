@@ -28,14 +28,25 @@ def get_interval(choice: str) -> str:
 	return offer_subscription.YEAR if choice == YEAR else offer_subscription.MONTH
 
 
+def get_year_working(lines: list[dict], once_off: list[str], percents: dict, months: int) -> dict:
+	"""The year upfront as the invoice works it out: the months' total, less the annual discount, less the offer's
+	first-month discount (spec 048 Decision 2)."""
+	rows = [
+		(line["item_code"], line["rate"], line["qty"]) for line in lines if line["item_code"] not in once_off
+	]
+	parts = first_invoice_discount.get_year_parts(rows, percents, months)
+	exact = flt(parts["total"] - parts["annualDiscount"] - parts["offerDiscount"], 2)
+	amount = get_rounded(exact)
+	# The invoice's own rounding adjustment, so the lines on the screen add up to what is paid
+	return {"months": months, **parts, "rounding": flt(amount - exact, 2), "amount": amount}
+
+
 def get_invoice_total(lines: list[dict], once_off: list[str], percents: dict, months: int) -> float:
 	"""What ERPNext's first invoice of these lines asks, with the same discounts the Sales Invoice hooks put on, rounded
 	as the invoice rounds its total."""
-	lines = [line for line in lines if line["item_code"] not in once_off]
 	if months > 1:
-		amounts = [(line["item_code"], flt(line["rate"] * line["qty"] * months, 2)) for line in lines]
-		total = sum(amount for _item, amount in amounts)
-		return get_rounded(total - first_invoice_discount.get_year_discount(amounts, percents, months))
+		return get_year_working(lines, once_off, percents, months)["amount"]
+	lines = [line for line in lines if line["item_code"] not in once_off]
 	total = 0.0
 	for line in lines:
 		item = frappe._dict(rate=flt(line["rate"]))
@@ -57,15 +68,20 @@ def get_card_check_amount() -> float:
 	return flt(frappe.db.get_single_value(SETTINGS, "card_check_amount"))
 
 
-def get_choices(lines: list[dict], once_off: list[str], percents: dict) -> dict:
-	"""The three amounts of Start your plan, and what the year saves against twelve monthly invoices (Decision 15)."""
+def get_choices(lines: list[dict], once_off: list[str], percents: dict, is_free_cut: bool = False) -> dict:
+	"""The three amounts of Start your plan, and what the year saves against twelve monthly invoices (Decision 15).
+	`is_free_cut`: the offer's only first-month discount is a free first cut, so the screen may call it that (spec 048)."""
 	month = get_invoice_total(lines, once_off, percents, 1)
 	full_month = get_invoice_total(lines, once_off, {}, 1)
 	per_month = flt(sum(line["qty"] * line["rate"] for line in lines if line["item_code"] not in once_off), 2)
-	year = get_invoice_total(lines, once_off, percents, MONTHS_IN_YEAR)
+	working = get_year_working(lines, once_off, percents, MONTHS_IN_YEAR)
+	year = working["amount"]
 	card_check = get_card_check_amount()
 	return {
 		"perMonth": per_month,
+		# The same rand the year's working takes off; the month's invoice then rounds its total to the rand
+		"firstCutFree": working["offerDiscount"] if is_free_cut else 0,
+		"yearWorking": {**working, "perMonth": per_month, "isFreeCut": is_free_cut},
 		"onceOffTotal": flt(
 			sum(line["qty"] * line["rate"] for line in lines if line["item_code"] in once_off), 2
 		),

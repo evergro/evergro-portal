@@ -55,7 +55,15 @@ export function getAddOnPriceText(addOn: OfferAddOn): string {
   if (addOn.ratePerSquareMetre) return `${formatRand(addOn.ratePerSquareMetre)} per m²`;
   return "We confirm the price";
 }
-export const isAddOnChoosable = (addOn: OfferAddOn): boolean => !addOn.missingMeasure;
+export const isAddOnChoosable = (addOn: OfferAddOn): boolean => !addOn.missingMeasure && !addOn.isRequired;
+
+// The add-ons ticked when the plan opens: the visitor's own earlier choice of what is still offered, else the
+// suggested ones; a required add-on is always in (spec 048 Decision 1)
+export function getStartingAddOns(addOns: OfferAddOn[], chosen: string[]): string[] {
+  const offered = chosen.filter((id) => addOns.some((addOn) => addOn.id === id));
+  const start = offered.length ? offered : addOns.filter((addOn) => addOn.isSuggested).map((addOn) => addOn.id);
+  return [...new Set([...start, ...addOns.filter((addOn) => addOn.isRequired).map((addOn) => addOn.id)])];
+}
 
 // The plan cards (spec 045 Decision 13): the first package lists what it does; each next one says it has everything in
 // the one before and lists only what it adds.

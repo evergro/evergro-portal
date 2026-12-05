@@ -18,7 +18,11 @@ interface PromoState {
   isWaitlisted: boolean
   // What the waitlist screen names, from the server's answer
   waitlistSuburb: string
-  details: { name: string; email: string; phone: string; birthday: string }
+  details: { name: string; email: string; phone: string }
+  // The contact box on the details step (spec 048 Decision 7); every request sends consent only when it is ticked
+  consent: boolean
+  // The how-to card on the measure map was closed (spec 048 Decision 12)
+  isMapHelpClosed: boolean
   // The plan was priced and the chosen package has a price, so the details step signs the visitor up (spec 029)
   isPriced: boolean
   startDate: string
@@ -44,7 +48,9 @@ const blank = (): PromoState => ({
   addOns: [],
   isWaitlisted: false,
   waitlistSuburb: "",
-  details: { name: "", email: "", phone: "", birthday: "" },
+  details: { name: "", email: "", phone: "" },
+  consent: false,
+  isMapHelpClosed: false,
   isPriced: false,
   startDate: "",
   payment: "service_day",
@@ -82,10 +88,33 @@ export function usePromoFlow() {
 
 // One progress bar for the whole journey from the address on. A stage plus how far through it (0 to 1) gives a position
 // between 0 and 1, so the bar keeps moving smoothly from step to step and inside the list of questions.
-const STAGES = ["address", "questions", "measure", "plan", "details", "done"] as const
+// The details come before the price for everyone (spec 048 Decision 4)
+const STAGES = ["address", "questions", "measure", "details", "plan", "start", "done"] as const
 export type Stage = (typeof STAGES)[number]
 export const getJourneyProgress = (stage: Stage, fraction = 0): number => (STAGES.indexOf(stage) + fraction) / (STAGES.length - 1)
 
-// A pin outside our zones skips the plan, because no price is shown (spec 027 Decision 1)
-export const getStepAfterMeasure = (isServed: boolean): string => (isServed ? "plan" : "details");
-export const getStepBeforeDetails = (isWaitlisted: boolean): string => (isWaitlisted ? "measure" : "plan");
+// The details step is done: the plan and Start your plan send a visitor without them back to it
+export const hasContactDetails = (value: Pick<PromoState, "details" | "consent">): boolean =>
+  !!value.details.name.trim() && !!value.details.phone.trim() && !!value.details.email.trim() && value.consent
+
+// What the waitlist request, the quote request and the sign-up send (spec 025, 027, 029). The server works every
+// amount out again from the selection.
+export function getOfferRequest(value: PromoState, slug: string, termsVersion: string | null, isSignUp: boolean) {
+  const isWaitlist = value.isWaitlisted
+  return {
+    slug,
+    details: JSON.stringify({ ...value.details, address: value.street, suburb: value.suburb, city: value.city, postal_code: value.postalCode, consent: value.consent ? 1 : 0 }),
+    selection: JSON.stringify({
+      answers: value.answers,
+      shapes: value.shapes,
+      pin: value.pin,
+      package: isWaitlist ? null : value.packageId,
+      frequency: value.frequency || null,
+      add_ons: isWaitlist ? [] : value.addOns,
+      terms_version: termsVersion,
+      start_date: isSignUp ? value.startDate : null,
+      payment: isSignUp ? value.payment : null,
+      ref: value.ref || null,
+    }),
+  }
+}

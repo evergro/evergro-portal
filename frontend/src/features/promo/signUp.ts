@@ -4,24 +4,33 @@ import type { OfferSignUp } from "@/types";
 // once; the server checks everything again, the password's strength too, and its message is shown as it comes.
 export const MINIMUM_PASSWORD_LENGTH = 8;
 
-export interface SignUpForm {
+export interface ContactForm {
   name: string;
   phone: string;
   email: string;
+  consent: boolean;
+}
+
+// The details step, the same for everyone (spec 048 Decision 4)
+export function getContactError(form: ContactForm): string {
+  if (!form.name.trim()) return "Please tell us your name.";
+  if (!form.phone.trim()) return "Enter your mobile number, like 082 123 4567.";
+  if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return "Enter a valid email address.";
+  if (!form.consent) return "Please tick the box so we may contact you.";
+  return "";
+}
+
+export interface StartForm {
   password: string;
   startDate: string;
-  consent: boolean;
   hasTerms: boolean;
   hasAcceptedTerms: boolean;
 }
 
-export function getSignUpError(form: SignUpForm): string {
-  if (!form.name.trim()) return "Please tell us your name.";
-  if (!form.phone.trim()) return "Enter your mobile number, like 082 123 4567.";
-  if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return "Enter a valid email address.";
+// Start your plan: only what the details step did not ask (spec 048 Decision 5)
+export function getStartError(form: StartForm): string {
   if (form.password.length < MINIMUM_PASSWORD_LENGTH) return `Choose a password of at least ${MINIMUM_PASSWORD_LENGTH} characters.`;
   if (!form.startDate) return "Choose the day of your first visit.";
-  if (!form.consent) return "Please tick the box so we may contact you.";
   if (form.hasTerms && !form.hasAcceptedTerms) return "Please read and accept the terms and conditions.";
   return "";
 }

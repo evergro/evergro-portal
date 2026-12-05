@@ -13,7 +13,7 @@ On Schedule and on a visit, a customer can skip an upcoming visit (they forfeit 
 
 ## Decisions
 
-The owner's answers of 2026-12-03 are binding and are not re-decided here: skip any time before the visit, reschedule up to 48 hours before, to any weekday (Mon to Fri) in the next 14 days with an optional note, staff accept or decline with a reason, a ToDo for every user who may accept, the visit's status in Desk, and a Raven channel **Skip and reschedule requests** when Raven is installed. Decisions taken by the build agent are also rows 149 and up in [the decisions file](decisions-2026-12-02.md).
+The owner's answers of 2026-12-03 are binding and are not re-decided here: skip any time before the visit, reschedule up to 48 hours before, to any weekday (Mon to Fri) in the next 14 days with an optional note, staff accept or decline with a reason, a ToDo for every user who may accept, the visit's status in Desk, and a Raven channel **Skip and reschedule requests** when Raven is installed. Decisions taken by the build agent are also rows 149 and up in [the decisions file](../decisions-2026-12-02.md).
 
 | # | Decision | Choice |
 | :--- | :--- | :--- |

@@ -1,19 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { formatVisitDay, getSignUpError, getSuccessLines, type SignUpForm } from "./signUp";
+import { formatVisitDay, getContactError, getStartError, getSuccessLines } from "./signUp";
 
-const form: SignUpForm = { name: "Thandi Hand", phone: "082 555 0290", email: "thandi@example.com", password: "Green lawns 4 ever", startDate: "2026-12-08", consent: true, hasTerms: true, hasAcceptedTerms: true };
+const contact = { name: "Thandi Hand", phone: "082 555 0290", email: "thandi@example.com", consent: true };
+const start = { password: "Green lawns 4 ever", startDate: "2026-12-08", hasTerms: true, hasAcceptedTerms: true };
 
-describe("the sign-up form rules (spec 029)", () => {
-  it("accepts a complete form", () => expect(getSignUpError(form)).toBe(""));
+describe("the details step (spec 048)", () => {
+  it("accepts complete details", () => expect(getContactError(contact)).toBe(""));
   it("asks for each missing thing in the order of the form", () => {
-    expect(getSignUpError({ ...form, name: " " })).toContain("name");
-    expect(getSignUpError({ ...form, email: "thandi@" })).toContain("email");
-    expect(getSignUpError({ ...form, password: "short" })).toContain("at least 8");
-    expect(getSignUpError({ ...form, startDate: "" })).toContain("first visit");
-    expect(getSignUpError({ ...form, consent: false })).toContain("tick the box");
-    expect(getSignUpError({ ...form, hasAcceptedTerms: false })).toContain("terms");
+    expect(getContactError({ ...contact, name: " " })).toContain("name");
+    expect(getContactError({ ...contact, phone: "" })).toContain("mobile");
+    expect(getContactError({ ...contact, email: "thandi@" })).toContain("email");
+    expect(getContactError({ ...contact, consent: false })).toContain("tick the box");
   });
-  it("needs no terms tick when the offer has no terms", () => expect(getSignUpError({ ...form, hasTerms: false, hasAcceptedTerms: false })).toBe(""));
+});
+
+describe("Start your plan (spec 048)", () => {
+  it("accepts a complete form", () => expect(getStartError(start)).toBe(""));
+  it("asks for each missing thing in the order of the form", () => {
+    expect(getStartError({ ...start, password: "short" })).toContain("at least 8");
+    expect(getStartError({ ...start, startDate: "" })).toContain("first visit");
+    expect(getStartError({ ...start, hasAcceptedTerms: false })).toContain("terms");
+  });
+  it("needs no terms tick when the offer has no terms", () => expect(getStartError({ ...start, hasTerms: false, hasAcceptedTerms: false })).toBe(""));
 });
 
 describe("the success screen", () => {

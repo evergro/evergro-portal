@@ -5,7 +5,7 @@ import json
 import frappe
 from frappe.utils import add_days, getdate
 
-from portal.services import property_location
+from portal.services import property_location, public_holidays
 
 ZONE = "Route Zone"
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
@@ -66,10 +66,11 @@ def get_first_zone_day(zone_weekday: str, on_or_after) -> object:
 
 
 def get_next_open_day(zone: str, after=None) -> object:
-	"""The first zone-day after the given date whose visits in the zone are under its capacity. 0 means no limit."""
+	"""The first zone-day after the given date that is not a public holiday (spec 048) and whose visits in the zone are
+	under its capacity. 0 means no limit."""
 	weekday, capacity = frappe.db.get_value(ZONE, zone, ["weekday", "capacity_per_day"])
 	day = get_first_zone_day(weekday, add_days(after or getdate(), 1))
-	while capacity and get_visit_count(zone, day) >= capacity:
+	while public_holidays.is_holiday(day) or (capacity and get_visit_count(zone, day) >= capacity):
 		day = add_days(day, 7)
 	return day
 

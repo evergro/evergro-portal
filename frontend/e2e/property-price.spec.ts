@@ -40,7 +40,8 @@ test('A verified property shows three packages, the recommended one first, and e
   await expect(packages.first().getByTestId('price-package-features')).toContainText('Everything in Essential, plus:')
   await expect(packages.first()).not.toContainText('visits a month')
   await page.getByTestId('price-frequency-Fortnightly').click()
-  await expect(packages.first().getByTestId('price-package-amount')).toHaveText('R958 /month')
+  // Half the visits plus the fortnightly uplift of 30% (spec 046): R958 × 1.3
+  await expect(packages.first().getByTestId('price-package-amount')).toHaveText('R1 245,40 /month')
 })
 
 test('Without a card with consent the sheet sends the customer to the card page and back', async ({ page }) => {

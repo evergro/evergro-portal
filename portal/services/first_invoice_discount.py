@@ -47,8 +47,8 @@ def apply_year_discount(invoice, method=None) -> None:
 	months = offer_subscription.get_months_per_invoice(invoice.subscription)
 	if months == 1:
 		return
-	amounts = [(item.item_code, flt(item.qty * item.rate, 2)) for item in invoice.items]
-	discount = get_year_discount(amounts, get_row_percents(invoice.subscription), months)
+	rows = [(item.item_code, flt(item.rate), flt(item.qty) / months) for item in invoice.items]
+	discount = get_year_discount(rows, get_row_percents(invoice.subscription), months)
 	invoice.additional_discount_percentage = 0
 	invoice.apply_discount_on = invoice.get("apply_discount_on") or "Grand Total"
 	invoice.discount_amount = flt(flt(invoice.get("discount_amount")) + discount, 2)
@@ -58,12 +58,35 @@ def get_annual_percent() -> float:
 	return min(flt(frappe.db.get_single_value(SETTINGS, "annual_discount_percent")), 100)
 
 
-def get_year_discount(amounts: list[tuple[str, float]], percents: dict, months: int) -> float:
-	"""One month's worth of the first-invoice percents (item code to percent), then the annual discount on the rest.
-	Sign-up's amounts use this too, so the screen and the invoice agree."""
-	total = sum(amount for _item, amount in amounts)
-	offer = sum(amount / months * flt(percents.get(item)) / 100 for item, amount in amounts)
-	return flt(offer + (total - offer) * get_annual_percent() / 100, 2)
+def get_month_offer(rows: list[tuple[str, float, float]], percents: dict) -> float:
+	"""What the first-invoice percents take off one month of (item code, rate, quantity) rows, line by line as the
+	month's invoice takes them, so the free cut is the same rand on the month and on the year (spec 048)."""
+	offer = 0.0
+	for item_code, rate, qty in rows:
+		if not percents.get(item_code):
+			continue
+		line = frappe._dict(rate=flt(rate))
+		set_line_discount(line, percents[item_code])
+		offer += flt(flt(rate) * qty, 2) - flt(line.rate * qty, 2)
+	return flt(offer, 2)
+
+
+def get_year_parts(rows: list[tuple[str, float, float]], percents: dict, months: int) -> dict:
+	"""The working of a year's discount from one month's (item code, rate, quantity) rows (spec 048 Decision 2, the
+	owner's order): the annual discount on all the months, then the first month's offer, the free first cut, in full.
+	Each part is rounded to cents, as the screen shows it."""
+	total = flt(sum(flt(flt(rate) * qty * months, 2) for _item, rate, qty in rows), 2)
+	return {
+		"total": total,
+		"annualDiscount": flt(total * get_annual_percent() / 100, 2),
+		"offerDiscount": get_month_offer(rows, percents),
+	}
+
+
+def get_year_discount(rows: list[tuple[str, float, float]], percents: dict, months: int) -> float:
+	"""What comes off a year's invoice. Sign-up's amounts use the same parts, so the screen and the invoice agree."""
+	parts = get_year_parts(rows, percents, months)
+	return flt(parts["annualDiscount"] + parts["offerDiscount"], 2)
 
 
 def set_line_discount(item, percent: float) -> None:

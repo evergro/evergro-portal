@@ -432,6 +432,8 @@ export interface OfferAddOn {
   // The area to draw before it has a price ("paving"), else null
   missingMeasure: string | null;
   isSuggested: boolean;
+  // Added by an answer and cannot be taken off: the clean-up after "Longer than that" (spec 048)
+  isRequired?: boolean;
 }
 export interface OfferDeal {
   type: string;
@@ -490,8 +492,25 @@ export interface PaymentChoice {
   saving: number;
 }
 
+// How a year upfront is worked out, with the numbers its invoice will have (spec 048 Decision 2)
+export interface YearWorking {
+  months: number;
+  perMonth: number;
+  total: number;
+  annualDiscount: number;
+  // The offer's first-month discount, the free first cut when isFreeCut
+  offerDiscount: number;
+  isFreeCut: boolean;
+  // The invoice rounds its total to the rand; this is that adjustment
+  rounding: number;
+  amount: number;
+}
+
 export interface PaymentChoices {
   perMonth: number;
+  // The free first cut on the first month in rand, when it is the offer's only first-month discount, else 0
+  firstCutFree: number;
+  yearWorking: YearWorking;
   onceOffTotal: number;
   annualPercent: number;
   choices: PaymentChoice[];

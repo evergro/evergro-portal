@@ -5,10 +5,11 @@ import AppIcon from "@/components/AppIcon.vue";
 import { formatRand, getQuoteParams, useOfferQuote } from "@/data/useOfferFlow";
 import StepShell from "./components/StepShell.vue";
 import StepSpinner from "./components/StepSpinner.vue";
-import { useAcknowledge, withMinimumTime } from "./feedback";
+import WorkingOut from "./components/WorkingOut.vue";
+import { useAcknowledge, withMinimumTime, WORKING_OUT_MS } from "./feedback";
 import type { OfferAddOn } from "@/types";
-import { getAddOnPriceText, getPlanFeatures, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isAddOnChoosable, isDealLost, PHONE_HEADING_ORDER } from "./plan";
-import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
+import { getAddOnPriceText, getPlanFeatures, getStartingAddOns, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isAddOnChoosable, isDealLost, PHONE_HEADING_ORDER } from "./plan";
+import { getJourneyProgress, hasContactDetails, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // The packages priced on the server from what the visitor drew, and the one we recommend with their reasons (specs 025, 026)
 const router = useRouter();
@@ -34,23 +35,24 @@ const isRepricing = ref(false);
 // The plan shows once the price has been worked out in view and a package is chosen, so nothing changes under the eye
 const isReady = ref(false);
 
-async function load() {
-  await withMinimumTime(quoteResource.submit(getQuoteParams(campaign, state.answers, state.shapes, state.pin!, state.frequency)));
+// The first price is worked out under the working-out screen, as long as the waitlist's (spec 048 Decision 4)
+async function load(minimumMs?: number) {
+  await withMinimumTime(quoteResource.submit(getQuoteParams(campaign, state.answers, state.shapes, state.pin!, state.frequency)), minimumMs);
   const ids = shownPackages.value.map((item) => item.id);
   if (!ids.includes(state.packageId)) state.packageId = recommendedId.value ?? ids[0] ?? "";
 }
 
 onMounted(async () => {
   if (!state.pin || !state.shapes.length) return router.replace(offerStep("measure"));
-  if (state.isWaitlisted) return router.replace(offerStep("details"));
+  if (state.isWaitlisted || !hasContactDetails(state)) return router.replace(offerStep("details"));
   try {
-    await load();
-    // A zone changed since the measure step: no price for this pin, so on to the details as the waitlist (spec 027)
+    await load(WORKING_OUT_MS);
+    // A zone changed since the measure step: no price for this pin, so back to the details to join the waitlist (spec 027)
     if (quote.value!.outcome === "waitlist") {
       state.isWaitlisted = true;
       return router.replace(offerStep("details"));
     }
-    state.addOns = state.addOns.length ? state.addOns : quote.value!.addOns.filter((item) => item.isSuggested).map((item) => item.id);
+    state.addOns = getStartingAddOns(quote.value!.addOns, state.addOns);
     isReady.value = true;
   } catch (caught) {
     failure.value = (caught as { messages?: string[] }).messages?.[0] ?? "We could not price your lawn. Please try again.";
@@ -77,14 +79,14 @@ const toggle = (addOn: OfferAddOn) => {
 const { isAcknowledged, acknowledge } = useAcknowledge();
 function next() {
   state.isPriced = quote.value?.outcome === "priced" && !!selected.value && !selected.value.isQuote;
-  acknowledge(() => router.push(offerStep("details")));
+  acknowledge(() => router.push(offerStep("start")));
 }
 </script>
 
 <template>
-  <StepShell is-wide :progress="getJourneyProgress('plan')" :back-to="offerStep('measure')">
+  <StepShell is-wide :progress="getJourneyProgress('plan', isReady ? 0 : -0.5)" :back-to="offerStep('details')">
     <p v-if="failure" role="alert" class="pt-8 text-lg font-bold text-accent" data-testid="offer-plan-error">{{ failure }}</p>
-    <p v-else-if="!quote || !isReady" class="flex items-center gap-3 pt-8 text-lg font-bold text-white" data-testid="offer-plan-loading" role="status"><StepSpinner />Working out your price…</p>
+    <div v-else-if="!quote || !isReady" class="mx-auto w-full max-w-md pt-[12dvh] md:mx-0" data-testid="offer-plan-loading"><WorkingOut /></div>
 
     <div v-else data-testid="offer-plan">
       <div class="max-w-xl pt-2">
@@ -157,8 +159,9 @@ function next() {
         <h2 class="text-xl font-black">Add-ons</h2>
         <div class="mt-3 grid gap-3 md:grid-cols-2">
           <button v-for="addOn in quote.addOns" :key="addOn.id" type="button" role="checkbox" :aria-checked="state.addOns.includes(addOn.id)" :aria-disabled="!isAddOnChoosable(addOn) || undefined" :data-testid="`offer-addon-${addOn.id}`" class="flex min-h-16 items-center gap-3 rounded-2xl border px-4 py-3 text-left" :class="[state.addOns.includes(addOn.id) ? 'border-accent bg-accent text-primary' : 'border-white/15 bg-white/7', !isAddOnChoosable(addOn) && 'cursor-default']" @click="toggle(addOn)">
-            <span class="min-w-0 flex-1"><span class="block font-extrabold">{{ addOn.name }}</span><span class="block text-sm opacity-70" data-testid="offer-addon-price">{{ getAddOnPriceText(addOn) }}</span></span>
-            <span v-if="isAddOnChoosable(addOn)" class="grid size-7 shrink-0 place-items-center rounded-full border-2" :class="state.addOns.includes(addOn.id) ? 'border-primary bg-primary text-accent' : 'border-white/30'"><AppIcon v-if="state.addOns.includes(addOn.id)" name="check" :size="14" /></span>
+            <span class="min-w-0 flex-1"><span class="block font-extrabold">{{ addOn.name }}</span><span class="block text-sm opacity-70" data-testid="offer-addon-price">{{ getAddOnPriceText(addOn) }}</span><span v-if="addOn.isRequired" class="mt-0.5 block text-sm font-bold" data-testid="offer-addon-required">Needed first: your lawn has not been cut in a while</span></span>
+            <span v-if="addOn.isRequired" class="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-accent" aria-hidden="true"><AppIcon name="lock" :size="14" /></span>
+            <span v-else-if="isAddOnChoosable(addOn)" class="grid size-7 shrink-0 place-items-center rounded-full border-2" :class="state.addOns.includes(addOn.id) ? 'border-primary bg-primary text-accent' : 'border-white/30'"><AppIcon v-if="state.addOns.includes(addOn.id)" name="check" :size="14" /></span>
           </button>
         </div>
       </section>

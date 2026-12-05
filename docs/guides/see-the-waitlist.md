@@ -13,7 +13,7 @@ To find it: Desk > **CRM Lead**, filter **Status** = **Waitlist**, or `/crm/lead
 ## 2. What the visitor sees
 
 1. The visitor enters the address, answers the questions and draws the lawn, as anyone does. The zone is checked when they press **Save** on the map, but they are not told yet.
-2. A pin outside every zone skips the plan: no price is shown. The details step asks for name, mobile number, email and consent to be contacted. It has no terms tick (a waiting person buys nothing) and no birthday.
+2. Everyone leaves their details after drawing: name, mobile number, email and consent to be contacted, with no terms tick and no birthday. The form is the same inside and outside our zones, so nobody is told before the next screen. A pin outside every zone gets no price.
 3. After **Send**, a short working-out moment ticks through "Checking your area", "Measuring your lawn" and "Working out your price" for at least 1.8 seconds while the request is saved.
 
 <img src="../images/guides/offer-working-out-phone-light.webp" alt="The working-out moment on a phone: One moment, with Checking your area and Measuring your lawn ticked and Working out your price still turning">

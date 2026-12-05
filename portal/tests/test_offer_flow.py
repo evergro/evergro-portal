@@ -1,5 +1,6 @@
 """A campaign's own questions, effects and deals (spec 025, Phase 2)."""
 
+import os
 from unittest.mock import patch
 
 import frappe
@@ -199,3 +200,39 @@ class TestConversationPatch(FrappeTestCase):
 		self.assertEqual(
 			frappe.db.get_value("Campaign Question", {"parent": campaign.name}, "effect"), "Nothing"
 		)
+
+
+class TestQuestionImages(FrappeTestCase):
+	"""Desk's Image wins, else the default picture by key, never the hero (spec 048 Decisions 10 and 11)."""
+
+	def get_images(self, slug: str, questions: list) -> dict:
+		make_campaign(slug, custom_questions=questions)
+		return {question["key"]: question["image"] for question in offer_flow.get_flow(slug)["questions"]}
+
+	def test_the_desk_image_wins_from_any_row(self):
+		images = self.get_images(
+			f"images-desk-{frappe.generate_hash(length=5)}",
+			[make_question("dog", "yes"), make_question("dog", "no", image="/files/our-dog.jpg")],
+		)
+		self.assertEqual(images["dog"], "/files/our-dog.jpg")
+
+	def test_a_known_key_gets_its_default_picture(self):
+		images = self.get_images(
+			f"images-default-{frappe.generate_hash(length=5)}",
+			[make_question("lastcut", "long"), make_question("goal", "green")],
+		)
+		self.assertEqual(images["lastcut"], "/assets/portal/images/questions/overgrown.webp")
+		self.assertEqual(images["goal"], "/assets/portal/images/questions/lawn.webp")
+
+	def test_an_unknown_key_and_a_private_file_get_no_picture(self):
+		images = self.get_images(
+			f"images-none-{frappe.generate_hash(length=5)}",
+			[make_question("access", "open"), make_question("today", "self", image="/private/files/x.jpg")],
+		)
+		self.assertIsNone(images["access"])
+		self.assertIsNone(images["today"])
+
+	def test_every_default_picture_is_in_the_app(self):
+		for photo in set(offer_flow.QUESTION_PHOTOS.values()):
+			path = frappe.get_app_path("portal", "public", "images", "questions", f"{photo}.webp")
+			self.assertTrue(os.path.exists(path), path)

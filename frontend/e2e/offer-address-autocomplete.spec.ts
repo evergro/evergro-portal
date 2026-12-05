@@ -45,7 +45,9 @@ async function fakeGoogle(page: Page) {
         places: {
           AutocompleteSessionToken: class {},
           AutocompleteSuggestion: {
-            fetchAutocompleteSuggestions: async ({ input, includedRegionCodes }: { input: string; includedRegionCodes: string[] }) => ({
+            fetchAutocompleteSuggestions: async ({ input, includedRegionCodes, locationBias }: { input: string; includedRegionCodes: string[]; locationBias?: unknown }) => ({
+              // The request's bias, for the test to read (spec 048 Decision 13)
+              ...((window as unknown as { lastBias: unknown }).lastBias = locationBias ?? null, {}),
               suggestions: includedRegionCodes.includes('za') && input.toLowerCase().startsWith('14 water')
                 ? [prediction('14 Watervalspruit Street, Sky City, Alberton, South Africa'), prediction('14 Waterval Road, Germiston, South Africa')].map((placePrediction) => ({ placePrediction }))
                 : [],
@@ -66,6 +68,8 @@ test('typing a street suggests places and one tap fills the address', async ({ p
   await street.click()
   await street.pressSequentially('14 Water')
   await expect(page.getByTestId('offer-street-suggestion')).toHaveCount(2)
+  // Gauteng first: the offer's street asks Google to rank places round Johannesburg and Alberton
+  expect(await page.evaluate(() => (window as unknown as { lastBias: unknown }).lastBias)).toEqual({ center: { lat: -26.24, lng: 28.08 }, radius: 50000 })
   await page.getByTestId('offer-street-suggestion').first().click()
 
   await expect(page.getByTestId('offer-street-suggestions')).toBeHidden()

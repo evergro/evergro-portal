@@ -1,7 +1,7 @@
 # Route zones and visits from subscriptions
 
 Date: 2026-12-01
-Status: **Phase 1 done (2026-12-01).** Creates `Route Zone`, `Address.custom_route_zone`, `Subscription.custom_create_service_visits` and a daily job that writes `Service Visit`s. **Follow-up work moved to [spec 034](../034-zones-in-daily-use.md); the map search to [spec 030](../030-maps-read-only-and-place-search.md) (2026-12-02).**
+Status: **Phase 1 done (2026-12-01).** Creates `Route Zone`, `Address.custom_route_zone`, `Subscription.custom_create_service_visits` and a daily job that writes `Service Visit`s. **Follow-up work moved to [spec 034](034-zones-in-daily-use.md); the map search to [spec 030](030-maps-read-only-and-place-search.md) (2026-12-02).**
 
 ## Problem
 

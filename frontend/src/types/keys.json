@@ -332,7 +332,8 @@
     "ratePerSquareMetre",
     "area",
     "missingMeasure",
-    "isSuggested"
+    "isSuggested",
+    "isRequired"
   ],
   "OfferDeal": [
     "type",
@@ -381,6 +382,8 @@
   ],
   "PaymentChoices": [
     "perMonth",
+    "firstCutFree",
+    "yearWorking",
     "onceOffTotal",
     "annualPercent",
     "choices"
@@ -443,5 +446,15 @@
     "count",
     "url",
     "reviews"
+  ],
+  "YearWorking": [
+    "months",
+    "perMonth",
+    "total",
+    "annualDiscount",
+    "offerDiscount",
+    "isFreeCut",
+    "rounding",
+    "amount"
   ]
 }

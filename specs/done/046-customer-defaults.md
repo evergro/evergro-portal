@@ -65,7 +65,7 @@ Every site gets the same customer defaults production has, without overwriting a
 
 ## Open questions
 
-None. Decisions 1, 6, 8 and 9 were taken by the build agent and are rows in [the decisions file](decisions-2026-12-02.md).
+None. Decisions 1, 6, 8 and 9 were taken by the build agent and are rows in [the decisions file](../decisions-2026-12-02.md).
 
 ## Progress
 
