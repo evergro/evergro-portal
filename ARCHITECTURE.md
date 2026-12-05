@@ -252,7 +252,6 @@ portal/
 │   │       ├── offer-members-phone-small-light.webp
 │   │       ├── offer-members-tablet-dark.webp
 │   │       ├── offer-members-tablet-light.webp
-│   │       ├── offer-phone-light.webp
 │   │       ├── offer-plan-recommended-laptop-dark.webp
 │   │       ├── offer-plan-recommended-laptop-light.webp
 │   │       ├── offer-plan-recommended-phone-dark.webp
