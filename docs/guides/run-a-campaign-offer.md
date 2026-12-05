@@ -12,7 +12,7 @@ Staff set up an offer on an ERPNext **Campaign**. It gets its own public page, `
 
 On a phone the offer fills the screen as a story: the picture behind, **Support** and **Skip** (straight to the address step) at the top, and at the bottom the headline, reward, text, Google rating, button, terms and a short footer line. A laptop keeps the offer beside the picture.
 
-![The offer on a phone filling the screen: four progress bars, Support and Skip, E2E offer, Your first cut is on us, 15% off, the Google rating, Get my price, Terms and conditions and the footer line](../images/guides/offer-landing-phone-light.webp)
+![The offer on a phone filling the screen: Support and Skip, E2E offer, Your first cut is on us, 15% off, the Google rating, Get my price, Terms and conditions and the footer line](../images/guides/offer-landing-phone-light.webp)
 
 ![The offer page on a laptop with the headline, reward and button on the left](../images/guides/offer-laptop-light.webp)
 

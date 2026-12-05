@@ -8,13 +8,11 @@ import { getStoryFooter } from "@/features/promo/phoneScreen";
 import type { Offer } from "@/types";
 
 // The offer on a phone (spec 049 Decision 15, the owner's mockup): the hero photo full-bleed under a dark green
-// gradient, the story's segments, Skip, then the words and the button at the bottom where a thumb reaches. Never scrolls.
+// gradient, Skip, then the words and the button at the bottom where a thumb reaches. Never scrolls.
 const props = defineProps<{ offer: Offer; isRewardShown: boolean }>();
 defineEmits<{ terms: [] }>();
 const next = computed(() => `/offer/${props.offer.slug}/address`);
 const footer = computed(() => getStoryFooter(props.offer.rewardLabel, props.offer.endsOn ? formatEndsOn(props.offer.endsOn) : null));
-// The story's parts: this offer, the address, the questions, the price
-const SEGMENTS = 4;
 </script>
 
 <template>
@@ -24,11 +22,8 @@ const SEGMENTS = 4;
     <div class="absolute inset-0 bg-gradient-to-b from-black/45 via-primary/55 via-45% to-primary to-80%" aria-hidden="true" />
 
     <header class="safe-top relative z-10 px-4 pt-2">
-      <div class="flex gap-1.5" role="progressbar" :aria-valuenow="1" aria-valuemin="1" :aria-valuemax="SEGMENTS" :aria-label="`Step 1 of ${SEGMENTS}`">
-        <span v-for="index in SEGMENTS" :key="index" class="h-1 flex-1 rounded-full" :class="index === 1 ? 'bg-accent' : 'bg-white/30'" />
-      </div>
       <!-- As in the mockup: no logo on the photo, the campaign pill names the offer -->
-      <div class="mt-3 flex items-center justify-end gap-2">
+      <div class="flex items-center justify-end gap-2">
         <div class="flex items-center gap-2">
           <SupportMenu dark />
           <router-link :to="next" class="grid min-h-11 place-items-center rounded-full bg-black/30 px-4 text-sm font-extrabold backdrop-blur-sm" data-testid="offer-skip">Skip</router-link>
