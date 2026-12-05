@@ -64,7 +64,7 @@ def validate_place(details: dict, friend: dict) -> None:
 	if not friend["city"] or len(friend["city"]) > MAX_TEXT_LENGTH:
 		frappe.throw(_("Please give your city."), InvalidReferralDetails)
 	if not re.fullmatch(r"\d{4}", friend["postal_code"]):
-		frappe.throw(_("Enter a 4 digit postal code, like 2196."), InvalidReferralDetails)
+		frappe.throw(_("Enter a 4 digit postal code, like 1449."), InvalidReferralDetails)
 
 
 def find_lead(friend: dict) -> str | None:

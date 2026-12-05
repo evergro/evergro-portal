@@ -32,7 +32,8 @@ onMounted(async () => {
     const maps = await loadGoogleMaps(fetchGuestMapKey);
     await nextTick();
     search.value = new PlaceSearch(maps);
-    const found = state.shapes.length ? null : await search.value.findPlace(`${state.street}, ${state.suburb}`);
+    // A place picked on the address step already gave the pin (spec 047)
+    const found = state.shapes.length || state.pin ? null : await search.value.findPlace(`${state.street}, ${state.suburb}`);
     const centre = state.pin ?? (state.shapes.length ? getCentre(state.shapes[0].path) : (found?.location ?? DEFAULT_CENTRE));
     editor.value = new MeasureEditor(maps, mapElement.value!, { centre, shapes: state.shapes, pin: state.pin ?? centre, isTapToAdd, onChange: (next) => (editorState.value = next) });
   } catch (failure) {

@@ -1,3 +1,4 @@
+import { getAddressParts, type FoundAddress } from "./address";
 import type { LatLngLiteral } from "./shapes";
 
 export type PlaceSuggestion = { text: string; prediction: any };
@@ -40,6 +41,21 @@ export class PlaceSearch {
     await place.fetchFields({ fields: ["location", "viewport"] });
     this.session = null;
     return place.location ? { location: place.location.toJSON(), viewport: place.viewport ?? null } : null;
+  }
+
+  // The address parts of a picked suggestion, for the offer's address step (spec 047). Null when Google refuses the details.
+  async getAddress(suggestion: PlaceSuggestion): Promise<FoundAddress | null> {
+    const prediction = suggestion.prediction;
+    try {
+      const place = prediction.toPlace();
+      await place.fetchFields({ fields: ["addressComponents", "location"] });
+      this.session = null;
+      const firstLine = prediction.mainText?.toString() ?? suggestion.text.split(",")[0];
+      return { ...getAddressParts(place.addressComponents ?? [], firstLine), location: place.location?.toJSON() ?? null };
+    } catch {
+      this.refusePlaces();
+      return null;
+    }
   }
 
   // What Enter does without picking a suggestion, and how the map finds a property with no pin.

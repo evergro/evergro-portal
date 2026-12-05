@@ -362,6 +362,7 @@ portal/
 │   │   ├── member-offer.spec.ts
 │   │   ├── notification-list.spec.ts
 │   │   ├── notifications.spec.ts
+│   │   ├── offer-address-autocomplete.spec.ts
 │   │   ├── offer-flow.spec.ts
 │   │   ├── offer-referral.spec.ts
 │   │   ├── offer-sign-up.spec.ts
@@ -854,6 +855,7 @@ portal/
 │   ├── 044-notifications-and-push.md
 │   ├── 045-owner-fixes-2026-12-04.md
 │   ├── 046-customer-defaults.md
+│   ├── 047-address-autocomplete.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

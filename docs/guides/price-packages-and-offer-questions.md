@@ -139,7 +139,9 @@ An ended, not started, draft or unknown offer address no longer shows "ended". T
 
 ![The plan on a phone: We recommend Premium at the top with R2 442,40 a month and the areas it prices, a line, Everything in Standard, plus: and its three extras, and a Continue button at the bottom with the month including the add-ons](../images/guides/offer-plan-recommended-phone-light.webp)
 
-![The address step on a laptop with street, suburb, city and a 4 digit postal code](../images/guides/offer-address-desktop-light.webp)
+![The address step on a laptop: 12 Main Road typed in Street address and five South African suggestions under it, the first 12 Main Road, Melville, Johannesburg, South Africa](../images/guides/offer-address-desktop-light.webp)
+
+![The address step on a phone before typing: Street address, Suburb, City and Postal code with the examples 14 Watervalspruit Street, Sky City, Alberton and 1449](../images/guides/offer-address-phone-light.webp)
 
 ## 8. Related pages
 
@@ -150,6 +152,8 @@ An ended, not started, draft or unknown offer address no longer shows "ended". T
 ## 9. How the steps behave
 
 Every step from the address on uses one shell: Back, one slim progress bar for the whole journey (it moves with each answer), and Close. The page never scrolls. A step that is really long (the plan and the details with their terms) scrolls only inside its own area. After every choice the visitor sees a reply or "Got it" for about a second, and a spinner shows for at least a moment while the price or the request is worked out. Nothing jumps ahead before it has been seen.
+
+On the address step, typing three or more letters in **Street address** lists up to five South African addresses from Google. Tapping one fills Street address, Suburb, City and Postal code, and the measure map then opens on that house. Every field can still be changed, and the postal code must still be 4 digits. When Google does not answer (no key, or Places API (New) not enabled on the key), no list shows and the visitor types the address as before (spec 047).
 
 On the measure step, a mouse clicks each corner of the lawn and shows a dotted line from the last corner to the cursor, and a dotted closing line back to the first corner from three points. **Move pin** then means "click the new pin position". On a touch screen a crosshair sits in the middle of the map, you move the map under it and tap **Add point**; while the pin is being moved the crosshair is hidden and the pin sits in the middle of the map until you tap **Done**.
 

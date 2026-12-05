@@ -31,6 +31,7 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 | 044 | [Notifications and push](044-notifications-and-push.md) | `/portal/notifications`, the bell, the desktop panel, Push on Notification settings | 011, 036, 042 | Done 2026-12-03 (a real push checked on production only) |
 | 045 | [Owner fixes of 2026-12-04](045-owner-fixes-2026-12-04.md) | Offer plan and add-ons, Your price, the measuring maps, Service Visit in Desk | 025, 028, 041, 042 | Done 2026-12-04 |
 | 046 | [Customer defaults](046-customer-defaults.md) | Payment terms, price list, territory, standard terms, the quick entry's Service address, the setup guide step | 031, 041 | Done 2026-12-05 |
+| 047 | [Street address autocomplete](047-address-autocomplete.md) | `/offer/<slug>/address` | 030 | Done 2026-12-05 |
 
 ## Done
 
