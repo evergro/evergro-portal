@@ -133,6 +133,13 @@ class TestPrepayExpiry(QuotePageCase):
 		).db_insert()
 		self.assert_untouched(name)
 
+	def test_a_frappe_paystack_without_the_email_switch_stops_the_job(self):
+		_, name = self.make_order()
+		with patch.object(customer_emails, "SKIP_EMAIL_FLAG", None):
+			with self.assertRaisesRegex(frappe.ValidationError, "SKIP_EMAIL_FLAG"):
+				prepay_expiry.remove_unpaid_discounts()
+		self.assertEqual(frappe.db.get_value("Sales Order", name, "docstatus"), 1)
+
 	def test_one_failing_order_does_not_stop_the_others(self):
 		_, failing = self.make_order()
 		frappe.set_user(EMAIL)

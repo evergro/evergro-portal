@@ -3,9 +3,6 @@
 A daily job cancels the order and amends it at the quote's price, as staff would with **Amend**. The customer is not
 emailed. Any sign of money, or of work already billed or delivered, leaves the order alone."""
 
-from contextlib import contextmanager
-from unittest.mock import patch
-
 import frappe
 from frappe import _
 from frappe.utils import add_days, cint, flt, nowdate
@@ -24,6 +21,8 @@ UNPAID_REQUEST_STATUS = "Requested"
 
 def remove_unpaid_discounts() -> None:
 	"""Daily. One failure is logged and the others go on; an amended order is never picked up again."""
+	# Before any order is touched, so a frappe_paystack without the switch stops the whole job
+	get_skip_email_flag()
 	for name in get_expired_orders():
 		frappe.db.savepoint("prepay_expiry")
 		try:
@@ -55,6 +54,7 @@ def get_expired_orders() -> list[str]:
 
 def remove_discount(name: str) -> str | None:
 	"""The amended order's name, or None when the order is left alone."""
+	get_skip_email_flag()
 	# Locks the order, so a payment cannot be booked against it while it is replaced
 	frappe.db.get_value(ORDER, name, "name", for_update=True)
 	order = frappe.get_doc(ORDER, name)
@@ -168,17 +168,20 @@ def make_amended_order(order):
 	# Rebuilt from the full total
 	amended.set("payment_schedule", [])
 	amended.flags.ignore_permissions = True
-	with without_order_email():
-		amended.insert()
-		amended.submit()
+	amended.flags[get_skip_email_flag()] = True
+	amended.insert()
+	amended.submit()
 	return amended
 
 
-@contextmanager
-def without_order_email():
-	"""frappe_paystack emails a payment link for a submitted order and has no switch for one document (spec 050)."""
-	with patch.object(customer_emails, "get_email_kind", return_value=None):
-		yield
+def get_skip_email_flag() -> str:
+	"""frappe_paystack's switch that submits an order without its payment link email (spec 050)."""
+	flag = getattr(customer_emails, "SKIP_EMAIL_FLAG", None)
+	if not flag:
+		frappe.throw(
+			_("Update frappe_paystack: it cannot skip the order email (SKIP_EMAIL_FLAG is missing).")
+		)
+	return flag
 
 
 def add_comments(order, amended, quotations: set) -> None:

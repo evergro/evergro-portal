@@ -29,7 +29,7 @@ A customer opens a quote from the email (no menu) or from a notification or Home
 | 12 | Unpaid Pre-pay loses the 5% (owner, 2026-12-05) | A daily job (`services/prepay_expiry.py`) cancels and amends the order once `prepay_unpaid_days` (7) have fully passed and nothing at all was paid. The amended order has the quote's own discount, if any. The customer is not emailed |
 | 13 | How a Pre-pay order is known | `Sales Order.custom_prepay_accepted_on`, set at acceptance. Orders accepted before this change have none and are not touched |
 | 14 | Old payment link | The Payment Request is cancelled and its logs expired with `frappe_paystack`'s `retire_request`; no new link is made, so the quote page offers none |
-| 15 | No order email | `frappe_paystack` emails a link for a submitted order and has no per-document switch, so `get_email_kind` is patched to answer none while the amended order is submitted |
+| 15 | No order email (changed 2026-12-06) | The amended order is submitted with `frappe_paystack`'s per-document switch `doc.flags[SKIP_EMAIL_FLAG]`; a `frappe_paystack` without it stops the job with an error. Replaces the earlier patch of `get_email_kind` |
 | 16 | Accepted is final on the page (owner, 2026-12-06) | As soon as acceptance answers, the page shows **Accepted** (hero badge) without **Accept** or **Not for me**, before any reload. Cause: the page went to the checkout without fetching the quote again, so Back showed it open |
 | 17 | Your name is prefilled (owner, 2026-12-06) | The quote's `contact_display`, else the customer name; in the portal the logged-in person's name (assumption: the person logged in, even when not the quote's contact). Still editable and recorded as before |
 
