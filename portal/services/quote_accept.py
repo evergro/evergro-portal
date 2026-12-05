@@ -108,6 +108,8 @@ def make_sales_order(quotation, rows, payment: str) -> dict:
 		item.delivery_date = delivery_date
 	if payment == PREPAY:
 		add_prepay_discount(order)
+		# Marks the order as Pre-pay and starts the days it has to be paid in
+		order.custom_prepay_accepted_on = nowdate()
 	order.insert(ignore_permissions=True)
 	order.submit()
 	# The unticked extras were declined, not still owed: the quote is Ordered, not Partially Ordered (decisions)

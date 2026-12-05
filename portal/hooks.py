@@ -201,6 +201,7 @@ fixtures = [
 					"Address-custom_route_zone",
 					"Subscription-custom_create_service_visits",
 					"Quotation-custom_subscription",
+					"Sales Order-custom_prepay_accepted_on",
 					"Quotation Item-custom_is_optional",
 					"Subscription Plan Detail-custom_first_invoice_discount_percent",
 					"Address-custom_property_section",
@@ -292,6 +293,8 @@ scheduler_events = {
 		"portal.services.quote_follow_up.assign_follow_ups",
 		"portal.services.visit_schedule.create_visits",
 		"portal.services.once_off_order.invoice_due_orders",
+		# An unpaid Pre-pay order loses its discount (spec 050)
+		"portal.services.prepay_expiry.remove_unpaid_discounts",
 		"portal.services.setup_guide.refresh",
 		# A friend who became a paying client, after the referral sync above (spec 044)
 		"portal.services.notification_events.send_referrals_active",
@@ -456,7 +459,7 @@ doc_events["Campaign"] = {
 	]
 }
 # A submitted quote gets its guest link at once (spec 035)
-# Above the approval limit only a Founder may submit it (spec 035 Decision 7)
+# Above the approval limit only a Founder may submit it (spec 035 Decision 7); a limit of 0 switches that off
 doc_events["Quotation"] = {
 	"before_submit": "portal.services.quote_approval.check_approval",
 	# The quote's own row and push, after its key exists (spec 049)

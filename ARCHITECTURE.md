@@ -292,7 +292,6 @@ portal/
 │   │       ├── property-phone-light.webp
 │   │       ├── property-price-phone-light.webp
 │   │       ├── property-start-plan-phone-light.webp
-│   │       ├── quotation-approval-desk-light.webp
 │   │       ├── quotation-start-subscription-desk-light.webp
 │   │       ├── quote-accept-phone-light.webp
 │   │       ├── quote-decline-phone-light.webp
@@ -625,7 +624,8 @@ portal/
 │   │   ├── set_desk_brand_assets.py
 │   │   ├── set_no_billing_day_limit.py
 │   │   ├── set_password_link_expiry.py
-│   │   └── set_visit_change_defaults.py
+│   │   ├── set_visit_change_defaults.py
+│   │   └── switch_off_quote_approval.py
 │   ├── public/
 │   │   ├── css/
 │   │   │   └── lawn_measure.bundle.css
@@ -675,6 +675,7 @@ portal/
 │   │   ├── password.py
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
+│   │   ├── prepay_expiry.py
 │   │   ├── pricing.py
 │   │   ├── profile.py
 │   │   ├── profile_picture.py
@@ -762,6 +763,7 @@ portal/
 │   │   ├── test_patches.py
 │   │   ├── test_payments.py
 │   │   ├── test_photo_sync.py
+│   │   ├── test_prepay_expiry.py
 │   │   ├── test_pricing_reader.py
 │   │   ├── test_profile.py
 │   │   ├── test_profile_picture.py

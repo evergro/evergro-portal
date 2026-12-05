@@ -1,7 +1,7 @@
 # Quote link page: view, accept and pay a deposit
 
 Date: 2026-12-02
-Status: **Built** (Phases 0 to 3, 2026-12-02). Open question 1 (who holds Founder) is for the owner.
+Status: **Built** (Phases 0 to 3, 2026-12-02). Open question 1 (who holds Founder) is for the owner. Founder approval is switched off since 2026-12-05 (spec 050 Decision 11).
 
 ## Problem
 
