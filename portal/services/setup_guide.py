@@ -10,7 +10,7 @@ import frappe
 from frappe.desk import desktop
 from frappe.utils import flt
 
-from portal.services import area_rates, offers, pricing
+from portal.services import area_rates, customer_defaults, offers, pricing
 
 ONBOARDING = "Evergro setup"
 COMPANY_WHATSAPP = "custom_whatsapp"
@@ -120,6 +120,7 @@ CHECKS = {
 	"Write your offer questions": has_offer_questions,
 	"Choose who follows up": has_follow_up_settings,
 	"Set the crew and the target rate": has_crews_and_target_rate,
+	"Set customer defaults": customer_defaults.has_customer_defaults,
 	"Invite your customers": has_invited_customer,
 }
 

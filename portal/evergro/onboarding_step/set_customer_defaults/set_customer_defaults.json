@@ -1,0 +1,23 @@
+{
+ "action": "Go to Page",
+ "action_label": "Open the company",
+ "callback_message": "On the Company set Default Payment Terms Template and Default Selling Terms. On Customer Group Residential set Default Payment Terms Template and Default Price List. In Selling Settings set Default Territory, and in Accounts Settings tick Automatically Fetch Payment Terms from Order. In Evergro Portal Settings set the weed control rate.",
+ "callback_title": "Customer defaults",
+ "creation": "2026-12-05 09:00:00.000000",
+ "description": "New customers, quotes and invoices take their payment terms, price list, territory and terms from here.\n\nThis step ticks when the default Company has **Default Payment Terms Template** and **Default Selling Terms**, Customer Group **Residential** has payment terms and a **Default Price List**, Selling Settings has a **Default Territory** other than All Territories, Accounts Settings fetches payment terms, **Standard Invoice Terms** exist and the **Weed control rate per m² of paving** is set.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "modified": "2026-12-05 09:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Set customer defaults",
+ "owner": "Administrator",
+ "path": "app/company",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Set customer defaults",
+ "validate_action": 0
+}

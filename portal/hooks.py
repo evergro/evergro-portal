@@ -488,6 +488,11 @@ SETUP_GUIDE_DOCTYPES = (
 	"Campaign",
 	"Evergro Portal Settings",
 	"Customer",
+	# Customer defaults (spec 046)
+	"Customer Group",
+	"Selling Settings",
+	"Accounts Settings",
+	"Terms and Conditions",
 )
 for doctype in SETUP_GUIDE_DOCTYPES:
 	events = doc_events.setdefault(doctype, {})
@@ -495,6 +500,9 @@ for doctype in SETUP_GUIDE_DOCTYPES:
 		handlers = events.get(event, [])
 		handlers = [handlers] if isinstance(handlers, str) else handlers
 		events[event] = [*handlers, "portal.services.setup_guide.refresh"]
+
+# Desk's new-Customer quick entry makes the garden a Service address (spec 046 Decision 6)
+doc_events["Customer"]["on_update"].append("portal.services.customer_defaults.make_first_address_service")
 
 # The customer's notifications: the bell's list and a push where their settings allow it (spec 044)
 doc_events["Service Visit"] = {"on_update": "portal.services.notification_events.send_visit_done"}

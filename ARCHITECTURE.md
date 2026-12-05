@@ -551,6 +551,7 @@ portal/
 │   │   │   ├── draw_your_route_zones/
 │   │   │   ├── invite_your_customers/
 │   │   │   ├── price_the_add_ons/
+│   │   │   ├── set_customer_defaults/
 │   │   │   ├── set_the_area_prices/
 │   │   │   ├── set_the_crew_and_the_target_rate/
 │   │   │   ├── write_your_offer_questions/
@@ -600,12 +601,14 @@ portal/
 │   │   ├── seed_referral_campaign.py
 │   │   ├── seed_spring_special_questions.py
 │   │   ├── seed_spring_special_terms.py
+│   │   ├── seed_standard_terms.py
 │   │   ├── seed_yearly_subscription_plans.py
 │   │   ├── set_access_notes_limit.py
 │   │   ├── set_annual_discount_default.py
 │   │   ├── set_call_out_minimum_100.py
 │   │   ├── set_card_check_amount.py
 │   │   ├── set_clean_up_percent_default.py
+│   │   ├── set_customer_defaults.py
 │   │   ├── set_desk_brand_assets.py
 │   │   ├── set_no_billing_day_limit.py
 │   │   ├── set_password_link_expiry.py
@@ -630,6 +633,7 @@ portal/
 │   │   ├── billing_day.py
 │   │   ├── birthday_month.py
 │   │   ├── customer.py
+│   │   ├── customer_defaults.py
 │   │   ├── customer_notifications.py
 │   │   ├── drawing_check.py
 │   │   ├── first_invoice_discount.py
@@ -710,6 +714,7 @@ portal/
 │   │   ├── test_brand_assets.py
 │   │   ├── test_card_update.py
 │   │   ├── test_checkout_owner.py
+│   │   ├── test_customer_defaults.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_customer_notifications.py
 │   │   ├── test_email_dark_mode.py
@@ -848,6 +853,7 @@ portal/
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
 │   ├── 045-owner-fixes-2026-12-04.md
+│   ├── 046-customer-defaults.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md
