@@ -204,6 +204,7 @@
    "reqd": 1
   },
   {
+   "default": "0.58",
    "description": "A price for each treatment. Empty: weed control is quoted by hand.",
    "fieldname": "weed_control_rate_per_square_metre",
    "fieldtype": "Currency",
@@ -236,7 +237,7 @@
    "label": "Fortnightly minimum per visit"
   },
   {
-   "default": "0",
+   "default": "30",
    "description": "0 means a fortnightly visit costs the same as a weekly one.",
    "fieldname": "fortnightly_uplift_percent",
    "fieldtype": "Percent",
@@ -350,7 +351,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-04 15:00:00.000000",
+ "modified": "2026-12-05 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

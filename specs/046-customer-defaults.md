@@ -1,7 +1,7 @@
 # Customer defaults
 
 Date: 2026-12-05
-Status: **In progress** on `fix/customer-defaults-2026-12-05`.
+Status: **Done** on `fix/customer-defaults-2026-12-05`.
 
 ## Problem
 
@@ -70,3 +70,4 @@ None. Decisions 1, 6, 8 and 9 were taken by the build agent and are rows in [the
 ## Progress
 
 - 2026-12-05: Spec written.
+- 2026-12-05: **Phase 1 done.** `portal/services/customer_defaults.py` holds the values, the fill functions, the guide check `has_customer_defaults` and the quick entry hook; patches `set_customer_defaults` and `seed_standard_terms` call it. Doctype defaults 30 and 0.58. Onboarding Step **Set customer defaults** (Go to Page `app/company`) before **Invite your customers**; the guide also refreshes when a Customer Group, Selling Settings, Accounts Settings or Terms and Conditions is saved. Migrated `test-portal.local` and `evergro.local`: both now have Due on Receipt on the Company and Residential, Standard Selling, South Africa, fetch payment terms on, uplift 30, weed rate 0.58, the two terms, and the step ticked; running both patches again on `evergro.local` changed nothing. Tests: `test_customer_defaults.py` 8 pass (the quick entry test fails with the hook line removed), `test_setup_guide.py` 20 pass. Screenshots `evergro-setup-guide-desk-light/-dark.webp` retaken (1280 px, Chromium) and `docs/guides/set-up-a-new-site.md` has step 11. Changed from the plan: Decision 7 needed no code; the check of Make customer is the existing `lead_customer.make_service_address`. Decisions #192 to #195. The full backend suite (887 tests) found one effect: with Due on Receipt on the Company, a new Sales Invoice gets its due date from the terms, so the test helper `payment_utils.make_invoice` now gives its own payment schedule with the due date it asks for (subscription invoices already set theirs from the billing day, spec 016). `test_payments.test_download_returns_the_invoice_pdf` fails on `test-portal.local` with wkhtmltopdf "HostNotFoundError"; it fails the same with the Company and group payment terms and selling terms cleared, so it is the server, not this spec.

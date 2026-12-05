@@ -46,3 +46,5 @@ portal.patches.set_annual_discount_default
 portal.patches.make_vapid_keys
 portal.patches.set_clean_up_percent_default
 portal.patches.add_approved_service_terms
+portal.patches.set_customer_defaults
+portal.patches.seed_standard_terms

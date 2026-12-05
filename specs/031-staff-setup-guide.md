@@ -36,7 +36,8 @@ A staff member opens the **Evergro** workspace in Desk and sees a setup guide li
 | 8 | Write your offer questions | Go to Page `/app/campaign` | A running New clients Campaign with questions | The conversation that recommends a package |
 | 9 | Choose who follows up | Update Settings `Evergro Portal Settings` | **Quote follow-up agent** and **Standard visit item group** are set | Quotes, verifications, waitlists and referral discounts need a person and a group |
 | 10 | Set the crew and the target rate | Go to Page `/app/employee-group` | An Employee Group is set on every active zone, and the Company has a **Default target rate per man-hour** | Visits are budgeted in hours from it; a visit cannot be made without it |
-| 11 | Invite your customers | View Report `Portal Rollout` | At least one customer has a portal login | The portal is for them |
+| 11 | Set customer defaults (spec 046) | Go to Page `/app/company` | The Company has payment terms and default selling terms, Residential has payment terms and a price list, Selling Settings a territory other than All Territories, Accounts Settings fetches payment terms, Standard Invoice Terms exist and the weed control rate is above 0 | New customers, quotes and invoices take their terms, price list and territory from these |
+| 12 | Invite your customers | View Report `Portal Rollout` | At least one customer has a portal login | The portal is for them |
 
 ## Doctypes
 
