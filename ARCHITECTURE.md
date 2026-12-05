@@ -814,11 +814,11 @@ portal/
 │   └── to_webp.py
 ├── specs/
 │   ├── assets/
-│   │   ├── notification desktop with new notification.png
-│   │   ├── notification mobile ui with new notification..png
 │   │   ├── notification-desktop-ui.png
+│   │   ├── notification-desktop-with-new-notification.png
+│   │   ├── notification-mobile-with-new-notification.png
 │   │   ├── notification-ui-mockup.png
-│   │   └── promo full screen.png
+│   │   └── promo-full-screen.png
 │   ├── done/
 │   │   ├── 001-login-landing-and-root-routing.md
 │   │   ├── 002-frontend-foundation-and-config.md
@@ -868,6 +868,7 @@ portal/
 │   ├── 040-end-to-end-walk-through-and-polish.md
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
+│   ├── 049-notifications-offers-and-mobile-landing.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md
