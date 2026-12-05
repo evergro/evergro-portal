@@ -4,6 +4,7 @@ export * from "./editor";
 export * from "./loader";
 export * from "./overlays";
 export * from "./overview";
+export * from "./overviewDetails";
 export * from "./palette";
 export * from "./places";
 export * from "./shapes";

@@ -33,3 +33,24 @@ test('Map in the view switcher opens every zone, and a refresh keeps it', async 
   await expectMap(page)
   expect(pageErrors).toEqual([])
 })
+
+test('A search result of our own and a click on it show its card', async ({ page }) => {
+  await login(page, staff)
+  await page.goto('/app/route-zone/view/map')
+  await expectMap(page)
+  const search = page.getByRole('searchbox', { name: 'Search a zone, customer or address' })
+  await search.fill('E2E map zone A')
+  await page.locator('.pm-suggestions').getByRole('button', { name: 'E2E map zone A · Tuesday' }).click()
+  const card = page.getByTestId('zone-map-card')
+  await expect(card.getByRole('heading')).toHaveText('E2E map zone A')
+  await expect(card).toContainText('Weekday')
+  await card.getByRole('button', { name: 'Close' }).click()
+  await expect(card).toBeHidden()
+  // The search moved the map to the zone, so its middle is now the middle of the map
+  const box = (await page.getByTestId('zone-map').boundingBox())!
+  await page.waitForTimeout(2000)
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(card.getByRole('heading')).toHaveText('E2E map zone A')
+  await card.getByRole('link', { name: 'Open zone' }).click()
+  await expect(page).toHaveURL(/route-zone\/E2E%20map%20zone%20A/)
+})

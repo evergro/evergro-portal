@@ -1,4 +1,4 @@
-import { createDot, createLabelClass, type DotKind } from "./overlays";
+import { capZoom, createDot, createLabelClass, showPlaceOnMap, type DotKind } from "./overlays";
 import { OUTLINE_INK } from "./palette";
 import { getCentre, type LatLngLiteral } from "./shapes";
 
@@ -10,6 +10,9 @@ type ZoneMapPlace = LatLngLiteral & { address: string; address_line: string };
 export type ZoneMapProperty = ZoneMapPlace & { customer: string; customer_name: string; zone: string | null; subscription: string | null };
 export type ZoneMapWaiting = ZoneMapPlace & { lead: string; lead_name: string };
 export type ZoneMapData = { zones: ZoneMapZone[]; properties: ZoneMapProperty[]; waiting: ZoneMapWaiting[] };
+
+// What a click or a search result of our own data points at
+export type MapPick = { kind: "zone"; item: ZoneMapZone } | { kind: "property"; item: ZoneMapProperty } | { kind: "waiting"; item: ZoneMapWaiting };
 
 export type LegendEntry = { kind: DotKind; label: string; count: number };
 
@@ -38,6 +41,7 @@ export class ZoneOverview {
   constructor(
     private maps: any,
     element: HTMLElement,
+    private onPick: (pick: MapPick) => void = () => {},
   ) {
     this.Label = createLabelClass(maps);
     this.map = new maps.Map(element, { center: DEFAULT_CENTRE, zoom: 11, mapTypeId: "hybrid", tilt: 0, disableDefaultUI: true, zoomControl: true, gestureHandling: "greedy", clickableIcons: false });
@@ -47,8 +51,8 @@ export class ZoneOverview {
   draw(data: ZoneMapData) {
     this.clear();
     data.zones.filter((zone) => zone.boundary.length).forEach((zone) => this.addZone(zone));
-    data.properties.forEach((property) => this.addDot(property, getPropertyKind(property)));
-    data.waiting.forEach((place) => this.addDot(place, "waiting"));
+    data.properties.forEach((item) => this.addDot({ kind: "property", item }, getPropertyKind(item)));
+    data.waiting.forEach((item) => this.addDot({ kind: "waiting", item }, "waiting"));
   }
 
   // Zoomed out to show every zone and dot
@@ -58,7 +62,17 @@ export class ZoneOverview {
     const bounds = new this.maps.LatLngBounds();
     points.forEach(({ lat, lng }) => bounds.extend({ lat, lng }));
     this.map.fitBounds(bounds, 32);
-    this.maps.event.addListenerOnce(this.map, "idle", () => this.map.getZoom() > MAXIMUM_ZOOM && this.map.setZoom(MAXIMUM_ZOOM));
+    capZoom(this.maps, this.map, MAXIMUM_ZOOM);
+  }
+
+  showPlace(location: LatLngLiteral, viewport: any | null) {
+    showPlaceOnMap(this.maps, this.map, location, viewport, MAXIMUM_ZOOM);
+  }
+
+  // Moves to what a search found: a whole zone, or one dot with its streets around it
+  focus(pick: MapPick) {
+    if (pick.kind !== "zone") return this.showPlace({ lat: pick.item.lat, lng: pick.item.lng }, null);
+    if (pick.item.boundary.length) this.fit({ zones: [pick.item], properties: [], waiting: [] });
   }
 
   destroy() {
@@ -73,12 +87,15 @@ export class ZoneOverview {
   private addZone(zone: ZoneMapZone) {
     const opacity = zone.is_active ? 1 : 0.4;
     const polygon = new this.maps.Polygon({ map: this.map, paths: [zone.boundary], zIndex: 0, strokeColor: OUTLINE_INK.stroke, strokeOpacity: opacity, strokeWeight: 2, fillColor: OUTLINE_INK.fill, fillOpacity: OUTLINE_INK.fillOpacity * opacity });
+    polygon.addListener("click", () => this.onPick({ kind: "zone", item: zone }));
     const note = new this.Label(this.map);
     note.showNote(getCentre(zone.boundary), `${zone.name} · ${zone.weekday}`);
     this.overlays.push(polygon, note);
   }
 
-  private addDot({ lat, lng }: LatLngLiteral, kind: DotKind) {
-    this.overlays.push(createDot(this.maps, this.map, { lat, lng }, kind));
+  private addDot(pick: MapPick & { item: LatLngLiteral }, kind: DotKind) {
+    const dot = createDot(this.maps, this.map, { lat: pick.item.lat, lng: pick.item.lng }, kind, true);
+    dot.addListener("click", () => this.onPick(pick));
+    this.overlays.push(dot);
   }
 }

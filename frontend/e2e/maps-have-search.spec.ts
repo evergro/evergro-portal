@@ -29,6 +29,7 @@ const MAPS: MapCase[] = [
   { name: 'Desk Address', account: staff, open: (page) => page.goto(`/app/address/${encodeURIComponent(addresses.unverified)}`).then(), map: '[data-fieldname="custom_lawn_map"]', ...DESK_SEARCH },
   { name: 'Desk Address, verified', account: staff, open: (page) => page.goto(`/app/address/${encodeURIComponent(addresses.verified)}`).then(), map: '[data-fieldname="custom_lawn_map"]', ...DESK_SEARCH },
   { name: 'Desk Route Zone', account: staff, open: (page) => page.goto('/app/route-zone/E2E map zone A').then(), map: '[data-fieldname="boundary_map"]', ...DESK_SEARCH },
+  { name: 'Desk Route Zone list map', account: staff, open: (page) => page.goto('/app/route-zone/view/map').then(), map: '.zm-root', ...DESK_SEARCH },
   { name: 'Portal measuring screen', account: customer, open: openPortalMeasuring, map: '[data-testid="measure-screen"]', ...PORTAL_SEARCH },
   { name: 'Offer measure step', account: null, open: openOfferMeasure, map: '[data-testid="offer-measure"]', ...PORTAL_SEARCH },
 ]

@@ -1,4 +1,4 @@
-import { createDot, createLabelClass } from "./overlays";
+import { capZoom, createDot, createLabelClass, showPlaceOnMap } from "./overlays";
 import { MEASURE_INK, MEASURE_PALETTE, OUTLINE_INK } from "./palette";
 import { getCentre, getDistance, getPathArea, getTotals, isClosable, MAXIMUM_POINTS, type LatLngLiteral, type MeasureShape, type MeasureTotals, type MeasureType } from "./shapes";
 
@@ -207,13 +207,7 @@ export class MeasureEditor {
   // Shows a place found by the search at its own size, so a suburb fills the map (the zone map), but never closer than
   // `maximumZoom`: a single building found by name would otherwise fill the screen. Never touches the pin.
   showPlace(location: LatLngLiteral, viewport: any | null, maximumZoom = MAXIMUM_START_ZOOM) {
-    if (viewport) {
-      this.map.fitBounds(viewport);
-      this.maps.event.addListenerOnce(this.map, "idle", () => this.map.getZoom() > maximumZoom && this.map.setZoom(maximumZoom));
-    } else {
-      this.map.setCenter(location);
-      this.map.setZoom(maximumZoom);
-    }
+    showPlaceOnMap(this.maps, this.map, location, viewport, maximumZoom);
   }
 
   // Desktop keys. Returns true when the key was used, so the caller can stop the browser's own action.
@@ -367,7 +361,7 @@ export class MeasureEditor {
     points.forEach((point) => bounds.extend(point));
     this.map.fitBounds(bounds, 48);
     // A small lawn would zoom past the deepest satellite photos, which shows grey tiles
-    this.maps.event.addListenerOnce(this.map, "idle", () => this.map.getZoom() > MAXIMUM_START_ZOOM && this.map.setZoom(MAXIMUM_START_ZOOM));
+    capZoom(this.maps, this.map, MAXIMUM_START_ZOOM);
   }
 
   private emit() {

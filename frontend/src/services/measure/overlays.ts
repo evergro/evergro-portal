@@ -5,6 +5,23 @@ import type { LatLngLiteral } from "./shapes";
 
 export type DotKind = "property" | "unzoned" | "waiting";
 
+// Shows a place at its own size, so a suburb fills the map, but never closer than `maximumZoom`: a single building found
+// by name would otherwise fill the screen
+export function showPlaceOnMap(maps: any, map: any, location: LatLngLiteral, viewport: any | null, maximumZoom: number) {
+  if (viewport) {
+    map.fitBounds(viewport);
+    capZoom(maps, map, maximumZoom);
+  } else {
+    map.setCenter(location);
+    map.setZoom(maximumZoom);
+  }
+}
+
+// After a fit has settled. Returns the listener, so a screen can remove it when it leaves the map
+export function capZoom(maps: any, map: any, maximumZoom: number) {
+  return maps.event.addListenerOnce(map, "idle", () => map.getZoom() > maximumZoom && map.setZoom(maximumZoom));
+}
+
 // Not clickable unless asked for: on the zone form a dot must never take a tap meant for a corner
 export function createDot(maps: any, map: any, position: LatLngLiteral, kind: DotKind, isClickable = false) {
   const icon = { path: maps.SymbolPath.CIRCLE, scale: 6, fillColor: DOT_INK[kind], fillOpacity: 1, strokeColor: DOT_INK.ring, strokeWeight: 2 };
