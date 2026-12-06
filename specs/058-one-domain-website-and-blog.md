@@ -1,0 +1,130 @@
+# One domain: the public website and blog move into the ERP
+
+Date: 2026-12-06
+Status: **Draft.** Waits for the owner's go to start Phase 0. Must be live on v15 before the v16 migration (spec 056 master).
+
+## Problem
+
+The public website is a WordPress site on `landscapers.evergro.co.za` and the ERP and customer portal are on `erp.landscapers.evergro.co.za`. Customers see two sites with two designs, WordPress needs its own maintenance and plugins, and the blog (about 10 posts a week from staff and an AI employee workflow) has no approval step or link to our own data.
+
+## Goal
+
+`landscapers.evergro.co.za` is served by the ERP: the landing page, About, Services, Projects, Terms, Privacy, the blog, the customer login, `/offer/<campaign>` and `/quote/<name>`, all in the Evergro style. `erp.landscapers.evergro.co.za` no longer answers. WordPress is retired. Google keeps ranking the pages we already rank for, because the addresses of those pages do not change. Search Console shows the new site indexed.
+
+## Decisions
+
+| # | Decision | Choice |
+| :--- | :--- | :--- |
+| 1 | How we build the pages | Reuse what we have. About, Services and Projects are Jinja pages in the portal, next to `www/index.html`, sharing one nav, footer and stylesheet. Terms and Privacy are standard **Web Pages**, so staff can edit them. The blog is the standard **Blog Post**. We do not install Frappe Builder: it adds an app, a second design system and a bigger deploy for five pages. Revisit if marketing needs many landing pages without a developer (offers already have Campaign pages). |
+| 2 | Where we build | On `evergro.local`, then on production at `erp.` while WordPress stays live on `landscapers.`. Only the final Hestia switch needs downtime. |
+| 3 | The `erp.` host after cutover | Removed: the Hestia vhost and the DNS record go. No redirects (owner, 2026-12-06): no customer holds an `erp.` link. |
+| 4 | Google must not index `erp.` while we build | `X-Robots-Tag: noindex` on the `erp.` vhost, removed with the vhost. `host_name` stays `erp.` during the build and flips at cutover, because sitemap and canonical URLs come from it. |
+| 5 | Same addresses | `/about`, `/services`, `/projects`, `/privacy`, `/terms-and-conditions` keep their WordPress slugs and, where they rank, their title, meta description and main heading. No redirect is needed for them. |
+| 6 | Removed pages | `/estimate`, `/welcome`, `/shop`, `/cart`, `/checkout`, `/my-account` answer **410 Gone** (owner: estimate and welcome removed completely). Before cutover we check Search Console for backlinks or traffic to `/estimate`. The estimate flow is `/offer/<campaign>`. |
+| 7 | Blog post address | The one existing post moves from `/<slug>` to `/blog/<category>/<slug>` with a single 301 on the same domain. New posts use Frappe's address. |
+| 8 | Blog approval | Standard **Workflow** on Blog Post: Draft, In Review, Published. The Published state sets `published` (`update_field`). Writers (staff and the AI employee's user) hold the standard `Blogger` role and cannot publish. Approvers hold `Website Manager`. No new role. The AI employee uses its own API user and moves its posts to In Review; a person approves. Posts carry a real staff `Blogger` as author. |
+| 9 | Scheduling | None in the first cut: Blog Post has no scheduled publishing (it lists every `published` post, whatever its date). Approval is the publish moment. A scheduled job can come later if wanted. |
+| 10 | Images | Brand and page images live in the app (`public/`), blog images are `File` records. Every uploaded image is converted to webp and capped in width, and pages lazy-load them. Only images that are used are imported. The full WordPress uploads archive is kept off the server. |
+| 11 | Site folder name | Stays `erp.landscapers.evergro.co.za` on v15. `FRAPPE_SITE_NAME_HEADER` already pins it, so any host works. The site is named `landscapers.evergro.co.za` when the v16 stack is built from a restored backup. |
+| 12 | DNS | `landscapers.` already points at this server (through Cloudflare); the switch is the Hestia vhost. The only DNS change is deleting the `erp.` record. Search Console is already set up. |
+| 13 | v16 | Everything is v16-safe (spec 056 rules): ordered queries, no commit in hooks, `IntegrationTestCase`, no hard-coded `/app`. |
+
+## Doctypes
+
+| Doctype | Standard or ours | What it does in this feature | New field or record, and why no standard one works |
+| :--- | :--- | :--- | :--- |
+| `Blog Post`, `Blog Category`, `Blogger` | Standard | The blog | None |
+| `Workflow` (and states) | Standard | Blog approval | A fixture, no custom field |
+| `Web Page` | Standard | Terms and Privacy | None |
+| `Website Route Redirect` (Website Settings) | Standard | The one blog redirect | None |
+| `Website Settings` | Standard | Robots, head HTML, footer | None |
+| `File` | Standard | Blog images | A `before_insert` hook converts to webp |
+| `Evergro Portal Settings` | Ours | Phase 2 reads contact details (phone, address, email) from here for the footer instead of hard-coding them | Added only if no field exists for them |
+
+## Data
+
+- Fixtures: the Blog Post Workflow, Website Settings values, the redirect, Web Pages for Terms and Privacy.
+- Patches (safe to run twice): `import_wordpress_blog` (post, category, author, images), `import_wordpress_pages` (images for the pages).
+- No new doctype and no custom field. Anything added in a phase goes into `data-model.md` in the same commit.
+
+## Phases
+
+Each phase can be run and seen on its own.
+
+### Phase 0: inventory and safety (read only)
+
+- Build: a written list in this spec's Progress of every `erp.` URL in production (Paystack webhook and callback, Google Maps key referrers, WhatsApp webhook, n8n flows, FreePBX, Evergro Portal Settings, email and print templates, `docs/guides/run-a-campaign-offer.md`); a WordPress database dump and a tarball of `wp-content/uploads` copied off the server; the Search Console export of pages and queries from the last 16 months, and the list of every URL in the WordPress sitemap; the Forminator entries compared with the ERP leads (the owner believes they are already in the ERP).
+- Check automatically: none (data gathering).
+- Check by hand: the dump restores; the uploads tarball lists; the URL list has one row per WordPress page and post.
+
+### Phase 1: Hestia proxy template and noindex
+
+- Build: one proxy-only Hestia web template for the v15 stack (Host, `X-Forwarded-*`, websockets, long timeouts), an `/assets/` path that works (today it aliases a folder that does not exist, so every asset goes through Frappe), the Cloudflare real IP, and `X-Robots-Tag: noindex` on the `erp.` vhost. Apply it to `erp.` first. Exact commands go to the owner; this is production.
+- Check automatically: `curl` shows `noindex` on `erp.`, `/assets/frappe/...` served by nginx, and the socket.io upgrade succeeds.
+- Check by hand: log in on `erp.`, load Desk and the portal; run a Hestia domain rebuild and confirm the template survives.
+
+### Phase 2: shared shell
+
+- Build: move the nav and footer from `www/index.html` into a Jinja partial and one stylesheet used by every public page; add Blog and Log in links; a head slot for canonical, structured data and (later) tracking.
+- Check automatically: a test renders `/` and asserts the nav, footer, canonical and the guest or logged-in button.
+- Check by hand: `/` looks the same as before in light and dark on a phone and a laptop (screenshots in `docs/`).
+
+### Phase 3: the blog
+
+- Build: the importer patch for the existing post and its images; the Blog Post Workflow fixture (Draft, In Review, Published) with the roles in decision 8; a check that only an approver can set `published`; the list page with pagination and category pages in the shell; webp conversion and a width cap on image upload; sitemap and RSS confirmed to list posts; the one 301 for the old post address; a short guide `docs/guides/write-a-blog-post.md` for staff and for the AI employee's integration (API user, endpoint, fields to fill, how a post reaches In Review).
+- Check automatically: the importer twice gives one post; a Blogger cannot publish and an approver can; the list paginates at the page size; an uploaded jpeg is stored as webp under the width cap.
+- Check by hand: write a post as a Blogger, send it for review, approve it as a Website Manager, see it on `/blog`, in `/sitemap.xml` and `/rss`.
+
+### Phase 4: core pages and removed pages
+
+- Build: About, Services and Projects from the WordPress copy in the shell, with the same slugs, titles and meta descriptions; Terms and Privacy as Web Pages with their text and "Last updated" date; the page images imported; the six removed routes answering 410; the estimate form's links on every page replaced by the `/offer/<campaign>` link from a setting.
+- Check automatically: a test requests every address in the Phase 0 URL list and expects 200, the one 301, or 410. A test fails on any internal link that does not resolve and on any image that is not served from our domain.
+- Check by hand: compare each page with its WordPress original side by side on a phone.
+
+### Phase 5: pre-launch checks on `erp.`
+
+- Build: nothing new; this is a gate. Crawl the whole site, compare the URL list from Phase 0, validate structured data (Organization or LocalBusiness on `/`, Article on posts, breadcrumbs), and run Lighthouse on mobile for `/`, a service page and a post.
+- Check automatically: the crawl shows zero 404s and zero mixed-content warnings; each page has one title, one description, one `h1` and a canonical.
+- Check by hand: the owner reads the pages; the Lighthouse performance and SEO scores are written in Progress.
+
+### Phase 6: cutover (owner approves each production command)
+
+- Build: back up the site; set `host_name` to `https://landscapers.evergro.co.za`; update every `erp.` URL from Phase 0 (Paystack, Google, WhatsApp, n8n, FreePBX, templates); switch the `landscapers.` vhost to the proxy template; set a Cloudflare rule so HTML and `/api` are never cached, and static assets are; delete the `erp.` vhost and its DNS record; keep WordPress files and database archived but stopped.
+- Check automatically: the smoke script: `/`, `/login`, `/blog`, `/offer/<campaign>`, `/quote/<name>?key=<key>` and `/sitemap.xml` return 200 with the right canonical; the removed routes return 410; `erp.` does not resolve.
+- Check by hand: log in as a customer and as staff; a Paystack test payment returns to the right page; an inbound WhatsApp message and a PBX click-to-call arrive. Rollback: restore the old vhost and set `host_name` back (minutes).
+
+### Phase 7: Search Console
+
+- Build: confirm the verification still holds (DNS TXT, domain property); submit `sitemap.xml`; request indexing for the home, About, Services, Projects and the blog list; check the removed routes are reported as gone.
+- Check automatically: none.
+- Check by hand: after 48 hours the sitemap shows as read with no errors; after two weeks coverage and queries match the Phase 0 export, and anything lost is fixed.
+
+### Phase 8: retire WordPress (30 days after cutover)
+
+- Build: remove the WordPress domain files and database from Hestia after the archive is copied off the server. Check Hestia mail for `@landscapers.evergro.co.za` first so no mailbox goes with it.
+- Check by hand: mail still sends and receives; rankings stable in Search Console.
+
+## Tests
+
+- Unit: importer idempotency, workflow permissions, webp conversion, redirect and 410 routes.
+- Playwright: guest visits `/`, the blog list and a post, follows the Log in button; an approver publishes a post.
+- A crawl script (Phase 4 and 5) is the regression test for addresses.
+
+## Out of scope
+
+- **Service area and location pages** (owner, 2026-12-06: after WordPress is retired). A later spec. Route Zones, area pricing and the before and after photos are the data to build them on. Pages need real content per area, not a suburb name swapped into a template.
+- **Tracking** (Google or Facebook attribution, GA4, the Meta pixel, consent notice). A later spec. Phase 2's head slot is where it will go.
+- **Renaming the site folder** (decision 11).
+- Frappe Builder.
+- Scheduled publishing.
+
+## Open questions
+
+1. Which Campaign does the home page's "Get a free estimate" button point to? Assumed: the main sign-up offer, set in a setting.
+2. Does `/estimate` have backlinks or search traffic? Phase 0 reads Search Console; if it does, we choose a 301 to `/offer/<campaign>` instead of a 410.
+3. Who owns the AI employee's API user and its key? It is created on production by the owner; the key never goes in a repo.
+4. Does Route Zone already hold suburb names and coordinates? Needed by the later service area spec, not this one.
+
+## Progress
+
+- 2026-12-06: Spec written after reading the WordPress site (13 pages, 1 post, 109 media items, Elementor and Forminator, no WooCommerce) and production's Hestia and compose setup. Nothing built.
