@@ -342,7 +342,9 @@ portal/
 │   │       ├── zone-map-card-desk-dark.webp
 │   │       ├── zone-map-card-desk-light.webp
 │   │       ├── zone-map-desk-dark.webp
-│   │       └── zone-map-desk-light.webp
+│   │       ├── zone-map-desk-light.webp
+│   │       ├── zone-map-names-desk-dark.webp
+│   │       └── zone-map-names-desk-light.webp
 │   ├── introduction/
 │   │   ├── how-it-works.md
 │   │   └── what-is-the-portal.md
@@ -909,7 +911,8 @@ portal/
 │   │   ├── 050-quotation-page.md
 │   │   ├── 051-zone-map-view.md
 │   │   ├── 052-price-page-and-totals.md
-│   │   └── 053-amend-instead-of-edit.md
+│   │   ├── 053-amend-instead-of-edit.md
+│   │   └── 054-zone-map-labels.md
 │   ├── 035-quote-link-page.md
 │   ├── 036-installable-portal-and-push.md
 │   ├── 037-one-charge-on-the-billing-day.md

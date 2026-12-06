@@ -22,7 +22,7 @@ type ZoneOutline = { name: string; weekday: string; boundary: LatLngLiteral[] };
 
 function getOtherZones(frm: any): Promise<MapOutline[]> {
 	return frappe.call({ method: "portal.api.portal.get_route_zone_outlines", type: "GET" }).then((response: any) =>
-		(response.message as ZoneOutline[]).filter((zone) => zone.name !== frm.doc.name).map((zone) => ({ path: zone.boundary, label: `${zone.name} · ${__(zone.weekday)}` })),
+		(response.message as ZoneOutline[]).filter((zone) => zone.name !== frm.doc.name).map((zone) => ({ path: zone.boundary, label: zone.name, badge: __(zone.weekday) })),
 	);
 }
 

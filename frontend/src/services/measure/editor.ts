@@ -1,7 +1,7 @@
 import { capZoom, createDot, createLabelClass, showPlaceOnMap } from "./overlays";
 import { MEASURE_INK, MEASURE_PALETTE, OUTLINE_INK } from "./palette";
 import { borrowMap } from "./sharedMap";
-import { getCentre, getDistance, getPathArea, getTotals, isClosable, MAXIMUM_POINTS, type LatLngLiteral, type MeasureShape, type MeasureTotals, type MeasureType } from "./shapes";
+import { getDistance, getPathArea, getTotals, isClosable, MAXIMUM_POINTS, type LatLngLiteral, type MeasureShape, type MeasureTotals, type MeasureType } from "./shapes";
 
 // The drawing on the map, the same in the portal and on the Address form in Desk. It holds no UI of its own:
 // the screen around it shows the toolbar and reads `EditorState` from onChange.
@@ -30,7 +30,7 @@ export type EditorState = {
 };
 
 // A shape shown for reference only (another Route Zone): faint, never clickable, with a text label
-export type MapOutline = { path: LatLngLiteral[]; label: string };
+export type MapOutline = { path: LatLngLiteral[]; label: string; badge?: string };
 
 // A point shown for reference only (a property or a waitlisted lead on the zone map): a small dot, never clickable
 export type MapDot = { position: LatLngLiteral; kind: "property" | "waiting" };
@@ -298,11 +298,16 @@ export class MeasureEditor {
     ["insert_at", "remove_at", "set_at"].forEach((name) => polygon.getPath().addListener(name, () => this.redraw()));
   }
 
-  private addOutline({ path, label }: MapOutline) {
+  private addOutline({ path, label, badge }: MapOutline) {
     const polygon = new this.maps.Polygon({ map: this.map, paths: [path], clickable: false, zIndex: 0, strokeColor: OUTLINE_INK.stroke, strokeOpacity: OUTLINE_INK.strokeOpacity, strokeWeight: 1, fillColor: OUTLINE_INK.fill, fillOpacity: OUTLINE_INK.fillOpacity });
     const note = new this.Label(this.map);
-    note.showNote(getCentre(path), label);
+    note.showNote({ path, text: label, badge, getDots: () => this.getDotPositions() });
     this.outlines.push({ polygon, label: note });
+  }
+
+  private getDotPositions(): LatLngLiteral[] {
+    const positions = (this.options.dots ?? []).map((dot) => dot.position);
+    return this.pin ? [...positions, this.pin.getPosition().toJSON()] : positions;
   }
 
   private addDot({ position, kind }: MapDot) {

@@ -36,6 +36,7 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 | 049 | [Notifications page and events, branded member offer, full-screen mobile offer](done/049-notifications-offers-and-mobile-landing.md) | `/portal/notifications`, the desktop toasts, the member offer popup, `/offer/<slug>` and its questions on a phone | 044, 033, 048 | Done 2026-12-05 |
 | 050 | [Quotation page](done/050-quotation-page.md) | `/quote/<name>`, `/portal/quotes/<name>`, Home | 035, 049 | Done 2026-12-05 |
 | 051 | [Map view of Route Zones](done/051-zone-map-view.md) | `/app/route-zone/view/map`, the maps | 021, 034 | Done 2026-12-06; owner check left |
+| 054 | [Zone names that never hide a property](done/054-zone-map-labels.md) | the zone maps in Desk | 051 | Done 2026-12-06; owner check left |
 | 052 | [Price page, moving totals and offer progress](done/052-price-page-and-totals.md) | `/offer/<slug>/*`, quote pages, Quotation in Desk | 048, 050 | Done 2026-12-06; owner check left |
 | 053 | [Amended documents show their newest version](done/053-amend-instead-of-edit.md) | checkout, notifications, quote page | 050; frappe_paystack 010 | Done 2026-12-06; owner check left |
 

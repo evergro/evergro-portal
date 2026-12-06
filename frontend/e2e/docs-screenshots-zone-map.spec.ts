@@ -14,16 +14,18 @@ test.use({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 })
 const CENTRE = { lat: -26.159, lng: 28.03 }
 const at = (north: number, east: number) => ({ lat: CENTRE.lat + north / 1000, lng: CENTRE.lng + east / 1000 })
 const square = (north: number, east: number) => [at(north + 6, east - 8), at(north + 6, east + 8), at(north - 6, east + 8), at(north - 6, east - 8)]
-const zone = (name: string, weekday: string, north: number, east: number) => ({ name, weekday, crew: null, is_active: 1, boundary: square(north, east), property_count: 3, waiting_count: 1 })
+const zone = (name: string, weekday: string, north: number, east: number, count: number) => ({ name, weekday, crew: null, is_active: 1, boundary: square(north, east), property_count: count, waiting_count: 1 })
 const property = (letter: string, north: number, east: number, name: string | null) => ({
   address: `Demo Customer ${letter}-Billing`, address_line: `${letter} Example Road, Parkview`, ...at(north, east),
   customer: `Demo Customer ${letter}`, customer_name: `Demo Customer ${letter}`, zone: name, subscription: name ? `ACC-SUB-DEMO-${letter}` : null,
 })
 
 const DATA = {
-  zones: [zone('Demo Tuesday zone', 'Tuesday', 0, -9), zone('Demo Thursday zone', 'Thursday', 2, 10)],
+  zones: [zone('Demo Tuesday zone', 'Tuesday', 0, -9, 7), zone('Demo Thursday zone', 'Thursday', 2, 10, 4)],
   properties: [
     property('A', 2, -12, 'Demo Tuesday zone'), property('B', -3, -6, 'Demo Tuesday zone'), property('C', 1, -4, 'Demo Tuesday zone'),
+    // Under where the zone's name used to be drawn, at the middle of the zone
+    property('H', 0, -9, 'Demo Tuesday zone'), property('I', 0.8, -7.5, 'Demo Tuesday zone'), property('J', -0.8, -10.5, 'Demo Tuesday zone'), property('K', 1.6, -9.5, 'Demo Tuesday zone'),
     property('D', 4, 8, 'Demo Thursday zone'), property('E', -1, 14, 'Demo Thursday zone'), property('F', -9, 6, null),
   ],
   waiting: [{ address: 'Demo Lead-Other', address_line: 'G Example Road, Parkview', ...at(5, 13), lead: 'CRM-LEAD-DEMO', lead_name: 'Demo Lead' }],
@@ -47,10 +49,15 @@ for (const theme of ['light', 'dark']) {
     }
     await shot('zone-map-desk')
     const search = page.getByRole('searchbox', { name: 'Search a zone, customer or address' })
-    await search.fill('Customer B')
-    await page.locator('.pm-suggestions').getByRole('button', { name: /Demo Customer B ·/ }).click()
+    await search.fill('Customer H')
+    await page.locator('.pm-suggestions').getByRole('button', { name: /Demo Customer H ·/ }).click()
     await search.blur()
     await expect(page.getByTestId('zone-map-card')).toBeVisible()
     await shot('zone-map-card-desk')
+    // Two levels out from the property: the zone's name sits at the top edge, clear of the dots at the middle of the zone
+    await page.getByTestId('zone-map-card').getByRole('button', { name: 'Close' }).click()
+    await map.getByRole('button', { name: 'Zoom out' }).click()
+    await map.getByRole('button', { name: 'Zoom out' }).click()
+    await shot('zone-map-names-desk')
   })
 }
