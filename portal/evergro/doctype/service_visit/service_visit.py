@@ -4,7 +4,7 @@ from frappe.model.document import Document
 from frappe.model.naming import make_autoname
 from frappe.utils import to_timedelta
 
-from portal.services import visit_changes
+from portal.services import visit_changes, visit_tasks
 from portal.services.visit_budget import VisitBudget
 
 NEEDS_REASON = ("Skipped", "Rescheduled")
@@ -33,6 +33,7 @@ class ServiceVisit(Document):
 		self.validate_time_order("arrival_time", "finish_time")
 		self.validate_crew()
 		VisitBudget(self).apply()
+		visit_tasks.fill(self)
 
 	def on_update(self):
 		if self.flags.closed_request:

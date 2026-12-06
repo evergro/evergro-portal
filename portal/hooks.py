@@ -182,6 +182,8 @@ fixtures = [
 				[
 					"Paystack Customer Authorization-custom_default",
 					"Item-custom_target_hourly_rate",
+					# Spec 056
+					"Item-custom_visit_tasks",
 					# Spec 055
 					"Item-custom_before_after_section",
 					"Item-custom_before_image",
@@ -573,5 +575,8 @@ doc_events["Dunning"] = {"on_submit": "portal.services.billing_events.send_invoi
 doc_events["Tag Link"] = {"after_insert": "portal.services.billing_events.send_service_paused"}
 doc_events["Subscription"] = {
 	"after_insert": "portal.services.notification_events.send_plan_started",
-	"on_update": "portal.services.notification_events.send_plan_changed",
+	"on_update": [
+		"portal.services.notification_events.send_plan_changed",
+		"portal.services.visit_tasks.refresh_for_subscription",
+	],
 }
