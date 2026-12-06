@@ -1,7 +1,7 @@
 # Price page like the quote, moving totals, honest offer progress
 
 Date: 2026-12-05
-Status: **In progress.**
+Status: **Built (all five phases), waiting for the owner's check, including on an iPhone.**
 
 ## Problem
 
@@ -82,3 +82,4 @@ None.
 - 2026-12-06: Phase 3 built. `PlanView.vue` with `PlanCard`, `PlanAddOns` and `PlanSummary`; the total and **Continue** are one element, placed by CSS (bottom bar under 768 px, in the sticky card above it). Assumed: the working-out screen stays dark like the step before it; the deals moved from the middle of the page into the summary; the once-off amount is shown apart and is not in **Each month**; the total now always shows (before, only when add-ons changed it); under 640 px the header shows the logo icon without the wordmark, which overlapped **Support**; on a phone only the recommended block lists its work, as before. The `-dark` images of this page are the same as the light ones: there is no dark mode. Not checked in WebKit (it does not start here).
 - 2026-12-06: Phase 4 built: `portal.api.staff.get_quote_link` and **Evergro** > **Copy quote link**. Assumed: "staff" means the sales roles of the other quote buttons, and any submitted quote has the button, a Lead's too. Checked in Desk on `evergro.local`: the copied link opens.
 - 2026-12-06: Phase 5 built. Which extras were added is read from the records, not stored: the quote rows on its Sales Order, and for a monthly plan the items its Subscription bills or its once-off order delivers on the first visit day. Assumed: added extras move under **What is included**; a quote is "monthly" when it has a package line, as elsewhere; the Home card hides a quote with a Subscription (an accepted monthly quote keeps ERPNext's status Open). The PDF still lists every line.
+- 2026-12-06: Checks after phase 5: `npm run typecheck` clean, `npm test` 298 passed, the offer and quote Playwright specs 86 passed and 15 skipped, `ruff` clean, semgrep 0 findings, and the backend suite on `test-portal.local` ran 959 tests with 1 error and 1 skip. The error is `test_payments.TestTransactions.test_download_returns_the_invoice_pdf` (wkhtmltopdf), in code this spec does not touch. Not checked: WebKit and a real iPhone.
