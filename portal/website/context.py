@@ -2,34 +2,38 @@
 business's structured data (spec 058). Frappe calls `update_context` for each page it builds, so nothing here reads the
 visitor's session: a page's HTML is cached for everyone."""
 
-import json
 import os
 
 import frappe
 from frappe.contacts.doctype.address.address import get_default_address
-from frappe.utils import cint, get_url
 
 from portal.services import offers
-from portal.website import blog
+from portal.website import blog, images, seo
 
-BUSINESS_NAME = "Evergro Landscapers"
+# The shell's own styles. Other apps' bundles (ERPNext's web bundle) are not used by it and block the first paint
+OWN_STYLESHEET_PREFIX = "/assets/portal/"
 
 
 def update_context(context) -> dict:
 	company = get_company()
 	contact = get_contact(company)
-	head = [get_canonical_tag(), get_structured_data(contact, context)]
+	social_links = [item.url for item in context.get("footer_items") or [] if item.url.startswith("http")]
+	head = seo.get_head(context, contact, social_links)
 	extra = {}
 	if context.get("doctype") == "Blog Post":
 		extra["latest_posts"] = blog.get_latest_posts(3, context.get("route"))
+		extra["content"] = images.add_image_attributes(context.get("content"))
 	return {
 		**extra,
 		"web_include_css": get_versioned_stylesheets(context),
 		"site_phone": contact["phone"],
 		"site_email": contact["email"],
+		"site_whatsapp_url": f"https://wa.me/{contact['whatsapp']}" if contact["whatsapp"] else None,
+		"site_area": (contact["address"] or {}).get("state"),
 		"site_address": frappe.db.get_single_value("Website Settings", "address", cache=True),
 		"standard_offer_url": get_standard_offer_url(),
-		"head_include": (context.get("head_include") or "") + "".join(head),
+		"seo_title": seo.get_title(context),
+		"head_include": (context.get("head_include") or "") + head,
 	}
 
 
@@ -38,10 +42,10 @@ def get_versioned_stylesheets(context) -> list:
 	deploy is seen at once."""
 	stylesheets = []
 	for href in context.get("web_include_css") or []:
-		path = frappe.get_app_path("portal", "public", *href.removeprefix("/assets/portal/").split("/"))
-		if href.startswith("/assets/portal/") and os.path.exists(path):
-			href = f"{href}?v={int(os.path.getmtime(path))}"
-		stylesheets.append(href)
+		if not href.startswith(OWN_STYLESHEET_PREFIX):
+			continue
+		path = frappe.get_app_path("portal", "public", *href.removeprefix(OWN_STYLESHEET_PREFIX).split("/"))
+		stylesheets.append(f"{href}?v={int(os.path.getmtime(path))}" if os.path.exists(path) else href)
 	return stylesheets
 
 
@@ -55,9 +59,11 @@ def get_company() -> str | None:
 
 def get_contact(company: str | None) -> dict:
 	if not company:
-		return {"phone": None, "email": None, "address": None}
-	phone, email = frappe.get_cached_value("Company", company, ["phone_no", "email"])
-	return {"phone": phone, "email": email, "address": get_address(company)}
+		return {"phone": None, "email": None, "whatsapp": None, "address": None}
+	phone, email, whatsapp = frappe.get_cached_value(
+		"Company", company, ["phone_no", "email", "custom_whatsapp"]
+	)
+	return {"phone": phone, "email": email, "whatsapp": whatsapp, "address": get_address(company)}
 
 
 def get_address(company: str) -> dict | None:
@@ -66,43 +72,3 @@ def get_address(company: str) -> dict | None:
 		return None
 	fields = ["address_line1", "city", "state", "pincode", "country"]
 	return dict(zip(fields, frappe.get_cached_value("Address", name, fields), strict=True))
-
-
-def get_canonical_tag() -> str:
-	request = getattr(frappe.local, "request", None)
-	path = request.path if request else "/"
-	page = cint(frappe.form_dict.get("page"))
-	# A later page of the blog list is its own address; the first page is the list itself
-	query = f"?page={page}" if page > 1 else ""
-	return f'<link rel="canonical" href="{frappe.utils.escape_html(get_url(path) + query)}">'
-
-
-def get_structured_data(contact: dict, context) -> str:
-	data = {
-		"@context": "https://schema.org",
-		"@type": "LocalBusiness",
-		"name": BUSINESS_NAME,
-		"url": get_url("/"),
-		"logo": get_url("/assets/portal/images/Logo%20Landscape%20Black.png"),
-		"telephone": contact["phone"],
-		"email": contact["email"],
-		"address": get_postal_address(contact["address"]),
-		"sameAs": [item.url for item in context.get("footer_items") or [] if item.url.startswith("http")],
-	}
-	data = {key: value for key, value in data.items() if value}
-	# A "</" inside the JSON would end the script tag early
-	payload = json.dumps(data).replace("</", "<\\/")
-	return f'<script type="application/ld+json">{payload}</script>'
-
-
-def get_postal_address(address: dict | None) -> dict | None:
-	if not address:
-		return None
-	return {
-		"@type": "PostalAddress",
-		"streetAddress": address["address_line1"],
-		"addressLocality": address["city"],
-		"addressRegion": address["state"],
-		"postalCode": address["pincode"],
-		"addressCountry": address["country"],
-	}

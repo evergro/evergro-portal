@@ -119,9 +119,18 @@ def make_redirect(post: dict) -> None:
 	"""The post's old WordPress address moves to its new one, on the same domain."""
 	route = frappe.db.get_value("Blog Post", {"title": post["title"]}, "route")
 	settings = frappe.get_doc("Website Settings")
-	if not route or any(row.source == post["wordpress_slug"] for row in settings.route_redirects):
+	if not route:
 		return
-	settings.append(
-		"route_redirects", {"source": post["wordpress_slug"], "target": route, "redirect_http_status": 301}
-	)
+	# A target without the leading slash would be read as a path below the old address
+	target = f"/{route}"
+	existing = [row for row in settings.route_redirects if row.source == post["wordpress_slug"]]
+	if existing:
+		if existing[0].target == target:
+			return
+		existing[0].target = target
+	else:
+		settings.append(
+			"route_redirects",
+			{"source": post["wordpress_slug"], "target": target, "redirect_http_status": 301},
+		)
 	settings.save(ignore_permissions=True)
