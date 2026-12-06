@@ -58,7 +58,7 @@ test('one map moves between the zone map and two zone forms, and a repeated sear
 
   await go(page, 'List', 'Route Zone', 'Map')
   expect(await expectMapIn(page, '[data-testid="zone-map"]')).toBe(first)
-  await expect(page.getByTestId('zone-map').locator('[data-measure-label]').filter({ hasText: 'E2E map zone B · Thursday' })).toHaveCount(1)
+  await expect(page.getByTestId('zone-map').locator('[data-measure-label]').filter({ hasText: 'E2E map zone B' })).toHaveCount(1)
   expect(errors).toEqual([])
 })
 

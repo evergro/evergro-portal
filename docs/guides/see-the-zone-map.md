@@ -13,7 +13,7 @@ To find it: Desk (`/app`) > **Route Zone** (`/app/route-zone`) > the view switch
 ## 2. Read the map
 
 1. Open the view. It zooms out to show every zone and dot.
-2. Read the zones: each is a white area labelled "{zone} · {weekday}". An inactive zone is fainter.
+2. Read the zones: each is a white area with its name and a short weekday badge, such as "Tue". An inactive zone is fainter.
 3. Read the dots. The legend under the map counts each colour.
 
 | Dot | Meaning |
@@ -25,6 +25,13 @@ To find it: Desk (`/app`) > **Route Zone** (`/app/route-zone`) > the view switch
 <picture>
   <source srcset="../images/guides/zone-map-desk-dark.webp" media="(prefers-color-scheme: dark)">
   <img src="../images/guides/zone-map-desk-light.webp" alt="The Route Zone Map in Desk with demo data: a search box, a satellite map with place names showing two zones, Demo Tuesday zone and Demo Thursday zone, dark green, red and yellow dots, and a legend that counts In a zone, No zone and Waiting">
+</picture>
+
+A zone's name sits at the top edge of the zone and moves to a free spot so it never covers a dot. It is drawn under the dots. A zone too small for its name at the current zoom shows the name just above or below it. Zoom in to see it inside.
+
+<picture>
+  <source srcset="../images/guides/zone-map-names-desk-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="../images/guides/zone-map-names-desk-light.webp" alt="The Route Zone Map zoomed in on Demo Tuesday zone: its name and a Tue badge sit along the top edge of the zone, and the dark green dots in the middle of the zone are clear of it">
 </picture>
 
 ## 3. Find something

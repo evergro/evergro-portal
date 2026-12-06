@@ -1,7 +1,7 @@
 import { capZoom, createDot, createLabelClass, showPlaceOnMap, type DotKind } from "./overlays";
 import { OUTLINE_INK } from "./palette";
 import { borrowMap } from "./sharedMap";
-import { getCentre, type LatLngLiteral } from "./shapes";
+import type { LatLngLiteral } from "./shapes";
 
 // The map of every zone and property (spec 051), the Map view of Route Zone in Desk. It only shows: nothing is drawn or saved.
 // The shapes of the data are what portal.api.portal.get_zone_map returns.
@@ -38,6 +38,7 @@ export class ZoneOverview {
   private map: any;
   private overlays: any[] = [];
   private listeners: any[] = [];
+  private dotPositions: LatLngLiteral[] = [];
   // True once another screen has taken the page's map
   isReleased = false;
   private Label: any;
@@ -91,6 +92,7 @@ export class ZoneOverview {
   private clear() {
     this.overlays.forEach((overlay) => overlay.setMap(null));
     this.overlays = [];
+    this.dotPositions = [];
   }
 
   private addZone(zone: ZoneMapZone) {
@@ -98,12 +100,16 @@ export class ZoneOverview {
     const polygon = new this.maps.Polygon({ map: this.map, paths: [zone.boundary], zIndex: 0, strokeColor: OUTLINE_INK.stroke, strokeOpacity: opacity, strokeWeight: 2, fillColor: OUTLINE_INK.fill, fillOpacity: OUTLINE_INK.fillOpacity * opacity });
     polygon.addListener("click", () => this.onPick({ kind: "zone", item: zone }));
     const note = new this.Label(this.map);
-    note.showNote(getCentre(zone.boundary), `${zone.name} · ${zone.weekday}`);
+    note.showNote({ path: zone.boundary, text: zone.name, badge: zone.weekday, getDots: () => this.dotPositions });
+    polygon.addListener("mouseover", () => note.setHovered(true));
+    polygon.addListener("mouseout", () => note.setHovered(false));
     this.overlays.push(polygon, note);
   }
 
   private addDot(pick: MapPick & { item: LatLngLiteral }, kind: DotKind) {
-    const dot = createDot(this.maps, this.map, { lat: pick.item.lat, lng: pick.item.lng }, kind, true);
+    const position = { lat: pick.item.lat, lng: pick.item.lng };
+    this.dotPositions.push(position);
+    const dot = createDot(this.maps, this.map, position, kind, true);
     dot.addListener("click", () => this.onPick(pick));
     this.overlays.push(dot);
   }

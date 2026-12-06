@@ -20,12 +20,12 @@ test('The zone map has a search that moves it, and the neighbouring zone shows f
   const map = page.locator('[data-fieldname="boundary_map"]')
   await map.locator('.pm-map-box').scrollIntoViewIfNeeded({ timeout: 30_000 })
   await expect(map.locator('.pm-map').getByText('Report a map error')).toBeVisible({ timeout: 30_000 })
-  const neighbour = map.locator('[data-measure-label]').filter({ hasText: 'E2E map zone B · Thursday' })
+  const neighbour = map.locator('[data-measure-label]').filter({ hasText: 'E2E map zone B' })
   await expect(neighbour).toHaveCount(1)
   await map.locator('.pm-map').scrollIntoViewIfNeeded()
   await expect(neighbour).toBeInViewport()
   // Its own zone is the shape being edited, not an outline
-  await expect(map.locator('[data-measure-label]').filter({ hasText: 'E2E map zone A ·' })).toHaveCount(0)
+  await expect(map.locator('[data-measure-label]').filter({ hasText: 'E2E map zone A' })).toHaveCount(0)
 
   const search = map.getByRole('searchbox', { name: 'Search for a suburb or place' })
   await expect(search).toBeVisible()
