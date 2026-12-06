@@ -39,6 +39,9 @@ test('a guest leaves their details before the price, then starts the plan with o
   await expect(page.getByRole('alert')).toContainText('4 digit')
   await page.getByTestId('offer-postal-code').fill('2196')
   await page.getByTestId('offer-address-next').click()
+  // Two questions: address, two answers, drawing and details are five steps, and the bar moves one each (spec 052)
+  const bar = page.getByTestId('journey-progress')
+  await expect(bar).toHaveAttribute('aria-valuenow', '33')
   await page.getByTestId('offer-answer-goal-green').click()
   await page.getByTestId('offer-answer-dog-yes').click()
   await expect(page).toHaveURL(/\/offer\/e2e-offer\/measure/)
@@ -64,6 +67,7 @@ test('a guest leaves their details before the price, then starts the plan with o
   await expect(page).toHaveURL(/\/offer\/e2e-offer\/plan/)
   await expect(page.getByTestId('offer-working-out')).toBeVisible()
   await expect(page.getByTestId('offer-plan')).toBeVisible()
+  await expect(page.getByTestId('journey-progress')).toHaveCount(0)
   await expect(page.getByTestId('offer-package-PKG-PREMIUM')).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByTestId('offer-package-PKG-ESSENTIAL').getByTestId('offer-package-price')).toContainText('R1')
   await expect(page.getByTestId('offer-addon-SRV-POOP-SCOOP-ADDON')).toHaveAttribute('aria-checked', 'true')
@@ -159,6 +163,8 @@ test('the conversation leads to Standard for drawn beds, and the visitor can pic
 
 test('a visitor who is fine with a little growth can choose every week on the plan', async ({ page }) => {
   await page.goto('/offer/e2e-conversation/address')
+  // The address page saves the campaign's question count when it loads; wait, so it cannot overwrite what we put in
+  await page.waitForLoadState('networkidle')
   await page.evaluate((shapes) => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'e2e-conversation', street: '1 Oak Road', suburb: 'Rosebank', city: 'Johannesburg', postalCode: '2196', answers: { look: 'relaxed' }, shapes, pin: { lat: -26.205, lng: 28.005 }, details: { name: 'E2E Guest', phone: '082 555 0177', email: 'e2e@example.com' }, consent: true })), [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }])
   await page.goto('/offer/e2e-conversation/plan')
   await expect(page.getByTestId('offer-plan')).toContainText('fortnightly plan')

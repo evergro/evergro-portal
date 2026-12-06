@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
+import { useOfferFlow } from "@/data/useOfferFlow";
 import { useAcknowledge } from "./feedback";
 import type { FoundAddress } from "@/services/measure/address";
 import StepAside from "./components/StepAside.vue";
 import StepShell from "./components/StepShell.vue";
 import StreetAddressInput from "./components/StreetAddressInput.vue";
 import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
+import { useQuestionCount } from "./useQuestionCount";
 
 const router = useRouter();
 const { state } = usePromoFlow();
+useQuestionCount(useOfferFlow(String(useRoute().params.campaign)));
 const error = ref("");
 const { isAcknowledged, acknowledge } = useAcknowledge();
 const input = "mt-1.5 h-12 w-full rounded-2xl border border-white/15 bg-white/10 px-4 text-base text-white placeholder:text-white/40 focus:border-accent focus:outline-none";
@@ -42,7 +45,7 @@ function next() {
 </script>
 
 <template>
-  <StepShell :progress="getJourneyProgress('address')" :back-to="offerStep()">
+  <StepShell :progress="getJourneyProgress('address', state.questionCount)" :back-to="offerStep()">
     <form id="address-form" class="flex flex-col gap-4" novalidate @submit.prevent="next">
       <div>
         <h1 class="text-[clamp(1.5rem,4.2dvh,2rem)] leading-[1.1] font-black tracking-tight">Where is your lawn?</h1>

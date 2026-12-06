@@ -76,3 +76,5 @@ None.
 ## Progress
 
 - 2026-12-05: Spec written from the owner's requests of 2026-12-05.
+
+- 2026-12-06: Phase 1 built. The bar crawled and miscounted because it split the journey into seven equal stages, three of them after the price, and squeezed every question into one stage: eight questions moved it about 2% each and the details showed half full. It now counts the screens before the price (a campaign with no questions still has the one screen that says so), and the number of questions is kept in the flow state (`questionCount`) by the steps that load the campaign. Assumed: the working-out screen and an **Edit** of the details from Start your plan are after the price, so they have no bar. Browser tests that put their own state into the address page now wait for it to settle first, as that page now saves the question count.

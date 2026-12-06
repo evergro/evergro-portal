@@ -8,6 +8,8 @@ interface PromoState {
   city: string
   postalCode: string
   answers: Record<string, string>
+  // How many questions this campaign asks, for the progress bar; null until they have loaded (spec 052)
+  questionCount: number | null
   shapes: MeasureShape[]
   pin: { lat: number; lng: number } | null
   packageId: string
@@ -41,6 +43,7 @@ const blank = (): PromoState => ({
   city: "",
   postalCode: "",
   answers: {},
+  questionCount: null,
   shapes: [],
   pin: null,
   packageId: "",
@@ -86,12 +89,17 @@ export function usePromoFlow() {
   return { state, reset }
 }
 
-// One progress bar for the whole journey from the address on. A stage plus how far through it (0 to 1) gives a position
-// between 0 and 1, so the bar keeps moving smoothly from step to step and inside the list of questions.
-// The details come before the price for everyone (spec 048 Decision 4)
-const STAGES = ["address", "questions", "measure", "details", "plan", "start", "done"] as const
-export type Stage = (typeof STAGES)[number]
-export const getJourneyProgress = (stage: Stage, fraction = 0): number => (STAGES.indexOf(stage) + fraction) / (STAGES.length - 1)
+// The progress bar counts only the steps before the price (spec 052): the address, each of the campaign's questions
+// (the one screen that says so when it has none), the drawing and the details. Every step is the same length, and the
+// last one is nearly full. The price page and what follows have no bar.
+export type JourneyStep = "address" | "questions" | "measure" | "details"
+export function getJourneyProgress(step: JourneyStep, questionCount: number | null, questionsDone = 0): number {
+  // Until the campaign's questions have loaded there is nothing true to show
+  if (questionCount == null) return 0
+  const screens = Math.max(questionCount, 1)
+  const position = { address: 0, questions: 1 + questionsDone, measure: screens + 1, details: screens + 2 }[step]
+  return (position + 1) / (screens + 4)
+}
 
 // The details step is done: the plan and Start your plan send a visitor without them back to it
 export const hasContactDetails = (value: Pick<PromoState, "details" | "consent">): boolean =>

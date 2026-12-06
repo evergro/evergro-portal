@@ -3,12 +3,12 @@ import AppIcon from "@/components/AppIcon.vue";
 import { offerStep } from "../usePromoFlow";
 import JourneyProgress from "./JourneyProgress.vue";
 
-// The one shell of every step from the address on: a header with Back, the journey's progress bar and Close; a content
+// The one shell of every step from the address on: a header with Back, the progress bar of the steps before the price, and Close; a content
 // area that scrolls only inside itself when a step really is long; and one footer for the step's main button.
 // The page itself never scrolls (spec 025, round 4).
 // `isStory`: on a phone the step reads as the next page of the offer's story (spec 049 Decision 16): its picture full-bleed
 // behind a dark gradient, the content at the bottom. From md up nothing changes.
-defineProps<{ progress: number; backTo?: string; hasNoClose?: boolean; isWide?: boolean; isStory?: boolean; storyImage?: string | null }>();
+defineProps<{ progress?: number; backTo?: string; hasNoClose?: boolean; isWide?: boolean; isStory?: boolean; storyImage?: string | null }>();
 </script>
 
 <template>
@@ -21,7 +21,8 @@ defineProps<{ progress: number; backTo?: string; hasNoClose?: boolean; isWide?: 
       <div class="mx-auto flex h-14 w-full max-w-5xl items-center gap-3 px-4 md:px-8">
         <router-link v-if="backTo" :to="backTo" class="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/15" aria-label="Back"><AppIcon name="back" :size="20" /></router-link>
         <slot name="back" />
-        <JourneyProgress :progress="progress" class="flex-1" />
+        <JourneyProgress v-if="progress !== undefined" :progress="progress" class="flex-1" />
+        <span v-else class="flex-1" />
         <slot name="actions" />
         <router-link v-if="!hasNoClose" :to="offerStep()" class="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/15" aria-label="Close"><AppIcon name="close" :size="20" /></router-link>
       </div>

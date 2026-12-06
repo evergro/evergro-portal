@@ -7,18 +7,20 @@ import StepAside from "./components/StepAside.vue";
 import StepShell from "./components/StepShell.vue";
 import { ACKNOWLEDGE_MS, REPLY_MS } from "./feedback";
 import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
+import { useQuestionCount } from "./useQuestionCount";
 
 // The campaign's own questions, one at a time, like a chat (spec 025). What each answer does is decided on the server.
 const router = useRouter();
 const { state } = usePromoFlow();
 const campaign = String(useRoute().params.campaign);
 const flow = useOfferFlow(campaign);
+useQuestionCount(flow);
 const questions = computed(() => flow.data?.questions ?? []);
 const index = ref(0);
 const question = computed(() => questions.value[index.value]);
 const picked = computed(() => question.value?.answers.find((answer) => answer.key === state.answers[question.value.key]));
 // An answer counts as a step of the journey the moment it is given, so the one bar moves with every tap
-const progress = computed(() => getJourneyProgress("questions", questions.value.length ? (index.value + (picked.value ? 1 : 0)) / questions.value.length : 0));
+const progress = computed(() => getJourneyProgress("questions", state.questionCount, index.value + (picked.value ? 1 : 0)));
 // The picture beside the question on a desktop, and full-bleed behind it on a phone (spec 049 Decision 16): the
 // question's own or its default by key, from the server; else the promises. Never the hero (spec 048 Decision 10)
 const image = computed(() => question.value?.image ?? null);

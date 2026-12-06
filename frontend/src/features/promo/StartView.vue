@@ -10,7 +10,7 @@ import StepShell from "./components/StepShell.vue";
 import StepSpinner from "./components/StepSpinner.vue";
 import { ACKNOWLEDGE_MS, useAcknowledge, wait } from "./feedback";
 import { getStartError } from "./signUp";
-import { getJourneyProgress, getOfferRequest, hasContactDetails, offerStep, usePromoFlow } from "./usePromoFlow";
+import { getOfferRequest, hasContactDetails, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // Start your plan (spec 048 Decision 5): the details the visitor already gave, as a summary with Edit, then only what
 // is left: a password, the first visit day, how to pay and the terms. One call makes the account and the subscription
@@ -85,7 +85,7 @@ async function send() {
 </script>
 
 <template>
-  <StepShell :progress="getJourneyProgress('start')" :back-to="offerStep('plan')">
+  <StepShell :back-to="offerStep('plan')">
     <form id="start-form" class="flex flex-col" novalidate data-testid="offer-start" @submit.prevent="send">
       <h1 class="text-[clamp(1.5rem,4.2dvh,2rem)] leading-[1.1] font-black tracking-tight">{{ isSignUp ? "Start your plan" : "Ask for your quote" }}</h1>
       <section class="mt-4 rounded-2xl bg-white/8 p-4 text-sm text-white/85" data-testid="offer-details-summary" aria-label="Your details">

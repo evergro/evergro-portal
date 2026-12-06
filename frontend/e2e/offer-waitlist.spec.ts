@@ -79,6 +79,8 @@ test('a pin inside a zone gets the same details form, the same working-out momen
 // Spec 048 Decision 12: the how-to card at the top of the map closes, stays closed for the visit and comes back on ?
 test('the map help closes, stays closed and comes back', async ({ page }) => {
   await page.goto('/offer/e2e-offer/address')
+  // The address page saves the campaign's question count when it loads; wait, so it cannot overwrite what we put in
+  await page.waitForLoadState('networkidle')
   await page.evaluate(() => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'e2e-offer', street: '12 Acacia Road', suburb: 'Rosebank', city: 'Johannesburg', postalCode: '2196', pin: { lat: -26.205, lng: 28.005 } })))
   await page.goto('/offer/e2e-offer/measure')
   const help = page.getByTestId('measure-help')

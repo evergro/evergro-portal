@@ -13,11 +13,12 @@ const isOpen = computed(() => props.quote.status === "open");
 const suffix = (line: SharedQuoteLine) => (line.frequency === "monthly" ? "a month" : "once off");
 const toggle = (id: string) => (added.value = added.value.includes(id) ? added.value.filter((other) => other !== id) : [...added.value, id]);
 const heading = "text-xs font-extrabold uppercase tracking-[0.14em] text-primary/55";
-const trust = [
+// Only a monthly plan has a notice period; a once-off job has nothing to cancel (spec 052)
+const trust = computed(() => [
   { icon: "shield", text: "Fully insured" },
   { icon: "eye", text: "Photos after every visit" },
-  { icon: "clock", text: "4 weeks' notice to cancel" },
-];
+  ...(props.quote.kind === "plan" ? [{ icon: "clock", text: "4 weeks' notice to cancel" }] : []),
+]);
 </script>
 
 <template>
@@ -51,7 +52,7 @@ const trust = [
       </ul>
     </section>
 
-    <ul class="grid gap-3 md:grid-cols-3">
+    <ul class="grid gap-3" :class="trust.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'" data-testid="quote-trust">
       <li v-for="item in trust" :key="item.text" class="flex items-center gap-3 rounded-2xl bg-primary-soft p-3">
         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-primary"><AppIcon :name="item.icon" :size="19" /></span>
         <span class="text-sm font-extrabold text-primary">{{ item.text }}</span>

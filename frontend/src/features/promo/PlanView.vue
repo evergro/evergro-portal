@@ -9,7 +9,7 @@ import WorkingOut from "./components/WorkingOut.vue";
 import { useAcknowledge, withMinimumTime, WORKING_OUT_MS } from "./feedback";
 import type { OfferAddOn } from "@/types";
 import { getAddOnPriceText, getPlanFeatures, getStartingAddOns, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isAddOnChoosable, isDealLost, PHONE_HEADING_ORDER } from "./plan";
-import { getJourneyProgress, hasContactDetails, offerStep, usePromoFlow } from "./usePromoFlow";
+import { hasContactDetails, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // The packages priced on the server from what the visitor drew, and the one we recommend with their reasons (specs 025, 026)
 const router = useRouter();
@@ -84,7 +84,7 @@ function next() {
 </script>
 
 <template>
-  <StepShell is-wide :progress="getJourneyProgress('plan', isReady ? 0 : -0.5)" :back-to="offerStep('details')">
+  <StepShell is-wide :back-to="offerStep('details')">
     <p v-if="failure" role="alert" class="pt-8 text-lg font-bold text-accent" data-testid="offer-plan-error">{{ failure }}</p>
     <div v-else-if="!quote || !isReady" class="mx-auto w-full max-w-md pt-[12dvh] md:mx-0" data-testid="offer-plan-loading"><WorkingOut /></div>
 

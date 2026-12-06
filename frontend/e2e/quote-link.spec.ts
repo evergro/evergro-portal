@@ -29,6 +29,8 @@ test('a guest adds an extra, sees Pre-pay and accepts to the checkout', async ({
   const { link } = seed()
   await page.goto(link)
   await expect(page.getByTestId('quote-total-mobile')).toHaveText(/^R6\s000,00$/)
+  // A once-off job has no notice period (spec 052)
+  await expect(page.getByTestId('quote-trust')).not.toContainText('notice')
   await page.locator('[data-testid^=quote-optional-]').first().click()
   await expect(page.getByTestId('quote-total-mobile')).toHaveText(/^R6\s200,00$/)
   await page.getByTestId('quote-accept-open-mobile').click()
