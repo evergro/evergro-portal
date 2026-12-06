@@ -15,9 +15,12 @@ export function getTotals(quote: Pick<SharedQuote, "lines">, added: string[]) {
   return { chosen, monthly, once, total: sum(chosen) };
 }
 
-// Once the person has accepted, the quote in hand is old: the page may leave for the checkout and come back with Back
-export const getShownQuote = <T extends Pick<SharedQuote, "status">>(quote: T, result: QuoteAcceptance | null): T =>
-  result ? { ...quote, status: "accepted" } : quote;
+// Once the person has accepted, the quote in hand is old: the page may leave for the checkout and come back with Back.
+// Only the extras they added stay, as part of the quote (spec 052)
+export function getShownQuote<T extends Pick<SharedQuote, "status" | "lines">>(quote: T, result: QuoteAcceptance | null, added: string[] = []): T {
+  if (!result) return quote;
+  return { ...quote, status: "accepted", lines: getChosenLines(quote, added).map((line) => ({ ...line, isOptional: false })) };
+}
 
 type Terms = Pick<SharedQuote, "kind" | "depositPercent" | "prepayPercent" | "prepayMinimum">;
 

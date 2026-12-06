@@ -26,7 +26,7 @@ const added = ref<string[]>([]);
 const sheet = ref<"" | "pay" | "decline">("");
 const error = ref("");
 const result = ref<QuoteAcceptance | null>(null);
-const shown = computed(() => (quote.data ? getShownQuote(quote.data, result.value) : null));
+const shown = computed(() => (quote.data ? getShownQuote(quote.data, result.value, added.value) : null));
 const totals = computed(() => (shown.value ? getTotals(shown.value, added.value) : null));
 const busy = computed(() => accept.resource.loading || pay.resource.loading || decline.resource.loading || reopen.resource.loading);
 watch(sheet, () => (error.value = ""));

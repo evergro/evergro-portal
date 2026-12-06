@@ -53,6 +53,8 @@ test('a guest adds an extra, sees Pre-pay and accepts to the checkout', async ({
 async function expectAccepted(page: Page) {
   await expect(page.getByTestId('quote-accepted')).toBeVisible()
   await expect(page.getByTestId('quote-accepted-badge')).toBeVisible()
+  // Extras that were not added are gone once it is answered (spec 052)
+  await expect(page.getByTestId('quote-lines')).not.toContainText('Often bought together')
   for (const id of ['quote-accept-open', 'quote-accept-open-mobile', 'quote-decline-open', 'quote-decline-open-mobile']) await expect(page.getByTestId(id)).toHaveCount(0)
 }
 

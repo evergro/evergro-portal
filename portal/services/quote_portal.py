@@ -71,6 +71,8 @@ def get_open_quote_card(customer: str) -> dict | None:
 			"party_name": customer,
 			"docstatus": 1,
 			"status": "Open",
+			# An accepted monthly quote stays Open and carries its Subscription (spec 052)
+			"custom_subscription": ["is", "not set"],
 			"valid_till": [">=", nowdate()],
 		},
 		fields=["name", "valid_till"],

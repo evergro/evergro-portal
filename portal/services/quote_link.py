@@ -74,6 +74,7 @@ def serialize_quote(quotation) -> dict:
 	status = get_status(quotation)
 	is_plan = any(offer_subscription.is_package(row.item_code) for row in quotation.items)
 	balance = prepay_balance.get_balance(quotation.name) if status == "accepted" else None
+	lines = get_shown_lines(quotation, status, is_plan)
 	return {
 		"name": quotation.name,
 		"date": str(quotation.transaction_date),
@@ -82,8 +83,8 @@ def serialize_quote(quotation) -> dict:
 		"acceptName": get_contact_name(quotation),
 		"property": get_property_line(quotation.shipping_address_name),
 		"kind": "plan" if is_plan else "once",
-		"lines": [serialize_line(row, is_plan) for row in quotation.items],
-		"total": flt(sum(row.amount for row in quotation.items if not row.get("custom_is_optional")), 2),
+		"lines": lines,
+		"total": flt(sum(line["amount"] for line in lines if not line["isOptional"]), 2),
 		"currency": quotation.currency,
 		"terms": offers.get_terms(quotation.terms),
 		"termsVersion": offers.get_terms_version(quotation.terms),
@@ -97,6 +98,55 @@ def serialize_quote(quotation) -> dict:
 		"pdfUrl": None if balance is not None and is_expired(quotation) else get_pdf_url(quotation),
 		**quote_pricing.get_payment_terms(),
 	}
+
+
+def get_shown_lines(quotation, status: str, is_plan: bool) -> list[dict]:
+	"""An open quote offers every extra. After that only the extras that were added show, as part of the quote
+	(spec 052)."""
+	if status == "open":
+		return [serialize_line(row, is_plan) for row in quotation.items]
+	added = get_added_rows(quotation) if status == "accepted" else set()
+	return [
+		{**serialize_line(row, is_plan), "isOptional": False}
+		for row in quotation.items
+		if not row.get("custom_is_optional") or row.name in added
+	]
+
+
+def get_added_rows(quotation) -> set[str]:
+	"""The quote rows that were taken: those on its Sales Order, and for a monthly plan those its Subscription bills
+	or its once-off order delivers on the first visit day."""
+	rows = set(
+		frappe.get_all(
+			"Sales Order Item",
+			filters={"prevdoc_docname": quotation.name, "docstatus": 1},
+			pluck="quotation_item",
+		)
+	)
+	if quotation.get("custom_subscription"):
+		items = get_subscribed_items(quotation)
+		rows |= {row.name for row in quotation.items if row.item_code in items}
+	return rows
+
+
+def get_subscribed_items(quotation) -> set[str]:
+	subscription = frappe.get_doc("Subscription", quotation.custom_subscription)
+	plans = [row.plan for row in subscription.plans]
+	items = set(frappe.get_all("Subscription Plan", filters={"name": ["in", plans or [""]]}, pluck="item"))
+	orders = frappe.get_all(
+		"Sales Order",
+		filters={
+			"customer": subscription.party,
+			"shipping_address_name": subscription.custom_service_address,
+			"delivery_date": subscription.start_date,
+			"docstatus": 1,
+		},
+		pluck="name",
+	)
+	once_off = frappe.get_all(
+		"Sales Order Item", filters={"parent": ["in", orders or [""]]}, pluck="item_code"
+	)
+	return items | set(once_off)
 
 
 def get_contact_name(quotation) -> str:
