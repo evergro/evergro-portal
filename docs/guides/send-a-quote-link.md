@@ -22,7 +22,9 @@ Founder approval is switched off for now. To switch it on again: set **Evergro P
 
 ## 4. What the customer gets
 
-On submit the quote gets its link, valid until the quote's **Valid Till** date. The follow-up emails on days 1, 3 and 7 carry it (see [Follow up open quotes](follow-up-open-quotes.md)). To send it yourself, it is `/quote/<quote number>?key=<key>`: Desk > **Document Share Key**, filter **Reference Document Name** = the quote, gives the key. A wrong, cut-off or expired link shows "This link is not valid" and nothing of the quote.
+On submit the quote gets its link, valid until the quote's **Valid Till** date. The follow-up emails on days 1, 3 and 7 carry it (see [Follow up open quotes](follow-up-open-quotes.md)). To send the link yourself, open the submitted quote in Desk and choose **Evergro** > **Copy quote link**, then paste it into your message. You need a sales role (Sales User, Sales Manager or System Manager) and read access to the quote; a draft or cancelled quote has no button. After **Valid Till** the copied link no longer opens. A wrong, cut-off or expired link shows "This link is not valid" and nothing of the quote.
+
+<img src="../images/guides/quote-copy-link-desk-light.webp" alt="A submitted quotation in Desk with the Evergro button group open, showing Copy quote link">
 
 <img src="../images/guides/quote-link-phone-light.webp" alt="The quote page on a phone: a green block with the quote number, valid until date and Hi E2E Quote Customer, your quote is ready, then what is included, an extra with an Add button, and a bottom bar with the total, Accept and Not for me">
 

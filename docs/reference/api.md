@@ -209,7 +209,7 @@ Starts the chosen package on one of the customer's verified properties with no r
 
 ### Desk methods for staff (spec 028)
 
-In `portal.api.staff`, for Sales User, Sales Manager and System Manager; each also checks the record's own permission. `get_property_prices(address, frequency)` (GET), `make_customer_from_lead(address)` (POST), `make_quotation(address, package, frequency, add_ons)` (POST, returns the Draft Quotation), `get_start_dates(quotation)` (GET) and `start_subscription(quotation, start_date)` (POST, also needs Subscription create, returns `{subscription, onceOff}`). See [Quote from a verified property](../guides/quote-from-a-verified-property.md).
+In `portal.api.staff`, for Sales User, Sales Manager and System Manager; each also checks the record's own permission. `get_property_prices(address, frequency)` (GET), `make_customer_from_lead(address)` (POST), `make_quotation(address, package, frequency, add_ons)` (POST, returns the Draft Quotation), `get_start_dates(quotation)` (GET) `start_subscription(quotation, start_date)` (POST, also needs Subscription create, returns `{subscription, onceOff}`) and `get_quote_link(quotation)` (POST, returns the customer's `/quote/<name>?key=` link of a submitted quote; a draft or cancelled quote is refused). See [Quote from a verified property](../guides/quote-from-a-verified-property.md).
 
 ### get_map_config
 

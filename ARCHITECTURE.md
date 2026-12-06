@@ -298,6 +298,7 @@ portal/
 │   │       ├── property-start-plan-phone-light.webp
 │   │       ├── quotation-start-subscription-desk-light.webp
 │   │       ├── quote-accept-phone-light.webp
+│   │       ├── quote-copy-link-desk-light.webp
 │   │       ├── quote-decline-phone-light.webp
 │   │       ├── quote-follow-up-notifications-desk-light.webp
 │   │       ├── quote-follow-up-todo-desk-light.webp
