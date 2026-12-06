@@ -10,6 +10,7 @@ frappe.ui.form.on("Service Visit", {
 		frm.refresh_fields(TIME_FIELDS);
 	},
 	refresh(frm) {
+		add_reschedule_button(frm);
 		if (frm.doc.customer_request !== "Reschedule requested" || frm.doc.status !== "Upcoming") return;
 		if (!frm.perm[0]?.write) return;
 		const date = frappe.datetime.str_to_user(frm.doc.requested_date);
@@ -42,5 +43,28 @@ function decline(frm) {
 				}),
 		__("Decline reschedule"),
 		__("Decline"),
+	);
+}
+
+function add_reschedule_button(frm) {
+	if (frm.is_new() || frm.doc.status !== "Upcoming" || !frm.perm[0]?.write) return;
+	frm.add_custom_button(__("Reschedule"), () => reschedule(frm));
+}
+
+function reschedule(frm) {
+	frappe.prompt(
+		[
+			{ fieldname: "date", fieldtype: "Date", label: __("New date"), reqd: 1, default: frappe.datetime.add_days(frappe.datetime.get_today(), 1) },
+			{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason, shown to the customer"), reqd: 1 },
+		],
+		({ date, reason }) =>
+			frappe
+				.call({ method: `${STAFF_API}.reschedule_visit`, args: { visit: frm.doc.name, date, reason }, freeze: true })
+				.then(({ message }) => {
+					frappe.show_alert({ message: __("Moved. New visit {0}.", [message]), indicator: "green" });
+					frm.reload_doc();
+				}),
+		__("Reschedule"),
+		__("Move visit"),
 	);
 }

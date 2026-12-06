@@ -57,7 +57,7 @@ class VisitBudget:
 	def is_snapshot_stale(self) -> bool:
 		# Revenue and rate are copied once, so a later price or rate change does not rewrite past visits
 		visit = self.visit
-		if visit.is_new() or not visit.target_rate:
+		if not visit.target_rate or (visit.is_new() and not visit.flags.keeps_budget):
 			return True
 		return visit.has_value_changed("subscription") or visit.has_value_changed("service")
 

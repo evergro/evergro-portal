@@ -79,3 +79,10 @@ def accept_reschedule(visit: str) -> str:
 @frappe.whitelist(methods=["POST"])
 def decline_reschedule(visit: str, reason: str) -> None:
 	visit_changes.decline(visit, reason)
+
+
+@frappe.whitelist(methods=["POST"])
+def reschedule_visit(visit: str, date: str, reason: str) -> str:
+	"""Marks the visit Rescheduled and makes an identical one on the date (spec 056). Returns the new visit."""
+	property_quotation.assert_staff()
+	return visit_changes.reschedule(visit, visit_changes.parse_date(date), reason)

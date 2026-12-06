@@ -97,7 +97,9 @@
    "in_list_view": 1,
    "label": "Scheduled date",
    "reqd": 1,
-   "search_index": 1
+   "search_index": 1,
+   "read_only_depends_on": "eval:!doc.__islocal",
+   "description": "Fixed once saved. Use Reschedule to move the visit to another day."
   },
   {
    "fieldname": "window_start",

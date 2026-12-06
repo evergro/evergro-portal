@@ -26,6 +26,7 @@ class ServiceVisit(Document):
 			self.set(fieldname, None)
 
 	def validate(self):
+		self.validate_date_is_fixed()
 		self.close_request_when_not_upcoming()
 		self.validate_reason()
 		self.validate_rescheduled_to()
@@ -43,6 +44,14 @@ class ServiceVisit(Document):
 		# A visit removed by staff or by a zone change is the "cancelled" case (spec 045 Decision 11)
 		if self.customer_request == visit_changes.REQUESTED:
 			visit_changes.close_request(self, "Cancelled")
+
+	def validate_date_is_fixed(self):
+		if not self.is_new() and self.has_value_changed("scheduled_date"):
+			frappe.throw(
+				_(
+					"A visit's date cannot change. Use Reschedule: the visit is marked Rescheduled and a new one is made."
+				)
+			)
 
 	def close_request_when_not_upcoming(self):
 		"""A request to move a visit is open only while the visit is Upcoming (spec 045 Decision 11). Staff skipping,
