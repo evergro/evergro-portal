@@ -136,6 +136,10 @@ test('the conversation leads to Standard for drawn beds, and the visitor can pic
   await expect(standard.getByTestId('offer-reasons')).toContainText('always sharp, so we come every week')
   await expect(standard.getByTestId('offer-package-measured')).toContainText('garden beds 80 m²')
   await expect(page.getByTestId('offer-plan')).toContainText('No VAT is added')
+  // The summary: the chosen package, the add-ons, the month's total and the once-off apart (spec 052)
+  await expect(page.getByTestId('offer-summary')).toContainText('Standard, every week')
+  await expect(page.getByTestId('offer-plan-total')).toContainText(/Each month\s*R[\d\s,]+/)
+  await expect(page.getByTestId('offer-plan-once-off')).toContainText(/R[\d\s]+/)
   // The card: the monthly price, then what it adds to the package before it, no per-visit price (spec 045)
   await expect(standard.getByTestId('offer-package-features')).toContainText('Everything in Essential, plus:')
   await expect(standard.getByTestId('offer-package-features')).toContainText('Garden bed turning and weeding')
@@ -173,3 +177,24 @@ test('a visitor who is fine with a little growth can choose every week on the pl
   await expect(page.getByTestId('offer-upsell-weekly')).toHaveCount(0)
   await expect(page.getByTestId('offer-package-PKG-ESSENTIAL').getByTestId('offer-package-price')).toContainText('/month')
 })
+
+// Spec 052: on a phone the total and Continue stay at the bottom; on a laptop the summary stays beside the packages
+for (const [width, height] of [[414, 896], [1280, 800]]) {
+  test(`the total and Continue stay in view at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/offer/e2e-conversation/address')
+    await page.waitForLoadState('networkidle')
+    await page.evaluate((shapes) => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'e2e-conversation', street: '1 Oak Road', suburb: 'Rosebank', city: 'Johannesburg', postalCode: '2196', answers: {}, shapes, pin: { lat: -26.205, lng: 28.005 }, details: { name: 'E2E Guest', phone: '082 555 0177', email: 'e2e@example.com' }, consent: true })), [{ type: 'grass', path: rectangle(-26.205, 28.005, 28, 25) }])
+    await page.goto('/offer/e2e-conversation/plan')
+    const next = page.getByTestId('offer-plan-next')
+    await expect(next).toBeVisible()
+    await page.getByTestId('offer-package-PKG-ESSENTIAL').scrollIntoViewIfNeeded()
+    await page.mouse.wheel(0, 500)
+    await expect(next).toBeInViewport({ ratio: 1 })
+    await expect(page.getByTestId('offer-plan-total')).toBeInViewport({ ratio: 1 })
+    const [button, card] = await Promise.all([next.boundingBox(), page.getByTestId('offer-package-PKG-ESSENTIAL').boundingBox()])
+    if (width > 800) expect(button!.x).toBeGreaterThan(card!.x + card!.width)
+    else expect(height - (button!.y + button!.height)).toBeLessThan(40)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+  })
+}
