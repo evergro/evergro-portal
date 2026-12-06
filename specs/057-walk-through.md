@@ -1,7 +1,7 @@
 # Walk-through with time passing: Gomolemo and a referred friend, March to November 2026
 
 Date: 2026-12-06
-Status: **In progress.** Part 1 (Phases 0 to 2): backup, wipe, the first journey. Part 2 (later, from the notes file) simulates the months. Built on spec 040.
+Status: **Dropped** (2026-12-06). The owner tested the system by hand and is happy with it. The wipe script was deleted by the owner's order: nothing is wiped, and no code in this repo deletes test data. The backup of `evergro.local` taken before the partial wipe is kept (see Progress).
 
 ## Problem
 
@@ -18,7 +18,7 @@ A clean dev site and one customer, Gomolemo (`GM2423HF`, login `gomolemomsayi@gm
 | 1 | Where | `evergro.local` only. Never production. Email stays muted, the scheduler stays off |
 | 2 | Paystack | Mocked: the browser's inline script is faked as in spec 040, and verify, charge and webhook are made by calling the same service functions in process with a fake Paystack answer. No real call |
 | 3 | Time | The scheduler is off. Time moves with `freezegun` around in-process calls of the scheduled job functions (`create_visits`, the billing job, the reminders) and the crew actions. Documents made while the clock is moved carry that date in their own date fields; `creation` stays real |
-| 4 | Test data | Everything clearly test data is deleted by a one-time script (`portal/tests/walkthrough/wipe.py`), which is allowed to delete visits and invoices on dev because the app never does. Kept: all masters, real-looking zones (Katlehong, Magagula Heights), Campaigns, and `NM0432GE` (Ncedo Mazibuko, not named in the request, not clearly test data) |
+| 4 | Test data | Everything clearly test data is deleted by a one-time script (`wipe.py`, deleted 2026-12-06), which is allowed to delete visits and invoices on dev because the app never does. Kept: all masters, real-looking zones (Katlehong, Magagula Heights), Campaigns, and `NM0432GE` (Ncedo Mazibuko, not named in the request, not clearly test data) |
 | 5 | Gomolemo | Recreated clean: a new Customer through the offer sign-up (the real path), a Website User with the Customer role, a saved test card from the R1 card check. All his notification switches on |
 | 6 | The friend | `ntandomazibuko@gmail.com` stays a prospect (a Lead and an Address from the offer, no Customer) until part 2 makes him sign up with Gomolemo's referral link |
 | 7 | Collection hour | The owner expects 05:00 on the service day. The code collects at noon (`COLLECTION_HOUR = 12`, `frappe_paystack` `utils/subscription.py`, cron `0 12 * * *` in its `hooks.py`). Reported, not changed |
@@ -31,7 +31,7 @@ None added. Every doctype the journey touches is read or written through the app
 
 ## Data
 
-Helper code only: `portal/tests/walkthrough/` (the wipe, the journey helpers). No field, no patch.
+Helper code only: none: the walk-through helpers were dropped. No field, no patch.
 
 ## Phases
 
@@ -73,3 +73,5 @@ Production, new features, design changes (owner's list).
 ## Progress
 
 - 2026-12-06: Spec written from spec 040 and the owner's request. Backup before anything was touched: `sites/evergro.local/private/backups/20261206_143757-evergro_local-database.sql.gz` (12.6 MiB), `...-files.tar` (12.0 MiB), `...-private-files.tar` (8.7 MiB), `...-site_config_backup.json`.
+
+- 2026-12-06: Dropped by the owner. `wipe.py` and its package were deleted from the repo. Do not recreate a wipe script.
