@@ -193,6 +193,9 @@ def get_head(context, contact: dict, social_links: list[str]) -> str:
 	path = frappe.local.request.path if getattr(frappe.local, "request", None) else "/"
 	title, description, url = get_title(context), get_description(context), get_canonical_url(context)
 	tags = [f'<meta name="description" content="{escape_html(description)}">']
+	if context.get("is_error_page"):
+		# An error page is not a page: no canonical (it would name whatever address asked first) and never indexed
+		return "".join([*tags, '<meta name="robots" content="noindex, nofollow">'])
 	if not is_indexable(path) or context.get("no_index"):
 		tags.append('<meta name="robots" content="noindex, nofollow">')
 	else:

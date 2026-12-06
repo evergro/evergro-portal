@@ -31,7 +31,7 @@ The **Support** menu in the header has the same **Call us** and **WhatsApp us** 
 ## 2. Email the offer
 
 1. Open **Email Template** **Evergro Campaign Offer** (`/app/email-template`) and click **Duplicate**. Name the copy after the campaign.
-2. In the copy change the subject, the pill text, the headline, the paragraph and the button link (`https://erp.landscapers.evergro.co.za/offer/<page address>`). Keep the layout: it is built to stay readable on phones and in dark mode.
+2. In the copy change the subject, the pill text, the headline, the paragraph and the button link (write it as `{{ frappe.utils.get_url('/offer/<page address>') }}`, so it follows the site's `host_name` and never names a host). Keep the layout: it is built to stay readable on phones and in dark mode.
 3. On the Campaign add a row under **Email Schedule** with the template and the day to send.
 4. Make an **Email Campaign** for a Lead, a Contact or an Email Group. ERPNext sends on the schedule.
 

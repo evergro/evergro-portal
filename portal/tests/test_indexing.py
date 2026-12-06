@@ -3,6 +3,7 @@
 import html as html_text
 import json
 import re
+from pathlib import Path
 from unittest.mock import patch
 
 import frappe
@@ -153,6 +154,20 @@ class TestSitemap(FrappeTestCase):
 		self.assertEqual(len(re.findall(r"<h1[ >]", html)), 1)
 		self.assertTrue(site_map.get_groups())
 
+	def test_the_sitemap_lists_the_standard_offer_once_and_never_the_bare_offer_address(self):
+		locations = re.findall(r"<loc>https?://[^/]+(/[^<]*)</loc>", crawlers.get_sitemap_xml())
+		self.assertEqual(locations.count("/offer/standard"), 1)
+		self.assertNotIn("/offer", locations)
+
+	def test_a_page_that_does_not_exist_is_a_friendly_404_that_links_to_the_offer(self):
+		frappe.set_user("Guest")
+		self.addCleanup(frappe.set_user, "Administrator")
+		status, html = render("no-such-page-at-all")
+		self.assertEqual(status, 404)
+		self.assertIn("/offer/standard", html)
+		self.assertIn("We cannot find that page", html)
+		self.assertIn("noindex", seo.add_robots_header(Response(404)).headers["X-Robots-Tag"])
+
 	def test_every_page_links_to_the_site_map_in_its_footer(self):
 		frappe.set_user("Guest")
 		self.addCleanup(frappe.set_user, "Administrator")
@@ -233,3 +248,59 @@ class TestOfferPage(FrappeTestCase):
 			frappe.local.request = Request(EnvironBuilder(path=path).get_environ())
 			headers = seo.add_robots_header(Response(200)).headers
 			self.assertEqual("X-Robots-Tag" in headers, expected, path)
+
+
+class TestLoginRedirectAndMissingPages(FrappeTestCase):
+	def setUp(self):
+		frappe.set_user("Guest")
+		self.addCleanup(frappe.set_user, "Administrator")
+
+	def test_the_guest_redirect_keeps_the_query_and_encodes_it(self):
+		from portal.www.portal.index import get_login_url
+
+		frappe.local.request = Request(
+			EnvironBuilder(
+				path="/portal/account/payments/checkout", query_string="invoice=ACC-SINV-1&first=1"
+			).get_environ()
+		)
+		url = get_login_url("/portal/account/payments/checkout")
+		self.assertEqual(
+			url,
+			"/login?redirect-to=%2Fportal%2Faccount%2Fpayments%2Fcheckout%3Finvoice%3DACC-SINV-1%26first%3D1",
+		)
+		frappe.local.request = Request(EnvironBuilder(path="/portal").get_environ())
+		self.assertEqual(get_login_url("/portal"), "/login?redirect-to=%2Fportal")
+
+	def test_the_login_page_only_follows_a_path_on_this_site(self):
+		source = (Path(frappe.get_app_path("portal", "www")) / "login.html").read_text()
+		self.assertIn(r"/^\/(?![\/\\])/.test(redirectTo)", source)
+
+	def test_tag_author_category_and_an_unknown_blog_category_are_404(self):
+		for path in ("tag/lawn", "author/admin", "category/lawn-care", "blog/no-such-category"):
+			status, html = render(path)
+			self.assertEqual(status, 404, path)
+			self.assertIn("We cannot find that page", html, path)
+
+	def test_an_error_page_has_no_canonical_and_is_never_indexed_or_shared_between_addresses(self):
+		_first_status, first = render("tag/first-address")
+		_status, second = render("tag/second-address")
+		for html in (first, second):
+			self.assertNotIn("canonical", html)
+			self.assertIn('<meta name="robots" content="noindex, nofollow">', html)
+			self.assertNotIn("index, follow", html)
+			self.assertNotIn("first-address", html)
+		_status, gone_html = render("estimate")
+		self.assertNotIn("canonical", gone_html)
+		self.assertIn("noindex", gone_html)
+
+	def test_every_campaign_gets_a_slug_and_the_patch_fills_only_empty_ones(self):
+		from portal.patches import fill_missing_offer_slugs
+
+		campaign = make_campaign("seo-patch-slug")
+		frappe.db.set_value("Campaign", campaign.name, "custom_slug", "")
+		fill_missing_offer_slugs.execute()
+		slug = frappe.db.get_value("Campaign", campaign.name, "custom_slug")
+		self.assertTrue(slug)
+		fill_missing_offer_slugs.execute()
+		self.assertEqual(frappe.db.get_value("Campaign", campaign.name, "custom_slug"), slug)
+		self.assertTrue(make_campaign("").custom_slug)

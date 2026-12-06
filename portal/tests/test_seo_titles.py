@@ -123,3 +123,4 @@ class TestPublicPageHeads(FrappeTestCase):
 			self.assertLessEqual(len(title), 60, path)
 			self.assertGreaterEqual(len(description), 120, path)
 			self.assertLessEqual(len(description), 160, path)
+		self.assertNotEqual(read_head(category_route)[1], read_head("blog")[1])

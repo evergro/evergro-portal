@@ -157,6 +157,7 @@ portal/
 │   │   ├── get-help.md
 │   │   ├── how-the-website-is-put-together.md
 │   │   ├── invite-customers-to-the-portal.md
+│   │   ├── launch-checklist-cloudflare-and-search-console.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── pay-an-invoice.md
@@ -648,6 +649,7 @@ portal/
 │   │   ├── add_approved_service_terms.py
 │   │   ├── add_quote_decline_and_prepay.py
 │   │   ├── copy_contact_profile_to_user.py
+│   │   ├── fill_missing_offer_slugs.py
 │   │   ├── fill_portal_settings_defaults.py
 │   │   ├── fix_offer_terms_billing_day.py
 │   │   ├── import_wordpress_blog.py
@@ -926,6 +928,7 @@ portal/
 │   │   ├── gone.py
 │   │   ├── images.py
 │   │   ├── indexing.py
+│   │   ├── missing.py
 │   │   ├── offer_page.py
 │   │   ├── policy.py
 │   │   ├── seo.py
@@ -936,6 +939,8 @@ portal/
 │   │   ├── portal/
 │   │   │   ├── index.html
 │   │   │   └── index.py
+│   │   ├── 404.html
+│   │   ├── 404.py
 │   │   ├── about.html
 │   │   ├── about.py
 │   │   ├── blog_list.html

@@ -5,6 +5,7 @@ from portal.website import blog
 no_cache = 1
 BLOG_HEADING = "Lawn care and garden tips"
 BLOG_TITLE = "Lawn Care and Garden Tips for Gauteng"
+CATEGORY_DESCRIPTION = "{category} articles and advice from our team in Heidelberg and across Gauteng."
 BLOG_DESCRIPTION = "Lawn care and garden advice from our team in Heidelberg and across Gauteng. Read our latest tips for a greener lawn, then get a free estimate for your garden."
 
 
@@ -20,7 +21,9 @@ def get_context(context):
 	context.intro = (category.description if category else settings.blog_introduction) or ""
 	specific = f"{category.title} Articles and Advice" if category else BLOG_TITLE
 	context.title = f"{specific} - Page {page}" if page > 1 else specific
-	context.description = (category.description if category else None) or BLOG_DESCRIPTION
+	context.description = BLOG_DESCRIPTION
+	if category:
+		context.description = category.description or CATEGORY_DESCRIPTION.format(category=category.title)
 	context.current_route = route
 	context.categories = blog.get_categories()
 	context.update(blog.get_posts_page(category, blog.get_current_page()))

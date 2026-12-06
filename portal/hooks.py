@@ -132,6 +132,8 @@ website_route_rules = [
 	{"from_route": "/start/<path:app_path>", "to_route": "portal"},
 	# A Campaign's public offer page (spec 024)
 	{"from_route": "/offer/<path:app_path>", "to_route": "portal"},
+	{"from_route": "/offer", "to_route": "portal"},
+	{"from_route": "/start", "to_route": "portal"},
 	# Only the bare /promo, which redirects to /offer; frappe_paystack still serves /promo/summer-special (spec 013)
 	{"from_route": "/promo", "to_route": "portal"},
 	# The page a friend opens from a shared referral link (spec 010, phase 5)
@@ -472,6 +474,7 @@ page_renderer = [
 	"portal.website.gone.GoneRenderer",
 	"portal.website.crawlers.CrawlerFileRenderer",
 	"portal.website.blog.BlogListRenderer",
+	"portal.website.missing.MissingRenderer",
 ]
 
 # A customer reads only their own Service Visits, and through them its private photos

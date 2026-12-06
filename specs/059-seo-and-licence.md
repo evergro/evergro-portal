@@ -27,6 +27,11 @@ Every public page has a unique title of at most 60 characters and a unique descr
 | 10 | Licence | Proprietary, all rights reserved (owner, 2026-12-06). One `LICENSE` text; `license.txt` is deleted (it is the AGPL text); `THIRD-PARTY.md` lists the dependencies and their licences. `app_license` is `Proprietary` |
 | 11 | `/login` | Indexable (owner), with its own title and description |
 | 12 | Canonical of noindex pages | Offer step pages canonicalise to the landing page, as the owner asked. Google reads noindex first and the canonical is a hint, so the two do not fight; noted as a question |
+| 13 | Bare offer addresses (owner, 2026-12-06) | `/offer`, `/offer/`, `/promo` and `/start` (and `/start/<step>`) answer one 301 to the default offer, read from the data: the standard offer while it runs, else the first running non-referral offer for new customers (oldest first), else `/`. An offer that has ended goes the same way. An address that names no Campaign is a branded 404 page that links to the standard offer. `/offer/standard` is listed once in the sitemap, `/offer` never |
+| 14 | Hosts in links | No fixture or template names a host. The campaign email template's button link is `{{ frappe.utils.get_url(...) }}`, so it follows `host_name`. A test fails on `erp.landscapers`, `localhost`, `:8000` or `evergro.local` in a fixture |
+| 15 | Link audit fixes (coordinator, 2026-12-06) | The guest redirect to `/login` keeps the query string, encoded, as a path on this site; the login page follows `redirect-to` only when it starts with a single `/`. `/tag/*`, `/author/*`, `/category/*` and `/blog/<unknown>` answer 404 in our page (Frappe read `/tag/x` as a print view of a doctype and failed with 500, and `/blog/<unknown>` gave 403). Error pages (404, 410) have no canonical, `noindex` and are not cached by address. A patch fills empty Campaign slugs |
+| 16 | Offer addresses stay long random tokens | By design (spec 025: nobody can guess a private offer's page). A readable slug is not generated. The validate hook already sets one on save, so a Campaign with none came from before the hook or a direct write; the patch fills them. Listing running offers in the public sitemap makes them findable: see open question 4 |
+| 17 | `window.sitename` | Left alone. It is the Frappe site name and the socket.io room (spec 049 decision 5), not a link |
 
 ## Doctypes
 
@@ -88,8 +93,11 @@ Image sitemap, `hreflang`, a new blog theme, any production change, the other re
 1. Licence and the apps underneath. Frappe, Wiki and Payments are MIT. ERPNext is GPL-3.0. Frappe CRM, Raven and Print Designer are AGPL-3.0 (read from each app's `LICENSE` in this bench; the first draft of this question said GPL). The portal imports only Frappe and ERPNext code, and talks to CRM, Raven and Print Designer through data and APIs, never by importing them. The portal runs on our own server for our own use. GPL and AGPL duties arise when a program is given to others (and, for AGPL, when users reach a modified AGPL program over the network). So there is probably no duty today. Two things for a lawyer: (a) whether an app that imports ERPNext's Python code is a derivative work that the GPL asks to be GPL itself if it is ever given to anyone outside Evergro (a sale, a licence, a contractor who keeps a copy); (b) whether the AGPL apps, which we run with our own patches (the CRM fork on dev, Raven settings), oblige us to offer their source to the people who use them over the network, and whether that reaches the portal. Not legal advice. Until a lawyer answers, do not hand the portal to another company.
 2. Offer step pages: noindex plus a canonical to the landing page (owner's wish) sends two signals. Kept as asked.
 3. Is `/evergro` (a published Wiki Space) staff-only? Treated as employee pages, so noindex, because a wiki space route is looked up from the Wiki Space list at request time.
+4. Every running offer for new customers is in the public sitemap (owner's wish), so a campaign meant to be shared only privately by its long link becomes public. If some offers must stay private, a switch on the Campaign is needed (a new custom field, so it needs your yes).
 
 ## Progress
 
 - 2026-12-06: Spec written.
+- 2026-12-06: Link audit fixes 1 to 4 (decision 15, 16) done with tests.
+- 2026-12-06: Owner found `/offer/` gives 404: decision 13 and 14 added, fixed with tests. The Email Template fixture still named `erp.landscapers`; it needs a migrate on production (fixtures sync) to change the stored copy.
 - 2026-12-06: Phases 1 to 3 built (titles, indexing table, offer pages, sitemap, `/site-map`). Phase 4 done: `license.txt` deleted, `LICENSE` proprietary, `THIRD-PARTY.md`.
