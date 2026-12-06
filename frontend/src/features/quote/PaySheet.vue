@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import AppButton from "@/components/AppButton.vue";
 import AppIcon from "@/components/AppIcon.vue";
+import MovingAmount from "@/components/MovingAmount.vue";
 import { formatMoney } from "@/data/useQuote";
 import type { SharedQuote } from "@/types";
 import { getPayments, getPrepayWarning, type Payment } from "./quoteTotals";
@@ -22,7 +23,6 @@ const choices = computed(() => {
   return list;
 });
 const payNow = computed(() => choices.value.find((choice) => choice.id === payment.value)?.amount ?? 0);
-const label = computed(() => (payNow.value > 0 ? `Pay ${formatMoney(payNow.value)}` : "Accept quote"));
 
 function send() {
   isNameMissing.value = !acceptedBy.value.trim();
@@ -51,7 +51,7 @@ function send() {
     </div>
     <p v-if="isNameMissing || error" role="alert" class="mt-3 text-sm font-semibold text-red-700" data-testid="quote-error">{{ isNameMissing ? "Type your full name to accept the quote." : error }}</p>
     <template #footer>
-      <AppButton :disabled="busy" data-testid="quote-accept-button" @click="send"><AppIcon v-if="payNow > 0" name="lock" :size="17" />{{ busy ? "One moment…" : label }}</AppButton>
+      <AppButton :disabled="busy" data-testid="quote-accept-button" @click="send"><AppIcon v-if="payNow > 0" name="lock" :size="17" /><template v-if="busy">One moment…</template><template v-else-if="payNow > 0">Pay <MovingAmount :amount="payNow" :format="formatMoney" on-dark /></template><template v-else>Accept quote</template></AppButton>
       <p class="pt-3 text-center text-xs text-stone-500">By accepting you agree to the terms of this quote.</p>
     </template>
   </QuoteSheet>

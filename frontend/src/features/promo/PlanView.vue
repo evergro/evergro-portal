@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
+import MovingAmount from "@/components/MovingAmount.vue";
 import { formatRand, getQuoteParams, useOfferQuote } from "@/data/useOfferFlow";
 import StepShell from "./components/StepShell.vue";
 import StepSpinner from "./components/StepSpinner.vue";
@@ -116,7 +117,7 @@ function next() {
         >
           <span v-if="item.id === recommendedId" class="absolute -top-3 left-5 rounded-full bg-accent px-3 py-1 text-xs font-extrabold text-primary shadow" data-testid="offer-recommended-badge">Recommended for you</span>
           <span class="block font-black" :class="item.id === recommendedId ? 'text-2xl' : 'text-lg md:text-xl'">{{ item.name }}</span>
-          <span v-if="item.perMonth != null" class="mt-3 block font-black tracking-tight" :class="item.id === recommendedId ? 'text-4xl' : 'text-2xl md:text-4xl'" data-testid="offer-package-price">{{ formatRand(item.perMonth) }}<span class="text-sm font-bold" :class="state.packageId === item.id ? 'text-primary/45' : 'text-white/50'"> /month</span></span>
+          <span v-if="item.perMonth != null" class="mt-3 block font-black tracking-tight" :class="item.id === recommendedId ? 'text-4xl' : 'text-2xl md:text-4xl'" data-testid="offer-package-price"><MovingAmount :amount="item.perMonth" :on-dark="state.packageId !== item.id" /><span class="text-sm font-bold" :class="state.packageId === item.id ? 'text-primary/45' : 'text-white/50'"> /month</span></span>
           <span v-else class="mt-3 block text-lg font-black md:text-xl">We quote this one</span>
           <span class="mt-1 text-xs font-bold" :class="[state.packageId === item.id ? 'text-primary/60' : 'text-white/60', item.id === recommendedId ? 'block' : 'hidden md:block']" data-testid="offer-package-measured">{{ getMeasuredText(item) }}</span>
           <span class="mt-4 space-y-2 border-t pt-4" :class="[state.packageId === item.id ? 'border-primary/10' : 'border-white/12', item.id === recommendedId ? 'block' : 'hidden md:block']" data-testid="offer-package-features">
@@ -168,7 +169,7 @@ function next() {
 
     </div>
     <template v-if="quote && isReady" #footer>
-      <p v-if="hasAddOnsInTotal" class="mb-2 text-center text-sm font-bold text-white/80" data-testid="offer-plan-total">{{ formatRand(monthlyTotal!) }} a month with your add-ons</p>
+      <p v-if="hasAddOnsInTotal" class="mb-2 text-center text-sm font-bold text-white/80" data-testid="offer-plan-total"><MovingAmount :amount="monthlyTotal!" on-dark /> a month with your add-ons</p>
       <button type="button" data-testid="offer-plan-next" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-bold text-primary shadow-md shadow-black/25 active:scale-[0.98] motion-reduce:active:scale-100" @click="next">
         <template v-if="isAcknowledged">Got it<AppIcon name="check" :size="18" /></template>
         <template v-else>{{ quote.outcome === "quote" ? "Ask for my quote" : "Continue" }}<AppIcon name="arrow" :size="18" /></template>

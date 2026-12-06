@@ -28,6 +28,8 @@ On submit the quote gets its link, valid until the quote's **Valid Till** date. 
 
 Under the lines, short promises show. **4 weeks' notice to cancel** is among them on a monthly plan quote only: a once-off job has nothing to cancel.
 
+When a choice changes a total (adding an extra, choosing Pre-pay), the amount counts to its new value, green on the way up and red on the way down. Every total in the portal does this; with **reduce motion** switched on in the phone or computer it changes at once.
+
 **Accept** asks how much to pay (**Pay a deposit**, or **Pre-pay** when it applies; under Pre-pay one line says the discount falls away if unpaid after **Pre-pay days to pay**, hidden when 0), and the customer's name. **Your name** is already filled in (the quote's contact, or inside the portal the person logged in) and can be changed. The terms open under **Read the terms**. **Download PDF** under the summary gives the standard quote PDF.
 
 <img src="../images/guides/quote-accept-phone-light.webp" alt="The accept sheet on a phone: Pay a deposit R3 000, Pre-pay R5 700 with Save R300 and the discount falls away if unpaid after 7 days, Your name filled in, Read the terms and Pay R3 000">

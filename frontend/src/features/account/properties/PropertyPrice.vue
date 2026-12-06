@@ -3,6 +3,7 @@ import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppButton from "@/components/AppButton.vue";
 import AppIcon from "@/components/AppIcon.vue";
+import MovingAmount from "@/components/MovingAmount.vue";
 import { useStartPropertyPlan } from "@/data/useProperties";
 import { formatRand } from "@/data/useOfferFlow";
 import type { Property, PropertyOffer } from "@/types";
@@ -78,7 +79,7 @@ async function confirm() {
             <p v-if="item.id === offer.recommendationId" class="mb-2 inline-flex w-fit items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-xs font-extrabold text-primary"><AppIcon name="star" :size="12" />Recommended</p>
             <p class="text-lg font-black">{{ item.name }}</p>
             <p class="mt-1 font-black tracking-tight" data-testid="price-package-amount">
-              <template v-if="item.perMonth != null"><span class="text-3xl">{{ formatRand(item.perMonth) }}</span><span class="text-sm font-bold opacity-60"> /month</span></template>
+              <template v-if="item.perMonth != null"><span class="text-3xl"><MovingAmount :amount="item.perMonth" :on-dark="item.id === offer.recommendationId" /></span><span class="text-sm font-bold opacity-60"> /month</span></template>
               <span v-else class="text-base">We confirm the price</span>
             </p>
           </div>
@@ -120,10 +121,10 @@ async function confirm() {
         <p v-else class="mt-5 text-sm leading-6 text-primary/70">We don’t have a visit day for this area yet. <router-link to="/portal/support" class="font-bold text-primary underline">Contact us</router-link> to start.</p>
 
         <p class="mt-5 flex items-baseline justify-between border-t border-primary/10 pt-4 font-black text-primary">
-          <span>Each month</span><span class="text-2xl" data-testid="start-plan-total">{{ formatRand(total) }}</span>
+          <span>Each month</span><span class="text-2xl" data-testid="start-plan-total"><MovingAmount v-if="total != null" :amount="total" /></span>
         </p>
         <p v-if="onceOff" class="mt-1 flex items-baseline justify-between text-sm font-bold text-primary/70" data-testid="start-plan-once-off">
-          <span>Once-off on your first visit</span><span>{{ formatRand(onceOff) }}</span>
+          <span>Once-off on your first visit</span><MovingAmount :amount="onceOff" />
         </p>
         <p v-if="error" class="mt-3 text-sm font-semibold text-red-700" role="alert">{{ error }}</p>
         <div class="mt-5">
