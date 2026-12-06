@@ -195,6 +195,10 @@ for (const [width, height] of [[414, 896], [1280, 800]]) {
     const [button, card] = await Promise.all([next.boundingBox(), page.getByTestId('offer-package-PKG-ESSENTIAL').boundingBox()])
     if (width > 800) expect(button!.x).toBeGreaterThan(card!.x + card!.width)
     else expect(height - (button!.y + button!.height)).toBeLessThan(40)
+    // On a phone the price is a band across the top of the block; on a laptop it stays beside the details
+    const [price, measured] = await Promise.all(['offer-package-price', 'offer-package-measured'].map((id) => page.getByTestId('offer-package-PKG-PREMIUM').getByTestId(id).boundingBox()))
+    if (width > 800) expect(measured!.x).toBeGreaterThan(price!.x + price!.width)
+    else expect(measured!.y).toBeGreaterThan(price!.y + price!.height)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
   })
 }
