@@ -28,7 +28,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | Doctype | Kind | Why no standard doctype works | Spec |
 | :--- | :--- | :--- | :--- |
 | `Service Visit` | Normal, shared | `Maintenance Visit` has no skipped or rescheduled status, no before and after photos, no arrival and finish times, no link to the plan price, no budgeted hours and no crew split. The crew app (`evergro_field`) writes it too, so it is created only if it does not exist (global shared-doctype rule) | 006 |
-| `Service Visit Task` | Child of Service Visit, shared | A list of what was done | 006 |
+| `Service Visit Task` | Child of Service Visit and of Item (`custom_visit_tasks`), shared | A list of what to do and was done | 006, 056 |
 | `Service Visit Crew Member` | Child of Service Visit, shared | One row for each person on the visit, with allocated and actual hours | 006 |
 | `Customer Notification Setting` | Normal, one row per customer and channel | Ten switches would need ten custom fields on `Contact` | 011 |
 | `Customer Referral` | Normal | Nothing standard records a referred person, status and reward | 010 |
@@ -51,7 +51,7 @@ Named `SV-YYYY-#####` by the controller's `autoname`, not the doctype's `autonam
 | `address` | Link Address | Required. The property |
 | `subscription` | Link Subscription | Ties the visit to what the customer buys |
 | `service` | Link Item | For example Lawn care. Fetched from the plan when blank: the package, else the one item that is not an add-on |
-| `scheduled_date` | Date | Required |
+| `scheduled_date` | Date | Required. Fixed once saved (spec 056): a move is a new visit, the old one marked `Rescheduled` |
 | `window_start`, `window_end` | Time | The time window shown to the customer. End after start |
 | `status` | Select | `Upcoming`, `Completed`, `Skipped`, `Rescheduled`. Default `Upcoming`. A visit the customer cancels is `Skipped` |
 | `reason` | Small Text | Required when `Skipped` or `Rescheduled` |
@@ -63,7 +63,7 @@ Named `SV-YYYY-#####` by the controller's `autoname`, not the doctype's `autonam
 | `summary`, `notes` | Small Text | Shown to the customer |
 | `team_note` | Data | Shown under the team names |
 | `before_photo`, `after_photo` | Attach Image | Private files |
-| `tasks` | Table Service Visit Task | |
+| `tasks` | Table Service Visit Task | Filled from the subscription's plan when a visit is made (spec 056): the `custom_visit_tasks` of each plan row's item |
 | `visit_revenue` | Currency, read only | Plan `cost` times quantity, divided by the plan's `custom_visits_per_month` |
 | `target_rate` | Currency, read only | Revenue per man-hour used: the Item's rate, else the default Company's rate. Copied so history does not change |
 | `budgeted_hours` | Float, read only | `visit_revenue / target_rate` |
@@ -75,6 +75,8 @@ Named `SV-YYYY-#####` by the controller's `autoname`, not the doctype's `autonam
 Not customer visible: `visit_revenue`, `target_rate`, `budgeted_hours`, the crew hours, `actual_man_hours`, `hours_variance` and `revenue_per_man_hour`. The customer sees the crew's first names as the team.
 
 `Service Visit Crew Member`: `employee` (Link Employee, required, unique within the visit), `employee_name` (fetched), `allocated_hours` (Float, read only, `budgeted_hours` divided by the number of rows), `actual_hours` (Float, filled by the crew app). Teams of employees are a later change; for now each row is one employee.
+
+Nothing deletes a visit (spec 056): the app marks it Skipped or Rescheduled, and `on_trash` refuses a visit that is not Upcoming or has an arrival, finish, photo, crew hours, a customer request or a visit moved to it.
 
 Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role gets read on rows where `customer` is theirs, through the permission hooks in spec 006.
 
@@ -167,6 +169,7 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Address` | `custom_beds_area` | Float, read only | All the garden beds drawn, in m². Standard and Premium are priced per m² of beds. Worked out from the shapes on save; locked by **Verified by staff** | 025 |
 | `Campaign` | `custom_audience` | Select | **Audience**: New clients (public offer flow) or Existing clients (a popup on Home). Campaign has no audience field | 025 |
 | `Campaign` | `custom_questions_section`, `custom_questions`, `custom_deals` | Section, Table, Table | **Questions and deals** on the Campaign form | 025 |
+| `Item` | `custom_visit_tasks` | Table (Service Visit Task) | **Visit tasks**: what the crew does for this item on a visit, one task a row. A new Service Visit copies the tasks of the items on its plan (spec 056). `Item.description` is printed on quotes and invoices, and a Product Bundle only lists children, so neither holds a checklist. Reuses the child doctype `Service Visit Task`; seeded by patch `seed_visit_tasks` | 056 |
 | `Subscription` | `custom_service_address` | Link Address | Ties a plan to one property | 008 |
 | `Subscription` | `custom_create_service_visits` | Check, default 0 | **Create service visits**: the daily job makes this plan's Service Visits on the zone's weekday. No standard field turns visit making on | 021 |
 | `Address` | `custom_route_zone` | Link Route Zone | The zone the property is in. Set by hand, or filled from the pin on save when empty. Address has no zone or territory field | 021 |

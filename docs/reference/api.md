@@ -155,7 +155,7 @@ Skips an upcoming visit before it starts (spec 042). POST. Another customer's vi
 
 Asks to move a visit to one of its `rescheduleDates` (`date` as `YYYY-MM-DD`, `note` up to 500 characters). POST. Returns the `Visit`, whose `request.state` is `Reschedule requested`.
 
-Every `Visit` carries `canSkip`, `canReschedule`, `rescheduleDates` (`{ isoDate, label }`) and `request` (`{ state, requestedDate, note, declineReason }` or `null`). Staff answer with `portal.api.staff.accept_reschedule(visit)` (returns the new visit) and `portal.api.staff.decline_reschedule(visit, reason)`, both POST and both needing write permission on the visit.
+Every `Visit` carries `canSkip`, `canReschedule`, `rescheduleDates` (`{ isoDate, label }`) and `request` (`{ state, requestedDate, note, declineReason }` or `null`). Staff answer with `portal.api.staff.accept_reschedule(visit)` (returns the new visit) and `portal.api.staff.decline_reschedule(visit, reason)`, both POST and both needing write permission on the visit. `portal.api.staff.reschedule_visit(visit, date, reason)` (POST, staff only) is the Desk **Reschedule** button: it marks the visit `Rescheduled` and returns the new visit's name (spec 056).
 
 ### get_properties
 

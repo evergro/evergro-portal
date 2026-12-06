@@ -25,7 +25,7 @@ def seed_visit_changes() -> dict:
 	return {"skip": skip, "move": move}
 
 
-def make_upcoming(customer: str, days_ahead: int) -> str:
+def make_upcoming(customer: str, days_ahead: int, tasks: list | None = None) -> str:
 	day = add_days(getdate(), days_ahead)
 	while day.weekday() > 4:
 		day = add_days(day, 1)
@@ -38,6 +38,26 @@ def make_upcoming(customer: str, days_ahead: int) -> str:
 			"scheduled_date": day,
 			"window_start": "09:00",
 			"window_end": "11:00",
+			"tasks": tasks or [],
 		}
 	)
 	return visit.insert(ignore_permissions=True).name
+
+
+def seed_visit_history() -> dict:
+	"""One planned visit with tasks, one skipped, one moved with its new visit (spec 056). Starts afresh."""
+	from portal.services import visit_changes
+
+	customer = make_demo_customer(CUSTOMER, EMAIL, "E2E_CUSTOMER_PASSWORD")
+	delete_visits([customer])
+	make_plan_and_crew()
+	tasks = [{"task": "Mowing and edging"}, {"task": "Hard surface blowing"}]
+	planned, skipped, moved = (make_upcoming(customer, days_ahead, tasks) for days_ahead in (12, 5, 8))
+	frappe.db.set_value(
+		"Service Visit", skipped, {"status": "Skipped", "reason": "You chose to skip this visit."}
+	)
+	new = visit_changes.move_visit(
+		frappe.get_doc("Service Visit", moved), add_days(getdate(), 10), "Moved to suit the crew."
+	)
+	frappe.db.commit()
+	return {"planned": planned, "skipped": skipped, "moved": moved, "new": new.name}

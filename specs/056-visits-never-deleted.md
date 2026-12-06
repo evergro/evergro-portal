@@ -1,7 +1,7 @@
 # Visits are never deleted, and a plan brings its tasks
 
 Date: 2026-12-06
-Status: **In progress.**
+Status: **Done, waiting for the owner.**
 
 ## Problem
 
@@ -87,3 +87,4 @@ None. Decisions 3, 5, 8 and 9 are assumed (the owner was away): the order of `de
 ## Progress
 
 - 2026-12-06: Spec written.
+- 2026-12-06: Phases 1 to 5 built. Changes from the plan: the Schedule's visit card said "What we did" with ticks for planned tasks, so it now says "What we'll do" (grey) on an Upcoming visit and shows no tasks on a Skipped or Rescheduled one. The scheduler counts a visit moved onto a day of the schedule as that week's visit (needed so a zone change does not get a second visit from the daily job). The old on_trash "cancelled" branch of spec 045 went: a visit with a waiting request can no longer be deleted. Desk has no dark screenshot: Desk follows its own theme setting, not the browser's, so the dark shots equal the light ones and were not kept. Legacy production plan items (SRV-MAINT-WEEKLY and the 15 old plans) have no task lines: nobody gave their scope, so those visits stay without tasks until staff fill **Visit tasks** on the item.

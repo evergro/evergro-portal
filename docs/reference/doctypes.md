@@ -29,6 +29,8 @@ One trip to a customer's property. Shared with the planned crew app (`evergro_fi
 | `status` | `Upcoming`, `Completed`, `Skipped`, `Rescheduled` | A customer's cancellation is `Skipped` |
 | `reason` | Why it was skipped or moved | Required for `Skipped` and `Rescheduled` |
 | `rescheduled_to` | The new visit | Required for `Rescheduled`, same customer |
+| `scheduled_date` | The day of the visit | Fixed once saved (spec 056). Move a visit with **Reschedule** |
+| `tasks` | What the crew does | Copied from the `custom_visit_tasks` of the items on the subscription's plan when the visit is made (spec 056) |
 | `customer_request` | `Skipped by customer`, `Reschedule requested`, `Reschedule accepted`, `Reschedule declined` | Set by the portal and the Desk buttons (spec 042). Read only |
 | `requested_date`, `request_note`, `decline_reason` | The day and note the customer asked for, and staff's reason for a decline | Read only. The customer sees the decline reason |
 | `arrival_time`, `finish_time` | When the team was on site | Finish after arrival. Blank stays blank (Frappe would fill the time of saving) |

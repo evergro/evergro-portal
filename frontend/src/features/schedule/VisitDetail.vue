@@ -20,6 +20,9 @@ const reasonTitle = computed(() => {
   if (visit.value?.request?.state === "Skipped by customer") return "You skipped this visit";
   return visit.value?.status === "Skipped" ? "Why we skipped" : "Why it moved";
 });
+// Tasks are filled from the plan before the visit (spec 056): planned until the visit is done, and of no use once it moved
+const isDone = computed(() => visit.value?.status === "Completed");
+const hasWork = computed(() => (isDone.value || visit.value?.status === "Upcoming") && !!(visit.value?.tasks?.length || (isDone.value && visit.value?.summary)));
 const isNotFound = computed(() => (resource.error as { exc_type?: string } | null)?.exc_type === "DoesNotExistError");
 
 const minutes = (time?: string | null) => {
@@ -79,12 +82,12 @@ const onSite = computed(() => {
         <BeforeAfter :before="visit.beforePhoto" :after="visit.afterPhoto" />
       </div>
 
-      <AppCard v-if="visit.tasks?.length || visit.summary">
-        <p class="text-sm font-extrabold text-primary">What we did</p>
-        <p v-if="visit.summary" class="mt-2 text-sm leading-6 text-stone-600">{{ visit.summary }}</p>
+      <AppCard v-if="hasWork" data-testid="visit-tasks">
+        <p class="text-sm font-extrabold text-primary">{{ isDone ? "What we did" : "What we’ll do" }}</p>
+        <p v-if="visit.summary && isDone" class="mt-2 text-sm leading-6 text-stone-600">{{ visit.summary }}</p>
         <ul v-if="visit.tasks?.length" class="mt-3 space-y-3">
           <li v-for="task in visit.tasks" :key="task" class="flex items-center gap-3 text-sm text-stone-700">
-            <span class="grid size-6 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700"><AppIcon name="check" :size="13" /></span>{{ task }}
+            <span class="grid size-6 shrink-0 place-items-center rounded-full" :class="isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-100 text-stone-400'"><AppIcon name="check" :size="13" /></span>{{ task }}
           </li>
         </ul>
         <p v-if="visit.notes" class="mt-4 border-t border-primary/8 pt-4 text-sm leading-6 text-stone-500"><strong>Team note:</strong> {{ visit.notes }}</p>
