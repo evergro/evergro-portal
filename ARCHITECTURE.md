@@ -155,6 +155,7 @@ portal/
 │   │   ├── find-your-way-around.md
 │   │   ├── follow-up-open-quotes.md
 │   │   ├── get-help.md
+│   │   ├── how-the-website-is-put-together.md
 │   │   ├── invite-customers-to-the-portal.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
@@ -358,9 +359,12 @@ portal/
 │   │       ├── waitlist-by-area-report-light.webp
 │   │       ├── website-blog-list-light.webp
 │   │       ├── website-blog-post-light.webp
+│   │       ├── website-contact-light.webp
+│   │       ├── website-contact-phone-light.webp
 │   │       ├── website-home-phone-light.webp
 │   │       ├── website-privacy-light.webp
 │   │       ├── website-projects-light.webp
+│   │       ├── website-terms-light.webp
 │   │       ├── zone-map-card-desk-dark.webp
 │   │       ├── zone-map-card-desk-light.webp
 │   │       ├── zone-map-desk-dark.webp
@@ -439,6 +443,7 @@ portal/
 │   │   ├── visit-changes.spec.ts
 │   │   ├── visit-history.spec.ts
 │   │   ├── walkthrough.spec.ts
+│   │   ├── website-crawl.spec.ts
 │   │   └── zone-map-view.spec.ts
 │   ├── public/
 │   │   ├── icons/
@@ -652,6 +657,7 @@ portal/
 │   │   ├── move_standard_visit_items.py
 │   │   ├── queue_front_images.py
 │   │   ├── refresh_offer_questions_and_standard_page.py
+│   │   ├── refresh_robots_rules.py
 │   │   ├── remove_campaign_customer_group_reward.py
 │   │   ├── remove_dog_access_answer.py
 │   │   ├── remove_quote_follow_up_day_14.py
@@ -682,9 +688,12 @@ portal/
 │   │   └── switch_off_quote_approval.py
 │   ├── public/
 │   │   ├── css/
+│   │   │   ├── brand.css
 │   │   │   ├── lawn_measure.bundle.css
 │   │   │   ├── site.css
 │   │   │   └── site_pages.css
+│   │   ├── fonts/
+│   │   │   └── outfit-latin.woff2
 │   │   ├── images/
 │   │   │   ├── questions/
 │   │   │   ├── site/
@@ -712,6 +721,7 @@ portal/
 │   │   ├── birthday_month.py
 │   │   ├── blog_approval.py
 │   │   ├── blog_images.py
+│   │   ├── contact_form.py
 │   │   ├── customer.py
 │   │   ├── customer_defaults.py
 │   │   ├── customer_notifications.py
@@ -889,6 +899,7 @@ portal/
 │   │   ├── test_waitlist_report.py
 │   │   ├── test_walkthrough_seed.py
 │   │   ├── test_website.py
+│   │   ├── test_website_seo.py
 │   │   ├── test_zone_change.py
 │   │   ├── test_zone_map.py
 │   │   ├── utils.py
@@ -907,7 +918,11 @@ portal/
 │   │   ├── __init__.py
 │   │   ├── blog.py
 │   │   ├── context.py
+│   │   ├── crawlers.py
 │   │   ├── gone.py
+│   │   ├── images.py
+│   │   ├── policy.py
+│   │   ├── seo.py
 │   │   └── service_worker.py
 │   ├── www/
 │   │   ├── portal/
@@ -934,7 +949,7 @@ portal/
 │   │   ├── services.html
 │   │   ├── services.py
 │   │   ├── terms-and-conditions.html
-│   │   └── terms-and-conditions.py
+│   │   └── terms_and_conditions.py
 │   ├── __init__.py
 │   ├── hooks.py
 │   ├── install.py
