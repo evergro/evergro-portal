@@ -179,6 +179,9 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Campaign` | `custom_referral_percent`, `custom_referral_cap` | Percent | The referral discount per active friend and its cap for this campaign. Campaign has no fields for these; Evergro Portal Settings keeps the defaults | 024 |
 | `Subscription Plan` | `custom_visits_per_month` | Int, required, at least 1 | Gives the frequency customers see and the budgeted hours | 006, 008 |
 | `Item` | `custom_target_hourly_rate` | Currency | Target revenue for each man-hour for that service | 006 |
+| `Item` | `custom_before_after_section`, `custom_before_after_column` | Section and Column Break | **Before and after photos** on the Item form (collapsed) | 055 |
+| `Item` | `custom_before_image`, `custom_after_image` | Attach Image | A before and after photo of the service, shown on the quotation page only. `image` is the one item picture and has no pair | 055 |
+| `Item` | `custom_before_after_caption` | Data | One line under the pair. Read with the photos by `portal.services.before_after.get_before_after` | 055 |
 | `Company` | `custom_google_review_url` | Data (URL) | Where **Rate us** sends a customer after a completed visit. No standard field holds a review link | 006 |
 | `Company` | `custom_default_target_hourly_rate` | Currency | Company-wide target revenue for each man-hour, used when the service has none | 006 |
 | `Customer` | `custom_billing_day` | Select, 1 to 28, 31 or blank. 31 means the last day of the month (owner, 2026-11-30; the customer picking the 29th, 30th or 31st gets it) | The one day of the month all the customer's subscription invoices fall due. ERPNext has no per-customer billing day: Payment Terms count days after the invoice, not a day of the month | 016 |

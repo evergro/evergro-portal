@@ -182,6 +182,12 @@ fixtures = [
 				[
 					"Paystack Customer Authorization-custom_default",
 					"Item-custom_target_hourly_rate",
+					# Spec 055
+					"Item-custom_before_after_section",
+					"Item-custom_before_image",
+					"Item-custom_before_after_column",
+					"Item-custom_after_image",
+					"Item-custom_before_after_caption",
 					"Company-custom_default_target_hourly_rate",
 					"Company-custom_google_review_url",
 					"Company-custom_google_place_id",

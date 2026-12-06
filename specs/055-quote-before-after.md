@@ -1,7 +1,7 @@
 # Before and after photos on the quotation
 
 Date: 2026-12-06
-Status: **In progress.**
+Status: **Done, waits for the owner's check.**
 
 ## Problem
 
@@ -61,3 +61,4 @@ None. Assumptions are in Decisions 4, 8 and 9.
 ## Progress
 
 - 2026-12-06: Spec written.
+- 2026-12-06: Phase 1 built. Fixtures and migrate on `evergro.local` and `test-portal.local`; `before_after.get_before_after`; `beforeAfter` on `serialize_line` (and `keys.json`); `QuoteBeforeAfter.vue` on `QuoteLines.vue`; `BeforeAfter.vue` takes `beforeAlt`, `afterAlt` and `lazy` and now has width and height attributes (the visit photos look the same). Demo photos with `bench --site evergro.local execute portal.tests.seed_before_after.seed_demo_photos` (it also makes Item `SRV-MULCH` on dev, because dev had no mulch item). Changed from the plan: the Desk section is collapsed by default, so empty items stay tidy. Docs: guide and screenshots. Photos on production: staff upload public images in Desk.

@@ -548,6 +548,8 @@ export interface SharedQuoteLine {
   amount: number;
   isOptional: boolean;
   frequency: "monthly" | "once";
+  // The item's before and after photos, shown on the quotation page only (spec 055)
+  beforeAfter: { before: string; after: string; caption: string } | null;
 }
 
 export interface SharedQuote {

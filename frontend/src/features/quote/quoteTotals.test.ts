@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SharedQuoteLine } from "@/types";
 import { getPayments, getPrepayWarning, getShownQuote, getTotals } from "./quoteTotals";
 
-const line = (id: string, amount: number, isOptional = false, frequency: "monthly" | "once" = "once"): SharedQuoteLine => ({ id, name: id, description: "", qty: 1, amount, isOptional, frequency });
+const line = (id: string, amount: number, isOptional = false, frequency: "monthly" | "once" = "once"): SharedQuoteLine => ({ id, name: id, description: "", qty: 1, amount, isOptional, frequency, beforeAfter: null });
 const terms = { kind: "once" as const, depositPercent: 50, prepayPercent: 5, prepayMinimum: 5000 };
 
 describe("getTotals", () => {

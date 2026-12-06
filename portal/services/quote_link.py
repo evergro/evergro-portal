@@ -11,7 +11,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, get_url, getdate, strip_html
 
-from portal.services import offer_subscription, offers, prepay_balance, pricing, quote_pricing
+from portal.services import before_after, offer_subscription, offers, prepay_balance, pricing, quote_pricing
 
 SHARE_KEY = "Document Share Key"
 QUOTE_PATH = "/quote"
@@ -193,6 +193,7 @@ def serialize_line(row, is_plan: bool) -> dict:
 		"amount": flt(row.amount, 2),
 		"isOptional": bool(row.get("custom_is_optional")),
 		"frequency": "monthly" if is_monthly else "once",
+		"beforeAfter": before_after.get_before_after(row.item_code),
 	}
 
 

@@ -420,7 +420,8 @@
     "qty",
     "amount",
     "isOptional",
-    "frequency"
+    "frequency",
+    "beforeAfter"
   ],
   "SharedQuote": [
     "name",

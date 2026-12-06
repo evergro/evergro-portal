@@ -28,3 +28,11 @@ describe("BeforeAfter", () => {
     expect(wrapper.find('img[alt^="Garden before"]').classes()).toContain("opacity-0");
   });
 });
+
+describe("BeforeAfter alt text and loading", () => {
+  it("keeps the visit wording and eager loading by default", () => {
+    const wrapper = mount(BeforeAfter, { props: { before: "/b.jpg", after: "/a.jpg" } });
+    expect(wrapper.find("img").attributes("alt")).toBe("Garden before the service");
+    expect(wrapper.find("img").attributes("loading")).toBeUndefined();
+  });
+});

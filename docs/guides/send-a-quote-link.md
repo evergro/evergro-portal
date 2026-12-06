@@ -28,6 +28,8 @@ On submit the quote gets its link, valid until the quote's **Valid Till** date. 
 
 <img src="../images/guides/quote-link-phone-light.webp" alt="The quote page on a phone: a green block with the quote number, valid until date and Hi E2E Quote Customer, your quote is ready, then what is included, an extra with an Add button, and a bottom bar with the total, Accept and Not for me">
 
+A line whose item has before and after photos shows them under its text; staff add them as in [Add before and after photos to a service](add-before-and-after-photos.md).
+
 Under the lines, short promises show. **4 weeks' notice to cancel** is among them on a monthly plan quote only: a once-off job has nothing to cancel.
 
 When a choice changes a total (adding an extra, choosing Pre-pay), the amount counts to its new value, green on the way up and red on the way down. Every total in the portal does this; with **reduce motion** switched on in the phone or computer it changes at once.

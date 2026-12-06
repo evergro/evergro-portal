@@ -136,6 +136,7 @@ portal/
 │   │   └── run-locally.md
 │   ├── guides/
 │   │   ├── add-a-service-visit.md
+│   │   ├── add-before-and-after-photos.md
 │   │   ├── add-evergro-to-your-phone.md
 │   │   ├── cap-google-maps-spending.md
 │   │   ├── change-your-password.md
@@ -214,6 +215,7 @@ portal/
 │   │       ├── home-visits-phone-light.webp
 │   │       ├── install-android-light.webp
 │   │       ├── install-iphone-light.webp
+│   │       ├── item-before-after-desk-light.webp
 │   │       ├── lawn-area-band-desk-light.webp
 │   │       ├── lawn-area-band-list-desk-light.webp
 │   │       ├── log-out-confirm-laptop-light.webp
@@ -302,6 +304,8 @@ portal/
 │   │       ├── property-start-plan-phone-light.webp
 │   │       ├── quotation-start-subscription-desk-light.webp
 │   │       ├── quote-accept-phone-light.webp
+│   │       ├── quote-before-after-laptop-light.webp
+│   │       ├── quote-before-after-phone-light.webp
 │   │       ├── quote-copy-link-desk-light.webp
 │   │       ├── quote-decline-phone-light.webp
 │   │       ├── quote-follow-up-notifications-desk-light.webp
@@ -375,6 +379,7 @@ portal/
 │   │   ├── docs-screenshots-payments.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
+│   │   ├── docs-screenshots-quote-before-after.spec.ts
 │   │   ├── docs-screenshots-quote.spec.ts
 │   │   ├── docs-screenshots-refer.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
@@ -403,6 +408,7 @@ portal/
 │   │   ├── properties.spec.ts
 │   │   ├── property-location.spec.ts
 │   │   ├── property-price.spec.ts
+│   │   ├── quote-before-after.spec.ts
 │   │   ├── quote-link.spec.ts
 │   │   ├── refer.spec.ts
 │   │   ├── root.spec.ts
@@ -669,6 +675,7 @@ portal/
 │   │   ├── amendments.py
 │   │   ├── area_pricing.py
 │   │   ├── area_rates.py
+│   │   ├── before_after.py
 │   │   ├── billing_day.py
 │   │   ├── billing_events.py
 │   │   ├── birthday_month.py
@@ -751,11 +758,13 @@ portal/
 │   │   ├── e2e_visit_changes_seed.py
 │   │   ├── payment_utils.py
 │   │   ├── rollout_utils.py
+│   │   ├── seed_before_after.py
 │   │   ├── test_add_on_prices.py
 │   │   ├── test_address_search.py
 │   │   ├── test_amendments.py
 │   │   ├── test_api_guard.py
 │   │   ├── test_area_pricing.py
+│   │   ├── test_before_after.py
 │   │   ├── test_billing_day.py
 │   │   ├── test_billing_day_api.py
 │   │   ├── test_birthday_month.py
@@ -921,6 +930,7 @@ portal/
 │   ├── 040-end-to-end-walk-through-and-polish.md
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
+│   ├── 055-quote-before-after.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md
