@@ -1,6 +1,6 @@
 {% extends "templates/site/page.html" %}
 {% from "templates/site/macros.html" import legal_page, cta_band with context %}
 {% block content %}
-{% call legal_page("Legal", "Terms and conditions", "The terms for estimates, bookings, plans and payments.") %}{% include "portal/website/pages/terms-and-conditions.html" %}{% endcall %}
+{% call legal_page("Legal", "Terms and conditions", "The terms for estimates, bookings, plans and payments.", policy.last_updated) %}{% include "portal/website/pages/terms-and-conditions.html" %}{% endcall %}
 {{ cta_band() }}
 {% endblock %}

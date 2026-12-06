@@ -31,7 +31,7 @@ app_license = "agpl-3.0"
 # include js, css files in header of web template
 # The landing page's own styles on every Frappe-rendered public page, so the blog and Web Pages match it (spec 058)
 web_include_css = [
-	"https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap",
+	"/assets/portal/css/brand.css",
 	"/assets/portal/css/site.css",
 	"/assets/portal/css/site_pages.css",
 ]
@@ -403,7 +403,8 @@ override_whitelisted_methods = {
 # Request Events
 # ----------------
 # before_request = ["portal.utils.before_request"]
-# after_request = ["portal.utils.after_request"]
+# Customer, quote and offer pages carry a noindex header (spec 058)
+after_request = ["portal.website.seo.add_robots_header"]
 
 # Job Events
 # ----------
@@ -469,6 +470,7 @@ after_migrate = [
 page_renderer = [
 	"portal.website.service_worker.ServiceWorkerRenderer",
 	"portal.website.gone.GoneRenderer",
+	"portal.website.crawlers.CrawlerFileRenderer",
 	"portal.website.blog.BlogListRenderer",
 ]
 

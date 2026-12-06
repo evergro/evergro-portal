@@ -1,20 +1,8 @@
-:root {
-  --green: #073b24;
-  --green-mid: #0f5c3a;
-  --green-deep: #052d1c;
-  --yellow: #e5d403;
-  --yellow-hover: #f0df09;
-  --bg: #fafcfa;
-  --text: #173228;
-  --muted: #6d8179;
-  --line: #e1eae5;
-  --display: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--body);
   background: var(--bg);
   color: var(--text);
   overflow-x: hidden;

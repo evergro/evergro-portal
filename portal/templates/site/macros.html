@@ -3,7 +3,7 @@
 {% macro page_hero(pill, title, accent, lead, image, alt) %}
 <section class="hero-wrap">
   <div class="hero hero-page">
-    <img src="{{ image }}" alt="{{ alt }}" fetchpriority="high">
+    <img src="{{ image }}" alt="{{ alt }}" width="1600" height="900" fetchpriority="high">
     <div class="hero-overlay"></div>
     <div class="hero-content">
       <div class="hero-inner">
@@ -43,12 +43,13 @@
 {% endmacro %}
 
 {# Privacy and Terms: a title band, a contents list that follows you on a wide screen, and the text (spec 058) #}
-{% macro legal_page(eyebrow, title, intro) %}
+{% macro legal_page(eyebrow, title, intro, updated) %}
 <section class="title-band">
   <div class="container">
     <p class="eyebrow">{{ eyebrow }}</p>
     <h1>{{ title }}</h1>
     <p class="lead-text">{{ intro }}</p>
+    {% if updated %}<p class="updated">Last updated: <time>{{ updated }}</time></p>{% endif %}
   </div>
 </section>
 <section class="section-tight">

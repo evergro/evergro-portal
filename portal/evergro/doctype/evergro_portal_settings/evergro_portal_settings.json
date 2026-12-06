@@ -49,6 +49,10 @@
   "reschedule_cut_off_hours",
   "column_break_visit_changes",
   "reschedule_window_days",
+  "website_section",
+  "information_officer_name",
+  "column_break_website",
+  "information_officer_email",
   "push_section",
   "vapid_public_key",
   "column_break_push",
@@ -352,6 +356,30 @@
    "non_negative": 1
   },
   {
+   "fieldname": "website_section",
+   "fieldtype": "Section Break",
+   "label": "Public website"
+  },
+  {
+   "fieldname": "information_officer_name",
+   "fieldtype": "Data",
+   "label": "Information Officer name",
+   "default": "Ntando Mazibuko",
+   "description": "Named on the Privacy policy page as the person who answers POPIA requests (spec 058)."
+  },
+  {
+   "fieldname": "column_break_website",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "information_officer_email",
+   "fieldtype": "Data",
+   "options": "Email",
+   "label": "Information Officer email",
+   "default": "privacy@landscapers.evergro.co.za",
+   "description": "Shown on the Privacy policy page. The mailbox must exist before launch."
+  },
+  {
    "fieldname": "push_section",
    "fieldtype": "Section Break",
    "label": "Push notifications",
@@ -378,7 +406,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-05 19:00:00.000000",
+ "modified": "2026-12-06 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

@@ -21,12 +21,12 @@ SOCIAL_LINKS = [
 ]
 COPYRIGHT = "© Evergro Landscapers. Part of the Evergro Group."
 ADDRESS = "66 HF Verwoerd St, Heidelberg, Gauteng"
-# Customers use /portal and /login; staff use /app. Search engines have nothing to index in them
+# Staff, customers and the API have nothing to index. /login and the offer pages are not blocked here: they carry a
+# noindex header, which a crawler can only read when it may fetch the page
 ROBOTS = """User-agent: *
 Disallow: /app
 Disallow: /api/
 Disallow: /portal
-Disallow: /login
 Disallow: /quote/
 Disallow: /refer/
 Disallow: /pay

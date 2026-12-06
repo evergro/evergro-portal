@@ -25,12 +25,16 @@ To take a post down choose **Unpublish**. To return it to the writer choose **Se
 ## What every post gets
 
 - The Evergro header and footer, and a **Get a free estimate** card that follows the reader on a laptop.
-- A link in `/sitemap.xml` and a canonical address, so Google finds it.
+- A link in `/sitemap.xml` and `/rss.xml`, a canonical address and Open Graph and Twitter cards (the picture is the **Meta Image**), so Google and social networks show it well.
+- `Article` and breadcrumb data for Google, from the title, the Blogger, the published date and the Meta Image.
+- Size and lazy loading on every picture in the text.
 - Up to three more posts under it.
+
+Write the **Meta Description** yourself. Frappe cuts it at 140 characters, so end the sentence before that. The page title is the post title plus the company name.
 
 ## Other public pages
 
-The home, About, Services, Projects and Contact pages are part of the app. Privacy and Terms are too, with a contents list on the side.
+The home, About, Services, Projects and Contact pages are part of the app. Privacy and Terms are too, with a contents list on the side. [How the website is put together](how-the-website-is-put-together.md) explains where each one comes from and how to change it.
 
 ![The projects page with a large feature photo and a mosaic of the others](../images/guides/website-projects-light.webp)
 

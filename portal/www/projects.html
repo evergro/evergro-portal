@@ -1,14 +1,14 @@
 {% extends "templates/site/page.html" %}
 {% from "templates/site/macros.html" import page_hero, cta_band, section_head with context %}
 {% block content %}
-{{ page_hero("Our work", "Our projects", "", "From small urban gardens to sprawling estates, each project reflects our commitment to quality and innovation.", "/assets/portal/images/site/project-2.webp", "A landscaped garden by Evergro") }}
+{{ page_hero("Our work", "Our projects", "", "From small urban gardens to sprawling estates, each project reflects our commitment to quality and innovation.", "/assets/portal/images/site/garden-care.webp", "Evergro team member caring for a garden") }}
 
 <section class="section">
   <div class="container">
     {{ section_head("Our projects", "Our stunning projects") }}
     <div class="gallery">
       {% for number in range(1, 9) %}
-      <img src="/assets/portal/images/site/project-{{ number }}.webp" alt="Evergro landscaping project {{ number }}" loading="lazy">
+      <img src="/assets/portal/images/site/project-{{ number }}.webp" alt="Garden landscaped by Evergro, photo {{ number }}" width="506" height="333" loading="lazy">
       {% endfor %}
     </div>
   </div>

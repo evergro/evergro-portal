@@ -207,7 +207,7 @@ class TestBlogImport(FrappeTestCase):
 		settings = frappe.get_doc("Website Settings")
 		redirects = [row for row in settings.route_redirects if row.source == post["wordpress_slug"]]
 		self.assertEqual(len(redirects), 1)
-		self.assertEqual(redirects[0].target, route)
+		self.assertEqual(redirects[0].target, f"/{route}")
 
 	def test_the_imported_text_points_at_our_images(self):
 		import_wordpress_blog.execute()

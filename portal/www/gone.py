@@ -10,3 +10,4 @@ def get_context(context):
 	context.title = "Page removed | Evergro Landscapers"
 	context.description = "This page has been removed."
 	context.no_cache = 1
+	context.no_index = 1

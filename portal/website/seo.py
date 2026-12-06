@@ -1,0 +1,220 @@
+"""What a search engine and a social network read from every public page (spec 058): title, description, canonical,
+Open Graph and Twitter cards, structured data and the robots rules.
+
+Every address is built with `get_url`, which starts from the site's `host_name`. The cutover from the ERP host to the
+website host is therefore one setting, and no page names a host of its own."""
+
+import json
+import re
+
+import frappe
+from frappe.utils import escape_html, get_url
+
+from portal.services import google_rating
+
+BUSINESS_NAME = "Evergro Landscapers"
+DEFAULT_IMAGE = "/assets/portal/images/site/lawn-mowing.webp"
+LOGO = "/assets/portal/images/Logo%20Landscape%20Black.png"
+FEED = "/rss.xml"
+DESCRIPTION_LENGTH = 160
+# Customers, quote links and the offer flow are not content for search results. A quote link must never be indexed
+NOINDEX_PREFIXES = (
+	"/portal",
+	"/login",
+	"/quote",
+	"/offer",
+	"/start",
+	"/promo",
+	"/refer",
+	"/app",
+	"/api",
+	"/pay",
+)
+
+
+def is_indexable(path: str) -> bool:
+	path = "/" + path.strip("/")
+	return not any(path == prefix or path.startswith(prefix + "/") for prefix in NOINDEX_PREFIXES)
+
+
+def add_robots_header(response, request=None, **_ignored):
+	"""A header, not only a meta tag: it covers the single page app and the pages a crawler cannot read the head of."""
+	path = getattr(frappe.local, "request", None) and frappe.local.request.path
+	if (path and not is_indexable(path)) or response.status_code >= 400:
+		response.headers["X-Robots-Tag"] = "noindex, nofollow"
+	return response
+
+
+def get_international_phone(phone: str | None) -> str | None:
+	"""South African numbers are written 082 925 4447; search engines want +27829254447."""
+	digits = re.sub(r"\D", "", phone or "")
+	if digits.startswith("27"):
+		return f"+{digits}"
+	if digits.startswith("0") and len(digits) == 10:
+		return f"+27{digits[1:]}"
+	return f"+{digits}" if digits else None
+
+
+def get_description(context) -> str:
+	text = context.get("description") or context.get("blog_intro") or ""
+	text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
+	if len(text) > DESCRIPTION_LENGTH:
+		text = text[: DESCRIPTION_LENGTH - 1].rsplit(" ", 1)[0] + "…"
+	return text
+
+
+def get_title(context) -> str:
+	title = (context.get("title") or BUSINESS_NAME).strip()
+	return title if BUSINESS_NAME in title else f"{title} | {BUSINESS_NAME}"
+
+
+def get_absolute_image(path: str | None) -> str:
+	path = path or DEFAULT_IMAGE
+	return path if path.startswith("http") else get_url(path)
+
+
+def get_social_tags(context, title: str, description: str, url: str) -> list[str]:
+	is_post = context.get("doctype") == "Blog Post"
+	image = get_absolute_image(context.get("meta_image") if is_post else None)
+	pairs = [
+		("property", "og:type", "article" if is_post else "website"),
+		("property", "og:site_name", BUSINESS_NAME),
+		("property", "og:locale", "en_ZA"),
+		("property", "og:title", title),
+		("property", "og:description", description),
+		("property", "og:url", url),
+		("property", "og:image", image),
+		("name", "twitter:card", "summary_large_image"),
+		("name", "twitter:title", title),
+		("name", "twitter:description", description),
+		("name", "twitter:image", image),
+	]
+	return [f'<meta {kind}="{name}" content="{escape_html(value)}">' for kind, name, value in pairs]
+
+
+def get_canonical_url() -> str:
+	request = getattr(frappe.local, "request", None)
+	path = request.path if request else "/"
+	page = frappe.utils.cint(frappe.form_dict.get("page"))
+	# A later page of the blog list is its own address; the first page is the list itself
+	return get_url(path) + (f"?page={page}" if page > 1 else "")
+
+
+def to_script(data: dict | list) -> str:
+	# A "</" inside the JSON would end the script tag early
+	payload = json.dumps(data).replace("</", "<\\/")
+	return f'<script type="application/ld+json">{payload}</script>'
+
+
+def get_business(contact: dict, social_links: list[str]) -> dict:
+	address = contact.get("address")
+	data = {
+		"@context": "https://schema.org",
+		"@type": "LocalBusiness",
+		"@id": get_url("/#business"),
+		"name": BUSINESS_NAME,
+		"url": get_url("/"),
+		"logo": get_url(LOGO),
+		"image": get_absolute_image(None),
+		"telephone": get_international_phone(contact.get("phone")),
+		"email": contact.get("email"),
+		"address": get_postal_address(address),
+		"areaServed": address
+		and address.get("state")
+		and {"@type": "AdministrativeArea", "name": address["state"]},
+		"sameAs": social_links,
+	}
+	return {key: value for key, value in data.items() if value}
+
+
+def get_postal_address(address: dict | None) -> dict | None:
+	if not address:
+		return None
+	return {
+		"@type": "PostalAddress",
+		"streetAddress": address["address_line1"],
+		"addressLocality": address["city"],
+		"addressRegion": address["state"],
+		"postalCode": address["pincode"],
+		"addressCountry": address["country"],
+	}
+
+
+def get_rating_data() -> dict | None:
+	"""Only the rating Google Places gave us, which the page shows too. Nothing is made up."""
+	rating = google_rating.get_rating()
+	if not rating or not rating.get("count"):
+		return None
+	return {
+		"@type": "AggregateRating",
+		"ratingValue": rating["rating"],
+		"reviewCount": rating["count"],
+		"bestRating": 5,
+	}
+
+
+def get_breadcrumbs(context, title: str) -> dict | None:
+	if frappe.local.request.path.strip("/") == "":
+		return None
+	crumbs = [("Home", get_url("/"))]
+	if context.get("doctype") == "Blog Post":
+		category = context.get("category") or {}
+		crumbs += [
+			("Blog", get_url("/blog")),
+			(category.get("title"), get_url("/" + category.get("route", ""))),
+		]
+	elif frappe.local.request.path.strip("/").startswith("blog/"):
+		crumbs.append(("Blog", get_url("/blog")))
+	crumbs.append((context.get("title") or title, get_canonical_url()))
+	return {
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		"itemListElement": [
+			{"@type": "ListItem", "position": position, "name": name, "item": url}
+			for position, (name, url) in enumerate(crumbs, start=1)
+			if name
+		],
+	}
+
+
+def get_article(context, description: str) -> dict:
+	blogger = context.get("blogger_info") or {}
+	published = context.get("published_on")
+	return {
+		"@context": "https://schema.org",
+		"@type": "Article",
+		"headline": context.get("title"),
+		"description": description,
+		"image": get_absolute_image(context.get("meta_image")),
+		"datePublished": str(published) if published else None,
+		"dateModified": str(context.get("modified") or published or "")[:10] or None,
+		"author": {"@type": "Person", "name": blogger.get("full_name") or BUSINESS_NAME},
+		"publisher": {"@id": get_url("/#business")},
+		"mainEntityOfPage": get_canonical_url(),
+	}
+
+
+def get_head(context, contact: dict, social_links: list[str]) -> str:
+	"""Everything for the page's <head> after the title: description, robots, canonical, cards, feed and data."""
+	path = frappe.local.request.path if getattr(frappe.local, "request", None) else "/"
+	title, description, url = get_title(context), get_description(context), get_canonical_url()
+	tags = [f'<meta name="description" content="{escape_html(description)}">']
+	if not is_indexable(path) or context.get("no_index"):
+		tags.append('<meta name="robots" content="noindex, nofollow">')
+	else:
+		tags.append('<meta name="robots" content="index, follow, max-image-preview:large">')
+		tags.append(f'<link rel="canonical" href="{escape_html(url)}">')
+	tags += get_social_tags(context, title, description, url)
+	tags.append(
+		f'<link rel="alternate" type="application/rss+xml" title="{BUSINESS_NAME} blog" href="{get_url(FEED)}">'
+	)
+	business = get_business(contact, social_links)
+	if path.strip("/") == "":
+		business["aggregateRating"] = get_rating_data()
+		business = {key: value for key, value in business.items() if value}
+	tags.append(to_script(business))
+	if context.get("doctype") == "Blog Post":
+		tags.append(to_script(get_article(context, description)))
+	if breadcrumbs := get_breadcrumbs(context, title):
+		tags.append(to_script(breadcrumbs))
+	return "".join(tags)
