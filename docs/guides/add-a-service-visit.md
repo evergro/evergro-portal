@@ -18,10 +18,11 @@ To find it: Desk (`/app`) > **Service Visit** > **Add Service Visit**.
 
 1. Select the **Customer** and the **Property** (their address).
 2. Select the **Subscription** the visit belongs to. **Service** fills itself in when the subscription sells a package, or one service with or without add-ons (items in **Offer Add-ons**). The budget of a service with add-ons counts the service only. With two or more services, pick one.
-3. Set the **Scheduled date** and the **Window start** and **Window end** the customer sees.
+3. Set the **Scheduled date**. It is fixed once you save: to move a visit later, use **Reschedule** (section 4).
+3. Set the and the **Window start** and **Window end** the customer sees.
 4. Leave **Status** at **Upcoming**.
 5. On the **Crew and budget** tab, add a row for each **Employee** on the visit.
-6. Select **Save**.
+6. Select **Save**. When the visit has a subscription, **Tasks** fill themselves in from its plan (see Tasks come from the plan).
 
 The budget fields fill in when you save:
 
@@ -48,10 +49,20 @@ The visit keeps the revenue and rate it was saved with. Changing a price or rate
 
 **Actual man-hours**, **Hours variance** (budgeted minus actual; below 0 means it took longer) and **Revenue per man-hour** then show how the visit went. The customer never sees these fields.
 
+### Tasks come from the plan
+
+Each item has **Visit tasks** (on the **Item** form, under **Target rate per man-hour**): what the crew does for that item on a visit, one task a row. A new visit copies the tasks of every item on its subscription's plan, so a plan without the pavement weed control add-on gets no weed control task. Items billed once a month (GreenCare, the monthly add-ons) put their tasks only on the first Upcoming or Completed visit of each calendar month. A visit you save with tasks keeps them.
+
+When you change a subscription's plan and save it, the tasks of its **Upcoming** visits from today on are worked out again. Completed, Skipped, Rescheduled and past visits keep theirs. Editing an item's own tasks reaches future visits the next time the subscription is saved.
+
 ## 4. When a visit does not happen
 
+A visit is never deleted and its date never changes. The portal and the buttons below keep what was planned. **Delete** is refused for a visit that is not Upcoming, or that has an arrival, photos, crew hours, a customer request or a visit moved to it. Only a new, untouched visit made by mistake can still be deleted.
+
 - **Skipped**: the visit did not happen, also when the customer cancels it. Saving asks for a **Reason**, which the customer sees.
-- **Rescheduled**: first add the new visit. Then set the old one to **Rescheduled**, write the **Reason** and pick the new visit in **Rescheduled to**. The customer sees the reason and a link to the new visit.
+![A Rescheduled Service Visit in Desk: no Reschedule button, a link to the new visit](../images/guides/service-visit-rescheduled-desk-light.webp)
+
+- **Rescheduled**: select **Reschedule** on an **Upcoming** visit, pick the new date and write a **Reason**. The old visit becomes **Rescheduled** with a link to the new one, and the new visit carries the same property, plan, service, window, crew, notes, team note, tasks and budget. The customer sees the reason and a link to the new visit.
 
 ## 5. When a customer skips or asks to move a visit
 
@@ -64,7 +75,7 @@ Customers skip a visit or ask to move it in the portal (spec 042). Everyone whos
 
 - **Accept reschedule** makes a new visit on the asked date (same property, plan, window and crew) and marks this one **Rescheduled** with a link to it.
 - **Decline reschedule** asks for a reason, which the customer sees. The visit stays on its date.
-- A request is open only while the visit is **Upcoming**. When you set the visit to **Skipped**, **Completed** or **Rescheduled** by hand, or delete it, the request closes: its ToDos close, the visit no longer says **Reschedule requested** in the portal, and the bot replies in the request's Raven thread that it is closed and why (spec 045).
+- A request is open only while the visit is **Upcoming**. When you set the visit to **Skipped**, **Completed** or **Rescheduled** by hand, the request closes: its ToDos close, the visit no longer says **Reschedule requested** in the portal, and the bot replies in the request's Raven thread that it is closed and why (spec 045).
 
 Either answer closes the request's ToDos and tells the customer in the portal's notifications, and as a push when they allowed visit reminders ([See your notifications](see-your-notifications.md)). The cut-offs and the window are in **Evergro Portal Settings > Skip and reschedule**: skip cut-off 0 hours, reschedule cut-off 48 hours, window 14 days.
 

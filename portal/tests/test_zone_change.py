@@ -74,7 +74,7 @@ class TestZoneChange(FrappeTestCase):
 		self.assertTrue(kept)
 		for day in kept:
 			self.assertEqual(after[day].name, before[day].name)
-		moved = [day for day in after if day > notice]
+		moved = [day for day, row in after.items() if day > notice and row.status == "Upcoming"]
 		self.assertTrue(moved)
 		self.assertTrue(all(day.strftime("%A") == "Thursday" for day in moved))
 		# The week of the last kept Tuesday gets no Thursday as well
@@ -83,6 +83,34 @@ class TestZoneChange(FrappeTestCase):
 		message = frappe.get_last_doc("Email Queue", {"reference_name": self.address}).message
 		self.assertIn("Thursdays instead of Tuesdays", message)
 		self.assertIn(format_date(min(moved), "d MMMM yyyy"), message)
+
+	def test_nothing_is_deleted_the_old_visits_are_rescheduled_to_the_new_ones(self):
+		notice = add_days(getdate(), 7)
+		before = self.visits()
+		self.move_to(self.thursday)
+		after = self.visits()
+		for day, row in before.items():
+			self.assertEqual(after[day].name, row.name)
+		old = [row for day, row in before.items() if day > notice]
+		self.assertTrue(old)
+		for row in old:
+			visit = frappe.get_doc("Service Visit", row.name)
+			self.assertEqual(visit.status, "Rescheduled")
+			self.assertEqual(
+				frappe.db.get_value(
+					"Service Visit", visit.rescheduled_to, ["status", "scheduled_date"], as_dict=True
+				).status,
+				"Upcoming",
+			)
+			self.assertIn("route day", visit.reason)
+
+	def test_the_daily_job_after_a_zone_change_adds_no_second_visit(self):
+		from portal.services import visit_schedule
+
+		self.move_to(self.thursday)
+		count = len(self.visits())
+		visit_schedule.create_visits_for_subscription(self.subscription)
+		self.assertEqual(len(self.visits()), count)
 
 	def test_a_visit_with_photos_stays(self):
 		late = max(self.visits())

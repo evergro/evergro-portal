@@ -20,6 +20,20 @@ REQUESTED = "Reschedule requested"
 ACCEPTED = "Reschedule accepted"
 DECLINED = "Reschedule declined"
 MAX_NOTE_LENGTH = 500
+# What a moved visit carries over; the outcome (arrival, photos, summary) stays with the original
+COPIED_FIELDS = (
+	"customer",
+	"address",
+	"subscription",
+	"service",
+	"window_start",
+	"window_end",
+	"notes",
+	"team_note",
+	"visit_revenue",
+	"target_rate",
+	"budgeted_hours",
+)
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -156,29 +170,53 @@ def accept(name: str) -> str:
 	visit = get_pending(name)
 	if getdate(visit.requested_date) <= getdate():
 		frappe.throw(_("The requested date has passed. Decline the request instead."), frappe.ValidationError)
-	new_visit = frappe.get_doc(
-		{
-			"doctype": VISIT,
-			"scheduled_date": visit.requested_date,
-			**{field: visit.get(field) for field in ("customer", "address", "subscription", "service")},
-			**{field: visit.get(field) for field in ("window_start", "window_end")},
-			"crew": [{"employee": member.employee} for member in visit.crew],
-		}
-	).insert()
-	visit.update(
-		{
-			"status": "Rescheduled",
-			"rescheduled_to": new_visit.name,
-			"reason": _("Moved to {0} at your request.").format(
-				get_visit_date_text(getdate(new_visit.scheduled_date))
-			),
-			"customer_request": ACCEPTED,
-		}
+	new_visit = move_visit(
+		visit,
+		visit.requested_date,
+		_("Moved to {0} at your request.").format(get_visit_date_text(getdate(visit.requested_date))),
+		customer_request=ACCEPTED,
 	)
-	visit.save()
 	visit_change_alerts.close_todos(visit.name)
 	notify_reschedule_answered(visit)
 	return new_visit.name
+
+
+def move_visit(visit, new_date, reason: str, **original_values):
+	"""A visit never changes its date: the original is marked Rescheduled and a new visit on the date carries the same
+	information (spec 056). Returns the new visit."""
+	if visit.status != "Upcoming":
+		frappe.throw(_("Only an upcoming visit can be moved."), frappe.ValidationError)
+	if getdate(new_date) == getdate(visit.scheduled_date):
+		frappe.throw(_("Pick another day than the visit's own."), frappe.ValidationError)
+	new_visit = frappe.get_doc(
+		{
+			"doctype": VISIT,
+			"scheduled_date": new_date,
+			"status": "Upcoming",
+			**{field: visit.get(field) for field in COPIED_FIELDS},
+			"crew": [{"employee": member.employee} for member in visit.crew],
+			"tasks": [{"task": row.task} for row in visit.tasks],
+		}
+	)
+	new_visit.flags.keeps_budget = True
+	new_visit.insert(ignore_permissions=True)
+	visit.update(
+		{"status": "Rescheduled", "rescheduled_to": new_visit.name, "reason": reason, **original_values}
+	)
+	visit.save(ignore_permissions=True)
+	return new_visit
+
+
+def reschedule(name: str, new_date, reason: str) -> str:
+	"""Staff move a visit in Desk. Returns the new visit."""
+	visit = frappe.get_doc(VISIT, name)
+	visit.check_permission("write")
+	reason = (reason or "").strip()
+	if not reason:
+		frappe.throw(_("Give a reason for moving the visit."), frappe.ValidationError)
+	if getdate(new_date) < getdate():
+		frappe.throw(_("The new date has passed."), frappe.ValidationError)
+	return move_visit(visit, new_date, reason).name
 
 
 def decline(name: str, reason: str):
@@ -231,22 +269,19 @@ CLOSED_BY = {
 	"Skipped": _("skipped"),
 	"Completed": _("completed"),
 	"Rescheduled": _("moved"),
-	"Cancelled": _("cancelled"),
 }
 
 
 def close_request(visit, status: str) -> None:
-	"""The visit stopped being Upcoming, or was deleted, while a request to move it waited: its ToDos close and the
-	Raven thread says why (spec 045 Decision 11). The visit itself no longer shows the request."""
+	"""The visit stopped being Upcoming while a request to move it waited: its ToDos close and the Raven thread says why
+	(spec 045 Decision 11). The visit itself no longer shows the request."""
 	visit_change_alerts.close_todos(visit.name)
 	text = _("The request to move the visit of {0} on {1} is closed: the visit was {2}.").format(
 		get_customer_name(visit.customer),
 		get_visit_date_text(getdate(visit.scheduled_date)),
 		_(CLOSED_BY.get(status, status.lower())),
 	)
-	visit_change_raven.post(
-		visit, text, visit_change_alerts.get_accepting_users(), is_reply=True, is_linked=status != "Cancelled"
-	)
+	visit_change_raven.post(visit, text, visit_change_alerts.get_accepting_users(), is_reply=True)
 
 
 def describe_skip(visit) -> str:

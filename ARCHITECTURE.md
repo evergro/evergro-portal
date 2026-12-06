@@ -325,10 +325,12 @@ portal/
 │   │       ├── route-zone-desk-light.webp
 │   │       ├── route-zone-search-desk-light.webp
 │   │       ├── schedule-calendar-phone-light.webp
+│   │       ├── schedule-history-laptop-light.webp
 │   │       ├── schedule-laptop-light.webp
 │   │       ├── schedule-list-phone-light.webp
 │   │       ├── schedule-visit-laptop-light.webp
 │   │       ├── service-visit-desk-light.webp
+│   │       ├── service-visit-rescheduled-desk-light.webp
 │   │       ├── subscription-create-visits-desk-light.webp
 │   │       ├── subscription-service-address-desk-light.webp
 │   │       ├── support-phone-light.webp
@@ -419,6 +421,7 @@ portal/
 │   │   ├── shell.spec.ts
 │   │   ├── support.spec.ts
 │   │   ├── visit-changes.spec.ts
+│   │   ├── visit-history.spec.ts
 │   │   ├── walkthrough.spec.ts
 │   │   └── zone-map-view.spec.ts
 │   ├── public/
@@ -643,6 +646,7 @@ portal/
 │   │   ├── seed_spring_special_questions.py
 │   │   ├── seed_spring_special_terms.py
 │   │   ├── seed_standard_terms.py
+│   │   ├── seed_visit_tasks.py
 │   │   ├── seed_yearly_subscription_plans.py
 │   │   ├── set_access_notes_limit.py
 │   │   ├── set_annual_discount_default.py
@@ -740,6 +744,7 @@ portal/
 │   │   ├── visit_change_raven.py
 │   │   ├── visit_changes.py
 │   │   ├── visit_schedule.py
+│   │   ├── visit_tasks.py
 │   │   ├── visits.py
 │   │   ├── waitlist.py
 │   │   ├── zone_change.py
@@ -834,8 +839,10 @@ portal/
 │   │   ├── test_verified_price.py
 │   │   ├── test_visit_budget.py
 │   │   ├── test_visit_changes.py
+│   │   ├── test_visit_moves.py
 │   │   ├── test_visit_permissions.py
 │   │   ├── test_visit_schedule.py
+│   │   ├── test_visit_tasks.py
 │   │   ├── test_visits_api.py
 │   │   ├── test_waitlist_report.py
 │   │   ├── test_walkthrough_seed.py
@@ -922,7 +929,8 @@ portal/
 │   │   ├── 052-price-page-and-totals.md
 │   │   ├── 053-amend-instead-of-edit.md
 │   │   ├── 054-zone-map-labels.md
-│   │   └── 055-quote-before-after.md
+│   │   ├── 055-quote-before-after.md
+│   │   └── 056-visits-never-deleted.md
 │   ├── 035-quote-link-page.md
 │   ├── 036-installable-portal-and-push.md
 │   ├── 037-one-charge-on-the-billing-day.md

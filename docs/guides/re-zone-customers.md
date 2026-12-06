@@ -31,10 +31,10 @@ On a **Route Zone** form, the map under **Area** shows the zone's served propert
 Set **Route zone** on the Address to the new zone and **Save** (or move the pin, clear **Route zone** and save). When the new zone works on another weekday:
 
 - Visits up to the notice date stay as they are. The notice date is today plus **Zone change notice days** in Evergro Portal Settings (7 by default).
-- After it, the **Upcoming** visits nobody has touched (no arrival time, no photos, no crew hours) are deleted and made again on the new weekday. A week that kept its old visit gets no second one. Completed, Skipped, Rescheduled and touched visits never move.
+- After it, the **Upcoming** visits nobody has touched (no arrival time, no photos, no crew hours) are marked **Rescheduled** (reason: your property's route day changed) and made again on the new weekday as new visits; each old one links to the nearest new one. Nothing is deleted. A week that kept its old visit gets no second one. Completed, Skipped, Rescheduled and touched visits never move.
 - The customer gets one email, **Visit day change** (an Email Template you can edit): "From 17 December 2026 our team will visit 8 Oxford Road on Thursdays instead of Tuesdays." It goes to the customer's email, else their first portal login, and only when **Visit reminders** by email is on in their notification settings.
 
-Only subscriptions with **Create service visits** ticked move: visits typed by hand are never deleted. A move to a zone with the same weekday changes nothing and sends nothing. Saving the Address again sends nothing more.
+Only subscriptions with **Create service visits** ticked move: visits typed by hand are not moved, because nothing would make new ones. A move to a zone with the same weekday changes nothing and sends nothing. Saving the Address again sends nothing more.
 
 ## 6. Related pages
 

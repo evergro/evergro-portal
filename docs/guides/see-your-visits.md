@@ -53,6 +53,10 @@ The list puts the visits coming up first, under **Coming up**, with the next one
 - A **Skipped** visit did not happen, for example because the gate was locked or you cancelled. The visit says why.
 - A **Rescheduled** visit moved to another day. It says why and shows the new date. Select **See the new visit** to open it.
 
+A skipped or moved visit stays in your list for good, so you can always see what was planned. It is never deleted, and a move never changes the old visit's date: the old visit is marked **Rescheduled** and a new visit, with the same details, is made on the new day. A coming visit lists **What we'll do**, the tasks for your plan (for example no pavement weed control unless you have that add-on). After the visit it says **What we did**.
+
+![The Schedule with a coming visit and its tasks, and a Rescheduled and a Skipped visit lower in the list](../images/guides/schedule-history-laptop-light.webp)
+
 ## 7. Skip a visit or ask to move it
 
 Open an upcoming visit. **Change this visit** offers what you can do now.

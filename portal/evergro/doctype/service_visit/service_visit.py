@@ -4,7 +4,7 @@ from frappe.model.document import Document
 from frappe.model.naming import make_autoname
 from frappe.utils import to_timedelta
 
-from portal.services import visit_changes
+from portal.services import visit_changes, visit_tasks
 from portal.services.visit_budget import VisitBudget
 
 NEEDS_REASON = ("Skipped", "Rescheduled")
@@ -26,6 +26,7 @@ class ServiceVisit(Document):
 			self.set(fieldname, None)
 
 	def validate(self):
+		self.validate_date_is_fixed()
 		self.close_request_when_not_upcoming()
 		self.validate_reason()
 		self.validate_rescheduled_to()
@@ -33,15 +34,40 @@ class ServiceVisit(Document):
 		self.validate_time_order("arrival_time", "finish_time")
 		self.validate_crew()
 		VisitBudget(self).apply()
+		visit_tasks.fill(self)
 
 	def on_update(self):
 		if self.flags.closed_request:
 			visit_changes.close_request(self, self.flags.closed_request)
 
 	def on_trash(self):
-		# A visit removed by staff or by a zone change is the "cancelled" case (spec 045 Decision 11)
-		if self.customer_request == visit_changes.REQUESTED:
-			visit_changes.close_request(self, "Cancelled")
+		# The visit is the record of what was planned and done: only a new one nobody has touched may go (spec 056)
+		if self.has_activity:
+			frappe.throw(
+				_("A visit with activity cannot be deleted. Mark it Skipped or Rescheduled instead."),
+				frappe.ValidationError,
+			)
+
+	@property
+	def has_activity(self) -> bool:
+		return bool(
+			self.status != "Upcoming"
+			or self.customer_request
+			or self.arrival_time
+			or self.finish_time
+			or self.before_photo
+			or self.after_photo
+			or any(member.actual_hours for member in self.crew)
+			or frappe.db.exists("Service Visit", {"rescheduled_to": self.name})
+		)
+
+	def validate_date_is_fixed(self):
+		if not self.is_new() and self.has_value_changed("scheduled_date"):
+			frappe.throw(
+				_(
+					"A visit's date cannot change. Use Reschedule: the visit is marked Rescheduled and a new one is made."
+				)
+			)
 
 	def close_request_when_not_upcoming(self):
 		"""A request to move a visit is open only while the visit is Upcoming (spec 045 Decision 11). Staff skipping,
