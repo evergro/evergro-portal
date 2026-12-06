@@ -39,6 +39,7 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 | 054 | [Zone names that never hide a property](done/054-zone-map-labels.md) | the zone maps in Desk | 051 | Done 2026-12-06; owner check left |
 | 052 | [Price page, moving totals and offer progress](done/052-price-page-and-totals.md) | `/offer/<slug>/*`, quote pages, Quotation in Desk | 048, 050 | Done 2026-12-06; owner check left |
 | 053 | [Amended documents show their newest version](done/053-amend-instead-of-edit.md) | checkout, notifications, quote page | 050; frappe_paystack 010 | Done 2026-12-06; owner check left |
+| 056 | [Frappe v16 migration](056-frappe-v16-migration.md) | all apps, Desk, print formats | frappe_paystack 011, freepbx 014 | Draft 2026-12-06 |
 
 ## Done
 
