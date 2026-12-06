@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
@@ -108,14 +110,53 @@ class TestStandardPage(FrappeTestCase):
 		self.assertNotIn("javascript", html)
 		self.assertNotIn("onclick", html)
 
-	def test_the_server_sends_a_dead_offer_address_to_standard(self):
+	def test_the_server_sends_an_ended_offer_to_the_default_offer_in_one_hop(self):
 		from portal.www.portal.index import redirect_to_standard_offer
 
+		make_campaign("test-gone-by", custom_end_date=add_days(nowdate(), -1))
 		with self.assertRaises(frappe.Redirect):
-			redirect_to_standard_offer("/offer/no-such-offer")
-		self.assertEqual(frappe.local.flags.redirect_location, "/offer/standard")
+			redirect_to_standard_offer("/offer/test-gone-by")
+		self.assertEqual(frappe.local.flags.redirect_location, offers.get_default_offer_path())
 		with self.assertRaises(frappe.Redirect):
-			redirect_to_standard_offer("/offer/no-such-offer/address")
-		self.assertEqual(frappe.local.flags.redirect_location, "/offer/standard/address")
+			redirect_to_standard_offer("/offer/test-gone-by/address")
+		self.assertEqual(frappe.local.flags.redirect_location, offers.get_default_offer_path("address"))
 		redirect_to_standard_offer("/offer/standard")
 		redirect_to_standard_offer("/portal/home")
+
+	def test_an_address_that_names_no_offer_is_a_404(self):
+		from portal.www.portal.index import redirect_to_standard_offer
+
+		for path in ("/offer/no-such-offer", "/offer/no-such-offer/address"):
+			with self.assertRaises(frappe.DoesNotExistError):
+				redirect_to_standard_offer(path)
+
+	def test_the_bare_offer_promo_and_start_addresses_go_to_the_default_offer(self):
+		from portal.www.portal.index import redirect_to_standard_offer
+
+		for path, rest in (
+			("/offer", ""),
+			("/offer/", ""),
+			("/promo", ""),
+			("/promo/", ""),
+			("/start", ""),
+			("/start/questions", "questions"),
+		):
+			with self.assertRaises(frappe.Redirect, msg=path):
+				redirect_to_standard_offer(path)
+			target = frappe.local.flags.redirect_location
+			self.assertEqual(target, offers.get_default_offer_path(rest), path)
+			self.assertNotIn(target.rstrip("/").split("/")[-1], ("offer", "promo", "start"), "no loop")
+
+	def test_the_default_offer_comes_from_the_data(self):
+		make_campaign("test-default-a", custom_audience="Existing clients")
+		make_campaign("test-default-b", custom_reward_type="Referral discount", custom_referral_percent=10)
+		make_campaign("test-default-c")
+		with patch.object(offers, "is_live_page", return_value=False):
+			slug = offers.get_default_offer_slug()
+			self.assertNotIn(slug, ("test-default-a", "test-default-b"))
+			self.assertEqual(offers.get_default_offer_path("plan"), f"/offer/{slug}/plan")
+			with patch.object(frappe, "get_all", return_value=[]):
+				self.assertIsNone(offers.get_default_offer_slug())
+				self.assertEqual(offers.get_default_offer_path(), "/")
+		with patch.object(offers, "is_live_page", return_value=True):
+			self.assertEqual(offers.get_default_offer_slug(), "standard")

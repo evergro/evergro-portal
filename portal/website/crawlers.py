@@ -11,11 +11,10 @@ from xml.sax.saxutils import escape
 import frappe
 from frappe.utils import get_url
 from frappe.website.page_renderers.base_renderer import BaseRenderer
-from frappe.website.router import get_pages
 from werkzeug.wrappers import Response
 
-from portal.website import seo
-from portal.website.gone import GONE_ROUTES
+from portal.services import offers
+from portal.website import indexing, seo
 
 SITEMAP_PATH = "sitemap.xml"
 ROBOTS_PATH = "robots.txt"
@@ -23,14 +22,39 @@ FEED_PATH = "rss.xml"
 FEED_LENGTH = 20
 
 
-def get_static_routes() -> list[str]:
-	"""Pages a template and a `sitemap = 1` line put on the list, home first."""
-	routes = [
-		page.name.strip("/")
-		for page in get_pages().values()
-		if page.sitemap and page.name.strip("/") not in GONE_ROUTES and seo.is_indexable(page.name)
+def get_static_entries() -> list[dict]:
+	return [
+		{"route": route, "label": label, "modified": modified} for route, label, modified in indexing.PAGES
 	]
-	return sorted(set(routes), key=lambda route: (route != "", route))
+
+
+def get_offer_entries() -> list[dict]:
+	"""The offers that rank: running, for new customers and not a referral (its text is written for a friend)."""
+	entries = []
+	campaigns = frappe.get_all(
+		"Campaign",
+		filters={"custom_slug": ["is", "set"]},
+		fields=["name", "custom_slug", "custom_reward_type", "modified"],
+		order_by="modified desc",
+	)
+	standard = offers.find_campaign_name(offers.STANDARD_SLUG)
+	for campaign in campaigns:
+		slug = offers.STANDARD_SLUG if campaign.name == standard else campaign.custom_slug
+		offer = offers.get_offer(slug)
+		if (
+			not offer["isActive"]
+			or offer.get("isMembersOnly")
+			or campaign.custom_reward_type == offers.REFERRAL_DISCOUNT
+		):
+			continue
+		entries.append(
+			{
+				"route": f"offer/{slug}",
+				"label": offer["headline"],
+				"modified": f"{campaign.modified:%Y-%m-%d}",
+			}
+		)
+	return entries
 
 
 def get_blog_rows() -> list[dict]:
@@ -51,13 +75,21 @@ def get_blog_rows() -> list[dict]:
 	return [*rows, *({"route": post.route, "modified": post.modified} for post in posts)]
 
 
+def get_blog_entries() -> list[dict]:
+	return [{"route": row["route"], "modified": f"{row['modified']:%Y-%m-%d}"} for row in get_blog_rows()]
+
+
+def get_sitemap_entries() -> list[dict]:
+	"""Every address that may rank, with when it changed. The one list behind sitemap.xml and the site map page."""
+	return [*get_static_entries(), *get_blog_entries(), *get_offer_entries()]
+
+
 def get_sitemap_xml() -> str:
-	entries = [(route, None) for route in get_static_routes()]
-	entries += [(row["route"], f"{row['modified']:%Y-%m-%d}") for row in get_blog_rows()]
-	urls = []
-	for route, modified in entries:
-		lastmod = f"<lastmod>{modified}</lastmod>" if modified else ""
-		urls.append(f"<url><loc>{escape(get_url('/' + route if route else '/'))}</loc>{lastmod}</url>")
+	urls = [
+		f"<url><loc>{escape(get_url('/' + entry['route'] if entry['route'] else '/'))}</loc>"
+		f"<lastmod>{entry['modified']}</lastmod></url>"
+		for entry in get_sitemap_entries()
+	]
 	return (
 		'<?xml version="1.0" encoding="UTF-8"?>\n'
 		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n"

@@ -11,30 +11,13 @@ import frappe
 from frappe.utils import escape_html, get_url
 
 from portal.services import google_rating
+from portal.website import titles
+from portal.website.indexing import is_indexable
 
-BUSINESS_NAME = "Evergro Landscapers"
+BUSINESS_NAME = titles.BUSINESS_NAME
 DEFAULT_IMAGE = "/assets/portal/images/site/lawn-mowing.webp"
 LOGO = "/assets/portal/images/Logo%20Landscape%20Black.png"
 FEED = "/rss.xml"
-DESCRIPTION_LENGTH = 160
-# Customers, quote links and the offer flow are not content for search results. A quote link must never be indexed
-NOINDEX_PREFIXES = (
-	"/portal",
-	"/login",
-	"/quote",
-	"/offer",
-	"/start",
-	"/promo",
-	"/refer",
-	"/app",
-	"/api",
-	"/pay",
-)
-
-
-def is_indexable(path: str) -> bool:
-	path = "/" + path.strip("/")
-	return not any(path == prefix or path.startswith(prefix + "/") for prefix in NOINDEX_PREFIXES)
 
 
 def add_robots_header(response, request=None, **_ignored):
@@ -56,16 +39,27 @@ def get_international_phone(phone: str | None) -> str | None:
 
 
 def get_description(context) -> str:
+	"""A Blog Post keeps what an editor wrote; Frappe fills `meta_description` with the first 140 characters of the
+	intro on every save, and that cut is not an edit, so the whole intro is used instead."""
 	text = context.get("description") or context.get("blog_intro") or ""
-	text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
-	if len(text) > DESCRIPTION_LENGTH:
-		text = text[: DESCRIPTION_LENGTH - 1].rsplit(" ", 1)[0] + "…"
-	return text
+	if context.get("doctype") == "Blog Post":
+		intro = context.get("blog_intro") or ""
+		edited = context.get("meta_description") and context.get("meta_description") != intro[:140]
+		text = context.get("meta_description") if edited else intro or text
+	return titles.build_description(text)
 
 
 def get_title(context) -> str:
-	title = (context.get("title") or BUSINESS_NAME).strip()
-	return title if BUSINESS_NAME in title else f"{title} | {BUSINESS_NAME}"
+	"""Frappe puts the Website Settings title prefix in front of every title; ours is built from the page's own title."""
+	title = context.get("title") or titles.BUSINESS_NAME
+	prefix = context.get("title_prefix")
+	if prefix:
+		title = title.removeprefix(f"{prefix} - ")
+	if context.get("doctype") != "Blog Post":
+		return titles.build_title(title)
+	meta_title = context.get("meta_title")
+	edited = meta_title and meta_title != title[: titles.TITLE_LIMIT]
+	return titles.build_title(meta_title if edited else title, titles.BLOG_SUFFIX)
 
 
 def get_absolute_image(path: str | None) -> str:
@@ -75,7 +69,7 @@ def get_absolute_image(path: str | None) -> str:
 
 def get_social_tags(context, title: str, description: str, url: str) -> list[str]:
 	is_post = context.get("doctype") == "Blog Post"
-	image = get_absolute_image(context.get("meta_image") if is_post else None)
+	image = get_absolute_image(context.get("og_image") or (context.get("meta_image") if is_post else None))
 	pairs = [
 		("property", "og:type", "article" if is_post else "website"),
 		("property", "og:site_name", BUSINESS_NAME),
@@ -92,9 +86,9 @@ def get_social_tags(context, title: str, description: str, url: str) -> list[str
 	return [f'<meta {kind}="{name}" content="{escape_html(value)}">' for kind, name, value in pairs]
 
 
-def get_canonical_url() -> str:
+def get_canonical_url(context=None) -> str:
 	request = getattr(frappe.local, "request", None)
-	path = request.path if request else "/"
+	path = (context or {}).get("canonical_path") or (request.path if request else "/")
 	page = frappe.utils.cint(frappe.form_dict.get("page"))
 	# A later page of the blog list is its own address; the first page is the list itself
 	return get_url(path) + (f"?page={page}" if page > 1 else "")
@@ -165,7 +159,7 @@ def get_breadcrumbs(context, title: str) -> dict | None:
 		]
 	elif frappe.local.request.path.strip("/").startswith("blog/"):
 		crumbs.append(("Blog", get_url("/blog")))
-	crumbs.append((context.get("title") or title, get_canonical_url()))
+	crumbs.append((context.get("title") or title, get_canonical_url(context)))
 	return {
 		"@context": "https://schema.org",
 		"@type": "BreadcrumbList",
@@ -197,12 +191,16 @@ def get_article(context, description: str) -> dict:
 def get_head(context, contact: dict, social_links: list[str]) -> str:
 	"""Everything for the page's <head> after the title: description, robots, canonical, cards, feed and data."""
 	path = frappe.local.request.path if getattr(frappe.local, "request", None) else "/"
-	title, description, url = get_title(context), get_description(context), get_canonical_url()
+	title, description, url = get_title(context), get_description(context), get_canonical_url(context)
 	tags = [f'<meta name="description" content="{escape_html(description)}">']
+	if context.get("is_error_page"):
+		# An error page is not a page: no canonical (it would name whatever address asked first) and never indexed
+		return "".join([*tags, '<meta name="robots" content="noindex, nofollow">'])
 	if not is_indexable(path) or context.get("no_index"):
 		tags.append('<meta name="robots" content="noindex, nofollow">')
 	else:
 		tags.append('<meta name="robots" content="index, follow, max-image-preview:large">')
+	if context.get("canonical_path") or is_indexable(path):
 		tags.append(f'<link rel="canonical" href="{escape_html(url)}">')
 	tags += get_social_tags(context, title, description, url)
 	tags.append(
@@ -215,6 +213,7 @@ def get_head(context, contact: dict, social_links: list[str]) -> str:
 	tags.append(to_script(business))
 	if context.get("doctype") == "Blog Post":
 		tags.append(to_script(get_article(context, description)))
+	tags += [to_script(data) for data in context.get("structured_data") or []]
 	if breadcrumbs := get_breadcrumbs(context, title):
 		tags.append(to_script(breadcrumbs))
 	return "".join(tags)

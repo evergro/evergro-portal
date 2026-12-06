@@ -157,6 +157,7 @@ portal/
 │   │   ├── get-help.md
 │   │   ├── how-the-website-is-put-together.md
 │   │   ├── invite-customers-to-the-portal.md
+│   │   ├── launch-checklist-cloudflare-and-search-console.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── pay-an-invoice.md
@@ -177,6 +178,7 @@ portal/
 │   │   ├── set-up-a-property.md
 │   │   ├── set-up-route-zones.md
 │   │   ├── sign-up-from-an-offer.md
+│   │   ├── site-map.md
 │   │   ├── switch-customer.md
 │   │   ├── update-your-card.md
 │   │   ├── update-your-profile.md
@@ -343,6 +345,8 @@ portal/
 │   │       ├── schedule-visit-laptop-light.webp
 │   │       ├── service-visit-desk-light.webp
 │   │       ├── service-visit-rescheduled-desk-light.webp
+│   │       ├── site-map-laptop-light.webp
+│   │       ├── site-map-phone-light.webp
 │   │       ├── subscription-create-visits-desk-light.webp
 │   │       ├── subscription-service-address-desk-light.webp
 │   │       ├── support-phone-light.webp
@@ -645,6 +649,7 @@ portal/
 │   │   ├── add_approved_service_terms.py
 │   │   ├── add_quote_decline_and_prepay.py
 │   │   ├── copy_contact_profile_to_user.py
+│   │   ├── fill_missing_offer_slugs.py
 │   │   ├── fill_portal_settings_defaults.py
 │   │   ├── fix_offer_terms_billing_day.py
 │   │   ├── import_wordpress_blog.py
@@ -685,6 +690,7 @@ portal/
 │   │   ├── set_password_link_expiry.py
 │   │   ├── set_up_public_website.py
 │   │   ├── set_visit_change_defaults.py
+│   │   ├── simplify_robots_rules.py
 │   │   └── switch_off_quote_approval.py
 │   ├── public/
 │   │   ├── css/
@@ -835,6 +841,8 @@ portal/
 │   │   ├── test_front_image.py
 │   │   ├── test_google_rating.py
 │   │   ├── test_home.py
+│   │   ├── test_indexing.py
+│   │   ├── test_licence.py
 │   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
 │   │   ├── test_naming.py
@@ -878,6 +886,7 @@ portal/
 │   │   ├── test_route_zones.py
 │   │   ├── test_routing.py
 │   │   ├── test_seed_existing_add_ons.py
+│   │   ├── test_seo_titles.py
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py
 │   │   ├── test_setup_guide.py
@@ -918,13 +927,20 @@ portal/
 │   │   ├── crawlers.py
 │   │   ├── gone.py
 │   │   ├── images.py
+│   │   ├── indexing.py
+│   │   ├── missing.py
+│   │   ├── offer_page.py
 │   │   ├── policy.py
 │   │   ├── seo.py
-│   │   └── service_worker.py
+│   │   ├── service_worker.py
+│   │   ├── site_map.py
+│   │   └── titles.py
 │   ├── www/
 │   │   ├── portal/
 │   │   │   ├── index.html
 │   │   │   └── index.py
+│   │   ├── 404.html
+│   │   ├── 404.py
 │   │   ├── about.html
 │   │   ├── about.py
 │   │   ├── blog_list.html
@@ -945,6 +961,8 @@ portal/
 │   │   ├── refer.py
 │   │   ├── services.html
 │   │   ├── services.py
+│   │   ├── site-map.html
+│   │   ├── site_map.py
 │   │   ├── terms-and-conditions.html
 │   │   └── terms_and_conditions.py
 │   ├── __init__.py
@@ -955,6 +973,7 @@ portal/
 │   ├── permissions.py
 │   └── routing.py
 ├── scripts/
+│   ├── generate_third_party.py
 │   ├── generate_tree.py
 │   ├── test_generate_tree.py
 │   └── to_webp.py
@@ -1015,7 +1034,8 @@ portal/
 │   │   ├── 055-quote-before-after.md
 │   │   ├── 056-visits-never-deleted.md
 │   │   ├── 057-walk-through.md
-│   │   └── 058-one-domain-website-and-blog.md
+│   │   ├── 058-one-domain-website-and-blog.md
+│   │   └── 059-seo-and-licence.md
 │   ├── 035-quote-link-page.md
 │   ├── 036-installable-portal-and-push.md
 │   ├── 037-one-charge-on-the-billing-day.md
@@ -1037,10 +1057,10 @@ portal/
 ├── CLAUDE.md
 ├── DOCS.md
 ├── LICENSE
-├── license.txt
 ├── package.json
 ├── pyproject.toml
 ├── README.md
+├── THIRD-PARTY.md
 └── yarn.lock
 ```
 <!-- tree:end -->

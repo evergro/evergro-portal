@@ -57,3 +57,5 @@ portal.patches.set_up_public_website #2026-12-06 spec 058
 portal.patches.import_wordpress_blog #2026-12-06 spec 058
 portal.patches.fill_portal_settings_defaults #2026-12-06 information officer (spec 058)
 portal.patches.refresh_robots_rules #2026-12-06 spec 058
+portal.patches.simplify_robots_rules #2026-12-06 spec 059
+portal.patches.fill_missing_offer_slugs #2026-12-06 spec 059

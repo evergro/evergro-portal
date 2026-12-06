@@ -1,10 +1,12 @@
 import json
 import os
+from urllib.parse import quote
 
 import frappe
 from frappe import _
 
 from portal.services import offers
+from portal.website import offer_page
 
 no_cache = 1
 
@@ -21,22 +23,37 @@ def get_boot() -> dict:
 def get_context(context):
 	path = frappe.local.request.path
 	if path.startswith("/portal") and frappe.session.user == "Guest":
-		frappe.local.flags.redirect_location = f"/login?redirect-to={path}"
+		frappe.local.flags.redirect_location = get_login_url(path)
 		raise frappe.Redirect
 
 	redirect_to_standard_offer(path)
+	context.update(offer_page.get_context(path))
 	context.boot = get_boot()
 	context.js_file, context.css_files = get_built_files()
 
 
+def get_login_url(path: str) -> str:
+	"""The login page with the address the guest asked for, query string included (payment and push links carry one).
+	The address is a path on this site, so it cannot send anyone to another one."""
+	query = frappe.local.request.query_string.decode()
+	return "/login?redirect-to=" + quote(f"{path}?{query}" if query else path, safe="")
+
+
 def redirect_to_standard_offer(path: str) -> None:
-	"""An offer address that is not running goes to the standard page, the same as the browser does (spec 025)."""
+	"""A bare /offer, /promo or /start address, and an offer that is not running, go to the default offer in one hop. An
+	address that names no Campaign at all is a 404 page that links to the offer (spec 059)."""
 	parts = path.strip("/").split("/")
-	if len(parts) < 2 or parts[0] != "offer" or parts[1] == offers.STANDARD_SLUG:
+	rest = "/".join(parts[2:] if parts[0] == "offer" else parts[1:])
+	is_bare = parts == ["offer"] or parts == ["promo"] or parts[0] == "start"
+	if not is_bare and (len(parts) < 2 or parts[0] != "offer" or parts[1] == offers.STANDARD_SLUG):
 		return
-	if not offers.is_live_page(parts[1]):
-		frappe.local.flags.redirect_location = "/".join(["", "offer", offers.STANDARD_SLUG, *parts[2:]])
-		raise frappe.Redirect
+	if not is_bare:
+		if not offers.find_campaign_name(parts[1]):
+			raise frappe.DoesNotExistError
+		if offers.is_live_page(parts[1]):
+			return
+	frappe.local.flags.redirect_location = offers.get_default_offer_path(rest)
+	raise frappe.Redirect
 
 
 def get_built_files():

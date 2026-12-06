@@ -115,13 +115,11 @@ class TestCrawlerFiles(FrappeTestCase):
 		for route in ("/about", "/services", "/projects", "/contact", "/privacy", "/blog"):
 			self.assertRegex(sitemap, rf"<loc>[^<]*{route}</loc>")
 		self.assertIn("/blog/lawn-care/the-secret-to-a-greener-lawn", sitemap)
-		for route in (*gone.GONE_ROUTES, "login", "portal", "quote", "offer"):
+		for route in (*gone.GONE_ROUTES, "portal", "quote"):
 			self.assertNotRegex(sitemap, rf"<loc>[^<]*/{route}[/<]", route)
 
 	def test_robots_blocks_the_apps_not_the_pages_and_names_the_sitemap(self):
 		robots = crawlers.get_robots_txt()
-		self.assertIn("Disallow: /app", robots)
-		self.assertIn("Disallow: /quote/", robots)
 		self.assertNotIn("Disallow: /login", robots)
 		self.assertTrue(robots.rstrip().endswith("/sitemap.xml"))
 
@@ -130,10 +128,10 @@ class TestCrawlerFiles(FrappeTestCase):
 		self.assertIn("<title>The Secret to a Greener Lawn in South African Summers</title>", feed)
 		self.assertIn("<pubDate>Sun, 28 Sep 2025", feed)
 
-	def test_customer_quote_and_offer_pages_are_noindex(self):
-		for path in ("/portal/home", "/login", "/quote/SAL-QTN-1", "/offer/standard", "/refer/ABC123"):
+	def test_customer_quote_and_offer_step_pages_are_noindex(self):
+		for path in ("/portal/home", "/quote/SAL-QTN-1", "/offer/standard/questions", "/refer/ABC123"):
 			self.assertFalse(seo.is_indexable(path), path)
-		for path in ("/", "/blog", "/privacy", "/about"):
+		for path in ("/", "/blog", "/privacy", "/about", "/login", "/offer/standard"):
 			self.assertTrue(seo.is_indexable(path), path)
 
 	def test_the_noindex_header_is_set_for_a_quote_link_and_an_error(self):

@@ -22,7 +22,7 @@ def update_context(context) -> dict:
 	extra = {}
 	if context.get("doctype") == "Blog Post":
 		extra["latest_posts"] = blog.get_latest_posts(3, context.get("route"))
-		extra["content"] = images.add_image_attributes(context.get("content"))
+		extra["content"] = images.add_image_attributes(context.get("content"), context.get("title"))
 	return {
 		**extra,
 		"web_include_css": get_versioned_stylesheets(context),

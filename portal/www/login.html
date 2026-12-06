@@ -3,9 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{{ title }}</title>
-<meta name="description" content="Log in to the Evergro customer portal to see your visits, pay invoices and update your details.">
-<meta name="robots" content="noindex, nofollow">
+<title>{{ seo_title }}</title>
+{{ head_include }}
 <link rel="shortcut icon" href="/assets/portal/portal/favicon.svg">
 <link rel="stylesheet" href="/assets/portal/css/brand.css">
 <style>
@@ -284,7 +283,8 @@ form.addEventListener('submit', async (e) => {
     }
 
     const redirectTo = getParam('redirect-to');
-    window.location.href = redirectTo || '/login';
+    // Only a path on this site: "//host" and "/\\host" would send the person to another site
+    window.location.href = redirectTo && /^\/(?![\/\\])/.test(redirectTo) ? redirectTo : '/login';
 
   } catch (err) {
     showError(err.message || 'Something went wrong. Please try again.');

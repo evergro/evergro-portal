@@ -14,7 +14,8 @@ The public website (`landscapers.evergro.co.za` after the cutover) is served by 
 | `/blog`, `/blog/<category>`, `/blog/<category>/<post>` | The blog | Blog Posts, see [Write a blog post](write-a-blog-post.md) |
 | `/privacy`, `/terms-and-conditions` | Legal pages | `portal/website/pages/*.html`. The numbers (Pre-pay percent, days, deposit, reschedule hours) and the Information Officer come from **Evergro Portal Settings** |
 | `/login` | The customer login | `portal/www/login.html` |
-| `/offer/<campaign>`, `/quote/<name>?key=<key>` | The estimate flow and quote links | The portal app. They are never indexed |
+| `/offer/<campaign>`, `/quote/<name>?key=<key>` | The estimate flow and quote links | The portal app. The offer's own page ranks and its title and description come from the Campaign. Its steps and quote links are never indexed |
+| `/site-map` | Every page in one list | Built from the same list as `sitemap.xml`, see [The site map](site-map.md) |
 
 Menu and footer links, the **Get a free estimate** button, the footer address and the social links come from **Website Settings**. The brand colours and font are in one file, `portal/public/css/brand.css`. The font file is ours, so a visit sends nothing to Google.
 
@@ -29,8 +30,8 @@ A visitor fills in name, mobile number, email, message and a tick that lets us c
 ## 4. What search engines see
 
 - Every page has its own title and description, one main heading and a canonical address built from the site's `host_name`. At the cutover you change `host_name` and every canonical, the sitemap, the feed and the business data follow.
-- `/sitemap.xml` lists the pages, the blog list, the categories and every published post. `/robots.txt` blocks `/app`, `/api`, `/portal`, `/quote/`, `/refer/` and `/pay` and names the sitemap. `/rss.xml` is the blog feed.
-- The customer pages, `/login`, the offer pages and quote links carry a `noindex` header. Error pages do too.
+- `/sitemap.xml` lists the pages, the blog list, the categories and every published post. `/robots.txt` blocks only `/api/` and names the sitemap. `/rss.xml` is the blog feed.
+- Titles are at most 60 characters and descriptions 120 to 160. The one table of what ranks and what does not is `RULES` in `portal/website/indexing.py`. Employee pages, customer pages, offer steps and quote links carry a `noindex` header, and so do error pages. `/login` and the offer pages rank.
 - The home page carries the business's `LocalBusiness` data (name, phone in `+27` form, address, area, social links). The Google rating is added only when the daily Google job has a rating.
 - `/estimate`, `/welcome`, `/shop`, `/cart`, `/checkout` and `/my-account` answer 410 Gone. The old blog post address answers one 301 to the new one.
 
@@ -44,6 +45,7 @@ A visitor fills in name, mobile number, email, message and a tick that lets us c
 
 ## 6. Related pages
 
+- [The site map](site-map.md)
 - [Write a blog post](write-a-blog-post.md)
 - [Send a quote link](send-a-quote-link.md)
 - [Run a campaign offer](run-a-campaign-offer.md)

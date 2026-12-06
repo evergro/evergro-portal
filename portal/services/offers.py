@@ -85,6 +85,28 @@ def is_live_page(slug: str) -> bool:
 	return bool(get_offer(slug)["isActive"])
 
 
+def get_default_offer_slug() -> str | None:
+	"""The offer a bare /offer, /promo or /start address and an ended offer lead to: the standard one while it runs,
+	else the first running offer for new customers that is not a referral. None when no offer runs."""
+	if is_live_page(STANDARD_SLUG):
+		return STANDARD_SLUG
+	campaigns = frappe.get_all(
+		"Campaign",
+		filters={"custom_slug": ["is", "set"], "custom_audience": ["!=", EXISTING_CLIENTS]},
+		fields=[*FIELDS],
+		order_by="creation asc",
+	)
+	for campaign in campaigns:
+		if campaign.custom_reward_type != REFERRAL_DISCOUNT and is_running(campaign):
+			return campaign.custom_slug
+	return None
+
+
+def get_default_offer_path(rest: str = "") -> str:
+	slug = get_default_offer_slug()
+	return "/" if not slug else "/".join(["", "offer", slug, rest]).rstrip("/")
+
+
 def is_running(campaign) -> bool:
 	today = getdate(nowdate())
 	if campaign.custom_start_date and getdate(campaign.custom_start_date) > today:

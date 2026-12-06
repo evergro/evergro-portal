@@ -11,3 +11,4 @@ def get_context(context):
 	context.description = "This page has been removed."
 	context.no_cache = 1
 	context.no_index = 1
+	context.is_error_page = True
