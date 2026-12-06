@@ -32,9 +32,10 @@ def create_visits() -> None:
 			frappe.log_error(title=f"Service visits not created for {subscription}")
 
 
-def create_visits_for_subscription(name: str, is_announced: bool = True) -> list[str]:
+def create_visits_for_subscription(name: str, is_announced: bool = True, replacing: tuple = ()) -> list[str]:
 	"""Makes the missing visits for one subscription and returns their names. With `is_announced`, the customer is told
-	(spec 049 Decision 10); a zone change tells them its own way."""
+	(spec 049 Decision 10); a zone change tells them its own way. The visits in `replacing` do not hold their week: a
+	zone change is about to mark them Rescheduled (spec 056)."""
 	subscription = frappe.get_doc("Subscription", name)
 	zone = get_zone(subscription)
 	weekday = frappe.db.get_value("Route Zone", zone, "weekday")
@@ -44,13 +45,16 @@ def create_visits_for_subscription(name: str, is_announced: bool = True) -> list
 		"Service Visit", filters={"subscription": name}, fields=["name", "scheduled_date", "rescheduled_to"]
 	)
 	moved_to = {visit.rescheduled_to for visit in visits if visit.rescheduled_to}
-	taken = {get_week(visit.scheduled_date) for visit in visits if visit.name not in moved_to}
+	days = get_visit_dates(subscription, weekday)
+	# A visit moved onto a day of the schedule is that week's visit (a zone change makes them), so it holds the week
+	taken = {
+		get_week(visit.scheduled_date)
+		for visit in visits
+		if visit.name not in replacing
+		and (visit.name not in moved_to or getdate(visit.scheduled_date) in days)
+	}
 	crew = get_crew(zone)
-	names = [
-		make_visit(subscription, day, crew).name
-		for day in get_visit_dates(subscription, weekday)
-		if get_week(day) not in taken
-	]
+	names = [make_visit(subscription, day, crew).name for day in days if get_week(day) not in taken]
 	if names and is_announced:
 		from portal.services.notification_events import send_visits_scheduled
 

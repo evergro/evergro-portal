@@ -41,9 +41,25 @@ class ServiceVisit(Document):
 			visit_changes.close_request(self, self.flags.closed_request)
 
 	def on_trash(self):
-		# A visit removed by staff or by a zone change is the "cancelled" case (spec 045 Decision 11)
-		if self.customer_request == visit_changes.REQUESTED:
-			visit_changes.close_request(self, "Cancelled")
+		# The visit is the record of what was planned and done: only a new one nobody has touched may go (spec 056)
+		if self.has_activity:
+			frappe.throw(
+				_("A visit with activity cannot be deleted. Mark it Skipped or Rescheduled instead."),
+				frappe.ValidationError,
+			)
+
+	@property
+	def has_activity(self) -> bool:
+		return bool(
+			self.status != "Upcoming"
+			or self.customer_request
+			or self.arrival_time
+			or self.finish_time
+			or self.before_photo
+			or self.after_photo
+			or any(member.actual_hours for member in self.crew)
+			or frappe.db.exists("Service Visit", {"rescheduled_to": self.name})
+		)
 
 	def validate_date_is_fixed(self):
 		if not self.is_new() and self.has_value_changed("scheduled_date"):

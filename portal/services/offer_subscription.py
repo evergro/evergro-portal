@@ -199,15 +199,16 @@ def make_subscription(
 	return {"subscription": subscription.name, "onceOff": once_off}
 
 
-def make_first_visits(subscription: str, is_announced: bool = True) -> None:
+def make_first_visits(subscription: str, is_announced: bool = True, replacing: tuple = ()) -> list[str]:
 	"""The visits show on the Schedule at once. A setup gap (no target rate, no crew) must not undo the plan: it is
-	logged, and the daily job tries again, as it does for every subscription (spec 021)."""
+	logged, and the daily job tries again, as it does for every subscription (spec 021). Returns the new visits."""
 	frappe.db.savepoint("first_visits")
 	try:
-		visit_schedule.create_visits_for_subscription(subscription, is_announced)
+		return visit_schedule.create_visits_for_subscription(subscription, is_announced, replacing)
 	except frappe.ValidationError:
 		frappe.db.rollback(save_point="first_visits")
 		frappe.log_error(title=f"First service visits not created for {subscription}")
+		return []
 
 
 def start_subscription(quotation: str, start_date) -> dict:

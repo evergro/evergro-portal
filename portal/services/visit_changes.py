@@ -269,22 +269,19 @@ CLOSED_BY = {
 	"Skipped": _("skipped"),
 	"Completed": _("completed"),
 	"Rescheduled": _("moved"),
-	"Cancelled": _("cancelled"),
 }
 
 
 def close_request(visit, status: str) -> None:
-	"""The visit stopped being Upcoming, or was deleted, while a request to move it waited: its ToDos close and the
-	Raven thread says why (spec 045 Decision 11). The visit itself no longer shows the request."""
+	"""The visit stopped being Upcoming while a request to move it waited: its ToDos close and the Raven thread says why
+	(spec 045 Decision 11). The visit itself no longer shows the request."""
 	visit_change_alerts.close_todos(visit.name)
 	text = _("The request to move the visit of {0} on {1} is closed: the visit was {2}.").format(
 		get_customer_name(visit.customer),
 		get_visit_date_text(getdate(visit.scheduled_date)),
 		_(CLOSED_BY.get(status, status.lower())),
 	)
-	visit_change_raven.post(
-		visit, text, visit_change_alerts.get_accepting_users(), is_reply=True, is_linked=status != "Cancelled"
-	)
+	visit_change_raven.post(visit, text, visit_change_alerts.get_accepting_users(), is_reply=True)
 
 
 def describe_skip(visit) -> str:

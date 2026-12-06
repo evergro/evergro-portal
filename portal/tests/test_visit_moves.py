@@ -96,3 +96,25 @@ class TestVisitMoves(FrappeTestCase):
 		new = staff_api.reschedule_visit(visit.name, str(add_days(getdate(), 12)), "Rain")
 		frappe.set_user("Administrator")
 		self.assertEqual(frappe.db.get_value("Service Visit", visit.name, "rescheduled_to"), new)
+
+	def test_a_visit_with_activity_cannot_be_deleted(self):
+		for values in (
+			{"status": "Skipped", "reason": "Away"},
+			{"status": "Completed"},
+			{"arrival_time": "09:10"},
+			{"before_photo": "/files/before.jpg"},
+			{"customer_request": "Reschedule requested", "requested_date": add_days(getdate(), 20)},
+		):
+			visit = self.make_full_visit()
+			visit.update({"arrival_time": None, "summary": None, **values}).save(ignore_permissions=True)
+			with self.assertRaises(frappe.ValidationError, msg=str(values)):
+				frappe.delete_doc("Service Visit", visit.name, force=True)
+
+	def test_the_visit_a_move_made_cannot_be_deleted_but_a_new_untouched_one_can(self):
+		original = self.make_full_visit()
+		new = visit_changes.move_visit(original, add_days(getdate(), 12), "Rain")
+		with self.assertRaises(frappe.ValidationError):
+			frappe.delete_doc("Service Visit", new.name, force=True)
+		fresh = make_visit(self.customer, self.address, scheduled_date=add_days(getdate(), 30))
+		frappe.delete_doc("Service Visit", fresh.name, force=True)
+		self.assertFalse(frappe.db.exists("Service Visit", fresh.name))

@@ -237,13 +237,6 @@ class TestVisitChanges(FrappeTestCase):
 		frappe.set_user(EMAIL)
 		self.assertIsNone(portal_api.get_visit(visit.name)["request"])
 
-	def test_deleting_a_visit_closes_its_request(self):
-		visit = self.visit(5)
-		self.request(visit)
-		frappe.set_user("Administrator")
-		frappe.delete_doc("Service Visit", visit.name, force=True)
-		self.assertEqual(self.todos(visit.name), [])
-
 	def test_an_upcoming_visit_saved_by_staff_keeps_its_request(self):
 		visit = self.visit(5)
 		self.request(visit)
@@ -345,16 +338,6 @@ class TestVisitChangesInRaven(FrappeTestCase):
 		_first, replies = self.thread(visit)
 		self.assertEqual(len(replies), 1)
 		self.assertIn("skipped the visit", replies[0])
-
-	def test_deleting_a_requested_visit_says_it_was_cancelled(self):
-		visit = self.ask_to_move()
-		first, _replies = self.thread(visit)
-		frappe.delete_doc("Service Visit", visit, force=True)
-		replies = frappe.get_all(
-			"Raven Message", filters={"linked_message": first, "is_reply": 1}, pluck="text"
-		)
-		self.assertEqual(len(replies), 1)
-		self.assertIn("is closed: the visit was cancelled", replies[0])
 
 	def test_set_up_twice_makes_one_channel(self):
 		visit_change_raven.set_up()
