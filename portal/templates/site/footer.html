@@ -1,0 +1,23 @@
+{# One footer for every public page (spec 058). Links, address and copyright come from Website Settings, the phone and email from the Company. #}
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <a href="/"><img src="/assets/portal/images/Logo%20Landscape%20White.png" alt="Evergro Landscapers"></a>
+      <div class="footer-links">
+        {% for item in footer_items or [] %}<a href="{{ item.url }}"{% if item.url.startswith("http") %} target="_blank" rel="noopener"{% endif %}>{{ item.label }}</a>{% endfor %}
+        <a href="{{ dashboard_url or '/login' }}">Customer portal</a>
+      </div>
+    </div>
+    {% if site_phone or site_email or address %}
+    <address class="footer-contact">
+      {% if address %}<span>{{ address | striptags }}</span>{% endif %}
+      {% if site_phone %}<a href="tel:{{ site_phone | replace(' ', '') }}">{{ site_phone }}</a>{% endif %}
+      {% if site_email %}<a href="mailto:{{ site_email }}">{{ site_email }}</a>{% endif %}
+    </address>
+    {% endif %}
+    <div class="footer-bottom">
+      <p>{{ copyright or "© Evergro Landscapers. Part of the Evergro Group." }}</p>
+      <p><a href="/privacy">Privacy Policy</a> · <a href="/terms-and-conditions">Terms &amp; Conditions</a></p>
+    </div>
+  </div>
+</footer>

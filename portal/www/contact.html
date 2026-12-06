@@ -1,0 +1,52 @@
+{% extends "templates/site/page.html" %}
+{% from "templates/site/macros.html" import page_hero, cta_band, section_head with context %}
+{% block content %}
+{{ page_hero("Contact Evergro", "Talk to a", "real person", "Ask us anything about your lawn or garden. For a price, the quickest way is a free estimate.", "/assets/portal/images/site/garden-care.webp", "Evergro team member caring for a garden") }}
+
+<section class="section">
+  <div class="container">
+    {{ section_head("Get in touch", "How to reach us", "We look after homes and businesses in Heidelberg and across Gauteng.") }}
+    <div class="contact-grid">
+      <article class="contact-card">
+        <h3>Get a free estimate</h3>
+        <p>Enter your address, see your price and sign up online in a few minutes.</p>
+        <a class="contact-link" href="{{ standard_offer_url }}">Get my price →</a>
+      </article>
+      {% if site_phone %}
+      <article class="contact-card">
+        <h3>Call us</h3>
+        <p>Speak to the office about a visit, a quote or an existing booking.</p>
+        <a class="contact-link" href="tel:{{ site_phone | replace(' ', '') }}">{{ site_phone }}</a>
+      </article>
+      {% endif %}
+      {% for item in footer_items or [] if "wa.me" in item.url %}
+      <article class="contact-card">
+        <h3>WhatsApp</h3>
+        <p>Message us and we will reply as soon as we can.</p>
+        <a class="contact-link" href="{{ item.url }}" target="_blank" rel="noopener">Message us on WhatsApp →</a>
+      </article>
+      {% endfor %}
+      {% if site_email %}
+      <article class="contact-card">
+        <h3>Email</h3>
+        <p>For anything you would rather write down.</p>
+        <a class="contact-link" href="mailto:{{ site_email }}">{{ site_email }}</a>
+      </article>
+      {% endif %}
+      <article class="contact-card">
+        <h3>Already a customer?</h3>
+        <p>See your visits, pay invoices and update your details in the customer portal.</p>
+        <a class="contact-link" href="/login">Log in →</a>
+      </article>
+      {% if address %}
+      <article class="contact-card">
+        <h3>Find us</h3>
+        <p>{{ address | striptags }}</p>
+      </article>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{{ cta_band() }}
+{% endblock %}

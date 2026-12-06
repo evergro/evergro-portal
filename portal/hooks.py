@@ -29,7 +29,10 @@ app_license = "agpl-3.0"
 # app_include_js = "/assets/portal/js/portal.js"
 
 # include js, css files in header of web template
-# web_include_css = "/assets/portal/css/portal.css"
+# The landing page's own styles on every Frappe-rendered public page, so the blog and Web Pages match it (spec 058)
+web_include_css = ["/assets/portal/css/site.css", "/assets/portal/css/site_pages.css"]
+# Contact details, canonical link and structured data for every public page (spec 058)
+update_website_context = ["portal.website.context.update_context"]
 # web_include_js = "/assets/portal/js/portal.js"
 
 # include custom scss in every website theme (without file extension ".scss")
@@ -449,7 +452,11 @@ after_migrate = [
 ]
 
 # The installable portal's service worker, served from the site root so it controls /portal (spec 036)
-page_renderer = ["portal.website.service_worker.ServiceWorkerRenderer"]
+page_renderer = [
+	"portal.website.service_worker.ServiceWorkerRenderer",
+	"portal.website.gone.GoneRenderer",
+	"portal.website.blog.BlogListRenderer",
+]
 
 # A customer reads only their own Service Visits, and through them its private photos
 has_permission = {"Service Visit": "portal.permissions.has_service_visit_permission"}

@@ -1,0 +1,30 @@
+{# One header for every public page: the landing page, the portal's own pages and the Frappe pages (blog, Web Pages). Links come from Website Settings (spec 058). #}
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="/"><img src="/assets/portal/images/Logo%20Landscape%20Black.png" alt="Evergro Landscapers"></a>
+    <nav class="nav" aria-label="Website navigation">
+      {% for item in top_bar_items or [] %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+    </nav>
+    <div class="header-actions">
+      {% if call_to_action %}<a class="link-quote" href="{{ call_to_action_url }}">{{ call_to_action }}</a>{% endif %}
+      {# Frappe caches a page's HTML for everyone, so the page says Log in and the script below changes it for a signed-in visitor. /login sends them to their own home #}
+      <a class="btn-login" href="{{ dashboard_url or '/login' }}">{% if is_logged_in %}View dashboard{% else %}Log in{% endif %} <span>›</span></a>
+      <details class="menu">
+        <summary aria-label="Menu"><span></span></summary>
+        <nav aria-label="Mobile navigation">
+          {% for item in top_bar_items or [] %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+          {% if call_to_action %}<a class="menu-quote" href="{{ call_to_action_url }}">{{ call_to_action }}</a>{% endif %}
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<script>
+  (function () {
+    var button = document.querySelector(".btn-login");
+    var isSignedIn = /(^|; )user_id=/.test(document.cookie) && !/(^|; )user_id=Guest/.test(document.cookie);
+    if (button && isSignedIn && button.textContent.indexOf("Log in") === 0) {
+      button.firstChild.textContent = "View dashboard ";
+    }
+  })();
+</script>

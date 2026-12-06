@@ -53,3 +53,4 @@ portal.patches.add_quote_decline_and_prepay
 portal.patches.switch_off_quote_approval
 portal.patches.fill_portal_settings_defaults #2026-12-05 prepay unpaid days
 portal.patches.seed_visit_tasks
+portal.patches.set_up_public_website #2026-12-06 spec 058
