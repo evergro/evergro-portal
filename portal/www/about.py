@@ -7,3 +7,7 @@ def get_context(context):
 	# From the cache only, like the landing page (spec 039)
 	context.google_rating = google_rating.get_rating()
 	context.no_cache = 1
+
+
+# Listed in /sitemap.xml (spec 058)
+sitemap = 1

@@ -4,6 +4,8 @@ from portal.routing import get_dashboard_url
 from portal.services import google_rating
 
 no_cache = 1
+# Listed in /sitemap.xml (spec 058)
+sitemap = 1
 
 
 def get_context(context):

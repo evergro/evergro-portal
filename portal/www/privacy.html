@@ -1,0 +1,6 @@
+{% extends "templates/site/page.html" %}
+{% from "templates/site/macros.html" import legal_page, cta_band with context %}
+{% block content %}
+{% call legal_page("Legal", "Privacy policy", "How we handle your personal information.") %}{% include "portal/website/pages/privacy.html" %}{% endcall %}
+{{ cta_band() }}
+{% endblock %}

@@ -30,7 +30,11 @@ app_license = "agpl-3.0"
 
 # include js, css files in header of web template
 # The landing page's own styles on every Frappe-rendered public page, so the blog and Web Pages match it (spec 058)
-web_include_css = ["/assets/portal/css/site.css", "/assets/portal/css/site_pages.css"]
+web_include_css = [
+	"https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap",
+	"/assets/portal/css/site.css",
+	"/assets/portal/css/site_pages.css",
+]
 # Contact details, canonical link and structured data for every public page (spec 058)
 update_website_context = ["portal.website.context.update_context"]
 # web_include_js = "/assets/portal/js/portal.js"
@@ -291,10 +295,20 @@ fixtures = [
 					"Address-address_type-options",
 					# Address links show the street, suburb and city, not the country (spec 040)
 					"Address-main-search_fields",
+					# A new blog post has comments and likes off, so the AI employee's posts attract no spam (spec 058)
+					"Blog Post-disable_comments-default",
+					"Blog Post-disable_likes-default",
 				],
 			]
 		],
 	},
+	# The blog's approval steps (spec 058). Writers hold Blogger, approvers Website Manager; only an approver can publish
+	{"doctype": "Workflow State", "filters": [["name", "in", ["In Review", "Published"]]]},
+	{
+		"doctype": "Workflow Action Master",
+		"filters": [["name", "in", ["Send for review", "Approve and publish", "Send back", "Unpublish"]]],
+	},
+	{"doctype": "Workflow", "filters": [["name", "=", "Blog Post Review"]]},
 ]
 # override_doctype_class = {
 # 	"ToDo": "custom_app.overrides.CustomToDo"
@@ -580,6 +594,9 @@ doc_events["Sales Invoice"]["on_submit"] = [
 doc_events["Paystack Payment Log"] = {"on_change": "portal.services.billing_events.send_payment_failed"}
 doc_events["Dunning"] = {"on_submit": "portal.services.billing_events.send_invoice_overdue"}
 doc_events["Tag Link"] = {"after_insert": "portal.services.billing_events.send_service_paused"}
+# Only an approver publishes a blog post, and an uploaded blog image is stored as a small webp (spec 058)
+doc_events["Blog Post"] = {"validate": "portal.services.blog_approval.ensure_only_approvers_publish"}
+doc_events["File"] = {"after_insert": "portal.services.blog_images.convert_to_webp"}
 doc_events["Subscription"] = {
 	"after_insert": "portal.services.notification_events.send_plan_started",
 	"on_update": [

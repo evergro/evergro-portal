@@ -41,3 +41,32 @@
   {% if text %}<p>{{ text }}</p>{% endif %}
 </div>
 {% endmacro %}
+
+{# Privacy and Terms: a title band, a contents list that follows you on a wide screen, and the text (spec 058) #}
+{% macro legal_page(eyebrow, title, intro) %}
+<section class="title-band">
+  <div class="container">
+    <p class="eyebrow">{{ eyebrow }}</p>
+    <h1>{{ title }}</h1>
+    <p class="lead-text">{{ intro }}</p>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="container legal-layout">
+    <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol id="toc-list"></ol></nav>
+    <div class="prose legal-text" id="legal-text">{{ caller() }}</div>
+  </div>
+</section>
+<script>
+  (function () {
+    var list = document.getElementById("toc-list");
+    document.querySelectorAll("#legal-text h2").forEach(function (heading, index) {
+      heading.id = "section-" + (index + 1);
+      var item = document.createElement("li");
+      item.innerHTML = '<a href="#' + heading.id + '"></a>';
+      item.firstChild.textContent = heading.textContent;
+      list.appendChild(item);
+    });
+  })();
+</script>
+{% endmacro %}

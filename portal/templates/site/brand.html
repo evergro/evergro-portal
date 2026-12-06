@@ -1,0 +1,5 @@
+{# The portal's own mark: the rounded icon and the wordmark. Set `brand_on` to "dark" before including to get the white wordmark (spec 058) #}
+<span class="brand" role="img" aria-label="Evergro Landscapers">
+  <img class="brand-icon" src="/assets/portal/images/logo-icon.svg" alt="" width="44" height="44">
+  <img class="brand-word" src="/assets/portal/images/logo-wordmark-{{ 'white' if brand_on == 'dark' else 'black' }}.png" alt="" height="24">
+</span>

@@ -1,0 +1,18 @@
+[
+ {
+  "doctype": "Workflow State",
+  "name": "In Review",
+  "workflow_state_name": "In Review",
+  "style": "Warning",
+  "docstatus": 0,
+  "modified": "2026-12-06 14:00:00.000000"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "Published",
+  "workflow_state_name": "Published",
+  "style": "Success",
+  "docstatus": 0,
+  "modified": "2026-12-06 14:00:00.000000"
+ }
+]

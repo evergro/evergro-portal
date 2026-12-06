@@ -56,7 +56,10 @@ section[id] { scroll-margin-top: 96px; }
   height: 76px; max-width: 1280px; margin: 0 auto; padding: 0 20px;
   display: flex; align-items: center; justify-content: space-between;
 }
-.header-inner .logo img { height: 30px; width: auto; }
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand-icon { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1); }
+.brand-word { height: 24px; width: auto; }
+@media (max-width: 479px) { .site-header .brand-word { display: none; } }
 .nav { display: none; align-items: center; gap: 28px; }
 .nav a { font-size: 14px; font-weight: 600; color: #50665d; transition: color .15s; }
 .nav a:hover { color: var(--green); }
@@ -238,16 +241,19 @@ section[id] { scroll-margin-top: 96px; }
 }
 
 /* FOOTER */
-.footer { background: var(--green-deep); color: #fff; padding: 48px 0; }
-.footer .container { display: flex; flex-direction: column; gap: 32px; }
-.footer-top { display: flex; flex-direction: column; gap: 24px; }
-.footer-top img { height: 28px; width: auto; }
-.footer-links { display: flex; flex-wrap: wrap; gap: 20px; font-size: 12px; color: rgba(255,255,255,.55); }
-.footer-links a:hover { color: #fff; }
-.footer-bottom {
-  padding-top: 24px; border-top: 1px solid rgba(255,255,255,.1);
-  display: flex; flex-direction: column; gap: 8px; font-size: 11px; color: rgba(255,255,255,.35);
-}
+.footer { background: var(--green-deep); color: #fff; padding: 64px 0 28px; }
+.footer-grid { display: grid; gap: 40px; grid-template-columns: 1fr; }
+.footer-brand p { margin-top: 18px; max-width: 22rem; font-size: 14px; line-height: 1.7; color: rgba(255,255,255,.6); }
+.social { margin: 22px 0 0; padding: 0; list-style: none; display: flex; gap: 10px; }
+.social a { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.8); transition: background .15s, color .15s; }
+.social a:hover { background: var(--yellow); border-color: var(--yellow); color: var(--green); }
+.footer-col { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 14px; color: rgba(255,255,255,.65); }
+.footer-col h2 { margin-bottom: 6px; font-family: var(--display); font-size: 16px; font-weight: 600; color: #fff; }
+.footer-col a:hover { color: #fff; }
+.footer-col address { font-style: normal; line-height: 1.6; }
+.footer-login { margin-top: 10px; background: var(--yellow); color: var(--green); font-weight: 700; }
+.footer-login:hover { background: var(--yellow-hover); }
+.footer-bottom { margin-top: 48px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.1); font-size: 12px; color: rgba(255,255,255,.4); }
 
 /* BREAKPOINTS */
 @media (min-width: 640px) {
@@ -261,8 +267,7 @@ section[id] { scroll-margin-top: 96px; }
   .about-badge { right: 24px; }
   .services-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
   .project-text { padding: 48px; }
-  .footer-top { flex-direction: row; align-items: center; justify-content: space-between; }
-  .footer-bottom { flex-direction: row; justify-content: space-between; }
+  .footer-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (min-width: 768px) {
   .benefit-grid { grid-template-columns: repeat(2, 1fr); }
@@ -271,6 +276,7 @@ section[id] { scroll-margin-top: 96px; }
   .container { padding: 0 32px; }
   .header-inner { padding: 0 32px; }
   .nav { display: flex; }
+  .footer-grid { grid-template-columns: 1.6fr 1fr 1fr 1.3fr; gap: 56px; }
   .hero-wrap { padding: 12px 24px 0; }
   .hero { min-height: 700px; border-radius: 38px; }
   .hero-content { min-height: 700px; padding: 80px 40px; }
@@ -306,6 +312,3 @@ section[id] { scroll-margin-top: 96px; }
 @media (min-width: 1024px) { .menu { display: none; } }
 
 /* FOOTER CONTACT */
-.footer-contact { font-style: normal; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 13px; color: rgba(255,255,255,.6); }
-.footer-contact a:hover { color: #fff; }
-.footer-bottom a:hover { color: #fff; }

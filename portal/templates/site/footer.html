@@ -1,23 +1,39 @@
 {# One footer for every public page (spec 058). Links, address and copyright come from Website Settings, the phone and email from the Company. #}
+{% set social_items = [] %}{% set explore_items = [] %}
+{% for item in footer_items or [] %}{% if item.url.startswith("http") %}{% set _ = social_items.append(item) %}{% else %}{% set _ = explore_items.append(item) %}{% endif %}{% endfor %}
 <footer class="footer">
   <div class="container">
-    <div class="footer-top">
-      <a href="/"><img src="/assets/portal/images/Logo%20Landscape%20White.png" alt="Evergro Landscapers"></a>
-      <div class="footer-links">
-        {% for item in footer_items or [] %}<a href="{{ item.url }}"{% if item.url.startswith("http") %} target="_blank" rel="noopener"{% endif %}>{{ item.label }}</a>{% endfor %}
-        <a href="{{ dashboard_url or '/login' }}">Customer portal</a>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" aria-label="Evergro home">{% set brand_on = "dark" %}{% include "templates/site/brand.html" %}</a>
+        <p>Lawn care and landscaping for homes and businesses in Heidelberg and across Gauteng.</p>
+        {% if social_items %}
+        <ul class="social" aria-label="Follow Evergro">
+          {% for item in social_items %}
+          <li><a href="{{ item.url }}" target="_blank" rel="noopener" aria-label="{{ item.label }}">{% include "templates/site/social_icon.html" %}</a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      <nav class="footer-col" aria-label="Explore">
+        <h2>Explore</h2>
+        {% for item in explore_items %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+      </nav>
+      <nav class="footer-col" aria-label="Legal">
+        <h2>Legal</h2>
+        <a href="/privacy">Privacy policy</a>
+        <a href="/terms-and-conditions">Terms and conditions</a>
+      </nav>
+      <div class="footer-col">
+        <h2>Get in touch</h2>
+        {% if site_phone %}<a href="tel:{{ site_phone | replace(' ', '') }}">{{ site_phone }}</a>{% endif %}
+        {% if site_email %}<a href="mailto:{{ site_email }}">{{ site_email }}</a>{% endif %}
+        {% if site_address %}<address>{{ site_address | striptags }}</address>{% endif %}
+        <a class="btn-login footer-login" href="{{ dashboard_url or '/login' }}">{% if is_logged_in %}View dashboard{% else %}Log in{% endif %} <span>›</span></a>
       </div>
     </div>
-    {% if site_phone or site_email or address %}
-    <address class="footer-contact">
-      {% if address %}<span>{{ address | striptags }}</span>{% endif %}
-      {% if site_phone %}<a href="tel:{{ site_phone | replace(' ', '') }}">{{ site_phone }}</a>{% endif %}
-      {% if site_email %}<a href="mailto:{{ site_email }}">{{ site_email }}</a>{% endif %}
-    </address>
-    {% endif %}
     <div class="footer-bottom">
       <p>{{ copyright or "© Evergro Landscapers. Part of the Evergro Group." }}</p>
-      <p><a href="/privacy">Privacy Policy</a> · <a href="/terms-and-conditions">Terms &amp; Conditions</a></p>
     </div>
   </div>
 </footer>

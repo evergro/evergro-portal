@@ -3,12 +3,14 @@ business's structured data (spec 058). Frappe calls `update_context` for each pa
 visitor's session: a page's HTML is cached for everyone."""
 
 import json
+import os
 
 import frappe
 from frappe.contacts.doctype.address.address import get_default_address
 from frappe.utils import cint, get_url
 
 from portal.services import offers
+from portal.website import blog
 
 BUSINESS_NAME = "Evergro Landscapers"
 
@@ -17,12 +19,30 @@ def update_context(context) -> dict:
 	company = get_company()
 	contact = get_contact(company)
 	head = [get_canonical_tag(), get_structured_data(contact, context)]
+	extra = {}
+	if context.get("doctype") == "Blog Post":
+		extra["latest_posts"] = blog.get_latest_posts(3, context.get("route"))
 	return {
+		**extra,
+		"web_include_css": get_versioned_stylesheets(context),
 		"site_phone": contact["phone"],
 		"site_email": contact["email"],
+		"site_address": frappe.db.get_single_value("Website Settings", "address", cache=True),
 		"standard_offer_url": get_standard_offer_url(),
 		"head_include": (context.get("head_include") or "") + "".join(head),
 	}
+
+
+def get_versioned_stylesheets(context) -> list:
+	"""Browsers and Cloudflare keep /assets files for a long time, so each of ours carries its last-changed time and a new
+	deploy is seen at once."""
+	stylesheets = []
+	for href in context.get("web_include_css") or []:
+		path = frappe.get_app_path("portal", "public", *href.removeprefix("/assets/portal/").split("/"))
+		if href.startswith("/assets/portal/") and os.path.exists(path):
+			href = f"{href}?v={int(os.path.getmtime(path))}"
+		stylesheets.append(href)
+	return stylesheets
 
 
 def get_standard_offer_url() -> str:
@@ -71,7 +91,8 @@ def get_structured_data(contact: dict, context) -> str:
 	}
 	data = {key: value for key, value in data.items() if value}
 	# A "</" inside the JSON would end the script tag early
-	return f'<script type="application/ld+json">{json.dumps(data).replace("</", "<\\/")}</script>'
+	payload = json.dumps(data).replace("</", "<\\/")
+	return f'<script type="application/ld+json">{payload}</script>'
 
 
 def get_postal_address(address: dict | None) -> dict | None:

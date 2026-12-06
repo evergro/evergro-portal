@@ -10,12 +10,24 @@ from frappe.website.page_renderers.template_page import TemplatePage
 LIST_PAGE = "blog_list"
 BLOG_ROUTE = "blog"
 PAGE_SIZE = 12
-POST_FIELDS = ["name", "title", "route", "blog_intro", "meta_image", "published_on", "read_time", "blog_category", "blogger"]
+POST_FIELDS = [
+	"name",
+	"title",
+	"route",
+	"blog_intro",
+	"meta_image",
+	"published_on",
+	"read_time",
+	"blog_category",
+	"blogger",
+]
 
 
 class BlogListRenderer(TemplatePage):
 	def __init__(self, path, http_status_code=None):
-		self.requested_route = path.strip("/")
+		# Frappe's own route rule turns /blog into the endpoint "Blog Post", so the address asked for is read from the request
+		request = getattr(frappe.local, "request", None)
+		self.requested_route = (request.path if request else path).strip("/")
 		super().__init__(LIST_PAGE, http_status_code)
 
 	def can_render(self):
@@ -35,7 +47,9 @@ def get_current_page() -> int:
 def get_category(route: str) -> dict | None:
 	if route == BLOG_ROUTE:
 		return None
-	return frappe.db.get_value("Blog Category", {"route": route}, ["name", "title", "description", "route"], as_dict=True)
+	return frappe.db.get_value(
+		"Blog Category", {"route": route}, ["name", "title", "description", "route"], as_dict=True
+	)
 
 
 def get_posts_page(category: dict | None, page: int) -> dict:
@@ -55,8 +69,22 @@ def get_posts_page(category: dict | None, page: int) -> dict:
 	return {"posts": posts, "page": page, "page_count": max(-(-total // PAGE_SIZE), 1), "total": total}
 
 
+def get_latest_posts(limit: int, exclude_route: str) -> list:
+	posts = frappe.get_all(
+		"Blog Post",
+		filters={"published": 1, "route": ["!=", exclude_route]},
+		fields=POST_FIELDS,
+		order_by="published_on desc, creation desc",
+		page_length=limit,
+	)
+	add_labels(posts)
+	return posts
+
+
 def add_labels(posts: list) -> None:
-	category_titles = dict(frappe.get_all("Blog Category", fields=["name", "title"], order_by="title", as_list=True))
+	category_titles = dict(
+		frappe.get_all("Blog Category", fields=["name", "title"], order_by="title", as_list=True)
+	)
 	for post in posts:
 		post.category_title = category_titles.get(post.blog_category)
 		post.published_label = frappe.utils.format_date(post.published_on, "d MMMM yyyy")

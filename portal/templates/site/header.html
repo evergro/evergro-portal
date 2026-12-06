@@ -1,7 +1,7 @@
 {# One header for every public page: the landing page, the portal's own pages and the Frappe pages (blog, Web Pages). Links come from Website Settings (spec 058). #}
 <header class="site-header">
   <div class="header-inner">
-    <a class="logo" href="/"><img src="/assets/portal/images/Logo%20Landscape%20Black.png" alt="Evergro Landscapers"></a>
+    <a class="logo" href="/" aria-label="Evergro home">{% set brand_on = "light" %}{% include "templates/site/brand.html" %}</a>
     <nav class="nav" aria-label="Website navigation">
       {% for item in top_bar_items or [] %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
     </nav>
@@ -21,10 +21,11 @@
 </header>
 <script>
   (function () {
-    var button = document.querySelector(".btn-login");
+    var buttons = document.querySelectorAll(".btn-login");
     var isSignedIn = /(^|; )user_id=/.test(document.cookie) && !/(^|; )user_id=Guest/.test(document.cookie);
-    if (button && isSignedIn && button.textContent.indexOf("Log in") === 0) {
-      button.firstChild.textContent = "View dashboard ";
-    }
+    if (!isSignedIn) return;
+    buttons.forEach(function (button) {
+      if (button.textContent.indexOf("Log in") === 0) button.firstChild.textContent = "View dashboard ";
+    });
   })();
 </script>

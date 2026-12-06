@@ -20,3 +20,5 @@ def get_context(context):
 	context.current_route = route
 	context.categories = blog.get_categories()
 	context.update(blog.get_posts_page(category, blog.get_current_page()))
+	if context.page > 1 and not context.posts:
+		raise frappe.DoesNotExistError
