@@ -1,0 +1,96 @@
+{% extends "templates/site/page.html" %}
+{% from "templates/site/macros.html" import page_hero, cta_band, section_head with context %}
+{% block content %}
+{{ page_hero("Contact Evergro", "Talk to a", "real person", "Ask us anything about your lawn or garden. For a price, the quickest way is a free estimate.", "/assets/portal/images/site/garden-care.webp", "Evergro team member caring for a garden") }}
+
+<section class="section">
+  <div class="container contact-layout">
+    <div>
+      {{ section_head("Get in touch", "How to reach us", "We look after homes and businesses in Heidelberg and across Gauteng.") }}
+      <div class="contact-grid">
+        {% if site_phone %}
+        <article class="contact-card">
+          <h3>Call us</h3>
+          <p>Speak to the office about a visit, a quote or an existing booking.</p>
+          <a class="contact-link" href="tel:{{ site_phone | replace(' ', '') }}">{{ site_phone }}</a>
+        </article>
+        {% endif %}
+        {% if site_whatsapp_url %}
+        <article class="contact-card">
+          <h3>WhatsApp</h3>
+          <p>Message us and we will reply as soon as we can.</p>
+          <a class="contact-link" href="{{ site_whatsapp_url }}" target="_blank" rel="noopener">Message us →</a>
+        </article>
+        {% endif %}
+        {% if site_email %}
+        <article class="contact-card">
+          <h3>Email</h3>
+          <p>For anything you would rather write down.</p>
+          <a class="contact-link" href="mailto:{{ site_email }}">{{ site_email }}</a>
+        </article>
+        {% endif %}
+        <article class="contact-card">
+          <h3>Get a free estimate</h3>
+          <p>Enter your address, see your price and sign up online in a few minutes.</p>
+          <a class="contact-link" href="{{ standard_offer_url }}">Get my price →</a>
+        </article>
+        {% if site_address %}
+        <article class="contact-card">
+          <h3>Find us</h3>
+          <p>{{ site_address | striptags }}</p>
+          {% if site_area %}<p>We work across {{ site_area }}.</p>{% endif %}
+        </article>
+        {% endif %}
+        <article class="contact-card">
+          <h3>Already a customer?</h3>
+          <p>See your visits, pay invoices and update your details in the customer portal.</p>
+          <a class="contact-link" href="/login">Log in →</a>
+        </article>
+      </div>
+    </div>
+
+    <form class="contact-form" id="contact-form" novalidate>
+      <h2>Send us a message</h2>
+      <p class="form-note">We reply on the next working day. Your details are used only to answer you. <a href="/privacy">Privacy policy</a></p>
+      <label>Your name<input name="name" autocomplete="name" maxlength="100" required></label>
+      <label>Mobile number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="082 123 4567" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Message<textarea name="message" rows="5" maxlength="2000" required></textarea></label>
+      <div class="field-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="consent"><input type="checkbox" name="consent" value="1" required> <span>I agree that Evergro may contact me about this message.</span></label>
+      <p class="form-message" id="contact-message" role="status" aria-live="polite"></p>
+      <button class="btn-yellow" type="submit">Send message</button>
+    </form>
+  </div>
+</section>
+<script>
+  (function () {
+    var form = document.getElementById("contact-form");
+    var message = document.getElementById("contact-message");
+    function say(text, isError) { message.textContent = text; message.className = "form-message" + (isError ? " is-error" : " is-done"); }
+    function serverError(response, body) {
+      try { return JSON.parse(JSON.parse(body._server_messages)[0]).message.replace(/<[^>]+>/g, ""); } catch (error) {}
+      return response.status === 429 ? "Too many messages from this device. Please try again later or phone us." : "We could not send your message. Please phone us.";
+    }
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var data = new FormData(form);
+      var body = {};
+      data.forEach(function (value, key) { body[key] = value; });
+      body.consent = form.elements.consent.checked ? 1 : 0;
+      var button = form.querySelector("button");
+      button.disabled = true;
+      fetch("/api/method/portal.api.promo.submit_contact_message", {
+        method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(body)
+      }).then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (json) {
+          if (response.ok) { form.reset(); say("Thank you. We have your message and will reply soon.", false); }
+          else { say(serverError(response, json), true); }
+        });
+      }).catch(function () { say("We could not send your message. Please phone us.", true); }).then(function () { button.disabled = false; });
+    });
+  })();
+</script>
+
+{{ cta_band() }}
+{% endblock %}

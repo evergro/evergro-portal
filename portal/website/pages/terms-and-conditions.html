@@ -1,0 +1,63 @@
+<p>These terms apply when you ask Evergro Landscapers (Pty) Ltd (“Evergro”, “we”, “us”) for an estimate, book work or pay us. Together with your quotation they are the whole agreement between us. They follow the terms printed on our quotations and invoices.</p>
+
+<h2>Estimates and quotes</h2>
+<p>A quotation is valid for 30 days from its date. Your booking is confirmed when you accept the quotation and pay any deposit it asks for. Only the work listed in the quotation is included. Extra work asked for on site is quoted separately. Material prices follow our suppliers’ prices on the day we buy them.</p>
+
+<h2>Prices and VAT</h2>
+<p>All prices are in South African rand (ZAR). Evergro is not registered for VAT, so no VAT is added.</p>
+
+<h2>Once-off work</h2>
+<p>A {{ "%g" | format(policy.deposit_percent) }}% deposit secures the booking and buys the materials. The balance is due within 7 days of completion. If rain or unsafe weather stops work, we come back within 3 working days where we can and tell you first.</p>
+
+<h2>Regular garden care</h2>
+<ul>
+<li>Plans are billed monthly in advance, on your billing day. The invoice is due on that day.</li>
+<li>You may ask to move a visit up to {{ policy.reschedule_hours }} hours before it, and you may skip a visit any time before it starts. The price does not change when you skip.</li>
+<li>You may cancel with 4 weeks’ written notice.</li>
+<li>A request to change your regular service day needs at least one week’s notice and depends on our availability. If your preferred time is not available we may offer an after-hours visit at an extra overtime fee.</li>
+</ul>
+
+<h2>Paying us</h2>
+<ul>
+<li>You pay by card on Paystack’s secure page. We never see your card number.</li>
+<li>When you save a card you tick a box to authorise Evergro to charge it automatically for your subscription invoices on their due date, and for any invoice or order that becomes overdue, until you remove the card or cancel. We email you before we charge a card for an overdue invoice. You can remove your saved card in the portal under <strong>Account</strong>.</li>
+<li>Business customers may pay by EFT. We send the invoice with our banking details.</li>
+</ul>
+
+<h2>The Pre-pay discount</h2>
+<p>On a once-off quotation above R{{ "{:,.0f}".format(policy.prepay_minimum) }}, you may choose <strong>Pre-pay</strong> and pay the whole amount for {{ "%g" | format(policy.prepay_percent) }}% off.{% if policy.prepay_days %} The discount falls away if nothing has been paid {{ policy.prepay_days }} days after you accept. The order then returns to the full quoted price, and we email you a link where you can still pay it.{% endif %}</p>
+
+<h2>Late payment</h2>
+<p>If an invoice is not paid we send a reminder 3, 7 and 14 days after its due date. On the 14th day we add a once-off late fee of 10% of the invoice, and visits are paused until the account is paid. Paused visits are not refunded. If you think an invoice is wrong, tell us within 7 days of its date.</p>
+
+<h2>Access and scheduling</h2>
+<ul>
+<li>Please give us safe, clear access on the visit day and keep dogs away from the work area. If we cannot get in, the visit is forfeited.</li>
+<li>A once-off job needs at least 24 hours’ notice to reschedule. Rescheduled work goes to our next available date.</li>
+<li>If we cannot get in for a visit without enough notice, a cancellation fee may apply.</li>
+</ul>
+
+<h2>Your responsibilities</h2>
+<p>You confirm that you own the property or may instruct us to work on it. Please tell us about hazards such as underground pipes, irrigation lines and weak structures, and about any damage that is already there before we start.</p>
+
+<h2>Photos</h2>
+<p>We take photos during visits to show you the work, and you see them in the portal. We may use photographs of finished projects in our portfolio and marketing unless you tell us in writing that we must not. Our <a href="/privacy">privacy policy</a> explains how we handle all your personal information.</p>
+
+<h2>Designs and drawings</h2>
+<p>Landscape designs, plans and drawings we create stay our property until they are paid for in full.</p>
+
+<h2>Liability</h2>
+<ul>
+<li>We take reasonable care of your property. Our total liability for any claim from our services, in contract or delict, is limited to the value of the services under the agreement in question.</li>
+<li>For maintenance plans, our liability is limited to six months of service fees.</li>
+<li>We are not liable for pre-existing conditions of your lawn, garden or property, or for damage caused by things beyond our reasonable control.</li>
+</ul>
+
+<h2>Disputes and law</h2>
+<p>If we disagree, we first try for 14 days to settle it by talking. After that either of us may use any lawful way open in South Africa. These terms are governed by the law of the Republic of South Africa.</p>
+
+<h2>Changes</h2>
+<p>We may change these terms. The date at the top shows when. A change does not alter a quotation you have already accepted.</p>
+
+<h2>Contact</h2>
+<p>{% if site_phone %}Phone <a href="tel:{{ site_phone | replace(' ', '') }}">{{ site_phone }}</a>. {% endif %}{% if site_email %}Email <a href="mailto:{{ site_email }}">{{ site_email }}</a>. {% endif %}You can also use the <a href="/contact">contact page</a>.</p>

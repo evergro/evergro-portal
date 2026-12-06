@@ -1,0 +1,73 @@
+{# Pieces every public page shares with the landing page. Import with context: {% from "templates/site/macros.html" import page_hero, cta_band with context %} #}
+
+{% macro page_hero(pill, title, accent, lead, image, alt) %}
+<section class="hero-wrap">
+  <div class="hero hero-page">
+    <img src="{{ image }}" alt="{{ alt }}" width="1600" height="900" fetchpriority="high">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-inner">
+        <span class="hero-pill"><span class="dot"></span>{{ pill }}</span>
+        <h1>{{ title }}{% if accent %}<span>{{ accent }}</span>{% endif %}</h1>
+        <p class="lead">{{ lead }}</p>
+        <div class="hero-buttons">
+          <a class="btn-yellow" href="{{ standard_offer_url }}">Get a free estimate →</a>
+          {% if caller %}{{ caller() }}{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endmacro %}
+
+{% macro cta_band(heading="Let’s make your outside feel better.", eyebrow="Ready when you are") %}
+<section class="cta">
+  <div class="cta-inner">
+    <div>
+      <p class="eyebrow">{{ eyebrow }}</p>
+      <h2>{{ heading }}</h2>
+    </div>
+    <a class="btn" href="{{ standard_offer_url }}">Get a free estimate</a>
+  </div>
+</section>
+{% endmacro %}
+
+{% macro section_head(eyebrow, heading, text="") %}
+<div class="services-head">
+  <div>
+    <p class="eyebrow">{{ eyebrow }}</p>
+    <h2>{{ heading }}</h2>
+  </div>
+  {% if text %}<p>{{ text }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{# Privacy and Terms: a title band, a contents list that follows you on a wide screen, and the text (spec 058) #}
+{% macro legal_page(eyebrow, title, intro, updated) %}
+<section class="title-band">
+  <div class="container">
+    <p class="eyebrow">{{ eyebrow }}</p>
+    <h1>{{ title }}</h1>
+    <p class="lead-text">{{ intro }}</p>
+    {% if updated %}<p class="updated">Last updated: <time>{{ updated }}</time></p>{% endif %}
+  </div>
+</section>
+<section class="section-tight">
+  <div class="container legal-layout">
+    <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol id="toc-list"></ol></nav>
+    <div class="prose legal-text" id="legal-text">{{ caller() }}</div>
+  </div>
+</section>
+<script>
+  (function () {
+    var list = document.getElementById("toc-list");
+    document.querySelectorAll("#legal-text h2").forEach(function (heading, index) {
+      heading.id = "section-" + (index + 1);
+      var item = document.createElement("li");
+      item.innerHTML = '<a href="#' + heading.id + '"></a>';
+      item.firstChild.textContent = heading.textContent;
+      list.appendChild(item);
+    });
+  })();
+</script>
+{% endmacro %}

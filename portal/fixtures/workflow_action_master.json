@@ -1,0 +1,6 @@
+[
+ {"doctype": "Workflow Action Master", "name": "Send for review", "workflow_action_name": "Send for review", "docstatus": 0, "modified": "2026-12-06 14:00:00.000000"},
+ {"doctype": "Workflow Action Master", "name": "Approve and publish", "workflow_action_name": "Approve and publish", "docstatus": 0, "modified": "2026-12-06 14:00:00.000000"},
+ {"doctype": "Workflow Action Master", "name": "Send back", "workflow_action_name": "Send back", "docstatus": 0, "modified": "2026-12-06 14:00:00.000000"},
+ {"doctype": "Workflow Action Master", "name": "Unpublish", "workflow_action_name": "Unpublish", "docstatus": 0, "modified": "2026-12-06 14:00:00.000000"}
+]

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}{{ seo_title }}{% endblock %}</title>
+<link rel="shortcut icon" href="{{ favicon or '/assets/portal/portal/favicon.svg' }}">
+<link rel="preload" href="/assets/portal/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+{% for stylesheet in web_include_css %}<link rel="stylesheet" href="{{ stylesheet }}">{% endfor %}
+{% block meta_block %}{% endblock %}
+{{ head_include or "" }}
+</head>
+<body>
+{% include "templates/site/header.html" %}
+<main>
+{% block content %}{% endblock %}
+</main>
+{% include "templates/site/footer.html" %}
+</body>
+</html>

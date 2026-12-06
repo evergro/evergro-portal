@@ -16,6 +16,7 @@ A minimal customer app on Frappe/ERPNext v15: few screens, big clear cards, noth
 | :--- | :--- | :--- |
 | `/` | Everyone | Public landing page (Jinja, `www/index.html`). It never redirects. Guests see **Log in**, logged-in users see **View dashboard** |
 | `/login` | Everyone | The only login. A logged-in user is sent to their dashboard |
+| `/about`, `/services`, `/projects`, `/contact`, `/blog`, `/blog/<category>/<post>`, `/privacy`, `/terms-and-conditions` | Everyone | The public website (spec 058): Jinja pages in one shared shell (`templates/site/`, `public/css/brand.css`), a contact form that makes a CRM Lead, `/sitemap.xml`, `/robots.txt` and `/rss.xml`. Removed WordPress pages answer 410 |
 | `/portal/*` | Customers | The Vue app. A guest is sent to `/login` and back |
 | `/app` | Staff | Frappe Desk. Not changed by this app. Customers are refused |
 | `/offer/<campaign>`, `/offer/<campaign>/*` | Guests | The only public route for offers and promotions: the Campaign's offer page (spec 024), then the step-by-step flow: questions, measuring, price and sign-up (specs 025 to 029). The old `/promo` and `/start/*` redirect here |

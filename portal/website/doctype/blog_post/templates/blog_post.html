@@ -1,0 +1,55 @@
+{# A blog post in the landing page's style (spec 058). It replaces Frappe's own post page: no likes or comments, an estimate card beside the text, and the latest posts after it. #}
+{% extends "templates/site/page.html" %}
+{% from "templates/site/macros.html" import cta_band with context %}
+
+{% block content %}
+<article itemscope itemtype="http://schema.org/BlogPosting">
+  <header class="post-hero">
+    <div class="container post-hero-grid">
+      <div class="post-hero-text">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/blog">Blog</a><span aria-hidden="true">/</span><a href="/{{ category.route }}">{{ category.title }}</a></nav>
+        <h1 itemprop="headline">{{ title }}</h1>
+        {% if blog_intro %}<p class="lead-text">{{ blog_intro }}</p>{% endif %}
+        <p class="post-meta">
+          {% if blogger_info %}<span>By {{ blogger_info.full_name }}</span>{% endif %}
+          <time datetime="{{ published_on }}">{{ frappe.format_date(published_on, "d MMMM yyyy") }}</time>
+          {% if read_time %}<span>{{ read_time }} min read</span>{% endif %}
+        </p>
+      </div>
+      {% if meta_image %}<img class="post-hero-image" src="{{ meta_image }}" alt="" itemprop="image" fetchpriority="high">{% endif %}
+    </div>
+  </header>
+
+  <div class="container post-layout">
+    <div class="post-body-text from-markdown" itemprop="articleBody">{{ content }}</div>
+    <aside class="post-aside">
+      <div class="aside-card">
+        <h2>Want your lawn looked after?</h2>
+        <p>Enter your address, see your price and sign up online in a few minutes.</p>
+        <a class="btn-yellow" href="{{ standard_offer_url }}">Get a free estimate</a>
+      </div>
+    </aside>
+  </div>
+</article>
+
+{% if latest_posts %}
+<section class="section-tight more-posts">
+  <div class="container">
+    <h2>More from the blog</h2>
+    <div class="blog-grid">
+      {% for post in latest_posts %}
+      <a class="post-card" href="/{{ post.route }}">
+        {% if post.meta_image %}<img src="{{ post.meta_image }}" alt="" loading="lazy">{% endif %}
+        <div class="post-body">
+          {% if post.category_title %}<span class="eyebrow">{{ post.category_title }}</span>{% endif %}
+          <h3>{{ post.title }}</h3>
+          <span class="post-meta">{{ post.published_label }}{% if post.read_time %} · {{ post.read_time }} min read{% endif %}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{{ cta_band() }}
+{% endblock %}

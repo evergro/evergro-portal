@@ -1,0 +1,25 @@
+[
+ {
+  "doctype": "Workflow",
+  "name": "Blog Post Review",
+  "workflow_name": "Blog Post Review",
+  "document_type": "Blog Post",
+  "is_active": 1,
+  "workflow_state_field": "workflow_state",
+  "override_status": 0,
+  "send_email_alert": 0,
+  "docstatus": 0,
+  "modified": "2026-12-06 14:00:00.000000",
+  "states": [
+   {"state": "Draft", "doc_status": "0", "allow_edit": "Blogger", "update_field": "published", "update_value": "0"},
+   {"state": "In Review", "doc_status": "0", "allow_edit": "Website Manager", "update_field": "published", "update_value": "0"},
+   {"state": "Published", "doc_status": "0", "allow_edit": "Website Manager", "update_field": "published", "update_value": "1"}
+  ],
+  "transitions": [
+   {"state": "Draft", "action": "Send for review", "next_state": "In Review", "allowed": "Blogger", "allow_self_approval": 1},
+   {"state": "In Review", "action": "Approve and publish", "next_state": "Published", "allowed": "Website Manager", "allow_self_approval": 1},
+   {"state": "In Review", "action": "Send back", "next_state": "Draft", "allowed": "Website Manager", "allow_self_approval": 1},
+   {"state": "Published", "action": "Unpublish", "next_state": "Draft", "allowed": "Website Manager", "allow_self_approval": 1}
+  ]
+ }
+]

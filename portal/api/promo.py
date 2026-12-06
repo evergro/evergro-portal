@@ -2,6 +2,7 @@ import frappe
 from frappe.rate_limiter import rate_limit
 
 from portal.services import (
+	contact_form,
 	google_rating,
 	offer_flow,
 	offer_quote,
@@ -168,3 +169,19 @@ def reopen_shared_quote(name: str, key: str):
 @rate_limit(limit=30, seconds=60)
 def get_google_rating():
 	return google_rating.get_rating()
+
+
+# The website's contact form: guests write to us, so the method is public by design
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=5, seconds=3600)
+def submit_contact_message(name: str, phone: str, email: str, message: str, consent: int, website: str = ""):
+	return contact_form.submit_message(
+		{
+			"name": name,
+			"phone": phone,
+			"email": email,
+			"message": message,
+			"consent": consent,
+			"website": website,
+		}
+	)

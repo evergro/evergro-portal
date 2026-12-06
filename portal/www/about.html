@@ -1,0 +1,68 @@
+{% extends "templates/site/page.html" %}
+{% from "templates/site/macros.html" import page_hero, cta_band, section_head with context %}
+{% block content %}
+{{ page_hero("About Evergro", "Bringing garden dreams to life", "for over a decade", "Discover the story behind Evergro Landscapers: over a decade of excellence in lawn and garden care across Gauteng.", "/assets/portal/images/site/garden-care.webp", "Evergro team member caring for a garden") }}
+
+<section class="section">
+  <div class="container">
+    {{ section_head("Our promise", "What you get from choosing Evergro Landscapers") }}
+    <div class="card-grid">
+      <article class="benefit"><span class="num">01</span><h3>We take responsibility</h3><p>We take responsibility, so you can stay stress-free.</p></article>
+      <article class="benefit"><span class="num">02</span><h3>Easy to reach</h3><p>Quick quotes, online helpdesk, and friendly updates.</p></article>
+      <article class="benefit"><span class="num">03</span><h3>Kind to nature</h3><p>Everything is designed to protect and enhance nature.</p></article>
+      <article class="benefit"><span class="num">04</span><h3>Skilled, uniformed teams</h3><p>Skilled workers in uniform who are passionate about detail.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="story">
+  <div class="container about-grid">
+    <div class="about-img"><img src="/assets/portal/images/site/lawn-mowing.webp" alt="Evergro team member mowing a lawn in Gauteng" loading="lazy" width="1600" height="1066"></div>
+    <div>
+      <p class="eyebrow">Our story</p>
+      <h2>Crafting gardens and landscapes with expertise and care.</h2>
+      <p class="body">For over a decade, Evergro Landscapers has been transforming outdoor spaces across Gauteng — from Heidelberg and Nigel to Katlehong, Alberton, and beyond.</p>
+      <p class="body">What started as a small local business has grown into a trusted team of professional landscapers dedicated to excellence in design, sustainability, and customer service.</p>
+      <p class="body">We’re not just gardeners — we’re creators of calm, confidence, and curb appeal. Our goal is simple: give you the yard you imagine, your weekends back to enjoy it and the peace of mind you deserve.</p>
+      <div class="stats">
+        <div><strong>10+ years</strong><span>looking after Gauteng gardens</span></div>
+        {% if google_rating %}<div><strong>{{ "%.1f"|format(google_rating.rating) }}/5</strong><span>from {{ google_rating.count }} Google reviews</span></div>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {{ section_head("Our process", "Steps to your dream outdoor space") }}
+    <div class="card-grid three">
+      <article class="benefit"><span class="num">01</span><h3>Consult</h3><p>We begin with a personalized consultation to capture your vision and needs.</p></article>
+      <article class="benefit"><span class="num">02</span><h3>Design</h3><p>Our experts craft a detailed plan with eco-friendly practices for your approval.</p></article>
+      <article class="benefit"><span class="num">03</span><h3>Execute</h3><p>Our skilled team transforms your space with precision and care.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container">
+    <div class="card-grid three">
+      <article class="mission"><p class="eyebrow">The goal</p><h2>Our mission</h2><p class="body">To transform outdoor spaces into beautiful, functional, and sustainable environments that enhance our clients’ lifestyles while respecting the natural world. We are committed to delivering exceptional service and innovative solutions through our passion for gardening, landscaping, and customer satisfaction.</p></article>
+      <article class="mission"><p class="eyebrow">The outlook</p><h2>Our vision</h2><p class="body">To be the leading provider of eco-friendly gardening and landscaping services, inspiring communities to embrace sustainable practices and appreciate the beauty of nature in their everyday lives. We envision a future where every outdoor space reflects harmony between human creativity and the natural environment — where your garden isn’t just maintained, it’s celebrated.</p></article>
+      <article class="mission"><p class="eyebrow">The family</p><h2>Part of the Evergro Group</h2><p class="body">We share a philosophy of innovation, reliability, and seamless customer experience. Whether you’re improving your garden, renovating your home, or building something new, you’ll find the same professionalism and quality across every Evergro division.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {{ section_head("The team", "Meet our team") }}
+    <div class="team-grid">
+      <img src="/assets/portal/images/site/team-owner.webp" alt="Evergro's owner" loading="lazy" width="1024" height="1536">
+      <img src="/assets/portal/images/site/team-lady-portrait.webp" alt="An Evergro team member at work" loading="lazy" width="683" height="1024">
+      <img src="/assets/portal/images/site/team-blower.webp" alt="An Evergro team member with a leaf blower" loading="lazy" width="1024" height="1536">
+    </div>
+  </div>
+</section>
+
+{{ cta_band() }}
+{% endblock %}
