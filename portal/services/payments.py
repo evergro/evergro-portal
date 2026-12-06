@@ -74,8 +74,9 @@ def start_invoice_payment(invoice: str) -> dict:
 	# Empty when Paystack had already taken the money and the payment was booked just now
 	if not url:
 		frappe.throw(_("This invoice is already paid."), InvoiceAlreadyPaid)
-	# A path, not the full URL, so the portal can show it in a same-origin frame
-	return {"url": urlparse(url).path}
+	# A path, not the full URL, so the portal can show it in a same-origin frame. The invoice is the newest version
+	# of the one asked for (spec 053), so the page can say which one it is paying.
+	return {"url": urlparse(url).path, "invoice": invoice}
 
 
 def start_card_update(customer: str) -> dict:

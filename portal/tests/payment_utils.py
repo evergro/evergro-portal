@@ -41,8 +41,10 @@ def make_invoice(
 	due_in: int = 7,
 	submit: bool = True,
 	remarks: str | None = None,
+	allocate_advances: int = 1,
 ) -> str:
-	"""A submitted invoice posted `days_ago` days back and due `due_in` days after that."""
+	"""A submitted invoice posted `days_ago` days back and due `due_in` days after that. The customer's unallocated
+	payments (the R1 card check) go to it unless `allocate_advances` is 0."""
 	posting_date = add_days(nowdate(), -days_ago)
 	invoice = frappe.get_doc(
 		{
@@ -56,6 +58,7 @@ def make_invoice(
 			"payment_schedule": [{"due_date": add_days(posting_date, due_in), "invoice_portion": 100}],
 			"items": [{"item_code": make_service_item(INVOICE_ITEM), "qty": 1, "rate": rate}],
 			"remarks": remarks,
+			"allocate_advances_automatically": allocate_advances,
 		}
 	).insert(ignore_permissions=True)
 	if submit:

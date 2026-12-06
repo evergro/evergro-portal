@@ -11,7 +11,7 @@ from frappe.utils import flt
 from frappe_paystack.api import get_payable_amount, make_payment_link_for_owner
 from frappe_paystack.utils.attempts import is_retirable, pending_logs, retire_request
 
-from portal.services import once_off_order
+from portal.services import amendments, once_off_order
 
 ORDER = "Sales Order"
 ACCEPTED_ON = "custom_prepay_accepted_on"
@@ -28,6 +28,8 @@ def get_lapsed_order(quotation: str):
 	)
 	if not name or not has_lapsed_prepay(name):
 		return None
+	# A staff Amend after the lapse is the one to pay (spec 053)
+	name = amendments.get_latest_version(ORDER, name)
 	order = frappe.get_doc(ORDER, name)
 	# A billed order is paid through its invoice
 	is_billed = frappe.db.exists("Sales Invoice Item", {"sales_order": name, "docstatus": 1})

@@ -49,6 +49,7 @@ GARDEN_SERVICE = "Garden Care"
 GARDEN_PLAN = "Monthly Garden Care R600"
 ACCESS_NOTES = "Gate code 4521. The dog is friendly. Please close the side gate."
 DEMO_INVOICE_REMARKS = "E2E demo invoice"
+AMENDED_INVOICE_REMARKS = "E2E amended invoice"
 # More than the Playwright workers times the spec files that share one demo login
 DEMO_SIMULTANEOUS_SESSIONS = 50
 
@@ -178,6 +179,26 @@ def seed_payments():
 	invoices = get_demo_invoices()
 	frappe.db.commit()
 	return {"customer": CUSTOMER, "card": card, "invoices": invoices}
+
+
+def seed_amended_invoice():
+	"""An unpaid invoice of the demo customer that was cancelled and amended with a 10% late fee (spec 053).
+
+	Made once. Returns the old and the amended name, so the checkout test can open the old one."""
+	from frappe_paystack.utils.late_fee_amendment import amend_with_late_fee
+
+	from portal.services.amendments import get_latest_version
+	from portal.tests.payment_utils import make_invoice
+
+	filters = {"customer": CUSTOMER, "remarks": AMENDED_INVOICE_REMARKS, "amended_from": ["is", "not set"]}
+	old = frappe.db.get_value("Sales Invoice", filters, "name")
+	if not old:
+		# Completely unpaid: no card check credit is taken off it, and it is posted today, after any credit the
+		# customer holds, which would otherwise count as money on it
+		old = make_invoice(CUSTOMER, 800, remarks=AMENDED_INVOICE_REMARKS, allocate_advances=0)
+		amend_with_late_fee(frappe.get_doc("Sales Invoice", old), 10)
+	frappe.db.commit()
+	return {"old": old, "amended": get_latest_version("Sales Invoice", old)}
 
 
 def reset_checkout_address() -> None:

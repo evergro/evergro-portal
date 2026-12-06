@@ -12,6 +12,10 @@ To find it: **Account** > **Payments** > **Pay current invoice**, or select a **
 
 **Pay current invoice** opens your oldest unpaid invoice. With nothing to pay it says **Nothing to pay**.
 
+An invoice that nobody paid by its third reminder is cancelled and replaced by an amended invoice with the late fee as its own line, for example `ACC-SINV-2026-00262-1`. The old link (`?invoice=ACC-SINV-2026-00262`), an old notification and an old email still work: they open the newest invoice, with the fee.
+
+<img src="../images/guides/checkout-late-fee-phone-light.webp" alt="The checkout on a phone for an amended invoice: ACC-SINV-2026-00269-1 with Test Monthly Lawn Care R 800.00, a separate Late Fee line of R 80.00 and Total due today R 880.00">
+
 ## 2. Check what you are paying
 
 The checkout shows the invoice number and date, each line with its amount, and **Total due today**: the whole amount still owed. Part payments are not possible.

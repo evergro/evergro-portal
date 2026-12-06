@@ -93,7 +93,17 @@ def get_list(user: str) -> dict:
 	rows = frappe.get_all(
 		LOG,
 		filters={"for_user": user, "type": ["in", CUSTOMER_NOTIFICATION_TYPES]},
-		fields=["name", "type", "subject", "email_content", "link", "read", "creation"],
+		fields=[
+			"name",
+			"type",
+			"subject",
+			"email_content",
+			"link",
+			"read",
+			"creation",
+			"document_type",
+			"document_name",
+		],
 		order_by="creation desc",
 		limit=LIST_LENGTH,
 	)
@@ -101,12 +111,16 @@ def get_list(user: str) -> dict:
 
 
 def serialize(row) -> dict:
+	from portal.services import notification_versions
+
+	# Resolved now and not stored, so old rows follow an amendment (spec 053)
+	values = notification_versions.refresh(row)
 	return {
 		"id": row.name,
 		"kind": frappe.scrub(row.type),
-		"title": row.subject or "",
-		"body": frappe.utils.strip_html(row.email_content or ""),
-		"link": row.link or "/portal",
+		"title": values["title"],
+		"body": frappe.utils.strip_html(values["body"]),
+		"link": values["link"],
 		"isRead": bool(row.read),
 		# With the site's time zone, so a phone in another zone still says the right "2h ago"
 		"createdAt": frappe.utils.get_datetime(row.creation).replace(tzinfo=get_site_zone()).isoformat(),

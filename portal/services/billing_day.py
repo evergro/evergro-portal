@@ -35,7 +35,7 @@ def get_billing_day(customer: str) -> int | None:
 
 def apply_billing_day(invoice, method=None) -> None:
 	"""Due date of a new subscription invoice is the customer's billing day. Saved invoices keep theirs."""
-	if not invoice.is_new() or not invoice.get("subscription"):
+	if not invoice.is_new() or invoice.get("amended_from") or not invoice.get("subscription"):
 		return
 	day = get_billing_day(invoice.customer)
 	if not day:

@@ -5,6 +5,7 @@ import frappe
 from frappe import _
 
 from portal.services import (
+	amendments,
 	billing_day,
 	customer_notifications,
 	home,
@@ -340,15 +341,15 @@ def get_transactions():
 @frappe.whitelist()
 def download_invoice(invoice):
 	customer = get_customer_for_session()
-	assert_owns("Sales Invoice", invoice, customer)
-	payments.send_invoice_pdf(invoice)
+	payments.send_invoice_pdf(amendments.get_owned_latest_version("Sales Invoice", invoice, customer))
 
 
 @frappe.whitelist(methods=["POST"])
 def start_invoice_payment(invoice):
 	customer = get_customer_for_session()
-	assert_owns("Sales Invoice", invoice, customer)
-	return payments.start_invoice_payment(invoice)
+	return payments.start_invoice_payment(
+		amendments.get_owned_latest_version("Sales Invoice", invoice, customer)
+	)
 
 
 @frappe.whitelist(methods=["POST"])

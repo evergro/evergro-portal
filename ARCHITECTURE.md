@@ -189,6 +189,10 @@ portal/
 │   │       ├── card-updated-phone-light.webp
 │   │       ├── checkout-details-phone-light.webp
 │   │       ├── checkout-laptop-light.webp
+│   │       ├── checkout-late-fee-laptop-dark.webp
+│   │       ├── checkout-late-fee-laptop-light.webp
+│   │       ├── checkout-late-fee-phone-dark.webp
+│   │       ├── checkout-late-fee-phone-light.webp
 │   │       ├── checkout-new-card-phone-light.webp
 │   │       ├── checkout-paid-phone-light.webp
 │   │       ├── checkout-phone-light.webp
@@ -352,10 +356,12 @@ portal/
 │   ├── e2e/
 │   │   ├── access.spec.ts
 │   │   ├── address-verified-map.spec.ts
+│   │   ├── amended-checkout.spec.ts
 │   │   ├── billing-day.spec.ts
 │   │   ├── birthday-month.spec.ts
 │   │   ├── customers.spec.ts
 │   │   ├── dialog-no-shift.spec.ts
+│   │   ├── docs-screenshots-amended-checkout.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
 │   │   ├── docs-screenshots-measure.spec.ts
 │   │   ├── docs-screenshots-member-offer.spec.ts
@@ -658,6 +664,7 @@ portal/
 │   │       └── zone_map_view.bundle.ts
 │   ├── services/
 │   │   ├── __init__.py
+│   │   ├── amendments.py
 │   │   ├── area_pricing.py
 │   │   ├── area_rates.py
 │   │   ├── billing_day.py
@@ -677,6 +684,7 @@ portal/
 │   │   ├── member_offers.py
 │   │   ├── naming.py
 │   │   ├── notification_events.py
+│   │   ├── notification_versions.py
 │   │   ├── notifications.py
 │   │   ├── offer_catalogue.py
 │   │   ├── offer_flow.py
@@ -743,6 +751,7 @@ portal/
 │   │   ├── rollout_utils.py
 │   │   ├── test_add_on_prices.py
 │   │   ├── test_address_search.py
+│   │   ├── test_amendments.py
 │   │   ├── test_api_guard.py
 │   │   ├── test_area_pricing.py
 │   │   ├── test_billing_day.py
@@ -899,7 +908,8 @@ portal/
 │   │   ├── 049-notifications-offers-and-mobile-landing.md
 │   │   ├── 050-quotation-page.md
 │   │   ├── 051-zone-map-view.md
-│   │   └── 052-price-page-and-totals.md
+│   │   ├── 052-price-page-and-totals.md
+│   │   └── 053-amend-instead-of-edit.md
 │   ├── 035-quote-link-page.md
 │   ├── 036-installable-portal-and-push.md
 │   ├── 037-one-charge-on-the-billing-day.md

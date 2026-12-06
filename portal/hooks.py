@@ -558,6 +558,8 @@ doc_events["Customer Referral"] = {"after_insert": "portal.services.notification
 doc_events["Sales Invoice"]["on_submit"] = [
 	"portal.services.notification_events.send_invoice_issued",
 	"portal.services.billing_events.send_referral_reward",
+	# A fee added by amending an unpaid invoice (spec 053)
+	"portal.services.billing_events.send_late_fee_added",
 ]
 # frappe_paystack marks a declined charge Failed with db_set, which runs on_change, not on_update
 doc_events["Paystack Payment Log"] = {"on_change": "portal.services.billing_events.send_payment_failed"}
