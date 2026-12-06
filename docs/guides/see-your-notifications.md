@@ -73,6 +73,8 @@ The push uses our own keys (VAPID), made once by `bench migrate` and kept in **E
 | "Notifications are blocked for Evergro" | You said no when the phone asked | Allow notifications for Evergro in the phone's settings, then turn the switch on |
 | No push, but the list has the message | That kind is off under **Push**, or this device is not turned on | Check **Notification settings** |
 
+A notification about an invoice that was later amended (for example with a late fee) opens the newest invoice and shows its amount, so an old notification never asks you to pay the old figure.
+
 ## 6. Related pages
 
 - [Choose which messages you get](choose-your-notifications.md)

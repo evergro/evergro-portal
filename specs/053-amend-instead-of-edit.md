@@ -1,7 +1,7 @@
 # Amended documents show their newest version
 
 Date: 2026-12-06
-Status: **In progress.** On `feat/053-amend-instead-of-edit`. Billing side: frappe_paystack spec 010.
+Status: **Built, waits for the owner.** On `feat/053-amend-instead-of-edit`. Billing side: frappe_paystack spec 010.
 
 ## Problem
 
@@ -60,3 +60,5 @@ None.
 ## Progress
 
 - 2026-12-06: Spec written.
+- 2026-12-06: Phases 1 to 3 built together. `services/amendments.py` (resolver), `notification_versions.py` (read-time rows), `send_late_fee_added` (the fee notification), amend guards on the four invoice hooks and the two notification hooks, `start_invoice_payment` returns the resolved `invoice`. Changes from the plan: a draft is never the newest (the customer was not sent it); the resolver walks up to the root first, so a cancelled tip name also resolves; the Home cards show no invoice or order, so nothing to resolve there; the transactions list needs nothing, as cancelled invoices are not listed. Found on the way: the portal's `clear_discounts` and billing-day hooks would have run again on an amendment. Playwright `amended-checkout.spec.ts` (3) and screenshots pass; the dark screenshots equal the light ones because the portal and the checkout have no dark theme.
+- Assumption: an invoice posted before an unallocated payment of the customer (for example the R1 card check credit) counts as having money on it, so it keeps the Dunning fee.

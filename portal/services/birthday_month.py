@@ -17,7 +17,12 @@ DEFAULT_LATE_DAYS = 14
 
 def apply_birthday_discount(invoice, method=None) -> None:
 	"""Sales Invoice before_validate, after the first-invoice discounts, which it combines with."""
-	if not invoice.is_new() or not invoice.get("subscription") or not invoice.get("from_date"):
+	if (
+		not invoice.is_new()
+		or invoice.get("amended_from")
+		or not invoice.get("subscription")
+		or not invoice.get("from_date")
+	):
 		return
 	subscription = frappe.get_doc("Subscription", invoice.subscription)
 	months = offer_subscription.get_months_per_invoice(subscription.name)

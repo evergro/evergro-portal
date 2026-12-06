@@ -8,6 +8,7 @@ from frappe_paystack.utils import customer_emails
 
 from portal.api import promo
 from portal.services import (
+	customer_notifications,
 	notifications,
 	prepay_balance,
 	prepay_expiry,
@@ -270,6 +271,36 @@ class TestLapsedPayment(PrepayCase):
 	def test_a_staff_amendment_of_the_new_order_can_still_be_paid(self):
 		_, amended = self.lapse()
 		self.assertTrue(prepay_balance.has_lapsed_prepay(amended))
+
+	def test_a_later_staff_amendment_is_the_price_shown_everywhere(self):
+		frappe.db.set_value("Customer", self.customer, "email_id", EMAIL)
+		quotation, amended = self.lapse()
+		old = frappe.get_doc("Sales Order", amended)
+		old.cancel()
+		newest = frappe.copy_doc(old)
+		newest.update({"amended_from": old.name, "docstatus": 0, "status": "Draft"})
+		newest.items[0].rate = 6500
+		newest.set("payment_schedule", [])
+		newest.flags[prepay_expiry.get_skip_email_flag()] = True
+		newest.insert(ignore_permissions=True)
+		newest.submit()
+		frappe.set_user(EMAIL)
+		data = quote_portal.get_quote(self.customer, quotation.name)
+		self.assertEqual(data["lapsedBalance"], 6500)
+		self.assertEqual(self.get_requests(newest.name), [])
+		link = quote_portal.pay(self.customer, quotation.name)["url"].rsplit("/", 1)[-1]
+		self.assertEqual(frappe.db.get_value("Paystack Payment Log", link, "linked_docname"), newest.name)
+		self.assertEqual(frappe.db.get_value("Paystack Payment Log", link, "amount"), 6500)
+		# The old notification row says the full price of the newest order and is not rewritten
+		items = customer_notifications.get_list(EMAIL)["items"]
+		row = next(
+			item for item in items if item["kind"] == "pre_pay_lapsed" and quotation.name in item["body"]
+		)
+		self.assertIn("6" + chr(0xA0) + "500,00", row["body"])
+		stored = frappe.db.get_value(
+			"Notification Log", {"document_name": old.name, "type": "Pre-pay Lapsed"}, "email_content"
+		)
+		self.assertIn("6" + chr(0xA0) + "000,00", stored)
 
 	def test_a_deposit_order_has_no_balance_to_pay(self):
 		quotation, _ = self.make_order("deposit")

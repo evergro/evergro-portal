@@ -6,7 +6,8 @@ from urllib.parse import urlparse
 
 import frappe
 from frappe import _
-from frappe.utils import add_months, date_diff, flt, getdate
+from frappe.utils import add_months, date_diff, flt, getdate, nowdate
+from frappe_paystack.utils.late_fee_amendment import get_late_fee_amount
 
 from portal.services import offer_subscription, quote_link, referrals
 from portal.services.customer_notifications import get_customer_users, notify
@@ -52,9 +53,7 @@ def send_prepay_lapsed(order, quotation) -> bool:
 		order.customer,
 		"Pre-pay Lapsed",
 		_("Pre-pay discount lapsed"),
-		_("Your Pre-pay discount on quote {0} has lapsed. You can still pay the full price of {1}.").format(
-			quotation.name, get_money(order.grand_total)
-		),
+		get_prepay_lapsed_text(quotation.name, order.grand_total),
 		link,
 		("Sales Order", order.name),
 	)
@@ -67,6 +66,12 @@ def send_prepay_lapsed(order, quotation) -> bool:
 		return False
 	order.run_method(PREPAY_LAPSED_METHOD)
 	return True
+
+
+def get_prepay_lapsed_text(quotation: str, total) -> str:
+	return _(
+		"Your Pre-pay discount on quote {0} has lapsed. You can still pay the full price of {1}."
+	).format(quotation, get_money(total))
 
 
 def get_card_text(card) -> str:
@@ -100,12 +105,23 @@ def send_payment_failed(log, method=None) -> None:
 		invoice.customer,
 		"Payment Failed",
 		_("Payment failed"),
-		_("Your card was declined for {0} ({1}). Update your card to avoid a late fee.").format(
-			invoice.name, get_money(log.amount or invoice.grand_total)
-		),
+		get_payment_failed_text(invoice.name, log.amount or invoice.grand_total),
 		get_checkout_link(invoice.name),
 		("Paystack Payment Log", log.name),
 	)
+
+
+def get_payment_failed_text(name: str, amount) -> str:
+	return _("Your card was declined for {0} ({1}). Update your card to avoid a late fee.").format(
+		name, get_money(amount)
+	)
+
+
+def get_late_fee_text(name: str, days: int, fee, total) -> str:
+	"""The late fee on its own, then what the whole invoice now comes to."""
+	return _(
+		"{0} is {1} days overdue, so a late fee of {2} was added. The invoice is now {3}. Pay now to keep your visits going."
+	).format(name, days, get_money(fee), get_money(total))
 
 
 def get_invoice(name: str):
@@ -137,6 +153,23 @@ def send_invoice_overdue(dunning, method=None) -> None:
 		body,
 		get_checkout_link(invoice),
 		("Dunning", dunning.name),
+	)
+
+
+def send_late_fee_added(invoice, method=None) -> None:
+	"""Sales Invoice on_submit: frappe_paystack amended an unpaid invoice with a Late Fee line (spec 053). The fee and
+	the new total are in the text, and the link opens the amended invoice."""
+	fee = get_late_fee_amount(invoice) if invoice.get("amended_from") else 0
+	if not fee:
+		return
+	days = date_diff(getdate(nowdate()), getdate(invoice.due_date))
+	notify(
+		invoice.customer,
+		"Invoice Overdue",
+		_("Late fee added"),
+		get_late_fee_text(invoice.name, days, fee, invoice.outstanding_amount or invoice.grand_total),
+		get_checkout_link(invoice.name),
+		("Sales Invoice", invoice.name),
 	)
 
 
@@ -177,9 +210,9 @@ def send_cards_expiring() -> None:
 
 def send_referral_reward(invoice, method=None) -> None:
 	"""Sales Invoice on_submit: a referrer's plan invoice that carries the referral discount (Decision 12)."""
-	if invoice.is_return or not invoice.get("subscription") or not flt(invoice.discount_amount):
+	if invoice.is_return or invoice.get("amended_from") or not invoice.get("subscription"):
 		return
-	if not referrals.get_discount_percent(invoice.customer):
+	if not flt(invoice.discount_amount) or not referrals.get_discount_percent(invoice.customer):
 		return
 	plan_discount = flt(
 		frappe.db.get_value("Subscription", invoice.subscription, "additional_discount_amount")

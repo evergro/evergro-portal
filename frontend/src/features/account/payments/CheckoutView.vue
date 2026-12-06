@@ -61,7 +61,7 @@ const errorText = computed(() => {
         <p class="mt-6 text-xs font-bold tracking-[0.16em] text-primary/45 uppercase">Payment received</p>
         <h1 class="mt-2 text-3xl font-black tracking-tight text-primary">Thank you.</h1>
         <p class="mx-auto mt-3 max-w-sm text-sm leading-6 text-stone-600">
-          We’ll email your receipt for {{ invoice }} shortly.
+          We’ll email your receipt for {{ checkout.data?.invoice ?? invoice }} shortly.
         </p>
         <router-link to="/portal/account/payments/transactions" class="mt-7 block">
           <AppButton>Back to transactions</AppButton>

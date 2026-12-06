@@ -372,7 +372,7 @@ Sends one invoice as a PDF file named `<invoice>.pdf`. GET, as a plain link, so 
 
 | Argument | Type | Notes |
 | :--- | :--- | :--- |
-| `invoice` | string | A submitted `Sales Invoice` of the active customer. Someone else's, a draft or a cancelled one gives `DoesNotExistError` (HTTP 404) |
+| `invoice` | string | A submitted `Sales Invoice` of the active customer, or the name of one that was cancelled and amended: the PDF is the newest amendment (spec 053). Someone else's, a draft or a cancelled one with no amendment gives `DoesNotExistError` (HTTP 404). Both the name given and the newest one must be the customer's |
 
 The PDF uses the **Sales Invoice** default print format, else Frappe's standard one.
 
@@ -389,9 +389,9 @@ Returns the checkout page for the whole outstanding amount of one invoice. POST.
 
 | Argument | Type | Notes |
 | :--- | :--- | :--- |
-| `invoice` | string | Checked like `download_invoice`. A paid invoice gives `InvoiceAlreadyPaid` (HTTP 417) |
+| `invoice` | string | Checked like `download_invoice`: an old name opens the checkout of the newest amendment, so `?invoice=ACC-SINV-2026-00262` pays `ACC-SINV-2026-00262-1` with its late fee. A paid invoice gives `InvoiceAlreadyPaid` (HTTP 417) |
 
-Response: `{"url": "/paystack-checkout/<payment log>"}`. A second call reuses the open link, so a double tap makes one Payment Request. ERPNext only lets staff create a Payment Request, so after the ownership check `frappe_paystack.api.make_payment_link_for_owner` makes it as Administrator.
+Response: `{"url": "/paystack-checkout/<payment log>", "invoice": "<the invoice being paid>"}`. `invoice` is the newest amendment, so it differs from the argument when the invoice was amended. A second call reuses the open link, so a double tap makes one Payment Request. ERPNext only lets staff create a Payment Request, so after the ownership check `frappe_paystack.api.make_payment_link_for_owner` makes it as Administrator.
 
 ### start_card_update
 
@@ -439,6 +439,8 @@ Saves switches for one channel and returns all five. POST. `settings` is an obje
 Returns the session user's own notifications, newest first, at most 50, and the unread count. GET. Only the portal's own Notification Types are listed, never another Frappe alert.
 
 Response: `NotificationList` in `frontend/src/types/index.ts`: `unread` and `items`, each a `CustomerNotification` (`id`, `kind` such as `visit_tomorrow`, `title`, `body`, `link`, `isRead`, `createdAt` with the site's time zone).
+
+A row that names an invoice, an order or a quote that was cancelled and amended is resolved when the list is read (`portal.services.notification_versions`, spec 053): its `link` opens the newest version, and an invoice-issued, late-fee, payment-failed or Pre-pay lapsed row says that version's name and amount. The stored row is not rewritten.
 
 ### mark_notification_read
 

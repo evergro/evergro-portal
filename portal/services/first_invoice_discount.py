@@ -27,7 +27,7 @@ def get_row_percents(subscription: str) -> dict[str, float]:
 def apply_discounts(invoice, method=None) -> None:
 	"""Sales Invoice before_validate, after the billing day. Only a new invoice made from a monthly subscription; a
 	yearly one takes its discounts as one amount in `apply_year_discount`."""
-	if not invoice.is_new() or not invoice.get("subscription"):
+	if not invoice.is_new() or invoice.get("amended_from") or not invoice.get("subscription"):
 		return
 	if offer_subscription.get_months_per_invoice(invoice.subscription) > 1:
 		return
@@ -42,7 +42,7 @@ def apply_year_discount(invoice, method=None) -> None:
 	amount off the total, added to the referral's amount ERPNext copied from the Subscription (spec 043 Decisions 5
 	and 8). An amount, not a line percent: a line's rate has two decimals, and lines priced in cents a m² lose up to
 	half a percent when a percent is taken off each unit."""
-	if not invoice.is_new() or not invoice.get("subscription"):
+	if not invoice.is_new() or invoice.get("amended_from") or not invoice.get("subscription"):
 		return
 	months = offer_subscription.get_months_per_invoice(invoice.subscription)
 	if months == 1:
@@ -110,8 +110,9 @@ def add_line_discount(item, percent: float) -> None:
 
 
 def clear_discounts(invoice, method=None) -> None:
-	"""Sales Invoice after_insert: the first invoice took the discounts, so no later invoice does."""
-	if not invoice.get("subscription"):
+	"""Sales Invoice after_insert: the first invoice took the discounts, so no later invoice does. An amendment is the
+	same invoice again."""
+	if not invoice.get("subscription") or invoice.get("amended_from"):
 		return
 	names = frappe.get_all(
 		"Subscription Plan Detail",

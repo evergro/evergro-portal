@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, flt, getdate
 
-from portal.services import member_offers, offers, referrals
+from portal.services import amendments, member_offers, offers, referrals
 from portal.services.customer_notifications import get_customer_users, notify
 from portal.services.properties import get_property_text
 from portal.services.serializers import RANGE_DASH, format_time, get_team_text, get_visit_date_text
@@ -82,23 +82,31 @@ def send_visit_done(visit, method=None) -> None:
 
 def get_checkout_link(invoice: str) -> str:
 	"""The portal's own checkout for one invoice (spec 049 Decision 4): Pay now, and Update card, since paying with a new
-	card saves it."""
-	return f"/portal/account/payments/checkout?invoice={invoice}"
+	card saves it. Always the newest version of the invoice (spec 053)."""
+	return (
+		f"/portal/account/payments/checkout?invoice={amendments.get_latest_version('Sales Invoice', invoice)}"
+	)
+
+
+def get_invoice_issued_text(name: str, total, due_date) -> str:
+	return _("Invoice {0} for {1} is ready to pay. Due {2}.").format(
+		name, get_money(total), get_visit_date_text(getdate(due_date))
+	)
 
 
 def send_invoice_issued(invoice, method=None) -> None:
-	"""Sales Invoice on_submit: a customer's invoice, never a credit note."""
+	"""Sales Invoice on_submit: a customer's invoice, never a credit note and never an amendment: the customer was told
+	of the invoice it replaces, and the old notification opens the newest one (spec 053)."""
 	# A free once-off order (a member offer's free clean-up, spec 049) bills R0: nothing to tell
-	if invoice.is_return or not flt(invoice.grand_total) or not get_customer_users(invoice.customer):
+	if invoice.is_return or invoice.get("amended_from"):
 		return
-	body = _("Invoice {0} for {1} is ready to pay. Due {2}.").format(
-		invoice.name, get_money(invoice.grand_total), get_visit_date_text(getdate(invoice.due_date))
-	)
+	if not flt(invoice.grand_total) or not get_customer_users(invoice.customer):
+		return
 	notify(
 		invoice.customer,
 		"Invoice Issued",
 		_("Invoice issued"),
-		body,
+		get_invoice_issued_text(invoice.name, invoice.grand_total, invoice.due_date),
 		get_checkout_link(invoice.name),
 		("Sales Invoice", invoice.name),
 	)

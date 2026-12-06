@@ -27,12 +27,13 @@ export function useTransactions() {
 export const getInvoiceDownloadUrl = (invoice: string) =>
   `/api/method/${config.apiPath}.download_invoice?invoice=${encodeURIComponent(invoice)}`;
 
-// The checkout page for an invoice: { url } of the frappe_paystack page. An open one is reused
+// The checkout page for an invoice: { url } of the frappe_paystack page, and the invoice it pays, which is the newest
+// version when the one asked for was cancelled and amended. An open one is reused
 export function useStartInvoicePayment() {
-  return createResource<{ url: string }>({
+  return createResource<{ url: string; invoice: string }>({
     url: `${config.apiPath}.start_invoice_payment`,
     method: "POST",
-    ...(config.useMockApi ? { resourceFetcher: async () => ({ url: "/paystack-checkout/MOCK" }) } : {}),
+    ...(config.useMockApi ? { resourceFetcher: async (params: { invoice: string }) => ({ url: "/paystack-checkout/MOCK", invoice: params.invoice }) } : {}),
   });
 }
 
