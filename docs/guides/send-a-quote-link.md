@@ -22,15 +22,21 @@ Founder approval is switched off for now. To switch it on again: set **Evergro P
 
 ## 4. What the customer gets
 
-On submit the quote gets its link, valid until the quote's **Valid Till** date. The follow-up emails on days 1, 3 and 7 carry it (see [Follow up open quotes](follow-up-open-quotes.md)). To send it yourself, it is `/quote/<quote number>?key=<key>`: Desk > **Document Share Key**, filter **Reference Document Name** = the quote, gives the key. A wrong, cut-off or expired link shows "This link is not valid" and nothing of the quote.
+On submit the quote gets its link, valid until the quote's **Valid Till** date. The follow-up emails on days 1, 3 and 7 carry it (see [Follow up open quotes](follow-up-open-quotes.md)). To send the link yourself, open the submitted quote in Desk and choose **Evergro** > **Copy quote link**, then paste it into your message. You need a sales role (Sales User, Sales Manager or System Manager) and read access to the quote; a draft or cancelled quote has no button. After **Valid Till** the copied link no longer opens. A wrong, cut-off or expired link shows "This link is not valid" and nothing of the quote.
+
+<img src="../images/guides/quote-copy-link-desk-light.webp" alt="A submitted quotation in Desk with the Evergro button group open, showing Copy quote link">
 
 <img src="../images/guides/quote-link-phone-light.webp" alt="The quote page on a phone: a green block with the quote number, valid until date and Hi E2E Quote Customer, your quote is ready, then what is included, an extra with an Add button, and a bottom bar with the total, Accept and Not for me">
+
+Under the lines, short promises show. **4 weeks' notice to cancel** is among them on a monthly plan quote only: a once-off job has nothing to cancel.
+
+When a choice changes a total (adding an extra, choosing Pre-pay), the amount counts to its new value, green on the way up and red on the way down. Every total in the portal does this; with **reduce motion** switched on in the phone or computer it changes at once.
 
 **Accept** asks how much to pay (**Pay a deposit**, or **Pre-pay** when it applies; under Pre-pay one line says the discount falls away if unpaid after **Pre-pay days to pay**, hidden when 0), and the customer's name. **Your name** is already filled in (the quote's contact, or inside the portal the person logged in) and can be changed. The terms open under **Read the terms**. **Download PDF** under the summary gives the standard quote PDF.
 
 <img src="../images/guides/quote-accept-phone-light.webp" alt="The accept sheet on a phone: Pay a deposit R3 000, Pre-pay R5 700 with Save R300 and the discount falls away if unpaid after 7 days, Your name filled in, Read the terms and Pay R3 000">
 
-A customer with a login also gets the **Quote sent** notification and a **Your quote is ready** card on Home. The card goes when the quote is accepted, declined or expired, or when they press its cross.
+A customer with a login also gets the **Quote sent** notification and a **Your quote is ready** card on Home. The notification says **Accept it to start your plan** for a monthly plan and **Accept it to book the work** for a once-off quote. The card goes when the quote is accepted (a monthly one too), declined or expired, or when they press its cross.
 
 <img src="../images/guides/quote-home-card-phone-light.webp" alt="Home on a phone with a Your quote is ready card showing the total, the valid until date, a cross and Review quote">
 
@@ -43,6 +49,7 @@ A customer with a login also gets the **Quote sent** notification and a **Your q
 - **Pre-pay** puts the discount on the Sales Order (**Additional Discount Percentage**), sets **Pre-pay accepted on** and opens the checkout for the whole amount.
 - **An unpaid Pre-pay order loses the discount.** When **Pre-pay days to pay** have fully passed after acceptance and nothing at all was paid, a daily job cancels the order and submits an amended one (its number ends in `-1`) at the quote's price, with a **Comment** on it and on the quote. The old payment link stops working. The customer then gets the **Pre-pay discount lapsed** notification and an email (Notification **Pre-pay Discount Lapsed**, once) with the quote link, which now says the discount lapsed and offers **Pay** for the whole full price of the new order, not a deposit. The link works for this payment even after **Valid Till**, and nothing else can be done with it; once paid, it expires like any other (the PDF is not offered after **Valid Till**). The email obeys the customer's **Invoices and payments** setting and needs an email address on the order or the Customer; the Comment says when none was sent, so contact them. A migrate switches the Notification back on if staff switched it off. The order is left alone when there is any sign of money (a Payment Entry or Journal Entry on it, an unallocated receipt from the customer since acceptance, money on a Paystack Payment Log, or money Paystack holds), when it is already invoiced or delivered, or when it is **On Hold** or **Closed**.
 - **Any other quote** becomes a submitted **Sales Order** without the unticked extras, delivered after **First visit lead days**, and the quote is **Ordered**. The customer goes straight to the Paystack checkout for the deposit. If they leave it, opening the link again offers the payment until it is paid. The deposit is booked against the Sales Order.
+- Once a quote is accepted, declined or expired, the extras that were not added no longer show; the ones that were added are listed under **What is included** and counted in the total. **Reopen quote** brings every extra back.
 - A quote can be accepted once. The follow-up emails stop. The page shows **Accepted** at once, with no **Accept** or **Not for me** buttons, and offers only the payment still due.
 
 <img src="../images/guides/quote-lapsed-phone-light.webp" alt="The quote page on a phone after the Pre-pay discount lapsed: an Accepted badge, Quote accepted, Your Pre-pay discount has lapsed, you can still pay the full price, and a Pay R6 000 button">

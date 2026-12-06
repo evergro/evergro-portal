@@ -3,8 +3,15 @@
 import json
 
 import frappe
+from frappe import _
 
-from portal.services import lead_customer, offer_subscription, property_quotation, visit_changes
+from portal.services import (
+	lead_customer,
+	offer_subscription,
+	property_quotation,
+	quote_link,
+	visit_changes,
+)
 
 
 def get_address(address: str, permission: str = "read"):
@@ -34,6 +41,18 @@ def make_quotation(address: str, package: str, frequency: str, add_ons: str | li
 	get_address(address)
 	add_ons = json.loads(add_ons) if isinstance(add_ons, str) else add_ons
 	return property_quotation.make_quotation(address, package, frequency, add_ons or [])
+
+
+@frappe.whitelist(methods=["POST"])
+def get_quote_link(quotation: str) -> str:
+	"""The customer's link of a submitted quote, for staff to send themselves (spec 052). POST: a quote without a share
+	key yet gets one."""
+	property_quotation.assert_staff()
+	doc = frappe.get_doc("Quotation", quotation)
+	doc.check_permission("read")
+	if doc.docstatus != 1:
+		frappe.throw(_("Only a submitted quote has a link."))
+	return quote_link.get_quote_link(doc.name)
 
 
 @frappe.whitelist(methods=["GET"])

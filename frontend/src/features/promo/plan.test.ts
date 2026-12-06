@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OfferAddOn, OfferPackage } from "@/types";
-import { getAddOnPriceText, getPlanFeatures, getStartingAddOns, isAddOnChoosable, getHiddenPackages, getMeasuredText, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
+import { getAddOnPriceText, getPlanFeatures, getStartingAddOns, isAddOnChoosable, getHiddenPackages, getMeasuredText, getAddOnTotals, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
 
 const make = (id: string, measures: OfferPackage["measures"] = []) => ({ id, measures }) as OfferPackage;
 const packages = [make("PKG-ESSENTIAL"), make("PKG-STANDARD"), make("PKG-PREMIUM")];
@@ -124,5 +124,14 @@ describe("the clean-up after Longer than that (spec 048)", () => {
 
   it("drops an earlier choice that is no longer offered", () => {
     expect(getStartingAddOns([pool], ["SRV-CLEANUP"])).toEqual([]);
+  });
+});
+
+describe("the summary's add-ons (spec 052)", () => {
+  const addOn = (id: string, perMonth: number | null, onceOff: number | null) => ({ id, perMonth, onceOff }) as never;
+  it("lists the chosen ones and adds up only the once-off", () => {
+    const totals = getAddOnTotals([addOn("scoop", 150, null), addOn("cleanup", null, 650.5), addOn("weeds", 90, null)], ["cleanup", "scoop"]);
+    expect(totals.chosen.map((item) => item.id)).toEqual(["scoop", "cleanup"]);
+    expect(totals.onceOff).toBe(650.5);
   });
 });

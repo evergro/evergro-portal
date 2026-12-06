@@ -10,6 +10,7 @@ import WorkingOut from "./components/WorkingOut.vue";
 import { useAcknowledge, withMinimumTime, WORKING_OUT_MS } from "./feedback";
 import { getContactError } from "./signUp";
 import { getJourneyProgress, getOfferRequest, offerStep, usePromoFlow } from "./usePromoFlow";
+import { useQuestionCount } from "./useQuestionCount";
 
 // Who to send the price to, before the price (spec 048 Decision 4): the same short form for everyone, so a visitor
 // outside our zones is not told before the working-out moment. Outside the zones the waitlist request goes now and the
@@ -20,11 +21,14 @@ const route = useRoute();
 const { state } = usePromoFlow();
 const campaign = String(route.params.campaign);
 const flow = useOfferFlow(campaign);
+useQuestionCount(flow);
 const submit = useSubmitOfferRequest();
 const error = ref("");
 const isWorkingOut = ref(false);
 const isReturningToStart = computed(() => route.query.then === "start" && !!state.packageId && !state.isWaitlisted);
 const { isAcknowledged, acknowledge } = useAcknowledge();
+// No bar once the price is being worked out, or on an Edit from after the price (spec 052)
+const progress = computed(() => (isWorkingOut.value || route.query.then === "start" ? undefined : getJourneyProgress("details", state.questionCount)));
 const input = "mt-1.5 h-12 w-full rounded-2xl border border-white/15 bg-white/10 px-4 text-base text-white focus:border-accent focus:outline-none";
 const CONSENT = "I agree that Evergro may contact me about this offer and keep my details for that.";
 const fields = [
@@ -54,7 +58,7 @@ function next() {
 </script>
 
 <template>
-  <StepShell :progress="getJourneyProgress('details', isWorkingOut ? 0.5 : 0)" :back-to="isWorkingOut ? undefined : offerStep(isReturningToStart ? 'start' : 'measure')">
+  <StepShell :progress="progress" :back-to="isWorkingOut ? undefined : offerStep(isReturningToStart ? 'start' : 'measure')">
     <WorkingOut v-if="isWorkingOut" />
     <form v-else id="details-form" class="flex flex-col" novalidate data-testid="offer-details-form" @submit.prevent="next">
       <h1 class="text-[clamp(1.5rem,4.2dvh,2rem)] leading-[1.1] font-black tracking-tight">Where do we send your price?</h1>

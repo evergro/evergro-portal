@@ -8,7 +8,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_months, date_diff, flt, getdate
 
-from portal.services import quote_link, referrals
+from portal.services import offer_subscription, quote_link, referrals
 from portal.services.customer_notifications import get_customer_users, notify
 from portal.services.notification_events import get_checkout_link, get_money
 from portal.services.notifications import is_message_allowed
@@ -25,11 +25,17 @@ def send_quote_sent(quotation, method=None) -> None:
 	"""Quotation on_submit, after its share key is made: a quote for a customer who has a portal login."""
 	if quotation.quotation_to != "Customer" or not get_customer_users(quotation.party_name):
 		return
+	is_plan = any(offer_subscription.is_package(row.item_code) for row in quotation.get("items") or [])
+	message = (
+		_("Your custom quote {0} is ready. Accept it to start your plan.")
+		if is_plan
+		else _("Your custom quote {0} is ready. Accept it to book the work.")
+	)
 	notify(
 		quotation.party_name,
 		"Quote Sent",
 		_("Quote sent"),
-		_("Your custom quote {0} is ready. Accept it to start your plan.").format(quotation.name),
+		message.format(quotation.name),
 		f"/portal/quotes/{quotation.name}",
 		("Quotation", quotation.name),
 	)

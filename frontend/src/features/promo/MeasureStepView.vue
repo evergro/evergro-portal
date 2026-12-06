@@ -98,7 +98,7 @@ async function next() {
 
 <template>
   <div class="fixed inset-0 flex flex-col bg-primary" data-testid="offer-measure">
-    <JourneyProgress :progress="getJourneyProgress('measure', 0.5)" class="absolute inset-x-0 top-0 z-20 !rounded-none !bg-primary/15" />
+    <JourneyProgress :progress="getJourneyProgress('measure', state.questionCount)" class="absolute inset-x-0 top-0 z-20 !rounded-none !bg-primary/15" />
     <header class="z-10 flex flex-wrap items-center gap-x-3 gap-y-2 bg-white px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 shadow-sm md:flex-nowrap md:px-5 md:py-2.5">
       <router-link :to="offerStep('questions')" class="grid size-11 shrink-0 place-items-center rounded-xl text-primary hover:bg-primary-soft" aria-label="Back"><AppIcon name="back" :size="22" /></router-link>
       <h1 class="min-w-0 flex-1 truncate text-base font-extrabold text-primary md:flex-none md:text-lg">Draw your lawn</h1>

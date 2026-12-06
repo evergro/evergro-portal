@@ -298,6 +298,7 @@ portal/
 │   │       ├── property-start-plan-phone-light.webp
 │   │       ├── quotation-start-subscription-desk-light.webp
 │   │       ├── quote-accept-phone-light.webp
+│   │       ├── quote-copy-link-desk-light.webp
 │   │       ├── quote-decline-phone-light.webp
 │   │       ├── quote-follow-up-notifications-desk-light.webp
 │   │       ├── quote-follow-up-todo-desk-light.webp
@@ -439,6 +440,8 @@ portal/
 │   │   │   ├── CustomerSelect.vue
 │   │   │   ├── ListRow.vue
 │   │   │   ├── MapCrosshair.vue
+│   │   │   ├── MovingAmount.test.ts
+│   │   │   ├── MovingAmount.vue
 │   │   │   ├── NotLinkedScreen.vue
 │   │   │   ├── PageHeader.vue
 │   │   │   ├── SideNav.vue
@@ -895,7 +898,8 @@ portal/
 │   │   ├── 048-offer-flow-round-5.md
 │   │   ├── 049-notifications-offers-and-mobile-landing.md
 │   │   ├── 050-quotation-page.md
-│   │   └── 051-zone-map-view.md
+│   │   ├── 051-zone-map-view.md
+│   │   └── 052-price-page-and-totals.md
 │   ├── 035-quote-link-page.md
 │   ├── 036-installable-portal-and-push.md
 │   ├── 037-one-charge-on-the-billing-day.md

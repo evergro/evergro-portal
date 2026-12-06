@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import AppButton from "@/components/AppButton.vue";
 import AppIcon from "@/components/AppIcon.vue";
+import MovingAmount from "@/components/MovingAmount.vue";
 import { formatMoney } from "@/data/useQuote";
 import type { SharedQuote } from "@/types";
 import { getPayments, type getTotals } from "./quoteTotals";
@@ -32,10 +33,10 @@ const totalLabel = computed(() => (props.quote.kind === "plan" ? "First payment"
         </ul>
         <dl class="mt-5 space-y-2 border-t border-primary/8 pt-4 text-sm">
           <template v-if="quote.kind === 'plan'">
-            <div class="flex justify-between text-stone-600"><dt>Monthly</dt><dd class="font-bold tabular-nums text-primary">{{ formatMoney(totals.monthly) }}</dd></div>
-            <div class="flex justify-between text-stone-600"><dt>Once off</dt><dd class="font-bold tabular-nums text-primary">{{ formatMoney(totals.once) }}</dd></div>
+            <div class="flex justify-between text-stone-600"><dt>Monthly</dt><dd class="font-bold tabular-nums text-primary"><MovingAmount :amount="totals.monthly" :format="formatMoney" /></dd></div>
+            <div class="flex justify-between text-stone-600"><dt>Once off</dt><dd class="font-bold tabular-nums text-primary"><MovingAmount :amount="totals.once" :format="formatMoney" /></dd></div>
           </template>
-          <div class="flex items-end justify-between"><dt class="font-bold text-primary">{{ totalLabel }}</dt><dd class="text-3xl font-black tabular-nums tracking-tight text-primary" data-testid="quote-total">{{ formatMoney(totals.total) }}</dd></div>
+          <div class="flex items-end justify-between"><dt class="font-bold text-primary">{{ totalLabel }}</dt><dd class="text-3xl font-black tabular-nums tracking-tight text-primary" data-testid="quote-total"><MovingAmount :amount="totals.total" :format="formatMoney" /></dd></div>
         </dl>
         <p class="mt-2 text-xs text-stone-500">{{ isOpen && note ? `No VAT is added. ${note}` : "No VAT is added." }}</p>
         <a v-if="quote.pdfUrl" :href="quote.pdfUrl" class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary hover:underline" data-testid="quote-pdf"><AppIcon name="download" :size="17" />Download PDF</a>
@@ -51,7 +52,7 @@ const totalLabel = computed(() => (props.quote.kind === "plan" ? "First payment"
       <div class="flex items-center justify-between gap-4">
         <div>
           <p class="text-xs font-bold text-primary/55">{{ totalLabel }}</p>
-          <p class="text-2xl font-black tabular-nums tracking-tight text-primary" data-testid="quote-total-mobile">{{ formatMoney(totals.total) }}</p>
+          <p class="text-2xl font-black tabular-nums tracking-tight text-primary" data-testid="quote-total-mobile"><MovingAmount :amount="totals.total" :format="formatMoney" /></p>
         </div>
         <div class="w-40"><AppButton data-testid="quote-accept-open-mobile" @click="emit('accept')">Accept<AppIcon name="arrow" :size="17" /></AppButton></div>
       </div>

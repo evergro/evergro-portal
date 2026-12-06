@@ -65,6 +65,8 @@ for (const path of ['/offer/e2e-offer', '/offer/e2e-hero-offer', '/offer/standar
     test(`${path} has no light strip at the right edge at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await page.goto('/offer/standard/address')
+      // The address page saves the campaign's question count when it loads; wait, so it cannot overwrite what we put in
+      await page.waitForLoadState('networkidle')
       await page.evaluate((state) => sessionStorage.setItem('evergro-offer-flow', JSON.stringify(state)), FLOW_STATE)
       await page.goto(path)
       await page.waitForTimeout(900)
@@ -140,6 +142,8 @@ for (const [width, height] of SIZES) {
   test(`the details step scrolls only inside its own area at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.goto('/offer/e2e-offer/address')
+    // The address page saves the campaign's question count when it loads; wait, so it cannot overwrite what we put in
+    await page.waitForLoadState('networkidle')
     await page.evaluate(() => sessionStorage.setItem('evergro-offer-flow', JSON.stringify({ campaign: 'e2e-offer', street: 'a', suburb: 'b', city: 'c', postalCode: '2196' })))
     await page.goto('/offer/e2e-offer/details')
     await expect(page.getByTestId('offer-send')).toBeVisible()
@@ -212,6 +216,8 @@ test('on a phone the offer is a full-screen story with Skip, the button, the ter
 test('on a phone a question shows its picture full-bleed and the answers at the bottom', async ({ page }) => {
   await page.setViewportSize({ width: 414, height: 896 })
   await page.goto('/offer/standard/address')
+  // The address page saves the campaign's question count when it loads; wait, so it cannot overwrite what we put in
+  await page.waitForLoadState('networkidle')
   await page.evaluate((state) => sessionStorage.setItem('evergro-offer-flow', JSON.stringify(state)), FLOW_STATE)
   await page.goto('/offer/standard/questions')
   const picture = page.getByTestId('step-story-image')

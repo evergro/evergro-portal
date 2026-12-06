@@ -31,8 +31,15 @@ describe("getPayments", () => {
 
 describe("getShownQuote", () => {
   it("shows a quote as accepted as soon as it was accepted, before it is fetched again", () => {
-    expect(getShownQuote({ status: "open" as const }, { next: "deposit", url: "/paystack-checkout/x" }).status).toBe("accepted");
-    expect(getShownQuote({ status: "open" as const }, null).status).toBe("open");
+    expect(getShownQuote({ status: "open" as const, lines: [] }, { next: "deposit", url: "/paystack-checkout/x" }).status).toBe("accepted");
+    expect(getShownQuote({ status: "open" as const, lines: [] }, null).status).toBe("open");
+  });
+
+  it("keeps only the extras that were added, as part of the accepted quote (spec 052)", () => {
+    const quote = { status: "open" as const, lines: [line("clean", 1000), line("taken", 200, true), line("left", 300, true)] };
+    const shown = getShownQuote(quote, { next: "deposit" }, ["taken"]);
+    expect(shown.lines.map((item) => [item.id, item.isOptional])).toEqual([["clean", false], ["taken", false]]);
+    expect(getTotals(shown, []).total).toBe(1200);
   });
 });
 

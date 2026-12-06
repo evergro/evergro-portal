@@ -48,7 +48,7 @@ Response: `Customer` in `frontend/src/types/index.ts`.
 | Key | Source |
 | :--- | :--- |
 | `name` | `User.full_name` |
-| `openQuote` | The newest open, still valid Quotation of the customer whose card this person has not closed: `{id, total, validTill}` (total without optional lines), else `null` |
+| `openQuote` | The newest open, still valid Quotation of the customer (not one already turned into a Subscription) whose card this person has not closed: `{id, total, validTill}` (total without optional lines), else `null` |
 | `firstName` | `User.first_name`, else the first word of `full_name` |
 | `customerName` | `Customer.customer_name` of the active customer. Shown under the name |
 | `email` | The login |
@@ -209,7 +209,7 @@ Starts the chosen package on one of the customer's verified properties with no r
 
 ### Desk methods for staff (spec 028)
 
-In `portal.api.staff`, for Sales User, Sales Manager and System Manager; each also checks the record's own permission. `get_property_prices(address, frequency)` (GET), `make_customer_from_lead(address)` (POST), `make_quotation(address, package, frequency, add_ons)` (POST, returns the Draft Quotation), `get_start_dates(quotation)` (GET) and `start_subscription(quotation, start_date)` (POST, also needs Subscription create, returns `{subscription, onceOff}`). See [Quote from a verified property](../guides/quote-from-a-verified-property.md).
+In `portal.api.staff`, for Sales User, Sales Manager and System Manager; each also checks the record's own permission. `get_property_prices(address, frequency)` (GET), `make_customer_from_lead(address)` (POST), `make_quotation(address, package, frequency, add_ons)` (POST, returns the Draft Quotation), `get_start_dates(quotation)` (GET), `start_subscription(quotation, start_date)` (POST, also needs Subscription create, returns `{subscription, onceOff}`) and `get_quote_link(quotation)` (POST, returns the customer's `/quote/<name>?key=` link of a submitted quote; a draft or cancelled quote is refused). See [Quote from a verified property](../guides/quote-from-a-verified-property.md).
 
 ### get_map_config
 
@@ -522,7 +522,7 @@ The amounts of **How do you want to pay?** on Start your plan (spec 043). POST, 
 
 `portal.api.promo.get_shared_quote(name, key)`
 
-The quote link page (spec 035). GET, open to guests because the Document Share Key in the link is the proof, limited to 30 calls a minute for each IP address. A wrong, missing or expired key, or a quote that is not submitted, gets the one error "This link is not valid." (404). One exception: an expired key still works while the quote's unpaid Pre-pay order has lost its discount and the full price is unpaid; the quote is accepted, so only paying is left. Response: `SharedQuote` in `frontend/src/types/index.ts`: `name`, `date`, `validTill`, `customerName`, `acceptName` (fills **Your name**: the quote's contact, else the customer's name; for `get_quote` the logged-in person's name), `property`, `kind` (`plan` or `once`), `lines` (`id`, `name`, `description`, `qty`, `amount`, `isOptional`, `frequency`), `total` (the required lines only), `currency`, `terms` (cleaned HTML), `termsVersion`, `status` (`open`, `accepted`, `declined` or `closed`), `canReopen`, `depositUrl` (an accepted quote's unpaid checkout, else `null`), `lapsedBalance` (the full price still unpaid after the Pre-pay discount lapsed, else `null`; `depositUrl` is then `null`), `pdfUrl` (`null` when the discount lapsed and the quote has expired), `depositPercent`, `prepayPercent`, `prepayMinimum` and `prepayUnpaidDays` (0 never).
+The quote link page (spec 035). GET, open to guests because the Document Share Key in the link is the proof, limited to 30 calls a minute for each IP address. A wrong, missing or expired key, or a quote that is not submitted, gets the one error "This link is not valid." (404). One exception: an expired key still works while the quote's unpaid Pre-pay order has lost its discount and the full price is unpaid; the quote is accepted, so only paying is left. Response: `SharedQuote` in `frontend/src/types/index.ts`: `name`, `date`, `validTill`, `customerName`, `acceptName` (fills **Your name**: the quote's contact, else the customer's name; for `get_quote` the logged-in person's name), `property`, `kind` (`plan` or `once`), `lines` (`id`, `name`, `description`, `qty`, `amount`, `isOptional`, `frequency`; once the quote is not `open`, extras that were not added are left out and the added ones have `isOptional: false`), `total` (the lines that are not optional), `currency`, `terms` (cleaned HTML), `termsVersion`, `status` (`open`, `accepted`, `declined` or `closed`), `canReopen`, `depositUrl` (an accepted quote's unpaid checkout, else `null`), `lapsedBalance` (the full price still unpaid after the Pre-pay discount lapsed, else `null`; `depositUrl` is then `null`), `pdfUrl` (`null` when the discount lapsed and the quote has expired), `depositPercent`, `prepayPercent`, `prepayMinimum` and `prepayUnpaidDays` (0 never).
 
 ### accept_shared_quote (guest)
 

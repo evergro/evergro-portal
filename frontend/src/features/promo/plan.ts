@@ -31,6 +31,13 @@ export function getMonthlyTotal(perMonth: number | null | undefined, addOns: Off
   return Math.round((perMonth + extra) * 100) / 100;
 }
 
+// The add-ons chosen, in the offer's order, and what the once-off ones add up to: they are paid once, on the first
+// visit day, so they stay out of the monthly total (spec 052)
+export function getAddOnTotals(addOns: OfferAddOn[], chosen: string[]): { chosen: OfferAddOn[]; onceOff: number } {
+  const list = addOns.filter((addOn) => chosen.includes(addOn.id))
+  return { chosen: list, onceOff: Math.round(list.reduce((sum, addOn) => sum + (addOn.onceOff ?? 0), 0) * 100) / 100 }
+}
+
 // A package that costs the same as a cheaper one only because an area it looks after was not drawn (Standard with no
 // garden beds) looks like a pricing mistake, so it is left out with a note on what to draw (spec 041 Decision 12).
 // The recommended package always shows.

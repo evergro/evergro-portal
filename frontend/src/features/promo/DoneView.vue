@@ -7,7 +7,7 @@ import StepShell from "./components/StepShell.vue";
 import { formatRand } from "@/data/useOfferFlow";
 import { formatVisitDay, getSuccessLines } from "./signUp";
 import { getPaidLines } from "./paymentChoice";
-import { getJourneyProgress, usePromoFlow } from "./usePromoFlow";
+import { usePromoFlow } from "./usePromoFlow";
 
 const route = useRoute();
 const { state, reset } = usePromoFlow();
@@ -36,7 +36,7 @@ const message = computed(
 </script>
 
 <template>
-  <StepShell is-wide :progress="getJourneyProgress('done')" has-no-close>
+  <StepShell is-wide has-no-close>
     <div v-if="signUp" class="mx-auto max-w-md py-4" data-testid="offer-success">
       <span class="mx-auto grid size-16 place-items-center rounded-full bg-accent text-primary"><AppIcon name="check" :size="30" /></span>
       <h1 class="mt-6 text-center text-[clamp(1.5rem,4.2dvh,2rem)] leading-[1.1] font-black tracking-tight">Welcome to Evergro!</h1>

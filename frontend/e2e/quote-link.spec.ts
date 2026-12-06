@@ -29,6 +29,8 @@ test('a guest adds an extra, sees Pre-pay and accepts to the checkout', async ({
   const { link } = seed()
   await page.goto(link)
   await expect(page.getByTestId('quote-total-mobile')).toHaveText(/^R6\s000,00$/)
+  // A once-off job has no notice period (spec 052)
+  await expect(page.getByTestId('quote-trust')).not.toContainText('notice')
   await page.locator('[data-testid^=quote-optional-]').first().click()
   await expect(page.getByTestId('quote-total-mobile')).toHaveText(/^R6\s200,00$/)
   await page.getByTestId('quote-accept-open-mobile').click()
@@ -51,6 +53,8 @@ test('a guest adds an extra, sees Pre-pay and accepts to the checkout', async ({
 async function expectAccepted(page: Page) {
   await expect(page.getByTestId('quote-accepted')).toBeVisible()
   await expect(page.getByTestId('quote-accepted-badge')).toBeVisible()
+  // Extras that were not added are gone once it is answered (spec 052)
+  await expect(page.getByTestId('quote-lines')).not.toContainText('Often bought together')
   for (const id of ['quote-accept-open', 'quote-accept-open-mobile', 'quote-decline-open', 'quote-decline-open-mobile']) await expect(page.getByTestId(id)).toHaveCount(0)
 }
 

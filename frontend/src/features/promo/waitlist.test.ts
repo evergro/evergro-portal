@@ -3,10 +3,20 @@ import { getJourneyProgress, getOfferRequest, hasContactDetails, usePromoFlow } 
 import { getNeighbourWhatsAppUrl, shareWithNeighbour } from "./waitlist";
 
 describe("the step order (spec 048)", () => {
-  it("puts the details before the plan and Start your plan after it", () => {
-    expect(getJourneyProgress("details")).toBeLessThan(getJourneyProgress("plan"));
-    expect(getJourneyProgress("plan")).toBeLessThan(getJourneyProgress("start"));
-    expect(getJourneyProgress("done")).toBe(1);
+  it("counts only the steps before the price, each the same length and the last nearly full (spec 052)", () => {
+    const steps = [
+      getJourneyProgress("address", 8),
+      ...Array.from({ length: 8 }, (_, index) => getJourneyProgress("questions", 8, index)),
+      getJourneyProgress("measure", 8),
+      getJourneyProgress("details", 8),
+    ];
+    for (let index = 1; index < steps.length; index++) expect(steps[index] - steps[index - 1]).toBeCloseTo(1 / 12);
+    expect(steps.at(-1)).toBeCloseTo(11 / 12);
+    // The last answer moves the bar to where the drawing starts
+    expect(getJourneyProgress("questions", 8, 8)).toBe(getJourneyProgress("measure", 8));
+    expect(getJourneyProgress("details", 2)).toBeCloseTo(5 / 6);
+    expect(getJourneyProgress("details", 0)).toBeCloseTo(4 / 5);
+    expect(getJourneyProgress("address", null)).toBe(0);
   });
   it("needs the name, mobile, email and the consent tick before the price", () => {
     const details = { name: "Thandi", phone: "082 555 0290", email: "t@example.com" };

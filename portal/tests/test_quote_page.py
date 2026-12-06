@@ -6,8 +6,10 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
+from portal.api import staff
 from portal.patches import add_quote_decline_and_prepay
-from portal.services import quote_accept, quote_decline, quote_link, quote_portal
+from portal.services import billing_events, quote_accept, quote_decline, quote_link, quote_portal
+from portal.tests.test_offer_subscription import make_priced_property
 from portal.tests.test_quote_link import PAYMENT_LINK, checkout, make_once_off_quote
 from portal.tests.utils import get_type_keys, make_customer_with_login
 
@@ -150,3 +152,72 @@ class TestHomeCard(QuotePageCase):
 		self.assertEqual(quote_portal.get_open_quote_card(self.customer)["id"], first.name)
 		quote_portal.decline(self.customer, first.name, "Too expensive")
 		self.assertIsNone(quote_portal.get_open_quote_card(self.customer))
+
+
+def get_ids(data) -> list[str]:
+	return [line["id"] for line in data["lines"]]
+
+
+class TestExtrasAfterAnswering(QuotePageCase):
+	"""Only the extras that were added show once the quote is no longer open (spec 052)."""
+
+	def test_an_accepted_once_off_quote_shows_the_added_extra_as_part_of_it(self):
+		quotation = self.make_quote(optional_rates=[200, 300])
+		required, taken, left = (row.name for row in quotation.items)
+		self.accept(quotation, "deposit", [taken])
+		data = quote_portal.get_quote(self.customer, quotation.name)
+		self.assertEqual(get_ids(data), [required, taken])
+		self.assertNotIn(left, get_ids(data))
+		self.assertFalse(any(line["isOptional"] for line in data["lines"]))
+		self.assertEqual(data["total"], 1200)
+
+	def test_a_declined_and_an_expired_quote_show_no_extras_and_reopening_brings_them_back(self):
+		quotation = self.make_quote(optional_rates=[200])
+		required = quotation.items[0].name
+		declined = quote_portal.decline(self.customer, quotation.name, "Too expensive")
+		self.assertEqual(get_ids(declined), [required])
+		self.assertEqual(len(quote_portal.reopen(self.customer, quotation.name)["lines"]), 2)
+		frappe.db.set_value("Quotation", quotation.name, "valid_till", add_days(nowdate(), -1))
+		expired = quote_portal.get_quote(self.customer, quotation.name)
+		self.assertEqual((expired["status"], get_ids(expired)), ("closed", [required]))
+
+
+class TestAcceptedMonthlyQuote(FrappeTestCase):
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_it_leaves_home_and_shows_only_what_the_plan_bills(self):
+		customer, address = make_priced_property("quote-page-plan@example.com", "52 Plan Street")
+		add_ons = ["SRV-PAVE-WEED-ADDON", "SRV-POOP-SCOOP-ADDON"]
+		name = staff.make_quotation(address, "PKG-PREMIUM", "Weekly", add_ons)
+		quotation = frappe.get_doc("Quotation", name)
+		rows = {row.item_code: row for row in quotation.items}
+		for item in add_ons:
+			rows[item].custom_is_optional = 1
+		quotation.valid_till = add_days(nowdate(), 30)
+		quotation.save()
+		quotation.submit()
+		self.assertEqual(quote_portal.get_open_quote_card(customer)["id"], name)
+		taken, left = (rows[item].name for item in add_ons)
+		version = quote_portal.get_quote(customer, name)["termsVersion"]
+		with patch("portal.services.quote_accept.invite_to_portal", return_value="Invited"):
+			quote_portal.accept(customer, name, "Sipho", [taken], version, "deposit")
+		self.assertIsNone(quote_portal.get_open_quote_card(customer))
+		ids = get_ids(quote_portal.get_quote(customer, name))
+		self.assertIn(taken, ids)
+		self.assertNotIn(left, ids)
+
+
+class TestQuoteSentWording(QuotePageCase):
+	def get_message(self, item_group_is_package: bool) -> str:
+		quotation = self.make_quote()
+		with (
+			patch("portal.services.offer_subscription.is_package", return_value=item_group_is_package),
+			patch("portal.services.billing_events.notify") as notify,
+		):
+			billing_events.send_quote_sent(quotation)
+		return notify.call_args.args[3]
+
+	def test_only_a_monthly_plan_says_to_start_a_plan(self):
+		self.assertIn("Accept it to start your plan.", self.get_message(True))
+		self.assertIn("Accept it to book the work.", self.get_message(False))

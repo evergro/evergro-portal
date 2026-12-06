@@ -1,12 +1,19 @@
+// Copy quote link: the customer's link of a submitted quote (spec 052).
 // Start subscription: the accepted quote of a verified property becomes its Subscription (spec 028).
 // The server checks that the quote has a package line and is not already a subscription.
 frappe.ui.form.on("Quotation", {
 	refresh(frm) {
 		const doc = frm.doc;
+		if (doc.docstatus === 1) frm.add_custom_button(__("Copy quote link"), () => copy_quote_link(frm), __("Evergro"));
 		if (doc.docstatus !== 1 || doc.quotation_to !== "Customer" || !doc.shipping_address_name || doc.custom_subscription) return;
 		frm.add_custom_button(__("Start subscription"), () => open_start_dialog(frm), __("Evergro"));
 	},
 });
+
+async function copy_quote_link(frm) {
+	const { message: link } = await frappe.call({ method: "portal.api.staff.get_quote_link", args: { quotation: frm.doc.name } });
+	frappe.utils.copy_to_clipboard(link);
+}
 
 async function open_start_dialog(frm) {
 	const { message: dates } = await frappe.call({ method: "portal.api.staff.get_start_dates", type: "GET", args: { quotation: frm.doc.name } });

@@ -6,11 +6,11 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
-from portal.api import promo
+from portal.api import promo, staff
 from portal.services import quote_accept, quote_link
 from portal.tests.test_offer_subscription import make_priced_property, make_submitted_quote
 from portal.tests.test_quote_follow_up import make_item
-from portal.tests.utils import get_type_keys, make_customer_with_login
+from portal.tests.utils import get_type_keys, make_customer_with_login, make_user
 
 EMAIL = "quote-link@example.com"
 SETTINGS = "Evergro Portal Settings"
@@ -118,6 +118,38 @@ class TestQuoteLink(FrappeTestCase):
 		for method in (promo.get_shared_quote, promo.accept_shared_quote):
 			self.assertIn(method, frappe.guest_methods)
 			self.assertTrue(hasattr(method, "__wrapped__"), "rate_limit wraps the method")
+
+
+class TestStaffCopiesTheLink(FrappeTestCase):
+	"""Copy quote link in Desk (spec 052)."""
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.customer = make_customer_with_login(EMAIL, "Quote Link Customer")
+		self.staff = make_user("quote-link-staff@example.com")
+		frappe.get_doc("User", self.staff).add_roles("Sales User")
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_staff_get_the_link_that_opens_the_quote(self):
+		name = make_once_off_quote(self.customer).name
+		frappe.set_user(self.staff)
+		link = staff.get_quote_link(name)
+		self.assertIn(f"/quote/{name}?key=", link)
+		self.assertEqual(quote_link.get_shared_quote(name, link.split("key=")[1])["name"], name)
+
+	def test_a_customer_is_refused(self):
+		name = make_once_off_quote(self.customer).name
+		frappe.set_user(EMAIL)
+		with self.assertRaises(frappe.PermissionError):
+			staff.get_quote_link(name)
+
+	def test_a_draft_has_no_link(self):
+		name = make_once_off_quote(self.customer, submit=False).name
+		frappe.set_user(self.staff)
+		with self.assertRaises(frappe.ValidationError):
+			staff.get_quote_link(name)
 
 
 class TestAcceptOnceOff(FrappeTestCase):

@@ -5,7 +5,7 @@ import AppIcon from "@/components/AppIcon.vue";
 import GoogleRatingLine from "./components/GoogleRatingLine.vue";
 import StepShell from "./components/StepShell.vue";
 import SupportMenu from "./components/SupportMenu.vue";
-import { getJourneyProgress, offerStep, usePromoFlow } from "./usePromoFlow";
+import { offerStep, usePromoFlow } from "./usePromoFlow";
 import { shareWithNeighbour } from "./waitlist";
 
 // After the working-out moment, for a pin outside every zone: a warm no, and the waitlist (spec 027 Decision 3).
@@ -28,7 +28,7 @@ function backToOffer() {
 </script>
 
 <template>
-  <StepShell is-wide :progress="getJourneyProgress('done')" has-no-close>
+  <StepShell is-wide has-no-close>
     <template #actions><SupportMenu dark /></template>
     <div class="mx-auto max-w-lg py-4" data-testid="offer-waitlist">
       <span class="grid size-16 place-items-center rounded-full bg-accent text-primary"><AppIcon name="pin" :size="28" /></span>
