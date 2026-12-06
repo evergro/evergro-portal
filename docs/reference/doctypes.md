@@ -19,7 +19,7 @@ The records the portal reads and the fields it adds to standard doctypes. The fu
 
 ### Service Visit
 
-One trip to a customer's property. Shared with the planned crew app (`evergro_field`), which must use this doctype, not make its own. After install and migrate, `portal/install.py` checks that every field the portal reads is still there and stops with an error that names a missing one. Named `SV-YYYY-#####`. How staff use it: [Add a service visit](../guides/add-a-service-visit.md).
+One trip to a customer's property. Shared with the planned crew app (`evergro_field`), which must use this doctype, not make its own. After install and migrate, `portal/install.py` checks that every field the portal reads is still there and stops with an error that names a missing one. Named `SV-YYYY-#####` by the controller, so a deleted visit's number is never given to a new one: Frappe cleans up a deleted record's notifications and ToDos later, in a worker, by name. How staff use it: [Add a service visit](../guides/add-a-service-visit.md).
 
 | Field | What it holds | Notes |
 | :--- | :--- | :--- |

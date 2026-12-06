@@ -43,6 +43,8 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 
 ### Service Visit
 
+Named `SV-YYYY-#####` by the controller's `autoname`, not the doctype's `autoname`, so numbers are never reused after a delete.
+
 | Field | Type | Notes |
 | :--- | :--- | :--- |
 | `customer` | Link Customer | Required |

@@ -1,7 +1,11 @@
+from unittest.mock import patch
+
 import frappe
+from frappe.model.delete_doc import delete_dynamic_links
 from frappe.tests.utils import FrappeTestCase
 
 from portal.install import check_shared_doctypes
+from portal.services import customer_notifications
 from portal.tests.utils import make_customer_with_login
 from portal.tests.visit_utils import (
 	COMPANY,
@@ -34,6 +38,20 @@ class TestServiceVisitRules(FrappeTestCase):
 		visit.reload()
 		for fieldname in ("window_start", "window_end", "arrival_time", "finish_time"):
 			self.assertIsNone(visit.get(fieldname), fieldname)
+
+	def test_a_deleted_visits_late_clean_up_leaves_the_next_visits_notifications(self):
+		# On a site the clean-up of a deleted record's links runs in a worker, after later records are saved
+		deleted = make_visit(self.customer, self.address).name
+		with patch.object(frappe, "enqueue"):
+			frappe.delete_doc("Service Visit", deleted, force=True)
+		visit = make_visit(self.customer, self.address)
+		logs = customer_notifications.notify(
+			self.customer, "Visit Skipped", "Skipped", "Body", "/portal", ("Service Visit", visit.name)
+		)
+		delete_dynamic_links("Service Visit", deleted)
+		self.assertTrue(logs)
+		self.assertTrue(all(frappe.db.exists("Notification Log", log) for log in logs))
+		self.assertNotEqual(visit.name, deleted)
 
 	def test_skipped_needs_a_reason(self):
 		with self.assertRaisesRegex(frappe.ValidationError, "needs a reason"):

@@ -1,6 +1,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.model.naming import make_autoname
 from frappe.utils import to_timedelta
 
 from portal.services import visit_changes
@@ -11,6 +12,11 @@ TIME_FIELDS = ("window_start", "window_end", "arrival_time", "finish_time")
 
 
 class ServiceVisit(Document):
+	def autoname(self):
+		# Not the doctype's autoname: Frappe would give a deleted visit's number to the next one, and its late
+		# clean-up of the deleted visit's links would then remove the new visit's notifications and ToDos
+		self.name = make_autoname("SV-.YYYY.-.#####")
+
 	def _set_defaults(self):
 		# Frappe v15 gives every empty Time field the time of saving. A blank arrival must stay blank,
 		# or an upcoming visit shows as arrived.

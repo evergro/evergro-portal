@@ -1,6 +1,5 @@
 {
  "actions": [],
- "autoname": "SV-.YYYY.-.#####",
  "creation": "2026-11-28 12:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -320,11 +319,11 @@
   }
  ],
  "links": [],
- "modified": "2026-12-03 18:00:00.000000",
+ "modified": "2026-12-06 03:30:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Service Visit",
- "naming_rule": "Expression (old style)",
+ "naming_rule": "By script",
  "owner": "Administrator",
  "permissions": [
   {
