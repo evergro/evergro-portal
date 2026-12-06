@@ -5,6 +5,7 @@ import frappe
 from frappe import _
 
 from portal.services import offers
+from portal.website import offer_page
 
 no_cache = 1
 
@@ -25,6 +26,7 @@ def get_context(context):
 		raise frappe.Redirect
 
 	redirect_to_standard_offer(path)
+	context.update(offer_page.get_context(path))
 	context.boot = get_boot()
 	context.js_file, context.css_files = get_built_files()
 

@@ -1,7 +1,3 @@
-# Listed in /sitemap.xml (spec 058)
-sitemap = 1
-
-
 def get_context(context):
-	context.title = "Our Projects | Evergro Landscapers"
-	context.description = "See Evergro Landscapers' gardens and landscaping projects, from small urban gardens to sprawling estates across Gauteng."
+	context.title = "Landscaping Projects Across Gauteng"
+	context.description = "See Evergro Landscapers' garden and landscaping projects, from small urban gardens to sprawling estates across Gauteng. Then get a free estimate for yours."

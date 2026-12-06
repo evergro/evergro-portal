@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Evergro Portal</title>
+<title>{{ seo_title }}</title>
+{{ head_include }}
 <link rel="icon" type="image/svg+xml" href="/assets/portal/portal/favicon.svg">
 <!-- Installable on a phone's home screen (spec 036) -->
 <link rel="manifest" href="/assets/portal/portal/manifest.webmanifest">
@@ -23,7 +24,7 @@
 </script>
 </head>
 <body>
-<div id="root"></div>
+<div id="root">{{ fallback_html | safe if fallback_html else "" }}</div>
 {% if js_file %}
 <script type="module" src="/assets/portal/portal/{{ js_file }}"></script>
 {% else %}

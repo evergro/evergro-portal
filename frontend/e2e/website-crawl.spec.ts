@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test'
 
 // Spec 058: every public page has what a search engine needs, shows no stock text and fits a phone.
-const INDEXED = ['/', '/about', '/services', '/projects', '/contact', '/blog', '/privacy', '/terms-and-conditions']
-const NOT_INDEXED = ['/login', '/offer/standard']
+const INDEXED = ['/', '/about', '/services', '/projects', '/contact', '/blog', '/privacy', '/terms-and-conditions', '/site-map', '/login', '/offer/standard']
+// The login page and the offer have their own layout, so they have no site header or footer
+const OWN_LAYOUT = ['/login', '/offer/standard']
+const NOT_INDEXED = ['/offer/standard/questions']
 const PLACEHOLDERS = [/Some Introduction/i, /Powered By/i, /lorem ipsum/i, /Nothing to show/i, /TODO/, /undefined/, /\{\{/]
 const VIEWPORTS = [
   { name: 'phone', width: 414, height: 900 },
@@ -20,16 +22,21 @@ for (const viewport of VIEWPORTS) {
         await page.waitForLoadState('networkidle')
         const isIndexed = INDEXED.includes(path)
 
-        expect((await page.title()).trim().length, 'title').toBeGreaterThan(10)
+        const title = (await page.title()).trim()
+        expect(title.length, 'title is 30 to 60 characters').toBeGreaterThanOrEqual(30)
+        expect(title.length, 'title is 30 to 60 characters').toBeLessThanOrEqual(60)
         await expect(page.locator('h1')).toHaveCount(1)
         if (isIndexed) {
           const description = await page.locator('meta[name="description"]').getAttribute('content')
-          expect((description ?? '').length, 'description').toBeGreaterThan(50)
+          expect((description ?? '').length, 'description is 120 to 160 characters').toBeGreaterThanOrEqual(120)
+          expect((description ?? '').length, 'description is 120 to 160 characters').toBeLessThanOrEqual(160)
           const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
           expect(new URL(canonical ?? '').pathname).toBe(path)
           expect(await page.locator('script[type="application/ld+json"]').count()).toBeGreaterThan(0)
-          await expect(page.locator('header.site-header nav a[href="/blog"]').first()).toHaveCount(1)
-          await expect(page.locator('footer.footer')).toHaveCount(1)
+          if (!OWN_LAYOUT.includes(path)) {
+            await expect(page.locator('header.site-header nav a[href="/blog"]').first()).toHaveCount(1)
+            await expect(page.locator('footer.footer')).toHaveCount(1)
+          }
         } else {
           expect(response?.headers()['x-robots-tag'], 'noindex header').toContain('noindex')
         }

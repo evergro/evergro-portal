@@ -171,3 +171,9 @@
 .form-message.is-done { color: var(--green-mid); }
 @media (min-width: 1024px) { .contact-layout { grid-template-columns: 1.1fr 0.9fr; } }
 .title-band .updated { margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--green-mid); }
+
+.site-map { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
+.site-map-group h2 { font-size: 20px; color: var(--green); }
+.site-map-group ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.site-map-group a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 768px) { .site-map { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

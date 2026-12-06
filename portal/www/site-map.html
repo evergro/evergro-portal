@@ -1,0 +1,24 @@
+{% extends "templates/site/page.html" %}
+{% from "templates/site/macros.html" import cta_band with context %}
+{% block content %}
+<section class="title-band">
+  <div class="container">
+    <p class="eyebrow">Find your way</p>
+    <h1>Site map</h1>
+    <p class="lead-text">Every page on this website, in one list.</p>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="container site-map">
+    {% for group in groups %}
+    <div class="site-map-group">
+      <h2>{{ group.title }}</h2>
+      <ul>
+        {% for entry in group.entries %}<li><a href="{{ entry.url }}">{{ entry.label }}</a></li>{% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{{ cta_band() }}
+{% endblock %}
