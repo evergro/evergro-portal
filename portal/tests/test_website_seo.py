@@ -106,6 +106,7 @@ class TestPageHead(FrappeTestCase):
 
 class TestCrawlerFiles(FrappeTestCase):
 	def setUp(self):
+		frappe.set_user("Administrator")
 		import_wordpress_blog.execute()
 		frappe.local.request = Request(EnvironBuilder(path="/sitemap.xml").get_environ())
 
@@ -149,6 +150,7 @@ class TestCrawlerFiles(FrappeTestCase):
 
 class TestOldAddresses(FrappeTestCase):
 	def test_the_old_post_address_moves_once_and_removed_pages_are_gone(self):
+		frappe.set_user("Administrator")
 		import_wordpress_blog.execute()
 		slug = import_wordpress_blog.read_meta()["wordpress_slug"]
 		frappe.local.request = Request(EnvironBuilder(path=f"/{slug}").get_environ())
@@ -169,6 +171,9 @@ class TestOldAddresses(FrappeTestCase):
 
 
 class TestBlogImages(FrappeTestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+
 	def test_images_get_lazy_loading_and_their_size(self):
 		import_wordpress_blog.execute()
 		src = re.search(
