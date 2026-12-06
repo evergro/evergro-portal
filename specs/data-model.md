@@ -50,7 +50,7 @@ Named `SV-YYYY-#####` by the controller's `autoname`, not the doctype's `autonam
 | `customer` | Link Customer | Required |
 | `address` | Link Address | Required. The property |
 | `subscription` | Link Subscription | Ties the visit to what the customer buys |
-| `service` | Link Item | For example Lawn care. Fetched from the plan when blank |
+| `service` | Link Item | For example Lawn care. Fetched from the plan when blank: the package, else the one item that is not an add-on |
 | `scheduled_date` | Date | Required |
 | `window_start`, `window_end` | Time | The time window shown to the customer. End after start |
 | `status` | Select | `Upcoming`, `Completed`, `Skipped`, `Rescheduled`. Default `Upcoming`. A visit the customer cancels is `Skipped` |

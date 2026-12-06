@@ -17,7 +17,7 @@ To find it: Desk (`/app`) > **Service Visit** > **Add Service Visit**.
 ## 2. Add the visit
 
 1. Select the **Customer** and the **Property** (their address).
-2. Select the **Subscription** the visit belongs to. **Service** fills itself in when the subscription sells one service.
+2. Select the **Subscription** the visit belongs to. **Service** fills itself in when the subscription sells a package, or one service with or without add-ons (items in **Offer Add-ons**). The budget of a service with add-ons counts the service only. With two or more services, pick one.
 3. Set the **Scheduled date** and the **Window start** and **Window end** the customer sees.
 4. Leave **Status** at **Upcoming**.
 5. On the **Crew and budget** tab, add a row for each **Employee** on the visit.

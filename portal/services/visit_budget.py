@@ -4,7 +4,7 @@ from frappe import _
 from frappe.utils import flt, to_timedelta
 
 from portal.services import pricing
-from portal.services.offer_pricing import PACKAGE_GROUP
+from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP
 
 ITEM_RATE_FIELD = "custom_target_hourly_rate"
 COMPANY_RATE_FIELD = "custom_default_target_hourly_rate"
@@ -31,6 +31,14 @@ def get_package_plan(rows: list):
 		),
 		None,
 	)
+
+
+def get_only_service(rows: list) -> str | None:
+	"""The one item the subscription's visits are for: add-ons come on top of it, so they do not count."""
+	items = {plan.item for _row, plan in rows}
+	services = {item for item in items if frappe.db.get_value("Item", item, "item_group") != ADD_ON_GROUP}
+	candidates = services or items
+	return candidates.pop() if len(candidates) == 1 else None
 
 
 class VisitBudget:
@@ -76,8 +84,7 @@ class VisitBudget:
 			# A package's visit earns every line billed at its frequency; GreenCare (once a month) is not this visit
 			visit.service = package.item
 			return [(row, plan) for row, plan in rows if plan.get(VISITS_FIELD) == package.get(VISITS_FIELD)]
-		if not visit.service and len({plan.item for _row, plan in rows}) == 1:
-			visit.service = rows[0][1].item
+		visit.service = visit.service or get_only_service(rows)
 		matching = [(row, plan) for row, plan in rows if plan.item == visit.service]
 		if not matching:
 			frappe.throw(

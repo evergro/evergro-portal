@@ -24,7 +24,7 @@ One trip to a customer's property. Shared with the planned crew app (`evergro_fi
 | Field | What it holds | Notes |
 | :--- | :--- | :--- |
 | `customer`, `address` | The customer and the property | Required |
-| `subscription`, `service` | What the customer buys | `service` comes from the plan when blank. The subscription must be the customer's |
+| `subscription`, `service` | What the customer buys | `service` comes from the plan when blank: the package, else the one item that is not in **Offer Add-ons**. The subscription must be the customer's |
 | `scheduled_date`, `window_start`, `window_end` | When the visit is planned | The window end must be after its start |
 | `status` | `Upcoming`, `Completed`, `Skipped`, `Rescheduled` | A customer's cancellation is `Skipped` |
 | `reason` | Why it was skipped or moved | Required for `Skipped` and `Rescheduled` |

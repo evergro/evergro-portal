@@ -6,6 +6,7 @@ from frappe.tests.utils import FrappeTestCase
 
 from portal.install import check_shared_doctypes
 from portal.services import customer_notifications
+from portal.services.offer_pricing import ADD_ON_GROUP
 from portal.tests.utils import make_customer_with_login
 from portal.tests.visit_utils import (
 	COMPANY,
@@ -187,6 +188,17 @@ class TestServiceVisitBudget(FrappeTestCase):
 		frappe.db.set_value("Subscription Plan", plan, "custom_visits_per_month", 0)
 		with self.assertRaisesRegex(frappe.ValidationError, "custom_visits_per_month"):
 			make_visit(self.customer, self.address, subscription=make_subscription(self.customer, plan))
+
+	def test_a_blank_service_is_the_one_that_is_not_an_add_on(self):
+		add_on = make_service_item("Test Visit Add On")
+		frappe.db.set_value("Item", add_on, "item_group", ADD_ON_GROUP)
+		subscription = frappe.get_doc("Subscription", make_subscription(self.customer, self.plan))
+		subscription.append("plans", {"plan": make_plan("Test Visit Add On Plan", add_on, 250, 1), "qty": 1})
+		subscription.save(ignore_permissions=True)
+		visit = make_visit(self.customer, self.address, subscription=subscription.name)
+		self.assertEqual(visit.service, SERVICE)
+		# The add-on is not part of this visit's budget, as when staff pick the service
+		self.assertEqual(visit.visit_revenue, 200)
 
 	def test_someone_elses_subscription_is_refused(self):
 		other = make_customer_with_login("visit-budget-other@example.com", "Visit Budget Other")

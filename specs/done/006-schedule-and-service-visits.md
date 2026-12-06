@@ -282,3 +282,4 @@ Budget maths lives in one small service class `VisitBudget`, called from the `Se
   - New token `--color-page` (Tailwind `page`) for the page background, used by the sticky bar instead of a hard-coded colour.
   - Account (spec 007's screen): on a laptop the options card now has space below the profile. Phones already had it through the current customer box.
   - Playwright: 3 new tests (heading above both columns and the sticky switch and filters on a laptop; sticky on a phone). `schedule.spec.ts` 17 passed. Screenshots retaken.
+- 2026-12-06: Fix: a subscription with one service and an add-on plan (no package) refused a visit with no **Service** ("has no plan for the service None"), by hand and from the daily job, which sets none. A blank service is now the one item that is not in **Offer Add-ons**; the budget counts that item's rows, as when staff pick it. Two services without a package still need one picked.
