@@ -85,10 +85,11 @@ Image sitemap, `hreflang`, a new blog theme, any production change, the other re
 
 ## Open questions
 
-1. Licence and GPL. Frappe is MIT. ERPNext, Frappe CRM and Raven are GPL-3.0 (Wiki is MIT; check each when the lawyer asks). The portal is a separate Frappe app that calls their code at runtime and is not shipped with them, and the portal runs on our server for our own use, so the GPL's duty to share source is not triggered (GPL covers distribution, and the AGPL only adds network use for AGPL code). Risk: a lawyer may argue that an app that imports GPL code is a derivative work if it is ever given to another company. Needs a lawyer before the portal is sold, licensed or handed to anyone outside Evergro. Not legal advice.
+1. Licence and the apps underneath. Frappe, Wiki and Payments are MIT. ERPNext is GPL-3.0. Frappe CRM, Raven and Print Designer are AGPL-3.0 (read from each app's `LICENSE` in this bench; the first draft of this question said GPL). The portal imports only Frappe and ERPNext code, and talks to CRM, Raven and Print Designer through data and APIs, never by importing them. The portal runs on our own server for our own use. GPL and AGPL duties arise when a program is given to others (and, for AGPL, when users reach a modified AGPL program over the network). So there is probably no duty today. Two things for a lawyer: (a) whether an app that imports ERPNext's Python code is a derivative work that the GPL asks to be GPL itself if it is ever given to anyone outside Evergro (a sale, a licence, a contractor who keeps a copy); (b) whether the AGPL apps, which we run with our own patches (the CRM fork on dev, Raven settings), oblige us to offer their source to the people who use them over the network, and whether that reaches the portal. Not legal advice. Until a lawyer answers, do not hand the portal to another company.
 2. Offer step pages: noindex plus a canonical to the landing page (owner's wish) sends two signals. Kept as asked.
 3. Is `/evergro` (a published Wiki Space) staff-only? Treated as employee pages, so noindex, because a wiki space route is looked up from the Wiki Space list at request time.
 
 ## Progress
 
 - 2026-12-06: Spec written.
+- 2026-12-06: Phases 1 to 3 built (titles, indexing table, offer pages, sitemap, `/site-map`). Phase 4 done: `license.txt` deleted, `LICENSE` proprietary, `THIRD-PARTY.md`.

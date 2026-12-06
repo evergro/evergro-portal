@@ -100,4 +100,4 @@ Specs come first: write `specs/NNN-name.md` and commit it before the code, then 
 
 ## License
 
-[`license.txt`](license.txt) and `app_license` in `portal/hooks.py` say GNU Affero General Public License v3.0. The `LICENSE` file in the repo root holds the text of the GNU General Public License v3.0, which does not match. Until the owner settles this, treat the licence as unconfirmed.
+The portal is proprietary software: Copyright (c) 2026 Evergro Landscapers, all rights reserved. [`LICENSE`](LICENSE) says no one may use, copy, change, share or host it without written permission. Third-party packages keep their own licences, listed in [`THIRD-PARTY.md`](THIRD-PARTY.md), which `scripts/generate_third_party.py` writes. This is not legal advice.

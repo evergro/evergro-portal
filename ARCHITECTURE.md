@@ -177,6 +177,7 @@ portal/
 │   │   ├── set-up-a-property.md
 │   │   ├── set-up-route-zones.md
 │   │   ├── sign-up-from-an-offer.md
+│   │   ├── site-map.md
 │   │   ├── switch-customer.md
 │   │   ├── update-your-card.md
 │   │   ├── update-your-profile.md
@@ -343,6 +344,8 @@ portal/
 │   │       ├── schedule-visit-laptop-light.webp
 │   │       ├── service-visit-desk-light.webp
 │   │       ├── service-visit-rescheduled-desk-light.webp
+│   │       ├── site-map-laptop-light.webp
+│   │       ├── site-map-phone-light.webp
 │   │       ├── subscription-create-visits-desk-light.webp
 │   │       ├── subscription-service-address-desk-light.webp
 │   │       ├── support-phone-light.webp
@@ -685,6 +688,7 @@ portal/
 │   │   ├── set_password_link_expiry.py
 │   │   ├── set_up_public_website.py
 │   │   ├── set_visit_change_defaults.py
+│   │   ├── simplify_robots_rules.py
 │   │   └── switch_off_quote_approval.py
 │   ├── public/
 │   │   ├── css/
@@ -835,6 +839,8 @@ portal/
 │   │   ├── test_front_image.py
 │   │   ├── test_google_rating.py
 │   │   ├── test_home.py
+│   │   ├── test_indexing.py
+│   │   ├── test_licence.py
 │   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
 │   │   ├── test_naming.py
@@ -878,6 +884,7 @@ portal/
 │   │   ├── test_route_zones.py
 │   │   ├── test_routing.py
 │   │   ├── test_seed_existing_add_ons.py
+│   │   ├── test_seo_titles.py
 │   │   ├── test_serializers.py
 │   │   ├── test_service_visit.py
 │   │   ├── test_setup_guide.py
@@ -918,9 +925,13 @@ portal/
 │   │   ├── crawlers.py
 │   │   ├── gone.py
 │   │   ├── images.py
+│   │   ├── indexing.py
+│   │   ├── offer_page.py
 │   │   ├── policy.py
 │   │   ├── seo.py
-│   │   └── service_worker.py
+│   │   ├── service_worker.py
+│   │   ├── site_map.py
+│   │   └── titles.py
 │   ├── www/
 │   │   ├── portal/
 │   │   │   ├── index.html
@@ -945,6 +956,8 @@ portal/
 │   │   ├── refer.py
 │   │   ├── services.html
 │   │   ├── services.py
+│   │   ├── site-map.html
+│   │   ├── site_map.py
 │   │   ├── terms-and-conditions.html
 │   │   └── terms_and_conditions.py
 │   ├── __init__.py
@@ -955,6 +968,7 @@ portal/
 │   ├── permissions.py
 │   └── routing.py
 ├── scripts/
+│   ├── generate_third_party.py
 │   ├── generate_tree.py
 │   ├── test_generate_tree.py
 │   └── to_webp.py
@@ -1024,6 +1038,7 @@ portal/
 │   ├── 040-end-to-end-walk-through-and-polish.md
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
+│   ├── 059-seo-and-licence.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md
@@ -1037,10 +1052,10 @@ portal/
 ├── CLAUDE.md
 ├── DOCS.md
 ├── LICENSE
-├── license.txt
 ├── package.json
 ├── pyproject.toml
 ├── README.md
+├── THIRD-PARTY.md
 └── yarn.lock
 ```
 <!-- tree:end -->

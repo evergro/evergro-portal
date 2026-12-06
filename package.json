@@ -2,7 +2,7 @@
 	"private": true,
 	"name": "portal",
 	"description": "Customer portal for Evergro Landscapers",
-	"license": "AGPL-3.0",
+	"license": "UNLICENSED",
 	"scripts": {
 		"postinstall": "cd frontend && env -u npm_config_allow_scripts npm ci --include=dev",
 		"dev": "cd frontend && npm run dev",

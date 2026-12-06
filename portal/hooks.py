@@ -3,7 +3,7 @@ app_title = "Portal"
 app_publisher = "Evergro Digital"
 app_description = "Customer and Employee portal for Evergro Landscapers"
 app_email = "hello@digital.evergro.co.za"
-app_license = "agpl-3.0"
+app_license = "Proprietary"
 
 # Apps
 # ------------------
