@@ -20,7 +20,9 @@ const rectangle = (lat: number, lng: number, north: number, east: number) => {
 }
 
 for (const [name, width, height] of [['phone', 414, 896], ['laptop', 1280, 900]] as const) {
-  test(`the plan page at ${width} px`, async ({ page }) => {
+  for (const scheme of ['light', 'dark'] as const) {
+  test(`the plan page at ${width} px in ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme })
     mkdirSync(directory, { recursive: true })
     await page.setViewportSize({ width, height })
     await page.goto('/offer/e2e-conversation/address')
@@ -30,7 +32,7 @@ for (const [name, width, height] of [['phone', 414, 896], ['laptop', 1280, 900]]
     await page.getByTestId('offer-plan').waitFor()
     const shot = async (label: string, fullPage = true) => {
       await page.waitForTimeout(900)
-      await page.screenshot({ path: join(directory, `offer-plan-${label}-${name}-light.png`), fullPage })
+      await page.screenshot({ path: join(directory, `offer-plan-${label}-${name}-${scheme}.png`), fullPage })
     }
     await shot('recommended')
     await page.getByTestId('offer-package-PKG-STANDARD').click()
@@ -41,4 +43,5 @@ for (const [name, width, height] of [['phone', 414, 896], ['laptop', 1280, 900]]
     await page.waitForTimeout(1500)
     await shot('biweekly')
   })
+  }
 }
