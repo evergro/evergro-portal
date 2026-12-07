@@ -1,7 +1,7 @@
 # Plan pills: Essential, Standard and Premium side by side
 
 Date: 2026-12-07
-Status: **In progress.**
+Status: **Done, waiting for the owner's check.**
 
 ## Problem
 
@@ -91,3 +91,4 @@ Hedge pricing in any other place, once-off services, the portal's property price
 - 2026-12-07: Spec written.
 - 2026-12-07: Phase 1 done. Standard is priced from the setting; names, contents, GreenCare, add-on descriptions and the two patches are in. Changes from the plan: (1) disabling the two Items breaks the next subscription invoice (ERPNext "Item is disabled"), so they stay enabled and the offer hides them in code; (2) the fortnightly refusal in `property_quotation` is gone because the top-up line carries the uplift, so Biweekly signs up; (3) a plan quote's add-on names lose " - Monthly Add-On" like the portal's plan labels; (4) the quote page reads a package line as the plan name. Existing subscribers: `test_package_update` makes a subscription on a hand-made plan and on offer package plans and proves the next invoice (items, quantity, rate) and every plan row are identical after the patches, run twice.
 - 2026-12-07: Phase 2 done. Pills, panel, switch and add-on sentences on the plan page; `PlanCard` is gone; `plan.ts` holds the selection logic, tested in Vitest; Playwright covers the pills, the address, a refresh and the switch at 414 and 1280 px.
+- 2026-12-07: Phase 3 done. Quote page names and add-on sentences, guide, doctypes reference, API docs, data model, README alt text, light and dark screenshots (414 and 1280 px) and the ARCHITECTURE tree. Also found and fixed: GreenCare plan names and the portal's plan label still said aeration (display only for plans in use). Full backend suite: 1111 tests, one error (`test_download_returns_the_invoice_pdf`, wkhtmltopdf, the known one). Vitest 314 passed, `vue-tsc` clean, ruff clean, Playwright `offer-flow`, `offer-sign-up`, `offer-referral`, `offer-waitlist`, `property-price`, `quote-link` pass.
