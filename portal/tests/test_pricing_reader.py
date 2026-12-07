@@ -78,7 +78,7 @@ class TestWholeSquareMetres(FrappeTestCase):
 	def test_the_worked_example_is_unchanged(self):
 		areas = {"Lawn": 700, "Paving": 150, "Garden beds": 80}
 		self.assertEqual(get_package(areas, "PKG-ESSENTIAL")["perVisit"], 435)
-		self.assertEqual(get_package(areas, "PKG-STANDARD")["perVisit"], 479)
+		self.assertEqual(get_package(areas, "PKG-STANDARD")["perVisit"], 551.35)
 		self.assertEqual(get_package(areas, "PKG-PREMIUM")["perMonth"], 2456)
 
 	def test_a_part_of_a_square_metre_rounds_to_the_nearest_whole_one(self):

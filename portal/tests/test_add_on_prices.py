@@ -3,7 +3,14 @@
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from portal.services import offer_catalogue, offer_pricing, offer_subscription, pricing, property_quotation
+from portal.services import (
+	area_rates,
+	offer_catalogue,
+	offer_pricing,
+	offer_subscription,
+	pricing,
+	property_quotation,
+)
 from portal.tests.test_offer_pricing import get_package, use_notes_rates
 from portal.tests.test_property_quotation import set_drawing
 from portal.tests.utils import make_customer_with_login
@@ -32,6 +39,10 @@ def set_price(item: str, rate: float, uom: str) -> None:
 
 
 def get_add_on(item: str, areas: dict | None = AREAS) -> dict:
+	if item in offer_catalogue.RETIRED_ADD_ONS:
+		# No longer offered (spec 060), but the way it is priced still reads existing plans' rate per m²
+		row = frappe.db.get_value("Item", item, ["name", "item_name", "description"], as_dict=True)
+		return offer_pricing.get_add_on(row, area_rates.get_rate_rows(), areas)
 	return next(row for row in offer_pricing.get_add_ons(areas) if row["id"] == item)
 
 
@@ -88,24 +99,33 @@ class TestWeedControlAddOn(FrappeTestCase):
 		weed = get_add_on(WEED, {**AREAS, "Paving": 0})
 		self.assertEqual((weed["perMonth"], weed["missingMeasure"]), (None, "paving"))
 
-	def test_the_line_bills_the_square_metres_at_the_rate(self):
+	def test_a_quote_cannot_add_the_retired_weed_control(self):
 		customer = make_customer_with_login("weed-price@example.com", "Weed Price")
 		address = make_address(customer, "46 Weed Street", "Other")
 		set_drawing(address, 700, 150.4, 0)
 		doc = frappe.get_doc("Address", address)
-		lines = property_quotation.get_lines(doc, "PKG-ESSENTIAL", "Weekly", [WEED])
-		line = next(line for line in lines if line["item_code"] == WEED)
-		self.assertEqual((line["qty"], line["rate"], line["uom"]), (150, 0.58, "Month"))
-		set_drawing(address, 700, 0, 0)
+		# Spec 060: the weed control is in Standard, so a quote no longer takes it as an add-on
 		with self.assertRaises(property_quotation.PropertyNotPriced):
-			property_quotation.get_lines(doc.reload(), "PKG-ESSENTIAL", "Weekly", [WEED])
+			property_quotation.get_lines(doc, "PKG-ESSENTIAL", "Weekly", [WEED])
 
 	def test_the_plan_bills_the_rate_per_square_metre(self):
 		offer_subscription.seed_plans()
-		plan = frappe.db.get_value(
-			"Subscription Plan",
-			{"item": WEED, "billing_interval": "Month", "price_determination": "Based On Price List"},
-		)
+		filters = {"item": WEED, "billing_interval": "Month", "price_determination": "Based On Price List"}
+		if not frappe.db.exists("Subscription Plan", filters):
+			# Not seeded any more (spec 060); a plan an existing customer bills is read the same way
+			frappe.get_doc(
+				{
+					"doctype": "Subscription Plan",
+					"plan_name": "_Test Weed Per Metre",
+					"item": WEED,
+					"price_determination": "Based On Price List",
+					"price_list": pricing.PRICE_LIST,
+					"currency": "ZAR",
+					"billing_interval": "Month",
+					"billing_interval_count": 1,
+				}
+			).insert(ignore_permissions=True)
+		plan = frappe.db.get_value("Subscription Plan", filters)
 		self.assertTrue(plan)
 		self.assertEqual(pricing.get_plan_rate(plan), 0.58)
 

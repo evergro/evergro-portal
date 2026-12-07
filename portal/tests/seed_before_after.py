@@ -16,13 +16,13 @@ HORIZON = 230
 DEMO_ITEMS = {
 	"SVC-CLEANUP": ("Once-off clean-up", "cleanup"),
 	"SRV-MULCH": ("Mulch", "mulch"),
-	"SVC-GREENCARE-SM": ("GreenCare: fertiliser and aeration", "greencare"),
+	"SVC-GREENCARE-SM": ("GreenCare: fertilization and lawn weed control", "greencare"),
 	"SRV-PAVE-WEED-ADDON": ("Pavement Weed Control - Monthly Add-On", "weeds"),
 }
 CAPTIONS = {
 	"cleanup": "Overgrown and littered, then cleared in one visit.",
 	"mulch": "Bare soil, then a fresh mulch bed.",
-	"greencare": "Thin, yellow lawn, then fed and aerated.",
+	"greencare": "Thin, yellow lawn, then fed and kept free of weeds.",
 	"weeds": "Weeds in every paving joint, then clean.",
 }
 

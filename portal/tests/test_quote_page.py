@@ -188,7 +188,7 @@ class TestAcceptedMonthlyQuote(FrappeTestCase):
 
 	def test_it_leaves_home_and_shows_only_what_the_plan_bills(self):
 		customer, address = make_priced_property("quote-page-plan@example.com", "52 Plan Street")
-		add_ons = ["SRV-PAVE-WEED-ADDON", "SRV-POOP-SCOOP-ADDON"]
+		add_ons = ["SRV-POOL-SKIM-ADDON", "SRV-POOP-SCOOP-ADDON"]
 		name = staff.make_quotation(address, "PKG-PREMIUM", "Weekly", add_ons)
 		quotation = frappe.get_doc("Quotation", name)
 		rows = {row.item_code: row for row in quotation.items}

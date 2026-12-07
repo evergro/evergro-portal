@@ -172,31 +172,33 @@ class TestRecommendation(OfferTestCase):
 		self.assertEqual(recommendation["packageId"], "PKG-STANDARD")
 		self.assertIn("m² of garden beds, so Standard looks after them", recommendation["reasons"][0])
 
-	def test_weeds_in_the_beds_without_beds_drawn_stays_essential_and_says_nothing(self):
+	def test_weeds_in_the_beds_without_beds_drawn_still_suggests_standard_for_the_hard_surface_weed_control(
+		self,
+	):
 		recommendation = self.recommend({"bother": "bedweeds"}, shapes=SHAPES[:2])
-		self.assertEqual(recommendation, {"packageId": "PKG-ESSENTIAL", "reasons": []})
+		self.assertEqual(recommendation["packageId"], "PKG-STANDARD")
 
 	def test_a_thick_green_lawn_gives_premium_with_its_reason(self):
 		recommendation = self.recommend({"goal": "green"})
 		self.assertEqual(recommendation["packageId"], "PKG-PREMIUM")
 		self.assertEqual(
-			recommendation["reasons"], ["You want a thick green lawn, so Premium feeds and aerates it."]
+			recommendation["reasons"],
+			["You want a thick green lawn, so Premium feeds it and controls the weeds."],
 		)
 
 	def test_reasons_follow_the_questions_and_stop_at_four(self):
-		answers = {"wow": "lawn", "look": "sharp", "home": "both", "bother": "paveweeds", "lastcut": "long"}
+		answers = {"wow": "lawn", "look": "sharp", "home": "both", "bother": "patchy", "lastcut": "long"}
 		reasons = self.recommend({**answers, "goal": "green"})["reasons"]
 		self.assertEqual(len(reasons), 4)
 		self.assertTrue(reasons[0].startswith("You want a thick green lawn"))
 		self.assertTrue(reasons[1].startswith("It's been a while"))
 		self.assertTrue(reasons[3].startswith("You have a dog and a pool"))
 
-	def test_paving_weeds_adds_the_weed_control_and_its_reason(self):
+	def test_paving_weeds_suggests_standard_because_it_treats_the_hard_surfaces(self):
 		quote = self.quote({"bother": "paveweeds"})
-		self.assertTrue(
-			next(row for row in quote["addOns"] if row["id"] == "SRV-PAVE-WEED-ADDON")["isSuggested"]
-		)
-		self.assertIn("Weeds come through your paving", " ".join(quote["recommendation"]["reasons"]))
+		self.assertFalse([row for row in quote["addOns"] if row["id"] == "SRV-PAVE-WEED-ADDON"])
+		self.assertEqual(quote["recommendation"]["packageId"], "PKG-STANDARD")
+		self.assertIn("Standard treats the hard surfaces", " ".join(quote["recommendation"]["reasons"]))
 
 	def test_a_lost_vote_gives_no_reason(self):
 		reasons = self.recommend({"goal": "green", "bother": "bedweeds"})["reasons"]
