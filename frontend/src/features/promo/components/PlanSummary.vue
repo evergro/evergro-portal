@@ -5,7 +5,7 @@ import AppIcon from "@/components/AppIcon.vue";
 import MovingAmount from "@/components/MovingAmount.vue";
 import { formatRand } from "@/data/useOfferFlow";
 import type { OfferAddOn, OfferDeal, OfferPackage } from "@/types";
-import { getAddOnTotals, isDealLost } from "../plan";
+import { getAddOnTotals, getFrequencyHint, isDealLost } from "../plan";
 
 // The card beside the packages on a laptop, and the bar at the bottom of a phone (spec 052). The total and the button
 // are one element, placed by CSS.
@@ -20,7 +20,7 @@ const amountText = (addOn: OfferAddOn) => (addOn.perMonth != null ? `${formatRan
     <div class="card-shadow rounded-3xl bg-white p-6">
       <h2 class="text-lg font-black text-primary">Your plan</h2>
       <ul class="mt-4 space-y-2.5 text-sm">
-        <li v-if="selected" class="flex justify-between gap-3"><span class="text-stone-600">{{ selected.name }}, {{ frequency === "Fortnightly" ? "every 2 weeks" : "every week" }}</span><span class="shrink-0 font-bold text-primary"><MovingAmount v-if="selected.perMonth != null" :amount="selected.perMonth" /><template v-else>We confirm the price</template></span></li>
+        <li v-if="selected" class="flex justify-between gap-3"><span class="text-stone-600">{{ selected.name }}<span class="block text-xs text-stone-500">{{ getFrequencyHint(frequency) }}</span></span><span class="shrink-0 font-bold text-primary"><MovingAmount v-if="selected.perMonth != null" :amount="selected.perMonth" /><template v-else>We confirm the price</template></span></li>
         <li v-for="addOn in totals.chosen" :key="addOn.id" class="flex justify-between gap-3"><span class="text-stone-600">{{ addOn.name }}</span><span class="shrink-0 text-right font-bold tabular-nums text-primary">{{ amountText(addOn) }}</span></li>
       </ul>
 

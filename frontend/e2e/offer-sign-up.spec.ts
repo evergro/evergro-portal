@@ -74,7 +74,7 @@ test('a guest signs up, adds a card and lands in the portal', async ({ page }) =
   await page.getByTestId('offer-send').click()
 
   await expect(page).toHaveURL(/\/portal\/account\/payments\/card\?first=1/, { timeout: 30_000 })
-  await expect(page.getByTestId('card-first')).toContainText('Standard plan is ready')
+  await expect(page.getByTestId('card-first')).toContainText('Standard Yard Maintenance - Weekly plan is ready')
   await page.getByTestId('card-add').click()
   await page.getByTestId('card-notice-continue').click()
   const check = page.frameLocator('[data-testid="card-check-frame"]')

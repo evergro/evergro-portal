@@ -32,10 +32,10 @@ The quote is on **Standard Selling**, with the property as its **Shipping Addres
 
 | Line | Quantity | Rate |
 | :--- | :--- | :--- |
-| The package, for example `PKG-PREMIUM` | the visits a month (4 or 2) | R0 |
-| Each lawn slice the lawn reaches, paving, beds | whole m² a visit × visits a month | the Item Price per m² |
+| The package, for example `PKG-PREMIUM`, named "Premium Yard Maintenance - Weekly" or "- Biweekly" | the visits a month (4 or 2) | R0 |
+| Each lawn slice the lawn reaches, paving, and for Essential and Premium the beds | whole m² a visit × visits a month | the Item Price per m² |
 | GreenCare for the lawn's size (Premium) | 1 | the Item Price a month |
-| Minimum call-out top-up (`CHG-CALLOUT`), when a visit sums under R100 | the top-up in cents × visits a month | R0.01 |
+| Top-up (`CHG-CALLOUT`) up to the package's price for a visit: the R100 minimum, the biweekly uplift, and for Standard everything it adds to Essential (flower bed maintenance and hard surface weed control) | the top-up in cents × visits a month | R0.01 |
 | Each add-on | 1 | its Item Price a month, or once-off |
 
 For example, a 100 m² lawn on Essential, weekly: 400 m² at R0.80 (R320) and 8,000 cents of top-up (R80), R400 a month: R100 a visit. Check the lines and **Submit** the quote. The follow-up emails and ToDos of [Follow up open quotes](follow-up-open-quotes.md) then run.

@@ -5,6 +5,7 @@ import { formatStartDate, getMonthlyTotal, getOnceOffTotal, getPriceCards } from
 const make = (id: string, perMonth: number | null): OfferPackage => ({
   id,
   name: id,
+  label: id,
   tagline: "",
   summary: "",
   frequency: "Weekly",

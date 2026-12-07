@@ -13,8 +13,8 @@ interface PromoState {
   shapes: MeasureShape[]
   pin: { lat: number; lng: number } | null
   packageId: string
-  // "Weekly" when the visitor chose Every week instead on the plan; empty: the answers decide (spec 026)
-  frequency: "" | "Weekly"
+  // Weekly or Fortnightly when the visitor chose it with the switch on the plan; empty: the answers decide (specs 026, 060)
+  frequency: "" | "Weekly" | "Fortnightly"
   addOns: string[]
   // The pin is outside every Route Zone: no plan, and the waitlist after the details (spec 027). Checked on the server
   isWaitlisted: boolean
