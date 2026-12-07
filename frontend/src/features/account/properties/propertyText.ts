@@ -32,5 +32,8 @@ export function splitAddress(address: string): { street: string; area: string } 
 // "Weekly" (spec 040 walk-through, spec 041)
 export function getPlanFrequency(plan: Pick<PropertyPlan, "name" | "frequency">): string | null {
   if (!plan.frequency) return null;
-  return plan.name.toLowerCase().includes(plan.frequency.toLowerCase()) ? null : plan.frequency;
+  const name = plan.name.toLowerCase();
+  // "Standard Yard Maintenance - Biweekly" says "Every 2 weeks" (spec 060)
+  const words = plan.frequency === "Every 2 weeks" ? ["every 2 weeks", "biweekly"] : [plan.frequency.toLowerCase()];
+  return words.some((word) => name.includes(word)) ? null : plan.frequency;
 }

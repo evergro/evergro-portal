@@ -1,24 +1,26 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
 import BrandLogo from "@/components/BrandLogo.vue";
 import { formatRand, getQuoteParams, useOfferQuote } from "@/data/useOfferFlow";
 import PlanAddOns from "./components/PlanAddOns.vue";
-import PlanCard from "./components/PlanCard.vue";
+import PlanFrequencySwitch from "./components/PlanFrequencySwitch.vue";
+import PlanPanel from "./components/PlanPanel.vue";
+import PlanPills from "./components/PlanPills.vue";
 import PlanSummary from "./components/PlanSummary.vue";
 import StepShell from "./components/StepShell.vue";
-import StepSpinner from "./components/StepSpinner.vue";
 import SupportMenu from "./components/SupportMenu.vue";
 import WorkingOut from "./components/WorkingOut.vue";
 import { useAcknowledge, withMinimumTime, WORKING_OUT_MS } from "./feedback";
-import { getPlanFeatures, getStartingAddOns, getHiddenPackages, getMonthlyTotal, getPhoneOrder, PHONE_HEADING_ORDER } from "./plan";
+import { findPackageBySlug, getHiddenPackages, getMonthlyTotal, getPlanGroups, getPlanSlug, getStartingAddOns, getStartingPackageId } from "./plan";
 import { hasContactDetails, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // The packages priced on the server from what the visitor drew, and the one we recommend with their reasons (specs 025, 026)
 const router = useRouter();
+const route = useRoute();
 const { state } = usePromoFlow();
-const campaign = String(useRoute().params.campaign);
+const campaign = String(route.params.campaign);
 const quoteResource = useOfferQuote();
 const failure = ref("");
 const quote = computed(() => quoteResource.data);
@@ -32,8 +34,7 @@ const recommended = computed(() => quote.value?.packages.find((item) => item.id 
 const hiddenPackages = computed(() => getHiddenPackages(quote.value?.packages ?? [], recommendedId.value));
 const shownPackages = computed(() => (quote.value?.packages ?? []).filter((item) => !hiddenPackages.value.some((hidden) => hidden.id === item.id)));
 // Read against every package in price order, so Premium says "Everything in Standard" even when Standard is hidden
-const features = computed(() => Object.fromEntries((quote.value?.packages ?? []).map((item) => [item.id, getPlanFeatures(quote.value!.packages, item)])));
-const phoneOrder = computed(() => getPhoneOrder(shownPackages.value, recommendedId.value));
+const groups = computed(() => (selected.value ? getPlanGroups(quote.value!.packages, selected.value) : null));
 const isRepricing = ref(false);
 // The plan shows once the price has been worked out in view and a package is chosen, so nothing changes under the eye
 const isReady = ref(false);
@@ -41,8 +42,8 @@ const isReady = ref(false);
 // The first price is worked out under the working-out screen, as long as the waitlist's (spec 048 Decision 4)
 async function load(minimumMs?: number) {
   await withMinimumTime(quoteResource.submit(getQuoteParams(campaign, state.answers, state.shapes, state.pin!, state.frequency)), minimumMs);
-  const ids = shownPackages.value.map((item) => item.id);
-  if (!ids.includes(state.packageId)) state.packageId = recommendedId.value ?? ids[0] ?? "";
+  // The address names the package ("?plan=standard") so a refresh keeps it; without it the earlier choice or the recommended one
+  state.packageId = getStartingPackageId(shownPackages.value, recommendedId.value, route.query.plan, state.packageId);
 }
 
 onMounted(async () => {
@@ -57,15 +58,18 @@ onMounted(async () => {
     }
     state.addOns = getStartingAddOns(quote.value!.addOns, state.addOns);
     isReady.value = true;
+    if (state.packageId) router.replace({ query: { ...route.query, plan: getPlanSlug(state.packageId) } });
   } catch (caught) {
     failure.value = (caught as { messages?: string[] }).messages?.[0] ?? "We could not price your lawn. Please try again.";
   }
 });
 
-// Every week instead: priced again on the spot, the visitor stays on the plan (spec 026 Decision 9)
-async function chooseWeekly() {
+// Weekly or Biweekly: priced again on the spot, the visitor stays on the plan and on the package they chose (spec 060)
+async function chooseFrequency(value: "Weekly" | "Fortnightly") {
+  if (value === quote.value?.frequency || isRepricing.value) return;
   isRepricing.value = true;
-  state.frequency = "Weekly";
+  failure.value = "";
+  state.frequency = value;
   try {
     await load();
   } catch (caught) {
@@ -74,6 +78,14 @@ async function chooseWeekly() {
     isRepricing.value = false;
   }
 }
+
+// A pill keeps the address in step with the choice, without a new history entry
+watch(
+  () => state.packageId,
+  (id) => {
+    if (isReady.value && id && findPackageBySlug(shownPackages.value, route.query.plan)?.id !== id) router.replace({ query: { ...route.query, plan: getPlanSlug(id) } });
+  },
+);
 
 const { isAcknowledged, acknowledge } = useAcknowledge();
 function next() {
@@ -102,8 +114,8 @@ function next() {
 
     <div class="mx-auto w-full max-w-6xl px-4 pt-5 pb-40 md:px-8 md:pt-8 md:pb-12">
       <section class="rounded-[2rem] bg-primary p-6 text-white md:p-9">
-        <span class="inline-flex items-center gap-2 rounded-full bg-accent px-3.5 py-1.5 text-xs font-extrabold text-primary"><AppIcon name="spark" :size="14" />Your {{ quote.frequency === "Fortnightly" ? "fortnightly" : "weekly" }} plan</span>
-        <h1 class="mt-4 max-w-xl text-2xl leading-tight font-black tracking-tight md:text-4xl" data-testid="offer-plan-heading">{{ recommended ? `We recommend ${recommended.name}.` : "Pick your package." }}</h1>
+        <span class="inline-flex items-center gap-2 rounded-full bg-accent px-3.5 py-1.5 text-xs font-extrabold text-primary"><AppIcon name="spark" :size="14" />Your {{ quote.frequency === "Fortnightly" ? "biweekly" : "weekly" }} plan</span>
+        <h1 class="mt-4 max-w-xl text-2xl leading-tight font-black tracking-tight md:text-4xl" data-testid="offer-plan-heading">{{ recommended ? `We recommend ${recommended.label}.` : "Pick your package." }}</h1>
         <p class="mt-2 text-sm text-white/70">Priced from what you drew{{ quote.weekday ? `. We work in your area on ${quote.weekday}s` : "" }}.</p>
         <p class="mt-3 flex items-center gap-2 text-sm font-semibold text-white/80"><AppIcon name="pin" :size="16" class="shrink-0 text-accent" />{{ state.street }}, {{ state.suburb }}</p>
       </section>
@@ -112,28 +124,20 @@ function next() {
 
       <div class="mt-6 grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_19rem] lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
         <div class="min-w-0 space-y-8">
+          <PlanFrequencySwitch :model-value="quote.frequency ?? 'Weekly'" :is-busy="isRepricing" @update:model-value="chooseFrequency" />
+
           <section>
-            <div class="flex flex-col gap-3" role="radiogroup" aria-label="Packages">
-              <p v-if="recommended && shownPackages.length > 1" class="mt-3 text-xs font-extrabold tracking-[0.14em] text-primary/55 uppercase [order:var(--phone-order)] md:hidden" :style="{ '--phone-order': PHONE_HEADING_ORDER }">Other packages</p>
-              <PlanCard v-for="item in shownPackages" :key="item.id" class="[order:var(--phone-order)] md:[order:0]" :style="{ '--phone-order': phoneOrder[item.id] }" :item="item" :features="features[item.id]" :is-recommended="item.id === recommendedId" :is-chosen="state.packageId === item.id" :reasons="quote.recommendation?.reasons ?? []" @click="state.packageId = item.id" />
-            </div>
+            <PlanPills :packages="shownPackages" :model-value="state.packageId" :recommended-id="recommendedId" @update:model-value="state.packageId = $event" />
+            <PlanPanel v-if="selected && groups" class="mt-4" :item="selected" :groups="groups" :is-recommended="selected.id === recommendedId" :reasons="quote.recommendation?.reasons ?? []" :is-busy="isRepricing" />
             <p v-for="hidden in hiddenPackages" :key="hidden.id" class="mt-3 flex items-center gap-2 text-sm text-stone-600" data-testid="offer-package-hidden">
-              <AppIcon name="leaf" :size="15" class="shrink-0 text-primary" />Draw your {{ hidden.missing.join(" and ") }} to see {{ hidden.name }}.
+              <AppIcon name="leaf" :size="15" class="shrink-0 text-primary" />Draw your {{ hidden.missing.join(" and ") }} to see {{ hidden.label }}.
             </p>
           </section>
 
           <section v-if="selected && upsell?.greenCarePerMonth && upsell.greenCarePackages.includes(selected.id)" class="rounded-3xl bg-primary-soft p-4" data-testid="offer-upsell-greencare">
             <p class="font-black text-primary">Add GreenCare for {{ formatRand(upsell.greenCarePerMonth) }} a month</p>
-            <p class="mt-1 text-sm text-primary/70">Fertiliser and aeration for a thick, green lawn. It comes with Premium.</p>
+            <p class="mt-1 text-sm text-primary/70">Fertilization and lawn weed control for a thick, green lawn. It comes with Premium.</p>
           </section>
-          <section v-if="quote.frequency === 'Fortnightly' && selected && upsell?.weeklyPerMonth[selected.id]" class="flex flex-col gap-3 rounded-3xl bg-primary-soft p-4 lg:flex-row lg:items-center" data-testid="offer-upsell-weekly">
-            <span class="flex-1">
-              <span class="block font-black text-primary">Every week for {{ formatRand(upsell.weeklyPerMonth[selected.id]) }} a month</span>
-              <span class="mt-1 block text-sm text-primary/70">Weekly cuts keep grass short and strong.</span>
-            </span>
-            <button type="button" class="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-primary/20 bg-white px-5 text-sm font-extrabold text-primary hover:bg-primary-soft disabled:opacity-70" :disabled="isRepricing" data-testid="offer-weekly-instead" @click="chooseWeekly"><StepSpinner v-if="isRepricing" />Every week instead</button>
-          </section>
-
           <PlanAddOns v-model="state.addOns" :add-ons="quote.addOns" />
         </div>
 

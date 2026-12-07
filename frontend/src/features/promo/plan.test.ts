@@ -1,22 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { OfferAddOn, OfferPackage } from "@/types";
-import { getAddOnPriceText, getPlanFeatures, getStartingAddOns, isAddOnChoosable, getHiddenPackages, getMeasuredText, getAddOnTotals, getMonthlyTotal, getPhoneOrder, isDealLost, PHONE_HEADING_ORDER } from "./plan";
+import { findPackageBySlug, FREQUENCY_CHOICES, getFrequencyHint, getNextPillId, getPlanGroups, getPlanSlug, getStartingPackageId, getAddOnPriceText, getPlanFeatures, getStartingAddOns, isAddOnChoosable, getHiddenPackages, getMeasuredText, getAddOnTotals, getMonthlyTotal, isDealLost } from "./plan";
 
-const make = (id: string, measures: OfferPackage["measures"] = []) => ({ id, measures }) as OfferPackage;
+const make = (id: string, measures: OfferPackage["measures"] = [], includes: string[] = []) => ({ id, label: id.replace("PKG-", "").charAt(0) + id.replace("PKG-", "").slice(1).toLowerCase(), measures, includes }) as OfferPackage;
 const packages = [make("PKG-ESSENTIAL"), make("PKG-STANDARD"), make("PKG-PREMIUM")];
-
-describe("getPhoneOrder", () => {
-  it("puts the recommended package first and the others after the Other packages heading, in price order", () => {
-    const order = getPhoneOrder(packages, "PKG-STANDARD");
-    expect(order["PKG-STANDARD"]).toBe(0);
-    expect(order["PKG-ESSENTIAL"]).toBeGreaterThan(PHONE_HEADING_ORDER);
-    expect(order["PKG-PREMIUM"]).toBeGreaterThan(order["PKG-ESSENTIAL"]);
-  });
-  it("keeps price order when nothing is recommended", () => {
-    const order = getPhoneOrder(packages, null);
-    expect(Object.keys(order).sort((a, b) => order[a] - order[b])).toEqual(["PKG-ESSENTIAL", "PKG-STANDARD", "PKG-PREMIUM"]);
-  });
-});
 
 describe("getMeasuredText", () => {
   it("lists only the drawn areas the package prices", () => {
@@ -63,12 +50,12 @@ describe("getMonthlyTotal", () => {
 
 describe("getHiddenPackages", () => {
   const make = (id: string, perMonth: number | null, measures: [string, number][]) =>
-    ({ id, name: id, perMonth, measures: measures.map(([measure, area]) => ({ measure, label: measure, area, perVisit: 0 })) }) as unknown as OfferPackage;
+    ({ id, name: id, label: id, perMonth, measures: measures.map(([measure, area]) => ({ measure, label: measure, area, perVisit: 0 })) }) as unknown as OfferPackage;
   const essential = make("Essential", 1678.4, [["Lawn", 699]]);
   const standardNoBeds = make("Standard", 1678.4, [["Lawn", 699], ["Garden beds", 0]]);
 
   it("leaves out a package that costs the same only because its area was not drawn", () => {
-    expect(getHiddenPackages([essential, standardNoBeds], "Essential")).toEqual([{ id: "Standard", name: "Standard", missing: ["garden beds"] }]);
+    expect(getHiddenPackages([essential, standardNoBeds], "Essential")).toEqual([{ id: "Standard", label: "Standard", missing: ["garden beds"] }]);
   });
 
   it("keeps it when beds are drawn, when it is recommended, or when the price differs", () => {
@@ -97,7 +84,7 @@ describe("getAddOnPriceText", () => {
 });
 
 describe("getPlanFeatures", () => {
-  const plan = (id: string, name: string, includes: string[]) => ({ id, name, includes }) as OfferPackage;
+  const plan = (id: string, name: string, includes: string[]) => ({ id, name, label: name, includes }) as OfferPackage;
   const list = [plan("E", "Essential", ["Mowing", "Blowing", "Green waste"]), plan("S", "Standard", ["Mowing", "Blowing", "Beds", "Green waste"]), plan("P", "Premium", ["Mowing", "Blowing", "Beds", "Green waste", "GreenCare", "Birthday"])];
   it("lists everything for the first package", () => {
     expect(getPlanFeatures(list, list[0])).toEqual({ basedOn: null, items: ["Mowing", "Blowing", "Green waste"] });
@@ -133,5 +120,52 @@ describe("the summary's add-ons (spec 052)", () => {
     const totals = getAddOnTotals([addOn("scoop", 150, null), addOn("cleanup", null, 650.5), addOn("weeds", 90, null)], ["cleanup", "scoop"]);
     expect(totals.chosen.map((item) => item.id)).toEqual(["scoop", "cleanup"]);
     expect(totals.onceOff).toBe(650.5);
+  });
+});
+
+describe("the pills (spec 060)", () => {
+  const ids = packages.map((item) => item.id);
+
+  it("names a package in the address by its lowercase word and finds it again", () => {
+    expect(getPlanSlug("PKG-STANDARD")).toBe("standard");
+    expect(findPackageBySlug(packages, "premium")?.id).toBe("PKG-PREMIUM");
+    expect(findPackageBySlug(packages, "STANDARD")?.id).toBe("PKG-STANDARD");
+    expect(findPackageBySlug(packages, "gold")).toBeUndefined();
+    expect(findPackageBySlug(packages, ["standard"])).toBeUndefined();
+  });
+
+  it("opens on the address's package, else the earlier choice, else the recommended one, else the cheapest", () => {
+    expect(getStartingPackageId(packages, "PKG-STANDARD", "premium", "PKG-ESSENTIAL")).toBe("PKG-PREMIUM");
+    expect(getStartingPackageId(packages, "PKG-STANDARD", undefined, "PKG-ESSENTIAL")).toBe("PKG-ESSENTIAL");
+    expect(getStartingPackageId(packages, "PKG-STANDARD", undefined, "")).toBe("PKG-STANDARD");
+    expect(getStartingPackageId(packages, "PKG-STANDARD", "nonsense", "PKG-GONE")).toBe("PKG-STANDARD");
+    expect(getStartingPackageId(packages, null, undefined, "")).toBe("PKG-ESSENTIAL");
+    expect(getStartingPackageId([], null, undefined, "")).toBe("");
+  });
+
+  it("moves with the arrow keys, wraps, and ignores other keys", () => {
+    expect(getNextPillId(ids, "PKG-ESSENTIAL", "ArrowRight")).toBe("PKG-STANDARD");
+    expect(getNextPillId(ids, "PKG-PREMIUM", "ArrowRight")).toBe("PKG-ESSENTIAL");
+    expect(getNextPillId(ids, "PKG-ESSENTIAL", "ArrowLeft")).toBe("PKG-PREMIUM");
+    expect(getNextPillId(ids, "PKG-STANDARD", "Home")).toBe("PKG-ESSENTIAL");
+    expect(getNextPillId(ids, "PKG-STANDARD", "End")).toBe("PKG-PREMIUM");
+    expect(getNextPillId(ids, "PKG-STANDARD", "Tab")).toBeNull();
+    expect(getNextPillId(ids, "PKG-GONE", "ArrowRight")).toBeNull();
+  });
+
+  it("splits a package into what it adds and what it keeps from the one below", () => {
+    const list = [make("PKG-ESSENTIAL", [], ["Mowing"]), make("PKG-STANDARD", [], ["Mowing", "Beds"]), make("PKG-PREMIUM", [], ["Mowing", "Beds", "Fertilization"])];
+    expect(getPlanGroups(list, list[0])).toEqual({ basedOn: null, added: [], kept: ["Mowing"] });
+    expect(getPlanGroups(list, list[1])).toEqual({ basedOn: "Essential", added: ["Beds"], kept: ["Mowing"] });
+    expect(getPlanGroups(list, list[2])).toEqual({ basedOn: "Standard", added: ["Fertilization"], kept: ["Mowing", "Beds"] });
+  });
+});
+
+describe("the frequency switch (spec 060)", () => {
+  it("says Biweekly for what the server calls Fortnightly, with every 2 weeks beside it", () => {
+    expect(FREQUENCY_CHOICES.map((choice) => [choice.value, choice.label])).toEqual([["Weekly", "Weekly"], ["Fortnightly", "Biweekly"]]);
+    expect(getFrequencyHint("Fortnightly")).toBe("every 2 weeks");
+    expect(getFrequencyHint("Weekly")).toBe("every week");
+    expect(getFrequencyHint("")).toBe("every week");
   });
 });

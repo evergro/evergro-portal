@@ -37,6 +37,7 @@
   "fortnightly_rate_per_square_metre",
   "fortnightly_minimum_per_visit",
   "fortnightly_uplift_percent",
+  "standard_price_position_percent",
   "clean_up_percent_of_premium",
   "area_rates_section",
   "area_rates",
@@ -273,6 +274,13 @@
    "fieldname": "fortnightly_uplift_percent",
    "fieldtype": "Percent",
    "label": "Fortnightly uplift on the weekly price per visit"
+  },
+  {
+   "default": "65",
+   "description": "Standard costs Essential plus this share of the gap up to Premium, for the same property and frequency. 50 is the midpoint; 65 sits nearer Premium. Between 1 and 99. It changes new offers and quotes only, never a subscription that already bills.",
+   "fieldname": "standard_price_position_percent",
+   "fieldtype": "Percent",
+   "label": "Standard price, % of the way from Essential to Premium"
   },
   {
    "default": "75",

@@ -120,9 +120,8 @@ class TestPriceList(FrappeTestCase):
 			[("SVC-LAWN-SM", 200), ("SVC-LAWN-MED", 400), ("SVC-LAWN-LG", 100)],
 		)
 		self.assertEqual([line["amount"] for line in lawn], [160, 220, 40])
-		self.assertEqual(
-			{line["item"] for line in lines} - {line["item"] for line in lawn}, {"SVC-PAVE", "SVC-BEDS"}
-		)
+		# Standard bills Essential's lines and a top-up, not a bed slice (spec 060)
+		self.assertEqual({line["item"] for line in lines} - {line["item"] for line in lawn}, {"SVC-PAVE"})
 
 	def test_the_move_never_overwrites_an_item_price_staff_changed(self):
 		frappe.db.set_value(
@@ -160,8 +159,9 @@ class TestPackages(FrappeTestCase):
 	def test_the_worked_example_in_the_spec(self):
 		self.assertEqual(get_package(self.areas, "PKG-ESSENTIAL")["perVisit"], 435.00)
 		self.assertEqual(get_package(self.areas, "PKG-ESSENTIAL")["perMonth"], 1740.00)
-		self.assertEqual(get_package(self.areas, "PKG-STANDARD")["perVisit"], 479.00)
-		self.assertEqual(get_package(self.areas, "PKG-STANDARD")["perMonth"], 1916.00)
+		# Essential plus 65% of the gap up to Premium (spec 060): R1,740 + 0.65 x R716
+		self.assertEqual(get_package(self.areas, "PKG-STANDARD")["perVisit"], 551.35)
+		self.assertEqual(get_package(self.areas, "PKG-STANDARD")["perMonth"], 2205.40)
 		self.assertEqual(get_package(self.areas, "PKG-PREMIUM")["perMonth"], 2456.00)
 
 	def test_packages_come_in_order(self):
@@ -217,8 +217,9 @@ class TestPackages(FrappeTestCase):
 	def test_add_ons_carry_the_production_monthly_prices(self):
 		add_ons = {row["id"]: row for row in offer_pricing.get_add_ons()}
 		self.assertEqual(add_ons["SRV-POOL-SKIM-ADDON"]["perMonth"], 250)
-		self.assertIsNone(add_ons["SVC-EDGE"]["perMonth"])
-		self.assertEqual(add_ons["SVC-EDGE"]["ratePerSquareMetre"], 1.2)
+		# Hedge trim and weed control are in no offer any more (spec 060)
+		self.assertNotIn("SVC-EDGE", add_ons)
+		self.assertNotIn("SRV-PAVE-WEED-ADDON", add_ons)
 
 
 class TestBundleSeed(FrappeTestCase):

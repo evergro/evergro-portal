@@ -77,7 +77,7 @@ class TestYourPrice(FrappeTestCase):
 		# with how often beside it (spec 040)
 		self.assertEqual(
 			[(plan["name"], plan["frequency"]) for plan in property_["plans"]],
-			[("Standard package", "Weekly"), ("Weekly Dog Poop Scoop", "Monthly")],
+			[("Standard Yard Maintenance - Weekly", "Weekly"), ("Weekly Dog Poop Scoop", "Monthly")],
 		)
 		subscription = frappe.get_doc("Subscription", {"custom_service_address": self.address})
 		self.assertEqual((subscription.party, str(subscription.start_date)), (self.customer, start))

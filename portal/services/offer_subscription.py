@@ -8,7 +8,7 @@ from frappe.utils import add_days, cint, getdate
 
 from portal.services import offer_catalogue, pricing, properties, route_zones, visit_schedule
 from portal.services.area_pricing import FREQUENCIES, SETTINGS, VISITS_PER_MONTH
-from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP
+from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP, get_package_plan_name
 from portal.services.visit_budget import VISITS_FIELD
 
 SLICE_ITEMS = [*offer_catalogue.LAWN, "SVC-PAVE", "SVC-BEDS"]
@@ -25,9 +25,10 @@ def get_plan_specs() -> list[tuple[str, int, str]]:
 		for item in [*SLICE_ITEMS, offer_catalogue.CALL_OUT_ITEM]:
 			specs.append((item, visits, f"{get_item_name(item)}, {label}"))
 		for item in frappe.get_all("Item", filters={"item_group": PACKAGE_GROUP}, pluck="name"):
-			specs.append((item, visits, _("{0} package, {1}").format(get_item_name(item), label)))
+			specs.append((item, visits, get_package_plan_name(item, frequency)))
 	specs += [(item, 1, f"{get_item_name(item)}, {_('monthly')}") for item in offer_catalogue.GREENCARE]
-	for item in frappe.get_all("Item", filters={"item_group": ADD_ON_GROUP, "disabled": 0}, pluck="name"):
+	offered = {"item_group": ADD_ON_GROUP, "disabled": 0, "name": ["not in", offer_catalogue.RETIRED_ADD_ONS]}
+	for item in frappe.get_all("Item", filters=offered, pluck="name"):
 		if pricing.is_monthly(item) and not frappe.db.exists(
 			"Subscription Plan", {"item": item, "billing_interval": MONTH}
 		):
@@ -43,6 +44,11 @@ def seed_plans() -> None:
 	"""Safe to run twice: a plan of that name, or for an add-on any plan of the item, is never touched."""
 	for item, visits, name in get_plan_specs():
 		if not frappe.db.exists("Item", item) or frappe.db.exists("Subscription Plan", name):
+			continue
+		# A package or GreenCare plan made under its old name is the same plan: a second one would split the choice
+		if (is_package(item) or item in offer_catalogue.GREENCARE) and frappe.db.exists(
+			"Subscription Plan", {"item": item, VISITS_FIELD: visits, "billing_interval": MONTH}
+		):
 			continue
 		frappe.get_doc(
 			{

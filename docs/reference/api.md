@@ -178,7 +178,7 @@ Response: a list of `Property` in `frontend/src/types/index.ts`, oldest address 
 | `plans` | One `PropertyPlan` for each plan row of a running `Subscription` (Trialling, Active, Past Due Date or Unpaid) whose `custom_service_address` is this address. Empty when none |
 | `accessNotes` | `Address.custom_access_notes`, or `null` |
 
-`PropertyPlan`: `id` is the subscription's plan row, so the same plan running twice gives two entries. `name` is the plan in the customer's words: a package plan is "{item name} package" ("Standard package"), an add-on is its item name without " - Monthly Add-On", both with ", paid yearly" for a yearly plan; any other plan keeps its `plan_name`. How often is never in `name`, it is in `frequency`. `frequency` is "Weekly" for 4 visits a month, "Every 2 weeks" for 2, "Monthly" for 1 and "N visits a month" otherwise, or `null` for an old plan saved without visits a month. `status` is the subscription's status: `Trialling`, `Active`, `Past Due Date` or `Unpaid`. What a visit costs is not sent: customers do not see a price per visit.
+`PropertyPlan`: `id` is the subscription's plan row, so the same plan running twice gives two entries. `name` is the plan in the customer's words: a package plan is "{item name} Yard Maintenance - Weekly" or "- Biweekly" from the plan's visits a month ("Standard Yard Maintenance - Weekly", spec 060; a plan with another number of visits keeps "{item name} package"), an add-on is its item name without " - Monthly Add-On", both with ", paid yearly" for a yearly plan; any other plan keeps its `plan_name`. How often is never in `name`, it is in `frequency`. `frequency` is "Weekly" for 4 visits a month, "Every 2 weeks" for 2, "Monthly" for 1 and "N visits a month" otherwise, or `null` for an old plan saved without visits a month. `status` is the subscription's status: `Trialling`, `Active`, `Past Due Date` or `Unpaid`. What a visit costs is not sent: customers do not see a price per visit.
 
 ```ts
 // frontend/src/data/useProperties.ts
@@ -499,6 +499,12 @@ The offer page of a Campaign (spec 024). GET, open to guests, limited to 30 call
 `portal.api.promo.get_public_support()`
 
 The same two numbers for guests on the promo pages. GET, open to guests because the pages are public, limited to 30 calls a minute for each IP address. It returns only `phone` and `whatsapp`.
+
+### get_offer_quote (guest)
+
+`portal.api.promo.get_offer_quote(slug, answers, shapes, latitude, longitude, frequency=None)`
+
+The price page of an offer (specs 025, 026, 060). POST, open to guests, limited like the offer's other prices. The server works the areas out from the shapes. `frequency` is `Weekly` or `Fortnightly` (the Biweekly switch on the page; the stored word stays Fortnightly) and wins over what the answers implied; anything else is refused. Response: `packages` (`OfferPackage`: `id`, `name` is the full "Standard Yard Maintenance - Weekly", `label` is "Standard", `includes` is the whole package from its Product Bundle in catalogue order, `perMonth`), `recommendation`, `addOns` (the retired weed control and hedge trim are never listed; `description` is the Item's description cut to two plain sentences, empty when it only repeats the name), `deals`, `frequency`, `upsells` and `outcome`. Standard's price is the Essential month plus **Standard price, %** of the gap up to Premium, for the frequency asked (spec 060).
 
 ### get_open_days (guest)
 

@@ -5,7 +5,8 @@ from frappe import _
 from frappe.utils import cint
 
 from portal.services.area_pricing import is_band_pricing
-from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP
+from portal.services.offer_catalogue import GREENCARE
+from portal.services.offer_pricing import ADD_ON_GROUP, ADD_ON_SUFFIX, PACKAGE_GROUP, get_package_name
 from portal.services.profile import get_image_url
 from portal.services.serializers import get_date_fields, serialize_property, serialize_property_plan
 from portal.services.visit_budget import VISITS_FIELD
@@ -199,19 +200,19 @@ def get_plan(row) -> dict:
 	)
 
 
-# The catalogue's add-on items end in "- Monthly Add-On"; the customer reads the service only (spec 040)
-ADD_ON_SUFFIX = re.compile(r"\s*-\s*(monthly\s+)?add-on$", re.IGNORECASE)
-
-
 def get_plan_label(plan_name: str) -> str:
 	"""A plan in the customer's words, without how often (shown beside it): "Standard package", "Weekly Dog Poop
 	Scoop". A plan staff made by hand keeps its own name."""
 	plan = frappe.get_cached_doc("Subscription Plan", plan_name)
 	item_name, group = frappe.get_cached_value("Item", plan.item, ["item_name", "item_group"]) or ("", "")
 	if group == PACKAGE_GROUP:
-		label = _("{0} package").format(item_name)
+		frequency = {4: "Weekly", 2: "Fortnightly"}.get(plan.get(VISITS_FIELD))
+		label = get_package_name(item_name, frequency) if frequency else _("{0} package").format(item_name)
 	elif group == ADD_ON_GROUP:
 		label = ADD_ON_SUFFIX.sub("", item_name)
+	elif plan.item in GREENCARE:
+		# Whatever the plan was named when it was made, the customer reads what GreenCare is today (spec 060)
+		label = item_name.split(", ")[0]
 	else:
 		return plan.plan_name
 	return _("{0}, paid yearly").format(label) if plan.billing_interval == "Year" else label

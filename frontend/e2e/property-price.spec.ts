@@ -36,12 +36,12 @@ test('A verified property shows three packages, the recommended one first, and e
   await expect(packages).toHaveCount(3)
   await expect(packages.first()).toContainText('Recommended')
   await expect(packages.first()).toContainText('Standard')
-  await expect(packages.first().getByTestId('price-package-amount')).toHaveText('R1 916 /month')
+  await expect(packages.first().getByTestId('price-package-amount')).toHaveText('R2 205,40 /month')
   await expect(packages.first().getByTestId('price-package-features')).toContainText('Everything in Essential, plus:')
   await expect(packages.first()).not.toContainText('visits a month')
   await page.getByTestId('price-frequency-Fortnightly').click()
-  // Half the visits plus the fortnightly uplift of 30% (spec 046): R958 × 1.3
-  await expect(packages.first().getByTestId('price-package-amount')).toHaveText('R1 245,40 /month')
+  // Standard sits 65% of the way from Essential to Premium (spec 060), here with half the visits and the uplift of 30%
+  await expect(packages.first().getByTestId('price-package-amount')).toHaveText('R1 556,36 /month')
 })
 
 test('Without a card with consent the sheet sends the customer to the card page and back', async ({ page }) => {

@@ -73,7 +73,6 @@ def get_drawing_lines(address, package_id: str, frequency: str, add_ons: list[st
 		frappe.throw(
 			_("{0} has no price for this property. Quote it by hand.").format(package_id), PropertyNotPriced
 		)
-	assert_no_uplift(frequency)
 	visits = package["visitsPerMonth"]
 	lines = [get_package_line(package)]
 	lines += [get_slice_line(line, visits) for line in package["lines"]]
@@ -82,14 +81,6 @@ def get_drawing_lines(address, package_id: str, frequency: str, add_ons: list[st
 	lines += get_call_out_lines(package)
 	lines += [get_add_on_line(add_on, prices["addOns"]) for add_on in add_ons or []]
 	return lines
-
-
-def assert_no_uplift(frequency: str) -> None:
-	# Decision 8: a fortnightly uplift needs its own line (CHG-FORTNIGHTLY), not built while the uplift is 0
-	if frequency == "Fortnightly" and flt(frappe.db.get_single_value(SETTINGS, "fortnightly_uplift_percent")):
-		frappe.throw(
-			_("A fortnightly uplift is set, and the quote has no line for it yet. Quote it by hand.")
-		)
 
 
 def make_line(item_code: str, qty: float, rate: float, description: str | None = None) -> dict:
@@ -103,9 +94,7 @@ def make_line(item_code: str, qty: float, rate: float, description: str | None =
 
 
 def get_package_line(package: dict) -> dict:
-	description = _("{0} package, {1}, {2} visits a month").format(
-		package["name"], _(package["frequency"]).lower(), package["visitsPerMonth"]
-	)
+	description = _("{0}, {1} visits a month").format(package["name"], package["visitsPerMonth"])
 	# Its quantity is the visits a month, so the quote says the frequency and the subscription reads it back
 	return make_line(package["id"], package["visitsPerMonth"], 0, description)
 
@@ -128,8 +117,15 @@ def get_call_out_lines(package: dict) -> list[dict]:
 			),
 			PropertyNotPriced,
 		)
-	description = _("Minimum call-out top-up: R{0} a visit, {1} visits a month").format(
-		f"{top_up / 100:,.2f}", package["visitsPerMonth"]
+	# One line brings the slices to the package's visit price: the call-out minimum, the fortnightly uplift, and what
+	# Standard adds (spec 060 Decision 11)
+	reason = (
+		_("Flower bed maintenance and hard surface weed control")
+		if package["id"] == offer_pricing.STANDARD
+		else _("Top-up to the price of the visit")
+	)
+	description = _("{0}: R{1} a visit, {2} visits a month").format(
+		reason, f"{top_up / 100:,.2f}", package["visitsPerMonth"]
 	)
 	return [make_line(offer_catalogue.CALL_OUT_ITEM, top_up * package["visitsPerMonth"], unit, description)]
 

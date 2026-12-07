@@ -8,10 +8,10 @@ How the three packages are priced from the Price List and the slice limits in Ev
 | Package | Contains | Measured on the map |
 | :--- | :--- | :--- |
 | **Essential** | Mowing and edging, hard surface blowing, green waste up to 200 kg a visit | Grass, paving |
-| **Standard** | Essential, garden bed turning and weed control of the beds | Grass, paving, garden beds |
-| **Premium** | Standard, GreenCare (fertiliser and aeration), 50% off the fee of your birthday month after 6 months with us, and free labour for over-seeding, lawn dressing and mulching when you buy the materials from Evergro | Grass, paving, garden beds |
+| **Standard** | Essential, flower bed maintenance (turning and weeding the garden beds) and hard surface weed control | Grass, paving, garden beds |
+| **Premium** | Standard, GreenCare (fertilization and lawn weed control only), 50% off the fee of your birthday month after 6 months with us, and free labour for over-seeding, lawn dressing and mulching when you buy the materials from Evergro | Grass, paving, garden beds |
 
-Each package comes weekly (4 visits a month) or fortnightly (2 visits a month). The packages are standard **Product Bundle** records (Desk > **Product Bundle**), so the contents are the items listed in each one.
+Each package comes weekly (4 visits a month) or biweekly, every 2 weeks (2 visits a month). The customer reads the name **Standard Yard Maintenance - Weekly** or **Standard Yard Maintenance - Biweekly** on the plan page, the quote, the sign-up and the subscription's plan. The packages are standard **Product Bundle** records (Desk > **Product Bundle**), so the contents are the items listed in each one, and the plan page prints them in this order: the measured work, the benefits, then GreenCare. Hard surface weed control is the Item `BEN-HARD-SURFACE-WEED`, a benefit with no price of its own.
 
 ## 2. How the price is worked out
 
@@ -42,10 +42,16 @@ Worked example, a 700 m² lawn, 150 m² of paving and 80 m² of garden beds, wee
 | Paving | 150 x R0.10 | R15.00 |
 | **Essential** | | **R435.00**, so R1,740.00 a month |
 | Beds | 80 x R0.55 | R44.00 |
-| **Standard** | | **R479.00**, so R1,916.00 a month |
-| **Premium** | Standard plus GreenCare for 600 to 1,200 m² (R540 a month) | **R2,456.00** a month |
+| **Premium** | Essential, the beds (R176 a month) and GreenCare for 600 to 1,200 m² (R540 a month) | **R2,456.00** a month |
+| **Standard** | Essential plus 65% of the gap up to Premium: R1,740 + 0.65 x (R2,456 - R1,740) | **R2,205.40** a month |
 
-A fortnightly visit costs the weekly price per visit times the **Fortnightly uplift** (0% until you set it), and there are 2 visits a month instead of 4.
+**Standard is not priced from its own rates.** It costs the Essential month plus **Standard price, % of the way from Essential to Premium** (Evergro Portal Settings, Area pricing, 65 by default, between 1 and 99) of the gap up to the Premium month, for the same property and frequency: 50 is the midpoint, 65 sits nearer Premium. The setting changes new offers and quotes only. A quote bills Standard as Essential's lawn and paving lines plus a top-up line on `CHG-CALLOUT` (R0.01 a unit), so every subscription row is still a plan read from the price list. When Premium is quoted by hand (a lawn over 1,200 m²), Standard keeps its slice price: Essential plus the beds.
+
+A biweekly visit costs the weekly price per visit times the **Fortnightly uplift** (30% on production), and there are 2 visits a month instead of 4. The uplift is billed in the same top-up line, so a Biweekly plan can be signed up and quoted like a weekly one.
+
+### Existing subscribers
+
+A subscription that already bills keeps its price. It bills its own Subscription Plan rows, and each row reads the Item Price valid on the invoice day. Spec 060 adds no Item Price, changes no rate and no plan row, and renames only a package plan that no Subscription uses. Production's 28 live subscriptions were read on 2026-12-07: all use hand-made plans.
 
 ### The birthday month (Premium)
 
@@ -72,15 +78,16 @@ The **Pricing method** must be **Sliced per m²**. **Minimum per visit** is the 
 
 ## 4. Add-ons and their prices
 
-An add-on is an **Item** in the item group **Offer Add-ons**. Its price is an **Item Price** on the **Standard Selling** price list, read in the item's own unit (its **Default Unit of Measure**): an item in **Month** is a price a month, any other unit a once-off price (the clean-up, in Nos, shows "R650 once-off"). An add-on with no price in its unit shows "We confirm the price". Two add-ons are priced for the property drawn (spec 045):
+An add-on is an **Item** in the item group **Offer Add-ons**. Its price is an **Item Price** on the **Standard Selling** price list, read in the item's own unit (its **Default Unit of Measure**): an item in **Month** is a price a month, any other unit a once-off price (the clean-up, in Nos, shows "R650 once-off"). An add-on with no price in its unit shows "We confirm the price". Each add-on shows a short **what we do** under its name on the plan page and the quote page. It is the Item's **Description**, cut to two plain sentences, so edit the Description of the Item to change it. The patch fills a description only where it is empty or only repeats the name.
 
-- **Pavement weed control** (`SRV-PAVE-WEED-ADDON`): its Item Price per **Square Meter** (R0.58) times the paving m² drawn, a month, for example "R87 a month · 150 m² of paving". With no paving drawn it says "Draw your paving to see this price" and cannot be ticked. The item stays in Month and lists Square Meter among its units; the quote and subscription line holds the m² at the rate per m².
+**Pavement weed control and hedge trim are no longer offered** (spec 060): the packages include the weed control, and the hedge trim is off for now. Their Items (`SRV-PAVE-WEED-ADDON`, `SVC-EDGE`) stay enabled and in **Offer Add-ons** on purpose. ERPNext refuses to invoice a disabled Item, and seven production subscriptions bill the weed control add-on; the offer simply does not list them (`RETIRED_ADD_ONS` in `offer_catalogue.py`). One add-on is priced for the property drawn (spec 045):
+
 - **Standard yard clean up** (`SRV-CLEANUP`): once-off, **Clean-up, % of the weekly Premium month** (Evergro Portal Settings, Area pricing, 75%) of what Premium costs this property every week for a month, GreenCare included, in whole rand. Set the share to 0 to sell it at its Item Price. A quote staff make by hand without a drawing uses the Item Price. The total beside **Continue** is what the card pays each month: the chosen package and the ticked monthly add-ons. Once-off work such as the clean-up is shown apart, as **Once-off on your first visit**.
 
 1. To add an add-on, create the Item and set its **Item Group** to **Offer Add-ons**.
 2. Open Desk > **Item Price**, add a row for the item on **Standard Selling**.
 
-Seeded add-ons: weekly dog poop scoop R250, weekly pool surface skim R250, both R400, pavement weed control R0.58 per m² of paving a month, standard yard clean up R650 (its price without a drawing), hedge trim (R1.20 per m², confirmed by the office).
+Seeded add-ons: weekly dog poop scoop R250, weekly pool surface skim R250, both R400 and standard yard clean up R650 (its price without a drawing).
 
 > Warning: on production the add-on items already exist in another item group. Set their **Item Group** to **Offer Add-ons** by hand, and the patch will not move them for you.
 
@@ -94,7 +101,7 @@ Seeded add-ons: weekly dog poop scoop R250, weekly pool surface skim R250, both 
 | :--- | :--- | :--- |
 | Nothing | empty | Only recorded |
 | Suggest package | `PKG-ESSENTIAL`, `PKG-STANDARD` or `PKG-PREMIUM` | A vote for that package (see below) |
-| Add add-on | An item in **Offer Add-ons** | The add-on is switched on |
+| Add add-on | An item in **Offer Add-ons** (not one of the retired weed control or hedge trim items) | The add-on is switched on |
 | Set frequency | `Weekly` or `Fortnightly` | Prices show for that frequency |
 
 No question asks whether the visitor has paving or garden beds: every visitor can draw grass, paving and garden beds on the map, and only what they draw is priced. The old effect **Ask to measure** is gone; a migrate turned any row that used it into **Nothing**.
@@ -114,7 +121,12 @@ Write the **Why we ask** line on the first row of a question too. Everything the
 2. Each **Suggest package** answer votes, and the fullest voted package wins. A vote is skipped when the package adds nothing for this drawing: Standard without drawn beds costs and does what Essential does.
 3. The recommendation is the larger of the floor and the vote. When the floor decided, its reason comes first, for example "You drew 80 m² of garden beds, so Standard looks after them."
 
-The price page looks like a quote: a dark green block at the top, then one block for each package with its price on the left, or across the top on a phone. The recommended block has a green price area and the badge **Recommended for you**; the chosen one has a green edge. On a laptop the blocks stand in price order and **Your plan** stays on the right with the package, the add-ons, the deals, the total and **Continue**. On a phone the recommended block comes first and the others follow under **Other packages**, and the total and **Continue** stay at the bottom of the screen. Each package lists what it prices, for example "Lawn 700 m², paving 150 m²". When the answers meant fortnightly, the plan offers **Every week instead**, which prices the plan again on the spot.
+The price page looks like a quote: a dark green block at the top, then a switch, three pills and one panel (spec 060).
+
+- **The switch** says **Weekly, every week** or **Biweekly, every 2 weeks**. It prices the plan again on the spot with the same uplift setting the question about the lawn uses, and keeps the package the visitor chose. The choice goes to the sign-up and the quote like the question's answer.
+- **The pills** are Essential, Standard and Premium with each month's price. The recommended one has a small **Recommended** badge and is chosen when the page opens. A tap on a pill chooses it and shows it in full in the panel: its name and price, **Added in Standard** (what it adds to the one below), **Everything in Essential**, and for the recommended one **Why we recommend it**. The address keeps the choice (`?plan=standard`), so a refresh stays on it. The pills work with the arrow keys, Home and End.
+- **Your plan** stays on the right on a laptop with the package, the add-ons, the deals, the total and **Continue**. On a phone the total and **Continue** stay at the bottom of the screen.
+- **Add-ons** show their name, what we do in a sentence or two, and their price.
 
 The seeded questions of **Spring special** and **Standard prices** are eight: what the garden is for, who looks after it today, when it was last cut, what bothers you most, a dog or a pool, how you like the lawn between visits, how the team gets in, and what would make you smile. A migrate rewrites them only while a campaign still has an untouched earlier seeded set, so your own edits are never overwritten.
 
@@ -135,9 +147,13 @@ An ended, not started, draft or unknown offer address no longer shows "ended". T
 
 ![The same question on a phone: the line before it, the question, four answers without hint lines, the reply and why we ask](../images/guides/offer-question-phone-light.webp)
 
-![The price page on a laptop: a dark green block saying Your fortnightly plan and We recommend Premium, then the Essential, Standard and Premium blocks with each price on the left, Premium marked Recommended for you, and on the right Your plan with the package, the add-ons, Each month, the once-off amount and Continue](../images/guides/offer-plan-recommended-laptop-light.webp)
+![The price page on a laptop: a dark green block saying Your weekly plan and We recommend Standard, the Weekly and Biweekly switch, the pills Essential, Standard (marked Recommended and chosen) and Premium with their monthly prices, the Standard Yard Maintenance - Weekly panel with what Standard adds to Essential and what it keeps, and on the right Your plan with the package, Each month and Continue](../images/guides/offer-plan-recommended-laptop-light.webp)
 
-![The price page on a phone: the dark green block, the recommended Premium block with its price in a green band across the top and a select circle on the right, its details below at full width, and a bar at the bottom with Each month, the total, the once-off amount and Continue](../images/guides/offer-plan-recommended-phone-light.webp)
+![The price page on a phone: the dark green block, the Weekly and Biweekly switch, three pills in one row with Standard marked Recommended, then the Standard panel with its price, the two things it adds to Essential and the three it keeps, and the add-ons with a sentence on what we do](../images/guides/offer-plan-recommended-phone-light.webp)
+
+![The Premium pill chosen on a phone: the panel names Premium Yard Maintenance - Weekly, shows R2 442,40 a month, what Premium adds to Standard (GreenCare: fertilization and lawn weed control, the birthday-month discount and the free labour) and everything it keeps from Standard](../images/guides/offer-plan-premium-phone-light.webp)
+
+![The Biweekly switch on a laptop: the plan page says Your biweekly plan, and every price on the pills and in the panel is the biweekly price](../images/guides/offer-plan-biweekly-laptop-light.webp)
 
 ![The address step on a laptop: 12 Main Road typed in Street address and five South African suggestions under it, the first 12 Main Road, Melville, Johannesburg, South Africa](../images/guides/offer-address-desktop-light.webp)
 

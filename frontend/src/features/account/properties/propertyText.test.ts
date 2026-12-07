@@ -26,6 +26,7 @@ describe("getPlanFrequency", () => {
   it("hides how often when the plan's name says it already", () => {
     expect(getPlanFrequency({ name: "Essential package, weekly", frequency: "Weekly" })).toBeNull();
     expect(getPlanFrequency({ name: "Weekly Dog Poop Scoop - Monthly Add-On", frequency: "Monthly" })).toBeNull();
+    expect(getPlanFrequency({ name: "Standard Yard Maintenance - Biweekly", frequency: "Every 2 weeks" })).toBeNull();
   });
 
   it("shows it when the name does not", () => {

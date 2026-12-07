@@ -10,7 +10,7 @@ Evergro Portal is the customer app for Evergro Landscapers, a lawn care company 
 
 <picture>
   <source srcset="docs/images/guides/offer-plan-recommended-laptop-dark.webp" media="(prefers-color-scheme: dark)">
-  <img src="docs/images/guides/offer-plan-recommended-laptop-light.webp" alt="The plan page of an offer on a laptop: a dark green card saying We recommend Premium for a fortnightly plan, three plans (Essential, Standard and Premium) priced per month from the lawn the visitor drew, and a Your plan summary with the monthly price, a once-off clean-up and a Continue button">
+  <img src="docs/images/guides/offer-plan-recommended-laptop-light.webp" alt="The plan page of an offer on a laptop: a dark green card saying We recommend Standard for a weekly plan, a Weekly and Biweekly switch, three pills (Essential, Standard marked Recommended, and Premium) priced per month from the lawn the visitor drew, the Standard panel with what it adds to Essential, and a Your plan summary with the monthly price and a Continue button">
 </picture>
 
 > **Note:** This is a private, company-specific app, published for reference. It follows Evergro's way of working (prices, plans, visit rules, South African payments with Paystack) and may not suit your business. Use it to learn from, not as a ready-made product.

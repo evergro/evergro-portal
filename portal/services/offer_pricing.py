@@ -1,17 +1,26 @@
 """What the three packages and the add-ons cost for a measured property (spec 025)."""
 
+import re
+
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import flt, strip_html_tags
 
-from portal.services import area_rates, pricing
+from portal.services import area_rates, offer_catalogue, pricing
 from portal.services.area_pricing import FREQUENCIES, SETTINGS, VISITS_PER_MONTH
 
 PACKAGE_GROUP = "Offer Packages"
 ADD_ON_GROUP = "Offer Add-ons"
 # The clean-up is priced from the property's weekly Premium month (spec 045)
 CLEAN_UP = "SRV-CLEANUP"
+ESSENTIAL = "PKG-ESSENTIAL"
+STANDARD = "PKG-STANDARD"
 PREMIUM = "PKG-PREMIUM"
+DEFAULT_STANDARD_POSITION = 65
+# The catalogue's add-on items end in "- Monthly Add-On"; the customer reads the service only (spec 040)
+ADD_ON_SUFFIX = re.compile(r"\s*-\s*(monthly\s+)?add-on$", re.IGNORECASE)
+# The customer's word for every 2 weeks; the stored value stays Fortnightly (spec 060 Decision 2)
+FREQUENCY_WORDS = {"Weekly": "Weekly", "Fortnightly": "Biweekly"}
 
 
 def get_packages(areas: dict, frequency: str) -> list[dict]:
@@ -19,7 +28,59 @@ def get_packages(areas: dict, frequency: str) -> list[dict]:
 	if frequency not in FREQUENCIES:
 		frappe.throw(_("Choose weekly or fortnightly."))
 	rows = area_rates.get_rate_rows()
-	return [get_package_price(package, rows, areas, frequency) for package in get_package_items()]
+	packages = [get_package_price(package, rows, areas, frequency) for package in get_package_items()]
+	return set_standard_price(packages)
+
+
+def get_package_name(item_name: str, frequency: str) -> str:
+	"""`Standard Yard Maintenance - Biweekly`: the name on the page, the quote and the plan (spec 060 Decision 1)."""
+	return _("{0} Yard Maintenance - {1}").format(item_name, _(FREQUENCY_WORDS[frequency]))
+
+
+def get_frequency_for_visits(visits: int | float | None) -> str | None:
+	return {4: "Weekly", 2: "Fortnightly"}.get(int(visits or 0))
+
+
+def get_plain_description(html: str | None, sentences: int = 2, limit: int = 260) -> str:
+	"""An item's description as plain text of at most two sentences. A list from Desk reads as sentences, one a line."""
+	text = re.sub(r"</(li|p|div)>|<br\s*/?>", ". ", html or "")
+	text = re.sub(r"\s+", " ", strip_html_tags(text)).strip()
+	text = re.sub(r"([.!?:])(\s*\.)+", r"\1", text)
+	parts = re.split(r"(?<=[.!?])\s+", text)
+	short = " ".join(part for part in parts[:sentences] if part)
+	return short if len(short) <= limit else short[: limit - 1].rstrip(" ,;") + "…"
+
+
+def get_package_plan_name(item: str, frequency: str, interval: str = "Month") -> str:
+	"""The Subscription Plan's name: the package name, and ', paid yearly' for the yearly twin."""
+	name = get_package_name(frappe.db.get_value("Item", item, "item_name"), frequency)
+	return _("{0}, paid yearly").format(name) if interval == "Year" else name
+
+
+def set_standard_price(packages: list[dict]) -> list[dict]:
+	"""Standard sits between Essential and Premium, `standard_price_position_percent` of the way up (spec 060 Decision
+	10), and bills as Essential's slices plus a top-up. With no Premium price for this lawn it keeps its slice price."""
+	by_id = {package["id"]: package for package in packages}
+	essential, standard, premium = (by_id.get(code) for code in (ESSENTIAL, STANDARD, PREMIUM))
+	if not (essential and standard and premium) or essential["isQuote"] or premium["isQuote"]:
+		return packages
+	position = flt(frappe.db.get_single_value(SETTINGS, "standard_price_position_percent"))
+	position = position or DEFAULT_STANDARD_POSITION
+	visits = standard["visitsPerMonth"]
+	month = essential["perMonth"] + (premium["perMonth"] - essential["perMonth"]) * position / 100
+	per_visit = flt(month / visits, 2)
+	standard.update(
+		{
+			"perVisit": per_visit,
+			"perMonth": flt(per_visit * visits, 2),
+			"lines": essential["lines"],
+			"isQuote": False,
+			"hasMonthlyExtra": False,
+			"monthlyExtra": 0,
+			"monthlyExtraItem": None,
+		}
+	)
+	return packages
 
 
 def get_package_items() -> list[dict]:
@@ -39,7 +100,9 @@ def get_package_price(package: dict, rows: list[dict], areas: dict, frequency: s
 	for item in items:
 		item_rows = [row for row in rows if row["item"] == item.item_code]
 		if not item_rows:
-			included.append(frappe.db.get_value("Item", item.item_code, "item_name"))
+			included.append(
+				(get_rank(item.item_code), frappe.db.get_value("Item", item.item_code, "item_name"))
+			)
 		elif any(row["is_flat_monthly_price"] for row in item_rows):
 			flat_rows += item_rows
 		else:
@@ -64,6 +127,7 @@ def get_line(measure: str, measure_rows: list[dict], areas: dict) -> dict:
 	return {
 		"measure": measure,
 		"label": get_measure_label(measure),
+		"items": [row["item"] for row in measure_rows],
 		"area": area,
 		"perVisit": area_rates.get_sliced_amount(measure_rows, area),
 	}
@@ -73,7 +137,7 @@ def get_measure_label(measure: str) -> str:
 	return {
 		"Lawn": _("Mowing and edging"),
 		"Paving": _("Hard surface blowing"),
-		"Garden beds": _("Garden bed turning and weeding"),
+		"Garden beds": _("Flower bed maintenance: turning and weeding"),
 		"Hedge": _("Hedge and brush trim"),
 	}[measure]
 
@@ -92,14 +156,19 @@ def make_package(
 	is_quote = flat is None or weekly <= 0 or has_missing_price
 	return {
 		"id": package["name"],
-		"name": package["item_name"],
+		"name": get_package_name(package["item_name"], frequency),
+		"label": package["item_name"],
 		"tagline": package["description"] or "",
 		"frequency": frequency,
 		"visitsPerMonth": VISITS_PER_MONTH[frequency],
-		"includes": [*[line["label"] for line in lines], *included, *get_flat_labels(flat_rows)],
+		"includes": get_includes(lines, included, flat_rows),
 		# One line for each slice item with its m², the shape an invoice can show; `measures` is the total of each area
 		"lines": slices,
-		"measures": [{**line, "perVisit": flt(line["perVisit"], 2)} for line in lines],
+		"measures": [
+			{key: value for key, value in line.items() if key != "items"}
+			| {"perVisit": flt(line["perVisit"], 2)}
+			for line in lines
+		],
 		"hasMonthlyExtra": bool(flat_rows),
 		"monthlyExtra": flt(flat, 2) if flat else 0,
 		# The flat monthly item for this lawn's size (GreenCare small, medium or large): the quote's line
@@ -110,10 +179,26 @@ def make_package(
 	}
 
 
+def get_rank(item_code: str) -> int:
+	order = offer_catalogue.WORK_ORDER
+	return order.index(item_code) if item_code in order else len(order)
+
+
+def get_includes(lines: list[dict], included: list[tuple], flat_rows: list[dict]) -> list[str]:
+	"""Every line of work the package does, in the catalogue's order: the measured work, the benefits it lists and the
+	monthly GreenCare, so a package reads the same wherever it is shown."""
+	ranked = [(min(get_rank(item) for item in line["items"]), line["label"]) for line in lines]
+	ranked += included
+	ranked += [(get_rank(row["item"]), label) for row, label in get_flat_labels(flat_rows)]
+	return [label for _rank, label in sorted(ranked, key=lambda pair: pair[0])]
+
+
 def get_flat_labels(flat_rows: list[dict]) -> list[str]:
 	"""GreenCare is one product in three sizes: the customer reads it once, under its first size's name."""
-	names = {row["item"] for row in flat_rows}
-	return [frappe.db.get_value("Item", sorted(names)[0], "item_name")] if names else []
+	if not flat_rows:
+		return []
+	first = min(flat_rows, key=lambda row: flt(row["from_area"]))
+	return [(first, frappe.db.get_value("Item", first["item"], "item_name"))]
 
 
 def get_add_ons(areas: dict | None = None) -> list[dict]:
@@ -121,7 +206,11 @@ def get_add_ons(areas: dict | None = None) -> list[dict]:
 	clean-up and the per m² add-ons are priced for the property (spec 045); without them the Item Price stands."""
 	items = frappe.get_all(
 		"Item",
-		filters={"item_group": ADD_ON_GROUP, "disabled": 0},
+		filters={
+			"item_group": ADD_ON_GROUP,
+			"disabled": 0,
+			"name": ["not in", offer_catalogue.RETIRED_ADD_ONS],
+		},
 		fields=["name", "item_name", "description"],
 	)
 	rows = area_rates.get_rate_rows()
@@ -133,10 +222,15 @@ def get_add_on(item, rows: list[dict], areas: dict | None = None) -> dict:
 	price buys: a Month is paid every month, anything else once (the clean-up)."""
 	rate = get_add_on_rate(item.name, rows)
 	is_monthly = pricing.is_monthly(item.name)
+	name = ADD_ON_SUFFIX.sub("", item.item_name)
+	description = get_plain_description(item.description)
 	add_on = {
 		"id": item.name,
-		"name": item.item_name,
-		"description": item.description or "",
+		"name": name,
+		# A description that only repeats the name explains nothing
+		"description": ""
+		if description.rstrip(".").lower() in (name.lower(), item.item_name.lower())
+		else description,
 		"perMonth": None,
 		"onceOff": None,
 		"ratePerSquareMetre": rate,

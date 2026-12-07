@@ -11,6 +11,10 @@ SERVICES = "Services"
 MAINTENANCE = "Maintenance Services"
 SQUARE_METRE = "Square Meter"
 
+HARD_SURFACE_WEEDS = "BEN-HARD-SURFACE-WEED"
+# The work the packages now include, so the offer no longer lists it (spec 060 Decision 14). The Items stay enabled: ERPNext
+# refuses to invoice a disabled Item, and existing subscriptions still bill these two
+RETIRED_ADD_ONS = ("SRV-PAVE-WEED-ADDON", "SVC-EDGE")
 # code, name, unit, group (None: Services). The standard visit is in Maintenance Services, so referrals discount it
 ITEMS = [
 	("SVC-LAWN-SM", "Lawn mowing, first 200 m²", SQUARE_METRE, MAINTENANCE),
@@ -21,9 +25,10 @@ ITEMS = [
 	("SVC-BEDS", "Garden bed turning and weeding", SQUARE_METRE, None),
 	("SVC-EDGE", "Hedge and brush trim", SQUARE_METRE, "Offer Add-ons"),
 	("MAT-WASTE", "Green waste up to 200 kg a visit", "Nos", MAINTENANCE),
-	("SVC-GREENCARE-SM", "GreenCare: fertiliser and aeration", "Nos", None),
-	("SVC-GREENCARE-MED", "GreenCare: fertiliser and aeration, medium lawn", "Nos", None),
-	("SVC-GREENCARE-LG", "GreenCare: fertiliser and aeration, large lawn", "Nos", None),
+	("SVC-GREENCARE-SM", "GreenCare: fertilization and lawn weed control", "Nos", None),
+	("SVC-GREENCARE-MED", "GreenCare: fertilization and lawn weed control, medium lawn", "Nos", None),
+	("SVC-GREENCARE-LG", "GreenCare: fertilization and lawn weed control, large lawn", "Nos", None),
+	(HARD_SURFACE_WEEDS, "Hard surface weed control", "Nos", None),
 	("SRV-PAVE-WEED", "Pavement Weed Control", "Nos", None),
 	("BEN-BIRTHDAY", "50% off the fee of your birthday month, after 6 months with us", "Nos", None),
 	(
@@ -49,15 +54,20 @@ MONTHLY_ADD_ONS = [code for code, _name, unit, _group in ITEMS if unit == pricin
 LAWN = ["SVC-LAWN-SM", "SVC-LAWN-MED", "SVC-LAWN-LG", "SVC-LAWN-XL"]
 GREENCARE = ["SVC-GREENCARE-SM", "SVC-GREENCARE-MED", "SVC-GREENCARE-LG"]
 ESSENTIAL = [*LAWN, "SVC-PAVE", "MAT-WASTE"]
-STANDARD = [*ESSENTIAL, "SVC-BEDS"]
+STANDARD = [*ESSENTIAL, "SVC-BEDS", HARD_SURFACE_WEEDS]
+# The order a package lists its work: the visit, the extra work, the monthly GreenCare, then the perks
+WORK_ORDER = [*STANDARD, *GREENCARE, "BEN-BIRTHDAY", "BEN-LOYALTY-LABOUR"]
 # The owner dropped the free weed control and fertilising (spec 025, 2026-12-02); Premium's benefits are its own two
 OLD_PREMIUM_DESCRIPTION = (
 	"Standard, plus GreenCare feeding and aeration, and the free weed control and fertilising."
 )
-PREMIUM_DESCRIPTION = "Standard, plus GreenCare feeding and aeration, a birthday-month discount and free labour when you buy materials."
+PREMIUM_DESCRIPTION = "Standard, plus fertilization and lawn weed control, a birthday-month discount and free labour when you buy materials."
+OLD_PREMIUM_DESCRIPTION_2 = "Standard, plus GreenCare feeding and aeration, a birthday-month discount and free labour when you buy materials."
+STANDARD_DESCRIPTION = "Essential, plus flower bed maintenance and hard surface weed control."
+OLD_STANDARD_DESCRIPTION = "Essential, plus turning and weeding your garden beds."
 PACKAGES = [
 	("PKG-ESSENTIAL", "Essential", "Mow, edge, blow the hard surfaces and take the green waste.", ESSENTIAL),
-	("PKG-STANDARD", "Standard", "Essential, plus turning and weeding your garden beds.", STANDARD),
+	("PKG-STANDARD", "Standard", STANDARD_DESCRIPTION, STANDARD),
 	(
 		"PKG-PREMIUM",
 		"Premium",
@@ -89,6 +99,14 @@ CALL_OUT_MINIMUM = 100
 # (spec 028 Decision 8): a R169.20 top-up a visit is 16,920 units a visit at R0.01
 CALL_OUT_ITEM = "CHG-CALLOUT"
 CALL_OUT_UNIT_PRICE = 0.01
+# What we do, in plain words, under each add-on on the plan and the quote (spec 060 Decision 15). Set only where the
+# Item has no description of its own, so an edit in Desk stays
+ADD_ON_DESCRIPTIONS = {
+	"SRV-POOP-SCOOP-ADDON": "We walk the yard and scoop the dog mess before we mow, bag it and take it away. It covers up to 2 dogs.",
+	"SRV-POOL-SKIM-ADDON": "We skim the pool surface every week to lift out leaves, grass clippings and other floating dirt. You supply the pool net.",
+	"SRV-BUNDLE-POOP-POOL-ADDON": "Both jobs on the same visit: we scoop the dog mess before we mow, and skim the pool surface clean.",
+	"SRV-CLEANUP": "A once-off tidy before the weekly visits start: general clean-up, weeds pulled from beds and paving, and overgrown plants cut back.",
+}
 # Prices already on production (read 2026-12-02): rand a month, once-off for the clean-up. Pool and poop prices were
 # thought unknown; production has them. Made only when the item has no price, so staff edits stay
 ADD_ON_PRICES = {
@@ -118,7 +136,7 @@ def seed() -> None:
 	make_uom(pricing.MONTH)
 	set_monthly_units()
 	for code, name, unit, group in ITEMS:
-		make_item(code, name, unit, group or SERVICES)
+		make_item(code, name, unit, group or SERVICES, ADD_ON_DESCRIPTIONS.get(code, ""))
 	move_existing_add_ons()
 	for weight, (code, name, tagline, children) in enumerate(PACKAGES, start=1):
 		make_item(code, name, "Nos", "Offer Packages", tagline, weight)

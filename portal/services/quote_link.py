@@ -11,7 +11,15 @@ import frappe
 from frappe import _
 from frappe.utils import flt, get_url, getdate, strip_html
 
-from portal.services import before_after, offer_subscription, offers, prepay_balance, pricing, quote_pricing
+from portal.services import (
+	before_after,
+	offer_pricing,
+	offer_subscription,
+	offers,
+	prepay_balance,
+	pricing,
+	quote_pricing,
+)
 
 SHARE_KEY = "Document Share Key"
 QUOTE_PATH = "/quote"
@@ -182,6 +190,18 @@ def get_property_line(address: str | None) -> str | None:
 def serialize_line(row, is_plan: bool) -> dict:
 	name = (row.item_name or row.item_code or "").strip()
 	description = strip_html(row.description or "").strip()
+	if offer_subscription.is_package(row.item_code):
+		# The package reads as the plan the customer buys, and its frequency follows the visits on the line (spec 060)
+		frequency = offer_pricing.get_frequency_for_visits(row.qty)
+		if frequency:
+			name = offer_pricing.get_package_name(name, frequency)
+			description = _("{0} visits a month").format(int(row.qty))
+	elif offer_subscription.is_add_on(row.item_code):
+		name = offer_pricing.ADD_ON_SUFFIX.sub("", name)
+		description = (
+			offer_pricing.get_plain_description(frappe.db.get_value("Item", row.item_code, "description"))
+			or description
+		)
 	is_monthly = is_plan and (
 		offer_subscription.is_package(row.item_code) or pricing.is_monthly(row.item_code)
 	)

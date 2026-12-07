@@ -60,3 +60,6 @@ portal.patches.refresh_robots_rules #2026-12-06 spec 058
 portal.patches.simplify_robots_rules #2026-12-06 spec 059
 portal.patches.fill_missing_offer_slugs #2026-12-06 spec 059
 portal.patches.make_custom_description_optional #2026-12-07 hotfix
+portal.patches.set_package_contents_and_names #2026-12-07 spec 060
+portal.patches.retire_weed_and_hedge_add_ons #2026-12-07 spec 060
+portal.patches.fill_portal_settings_defaults #2026-12-07 standard price position (spec 060)

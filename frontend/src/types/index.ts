@@ -396,7 +396,10 @@ export interface OfferFlow {
 }
 export interface OfferPackage {
   id: string;
+  // The full name with its frequency: "Standard Yard Maintenance - Weekly" (spec 060)
   name: string;
+  // The short name on a pill: "Standard"
+  label: string;
   tagline: string;
   frequency: "Weekly" | "Fortnightly";
   visitsPerMonth: number;

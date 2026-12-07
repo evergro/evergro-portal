@@ -152,7 +152,7 @@ def get_floor_reason(packages: list[dict], floor: int, drawn: set, areas: dict) 
 	if not measure:
 		return ""
 	return _("You drew {0} m² of {1}, so {2} looks after them.").format(
-		f"{flt(areas[measure]):,.0f}", _(measure).lower(), packages[floor]["name"]
+		f"{flt(areas[measure]):,.0f}", _(measure).lower(), packages[floor]["label"]
 	)
 
 

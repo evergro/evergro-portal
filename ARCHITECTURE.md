@@ -276,10 +276,22 @@ portal/
 │   │       ├── offer-members-phone-small-light.webp
 │   │       ├── offer-members-tablet-dark.webp
 │   │       ├── offer-members-tablet-light.webp
+│   │       ├── offer-plan-biweekly-laptop-dark.webp
+│   │       ├── offer-plan-biweekly-laptop-light.webp
+│   │       ├── offer-plan-biweekly-phone-dark.webp
+│   │       ├── offer-plan-biweekly-phone-light.webp
+│   │       ├── offer-plan-premium-laptop-dark.webp
+│   │       ├── offer-plan-premium-laptop-light.webp
+│   │       ├── offer-plan-premium-phone-dark.webp
+│   │       ├── offer-plan-premium-phone-light.webp
 │   │       ├── offer-plan-recommended-laptop-dark.webp
 │   │       ├── offer-plan-recommended-laptop-light.webp
 │   │       ├── offer-plan-recommended-phone-dark.webp
 │   │       ├── offer-plan-recommended-phone-light.webp
+│   │       ├── offer-plan-standard-laptop-dark.webp
+│   │       ├── offer-plan-standard-laptop-light.webp
+│   │       ├── offer-plan-standard-phone-dark.webp
+│   │       ├── offer-plan-standard-phone-light.webp
 │   │       ├── offer-question-desktop-dark.webp
 │   │       ├── offer-question-desktop-light.webp
 │   │       ├── offer-question-phone-dark.webp
@@ -403,6 +415,7 @@ portal/
 │   │   ├── docs-screenshots-offer.spec.ts
 │   │   ├── docs-screenshots-owner-review.spec.ts
 │   │   ├── docs-screenshots-payments.spec.ts
+│   │   ├── docs-screenshots-plan.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
 │   │   ├── docs-screenshots-quote-before-after.spec.ts
@@ -669,6 +682,7 @@ portal/
 │   │   ├── remove_quote_follow_up_day_14.py
 │   │   ├── remove_referral_base_url.py
 │   │   ├── replace_guessable_offer_slugs.py
+│   │   ├── retire_weed_and_hedge_add_ons.py
 │   │   ├── rewrite_offer_questions_as_conversation.py
 │   │   ├── save_notification_defaults.py
 │   │   ├── seed_offer_catalogue.py
@@ -688,6 +702,7 @@ portal/
 │   │   ├── set_customer_defaults.py
 │   │   ├── set_desk_brand_assets.py
 │   │   ├── set_no_billing_day_limit.py
+│   │   ├── set_package_contents_and_names.py
 │   │   ├── set_password_link_expiry.py
 │   │   ├── set_up_public_website.py
 │   │   ├── set_visit_change_defaults.py
@@ -755,6 +770,7 @@ portal/
 │   │   ├── offer_subscription.py
 │   │   ├── offers.py
 │   │   ├── once_off_order.py
+│   │   ├── package_update.py
 │   │   ├── password.py
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
@@ -860,10 +876,12 @@ portal/
 │   │   ├── test_offers.py
 │   │   ├── test_once_off_order.py
 │   │   ├── test_owner_review.py
+│   │   ├── test_package_update.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
 │   │   ├── test_payments.py
 │   │   ├── test_photo_sync.py
+│   │   ├── test_plan_pills.py
 │   │   ├── test_prepay_expiry.py
 │   │   ├── test_pricing_reader.py
 │   │   ├── test_profile.py
@@ -1036,7 +1054,8 @@ portal/
 │   │   ├── 056-visits-never-deleted.md
 │   │   ├── 057-walk-through.md
 │   │   ├── 058-one-domain-website-and-blog.md
-│   │   └── 059-seo-and-licence.md
+│   │   ├── 059-seo-and-licence.md
+│   │   └── 060-plan-pills.md
 │   ├── 035-quote-link-page.md
 │   ├── 036-installable-portal-and-push.md
 │   ├── 037-one-charge-on-the-billing-day.md
