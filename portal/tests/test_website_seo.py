@@ -83,6 +83,22 @@ class TestPageHead(FrappeTestCase):
 		self.assertRegex(business["telephone"], r"^\+27\d{9}$")
 		self.assertNotIn("aggregateRating", business)
 
+	def test_the_business_data_has_a_price_range_and_a_two_letter_country(self):
+		address = {
+			"address_line1": "1 Test Road",
+			"city": "Heidelberg",
+			"state": "Gauteng",
+			"pincode": "1441",
+			"country": "South Africa",
+		}
+		data = seo.get_business(
+			{"phone": "082 925 4447", "email": "hello@example.test", "address": address}, []
+		)
+		self.assertEqual(data["priceRange"], "$$")
+		self.assertEqual(data["address"]["addressCountry"], "ZA")
+		blank = seo.get_postal_address({**address, "country": None})
+		self.assertIsNone(blank["addressCountry"])
+
 	def test_the_rating_in_the_data_is_the_google_rating(self):
 		with patch("portal.website.seo.google_rating.get_rating", return_value={"rating": 4.9, "count": 25}):
 			_status, html = render("")

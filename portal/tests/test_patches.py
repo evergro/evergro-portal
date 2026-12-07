@@ -95,3 +95,40 @@ class TestCopyContactProfileToUser(FrappeTestCase):
 			),
 			1,
 		)
+
+
+class TestMakeCustomDescriptionOptional(FrappeTestCase):
+	def test_a_mandatory_description_becomes_optional_and_a_second_run_changes_nothing(self):
+		from portal.patches.make_custom_description_optional import execute as make_optional
+
+		made = []
+		for doctype in ("Quotation", "Sales Invoice", "Subscription"):
+			if not frappe.db.exists("Custom Field", {"dt": doctype, "fieldname": "custom_description"}):
+				frappe.get_doc(
+					{
+						"doctype": "Custom Field",
+						"dt": doctype,
+						"fieldname": "custom_description",
+						"label": "Description",
+						"fieldtype": "Small Text",
+						"reqd": 1,
+					}
+				).insert(ignore_permissions=True)
+				made.append(doctype)
+			else:
+				frappe.db.set_value(
+					"Custom Field", {"dt": doctype, "fieldname": "custom_description"}, "reqd", 1
+				)
+		make_optional()
+		make_optional()
+		for doctype in ("Quotation", "Sales Invoice", "Subscription"):
+			self.assertEqual(
+				frappe.db.get_value(
+					"Custom Field", {"dt": doctype, "fieldname": "custom_description"}, "reqd"
+				),
+				0,
+			)
+		for doctype in made:
+			frappe.delete_doc(
+				"Custom Field", f"{doctype}-custom_description", force=True, ignore_permissions=True
+			)

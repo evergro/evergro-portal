@@ -17,6 +17,8 @@ from portal.website.indexing import is_indexable
 BUSINESS_NAME = titles.BUSINESS_NAME
 DEFAULT_IMAGE = "/assets/portal/images/site/lawn-mowing.webp"
 LOGO = "/assets/portal/images/Logo%20Landscape%20Black.png"
+# Google asks for a price bracket on a LocalBusiness. Our prices depend on the size of each lawn, so a bracket, not a rand range
+PRICE_RANGE = "$$"
 FEED = "/rss.xml"
 
 
@@ -113,6 +115,7 @@ def get_business(contact: dict, social_links: list[str]) -> dict:
 		"telephone": get_international_phone(contact.get("phone")),
 		"email": contact.get("email"),
 		"address": get_postal_address(address),
+		"priceRange": PRICE_RANGE,
 		"areaServed": address
 		and address.get("state")
 		and {"@type": "AdministrativeArea", "name": address["state"]},
@@ -130,8 +133,14 @@ def get_postal_address(address: dict | None) -> dict | None:
 		"addressLocality": address["city"],
 		"addressRegion": address["state"],
 		"postalCode": address["pincode"],
-		"addressCountry": address["country"],
+		"addressCountry": get_country_code(address["country"]),
 	}
+
+
+def get_country_code(country: str | None) -> str | None:
+	"""Google wants the two letter ISO code ("ZA"), not the name ERPNext keeps on the address."""
+	code = frappe.db.get_value("Country", country, "code") if country else None
+	return code.upper() if code else None
 
 
 def get_rating_data() -> dict | None:

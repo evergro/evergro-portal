@@ -653,6 +653,7 @@ portal/
 │   │   ├── fill_portal_settings_defaults.py
 │   │   ├── fix_offer_terms_billing_day.py
 │   │   ├── import_wordpress_blog.py
+│   │   ├── make_custom_description_optional.py
 │   │   ├── make_quotation_approval_workflow.py
 │   │   ├── make_vapid_keys.py
 │   │   ├── make_waitlist_lead_status.py
