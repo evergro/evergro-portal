@@ -45,7 +45,8 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
     <template v-else>
     <header class="safe-top relative z-30 shrink-0">
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:h-20 md:px-8">
-        <router-link to="/" aria-label="Evergro home"><BrandLogo on="dark" /></router-link>
+        <!-- A plain link, not router-link: the app's "/" redirects to /portal, and the way out of an offer is the public landing page -->
+        <a href="/" aria-label="Evergro home" data-testid="offer-logo"><BrandLogo on="dark" /></a>
         <SupportMenu dark />
       </div>
     </header>

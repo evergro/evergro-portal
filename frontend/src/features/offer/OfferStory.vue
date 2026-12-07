@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import AppIcon from "@/components/AppIcon.vue";
+import BrandLogo from "@/components/BrandLogo.vue";
 import { formatEndsOn } from "@/data/useOffer";
 import GoogleRatingLine from "@/features/promo/components/GoogleRatingLine.vue";
 import SupportMenu from "@/features/promo/components/SupportMenu.vue";
@@ -22,8 +23,9 @@ const footer = computed(() => getStoryFooter(props.offer.rewardLabel, props.offe
     <div class="absolute inset-0 bg-gradient-to-b from-black/45 via-primary/55 via-45% to-primary to-80%" aria-hidden="true" />
 
     <header class="safe-top relative z-10 px-4 pt-2">
-      <!-- As in the mockup: no logo on the photo, the campaign pill names the offer -->
-      <div class="flex items-center justify-end gap-2">
+      <!-- The logo is the way out of the offer to the public landing page (a plain link: the app's "/" redirects to /portal) -->
+      <div class="flex items-center justify-between gap-2">
+        <a href="/" aria-label="Evergro home" class="shrink-0" data-testid="offer-logo"><BrandLogo on="dark" icon-only /></a>
         <div class="flex items-center gap-2">
           <SupportMenu dark />
           <router-link :to="next" class="grid min-h-11 place-items-center rounded-full bg-black/30 px-4 text-sm font-extrabold backdrop-blur-sm" data-testid="offer-skip">Skip</router-link>

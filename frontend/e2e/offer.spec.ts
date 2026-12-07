@@ -50,6 +50,21 @@ test('a hero image is shown clean, and the landing page never shows the packages
   await expect(page.getByText('Essential', { exact: true })).toHaveCount(0)
 })
 
+// The way out of an offer is the Evergro logo, to the public landing page, on a phone and on a laptop (hotfix 2026-12-07).
+// The app's own "/" redirects to /portal, so the logo must be a plain link and show on the phone's story page too.
+for (const [device, size] of [['phone', { width: 390, height: 844 }], ['laptop', { width: 1280, height: 800 }]] as const) {
+  test(`the logo on the offer leaves for the landing page, not the portal, on a ${device}`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await page.goto('/offer/e2e-offer')
+    const logo = page.getByTestId('offer-logo')
+    await expect(logo).toBeVisible()
+    await expect(logo).toHaveAttribute('href', '/')
+    await logo.click()
+    await page.waitForURL((url) => url.pathname === '/')
+    await expect(page).not.toHaveURL(/\/portal|\/login/)
+  })
+}
+
 test('the header has the Support menu with call and WhatsApp', async ({ page }) => {
   await page.goto('/offer/e2e-offer')
   await page.getByTestId('promo-support').click()
