@@ -82,6 +82,12 @@ class TestSubscriptionInvoiceDueDate(FrappeTestCase):
 		invoice = self.make_invoice(days_until_due=3)
 		self.assertEqual(invoice.due_date, frappe.utils.add_days(invoice.posting_date, 3))
 
+	def test_billing_day_beyond_the_customer_payment_terms_still_saves(self):
+		frappe.db.set_value("Customer", self.customer, "payment_terms", "Due on Receipt")
+		invoice = self.make_invoice(billing_day=28)
+		self.assertEqual(invoice.due_date, next_billing_date(invoice.posting_date, 28))
+		self.assertTrue(invoice.ignore_default_payment_terms_template)
+
 	def test_saving_again_does_not_move_the_due_date(self):
 		invoice = self.make_invoice(billing_day=25)
 		frappe.db.set_value("Customer", self.customer, "custom_billing_day", 10)
