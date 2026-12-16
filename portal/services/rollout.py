@@ -1,6 +1,7 @@
 import frappe
 from frappe import _
 from frappe.utils import get_url, nowdate, validate_email_address
+from frappe_paystack.utils.recorded_email import send_recorded_email
 
 NO_EMAIL = "No email"
 READY = "Ready to invite"
@@ -180,7 +181,7 @@ def invite_ready_customer(customer: str, email: str) -> str:
 	add_portal_user_row(customer, user)
 	if is_already_invited or has_logged_in:
 		return OUTCOME_LINKED
-	send_invite(user)
+	send_invite(user, customer)
 	return OUTCOME_INVITED
 
 
@@ -215,22 +216,33 @@ def add_portal_user_row(customer: str, user) -> None:
 def send_invite_again(customer: str) -> str:
 	users = frappe.get_all("Portal User", {"parenttype": "Customer", "parent": customer}, pluck="user")
 	for name in users:
-		send_invite(frappe.get_doc("User", name))
+		send_invite(frappe.get_doc("User", name), customer)
 	return OUTCOME_SENT_AGAIN
 
 
-def send_invite(user) -> None:
-	"""Frappe's own welcome mail with a new set-password link, in Evergro's words, queued."""
+def send_invite(user, customer: str) -> None:
+	"""Evergro's invite words with a new set-password link, sent as a Communication on the Customer.
+
+	The Communication keeps the invite without the link, because anyone who can read the Customer could use it
+	to log in as the customer. The Email Queue row is redacted once the mail is sent."""
 	# Saving gives a login made before the redirect rule its portal redirect (portal.routing.set_portal_redirect)
 	user.save(ignore_permissions=True)
-	user.send_login_mail(
-		_("Your Evergro Landscapers portal"),
-		"new_user",
-		{
-			"link": user._reset_password(),
-			"card_url": get_url(CARD_PATH, allow_header_override=False),
-			"site_url": get_url(allow_header_override=False),
-		},
-		now=False,
-		custom_template=INVITE_TEMPLATE,
+	link = user._reset_password()
+	site_url = get_url(allow_header_override=False)
+	template = frappe.get_doc("Email Template", INVITE_TEMPLATE)
+	values = {
+		"first_name": user.first_name or user.last_name or "user",
+		"link": link,
+		"card_url": get_url(CARD_PATH, allow_header_override=False),
+		"site_url": site_url,
+	}
+	message = template.get_formatted_response(values)
+	communication = send_recorded_email(
+		recipients=[user.email],
+		subject=template.get_formatted_subject(values),
+		message=message,
+		reference_doctype="Customer",
+		reference_name=customer,
 	)
+	frappe.db.set_value("Communication", communication, "content", message.replace(link, site_url))
+	frappe.db.set_value("Email Queue", {"communication": communication}, "redact_message_after_send", 1)

@@ -48,6 +48,21 @@ class TestRolloutInvite(FrappeTestCase):
 		self.assertIn("update-password?key=", message)
 		self.assertIn(rollout.CARD_PATH, message)
 
+	def test_the_invite_is_a_communication_without_the_set_password_link(self):
+		email = "invite-comm@example.com"
+		customer = make_customer("Invite Comm", email)
+		invite_customers([customer])
+		queued = frappe.get_last_doc("Email Queue", {"reference_name": customer})
+		communication = frappe.get_doc("Communication", queued.communication)
+		self.assertEqual(
+			(communication.reference_doctype, communication.reference_name), ("Customer", customer)
+		)
+		self.assertEqual(communication.sent_or_received, "Sent")
+		self.assertIn("update-password?key=", queued.message)
+		self.assertNotIn("update-password", communication.content)
+		self.assertIn("Set my password", communication.content)
+		self.assertEqual(queued.redact_message_after_send, 1)
+
 	def test_a_second_call_changes_and_queues_nothing(self):
 		email = "invite-twice@example.com"
 		customer = make_customer("Invite Twice", email)
