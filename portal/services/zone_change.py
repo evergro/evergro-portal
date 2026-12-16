@@ -5,6 +5,7 @@ Visits up to the notice date stay as they are. Nothing is deleted."""
 import frappe
 from frappe import _
 from frappe.utils import add_days, cint, flt, format_date, getdate
+from frappe_paystack.utils.recorded_email import send_recorded_email
 
 from portal.services import notification_events, notifications, offer_subscription, properties
 from portal.services.route_zones import get_first_zone_day
@@ -125,13 +126,12 @@ def send_notice(customer: str, address, old_day: str, new_day: str, start_date) 
 		"new_weekday": new_day,
 		"start_date": format_date(start_date, "d MMMM yyyy"),
 	}
-	frappe.sendmail(
+	send_recorded_email(
 		recipients=[recipient],
 		subject=template.get_formatted_subject(values),
 		message=template.get_formatted_response(values),
 		reference_doctype="Address",
 		reference_name=address.name,
-		now=False,
 	)
 
 

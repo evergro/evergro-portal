@@ -80,7 +80,16 @@ class TestZoneChange(FrappeTestCase):
 		# The week of the last kept Tuesday gets no Thursday as well
 		self.assertLessEqual(min(moved), add_days(get_first_zone_day("Thursday", add_days(notice, 1)), 7))
 		self.assertEqual(self.emails(), 1)
-		message = frappe.get_last_doc("Email Queue", {"reference_name": self.address}).message
+		queued = frappe.get_last_doc("Email Queue", {"reference_name": self.address})
+		message = queued.message
+		communication = frappe.get_all(
+			"Communication",
+			{"reference_doctype": "Address", "reference_name": self.address, "sent_or_received": "Sent"},
+			pluck="name",
+			order_by="creation desc",
+		)
+		self.assertEqual(len(communication), 1)
+		self.assertEqual(queued.communication, communication[0])
 		self.assertIn("Thursdays instead of Tuesdays", message)
 		self.assertIn(format_date(min(moved), "d MMMM yyyy"), message)
 
