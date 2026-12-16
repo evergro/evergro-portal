@@ -54,8 +54,21 @@ class TestSubscriptionInvoiceDueDate(FrappeTestCase):
 		# The invoice period is in the future, which ERPNext's pro rata turns into a negative total
 		frappe.db.set_single_value("Subscription Settings", "prorate", 0)
 		self.customer = make_customer_with_login("billing-day@example.com", "Billing Day")
+		self.clear_payment_terms()
 		make_service_item("Test Billing Day Lawn")
 		self.plan = make_plan("Test Billing Day Lawn R800", "Test Billing Day Lawn", monthly_cost=800)
+
+	def clear_payment_terms(self):
+		"""Payment terms on the customer, its group or the company cap the due date, and these tests set their own."""
+		customer_group = frappe.db.get_value("Customer", self.customer, "customer_group")
+		company = frappe.defaults.get_global_default("company")
+		for doctype, name in (
+			("Customer", self.customer),
+			("Customer Group", customer_group),
+			("Company", company),
+		):
+			frappe.db.set_value(doctype, name, "payment_terms", None)
+			frappe.clear_document_cache(doctype, name)
 
 	def make_invoice(self, days_until_due: int = 0, billing_day: int | None = None):
 		frappe.db.set_value("Customer", self.customer, "custom_billing_day", billing_day)
@@ -84,6 +97,7 @@ class TestSubscriptionInvoiceDueDate(FrappeTestCase):
 
 	def test_billing_day_beyond_the_customer_payment_terms_still_saves(self):
 		frappe.db.set_value("Customer", self.customer, "payment_terms", "Due on Receipt")
+		frappe.clear_document_cache("Customer", self.customer)
 		invoice = self.make_invoice(billing_day=28)
 		self.assertEqual(invoice.due_date, next_billing_date(invoice.posting_date, 28))
 		self.assertTrue(invoice.ignore_default_payment_terms_template)
