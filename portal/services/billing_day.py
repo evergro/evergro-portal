@@ -42,6 +42,9 @@ def apply_billing_day(invoice, method=None) -> None:
 		return
 	due_date = next_billing_date(invoice.posting_date, day)
 	invoice.due_date = due_date
+	# ERPNext 15 refuses a due date past the customer's terms ("Due on Receipt" means the posting date).
+	# The template is filled in again after this hook, so the check is switched off instead
+	invoice.ignore_default_payment_terms_template = 1
 	invoice.set("payment_schedule", [])
 	invoice.append("payment_schedule", {"due_date": due_date, "invoice_portion": 100})
 
