@@ -156,8 +156,14 @@ def get_rating_data() -> dict | None:
 	}
 
 
+def get_request_path() -> str:
+	"""The path asked for. A background job, such as an emailed invoice's PDF, has no request: it is the home page."""
+	request = getattr(frappe.local, "request", None)
+	return request.path if request else "/"
+
+
 def get_breadcrumbs(context, title: str) -> dict | None:
-	if frappe.local.request.path.strip("/") == "":
+	if get_request_path().strip("/") == "":
 		return None
 	crumbs = [("Home", get_url("/"))]
 	if context.get("doctype") == "Blog Post":
@@ -166,7 +172,7 @@ def get_breadcrumbs(context, title: str) -> dict | None:
 			("Blog", get_url("/blog")),
 			(category.get("title"), get_url("/" + category.get("route", ""))),
 		]
-	elif frappe.local.request.path.strip("/").startswith("blog/"):
+	elif get_request_path().strip("/").startswith("blog/"):
 		crumbs.append(("Blog", get_url("/blog")))
 	crumbs.append((context.get("title") or title, get_canonical_url(context)))
 	return {
@@ -199,7 +205,7 @@ def get_article(context, description: str) -> dict:
 
 def get_head(context, contact: dict, social_links: list[str]) -> str:
 	"""Everything for the page's <head> after the title: description, robots, canonical, cards, feed and data."""
-	path = frappe.local.request.path if getattr(frappe.local, "request", None) else "/"
+	path = get_request_path()
 	title, description, url = get_title(context), get_description(context), get_canonical_url(context)
 	tags = [f'<meta name="description" content="{escape_html(description)}">']
 	if context.get("is_error_page"):

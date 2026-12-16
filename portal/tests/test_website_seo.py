@@ -83,6 +83,12 @@ class TestPageHead(FrappeTestCase):
 		self.assertRegex(business["telephone"], r"^\+27\d{9}$")
 		self.assertNotIn("aggregateRating", business)
 
+	def test_the_head_is_built_in_a_job_with_no_web_request(self):
+		# An emailed invoice's PDF is rendered by the scheduler or the queue, which have no request (found 2026-12-16)
+		with patch.object(frappe.local, "request", None, create=True):
+			self.assertIsNone(seo.get_breadcrumbs({}, "Invoice"))
+			self.assertIn("<meta", seo.get_head({}, {}, []))
+
 	def test_the_business_data_has_a_price_range_and_a_two_letter_country(self):
 		address = {
 			"address_line1": "1 Test Road",
