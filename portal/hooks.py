@@ -26,7 +26,8 @@ app_license = "Proprietary"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/portal/css/portal.css"
-# app_include_js = "/assets/portal/js/portal.js"
+# WordPress leftovers in the browser fill localStorage, which breaks the desk list statuses
+app_include_js = "/assets/portal/js/clear_wordpress_storage.js"
 
 # include js, css files in header of web template
 # The landing page's own styles on every Frappe-rendered public page, so the blog and Web Pages match it (spec 058)
