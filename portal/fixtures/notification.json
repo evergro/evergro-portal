@@ -194,11 +194,11 @@
   "enabled": 0,
   "channel": "Email",
   "document_type": "CRM Lead",
-  "event": "New",
-  "condition": "doc.source == \"Website contact form\" and doc.email",
-  "subject": "We got your message",
+  "event": "Method",
+  "condition": "doc.email",
+  "subject": "We have your request",
   "message_type": "HTML",
-  "message": "{% set first = doc.first_name or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>Thank you for getting in touch. We have your details and a person from our team will look at them.</p>\n<p>If it cannot wait, call us on {{ get_support_phone() }}.</p>\n{{ get_button(\"See our services\", get_portal_link(\"/services\")) }}\n<p>The Evergro team</p>",
+  "message": "{% set first = doc.first_name or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>Thank you for getting in touch. We have your request. There is nothing you need to do now.</p>\n<p>If it cannot wait, call us on {{ get_support_phone() }}.</p>\n{{ get_button(\"See our services\", get_portal_link(\"/services\")) }}\n<p>The Evergro team</p>",
   "attach_print": 0,
   "recipients": [
    {
@@ -207,7 +207,8 @@
   ],
   "is_standard": 0,
   "modified": "2026-12-17 14:00:00.000000",
-  "docstatus": 0
+  "docstatus": 0,
+  "method": "portal_enquiry_received"
  },
  {
   "doctype": "Notification",
@@ -215,12 +216,11 @@
   "enabled": 0,
   "channel": "Email",
   "document_type": "CRM Lead",
-  "event": "Value Change",
-  "value_changed": "status",
-  "condition": "doc.status == \"Waitlist\" and doc.email",
+  "event": "Method",
+  "condition": "doc.email",
   "subject": "You are on our waitlist",
   "message_type": "HTML",
-  "message": "{% set first = doc.first_name or \"there\" %}\n{% set progress = get_neighbour_progress(doc.name) %}\n<p>Hi {{ first }},</p>\n<p>We do not cut lawns in your area yet, so you are on our waitlist.</p>\n<p>We open a new area when {{ progress.needed }} neighbours join. So far {{ progress.count }} of {{ progress.needed }} have.</p>\n<p>Every friend who joins gets their first cut free, and you get 10% off your lawn visits for each of them.</p>\n{{ get_button(\"Share Evergro with a neighbour\", get_portal_link(\"/\")) }}\n<p>The Evergro team</p>",
+  "message": "{% set first = doc.first_name or \"there\" %}\n{% set progress = get_neighbour_progress(doc.name) %}\n<p>Hi {{ first }},</p>\n<p>We do not cut lawns in {{ progress.suburb or \"your area\" }} yet, so you are on our waitlist.</p>\n<p>We open a new area when {{ progress.needed }} neighbours join. So far {{ progress.count }} of {{ progress.needed }} have.</p>\n<p>Know a neighbour? Every friend who joins through your link gets their first cut free, and it helps us open your area sooner.</p>\n{{ get_button(\"Share Evergro with a neighbour\", get_referral_offer_link()) }}\n<p>The Evergro team</p>",
   "attach_print": 0,
   "recipients": [
    {
@@ -229,7 +229,8 @@
   ],
   "is_standard": 0,
   "modified": "2026-12-17 14:00:00.000000",
-  "docstatus": 0
+  "docstatus": 0,
+  "method": "portal_waitlist_joined"
  },
  {
   "doctype": "Notification",

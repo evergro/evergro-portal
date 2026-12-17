@@ -6,7 +6,8 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from portal import hooks
-from portal.services import welcome_email
+from portal.services import contact_form, lead_messages, welcome_email
+from portal.tests.test_offer_waitlist import WaitlistCase
 from portal.tests.utils import make_customer_with_login
 
 WELCOME_SUBJECT = "Welcome to Evergro"
@@ -73,3 +74,92 @@ class TestWelcome(FrappeTestCase):
 		self.assertIn(
 			"portal.services.welcome_email.welcome_after_payment", events["Payment Entry"]["on_submit"]
 		)
+
+
+def switch(name: str, enabled: int) -> None:
+	frappe.db.set_value("Notification", name, "enabled", enabled)
+	frappe.cache.delete_key("notifications")
+
+
+def get_emails(lead: str, subject: str) -> list[str]:
+	return frappe.get_all(
+		"Communication",
+		filters={"reference_doctype": "CRM Lead", "reference_name": lead, "subject": subject},
+		pluck="content",
+	)
+
+
+class TestEnquiryReceived(WaitlistCase):
+	def setUp(self):
+		super().setUp()
+		switch("Enquiry Received", 1)
+		frappe.set_user("Administrator")
+
+	def tearDown(self):
+		switch("Enquiry Received", 0)
+		super().tearDown()
+
+	def test_the_contact_form_gets_one_thank_you_by_email_and_whatsapp(self):
+		details = {
+			"name": "Thandi Enquiry",
+			"phone": "0821234567",
+			"email": "thandi-enquiry@example.com",
+			"message": "Do you cut in Linden?",
+			"consent": 1,
+		}
+		contact_form.submit_message(details)
+		lead = frappe.db.get_value("CRM Lead", {"email": details["email"]})
+		(content,) = get_emails(lead, "We have your request")
+		self.assertIn("Thandi", content)
+		self.assertEqual(len(get_whatsapp_comments("CRM Lead", lead)), 1)
+		frappe.delete_doc("CRM Lead", lead, ignore_permissions=True, force=True)
+
+	def test_a_lead_without_an_email_still_gets_the_whatsapp_and_no_error(self):
+		lead = frappe.get_doc(
+			{"doctype": "CRM Lead", "first_name": "No", "last_name": "Email", "mobile_no": "0821234568"}
+		).insert(ignore_permissions=True)
+		lead_messages.send_enquiry_received(lead.name)
+		self.assertEqual(len(get_whatsapp_comments("CRM Lead", lead.name)), 1)
+		frappe.delete_doc("CRM Lead", lead.name, ignore_permissions=True, force=True)
+
+
+class TestWaitlistJoined(WaitlistCase):
+	def setUp(self):
+		super().setUp()
+		switch("Waitlist Joined", 1)
+		switch("Enquiry Received", 1)
+		frappe.db.set_single_value("Evergro Portal Settings", "waitlist_demand_threshold", 8)
+
+	def tearDown(self):
+		switch("Waitlist Joined", 0)
+		switch("Enquiry Received", 0)
+		super().tearDown()
+
+	def test_joining_sends_the_count_the_referral_link_and_the_whatsapp_once(self):
+		self.submit()
+		lead = self.get_lead().name
+		(content,) = get_emails(lead, "You are on our waitlist")
+		self.assertIn("1 of 8", content)
+		self.assertIn("Rosebank", content)
+		self.assertIn("/offer/", content)
+		self.assertEqual(len(get_whatsapp_comments("CRM Lead", lead)), 1)
+		self.assertEqual(get_emails(lead, "We have your request"), [])
+
+	def test_asking_again_sends_nothing_more(self):
+		self.submit()
+		self.clear_rate_limit()
+		self.submit()
+		lead = self.get_lead().name
+		self.assertEqual(len(get_emails(lead, "You are on our waitlist")), 1)
+		self.assertEqual(len(get_whatsapp_comments("CRM Lead", lead)), 1)
+
+	def test_the_count_and_the_target_follow_the_settings(self):
+		frappe.db.set_single_value("Evergro Portal Settings", "waitlist_demand_threshold", 5)
+		self.submit()
+		(content,) = get_emails(self.get_lead().name, "You are on our waitlist")
+		self.assertIn("1 of 5", content)
+
+	def test_a_failing_send_never_undoes_the_request(self):
+		with patch.object(lead_messages.waitlist, "get_neighbour_progress", side_effect=RuntimeError("x")):
+			self.assertEqual(self.submit()["outcome"], "waitlist")
+		self.assertTrue(frappe.db.exists("CRM Lead", {"email": self.get_lead().email}))

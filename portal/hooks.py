@@ -92,6 +92,7 @@ jinja = {
 		"portal.services.message_blocks.get_portal_link",
 		"portal.services.message_blocks.get_support_phone",
 		"portal.services.message_blocks.get_referral_link",
+		"portal.services.message_blocks.get_referral_offer_link",
 		"portal.services.waitlist.get_neighbour_progress",
 	]
 }

@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, escape_html, now_datetime, validate_email_address
 
-from portal.services import referral_signup
+from portal.services import lead_messages, referral_signup
 
 LEAD_SOURCE = "Website contact form"
 MAX_MESSAGE_LENGTH = 2000
@@ -28,6 +28,7 @@ def submit_message(details: dict) -> dict:
 	friend = get_valid_message(details)
 	lead = referral_signup.find_lead(friend) or referral_signup.make_lead(friend, LEAD_SOURCE)
 	referral_signup.add_note(lead, _("Website message"), get_note(friend["message"]))
+	lead_messages.send_enquiry_received(lead)
 	return {"ok": True}
 
 

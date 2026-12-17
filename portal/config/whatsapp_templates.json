@@ -25,7 +25,7 @@
 			"kinds": [],
 			"security_tier": "none",
 			"is_security": false,
-			"body": "Hi {{1}}, we do not cut lawns in {{2}} yet, so you are on our waitlist. We open an area when {{3}} neighbours join, and {{4}} have so far. Share your link and get 10% off your lawn visits for every friend who joins: {{5}} Thank you for waiting.",
+			"body": "Hi {{1}}, we do not cut lawns in {{2}} yet, so you are on our waitlist. We open an area when {{3}} neighbours join, and {{4}} have so far. Know a neighbour? Their first cut is free when they join through this link: {{5}} Thank you for waiting.",
 			"variables": [
 				{
 					"name": "first_name",

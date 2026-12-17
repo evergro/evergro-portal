@@ -58,3 +58,10 @@ def get_referral_link(customer: str) -> str:
 	from portal.services import referrals
 
 	return f"{get_url(allow_header_override=False)}/refer/{referrals.get_or_create_code(customer)}"
+
+
+def get_referral_offer_link() -> str:
+	"""The running referral offer, for a person who has no code of their own yet (a lead on the waitlist)."""
+	from portal.services import referral_signup
+
+	return get_url(referral_signup.get_referral_redirect(""), allow_header_override=False)

@@ -137,7 +137,9 @@ def add_todo(zone, leads: list[str], agent: str) -> None:
 
 
 def get_neighbour_progress(lead: str) -> dict:
-	"""How many waiting households share the lead's suburb, and the number that opens an area (a setting)."""
+	"""How many waiting households share the lead's suburb, and the number that opens an area (a setting).
+
+	Every waitlisted lead consented when it joined, because the request is refused without the tick."""
 	needed = cint(frappe.db.get_single_value(SETTINGS, "waitlist_demand_threshold"))
 	row = next((row for row in get_area_rows() if lead in row["lead_names"]), None)
-	return {"count": row["leads"] if row else 1, "needed": needed}
+	return {"count": row["leads"] if row else 1, "needed": needed, "suburb": row["suburb"] if row else ""}

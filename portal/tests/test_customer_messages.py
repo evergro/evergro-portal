@@ -168,12 +168,13 @@ class TestMessagesRender(FrappeTestCase):
 				"first_visit": "Your first visit is on Monday 4 January",
 				"referral_link": "https://example.com/refer/SAM123",
 				"referral_percent": 10,
+				"billing_day": "15th",
 				"security_line": message_blocks.get_security_line("standard"),
 			}
 		)
 		for text in (
 			"first visit",
-			"billed monthly in advance",
+			"monthly in advance, on the 15th",
 			"Cancel any time",
 			"10%",
 			"/refer/SAM123",
@@ -340,8 +341,8 @@ class TestMethodAndValueTriggers(FrappeTestCase):
 		(content,) = self.get_sent("User", email, "Your Evergro password was changed")
 		self.assertIn("Wasn't you?", content)
 
-	def test_a_lead_set_to_waitlist_gets_the_waitlist_email_once(self):
-		from portal.services import offer_property
+	def test_a_joined_lead_gets_the_waitlist_email_from_its_method(self):
+		from portal.services import lead_messages, offer_property
 
 		offer_property.make_waitlist_status()
 		lead = frappe.get_doc(
@@ -353,8 +354,9 @@ class TestMethodAndValueTriggers(FrappeTestCase):
 			}
 		).insert(ignore_permissions=True)
 		switch("Waitlist Joined", 1)
-		offer_property.set_waitlist_status(lead.name)
-		offer_property.set_waitlist_status(lead.name)
+		self.assertTrue(offer_property.set_waitlist_status(lead.name))
+		self.assertFalse(offer_property.set_waitlist_status(lead.name))
+		lead_messages.send_waitlist_joined(lead.name)
 		self.assertEqual(len(self.get_sent("CRM Lead", lead.name, "You are on our waitlist")), 1)
 		frappe.delete_doc("CRM Lead", lead.name, ignore_permissions=True, force=True)
 

@@ -9,6 +9,7 @@ from frappe.utils import cint, escape_html, flt, getdate, now_datetime
 from portal.services import (
 	area_rates,
 	lawn_shapes,
+	lead_messages,
 	offer_flow,
 	offer_pricing,
 	offer_property,
@@ -254,8 +255,7 @@ def submit_request(slug: str, details: dict, selection: dict) -> dict:
 	)
 	quote = get_waitlist_quote(slug, selection) if is_waitlist else get_selection_quote(slug, selection)
 	lead = referral_signup.find_lead(friend) or referral_signup.make_lead(friend, LEAD_SOURCE)
-	if is_waitlist:
-		offer_property.set_waitlist_status(lead)
+	has_joined = offer_property.set_waitlist_status(lead) if is_waitlist else False
 	referral_signup.add_lead_referral(selection.get("ref"), slug, lead, friend)
 	offer_property.save_property(lead, friend, selection)
 	if not is_waitlist:
@@ -265,7 +265,11 @@ def submit_request(slug: str, details: dict, selection: dict) -> dict:
 		lead, _("Offer: {0}").format(slug), get_note(slug, friend, selection, quote, birthday)
 	)
 	if is_waitlist:
+		# After the property is saved, so the neighbour count in the message includes this lead
+		if has_joined:
+			lead_messages.send_waitlist_joined(lead)
 		return {"outcome": "waitlist", "suburb": friend["suburb"]}
+	lead_messages.send_enquiry_received(lead)
 	return {"outcome": quote["outcome"]}
 
 
