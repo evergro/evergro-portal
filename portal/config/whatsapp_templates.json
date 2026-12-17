@@ -1,0 +1,716 @@
+{
+	"templates": [
+		{
+			"name": "enquiry_received",
+			"category": "Utility",
+			"setting": null,
+			"kinds": [],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, thanks for your lawn quote request. We will message you as soon as we know whether we cut lawns in your area. There is nothing to do now.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "waitlist_joined",
+			"category": "Utility",
+			"setting": null,
+			"kinds": [],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, we do not cut lawns in {{2}} yet, so you are on our waitlist. We open an area when {{3}} neighbours join, and {{4}} have so far. Share your link and get 10% off your lawn visits for every friend who joins: {{5}} Thank you for waiting.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "suburb",
+					"sample": "Linden"
+				},
+				{
+					"name": "threshold",
+					"sample": "8"
+				},
+				{
+					"name": "count",
+					"sample": "5"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": "Sent to a waitlisted lead who gave consent when joining; the caller checks that consent. Meta may read the referral line as marketing."
+		},
+		{
+			"name": "area_opened",
+			"category": "Marketing",
+			"setting": "promotions",
+			"kinds": [],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Good news {{1}}, we now cut lawns in {{2}}. Your details are saved, so you can see your price, add a card and start in two minutes: {{3}} Reply STOP to stop these messages.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "suburb",
+					"sample": "Linden"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": "Marketing: needs the explicit tick (promotions switch, or the lead's marketing consent when sent to a lead)."
+		},
+		{
+			"name": "welcome",
+			"category": "Utility",
+			"setting": "invoices",
+			"kinds": [
+				"Plan Started"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Welcome to Evergro, {{1}}. Your first visit is {{2}}. We will message you the day before and when we are on our way. You pay monthly in advance on the {{3}}, and you can pause or cancel in the portal any time. Log in here: {{4}} We are glad to have you.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "date",
+					"sample": "Tuesday 5 May"
+				},
+				{
+					"name": "billing_day",
+					"sample": "1st"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": {
+				"text": "Open your portal",
+				"url": "{portal_url}"
+			},
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "referral_nudge",
+			"category": "Marketing",
+			"setting": "promotions",
+			"kinds": [],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, enjoying your lawn? Share your link with a neighbour. You get 10% off your lawn visits for every friend who joins, and their first cut is free: {{2}} Reply STOP to stop these messages.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": "Marketing: sent only to customers who ticked the promotions switch."
+		},
+		{
+			"name": "referral_reward",
+			"category": "Utility",
+			"setting": "referrals",
+			"kinds": [
+				"Referral Reward"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, your friend {{2}} joined Evergro, so you now get {{3}} off your lawn visits. Thank you for spreading the word.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "friend_name",
+					"sample": "Sipho"
+				},
+				{
+					"name": "discount",
+					"sample": "10%"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "quote_sent",
+			"category": "Utility",
+			"setting": "invoices",
+			"kinds": [
+				"Quote Sent"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, your quote {{2}} is ready. See the price and accept it here: {{3}} Questions? Just reply to this message.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "quote",
+					"sample": "QTN-0042"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "quote_accepted",
+			"category": "Utility",
+			"setting": "invoices",
+			"kinds": [],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Thanks {{1}}, quote {{2}} is accepted. We will message you your first visit date within {{3}} working days. Nothing else to do.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "quote",
+					"sample": "QTN-0042"
+				},
+				{
+					"name": "days",
+					"sample": "2"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "visit_tomorrow",
+			"category": "Utility",
+			"setting": "reminders",
+			"kinds": [
+				"Visit Tomorrow"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, our crew is coming to your lawn tomorrow, {{2}}, in the {{3}}. Please make sure the gate is open. To change the visit, open the portal: {{4}} See you then. 🌿",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "date",
+					"sample": "Tuesday 5 May"
+				},
+				{
+					"name": "time_window",
+					"sample": "morning"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "visit_on_our_way",
+			"category": "Utility",
+			"setting": "reminders",
+			"kinds": [],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, our crew is on the way and should arrive in about {{2}} minutes. See you soon.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "minutes",
+					"sample": "20"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "visit_done",
+			"category": "Utility",
+			"setting": "completed",
+			"kinds": [
+				"Visit Done"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, today's visit is done. See the photos of your lawn here: {{2}} Thank you for choosing Evergro.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "visit_skipped",
+			"category": "Utility",
+			"setting": "reminders",
+			"kinds": [
+				"Visit Skipped"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, we could not do your visit on {{2}}. Your new visit is {{3}}. You do not need to do anything. Sorry for the trouble.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "old_date",
+					"sample": "Monday 4 May"
+				},
+				{
+					"name": "new_date",
+					"sample": "Wednesday 6 May"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "visit_rain_delay",
+			"category": "Utility",
+			"setting": "reminders",
+			"kinds": [],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, rain stopped us on {{2}}, so your visit has moved to {{3}}. You do not need to do anything. Thank you for your patience.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "old_date",
+					"sample": "Monday 4 May"
+				},
+				{
+					"name": "new_date",
+					"sample": "Wednesday 6 May"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "visit_moved",
+			"category": "Utility",
+			"setting": "reminders",
+			"kinds": [
+				"Visit Moved",
+				"Visit Day Changed"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, your visit has moved from {{2}} to {{3}}. You can see it in your schedule here: {{4}} Thank you.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "old_date",
+					"sample": "Monday 4 May"
+				},
+				{
+					"name": "new_date",
+					"sample": "Wednesday 6 May"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "payment_link",
+			"category": "Utility",
+			"setting": "invoices",
+			"kinds": [
+				"Invoice Issued"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, invoice {{2}} for R{{3}} is ready. Pay securely here: {{4}} Thank you.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "invoice",
+					"sample": "SINV-0042"
+				},
+				{
+					"name": "amount",
+					"sample": "850"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "payment_received",
+			"category": "Utility",
+			"setting": "invoices",
+			"kinds": [
+				"Payment Received"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Thanks {{1}}, we received your payment of R{{2}} for invoice {{3}}. Nothing else to do. Your receipt is here: {{4}} Have a lovely week.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "amount",
+					"sample": "850"
+				},
+				{
+					"name": "invoice",
+					"sample": "SINV-0042"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": "New template: the approved card_on_file_payment_successful numbers its variables from {{2}} and cannot be filled reliably."
+		},
+		{
+			"name": "payment_failed",
+			"category": "Utility",
+			"setting": "invoices",
+			"kinds": [
+				"Payment Failed"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, your payment of R{{2}} for invoice {{3}} did not go through. Please pay or update your card here: {{4}} Thank you.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "amount",
+					"sample": "850"
+				},
+				{
+					"name": "invoice",
+					"sample": "SINV-0042"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "card_expiring",
+			"category": "Utility",
+			"setting": "invoices",
+			"kinds": [
+				"Card Expiring"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, your card ending {{2}} expires at the end of {{3}}. Please update it here so your payments keep working: {{4}} Thank you.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "card_last4",
+					"sample": "4242"
+				},
+				{
+					"name": "month",
+					"sample": "May"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "plan_changed",
+			"category": "Utility",
+			"setting": "invoices",
+			"kinds": [
+				"Plan Changed"
+			],
+			"security_tier": "standard",
+			"is_security": false,
+			"body": "Hi {{1}}, your plan is now {{2}}, from {{3}}. You can see it in your portal: {{4}} If this wasn't you, change your password or contact us straight away.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "plan",
+					"sample": "Weekly lawn care"
+				},
+				{
+					"name": "from_date",
+					"sample": "1 June"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "service_paused",
+			"category": "Utility",
+			"setting": "invoices",
+			"kinds": [
+				"Service Paused"
+			],
+			"security_tier": "standard",
+			"is_security": false,
+			"body": "Hi {{1}}, your service is paused until {{2}}. Your last visit is {{3}}. You can resume any time in the portal. If this wasn't you, change your password or contact us straight away.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "resume_date",
+					"sample": "1 September"
+				},
+				{
+					"name": "last_date",
+					"sample": "31 May"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "service_cancelled",
+			"category": "Utility",
+			"setting": "invoices",
+			"kinds": [],
+			"security_tier": "sensitive",
+			"is_security": true,
+			"body": "Hi {{1}}, your service is cancelled. Your last bill covers until {{2}}, and we keep cutting until then. Wasn't you? Reset your password now at {{3}} and call us on {{4}} so we can secure your account.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "last_date",
+					"sample": "31 May"
+				},
+				{
+					"name": "portal_url",
+					"sample": "https://erp.example.co.za/portal"
+				},
+				{
+					"name": "support_phone",
+					"sample": "082 000 0000"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "security_password_changed",
+			"category": "Utility",
+			"setting": null,
+			"kinds": [],
+			"security_tier": "sensitive",
+			"is_security": true,
+			"body": "Hi {{1}}, your Evergro password was changed. Wasn't you? Reset your password now at {{2}} and call us on {{3}} so we can secure your account.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "portal_url",
+					"sample": "https://erp.example.co.za/portal"
+				},
+				{
+					"name": "support_phone",
+					"sample": "082 000 0000"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "security_new_device",
+			"category": "Utility",
+			"setting": null,
+			"kinds": [],
+			"security_tier": "sensitive",
+			"is_security": true,
+			"body": "Hi {{1}}, someone logged in to your Evergro account from a new device. Wasn't you? Reset your password now at {{2}} and call us on {{3}} so we can secure your account.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "portal_url",
+					"sample": "https://erp.example.co.za/portal"
+				},
+				{
+					"name": "support_phone",
+					"sample": "082 000 0000"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "security_card_changed",
+			"category": "Utility",
+			"setting": null,
+			"kinds": [],
+			"security_tier": "sensitive",
+			"is_security": true,
+			"body": "Hi {{1}}, a card was {{2}} on your Evergro account. Wasn't you? Reset your password now at {{3}} and call us on {{4}} so we can secure your account.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "change",
+					"sample": "added"
+				},
+				{
+					"name": "portal_url",
+					"sample": "https://erp.example.co.za/portal"
+				},
+				{
+					"name": "support_phone",
+					"sample": "082 000 0000"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "security_contact_changed",
+			"category": "Utility",
+			"setting": null,
+			"kinds": [],
+			"security_tier": "sensitive",
+			"is_security": true,
+			"body": "Hi {{1}}, the {{2}} on your Evergro account was changed. Wasn't you? Reset your password now at {{3}} and call us on {{4}} so we can secure your account.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "detail",
+					"sample": "cell number"
+				},
+				{
+					"name": "portal_url",
+					"sample": "https://erp.example.co.za/portal"
+				},
+				{
+					"name": "support_phone",
+					"sample": "082 000 0000"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		}
+	]
+}

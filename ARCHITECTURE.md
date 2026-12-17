@@ -183,6 +183,7 @@ portal/
 │   │   ├── switch-customer.md
 │   │   ├── update-your-card.md
 │   │   ├── update-your-profile.md
+│   │   ├── whatsapp-templates.md
 │   │   ├── where-to-find-it.md
 │   │   └── write-a-blog-post.md
 │   ├── images/
@@ -603,7 +604,8 @@ portal/
 │   │   ├── staff.py
 │   │   └── visit_schedule.py
 │   ├── config/
-│   │   └── __init__.py
+│   │   ├── __init__.py
+│   │   └── whatsapp_templates.json
 │   ├── evergro/
 │   │   ├── dashboard_chart/
 │   │   │   ├── waitlist_by_suburb/
@@ -773,6 +775,8 @@ portal/
 │   │   ├── lead_customer.py
 │   │   ├── member_offer_plans.py
 │   │   ├── member_offers.py
+│   │   ├── message_blocks.py
+│   │   ├── message_email.py
 │   │   ├── naming.py
 │   │   ├── notification_events.py
 │   │   ├── notification_versions.py
@@ -826,6 +830,7 @@ portal/
 │   │   ├── visit_tasks.py
 │   │   ├── visits.py
 │   │   ├── waitlist.py
+│   │   ├── whatsapp.py
 │   │   ├── zone_change.py
 │   │   ├── zone_map.py
 │   │   └── zone_properties.py
@@ -943,6 +948,7 @@ portal/
 │   │   ├── test_walkthrough_seed.py
 │   │   ├── test_website.py
 │   │   ├── test_website_seo.py
+│   │   ├── test_whatsapp.py
 │   │   ├── test_zone_change.py
 │   │   ├── test_zone_map.py
 │   │   ├── utils.py

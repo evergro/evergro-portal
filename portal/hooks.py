@@ -351,7 +351,11 @@ scheduler_events = {
 		"portal.services.google_rating.refresh",
 	],
 	# The visit tomorrow, the evening before, in the site's time zone (spec 044 Decision 15)
-	"cron": {"0 17 * * *": ["portal.services.notification_events.send_visit_reminders"]},
+	"cron": {
+		"0 17 * * *": ["portal.services.notification_events.send_visit_reminders"],
+		# WhatsApp messages held back by quiet hours go out when the window opens (spec 061 Decision 39)
+		"*/15 * * * *": ["portal.services.whatsapp.send_queued_messages"],
+	},
 }
 # scheduler_events = {
 # 	"all": [
