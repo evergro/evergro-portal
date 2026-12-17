@@ -28,7 +28,7 @@ Tone: plain English, short, warm, like Naked Insurance. All text goes through `_
 
 ## Decisions
 
-All dated 2026-12-17 and made by the owner unless marked **assumed**. Assumed ones are listed in Open questions.
+All dated 2026-12-17 and made by the owner unless marked **assumed**. Assumed ones are listed in Open questions. Decisions 15 to 24 record the owner's answers to round 1 of the open questions, also dated 2026-12-17; where one changes an earlier row, the later row wins.
 
 | # | Decision | Choice |
 | :--- | :--- | :--- |
@@ -43,9 +43,19 @@ All dated 2026-12-17 and made by the owner unless marked **assumed**. Assumed on
 | 9 | WhatsApp through the installed `frappe_whatsapp` | One sender, called from `notify()` in `customer_notifications.py`, the single choke point. It honours the customer's per-channel switch with `notifications.is_message_allowed`. Built against the test account and the template list in `~/frappe-bench/.claude/whatsapp-templates.md`. The owner registers the Meta business number in parallel (order item 17e). Events covered: waitlist, area opened, welcome, referral; visit tomorrow, on our way, done, skipped, rain delay; invoice with pay link, payment received, payment failed, card expiring; quote sent, quote accepted, plan or frequency changed, pause or cancel confirmed |
 | 10 | Security line on every account-changing message | Every email or message that changes the account carries one line: "If this was not you, change your password or contact us." One shared template block holds the wording, so there is one place to edit. Proposed wording is below |
 | 11 | Self-service pause, change plan and cancel | Short guided flows in the portal. Each shows the last bill date and ends with a confirmation message in every allowed channel. Cancel shows the pause alternative first and asks for a reason. Today these are phone calls |
-| 12 | "What happens next" on Home | A timeline on the portal Home: enquiry, quote, sign-up, first visit, first invoice, with the current step marked. An enquiry-received confirmation goes out for the contact form and the offer page |
-| 13 | Quote follow-ups on | Enable the Quote Follow-up Day 1, 3 and 7 Notifications in the fixture (Phase 9). They do not change the account, so they carry no security line |
+| 12 | "What happens next" on Home | A timeline on the portal Home: enquiry, quote, sign-up, first visit, first invoice, with the current step marked. An enquiry-received confirmation goes out at once for the contact form and the offer page (Decision 23) |
+| 13 | Quote follow-ups on | Enable the quote follow-up Notifications in the fixture after the owner reads the rendered text on dev (Phase 9, Decision 24). They do not change the account, so they carry no security line |
 | 14 | Messages are Communications where they are about a record | Waitlist, area opened and welcome are recorded on the Customer, Lead or Address so staff can see what the customer was told. WhatsApp sends are recorded in the `WhatsApp Message` doctype of `frappe_whatsapp` and are not copied again |
+| 15 | Waitlist opening threshold (owner, round 1 Q1) | Count waitlisted leads that gave consent, per suburb. An area is ready to open at 8 households within one suburb or within 2 km of each other. The number and the radius are settings in Evergro Portal Settings, not hard-coded. The waitlist email and the offer screen show "X of 8 neighbours" |
+| 16 | Referral reward (owner, round 1 Q2) | Keep the existing rule: 10% off the referrer's standard visit lines for every friend who is active and paid up, capped at 100%. Say it plainly in the waitlist email: "10% off your lawn visits for every friend who joins". Add-ons and GreenCare stay outside it |
+| 17 | Cancel and pause (owner, round 1 Q3) | The customer can cancel any time. The last bill is the current paid month, visits are kept until that month ends, and there is no partial refund. Pause is 1 to 3 months, then service resumes, with a reminder 7 days before. The notice, the pause length limits and the reminder days are settings. This replaces the "before the next bill" assumption |
+| 18 | Rain delay (owner, round 1 Q4) | Staff mark a day as rained off. Every affected customer then gets the new date automatically in the app, by email and by WhatsApp. There is never a credit and never a change in the charge, because billing is monthly in advance. No credit rule of any kind is built |
+| 19 | WhatsApp hours (owner, round 1 Q5) | WhatsApp sends only from 07:00 to 19:00 South Africa time, set in settings. A message triggered outside those hours waits until 07:00. Security messages (password change, card change) go straight away. Marketing messages such as referral nudges need an explicit tick at sign-up (POPIA) |
+| 20 | Payer versus occupant (owner, round 1 Q6) | Not built in this spec. The plan gets one optional contact, "Also tell this person about visits" (name and phone), who receives the visit messages. A full payer and occupant split is a later spec |
+| 21 | Language (owner, round 1 Q7) | English only. Wording is simple and every string goes through `_()` |
+| 22 | Quote page default plan (owner, round 1 Q8) | The quote page recommends Standard by default. The recommended package is a field on the quote template, and staff can override it per quote. The page opens on the recommended plan and on the Weekly or Biweekly choice saved from the offer |
+| 23 | Enquiries have no staff reply step (owner, round 1 Q9) | A guest is either inside a Route Zone and gets the offer page, or outside and gets the waitlist email. The confirmation goes out immediately. There is no "reply within one working day" promise and no staff overdue alert. WhatsApp enquiries, where a person messages us first, are planned in a later spec |
+| 24 | Quote follow-ups (owner, round 1 Q10) | Enable them only after the owner reads the rendered text on dev. WhatsApp goes on day 3 only. Follow-ups stop when the quote is accepted or declined. The days of the email follow-ups are still open (Open question 3) |
 
 ### Evaluation for Decision 3
 
@@ -76,10 +86,10 @@ The phone and WhatsApp come from the Company (`phone_no`, `custom_whatsapp`) as 
 
 Plain, warm and short. Staff edit them in Email Template and WhatsApp Templates, not in code.
 
-- **Enquiry received:** "Thanks {name}. We have your request for a lawn quote and we will send your price within one working day. Nothing to do now."
-- **Waitlist:** "Hi {name}. We do not cut lawns in {suburb} yet, so you are on our waitlist. We open a new area when {threshold} neighbours join, and {count} have so far. Share your link and you get 10% off for every friend who joins, and their first cut is free: {link}"
+- **Enquiry received:** "Thanks {name}. We have your request for a lawn quote. We will message you as soon as we know whether we cut lawns in your area. Nothing to do now."
+- **Waitlist:** "Hi {name}. We do not cut lawns in {suburb} yet, so you are on our waitlist. We open a new area when {threshold} neighbours join, and {count} of {threshold} have so far. Share your link and you get 10% off your lawn visits for every friend who joins, and their first cut is free: {link}"
 - **Area opened:** "Good news {name}. We now cut lawns in {suburb}. Your details are saved, so you can see your price, add a card and start in two minutes: {resume link}"
-- **Welcome:** "Welcome to Evergro, {name}. Your first visit is {date}. We will message you the day before and when we are on our way. You pay monthly in advance by card on the {billing day}, and you can pause or cancel in the portal any time before your next bill. Log in here: {set-password link}. Share Evergro and save: {referral link}"
+- **Welcome:** "Welcome to Evergro, {name}. Your first visit is {date}. We will message you the day before and when we are on our way. You pay monthly in advance by card on the {billing day}, and you can pause or cancel in the portal any time. Your last bill is the month you have paid for, and we keep cutting until it ends. Log in here: {set-password link}. Share Evergro and save: {referral link}"
 
 ## Data
 
@@ -89,9 +99,12 @@ New custom fields, to be added to `specs/data-model.md` in the phase that create
 | :--- | :--- | :--- | :--- |
 | Quotation Item | `custom_choice_group` (Data) | 5 | Nothing standard groups lines as "pick one" (Decision 3) |
 | Quotation Item | `custom_is_recommended` (Check) | 5 | Nothing standard marks the recommended option |
-| Evergro Portal Settings | `waitlist_demand_threshold` (Int) | 3 | A setting, not a hard-coded number (Decision 6) |
-| Evergro Portal Settings | `whatsapp_quiet_hours_start`, `whatsapp_quiet_hours_end` (Time) | 8 | Open question 5 |
-| Evergro Portal Settings | `cancel_notice_days` (Int) | 6 | Open question 4 |
+| Evergro Portal Settings | `waitlist_demand_threshold` (Int, default 8), `waitlist_demand_radius_km` (Float, default 2) | 3 | A setting, not a hard-coded number (Decisions 6 and 15) |
+| Evergro Portal Settings | `whatsapp_send_from`, `whatsapp_send_until` (Time, default 07:00 and 19:00) | 8 | Decision 19 |
+| Evergro Portal Settings | `pause_minimum_months`, `pause_maximum_months` (Int, default 1 and 3), `pause_reminder_days` (Int, default 7) | 6 | Decision 17 |
+| Quotation template (or the Evergro Portal Settings default) | `recommended_package` (Link to Item) | 5 | Decision 22. Check where the quote template lives before choosing the doctype |
+| Subscription or Customer | `also_notify_name`, `also_notify_phone` (Data) | 6 | Decision 20. One optional extra contact, not a payer split |
+| Lead or Address | `marketing_consent` (Check) | 3 | Decision 19, the explicit tick at sign-up |
 | CRM Lead | `address`, `customer` (Link) | 4 | The lead must carry the address and link to its Customer. Check first whether CRM Lead already has `email` and the standard `converted` link before adding any |
 | Customer | none | | The waitlist `resume` token is stored on the Address or a short-lived key table (Phase 4 decides; prefer the Frappe Document Share Key mechanism that the quote link already uses) |
 
@@ -140,8 +153,8 @@ Order is by value. A phase is a thin slice through data, API, UI and test, and e
 
 ### Phase 3: waitlist email and WhatsApp
 
-- Build: on join, the waitlist email and WhatsApp; the `waitlist_demand_threshold` setting and "n of N neighbours so far" computed per zone; the referral link in the message.
-- Check automatically: join twice and get one message; the count text follows the setting; no message without consent.
+- Build: on join, the waitlist email and WhatsApp; the threshold and radius settings and "X of 8 neighbours" counted per suburb or 2 km from consented waitlisted leads (Decision 15); the referral link and the plain "10% off your lawn visits for every friend who joins" line (Decision 16); the same count on the offer screen.
+- Check automatically: join twice and get one message; the count text follows the settings; leads without consent are not counted; no message without consent.
 - Check by hand: join the waitlist from a test address outside every zone and read both messages.
 
 ### Phase 4: area opens, staff batch, resume link; CRM lead fix
@@ -152,32 +165,32 @@ Order is by value. A phase is a thin slice through data, API, UI and test, and e
 
 ### Phase 5: quote page switcher and staff manual quote
 
-- Build: Phase 0 verifies the facts above. Then the two custom fields; **Plan options** button on the Quotation; the quote page pills and Weekly or Biweekly switch; accept stores the choice and the Subscription follows it.
+- Build: Phase 0 verifies the facts above. Then the two custom fields and the recommended-package field on the quote template; **Plan options** button on the Quotation; the quote page pills and Weekly or Biweekly switch, opening on the recommended plan (Standard by default, staff can override per quote) and on the frequency saved from the offer (Decision 22); accept stores the choice and the Subscription follows it.
 - Check automatically: accepting Premium Biweekly on a quote made for Standard Weekly creates a Premium Biweekly Subscription; a hand-built quote and an offer-made quote have the same lines for the same property; one line per group survives accept.
 - Check by hand: build a quote by hand for a test customer, open the link, switch twice, accept, see the Subscription.
 
 ### Phase 6: self-service pause, change plan and cancel
 
-- Build: three guided flows in the portal, each ending in a confirmation in every allowed channel with the security line. Cancel shows the pause alternative and asks the reason, stored on the Subscription as a Comment. Visits already planned follow spec 056 (never deleted).
-- Check automatically: each flow checks ownership and the notice period; the last bill date shown equals the Subscription's; the confirmation is a Communication.
+- Build: three guided flows in the portal, each ending in a confirmation in every allowed channel with the security line. Cancel works any time, shows the pause alternative, asks the reason (stored on the Subscription as a Comment), and ends service at the end of the paid month with no partial refund. Pause is 1 to 3 months with a reminder 7 days before it resumes (Decision 17). Plan Change and Pause screens offer the optional "also tell this person about visits" contact (Decision 20). Visits already planned follow spec 056 (never deleted).
+- Check automatically: each flow checks ownership and the pause limits from settings; the last bill date shown equals the Subscription's; the confirmation is a Communication; the resume reminder is queued 7 days ahead.
 - Check by hand: pause then resume, change plan, and cancel a test subscription from an iPhone Safari at 414 px.
 
 ### Phase 7: "what happens next" on Home, and the enquiry-received message
 
-- Build: a timeline on Home (enquiry, quote, sign-up, first visit, first invoice); the enquiry confirmation for the contact form and the offer page.
+- Build: a timeline on Home (enquiry, quote, sign-up, first visit, first invoice); the enquiry confirmation for the contact form and the offer page, sent immediately and with no reply promise or staff alert (Decision 23).
 - Check automatically: each state shows the right step; the enquiry email is sent once per request.
 - Check by hand: walk the whole journey on `evergro.local` and watch the marker move.
 
 ### Phase 8: the remaining WhatsApp events and templates
 
-- Build: wire every event in Decision 9 through the one sender; submit the new templates with the owner; fall back to email only when WhatsApp is off for that customer (never both when one is enough for the event).
-- Check automatically: one test per event kind that the right template is chosen and the switch is honoured; quiet hours stop non-urgent messages.
+- Build: wire every event in Decision 9 through the one sender; the rain delay is sent to every affected customer when staff mark a day rained off, with the new date and no credit (Decision 18); submit the new templates with the owner; fall back to email only when WhatsApp is off for that customer (never both when one is enough for the event).
+- Check automatically: one test per event kind that the right template is chosen and the switch is honoured; outside 07:00 to 19:00 a message waits until 07:00, except security messages; marketing messages need the sign-up tick.
 - Check by hand: trigger each event on the test account.
 
 ### Phase 9: enable the quote follow-ups
 
-- Build: set `enabled: 1` on Quote Follow-up Day 1, 3 and 7 in `portal/fixtures/notification.json`, and send the WhatsApp `quote_sent` in step with day 1.
-- Check automatically: a test quote gets day 1 once; an accepted quote gets none.
+- Build: after the owner reads the rendered text on dev, set `enabled: 1` on the quote follow-up Notifications in `portal/fixtures/notification.json` (days to settle, Open question 3), add the WhatsApp on day 3 only, and stop all follow-ups when the quote is accepted or declined.
+- Check automatically: a test quote gets each follow-up once and the WhatsApp only on day 3; an accepted or declined quote gets none.
 - Check by hand: confirm one real quote on production is read before enabling there (owner approves; see rule about production email).
 
 ## Tests
@@ -189,8 +202,10 @@ Backend tests in `portal/tests/` on `IntegrationTestCase`, per the global v16 ru
 - One-off projects and project quotes.
 - Registering the Meta business number (the owner does it in parallel).
 - Dropping CRM (see the later decision).
-- Moving customers to a new language or translating beyond English.
-- A change to the referral discount rules (see Open questions).
+- Any language other than English (Decision 21).
+- A change to the referral discount rules (Decision 16 keeps them).
+- A full payer and occupant split (Decision 20), and WhatsApp enquiries from people who message first (Decision 23): both are later specs.
+- Any credit or charge change for a rain delay (Decision 18).
 - Production deploys. The owner asks for them.
 
 ## Later decision: drop CRM
@@ -199,17 +214,14 @@ Kept for later, not decided. Frappe CRM `CRM Lead` is used in `portal/services/l
 
 ## Open questions
 
-1. **Referral scope.** Should the 10% per active friend, stacking to 100% on standard visit lines only, apply to more (add-ons, GreenCare)? The owner wants to check.
-2. **Waitlist demand threshold.** What number of neighbours opens an area? Phase 3 needs a default for `waitlist_demand_threshold`.
-3. **Rain-delay rule.** Who decides a rain delay, and what do we say if a visit moves more than one day?
-4. **Cancel notice period.** Is it "before the next bill" (assumed) or a number of days? Fixes `cancel_notice_days` and the terms text.
-5. **Quiet hours for WhatsApp.** What times, and does "on our way" ignore them (assumed yes)?
-6. **Language and tone.** English only, South African spelling, first names only? Any Afrikaans or Zulu messages later?
-7. **Payer versus occupant.** A child buying for a parent: do the messages go to the payer, the occupant or both, and who may pause or cancel? Needs a payer-and-occupant split on the Subscription or Customer, which this spec does not build. If the owner wants it, it becomes its own spec.
-8. **Resume link lifetime.** How long does the area-opened link stay valid (assumed 30 days)?
-9. **Follow-up days.** Keep days 1, 3 and 7 for the follow-ups, or the days 3, 7 and 14 that the order file lists?
-10. **Meta template categories.** Which of the new templates Meta will accept as Utility is known only after submission.
+Round 1 of the owner's answers closed the questions on referral scope, the waitlist threshold, the rain delay, the cancel notice, WhatsApp hours, language and tone, and payer versus occupant. They are Decisions 15 to 21. Still open:
+
+1. **Resume link lifetime.** How long does the area-opened link stay valid (assumed 30 days)?
+2. **Meta template categories.** Which of the new templates Meta will accept as Utility is known only after submission.
+3. **Follow-up days.** `portal/fixtures/notification.json` has the quote follow-ups on days 1, 3 and 7, but order.md item 13 (spec 020) says days 3, 7 and 14. Settle which days the emails use before Phase 9.
+4. **Marketing consent wording.** What exact words does the sign-up tick use for referral nudges and the area-opened message (Decision 19)?
 
 ## Progress
 
 - 2026-12-17: spec written from the owner's decisions of the same day. Decision 9 of spec 035 (a Lead's quote makes the Customer at accept) was checked: no portal code does it; only ERPNext's `_make_customer` for an ERPNext Lead, which a CRM Lead is not. No code changed.
+- 2026-12-17: recorded the owner's answers to round 1 of the open questions as Decisions 15 to 24, updated the data, phases, wording and out of scope to match, and removed the closed questions. Removed the "reply within one working day" promise from the enquiry message. No code changed.
