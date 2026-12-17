@@ -1423,3 +1423,20 @@ def restore_google_rating() -> None:
 	clear_google_rating()
 	google_rating.refresh()
 	frappe.db.commit()
+
+
+def seed_resume_link(live: int = 1) -> str:
+	"""A waitlisted lead inside the e2e zone and its resume token (spec 061). `live=0` gives a token that no longer works."""
+	from portal.services import offer_property, resume_link
+	from portal.tests.test_waitlist_report import make_waiting
+
+	seed_offer_flow()
+	offer_property.make_waitlist_status()
+	frappe.db.delete("CRM Lead", {"email": "wait-resume-e2e@example.com"})
+	lead = make_waiting("Resume E2E", "8301", {"lat": -26.205, "lng": 28.005})
+	frappe.db.set_value("CRM Lead", lead, {"email": "wait-resume-e2e@example.com", "mobile_no": "0825550177"})
+	token = resume_link.make_token(lead)
+	if not int(live):
+		frappe.db.set_value("CRM Lead", lead, "converted", 1)
+	frappe.db.commit()
+	return token
