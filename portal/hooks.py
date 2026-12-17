@@ -554,9 +554,13 @@ doc_events["User"]["validate"] = "portal.routing.validate_user"
 # A newly saved card becomes the customer's one card (spec 009, Decisions 1 and 2)
 doc_events["Paystack Customer Authorization"] = {
 	"on_update": "portal.services.payments.keep_one_card",
-	# Card saved: the R1 card check or any saved card (spec 049)
-	"after_insert": "portal.services.billing_events.send_card_saved",
+	# Card saved: the R1 card check or any saved card (spec 049), and the welcome once a payment is there too (spec 061)
+	"after_insert": [
+		"portal.services.billing_events.send_card_saved",
+		"portal.services.welcome_email.welcome_after_card",
+	],
 }
+
 # Every plan says how often the crew comes, for the visit budget and the portal's frequency (spec 008)
 # A campaign's questions and deals are checked when staff save it (spec 025)
 doc_events["Campaign"] = {
@@ -643,7 +647,13 @@ doc_events["Customer"]["on_update"].append("portal.services.customer_defaults.ma
 
 # The customer's notifications: the bell's list and a push where their settings allow it (spec 044)
 doc_events["Service Visit"] = {"on_update": "portal.services.notification_events.send_visit_done"}
-doc_events["Payment Entry"] = {"on_submit": "portal.services.notification_events.send_payment_received"}
+# The welcome waits for the first payment as well as the first card (spec 061)
+doc_events["Payment Entry"] = {
+	"on_submit": [
+		"portal.services.notification_events.send_payment_received",
+		"portal.services.welcome_email.welcome_after_payment",
+	]
+}
 doc_events["Customer Referral"] = {"after_insert": "portal.services.notification_events.send_referral_added"}
 
 # More of what the customer is told (spec 049). frappe_paystack's documents are hooked here, so that app is not changed

@@ -1,28 +1,33 @@
-"""The welcome email (spec 061, Decision 8): the portal login, the first visit, the terms and the referral link.
+"""The welcome (spec 061, Decision 8): the portal login, the first visit, the terms and the referral link.
 
 It cannot be a Notification, because its body holds a one-time set-password link that is redacted from the stored
-Communication. It goes through the same route as the Portal Invite. Nothing calls it yet: the phase that sends the
-welcome after the first card and payment wires it."""
+Communication. It goes through the same route as the Portal Invite. It is sent once, when a customer with a plan has
+both a saved card and a payment, whichever of the two comes last."""
 
 import frappe
 from frappe import _
 from frappe.utils import formatdate
 
-from portal.services import message_blocks, referrals, rollout
+from portal.services import billing_day, message_blocks, referrals, rollout, whatsapp
+from portal.services.customer_notifications import get_customer_users
 
 TEMPLATE = "Welcome"
+CARD = "Paystack Customer Authorization"
 
 
-def get_first_visit_text(customer: str) -> str:
+def get_first_visit_date(customer: str) -> str:
+	"""The next visit as 'Tuesday 5 May', or words that promise a date soon when none is booked yet."""
 	date = frappe.db.get_value(
 		"Service Visit",
 		{"customer": customer, "status": "Upcoming"},
 		"scheduled_date",
 		order_by="scheduled_date asc",
 	)
-	if not date:
-		return _("We will message you the date of your first visit soon")
-	return _("Your first visit is on {0}").format(formatdate(date, "EEEE d MMMM"))
+	return formatdate(date, "EEEE d MMMM") if date else _("to be confirmed, and we will message you the date")
+
+
+def get_first_visit_text(customer: str) -> str:
+	return _("Your first visit is {0}").format(get_first_visit_date(customer))
 
 
 def send_welcome(user, customer: str) -> None:
@@ -33,8 +38,84 @@ def send_welcome(user, customer: str) -> None:
 		TEMPLATE,
 		{
 			"first_visit": get_first_visit_text(customer),
+			"billing_day": get_billing_day_text(customer),
 			"referral_link": message_blocks.get_referral_link(customer),
 			"referral_percent": frappe.utils.cint(referrals.get_percent_per_friend()),
 			"security_line": message_blocks.get_security_line("standard"),
 		},
 	)
+
+
+def get_billing_day_text(customer: str) -> str:
+	"""'15th', or 'last day of the month', to follow 'on the'."""
+	day = billing_day.get_billing_day(customer)
+	if not day:
+		return _("billing day")
+	if day >= billing_day.END_OF_MONTH:
+		return _("last day of the month")
+	suffix = "th" if 10 <= day % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
+	return f"{day}{suffix}"
+
+
+def has_card_and_payment(customer: str) -> bool:
+	has_card = frappe.db.exists(CARD, {"customer": customer, "active": 1})
+	has_payment = frappe.db.exists(
+		"Payment Entry", {"party_type": "Customer", "party": customer, "docstatus": 1}
+	)
+	return bool(has_card and has_payment)
+
+
+def has_plan(customer: str) -> bool:
+	return bool(
+		frappe.db.exists(
+			"Subscription", {"party_type": "Customer", "party": customer, "status": ["!=", "Cancelled"]}
+		)
+	)
+
+
+def is_welcome_due(customer: str) -> bool:
+	subject = frappe.db.get_value("Email Template", TEMPLATE, "subject")
+	was_sent = frappe.db.exists(
+		"Communication",
+		{"reference_doctype": "Customer", "reference_name": customer, "subject": subject},
+	)
+	return not was_sent and has_plan(customer) and has_card_and_payment(customer)
+
+
+def send_welcome_to_customer(customer: str) -> bool:
+	"""Welcome the customer's first login by email and WhatsApp, once. False when it is not time or there is no login."""
+	users = get_customer_users(customer)
+	if not users or not is_welcome_due(customer):
+		return False
+	user = frappe.get_doc("User", users[0])
+	send_welcome(user, customer)
+	whatsapp.send_template(
+		customer,
+		"welcome",
+		{
+			"first_name": (user.first_name or "").split(" ")[0] or _("there"),
+			"date": get_first_visit_date(customer),
+			"billing_day": get_billing_day_text(customer),
+			"link": message_blocks.get_portal_link(),
+		},
+	)
+	return True
+
+
+def send_without_blocking(customer: str) -> None:
+	"""A welcome that fails is logged, and never undoes the card or the payment that triggered it."""
+	try:
+		send_welcome_to_customer(customer)
+	except Exception:
+		frappe.log_error(title="Welcome failed", message=f"Customer {customer}\n{frappe.get_traceback()}")
+
+
+def welcome_after_card(authorization, method=None) -> None:
+	"""Paystack Customer Authorization after_insert."""
+	send_without_blocking(authorization.customer)
+
+
+def welcome_after_payment(payment, method=None) -> None:
+	"""Payment Entry on_submit."""
+	if payment.party_type == "Customer":
+		send_without_blocking(payment.party)

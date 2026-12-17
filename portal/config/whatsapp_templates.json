@@ -82,9 +82,7 @@
 			"name": "welcome",
 			"category": "Utility",
 			"setting": "invoices",
-			"kinds": [
-				"Plan Started"
-			],
+			"kinds": [],
 			"security_tier": "none",
 			"is_security": false,
 			"body": "Welcome to Evergro, {{1}}. Your first visit is {{2}}. We will message you the day before and when we are on our way. You pay monthly in advance on the {{3}}, and you can pause or cancel in the portal any time. Log in here: {{4}} We are glad to have you.",
