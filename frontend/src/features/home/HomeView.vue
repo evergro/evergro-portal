@@ -6,6 +6,7 @@ import AppIcon from "@/components/AppIcon.vue";
 import BeforeAfter from "@/components/BeforeAfter.vue";
 import BirthdayMonthCard from "./BirthdayMonthCard.vue";
 import MemberOfferDialog from "./MemberOfferDialog.vue";
+import JourneyTimelineCard from "./JourneyTimelineCard.vue";
 import OpenQuoteCard from "./OpenQuoteCard.vue";
 import InstallCard from "@/features/install/InstallCard.vue";
 import NotificationBell from "@/features/notifications/NotificationBell.vue";
@@ -93,6 +94,8 @@ function dismissWelcome() {
     <PushPromptCard v-if="home.data" />
 
     <MemberOfferDialog :is-blocked="isChecklistShown || !home.data" />
+
+    <JourneyTimelineCard :timeline="home.data?.timeline ?? null" />
 
     <OpenQuoteCard :quote="home.data?.openQuote ?? null" />
 

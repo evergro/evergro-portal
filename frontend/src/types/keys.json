@@ -55,7 +55,15 @@
     "checklist",
     "isGuideShown",
     "birthdayMonth",
-    "openQuote"
+    "openQuote",
+    "timeline"
+  ],
+  "JourneyStep": [
+    "id",
+    "label",
+    "detail",
+    "state",
+    "link"
   ],
   "HomeChecklist": [
     "account",
@@ -368,6 +376,17 @@
     "payment",
     "invoice",
     "amountNow"
+  ],
+  "ResumedOffer": [
+    "name",
+    "email",
+    "phone",
+    "street",
+    "suburb",
+    "city",
+    "postalCode",
+    "pin",
+    "shapes"
   ],
   "PaymentChoice": [
     "id",

@@ -440,6 +440,7 @@ portal/
 │   │   ├── offer-address-autocomplete.spec.ts
 │   │   ├── offer-flow.spec.ts
 │   │   ├── offer-referral.spec.ts
+│   │   ├── offer-resume.spec.ts
 │   │   ├── offer-sign-up.spec.ts
 │   │   ├── offer-waitlist.spec.ts
 │   │   ├── offer.spec.ts
@@ -755,6 +756,7 @@ portal/
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── amendments.py
+│   │   ├── area_open.py
 │   │   ├── area_pricing.py
 │   │   ├── area_rates.py
 │   │   ├── before_after.py
@@ -772,8 +774,10 @@ portal/
 │   │   ├── front_image.py
 │   │   ├── google_rating.py
 │   │   ├── home.py
+│   │   ├── journey_timeline.py
 │   │   ├── lawn_shapes.py
 │   │   ├── lead_customer.py
+│   │   ├── lead_messages.py
 │   │   ├── member_offer_plans.py
 │   │   ├── member_offers.py
 │   │   ├── message_blocks.py
@@ -816,6 +820,7 @@ portal/
 │   │   ├── quote_pricing.py
 │   │   ├── referral_signup.py
 │   │   ├── referrals.py
+│   │   ├── resume_link.py
 │   │   ├── rollout.py
 │   │   ├── route_zones.py
 │   │   ├── serializers.py
@@ -864,6 +869,7 @@ portal/
 │   │   ├── test_address_search.py
 │   │   ├── test_amendments.py
 │   │   ├── test_api_guard.py
+│   │   ├── test_area_open.py
 │   │   ├── test_area_pricing.py
 │   │   ├── test_before_after.py
 │   │   ├── test_billing_day.py
@@ -885,6 +891,8 @@ portal/
 │   │   ├── test_google_rating.py
 │   │   ├── test_home.py
 │   │   ├── test_indexing.py
+│   │   ├── test_journey_messages.py
+│   │   ├── test_journey_timeline.py
 │   │   ├── test_licence.py
 │   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
