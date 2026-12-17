@@ -1,0 +1,21 @@
+{
+ "creation": "2026-12-17 09:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Quotation",
+ "dynamic_filters_json": "[]",
+ "filters_json": "[[\"Quotation\", \"docstatus\", \"=\", 1], [\"Quotation\", \"status\", \"=\", \"Open\"]]",
+ "function": "Count",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Quotes Open",
+ "modified": "2026-12-17 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Quotes Open",
+ "owner": "Administrator",
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Daily",
+ "type": "Document Type"
+}

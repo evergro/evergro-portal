@@ -54,6 +54,7 @@ The Evergro Portal is the customer app for Evergro Landscapers. Customers log in
 | [The site map](guides/site-map.md) | Staff and developers |
 | [Launch checklist: Cloudflare and Search Console](guides/launch-checklist-cloudflare-and-search-console.md) | Owner |
 | [See the waitlist](guides/see-the-waitlist.md) | Staff, in Desk and CRM |
+| [Read the Evergro dashboard](guides/read-the-evergro-dashboard.md) | Staff, in Desk |
 | [Where to find it](guides/where-to-find-it.md) | Staff: where each new feature lives, with its screenshot |
 
 Guides for the other screens are written when each screen gets real data.

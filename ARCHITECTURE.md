@@ -164,6 +164,7 @@ portal/
 │   │   ├── price-packages-and-offer-questions.md
 │   │   ├── quote-from-a-verified-property.md
 │   │   ├── re-zone-customers.md
+│   │   ├── read-the-evergro-dashboard.md
 │   │   ├── refer-a-friend.md
 │   │   ├── run-a-campaign-offer.md
 │   │   ├── see-and-download-your-invoices.md
@@ -604,6 +605,9 @@ portal/
 │   ├── config/
 │   │   └── __init__.py
 │   ├── evergro/
+│   │   ├── dashboard_chart/
+│   │   │   ├── waitlist_by_suburb/
+│   │   │   └── __init__.py
 │   │   ├── doctype/
 │   │   │   ├── area_rate_slice/
 │   │   │   ├── campaign_deal/
@@ -614,6 +618,7 @@ portal/
 │   │   │   ├── lawn_area_band/
 │   │   │   ├── lawn_area_band_plan/
 │   │   │   ├── route_zone/
+│   │   │   ├── service_closure/
 │   │   │   ├── service_visit/
 │   │   │   ├── service_visit_crew_member/
 │   │   │   ├── service_visit_task/
@@ -621,6 +626,17 @@ portal/
 │   │   │   └── __init__.py
 │   │   ├── module_onboarding/
 │   │   │   ├── evergro_setup/
+│   │   │   └── __init__.py
+│   │   ├── number_card/
+│   │   │   ├── active_subscriptions/
+│   │   │   ├── cards_expiring_next_month/
+│   │   │   ├── payments_failed_this_month/
+│   │   │   ├── portal_logins/
+│   │   │   ├── quotes_accepted_this_month/
+│   │   │   ├── quotes_open/
+│   │   │   ├── visits_skipped_or_rescheduled_this_month/
+│   │   │   ├── visits_this_week/
+│   │   │   ├── waitlist_leads/
 │   │   │   └── __init__.py
 │   │   ├── onboarding_step/
 │   │   │   ├── add_the_company_phone_and_whatsapp/
@@ -726,6 +742,7 @@ portal/
 │   │   │   └── logo-wordmark-white.png
 │   │   └── js/
 │   │       ├── address.js
+│   │       ├── clear_wordpress_storage.js
 │   │       ├── customer_list.js
 │   │       ├── lawn_measure.bundle.ts
 │   │       ├── quotation.js
@@ -853,6 +870,7 @@ portal/
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_customer_notifications.py
 │   │   ├── test_email_dark_mode.py
+│   │   ├── test_evergro_dashboard.py
 │   │   ├── test_first_invoice_discount.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_front_image.py
@@ -1064,6 +1082,7 @@ portal/
 │   ├── 040-end-to-end-walk-through-and-polish.md
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
+│   ├── 061-customer-journey.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md
