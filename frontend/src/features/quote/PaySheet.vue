@@ -17,8 +17,11 @@ const isNameMissing = ref(false);
 const isTermsShown = ref(false);
 const payments = computed(() => getPayments(props.quote, props.total));
 const choices = computed(() => {
-  const { deposit, prepay, saving, hasPrepay } = payments.value;
-  const list = [{ id: "deposit" as Payment, title: "Pay a deposit", text: `${props.quote.depositPercent}% now, ${formatMoney(props.total - deposit)} when the work is done`, amount: deposit, badge: "", warning: "" }];
+  const { deposit, prepay, saving, hasPrepay, isFullPayment } = payments.value;
+  const first = isFullPayment
+    ? { id: "deposit" as Payment, title: "Pay in full", text: "Nothing left to pay when the work is done", amount: deposit, badge: "", warning: "" }
+    : { id: "deposit" as Payment, title: "Pay a deposit", text: `${props.quote.depositPercent}% now, ${formatMoney(props.total - deposit)} when the work is done`, amount: deposit, badge: "", warning: "" };
+  const list = [first];
   if (hasPrepay) list.push({ id: "prepay", title: "Pre-pay", text: `${props.quote.prepayPercent}% off, nothing left to pay`, amount: prepay, badge: `Save ${formatMoney(saving)}`, warning: getPrepayWarning(props.quote.prepayUnpaidDays) });
   return list;
 });

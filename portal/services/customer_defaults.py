@@ -4,6 +4,7 @@ Production got them by hand on 2026-12-05. The patches fill them on every other 
 the setup guide's step **Set customer defaults** ticks from `has_customer_defaults`."""
 
 import frappe
+from frappe import _
 from frappe.utils import flt
 from frappe.utils.nestedset import get_root_of
 
@@ -18,9 +19,9 @@ SETTINGS_DEFAULTS = ("fortnightly_uplift_percent", "weed_control_rate_per_square
 QUOTATION_TERMS_NAME = "Standard Quotation Terms"
 INVOICE_TERMS_NAME = "Standard Invoice Terms"
 
-QUOTATION_TERMS = """<h3>Quotation terms</h3>
+QUOTATION_TERMS_TEMPLATE = """<h3>Quotation terms</h3>
 <p><strong>Validity.</strong> This quotation is valid for 30 days.</p>
-<p><strong>Once-off work.</strong> A 50% deposit secures the booking and buys the materials. The balance is due within 7 days of completion.</p>
+<p><strong>Once-off work.</strong> {once_off_payment} The balance is due within 7 days of completion.</p>
 <p><strong>Regular garden care.</strong> Billed monthly in advance on your billing day. You can ask to move a visit up to 48 hours before it, skip a visit any time before it starts (the price does not change), and cancel with 4 weeks' written notice.</p>
 <p><strong>Scope.</strong> Only the work listed in this quotation is included. Extra work asked for on site is quoted separately.</p>
 <p><strong>Materials.</strong> Material prices follow our suppliers' prices on the day we buy them.</p>
@@ -32,6 +33,18 @@ INVOICE_TERMS = """<h3>Invoice terms</h3>
 <p><strong>When it is due.</strong> This invoice is due on the date shown, which is your billing day.</p>
 <p><strong>Reminders and late payment.</strong> We send a reminder 3, 7 and 14 days after the due date. On the 14th day a once-off late fee of 10% of the invoice is added, and visits are paused until the account is paid. Paused visits are not refunded.</p>
 <p><strong>Questions.</strong> Please raise any query about this invoice within 7 days of its date.</p>"""
+
+
+def get_quotation_terms() -> str:
+	"""The deposit rule reads the settings, so the terms and the quote page cannot disagree."""
+	percent, threshold = (
+		flt(frappe.db.get_single_value(SETTINGS, field))
+		for field in ("quote_deposit_percent", "quote_deposit_threshold")
+	)
+	once_off_payment = _(
+		"A {0}% deposit secures the booking and buys the materials when the total is above R{1}. A total of R{1} or less is paid in full when you accept."
+	).format(f"{percent:g}", f"{threshold:,.0f}")
+	return QUOTATION_TERMS_TEMPLATE.format(once_off_payment=once_off_payment)
 
 
 def get_default_company() -> str | None:
@@ -71,7 +84,7 @@ def make_south_africa() -> str:
 
 def make_standard_terms() -> None:
 	"""Made when missing; terms staff already have are never rewritten."""
-	for name, html in ((QUOTATION_TERMS_NAME, QUOTATION_TERMS), (INVOICE_TERMS_NAME, INVOICE_TERMS)):
+	for name, html in ((QUOTATION_TERMS_NAME, get_quotation_terms()), (INVOICE_TERMS_NAME, INVOICE_TERMS)):
 		if not frappe.db.exists("Terms and Conditions", name):
 			frappe.get_doc(
 				{"doctype": "Terms and Conditions", "title": name, "terms": html, "selling": 1, "buying": 0}

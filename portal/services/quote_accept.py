@@ -133,8 +133,7 @@ def add_prepay_discount(order) -> None:
 
 
 def get_deposit_amount(order) -> float:
-	percent = flt(frappe.db.get_single_value(SETTINGS, "quote_deposit_percent"))
-	return flt(flt(order.grand_total) * percent / 100, 2)
+	return quote_pricing.get_amount_due_to_accept(flt(order.grand_total))
 
 
 def add_acceptance_comment(quotation, accepted_by: str, ticked: set[str], terms_version) -> None:

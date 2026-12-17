@@ -443,6 +443,7 @@
     "lapsedBalance",
     "pdfUrl",
     "depositPercent",
+    "depositThreshold",
     "prepayPercent",
     "prepayMinimum",
     "prepayUnpaidDays"

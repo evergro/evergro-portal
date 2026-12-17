@@ -3,7 +3,7 @@ import type { SharedQuoteLine } from "@/types";
 import { getPayments, getPrepayWarning, getShownQuote, getTotals } from "./quoteTotals";
 
 const line = (id: string, amount: number, isOptional = false, frequency: "monthly" | "once" = "once"): SharedQuoteLine => ({ id, name: id, description: "", qty: 1, amount, isOptional, frequency, beforeAfter: null });
-const terms = { kind: "once" as const, depositPercent: 50, prepayPercent: 5, prepayMinimum: 5000 };
+const terms = { kind: "once" as const, depositPercent: 50, depositThreshold: 5000, prepayPercent: 5, prepayMinimum: 5000 };
 
 describe("getTotals", () => {
   const quote = { lines: [line("plan", 800, false, "monthly"), line("clean", 1000), line("extra", 200, true)] };
@@ -20,12 +20,18 @@ describe("getTotals", () => {
 
 describe("getPayments", () => {
   it("offers Pre-pay only above the minimum", () => {
-    expect(getPayments(terms, 5000)).toMatchObject({ hasPrepay: false, deposit: 2500 });
+    expect(getPayments(terms, 5000)).toMatchObject({ hasPrepay: false, deposit: 5000 });
     expect(getPayments(terms, 6000)).toMatchObject({ hasPrepay: true, deposit: 3000, prepay: 5700, saving: 300 });
   });
 
+  it("takes the whole amount at or under the threshold and the deposit above it", () => {
+    expect(getPayments(terms, 5000)).toMatchObject({ deposit: 5000, isFullPayment: true });
+    expect(getPayments(terms, 5000.5)).toMatchObject({ deposit: 2500.25, isFullPayment: false });
+    expect(getPayments(terms, 1200)).toMatchObject({ deposit: 1200, isFullPayment: true });
+  });
+
   it("takes nothing now for a monthly plan", () => {
-    expect(getPayments({ ...terms, kind: "plan" }, 9000)).toMatchObject({ deposit: 0, hasPrepay: false });
+    expect(getPayments({ ...terms, kind: "plan" }, 9000)).toMatchObject({ deposit: 0, hasPrepay: false, isFullPayment: false });
   });
 });
 

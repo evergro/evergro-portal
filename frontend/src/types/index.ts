@@ -578,6 +578,8 @@ export interface SharedQuote {
   lapsedBalance: number | null;
   pdfUrl: string | null;
   depositPercent: number;
+  // A total at or under this is paid in full to accept; above it, the deposit percent
+  depositThreshold: number;
   prepayPercent: number;
   prepayMinimum: number;
   // Days a Pre-pay order may stay unpaid before the discount falls away; 0 never

@@ -72,7 +72,7 @@ class TestPatches(CustomerDefaultsCase):
 		)
 		self.assertEqual(
 			frappe.db.get_value("Terms and Conditions", defaults.QUOTATION_TERMS_NAME, "terms"),
-			defaults.QUOTATION_TERMS,
+			defaults.get_quotation_terms(),
 		)
 
 	def test_due_on_receipt_is_the_whole_invoice_on_the_day(self):
