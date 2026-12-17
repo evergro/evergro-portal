@@ -34,7 +34,10 @@ def set_waitlist_status(lead: str) -> None:
 	back (spec 027 Decision 5)."""
 	status = frappe.db.get_value(LEAD, lead, "status")
 	if status != WAITLIST and frappe.db.get_value("CRM Lead Status", status, "type") in (None, "Open"):
-		frappe.db.set_value(LEAD, lead, "status", WAITLIST)
+		# Saved as a document, not set in the database, so the Notification "Waitlist Joined" sees the change
+		doc = frappe.get_doc(LEAD, lead)
+		doc.status = WAITLIST
+		doc.save(ignore_permissions=True)
 
 
 def save_property(lead: str, friend: dict, selection: dict) -> str:

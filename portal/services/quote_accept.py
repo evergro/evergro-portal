@@ -114,6 +114,8 @@ def make_sales_order(quotation, rows, payment: str) -> dict:
 	order.submit()
 	# The unticked extras were declined, not still owed: the quote is Ordered, not Partially Ordered (decisions)
 	frappe.db.set_value("Quotation", quotation.name, "status", "Ordered")
+	# The Notification "Quote Accepted" listens for this method, once the quote says Ordered (spec 061)
+	frappe.get_doc("Quotation", quotation.name).run_method("portal_quote_accepted")
 	amount = flt(order.grand_total, 2) if payment == PREPAY else get_deposit_amount(order)
 	url = make_payment_link_for_owner(order, amount) if amount > 0 else ""
 	return {

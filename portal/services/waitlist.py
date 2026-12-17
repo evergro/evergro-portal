@@ -5,7 +5,7 @@ from urllib.parse import quote
 
 import frappe
 from frappe import _
-from frappe.utils import escape_html, flt
+from frappe.utils import cint, escape_html, flt
 
 from portal.services import offer_pricing, quote_follow_up, route_zones
 from portal.services.offer_property import LEAD, WAITLIST
@@ -134,3 +134,10 @@ def add_todo(zone, leads: list[str], agent: str) -> None:
 			"description": f"<p>{escape_html(text)}</p><p>{link}</p>",
 		}
 	).insert(ignore_permissions=True)
+
+
+def get_neighbour_progress(lead: str) -> dict:
+	"""How many waiting households share the lead's suburb, and the number that opens an area (a setting)."""
+	needed = cint(frappe.db.get_single_value(SETTINGS, "waitlist_demand_threshold"))
+	row = next((row for row in get_area_rows() if lead in row["lead_names"]), None)
+	return {"count": row["leads"] if row else 1, "needed": needed}

@@ -160,6 +160,7 @@ portal/
 │   │   ├── launch-checklist-cloudflare-and-search-console.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
+│   │   ├── messages-catalogue.md
 │   │   ├── pay-an-invoice.md
 │   │   ├── price-packages-and-offer-questions.md
 │   │   ├── quote-from-a-verified-property.md
@@ -830,6 +831,7 @@ portal/
 │   │   ├── visit_tasks.py
 │   │   ├── visits.py
 │   │   ├── waitlist.py
+│   │   ├── welcome_email.py
 │   │   ├── whatsapp.py
 │   │   ├── zone_change.py
 │   │   ├── zone_map.py
@@ -873,6 +875,7 @@ portal/
 │   │   ├── test_checkout_owner.py
 │   │   ├── test_customer_defaults.py
 │   │   ├── test_customer_lookup.py
+│   │   ├── test_customer_messages.py
 │   │   ├── test_customer_notifications.py
 │   │   ├── test_email_dark_mode.py
 │   │   ├── test_evergro_dashboard.py

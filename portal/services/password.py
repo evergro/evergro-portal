@@ -28,6 +28,8 @@ def update_password(old_password: str, new_password: str) -> None:
 	set_password(user, new_password, logout_all_sessions=True)
 	# Frappe's own reset does this too; the "force reset after N days" policy reads it
 	frappe.db.set_value("User", user, "last_password_reset_date", today())
+	# The Notification "Password Changed" listens for this method (spec 061)
+	frappe.get_doc("User", user).run_method("portal_password_changed")
 
 
 def check_new_password_size(new_password: str) -> None:

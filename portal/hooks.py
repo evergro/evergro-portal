@@ -83,7 +83,18 @@ home_page = "index"
 
 # add methods and filters to jinja environment
 # The follow-up emails carry the quote link (spec 035)
-jinja = {"methods": ["portal.services.quote_link.get_quote_link"]}
+jinja = {
+	"methods": [
+		"portal.services.quote_link.get_quote_link",
+		# The shared parts of every customer message (spec 061)
+		"portal.services.message_blocks.get_security_line",
+		"portal.services.message_blocks.get_button",
+		"portal.services.message_blocks.get_portal_link",
+		"portal.services.message_blocks.get_support_phone",
+		"portal.services.message_blocks.get_referral_link",
+		"portal.services.waitlist.get_neighbour_progress",
+	]
+}
 
 # Installation
 # ------------
@@ -210,6 +221,8 @@ fixtures = [
 					"Customer-custom_billing_day",
 					"Customer-custom_billing_day_changed_on",
 					"Customer-custom_referral_code",
+					# Spec 061: who a Notification on a Notification Log emails
+					"Notification Log-custom_email_to",
 					"Address-custom_latitude",
 					"Address-custom_longitude",
 					"Address-custom_lawn_area",
@@ -264,7 +277,22 @@ fixtures = [
 	{
 		"doctype": "Email Template",
 		# Visit day change: a property moved to a zone with another weekday (spec 034)
-		"filters": [["name", "in", ["Portal Invite", "Evergro Campaign Offer", "Visit day change"]]],
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Portal Invite",
+					"Evergro Campaign Offer",
+					"Visit day change",
+					# Spec 061: the shared security line, and the two emails with a computed body
+					"Security Line Sensitive",
+					"Security Line Standard",
+					"Welcome",
+					"Area Opened",
+				],
+			]
+		],
 	},
 	# The kinds of the portal's own notifications: the bell's list and the push read them (spec 044)
 	{"doctype": "Notification Type", "filters": [["name", "in", CUSTOMER_NOTIFICATION_TYPES]]},
@@ -281,6 +309,21 @@ fixtures = [
 					"Quote Follow-up Day 3",
 					"Quote Follow-up Day 7",
 					"Pre-pay Discount Lapsed",
+					# Spec 061: customer emails staff edit in the Notification list, all shipped off
+					"Plan Changed",
+					"Billing Day Changed",
+					"Visit Day Changed",
+					"Card Saved",
+					"Card Expiring",
+					"Payment Failed",
+					"Service Paused",
+					"Referral Reward Earned",
+					"Friend Started Paying",
+					"Enquiry Received",
+					"Waitlist Joined",
+					"Quote Sent",
+					"Quote Accepted",
+					"Password Changed",
 				],
 			]
 		],
@@ -463,10 +506,15 @@ after_request = ["portal.website.seo.add_robots_header"]
 
 after_install = "portal.install.check_shared_doctypes"
 # The quote follow-ups ship off; a migrate keeps the ones staff switched on (spec 045 Decision 1)
-before_migrate = ["portal.services.quote_follow_up.remember_switches"]
+before_migrate = [
+	"portal.services.quote_follow_up.remember_switches",
+	# Every customer Notification keeps the switch staff gave it (spec 061)
+	"portal.services.message_email.remember_message_switches",
+]
 after_migrate = [
 	"portal.install.check_shared_doctypes",
 	"portal.services.quote_follow_up.restore_switches",
+	"portal.services.message_email.restore_message_switches",
 	# The staff setup guide ticks from the data a migrate may have changed (spec 031)
 	"portal.services.setup_guide.refresh",
 	# The Raven channel for skip and reschedule requests, made as Administrator when Raven is installed (spec 042)
@@ -496,6 +544,11 @@ doc_events = {
 }
 # A new customer's notification switches are saved at once, so the screen shows what is stored (spec 041)
 doc_events["Customer"]["after_insert"] = "portal.services.notifications.save_defaults_for_new_customer"
+# The email of a Notification on a Notification Log goes to the right login and shows on the Customer (spec 061)
+doc_events["Notification Log"] = {"before_insert": "portal.services.message_email.set_email_recipient"}
+doc_events["Communication"] = {
+	"before_insert": "portal.services.message_email.point_communication_at_customer"
+}
 # A customer stays a Website User and lands in the portal (spec 017, Decisions 15 and 16)
 doc_events["User"]["validate"] = "portal.routing.validate_user"
 # A newly saved card becomes the customer's one card (spec 009, Decisions 1 and 2)

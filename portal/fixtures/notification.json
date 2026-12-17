@@ -1,6 +1,281 @@
 [
  {
   "doctype": "Notification",
+  "name": "Plan Changed",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Plan Changed\" and doc.custom_email_to",
+  "subject": "Your Evergro plan has changed",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>Nothing else to do.</p>\n{{ get_button(\"See my plan\", get_portal_link(doc.link)) }}\n{{ get_security_line(\"standard\") }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Billing Day Changed",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Billing Day Changed\" and doc.custom_email_to",
+  "subject": "Your billing day has changed",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n{{ get_button(\"See my billing day\", get_portal_link(doc.link)) }}\n{{ get_security_line(\"standard\") }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Visit Day Changed",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Visit Day Changed\" and doc.custom_email_to",
+  "subject": "Your Evergro visit day is changing",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>Your visits up to then stay as they are.</p>\n{{ get_button(\"See my visits\", get_portal_link(doc.link)) }}\n{{ get_security_line(\"standard\") }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Card Saved",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Card Saved\" and doc.custom_email_to",
+  "subject": "Your card is saved",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>It will be used for your monthly bill. You can change or remove it any time.</p>\n{{ get_button(\"See my card\", get_portal_link(doc.link)) }}\n{{ get_security_line(\"sensitive\") }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Card Expiring",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Card Expiring\" and doc.custom_email_to",
+  "subject": "Your card is about to expire",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>It takes a minute to add a new one.</p>\n{{ get_button(\"Update my card\", get_portal_link(doc.link)) }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Payment Failed",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Payment Failed\" and doc.custom_email_to",
+  "subject": "Your payment did not go through",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>It takes a minute to fix.</p>\n{{ get_button(\"Pay now\", get_portal_link(doc.link)) }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Service Paused",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Service Paused\" and doc.custom_email_to",
+  "subject": "Your visits are paused",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>Pay the open invoice and your visits start again.</p>\n{{ get_button(\"Pay now\", get_portal_link(doc.link)) }}\n{{ get_security_line(\"standard\") }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Referral Reward Earned",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Referral Reward\" and doc.custom_email_to",
+  "subject": "Your referral reward",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>Thank you for telling a friend about us.</p>\n{{ get_button(\"See my referrals\", get_portal_link(doc.link)) }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Friend Started Paying",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Referral Active\" and doc.custom_email_to",
+  "subject": "Your friend has joined",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>Thank you for telling a friend about us.</p>\n{{ get_button(\"See my referrals\", get_portal_link(doc.link)) }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Enquiry Received",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "CRM Lead",
+  "event": "New",
+  "condition": "doc.source == \"Website contact form\" and doc.email",
+  "subject": "We got your message",
+  "message_type": "HTML",
+  "message": "{% set first = doc.first_name or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>Thank you for getting in touch. We have your details and a person from our team will look at them.</p>\n<p>If it cannot wait, call us on {{ get_support_phone() }}.</p>\n{{ get_button(\"See our services\", get_portal_link(\"/services\")) }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "email"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Waitlist Joined",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "CRM Lead",
+  "event": "Value Change",
+  "value_changed": "status",
+  "condition": "doc.status == \"Waitlist\" and doc.email",
+  "subject": "You are on our waitlist",
+  "message_type": "HTML",
+  "message": "{% set first = doc.first_name or \"there\" %}\n{% set progress = get_neighbour_progress(doc.name) %}\n<p>Hi {{ first }},</p>\n<p>We do not cut lawns in your area yet, so you are on our waitlist.</p>\n<p>We open a new area when {{ progress.needed }} neighbours join. So far {{ progress.count }} of {{ progress.needed }} have.</p>\n<p>Every friend who joins gets their first cut free, and you get 10% off your lawn visits for each of them.</p>\n{{ get_button(\"Share Evergro with a neighbour\", get_portal_link(\"/\")) }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "email"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Quote Sent",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Quotation",
+  "event": "Submit",
+  "condition": "doc.contact_email and not doc.custom_subscription",
+  "subject": "Your Evergro quote {{ doc.name }}",
+  "message_type": "HTML",
+  "message": "<p>Hi {{ doc.customer_name or doc.party_name }},</p>\n<p>Your quote {{ doc.name }} is ready. The total is {{ doc.get_formatted('grand_total') }}. A PDF copy is attached.</p>\n<p>Open it on your phone, tick any extras and accept it online. You do not need to log in.</p>\n{{ get_button(\"View my quote\", get_quote_link(doc.name)) }}\n<p>The Evergro team</p>",
+  "attach_print": 1,
+  "recipients": [
+   {
+    "receiver_by_document_field": "contact_email"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Quote Accepted",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Quotation",
+  "event": "Method",
+  "method": "portal_quote_accepted",
+  "condition": "doc.contact_email",
+  "subject": "Thank you for accepting quote {{ doc.name }}",
+  "message_type": "HTML",
+  "message": "<p>Hi {{ doc.customer_name or doc.party_name }},</p>\n<p>Thank you. We have your acceptance of quote {{ doc.name }}, for {{ doc.get_formatted('grand_total') }}. A PDF copy is attached.</p>\n<p>We will be in touch about the date.</p>\n{{ get_button(\"View my quote\", get_quote_link(doc.name)) }}\n<p>The Evergro team</p>",
+  "attach_print": 1,
+  "recipients": [
+   {
+    "receiver_by_document_field": "contact_email"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
   "name": "Quote Follow-up Day 1",
   "enabled": 0,
   "channel": "Email",
@@ -11,15 +286,15 @@
   "condition": "doc.docstatus == 1 and doc.status == \"Open\" and not doc.custom_subscription",
   "subject": "Your Evergro quote {{ doc.name }}",
   "message_type": "HTML",
-  "message": "<p>Hi {{ doc.customer_name or doc.party_name }},</p>\n<p>Thank you for asking us for a quote. We hope it is what you were looking for.</p>\n<p>Your quote {{ doc.name }} is {{ doc.get_formatted('grand_total') }} and the PDF is attached.</p>\n<p><a href=\"{{ get_quote_link(doc.name) }}\">View your quote, tick any extras and accept it online</a>. It opens on your phone, no login needed.</p>\n<p>If you have any questions, or would like a different size or day, just tell us and we will sort it out.</p>\n{% set company = frappe.db.get_value('Company', doc.company, ['company_name', 'phone_no', 'custom_whatsapp'], as_dict=True) %}\n<p>You can reply to this email{% if company.phone_no %}, call us on {{ company.phone_no }}{% endif %}{% if company.custom_whatsapp %} or WhatsApp us on {{ company.custom_whatsapp }}{% endif %}.</p>\n<p>{{ company.company_name }}</p>",
-  "attach_print": 1,
+  "message": "<p>Hi {{ doc.customer_name or doc.party_name }},</p>\n<p>Thank you for asking us for a quote.</p>\n<p>Quote {{ doc.name }} is {{ doc.get_formatted('grand_total') }}.</p>\n<p>Open it on your phone, tick any extras and accept it online. You do not need to log in.</p>\n{{ get_button(\"View my quote\", get_quote_link(doc.name)) }}\n<p>If you would like a different size or day, reply to this email and we will sort it out.</p>\n<p>The Evergro team</p>",
+  "attach_print": 0,
   "recipients": [
    {
     "receiver_by_document_field": "contact_email"
    }
   ],
   "is_standard": 0,
-  "modified": "2026-12-02 20:00:00.000000",
+  "modified": "2026-12-17 14:00:00.000000",
   "docstatus": 0
  },
  {
@@ -32,17 +307,17 @@
   "date_changed": "transaction_date",
   "days_in_advance": 3,
   "condition": "doc.docstatus == 1 and doc.status == \"Open\" and not doc.custom_subscription",
-  "subject": "Any questions about quote {{ doc.name }}?",
+  "subject": "Your Evergro quote {{ doc.name }}",
   "message_type": "HTML",
-  "message": "<p>Hi {{ doc.customer_name or doc.party_name }},</p>\n<p>We are checking in on the quote we sent you a few days ago.</p>\n<p>Your quote {{ doc.name }} is {{ doc.get_formatted('grand_total') }} and the PDF is attached.</p>\n<p><a href=\"{{ get_quote_link(doc.name) }}\">View your quote, tick any extras and accept it online</a>. It opens on your phone, no login needed.</p>\n<p>Is there anything we can explain or change? We are happy to adjust it for you.</p>\n{% set company = frappe.db.get_value('Company', doc.company, ['company_name', 'phone_no', 'custom_whatsapp'], as_dict=True) %}\n<p>You can reply to this email{% if company.phone_no %}, call us on {{ company.phone_no }}{% endif %}{% if company.custom_whatsapp %} or WhatsApp us on {{ company.custom_whatsapp }}{% endif %}.</p>\n<p>{{ company.company_name }}</p>",
-  "attach_print": 1,
+  "message": "<p>Hi {{ doc.customer_name or doc.party_name }},</p>\n<p>Your quote is still open.</p>\n<p>Quote {{ doc.name }} is {{ doc.get_formatted('grand_total') }}.</p>\n<p>Open it on your phone, tick any extras and accept it online. You do not need to log in.</p>\n{{ get_button(\"View my quote\", get_quote_link(doc.name)) }}\n<p>If you would like a different size or day, reply to this email and we will sort it out.</p>\n<p>The Evergro team</p>",
+  "attach_print": 0,
   "recipients": [
    {
     "receiver_by_document_field": "contact_email"
    }
   ],
   "is_standard": 0,
-  "modified": "2026-12-02 20:00:00.000000",
+  "modified": "2026-12-17 14:00:00.000000",
   "docstatus": 0
  },
  {
@@ -55,17 +330,17 @@
   "date_changed": "transaction_date",
   "days_in_advance": 7,
   "condition": "doc.docstatus == 1 and doc.status == \"Open\" and not doc.custom_subscription",
-  "subject": "Your Evergro quote {{ doc.name }} is still open",
+  "subject": "Your Evergro quote {{ doc.name }}",
   "message_type": "HTML",
-  "message": "<p>Hi {{ doc.customer_name or doc.party_name }},</p>\n<p>A last note from us about the quote we sent you last week.</p>\n<p>Your quote {{ doc.name }} is {{ doc.get_formatted('grand_total') }} and the PDF is attached.</p>\n<p><a href=\"{{ get_quote_link(doc.name) }}\">View your quote, tick any extras and accept it online</a>. It opens on your phone, no login needed.</p>\n<p>If you would still like us to look after your garden, let us know and we will book you in. If not, no problem at all.</p>\n{% set company = frappe.db.get_value('Company', doc.company, ['company_name', 'phone_no', 'custom_whatsapp'], as_dict=True) %}\n<p>You can reply to this email{% if company.phone_no %}, call us on {{ company.phone_no }}{% endif %}{% if company.custom_whatsapp %} or WhatsApp us on {{ company.custom_whatsapp }}{% endif %}.</p>\n<p>{{ company.company_name }}</p>",
-  "attach_print": 1,
+  "message": "<p>Hi {{ doc.customer_name or doc.party_name }},</p>\n<p>Your quote is still open, and we would like to help.</p>\n<p>Quote {{ doc.name }} is {{ doc.get_formatted('grand_total') }}.</p>\n<p>Open it on your phone, tick any extras and accept it online. You do not need to log in.</p>\n{{ get_button(\"View my quote\", get_quote_link(doc.name)) }}\n<p>If you would like a different size or day, reply to this email and we will sort it out.</p>\n<p>The Evergro team</p>",
+  "attach_print": 0,
   "recipients": [
    {
     "receiver_by_document_field": "contact_email"
    }
   ],
   "is_standard": 0,
-  "modified": "2026-12-02 20:00:00.000000",
+  "modified": "2026-12-17 14:00:00.000000",
   "docstatus": 0
  },
  {
@@ -79,7 +354,7 @@
   "condition": "doc.docstatus == 1",
   "subject": "Your Pre-pay discount on quote {{ doc.get('items')[0].prevdoc_docname }} has lapsed",
   "message_type": "HTML",
-  "message": "<p>Hi {{ doc.customer_name }},</p>\n<p>You chose to Pre-pay quote {{ doc.get('items')[0].prevdoc_docname }}, and we have not received the payment, so the Pre-pay discount has lapsed.</p>\n<p>You can still pay the full price of {{ doc.get_formatted('grand_total') }}.</p>\n<p><a href=\"{{ get_quote_link(doc.get('items')[0].prevdoc_docname) }}\">Pay the full price online</a>. It opens on your phone, no login needed.</p>\n<p>If you have already paid, please tell us and we will sort it out.</p>\n{% set company = frappe.db.get_value('Company', doc.company, ['company_name', 'phone_no', 'custom_whatsapp'], as_dict=True) %}\n<p>You can reply to this email{% if company.phone_no %}, call us on {{ company.phone_no }}{% endif %}{% if company.custom_whatsapp %} or WhatsApp us on {{ company.custom_whatsapp }}{% endif %}.</p>\n<p>{{ company.company_name }}</p>",
+  "message": "<p>Hi {{ doc.customer_name }},</p>\n<p>We have not received your Pre-pay payment for quote {{ doc.get('items')[0].prevdoc_docname }}, so the discount has lapsed.</p>\n<p>You can still pay the full price of {{ doc.get_formatted('grand_total') }}.</p>\n{{ get_button(\"Pay the full price\", get_quote_link(doc.get('items')[0].prevdoc_docname)) }}\n<p>If you have already paid, reply to this email and we will sort it out.</p>\n<p>The Evergro team</p>",
   "attach_print": 0,
   "recipients": [
    {
@@ -87,7 +362,29 @@
    }
   ],
   "is_standard": 0,
-  "modified": "2026-12-06 08:00:00.000000",
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Password Changed",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "User",
+  "event": "Method",
+  "method": "portal_password_changed",
+  "condition": "doc.enabled and doc.email",
+  "subject": "Your Evergro password was changed",
+  "message_type": "HTML",
+  "message": "<p>Hi {{ doc.first_name or \"there\" }},</p>\n<p>The password for your Evergro portal was just changed.</p>\n{{ get_button(\"Open my portal\", get_portal_link()) }}\n{{ get_security_line(\"sensitive\") }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "email"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
   "docstatus": 0
  }
 ]

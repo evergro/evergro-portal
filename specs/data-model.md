@@ -162,6 +162,7 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Company` | `custom_whatsapp` | Data | Company has a phone field but no WhatsApp field | 012 |
 | `Paystack Customer Authorization` | `custom_default` | Check | Exists | 009 |
 | `Customer` | `custom_referral_code` | Data, unique, read only | The code a customer shares | 010 |
+| `Notification Log` | `custom_email_to` | Data (Email), read only | The address a Notification on the log emails, set only when the customer takes that kind by email. A Notification condition cannot read the customer's switches, so the recipient field carries the answer. Nothing standard holds it | 061 |
 | `Address` | `image` | Attach Image | The property photo on the card. Existed on the site (added by hand before the `custom_` rule) and served by `get_private_image`, so it is adopted into the fixtures, not renamed | 008 |
 | `Address` | `custom_access_notes` | Small Text | Gate and access notes the crew sees | 008 |
 | `Address` | `custom_latitude`, `custom_longitude` | Float | The map pin. Address has no coordinates in standard ERPNext. The crew app reads them | 019 |

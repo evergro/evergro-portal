@@ -1,0 +1,136 @@
+---
+title: Every message we send a customer
+---
+This page lists every email, Notification, in-app message and WhatsApp template the customer journey sends: what starts it, which channel carries it, whether it has a PDF, whether its button works without a login, how strong its security line is and whether it ships on. Staff read it to find the right place to edit a message. It follows spec 061 (Decisions 34 to 41).
+
+## 1. How the messages are built
+
+| Part | Where it lives | Notes |
+| :--- | :--- | :--- |
+| In-app message and push | `notify()` in `portal/services/customer_notifications.py` | Writes one **Notification Log** per login. Always on. The bell reads it |
+| Email that is a **Notification** | Desk > **Notification** list | Staff edit the subject, words and button here. Every new one ships off (`enabled = 0`) |
+| Email that is an **Email Template** | Desk > **Email Template** list | Used where the body is computed or holds a one-time link, so a Notification cannot send it |
+| Security line | Email Templates **Security Line Sensitive** and **Security Line Standard** | One place to edit. A message adds it with `{{ get_security_line("sensitive") }}` or `{{ get_security_line("standard") }}` |
+| Button | `get_button(label, url)` | One button in every message, one green, so the colour is in one place |
+| Phone and portal address in the security line | **Evergro Portal Settings** > **Messages** > `support_phone`, `portal_url` | When `support_phone` is empty the line uses the default Company's phone |
+| WhatsApp | `portal/services/whatsapp.py`, templates in `portal/config/whatsapp_templates.json` | Built, switched off by `whatsapp_enabled`. See [WhatsApp templates](whatsapp-templates.md) |
+
+### How a Notification sends an email and records it
+
+Frappe v15 `Notification.send_an_email` already makes a **Communication** before it queues the mail (`communication_type = Automated Message`), so no hook on the sender is needed. Our Notifications on a **Notification Log** (the `notify()` kinds) need two small hooks, both in `portal/services/message_email.py`:
+
+1. `Notification Log` `before_insert` fills the custom field `custom_email_to` with the login's address, but only when the customer takes this kind by email (the customer's **Emails** switches, `is_message_allowed`). The Notification's recipient is that field, so a customer who switched the kind off gets the bell and no email. A card change ignores the switch, because it is how a customer finds out it was not them.
+2. `Communication` `before_insert` points the Communication at the **Customer**, so staff see what the customer was told on the customer's timeline.
+
+A migrate imports the fixture over the site's Notifications. `remember_message_switches` and `restore_message_switches` (before and after the migrate) keep each Notification's on or off switch, so editing the words in the app never switches a message off. Editing the words in Desk is overwritten by the next migrate: change the fixture too.
+
+### PDF and link rules
+
+- A PDF is attached only to the invoice, the receipt, the sent quote and the accepted quote. A reminder, a notice, the welcome, the waitlist message and every visit message carry none.
+- The button is a general link that works without a login where one exists: the quote key link (`/quote/<name>?key=`), the Paystack pay link, the receipt link. Where none exists the button is a portal link. A guest who opens `/portal/...` is sent to `/login?redirect-to=<that path>` and back to the page after logging in (`portal/www/portal/index.py`, tested in `test_indexing.py`).
+
+## 2. Emails that are Notifications (portal)
+
+All ship off. **Security** is the tier of the line at the foot: **long** is the sensitive line with an action and a number, **short** is the standard line, **none** has no line because nothing about the account changed.
+
+| Notification | Trigger | Channel | PDF | General link | Security | Default |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Enquiry Received | A CRM Lead is made from the website contact form | Email | No | Yes, the services page | none | Off |
+| Waitlist Joined | A CRM Lead's status becomes Waitlist (`set_waitlist_status`) | Email | No | Yes, the home page (a lead has no referral code yet) | none | Off |
+| Quote Sent | A Quotation is submitted with a contact email | Email | Yes | Yes, the quote key link | none | Off |
+| Quote Accepted | The customer accepts on the quote page (`portal_quote_accepted`) | Email | Yes | Yes, the quote key link | none | Off |
+| Quote Follow-up Day 1, Day 3, Day 7 | Days after an Open quote (spec 020) | Email | No | Yes, the quote key link | none | Off |
+| Pre-pay Discount Lapsed | An unpaid Pre-pay order loses its discount (spec 050) | Email | No | Yes, the quote key link | none | **On** (it was on before spec 061) |
+| Plan Changed | Notification Log of kind Plan Changed | Email | No | No, portal link | short | Off |
+| Billing Day Changed | Notification Log of kind Billing Day Changed | Email | No | No, portal link | short | Off |
+| Visit Day Changed | Notification Log of kind Visit Day Changed (a property moved to a zone with another weekday). When on, it replaces the older Email Template **Visit day change** | Email | No | No, portal link | short | Off |
+| Card Saved | Notification Log of kind Card Saved (a card is saved or changed) | Email | No | No, portal link | **long** | Off |
+| Card Expiring | Notification Log of kind Card Expiring | Email | No | No, portal link | none | Off |
+| Payment Failed | Notification Log of kind Payment Failed | Email | No | No, portal checkout (asks to log in, then returns) | none | Off |
+| Service Paused | Notification Log of kind Service Paused (overdue invoice) | Email | No | No, portal checkout | short | Off |
+| Referral Reward Earned | Notification Log of kind Referral Reward | Email | No | No, portal link | none | Off |
+| Friend Started Paying | Notification Log of kind Referral Active | Email | No | No, portal link | none | Off |
+| Password Changed | `portal.services.password.update_password` runs the method `portal_password_changed` on the User | Email | No | Yes, the portal address | **long** | Off |
+
+## 3. Emails that stay Email Templates
+
+| Email Template | Trigger | Channel | PDF | General link | Security | Default | Why it is not a Notification |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Portal Invite | Staff **Invite** in Desk (`portal/services/rollout.py`) | Email | No | Yes, the set-password link | none | On (staff action) | Its body holds a one-time set-password link that is removed from the stored Communication |
+| Welcome | `welcome_email.send_welcome` after the first card and payment. **Not wired yet**: the welcome phase of spec 061 calls it | Email | No | Yes, the set-password link | short | Not sent until wired | The same one-time link, redacted the same way |
+| Area Opened | Staff **Send** on the ToDo when a Route Zone opens. **Not built yet** (spec 061 phase 4) | Email | No | Yes, the resume link | none | Not sent until built | A staff-approved batch with a resume token for each person |
+| Evergro Campaign Offer | A staff member copies it into an email to leads | Email | No | Yes, the offer link | none | Staff action | Staff send it by hand to a list |
+| Visit day change | Old zone-change email (`zone_change.send_notice`) | Email | No | No | none | On until the Notification **Visit Day Changed** is switched on | Kept so nothing stops; it steps aside once the Notification is on |
+| Security Line Sensitive, Security Line Standard | Included by the Notifications above | Part of an email | No | | | | They are blocks, not messages |
+
+## 4. Emails from `frappe_paystack`
+
+`frappe_paystack` works without the portal, so it has its own emails and does not call the portal's blocks. They stay code-sent Email bodies (Jinja files in `frappe_paystack/templates/emails/`), because each is built by a scheduler job or a submit hook from amounts, kinds and dates that a Notification condition cannot read. Every one is a Communication on its document through `send_recorded_email`, including the refund receipt, which was a plain `frappe.sendmail` before spec 061.
+
+| Email | Trigger | Channel | PDF | General link | Security | Default |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Invoice with pay link (Payment Request message) | A Sales Invoice or Order is submitted | Email | Yes | Yes, the Paystack pay link | none | On, as before |
+| Plain invoice (Commercial customers, by EFT) | A Sales Invoice is submitted | Email | Yes | No | none | On, as before |
+| Card notice ("your card will be charged") | A Sales Invoice is submitted for a customer with a saved card | Email | Yes | No pay link: the card is charged | none | On, as before |
+| Payment reminders, levels 1 to 3 | The overdue job (days set in Paystack Gateway Setting) | Email | **No** (was yes) | Yes, the Paystack pay link | none | Off by default, as before |
+| Overdue card notice | The overdue collection job, the day before it charges | Email | **No** (was yes) | No | none | On, as before |
+| Payment received (the Notification **Payment Received - Thank You**) | A Payment Entry is submitted | Email | Yes (new sites) | No | none | Off |
+| Refund receipt | A Paystack Refund Log is Completed | Email | Yes | No | none | On, as before |
+| POS payment link | Staff send it from a POS Invoice | Email | No | Yes, the Paystack checkout link | none | Staff action |
+
+The emoji in these templates and in the receipt subject are removed (spec 061 Decision 37). A site's own Payment Request message or receipt that staff edited keeps its words.
+
+## 5. Emails that are Frappe's own
+
+| Email | Where it is made | Notes |
+| :--- | :--- | :--- |
+| Reset your password | Frappe's `frappe/templates/emails/password_reset.html` | Not a Notification. The set-password link is the point of the email |
+| Login from a new device | Frappe v15 has no hook for it | Not built. Written down so it is not forgotten |
+| Password changed | **Password Changed** (above) | Only when the change goes through the portal. A reset by the email link does not run it: Frappe v15 has no hook after a reset |
+
+## 6. In-app messages (Notification Log kinds)
+
+Every kind writes a Notification Log and a push (when the customer allows it). The WhatsApp template column is the name in `portal/config/whatsapp_templates.json`, sent only when `whatsapp_enabled` is on and the customer's WhatsApp switch allows it. Setting is the customer's switch the kind obeys.
+
+| Kind | Setting | Email Notification | WhatsApp template |
+| :--- | :--- | :--- | :--- |
+| Visit Tomorrow | reminders | None | visit_tomorrow |
+| Visit Done | completed | None | visit_done |
+| Visit Moved | reminders | None | visit_moved |
+| Visit Scheduled | reminders | None | None |
+| Visit Skipped | reminders | None | visit_skipped |
+| Visit Change Requested | reminders | None | None |
+| Visit Day Changed | reminders | Visit Day Changed | visit_moved |
+| Invoice Issued | invoices | The invoice email of `frappe_paystack` | payment_link |
+| Payment Received | invoices | The receipt of `frappe_paystack` | payment_received |
+| Invoice Overdue | invoices | The reminders of `frappe_paystack` | None |
+| Payment Failed | invoices | Payment Failed | payment_failed |
+| Card Saved | invoices (always sent by email) | Card Saved | None |
+| Card Expiring | invoices | Card Expiring | card_expiring |
+| Quote Sent | invoices | Quote Sent (sent from the Quotation) | quote_sent |
+| Pre-pay Lapsed | invoices | Pre-pay Discount Lapsed | None |
+| Plan Started | invoices | None. The welcome covers it | welcome |
+| Plan Changed | invoices | Plan Changed | plan_changed |
+| Billing Day Changed | invoices | Billing Day Changed | None |
+| Service Paused | invoices | Service Paused | service_paused |
+| Member Offer | promotions | None | None |
+| Referral Added | referrals | None | None |
+| Referral Active | referrals | Friend Started Paying | None |
+| Referral Reward | referrals | Referral Reward Earned | referral_reward |
+
+## 7. Messages with no trigger yet
+
+| Message | What is missing |
+| :--- | :--- |
+| Welcome, Area Opened | The sender is not wired to its event (spec 061 phases 3 and 4) |
+| Pause confirmed (self-service), cancel confirmed, resume reminder | The self-service pause and cancel flows are not built (spec 061 phase 6). Only the overdue pause (**Service Paused**) exists |
+| Login from a new device, password reset confirmation | Frappe v15 has no hook (section 5) |
+| Visit on our way, rain delay, enquiry and quote accepted on WhatsApp | Templates exist for WhatsApp; the event that calls them is not built |
+| A waitlist referral link | A lead has no referral code, only a customer does. The waitlist message points to the home page until the lead gets a code |
+
+## 8. Related pages
+
+- [Choose which messages you get](choose-your-notifications.md)
+- [See your notifications](see-your-notifications.md)
+- [Invite customers to the portal](invite-customers-to-the-portal.md)
+- [WhatsApp templates](whatsapp-templates.md)
