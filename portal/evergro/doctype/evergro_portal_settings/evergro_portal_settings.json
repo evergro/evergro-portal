@@ -63,6 +63,7 @@
   "waitlist_section",
   "waitlist_demand_threshold",
   "waitlist_demand_radius_km",
+  "resume_link_days",
   "pause_section",
   "pause_minimum_months",
   "pause_maximum_months",
@@ -475,6 +476,14 @@
    "label": "Neighbour radius (km)",
    "default": "2",
    "non_negative": 1
+  },
+  {
+   "fieldname": "resume_link_days",
+   "fieldtype": "Int",
+   "label": "Area-open link valid for (days)",
+   "default": "30",
+   "non_negative": 1,
+   "description": "How long the link in the Area Opened message works. After that, or once the person has signed up, it says the link has expired."
   },
   {
    "fieldname": "pause_section",

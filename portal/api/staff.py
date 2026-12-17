@@ -6,6 +6,7 @@ import frappe
 from frappe import _
 
 from portal.services import (
+	area_open,
 	lead_customer,
 	offer_subscription,
 	property_quotation,
@@ -86,3 +87,25 @@ def reschedule_visit(visit: str, date: str, reason: str) -> str:
 	"""Marks the visit Rescheduled and makes an identical one on the date (spec 056). Returns the new visit."""
 	property_quotation.assert_staff()
 	return visit_changes.reschedule(visit, visit_changes.parse_date(date), reason)
+
+
+def get_zone(zone: str, permission: str):
+	property_quotation.assert_staff()
+	doc = frappe.get_doc("Route Zone", zone)
+	doc.check_permission(permission)
+	return doc
+
+
+@frappe.whitelist(methods=["GET"])
+def get_area_open_preview(zone: str) -> list:
+	"""Who would get the area-open messages for the zone: nothing is sent."""
+	get_zone(zone, "read")
+	return area_open.get_preview(zone)
+
+
+@frappe.whitelist(methods=["POST"])
+def send_area_open_messages(zone: str, leads: str | list) -> dict:
+	"""The approve action: sends to the listed leads that are still waiting inside the zone and not yet told."""
+	get_zone(zone, "write")
+	frappe.has_permission("CRM Lead", "write", throw=True)
+	return area_open.approve(zone, frappe.parse_json(leads) if isinstance(leads, str) else leads)

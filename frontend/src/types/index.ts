@@ -479,6 +479,19 @@ export interface OfferSignUp {
   amountNow: number;
 }
 
+// A waitlisted person's details and property, from the one-time link in the Area Opened message (spec 061)
+export interface ResumedOffer {
+  name: string;
+  email: string;
+  phone: string;
+  street: string;
+  suburb: string;
+  city: string;
+  postalCode: string;
+  pin: { lat: number; lng: number };
+  shapes: MeasureShape[];
+}
+
 export type PaymentChoiceId = "service_day" | "month" | "year";
 
 // One way to pay on Start your plan, with what it charges now (spec 043)

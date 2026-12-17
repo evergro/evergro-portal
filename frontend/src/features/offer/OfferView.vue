@@ -4,11 +4,13 @@ import { useRoute, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
 import BrandLogo from "@/components/BrandLogo.vue";
 import { formatEndsOn, useOffer } from "@/data/useOffer";
+import { useResumeOffer } from "@/data/useOfferFlow";
 import BrandWave from "@/features/promo/components/BrandWave.vue";
 import GoogleRatingLine from "@/features/promo/components/GoogleRatingLine.vue";
 import SupportMenu from "@/features/promo/components/SupportMenu.vue";
 import { usePhoneScreen } from "@/features/promo/phoneScreen";
-import { usePromoFlow } from "@/features/promo/usePromoFlow";
+import { applyResume, getResumeToken } from "@/features/promo/resume";
+import { offerStep, usePromoFlow } from "@/features/promo/usePromoFlow";
 import OfferStory from "./OfferStory.vue";
 import { isRewardInHeadline } from "./offerText";
 
@@ -21,6 +23,21 @@ const campaign = String(route.params.campaign ?? "");
 usePromoFlow().state.campaign = campaign;
 const offer = useOffer(campaign, usePromoFlow().state.ref);
 const isTermsOpen = ref(false);
+// The link in the Area Opened message (spec 061): the person's own details and property fill the flow and it opens at the price
+const resumeToken = getResumeToken(route.query);
+const resumeFailure = ref("");
+const isResuming = ref(!!resumeToken);
+async function resume() {
+  try {
+    applyResume(usePromoFlow().state, (await useResumeOffer().submit({ token: resumeToken }))!);
+    router.replace(offerStep("plan"));
+  } catch (caught) {
+    resumeFailure.value = (caught as { messages?: string[] }).messages?.[0] ?? "This link has expired or was already used. Start again and we will work out your price in a minute.";
+    isResuming.value = false;
+    router.replace({ query: {} });
+  }
+}
+if (resumeToken) resume();
 const isPhone = usePhoneScreen();
 const isPublic = computed(() => !!offer.data?.isActive && !offer.data.isMembersOnly);
 const hasHero = computed(() => isPublic.value && !!offer.data?.heroImage);
@@ -41,7 +58,7 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
 
 <template>
   <div class="relative flex h-dvh flex-col overflow-hidden bg-primary text-white" data-testid="offer">
-    <OfferStory v-if="isPhone && isPublic && offer.data" :offer="offer.data" :is-reward-shown="isRewardShown" @terms="isTermsOpen = true" />
+    <OfferStory v-if="isPhone && isPublic && offer.data && !isResuming && !resumeFailure" :offer="offer.data" :is-reward-shown="isRewardShown" @terms="isTermsOpen = true" />
     <template v-else>
     <header class="safe-top relative z-30 shrink-0">
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:h-20 md:px-8">
@@ -52,7 +69,13 @@ const bodyClass = "max-w-md text-[clamp(1rem,2.4vh,1.125rem)] leading-6 text-whi
     </header>
 
     <main class="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col justify-center px-4 md:px-8">
-      <p v-if="offer.loading && !offer.data" class="text-white/70">Loading the offer…</p>
+      <p v-if="isResuming" class="text-white/70" data-testid="offer-resuming">Getting your price ready…</p>
+      <div v-else-if="resumeFailure" class="flex max-w-xl flex-col items-start gap-4" data-testid="offer-resume-failed">
+        <h1 :class="headlineClass">This link has ended</h1>
+        <p :class="bodyClass">{{ resumeFailure }}</p>
+        <router-link :to="`/offer/${campaign}/address`" :class="buttonClass" @click="resumeFailure = ''">Start again<AppIcon name="arrow" :size="18" /></router-link>
+      </div>
+      <p v-else-if="offer.loading && !offer.data" class="text-white/70">Loading the offer…</p>
 
       <div v-else-if="isPublic && offer.data" class="grid items-center gap-8 md:grid-cols-2 md:gap-12">
         <div class="flex min-w-0 flex-col items-start gap-4">
