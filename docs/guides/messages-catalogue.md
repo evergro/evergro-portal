@@ -35,8 +35,8 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 
 | Notification | Trigger | Channel | PDF | General link | Security | Default |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Enquiry Received | A CRM Lead is made from the website contact form | Email | No | Yes, the services page | none | Off |
-| Waitlist Joined | A CRM Lead's status becomes Waitlist (`set_waitlist_status`) | Email | No | Yes, the home page (a lead has no referral code yet) | none | Off |
+| Enquiry Received | The contact form, or a quote request from an offer page that is not waitlisted (`portal_enquiry_received`, called by `lead_messages.send_enquiry_received`). Also a WhatsApp, `enquiry_received` | Email | No | Yes, the services page | none | Off |
+| Waitlist Joined | An offer request from a pin outside every zone makes the lead join the waitlist, once, after its property is saved (`portal_waitlist_joined`). Also a WhatsApp, `waitlist_joined`. Says "X of N neighbours" from the setting | Email | No | Yes, the running referral offer (a lead has no referral code of its own: the Customer Referral needs a customer) | none | Off |
 | Quote Sent | A Quotation is submitted with a contact email | Email | Yes | Yes, the quote key link | none | Off |
 | Quote Accepted | The customer accepts on the quote page (`portal_quote_accepted`) | Email | Yes | Yes, the quote key link | none | Off |
 | Quote Follow-up Day 1, Day 3, Day 7 | Days after an Open quote (spec 020) | Email | No | Yes, the quote key link | none | Off |
@@ -57,8 +57,8 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 | Email Template | Trigger | Channel | PDF | General link | Security | Default | Why it is not a Notification |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Portal Invite | Staff **Invite** in Desk (`portal/services/rollout.py`) | Email | No | Yes, the set-password link | none | On (staff action) | Its body holds a one-time set-password link that is removed from the stored Communication |
-| Welcome | `welcome_email.send_welcome` after the first card and payment. **Not wired yet**: the welcome phase of spec 061 calls it | Email | No | Yes, the set-password link | short | Not sent until wired | The same one-time link, redacted the same way |
-| Area Opened | Staff **Send** on the ToDo when a Route Zone opens. **Not built yet** (spec 061 phase 4) | Email | No | Yes, the resume link | none | Not sent until built | A staff-approved batch with a resume token for each person |
+| Welcome | `welcome_email.send_welcome_to_customer`, once, when a customer with a plan has a saved card and a submitted payment, whichever came last (hooks on Paystack Customer Authorization after insert and Payment Entry on submit). Also a WhatsApp, `welcome` | Email | No | Yes, the set-password link | short | Sent once | The same one-time link, redacted the same way |
+| Area Opened | Staff open a Route Zone, press **Send area-open messages**, read the preview and approve (`area_open.approve`). One email and WhatsApp (`area_opened`) for each waitlisted lead inside the zone, once for each zone | Email | No | Yes, the resume link `/offer/<campaign>?resume=<token>` (no login, hashed, 30 days) | none | Sent only on approval | A staff-approved batch. The stored copy and the queued mail have the token taken out |
 | Evergro Campaign Offer | A staff member copies it into an email to leads | Email | No | Yes, the offer link | none | Staff action | Staff send it by hand to a list |
 | Visit day change | Old zone-change email (`zone_change.send_notice`) | Email | No | No | none | On until the Notification **Visit Day Changed** is switched on | Kept so nothing stops; it steps aside once the Notification is on |
 | Security Line Sensitive, Security Line Standard | Included by the Notifications above | Part of an email | No | | | | They are blocks, not messages |
@@ -122,11 +122,10 @@ Every kind writes a Notification Log and a push (when the customer allows it). T
 
 | Message | What is missing |
 | :--- | :--- |
-| Welcome, Area Opened | The sender is not wired to its event (spec 061 phases 3 and 4) |
 | Pause confirmed (self-service), cancel confirmed, resume reminder | The self-service pause and cancel flows are not built (spec 061 phase 6). Only the overdue pause (**Service Paused**) exists |
 | Login from a new device, password reset confirmation | Frappe v15 has no hook (section 5) |
-| Visit on our way, rain delay, enquiry and quote accepted on WhatsApp | Templates exist for WhatsApp; the event that calls them is not built |
-| A waitlist referral link | A lead has no referral code, only a customer does. The waitlist message points to the home page until the lead gets a code |
+| Visit on our way, rain delay and quote accepted on WhatsApp | Templates exist for WhatsApp; the event that calls them is not built |
+| A waitlisted lead's own referral link and the 10% for them | A lead has no referral code, only a customer does, and a Customer Referral needs a customer as referrer. The waitlist message links the running referral offer and promises only the friend's free first cut. Decision for the owner: give leads a code and credit it when the lead becomes a customer |
 
 ## 8. Related pages
 

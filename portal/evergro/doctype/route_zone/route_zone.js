@@ -19,6 +19,7 @@ frappe.ui.form.on("Route Zone", {
 function show_area_open_preview(frm) {
 	frappe.call({
 		method: "portal.api.staff.get_area_open_preview",
+		type: "GET",
 		args: { zone: frm.doc.name },
 		callback({ message: rows }) {
 			const waiting = rows.filter((row) => !row.isDone);

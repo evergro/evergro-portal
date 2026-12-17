@@ -197,6 +197,7 @@ portal/
 │   │       ├── address-measure-desk-light.webp
 │   │       ├── address-property-desk-light.webp
 │   │       ├── address-verified-map-desk-light.webp
+│   │       ├── area-open-preview-desk-light.webp
 │   │       ├── area-pricing-settings-desk-light.webp
 │   │       ├── billing-date-phone-light.webp
 │   │       ├── billing-date-picker-phone-light.webp
@@ -228,6 +229,8 @@ portal/
 │   │       ├── home-member-offer-phone-light.webp
 │   │       ├── home-nothing-booked-phone-light.webp
 │   │       ├── home-phone-light.webp
+│   │       ├── home-timeline-laptop-light.webp
+│   │       ├── home-timeline-phone-light.webp
 │   │       ├── home-visits-laptop-light.webp
 │   │       ├── home-visits-phone-light.webp
 │   │       ├── install-android-light.webp
@@ -300,6 +303,7 @@ portal/
 │   │       ├── offer-question-phone-dark.webp
 │   │       ├── offer-question-phone-light.webp
 │   │       ├── offer-rating-phone-light.webp
+│   │       ├── offer-resume-plan-phone-light.webp
 │   │       ├── offer-standard-laptop-dark.webp
 │   │       ├── offer-standard-laptop-light.webp
 │   │       ├── offer-standard-phone-dark.webp
@@ -410,6 +414,7 @@ portal/
 │   │   ├── dialog-no-shift.spec.ts
 │   │   ├── docs-screenshots-amended-checkout.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
+│   │   ├── docs-screenshots-journey.spec.ts
 │   │   ├── docs-screenshots-measure.spec.ts
 │   │   ├── docs-screenshots-member-offer.spec.ts
 │   │   ├── docs-screenshots-notification-list.spec.ts

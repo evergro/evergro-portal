@@ -8,15 +8,21 @@ To find it: **Home** in the side menu on a laptop or at the bottom of the screen
 ## 1. Before you start
 
 - Your login is linked to a customer. Staff do this in [Link a login to a customer](link-a-login-to-a-customer.md).
-- Staff or the crew have added your visits. See [Add a service visit](add-a-service-visit.md). With no visits, Home says so (see section 5).
+- Staff or the crew have added your visits. See [Add a service visit](add-a-service-visit.md). With no visits, Home says so (see section 6).
 
-## 2. Your next visit
+## 2. What happens next
+
+Until your first invoice is paid, a card at the top says **What happens next** and lists five steps: you asked about a plan, your price, you are signed up, your first visit and your first invoice. A ticked circle is done. A dark circle with a ring is the step to act on, with an **Open** link when there is a page for it (your quote, your schedule, your payments). The steps are read from your real records each time, so the marker moves by itself. When your first invoice is paid the card goes away.
+
+<img src="../images/guides/home-timeline-phone-light.webp" alt="Home on a phone with the What happens next card: four steps ticked (asked, price, signed up, first visit done) and the fifth, your first invoice, marked as the step to act on">
+
+## 3. Your next visit
 
 The dark green **Next visit** card shows the date, the time window, the service and the property of the next upcoming visit, from today on. When you have several properties or services, it is the soonest visit of all of them.
 
 <img src="../images/guides/home-visits-laptop-light.webp" alt="Home on a laptop for the demo customer: Hi Schedule, a yellow notice saying the visit of 16 November 2026 moved to 14 December 2026 because heavy rain was forecast, the Next visit card for 30 November 2026 from 09:00 to 11:00, Weekly Lawn Care at 24 Jacaranda Lane, and the Last visit card for 23 November 2026 with before and after photos">
 
-## 3. A moved or skipped visit
+## 4. A moved or skipped visit
 
 When a visit was moved or skipped, a yellow card above **Next visit** tells you, with the reason staff gave.
 
@@ -27,13 +33,13 @@ When more than one visit was moved or skipped, the card shows the one with the s
 
 <img src="../images/guides/home-visits-phone-light.webp" alt="Home on a phone: Hi Schedule with the customer name under it, the rescheduled notice with the dates 16 November 2026 and 14 December 2026 and the reason, and the Next visit card for 30 November 2026">
 
-## 4. Your last visit
+## 5. Your last visit
 
 The **Last visit** card shows your latest completed visit: its date, the before and after photos and what the crew did. Each photo shows a grey, pulsing box while it loads. If a photo cannot load, the grey box stays. To see the times, the tasks and the team, open the visit in **Schedule**.
 
 <img src="../images/guides/home-last-visit-phone-light.webp" alt="Home on a phone scrolled down to the Last visit card for 23 November 2026, marked Completed, with the before and after photos and the note Mowed and edged the lawn and cleared the garden waste">
 
-## 5. When there is nothing to show
+## 6. When there is nothing to show
 
 - No visit coming up: the **Next visit** card says **Nothing booked yet**.
 - No completed visit yet: the **Last visit** card says **No visits yet**.

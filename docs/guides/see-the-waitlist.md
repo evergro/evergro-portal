@@ -53,11 +53,31 @@ Open Desk > search **Waitlist by area** (a report in the Evergro module, for Sal
 
 ## 5. When a zone opens over waiting people
 
-When you save a Route Zone that is new, has a new boundary, or was just switched to active, the portal counts the Waitlist leads whose Address pin is inside it. If there are any, the **Quote follow-up agent** (Evergro Portal Settings) gets one ToDo on the zone: "2 people on the waitlist are inside {zone}. Contact them." with **Open the leads**. Saving the zone again without changing its boundary makes no second ToDo. Nothing changes on the leads and no message is sent by itself.
+When you save a Route Zone that is new, has a new boundary, or was just switched to active, the portal counts the Waitlist leads whose Address pin is inside it. If there are any, the **Quote follow-up agent** (Evergro Portal Settings) gets one ToDo on the zone: "2 people on the waitlist are inside {zone}." with **Open the zone** and **Open the leads**. Saving the zone again without changing its boundary makes no second ToDo. Nothing changes on the leads and no message is sent by itself.
 
 > Warning: with no **Quote follow-up agent** set, no ToDo is made and an Error Log "Waitlist in a zone has no agent" says how many people wait inside the zone.
 
+To tell them:
+
+1. Open the Route Zone and press **Send area-open messages**.
+2. Read the preview: each person's name, suburb and the channels we have for them (Email, WhatsApp), and whether this zone told them already. Nothing has been sent.
+3. Press **Approve and send to N**. Each person who has not been told by this zone gets the **Area Opened** email and, when WhatsApp is switched on in Evergro Portal Settings, the `area_opened` WhatsApp. With WhatsApp off, a dry-run note is written on the lead instead. The zone's ToDo is closed.
+
+<img src="../images/guides/area-open-preview-desk-light.webp" alt="The Send area-open messages dialog on a Route Zone in Desk: a table with the waiting person's name, suburb, channels Email and WhatsApp and the status Will be told, and the Approve and send button">
+
+Pressing the button again sends to nobody who was already told. A person who was not in the preview (outside the zone, or no longer on the waitlist) is never sent to, even if the list is changed in the browser.
+
+### The resume link
+
+Each message holds a link like `/offer/standard?resume=<token>`. It opens the offer at the price with the person's own name, phone, email, address, pin and drawn shapes already filled in, so they only add a card. It gives no login and shows nothing else. The link works for the number of days in **Area-open link valid for (days)** in Evergro Portal Settings (30), and stops when the person has signed up or when a newer link is sent. Only a hash of the token is stored, and the copy of the email on the lead has the token taken out. Anyone who opens a wrong, old or used link sees "This link has expired or was already used" and a **Start again** button.
+
+<img src="../images/guides/offer-resume-plan-phone-light.webp" alt="The offer on a phone opened from an area-open link: the price page with the person's package and monthly price already worked out">
+
 Move each lead from **Waitlist** to **New** when you start working with them, then follow up as with any lead. Converting a Waitlist lead to a Deal in CRM works and leaves the Address as it is.
+
+### What the person is told when they join
+
+An offer request from a pin outside every zone sends **Waitlist Joined** (email) and `waitlist_joined` (WhatsApp) once: where we are not yet, how many neighbours have joined out of the number that opens an area (Evergro Portal Settings, **Neighbours needed to open an area**), and a link to the running referral offer, where a friend's first cut is free. A person who asks again gets nothing more. A person who is in range, or who writes through the contact form, gets **Enquiry Received** instead. Both emails are Notifications that ship off; switch them on in the Notification list when you have read them.
 
 ## 6. Related pages
 
