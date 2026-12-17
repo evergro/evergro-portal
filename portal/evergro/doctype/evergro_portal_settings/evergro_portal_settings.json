@@ -73,6 +73,8 @@
   "pause_maximum_share_percent",
   "pause_fee_per_month",
   "visit_credit_rounding",
+  "visit_credit_look_back_days",
+  "cancellation_reasons",
   "closure_section",
   "service_closures",
   "closure_heads_up_days",
@@ -544,6 +546,21 @@
    "options": "Nearest rand\nRound down",
    "default": "Nearest rand",
    "description": "A credit is the monthly price divided by the visits in that month, rounded this way."
+  },
+  {
+   "fieldname": "visit_credit_look_back_days",
+   "fieldtype": "Int",
+   "label": "Missed visit credit look-back (days)",
+   "default": "35",
+   "non_negative": 1,
+   "description": "The daily job credits visits missed in the last this many days."
+  },
+  {
+   "fieldname": "cancellation_reasons",
+   "fieldtype": "Small Text",
+   "label": "Reasons offered when a customer cancels",
+   "default": "Too expensive\nMoving house\nI do the lawn myself\nNot happy with the service\nSomething else",
+   "description": "One reason on each line."
   },
   {
    "fieldname": "closure_section",

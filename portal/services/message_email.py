@@ -13,7 +13,7 @@ from portal.services import notifications
 from portal.services.customer_notifications import SETTING_KINDS
 
 # A card change is sent whatever the customer's switches say, because it is how they find out it was not them
-SECURITY_KINDS = ("Card Saved",)
+SECURITY_KINDS = ("Card Saved", "Plan Cancelled")
 
 
 def get_customer_of_user(user: str) -> str | None:

@@ -41,6 +41,12 @@ SETTING_KINDS = {
 	"Billing Day Changed": "invoices",
 	"Card Expiring": "invoices",
 	"Referral Reward": "referrals",
+	# Spec 061 Phase 6: the pause, cancel, rain and credit messages
+	"Plan Paused": "invoices",
+	"Plan Resume Reminder": "invoices",
+	"Plan Cancelled": "invoices",
+	"Visit Rain Delay": "reminders",
+	"Visit Credit": "reminders",
 }
 
 

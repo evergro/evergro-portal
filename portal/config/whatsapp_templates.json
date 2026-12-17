@@ -325,7 +325,9 @@
 			"name": "visit_rain_delay",
 			"category": "Utility",
 			"setting": "reminders",
-			"kinds": [],
+			"kinds": [
+				"Visit Rain Delay"
+			],
 			"security_tier": "none",
 			"is_security": false,
 			"body": "Hi {{1}}, rain stopped us on {{2}}, so your visit has moved to {{3}}. You do not need to do anything. Thank you for your patience.",
@@ -545,7 +547,8 @@
 			"category": "Utility",
 			"setting": "invoices",
 			"kinds": [
-				"Service Paused"
+				"Service Paused",
+				"Plan Paused"
 			],
 			"security_tier": "standard",
 			"is_security": false,
@@ -572,7 +575,9 @@
 			"name": "service_cancelled",
 			"category": "Utility",
 			"setting": "invoices",
-			"kinds": [],
+			"kinds": [
+				"Plan Cancelled"
+			],
 			"security_tier": "sensitive",
 			"is_security": true,
 			"body": "Hi {{1}}, your service is cancelled. Your last bill covers until {{2}}, and we keep cutting until then. Wasn't you? Reset your password now at {{3}} and call us on {{4}} so we can secure your account.",
@@ -704,6 +709,66 @@
 				{
 					"name": "support_phone",
 					"sample": "082 000 0000"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "plan_resume_reminder",
+			"category": "Utility",
+			"setting": "invoices",
+			"kinds": [
+				"Plan Resume Reminder"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, your plan restarts on {{2}}. Please confirm the date in your portal, or tell us if it needs to change: {{3}}",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "resume_date",
+					"sample": "Monday 7 September"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
+		},
+		{
+			"name": "visit_credit",
+			"category": "Utility",
+			"setting": "reminders",
+			"kinds": [
+				"Visit Credit"
+			],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, we could not visit on {{2}}, and we are sorry. {{3}} comes off your next invoice. You do not need to do anything: {{4}}",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "old_date",
+					"sample": "Monday 4 May"
+				},
+				{
+					"name": "amount",
+					"sample": "R250,00"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
 				}
 			],
 			"button": null,

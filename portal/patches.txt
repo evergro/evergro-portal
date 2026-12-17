@@ -65,3 +65,5 @@ portal.patches.retire_weed_and_hedge_add_ons #2026-12-07 spec 060
 portal.patches.fill_portal_settings_defaults #2026-12-07 standard price position (spec 060)
 portal.patches.fill_portal_settings_defaults #2026-12-17 deposit threshold and spec 061 settings
 portal.patches.fill_portal_settings_defaults #2026-12-17 area-open link days
+portal.patches.make_plan_items #2026-12-17 pause fee and visit credit items, catch-up day (spec 061 Phase 6)
+portal.patches.fill_portal_settings_defaults #2026-12-17 pause, credit and cancel reason settings

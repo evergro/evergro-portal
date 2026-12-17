@@ -182,5 +182,45 @@
   "enabled": 1,
   "docstatus": 0,
   "modified": "2026-12-06 08:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Plan Paused",
+  "type_name": "Plan Paused",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-17 22:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Plan Resume Reminder",
+  "type_name": "Plan Resume Reminder",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-17 22:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Plan Cancelled",
+  "type_name": "Plan Cancelled",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-17 22:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Visit Rain Delay",
+  "type_name": "Visit Rain Delay",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-17 22:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Visit Credit",
+  "type_name": "Visit Credit",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-17 22:00:00.000000"
  }
 ]

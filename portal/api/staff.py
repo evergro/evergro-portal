@@ -11,6 +11,7 @@ from portal.services import (
 	offer_subscription,
 	property_quotation,
 	quote_link,
+	rain_delay,
 	visit_changes,
 )
 
@@ -109,3 +110,10 @@ def send_area_open_messages(zone: str, leads: str | list) -> dict:
 	get_zone(zone, "write")
 	frappe.has_permission("CRM Lead", "write", throw=True)
 	return area_open.approve(zone, frappe.parse_json(leads) if isinstance(leads, str) else leads)
+
+
+@frappe.whitelist(methods=["POST"])
+def mark_day_rained_off(zone: str, date: str) -> dict:
+	"""Staff move a zone's visits of a rained-off day and tell each customer the new date (spec 061)."""
+	get_zone(zone, "write")
+	return rain_delay.mark_day_rained_off(zone, date)

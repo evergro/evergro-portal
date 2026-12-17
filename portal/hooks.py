@@ -191,6 +191,12 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Referral Reward",
 	# Spec 050
 	"Pre-pay Lapsed",
+	# Spec 061 Phase 6: the pause, cancel, rain and credit messages
+	"Plan Paused",
+	"Plan Resume Reminder",
+	"Plan Cancelled",
+	"Visit Rain Delay",
+	"Visit Credit",
 ]
 notification_skip_email_types = CUSTOMER_NOTIFICATION_TYPES
 
@@ -234,6 +240,13 @@ fixtures = [
 					"Address-custom_lawn_map",
 					"Address-custom_route_zone",
 					"Subscription-custom_create_service_visits",
+					# Spec 061 Phase 6: pause and plan change
+					"Subscription-custom_paused_from",
+					"Subscription-custom_paused_until",
+					"Subscription-custom_pause_confirmed_on",
+					"Subscription-custom_pause_reminded_on",
+					"Subscription-custom_pending_change",
+					"Subscription-custom_pending_change_from",
 					"Quotation-custom_subscription",
 					"Sales Order-custom_prepay_accepted_on",
 					"Quotation Item-custom_is_optional",
@@ -318,6 +331,11 @@ fixtures = [
 					"Card Expiring",
 					"Payment Failed",
 					"Service Paused",
+					"Plan Paused",
+					"Plan Resume Reminder",
+					"Plan Cancelled",
+					"Visit Rain Delay",
+					"Visit Credit",
 					"Referral Reward Earned",
 					"Friend Started Paying",
 					"Enquiry Received",
@@ -380,6 +398,7 @@ scheduler_events = {
 	"daily": [
 		"portal.services.referrals.sync_discounts",
 		"portal.services.quote_follow_up.assign_follow_ups",
+		"portal.services.closures.skip_visits_in_closures",
 		"portal.services.visit_schedule.create_visits",
 		"portal.services.once_off_order.invoice_due_orders",
 		# An unpaid Pre-pay order loses its discount (spec 050)

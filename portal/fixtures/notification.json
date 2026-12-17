@@ -148,6 +148,111 @@
  },
  {
   "doctype": "Notification",
+  "name": "Plan Paused",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Plan Paused\" and doc.custom_email_to",
+  "subject": "Your plan is paused",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n{{ get_button(\"See my plan\", get_portal_link(doc.link)) }}\n{{ get_security_line(\"standard\") }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 22:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Plan Resume Reminder",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Plan Resume Reminder\" and doc.custom_email_to",
+  "subject": "Your plan restarts soon",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>One tap tells us the date is right.</p>\n{{ get_button(\"Confirm the date\", get_portal_link(doc.link)) }}\n{{ get_security_line(\"standard\") }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 22:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Plan Cancelled",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Plan Cancelled\" and doc.custom_email_to",
+  "subject": "Your Evergro plan is cancelled",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>If you change your mind before then, call us and we will keep it going.</p>\n{{ get_button(\"See my plan\", get_portal_link(doc.link)) }}\n{{ get_security_line(\"sensitive\") }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 22:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Visit Rain Delay",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Visit Rain Delay\" and doc.custom_email_to",
+  "subject": "Your visit has moved because of rain",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n{{ get_button(\"See my visit\", get_portal_link(doc.link)) }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 22:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Visit Credit",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Visit Credit\" and doc.custom_email_to",
+  "subject": "We have credited a visit",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>You will see it on your next invoice.</p>\n{{ get_button(\"See my visit\", get_portal_link(doc.link)) }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 22:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
   "name": "Referral Reward Earned",
   "enabled": 0,
   "channel": "Email",
