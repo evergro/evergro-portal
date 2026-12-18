@@ -47,7 +47,7 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 | Card Saved | Notification Log of kind Card Saved (a card is saved or changed) | Email | No | No, portal link | **long** | Off |
 | Card Expiring | Notification Log of kind Card Expiring | Email | No | No, portal link | none | Off |
 | Payment Failed | Notification Log of kind Payment Failed | Email | No | No, portal checkout (asks to log in, then returns) | none | Off |
-| Service Paused | Notification Log of kind Service Paused (overdue invoice) | Email | No | No, portal checkout | short | Off |
+| Service Paused | Notification Log of kind Service Paused (overdue invoice) | Email | No | No, portal checkout | none | Off |
 | Referral Reward Earned | Notification Log of kind Referral Reward | Email | No | No, portal link | none | Off |
 | Friend Started Paying | Notification Log of kind Referral Active | Email | No | No, portal link | none | Off |
 | Password Changed | `login_security.update_password`, which wraps Frappe's own `update_password` (override_whitelisted_methods), so a reset by email link and a change in the portal both send it, once. Failure is logged and never blocks the change | Email, WhatsApp `security_password_changed` | No | Yes, the portal address | **long** | Off |
@@ -101,9 +101,9 @@ Every kind writes a Notification Log and a push (when the customer allows it). T
 | Visit Done | completed | None | visit_done |
 | Visit Moved | reminders | None | visit_moved |
 | Visit Scheduled | reminders | None | None |
-| Visit Skipped | reminders | None | visit_skipped |
+| Visit Skipped | reminders | None | None |
 | Visit Change Requested | reminders | None | None |
-| Visit Day Changed | reminders | Visit Day Changed | visit_moved |
+| Visit Day Changed | reminders | Visit Day Changed | None |
 | Invoice Issued | invoices | The invoice email of `frappe_paystack` | payment_link |
 | Payment Received | invoices | The receipt of `frappe_paystack` | payment_received |
 | Invoice Overdue | invoices | The reminders of `frappe_paystack` | None |
@@ -115,19 +115,18 @@ Every kind writes a Notification Log and a push (when the customer allows it). T
 | Plan Started | invoices | None. The welcome covers it | welcome |
 | Plan Changed | invoices | Plan Changed | plan_changed |
 | Billing Day Changed | invoices | Billing Day Changed | None |
-| Service Paused | invoices | Service Paused | service_paused |
+| Service Paused | invoices | Service Paused | None |
 | Member Offer | promotions | None | None |
 | Referral Added | referrals | None | None |
 | Referral Active | referrals | Friend Started Paying | None |
-| Referral Reward | referrals | Referral Reward Earned | referral_reward |
+| Referral Reward | referrals | Referral Reward Earned | None |
 
 ## 7. Messages with no trigger yet
 
 | Message | What is missing |
 | :--- | :--- |
-| Pause confirmed (self-service), cancel confirmed, resume reminder | The self-service pause and cancel flows are not built (spec 061 phase 6). Only the overdue pause (**Service Paused**) exists |
-| Login from a new device, password reset confirmation | Frappe v15 has no hook (section 5) |
-| Visit on our way, rain delay and quote accepted on WhatsApp | Templates exist for WhatsApp; the event that calls them is not built |
+| Visit on our way and quote accepted on WhatsApp | Templates exist for WhatsApp; the event that calls them is not built |
+| WhatsApp for Visit Skipped, Visit Day Changed, Service Paused (overdue) and Referral Reward | Their templates (`visit_skipped`, `referral_reward`) say something else (staff skipped a visit, a named friend joined), so the in-app and email message goes alone until a template that fits is written |
 | A waitlisted lead's own referral link and the 10% for them | A lead has no referral code, only a customer does, and a Customer Referral needs a customer as referrer. The waitlist message links the running referral offer and promises only the friend's free first cut. Decision for the owner: give leads a code and credit it when the lead becomes a customer |
 
 ## 8. Related pages
@@ -155,7 +154,7 @@ All five are Notifications on the Notification Log, shipped off, with a WhatsApp
 | :--- | :--- | :--- | :--- | :--- |
 | Plan Paused | The customer confirms a pause | In-app, email, WhatsApp `service_paused` | No | Standard |
 | Plan Resumed | The customer cancels a pause that has not started, or restarts a running pause early | In-app, email, WhatsApp `plan_resumed` | No | Standard |
-| Plan Resume Reminder | Daily job, `pause_reminder_days` before the restart | In-app, email, WhatsApp `plan_resume_reminder` | No | Standard |
+| Plan Resume Reminder | Daily job, `pause_reminder_days` before the restart | In-app, email, WhatsApp `plan_resume_reminder` | No | None |
 | Plan Changed | The customer confirms a change (the daily job that applies it sends nothing) | In-app, email, WhatsApp `plan_changed` | No | Standard |
 | Plan Cancelled | The customer cancels | In-app, email (sent whatever the switches say), WhatsApp `service_cancelled` | No | Sensitive |
 | Visit Rain Delay | Staff mark a day rained off | In-app, email, WhatsApp `visit_rain_delay` | No | None |

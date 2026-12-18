@@ -3,7 +3,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, flt, getdate
+from frappe.utils import add_days, flt, getdate, to_timedelta
 
 from portal.services import amendments, member_offers, offers, referrals, review_ask
 from portal.services.customer_notifications import get_customer_users, notify
@@ -17,6 +17,11 @@ def get_money(amount) -> str:
 	""" "R1 250,00", as the portal's screens write rand (spec 040). A no-break space keeps it on one line on a phone."""
 	whole, cents = f"{flt(amount):,.2f}".split(".")
 	return f"R{whole.replace(',', chr(0xA0))},{cents}"
+
+
+def get_amount(amount) -> str:
+	"""The number alone, for a WhatsApp template that already prints the R."""
+	return get_money(amount)[1:]
 
 
 def get_team(visit) -> str:
@@ -54,7 +59,17 @@ def send_visit_reminder(visit) -> None:
 		body,
 		f"/portal/schedule/{visit.name}",
 		(VISIT, visit.name),
+		whatsapp_values={
+			"date": get_visit_date_text(getdate(visit.scheduled_date)),
+			"time_window": get_day_part(visit.window_start),
+		},
 	)
+
+
+def get_day_part(window_start) -> str:
+	if not window_start:
+		return _("day")
+	return _("afternoon") if to_timedelta(window_start).total_seconds() >= 12 * 3600 else _("morning")
 
 
 def send_visit_done(visit, method=None) -> None:
@@ -118,6 +133,7 @@ def send_invoice_issued(invoice, method=None) -> None:
 		get_invoice_issued_text(invoice.name, invoice.grand_total, invoice.due_date),
 		get_checkout_link(invoice.name),
 		("Sales Invoice", invoice.name),
+		whatsapp_values={"invoice": invoice.name, "amount": get_amount(invoice.grand_total)},
 	)
 
 
@@ -127,18 +143,17 @@ def send_payment_received(payment, method=None) -> None:
 		return
 	if not any(row.reference_doctype == "Sales Invoice" for row in payment.references):
 		return
+	invoice = next(
+		row.reference_name for row in payment.references if row.reference_doctype == "Sales Invoice"
+	)
 	notify(
 		payment.party,
 		"Payment Received",
 		_("Payment received"),
-		_("Thank you. We received {0} against {1}.").format(
-			get_money(payment.paid_amount),
-			next(
-				row.reference_name for row in payment.references if row.reference_doctype == "Sales Invoice"
-			),
-		),
+		_("Thank you. We received {0} against {1}.").format(get_money(payment.paid_amount), invoice),
 		"/portal/account/payments/transactions",
 		("Payment Entry", payment.name),
+		whatsapp_values={"invoice": invoice, "amount": get_amount(payment.paid_amount)},
 	)
 
 
@@ -343,17 +358,18 @@ def send_plan_changed(subscription, method=None) -> None:
 
 	address = subscription.get("custom_service_address")
 	rows = [{"plan": row.plan, "qty": frappe.utils.cint(row.qty)} for row in subscription.plans]
+	price = get_money(get_monthly_price(rows, subscription.party))
 	notify(
 		subscription.party,
 		"Plan Changed",
 		_("Plan changed"),
 		_("Your plan at {0} is now {1} a month, from your next invoice.").format(
-			get_property_text(address) if address else _("your property"),
-			get_money(get_monthly_price(rows, subscription.party)),
+			get_property_text(address) if address else _("your property"), price
 		),
 		f"/portal/account/properties/{address}" if address else "/portal/account/properties",
 		("Subscription", subscription.name),
 		is_once=False,
+		whatsapp_values={"plan": _("{0} a month").format(price), "from_date": _("your next invoice")},
 	)
 
 

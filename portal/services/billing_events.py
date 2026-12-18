@@ -11,7 +11,7 @@ from frappe_paystack.utils.late_fee_amendment import get_late_fee_amount
 
 from portal.services import offer_subscription, quote_link, referrals
 from portal.services.customer_notifications import get_customer_users, notify
-from portal.services.notification_events import get_checkout_link, get_money
+from portal.services.notification_events import get_amount, get_checkout_link, get_money
 from portal.services.notifications import is_message_allowed
 
 CARD = "Paystack Customer Authorization"
@@ -39,6 +39,7 @@ def send_quote_sent(quotation, method=None) -> None:
 		message.format(quotation.name),
 		f"/portal/quotes/{quotation.name}",
 		("Quotation", quotation.name),
+		whatsapp_values={"quote": quotation.name},
 	)
 
 
@@ -108,6 +109,7 @@ def send_payment_failed(log, method=None) -> None:
 		get_payment_failed_text(invoice.name, log.amount or invoice.grand_total),
 		get_checkout_link(invoice.name),
 		("Paystack Payment Log", log.name),
+		whatsapp_values={"invoice": invoice.name, "amount": get_amount(log.amount or invoice.grand_total)},
 	)
 
 
@@ -205,6 +207,7 @@ def send_cards_expiring() -> None:
 				),
 				CARD_LINK,
 				(CARD, card.name),
+				whatsapp_values={"card_last4": card.last4, "month": month.strftime("%B")},
 			)
 
 

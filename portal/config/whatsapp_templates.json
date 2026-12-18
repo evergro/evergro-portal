@@ -137,9 +137,7 @@
 			"name": "referral_reward",
 			"category": "Utility",
 			"setting": "referrals",
-			"kinds": [
-				"Referral Reward"
-			],
+			"kinds": [],
 			"security_tier": "none",
 			"is_security": false,
 			"body": "Hi {{1}}, your friend {{2}} joined Evergro, so you now get {{3}} off your lawn visits. Thank you for spreading the word.",
@@ -324,9 +322,7 @@
 			"name": "visit_skipped",
 			"category": "Utility",
 			"setting": "reminders",
-			"kinds": [
-				"Visit Skipped"
-			],
+			"kinds": [],
 			"security_tier": "none",
 			"is_security": false,
 			"body": "Hi {{1}}, we could not do your visit on {{2}}. Your new visit is {{3}}. You do not need to do anything. Sorry for the trouble.",
@@ -381,8 +377,7 @@
 			"category": "Utility",
 			"setting": "reminders",
 			"kinds": [
-				"Visit Moved",
-				"Visit Day Changed"
+				"Visit Moved"
 			],
 			"security_tier": "none",
 			"is_security": false,
@@ -574,7 +569,6 @@
 			"category": "Utility",
 			"setting": "invoices",
 			"kinds": [
-				"Service Paused",
 				"Plan Paused"
 			],
 			"security_tier": "standard",

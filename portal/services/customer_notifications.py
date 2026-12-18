@@ -66,11 +66,13 @@ def notify(
 	document,
 	is_once: bool = True,
 	whatsapp_values: dict | None = None,
+	has_whatsapp: bool = True,
 ) -> list[str]:
 	"""Writes the notification for each login of the customer and pushes it where allowed; returns the new logs.
 
 	`document` is the (doctype, name) the event is about. With `is_once`, a login gets one log per kind and record.
-	A kind with a WhatsApp template is also sent there (spec 061 Decision 39), with `whatsapp_values` for its variables."""
+	A kind with a WhatsApp template is also sent there (spec 061 Decision 39), with `whatsapp_values` for its variables,
+	unless `has_whatsapp` is off for an event the template does not fit (a declined request)."""
 	if kind not in SETTING_KINDS:
 		frappe.throw(_("Unknown kind of notification."), frappe.ValidationError)
 	document_type, document_name = document
@@ -98,8 +100,9 @@ def notify(
 		from portal.services import push
 
 		push.send_logs(customer, SETTING_KINDS[kind], logs)
-		send_whatsapp(customer, kind, title, body, link, document, whatsapp_values)
-		send_to_also_notify(customer, kind, title, body, link, document, whatsapp_values)
+		if has_whatsapp:
+			send_whatsapp(customer, kind, title, body, link, document, whatsapp_values)
+			send_to_also_notify(customer, kind, title, body, link, document, whatsapp_values)
 	return logs
 
 

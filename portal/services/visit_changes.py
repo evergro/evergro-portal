@@ -242,7 +242,8 @@ def get_pending(name: str):
 def notify_reschedule_answered(visit) -> None:
 	"""Tells the customer's logins that staff answered: the bell's list and, where allowed, a push (spec 044)."""
 	date_text = get_visit_date_text(getdate(visit.scheduled_date))
-	if visit.customer_request == ACCEPTED:
+	is_accepted = visit.customer_request == ACCEPTED
+	if is_accepted:
 		new_date = get_visit_date_text(
 			getdate(frappe.db.get_value(VISIT, visit.rescheduled_to, "scheduled_date"))
 		)
@@ -262,6 +263,8 @@ def notify_reschedule_answered(visit) -> None:
 		f"/portal/schedule/{shown}",
 		(VISIT, shown),
 		is_once=False,
+		whatsapp_values={"old_date": date_text, "new_date": new_date} if is_accepted else None,
+		has_whatsapp=is_accepted,
 	)
 
 

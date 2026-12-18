@@ -14,7 +14,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, get_datetime, to_timedelta
 
-from portal.services import notifications
+from portal.services import message_blocks, notifications
 from portal.services.customer_notifications import get_customer_users
 
 SETTINGS = "Evergro Portal Settings"
@@ -288,4 +288,10 @@ def send_for_notification(
 def get_default_values(customer: str, title: str, body: str, link: str) -> dict:
 	"""What `notify()` knows about the event; callers with more detail pass their own values."""
 	name = frappe.db.get_value("Customer", customer, "customer_name") or ""
-	return {"first_name": name.split(" ")[0], "title": title, "body": body, "link": link}
+	# Meta needs a full address, and the callers' links are paths inside the portal
+	return {
+		"first_name": name.split(" ")[0],
+		"title": title,
+		"body": body,
+		"link": message_blocks.get_portal_link(link),
+	}

@@ -37,7 +37,7 @@ class TestWhatsApp(FrappeTestCase):
 					"is_default_outgoing": 1,
 				}
 			).insert(ignore_permissions=True)
-		for name in ("visit_skipped", "area_opened", "security_password_changed"):
+		for name in ("visit_skipped", "visit_moved", "area_opened", "security_password_changed"):
 			if not frappe.db.exists("WhatsApp Templates", {"template_name": name}):
 				frappe.get_doc(
 					{
@@ -192,8 +192,8 @@ class TestWhatsApp(FrappeTestCase):
 		with patch("portal.services.push.send_logs"), at(NOON), patch(HTTP) as http:
 			args = (
 				self.customer,
-				"Visit Skipped",
-				"Visit skipped",
+				"Visit Moved",
+				"Visit moved",
 				"We moved it",
 				"/portal/schedule",
 				("Customer", self.customer),
