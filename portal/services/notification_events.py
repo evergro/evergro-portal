@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, flt, getdate
 
-from portal.services import amendments, member_offers, offers, referrals
+from portal.services import amendments, member_offers, offers, referrals, review_ask
 from portal.services.customer_notifications import get_customer_users, notify
 from portal.services.properties import get_property_text
 from portal.services.serializers import RANGE_DASH, format_time, get_team_text, get_visit_date_text
@@ -77,7 +77,16 @@ def send_visit_done(visit, method=None) -> None:
 		body,
 		f"/portal/schedule/{visit.name}",
 		(VISIT, visit.name),
+		whatsapp_values=get_review_values(visit),
 	)
+
+
+def get_review_values(visit) -> dict:
+	"""The Google review link for the WhatsApp of a finished visit, when this customer may be asked (brief item 13)."""
+	if not get_customer_users(visit.customer):
+		return {}
+	link = review_ask.get_review_link(visit.customer, "WhatsApp", (VISIT, visit.name))
+	return {"review_link": link} if link else {}
 
 
 def get_checkout_link(invoice: str) -> str:

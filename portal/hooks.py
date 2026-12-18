@@ -93,6 +93,8 @@ jinja = {
 		"portal.services.message_blocks.get_support_phone",
 		"portal.services.message_blocks.get_referral_link",
 		"portal.services.message_blocks.get_referral_offer_link",
+		# The Google review button for the receipt and the visit-done email (spec 061 brief item 13)
+		"portal.services.review_ask.get_review_ask",
 		"portal.services.waitlist.get_neighbour_progress",
 	]
 }

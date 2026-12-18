@@ -291,7 +291,34 @@
 			],
 			"button": null,
 			"footer": "From your friendly Neighbourhood Landscapers",
-			"note": ""
+			"note": "",
+			"review_variant": "visit_done_review"
+		},
+		{
+			"name": "visit_done_review",
+			"category": "Utility",
+			"setting": "completed",
+			"kinds": [],
+			"security_tier": "none",
+			"is_security": false,
+			"body": "Hi {{1}}, today's visit is done. See the photos of your lawn here: {{2}} If you are happy, a quick Google review helps us a lot: {{3}} Thank you for choosing Evergro.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				},
+				{
+					"name": "review_link",
+					"sample": "https://g.page/r/example/review"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": "Sent instead of visit_done only to a customer who allows promotions, once per review_ask_days, never after a failed or late payment (spec 061, review ask)."
 		},
 		{
 			"name": "visit_skipped",

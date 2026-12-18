@@ -255,7 +255,9 @@ def send_for_notification(customer: str, kind: str, values: dict, document: tupl
 	template = get_template_for_kind(kind)
 	if not template:
 		return None
-	return send_template(customer, template["name"], values, document)
+	# The review ask is part of the message, so it is a template of its own (Meta cannot hide a part of one)
+	name = template.get("review_variant") if values.get("review_link") else None
+	return send_template(customer, name or template["name"], values, document)
 
 
 def get_default_values(customer: str, title: str, body: str, link: str) -> dict:

@@ -514,5 +514,26 @@
   "is_standard": 0,
   "modified": "2026-12-17 14:00:00.000000",
   "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Visit Done",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Visit Done\" and doc.custom_email_to",
+  "subject": "Your visit is done",
+  "message_type": "HTML",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n{{ get_button(\"See my visit\", get_portal_link(doc.link)) }}\n{{ get_review_ask(doc.for_user, doc.document_type, doc.document_name) }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
  }
 ]

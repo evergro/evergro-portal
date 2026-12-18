@@ -92,6 +92,8 @@
   "support_phone",
   "column_break_contact",
   "portal_url",
+  "review_section",
+  "review_ask_days",
   "website_tab",
   "website_section",
   "information_officer_name",
@@ -662,6 +664,19 @@
    "label": "Portal URL for messages",
    "options": "URL",
    "description": "The address customers are sent to, for example https://landscapers.evergro.co.za/portal."
+  },
+  {
+   "fieldname": "review_section",
+   "fieldtype": "Section Break",
+   "label": "Google review ask"
+  },
+  {
+   "fieldname": "review_ask_days",
+   "fieldtype": "Int",
+   "label": "Days between review asks",
+   "default": "90",
+   "non_negative": 1,
+   "description": "A customer is asked for a Google review at most once in this many days, and only when the Google review link is set on the Company. 0 switches the ask off."
   },
   {
    "fieldname": "website_tab",
