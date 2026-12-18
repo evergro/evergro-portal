@@ -15,7 +15,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Paystack Customer Authorization` | The one card (fields in spec 009) | Read, update through `frappe_paystack` |
 | `Email Template` `Portal Invite`, `Report` `Portal Rollout`, `Service Visit`, `Portal User` | The staff rollout (spec 017): the invite wording (fixture), the report of who can use the portal, and the invite that adds a `Portal User` row. The report reads `Paystack Customer Authorization.customer` and `active` only, never the card code | Staff with System Manager; Sales Manager reads the report and the status, but cannot invite (spec 041) |
 | `Paystack Payment Log` | Payment page reference | Created by `frappe_paystack` |
-| `CRM Lead`, `CRM Lead Source`, `CRM Lead Status`, `FCRM Note` (Frappe CRM) | Offer, referral, quote and waitlist requests (specs 010, 025, 027): source `Offer page` or `Referral`, status `Waitlist` for a pin outside every zone (spec 027), the story and consent in notes | Create (guest, rate limited) |
+| `Lead`, `Lead Source`, `CRM Note` (ERPNext) | Offer, referral, quote, contact form and waitlist requests (specs 010, 025, 027, 062): source `Offer page`, `Referral` or `Website contact form`, status `Waitlist` for a pin outside every zone (Property Setter `Lead-status-options`), the story and consent in the Lead `notes` table, the offer in `campaign_name`. ERPNext makes the Customer, links Address and Contact and marks the Lead Converted when a quote to the Lead is accepted. Custom field `custom_crm_lead` (Data, read only) holds the CRM Lead a migrated Lead came from (spec 062). `CRM Lead`, `FCRM Note` are no longer used | Create (guest, rate limited) |
 | `Company` | Support phone (`phone_no`) and WhatsApp (`custom_whatsapp`) of the default company | Read |
 | `Sales Order` | A once-off promo service, delivered and charged on the day of service | Create (spec 013) |
 | `Coupon Code` | Campaign discount tracking | Read |
@@ -86,7 +86,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 ### Customer Referral
 
-`referrer` (Link Customer), `referred_name` (Data), `referred_customer` (Link Customer, unique, empty until sign-up), `crm_lead` (Data, read only: the CRM Lead a friend made on the `/refer/<code>` page, spec 010 phase 5), `status` (`Pending`, `Signed up`, read only, set from `referred_customer`), `referred_on` (Date). No reward is stored: the discount is worked out from the friends' state and written to `Subscription.additional_discount_amount` by `portal.services.referrals` (spec 010).
+`referrer` (Link Customer), `referred_name` (Data), `referred_customer` (Link Customer, unique, empty until sign-up), `lead` (Link Lead, read only: the Lead a friend made on the `/refer/<code>` page, spec 010 phase 5 and spec 062; the old Data field `crm_lead` stays, hidden), `status` (`Pending`, `Signed up`, read only, set from `referred_customer`), `referred_on` (Date). No reward is stored: the discount is worked out from the friends' state and written to `Subscription.additional_discount_amount` by `portal.services.referrals` (spec 010).
 
 ### Evergro Portal Settings (single)
 
@@ -106,8 +106,8 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 
 | Doctype | Field or record | Type | Why no standard one works | Spec |
 | :--- | :--- | :--- | :--- | :--- |
-| `CRM Lead Status` | Record `Waitlist` (type On Hold) | Record | A status, not a tag: CRM filters and groups by status | 027 |
-| `Address` | Linked to a `CRM Lead` through the standard `links` table | Record link | CRM Lead has no address or pin fields | 027 |
+| `Lead` | Status `Waitlist` (Property Setter `Lead-status-options`) | Property Setter | A status, not a tag: Lead filters and groups by status (was `CRM Lead Status` until spec 062) | 027, 062 |
+| `Address` | Linked to a `Lead` through the standard `links` table | Record link | Lead has no address or pin fields | 027, 062 |
 | `Report` | **Waitlist by area**, **Properties by zone** | Script Reports | Reports, not fields | 027, 034 |
 | `Item`, `Item Price`, `UOM` | `CHG-CALLOUT` at R0.01 a unit (built); UOM `Month` for the monthly add-ons (built) | Records | The minimum call-out top-up as an invoice line priced by the list, in whole cents; a Month unit says an add-on's price is a month's | 028 |
 | `Subscription Plan` | One per priced item and frequency, Based On Price List (built, patch `seed_offer_subscription_plans`) | Records | Plans never hold money | 028 |
