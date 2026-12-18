@@ -56,8 +56,8 @@ def seed_visit_history() -> dict:
 	frappe.db.set_value(
 		"Service Visit", skipped, {"status": "Skipped", "reason": "You chose to skip this visit."}
 	)
-	new = visit_changes.move_visit(
-		frappe.get_doc("Service Visit", moved), add_days(getdate(), 10), "Moved to suit the crew."
-	)
+	visit = frappe.get_doc("Service Visit", moved)
+	# A week on is the same weekday, so it is never the visit's own day, whichever day the seed runs
+	new = visit_changes.move_visit(visit, add_days(visit.scheduled_date, 7), "Moved to suit the crew.")
 	frappe.db.commit()
 	return {"planned": planned, "skipped": skipped, "moved": moved, "new": new.name}
