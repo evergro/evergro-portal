@@ -232,6 +232,8 @@ portal/
 │   │       ├── home-phone-light.webp
 │   │       ├── home-timeline-laptop-light.webp
 │   │       ├── home-timeline-phone-light.webp
+│   │       ├── home-visits-delivered-laptop-light.webp
+│   │       ├── home-visits-delivered-phone-light.webp
 │   │       ├── home-visits-laptop-light.webp
 │   │       ├── home-visits-phone-light.webp
 │   │       ├── install-android-light.webp
@@ -373,6 +375,8 @@ portal/
 │   │       ├── schedule-laptop-light.webp
 │   │       ├── schedule-list-phone-light.webp
 │   │       ├── schedule-visit-laptop-light.webp
+│   │       ├── schedule-winter-rest-laptop-light.webp
+│   │       ├── schedule-winter-rest-phone-light.webp
 │   │       ├── service-visit-desk-light.webp
 │   │       ├── service-visit-rescheduled-desk-light.webp
 │   │       ├── site-map-laptop-light.webp
@@ -484,6 +488,7 @@ portal/
 │   │   ├── visit-history.spec.ts
 │   │   ├── walkthrough.spec.ts
 │   │   ├── website-crawl.spec.ts
+│   │   ├── winter-rest.spec.ts
 │   │   └── zone-map-view.spec.ts
 │   ├── public/
 │   │   ├── icons/

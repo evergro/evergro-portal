@@ -167,6 +167,9 @@ function dismissWelcome() {
       </div>
       <BeforeAfter v-if="lastVisit.beforePhoto && lastVisit.afterPhoto" :before="lastVisit.beforePhoto" :after="lastVisit.afterPhoto" />
       <p v-if="lastVisit.summary" class="mt-4 text-sm leading-6 text-stone-600">{{ lastVisit.summary }}</p>
+      <p v-if="home.data?.visitsDelivered" class="mt-4 border-t border-primary/8 pt-3 text-sm font-semibold text-primary" data-testid="visits-delivered">
+        {{ home.data.visitsDelivered }} {{ home.data.visitsDelivered === 1 ? "visit" : "visits" }} delivered this year
+      </p>
     </AppCard>
     <AppCard v-else-if="home.data" data-testid="last-visit" class="mt-5">
       <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">Last visit</p>

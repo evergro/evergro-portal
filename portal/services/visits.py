@@ -6,6 +6,7 @@ from frappe.query_builder import Case
 from frappe.query_builder.functions import Extract, Max, Min
 from frappe.utils import add_months, cint, get_first_day, get_last_day, getdate, nowdate
 
+from portal.services import closures
 from portal.services.properties import get_property_text
 from portal.services.serializers import serialize_visit
 from portal.services.visit_changes import get_change_fields
@@ -24,9 +25,13 @@ def get_options(customer: str) -> dict:
 	).run()[0]
 	joined = getdate(frappe.db.get_value("Customer", customer, "creation"))
 	next_month = add_months(get_first_day(nowdate()), 1)
+	ranges = closures.get_closure_ranges()
+	# A coming winter rest can be looked at before it starts, so its months are in range
+	closure_end = max((getdate(row["to"]) for row in ranges), default=None)
 	return {
 		"firstMonth": format_month(min(filter(None, [joined, first and getdate(first)]))),
-		"lastMonth": format_month(max(filter(None, [next_month, last and getdate(last)]))),
+		"lastMonth": format_month(max(filter(None, [next_month, last and getdate(last), closure_end]))),
+		"closures": ranges,
 		"services": get_services(customer),
 		"defaultVisitId": get_default_visit_id(customer),
 		"reviewUrl": get_review_url(),

@@ -74,7 +74,13 @@ Select an item to go to its screen. The card goes away when all four are done or
 
 <img src="../images/guides/home-checklist-phone-light.webp" alt="Home on a phone with the getting started card: Finish setting up your account, a progress bar a quarter full, Account created ticked and three items still to do">
 
-## 7. Related pages
+## 7. Visits delivered this year
+
+The **Last visit** card ends with "N visits delivered this year", the customer's Completed visits from 1 January (`get_home` returns it as `visitsDelivered`). It shows once there is one, so an August bill with no visit still reads as part of a year of visits.
+
+<img src="../images/guides/home-visits-delivered-phone-light.webp" alt="Home on a phone: the Last visit card shows Friday 2 January, Completed, and the line 1 visit delivered this year">
+
+## 8. Related pages
 
 - [See your visits](see-your-visits.md)
 - [Find your way around](find-your-way-around.md)

@@ -23,6 +23,12 @@ def get_closures() -> list[tuple]:
 	return [(getdate(row.from_date), getdate(row.to_date)) for row in rows]
 
 
+def get_closure_ranges() -> list[dict]:
+	"""The closures the portal calendar draws, as ISO dates: those that ended within the last year or are still to come."""
+	oldest = add_days(getdate(), -365)
+	return [{"from": str(start), "to": str(end)} for start, end in get_closures() if end >= oldest]
+
+
 def is_closed(day) -> bool:
 	return any(start <= getdate(day) <= end for start, end in get_closures())
 

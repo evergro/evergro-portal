@@ -82,7 +82,15 @@ When Evergro accepts, the visit becomes **Rescheduled** with "Moved to … at yo
 
 At the end of a completed visit, **How did we do?** asks for a Google review. Select **Rate us on Google** and the review page opens in a new tab. Upcoming, skipped and moved visits do not ask.
 
-## 9. Related pages
+## 9. The winter rest
+
+The dates in **Winter rest dates** (Evergro Portal Settings) show on the calendar as a grey band, with a note under the month ("Winter rest, 3 August to 28 August. The grass barely grows, so we do not visit. You pay the same each month.") and a **Winter rest** entry in the legend. The schedule options (`get_schedule_options`) carry the dates as `closures`, and the month picker reaches a coming winter rest before it starts. Visits already inside the rest are marked Skipped and stay on the list.
+
+<img src="../images/guides/schedule-winter-rest-phone-light.webp" alt="The Schedule calendar on a phone with the last days of December shaded grey as the winter rest, a note giving the dates, and a legend with Winter rest">
+
+<img src="../images/guides/schedule-winter-rest-laptop-light.webp" alt="The Schedule calendar on a laptop with the winter rest days shaded grey, a note giving the dates and the visit beside the calendar">
+
+## 10. Related pages
 
 - [Find your way around](find-your-way-around.md)
 - [Add a service visit](add-a-service-visit.md)

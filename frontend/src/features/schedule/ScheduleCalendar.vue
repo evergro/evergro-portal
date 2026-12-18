@@ -4,7 +4,8 @@ import { Select } from "frappe-ui";
 import AppCard from "@/components/AppCard.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import type { Visit } from "@/types";
-import { addMonths, getMonthGrid, getMonthLabel, getMonthOf, getMonthsInYear, getToday, getYears } from "./calendarGrid";
+import type { ClosureRange } from "./calendarGrid";
+import { addMonths, getClosureText, getClosuresInMonth, getMonthGrid, isInClosure, getMonthLabel, getMonthOf, getMonthsInYear, getToday, getYears } from "./calendarGrid";
 import { STATUSES, getStatusDot } from "./visitStatus";
 
 const props = defineProps<{
@@ -12,6 +13,7 @@ const props = defineProps<{
   firstMonth: string;
   lastMonth: string;
   visits: Visit[];
+  closures?: ClosureRange[];
   selectedId?: string | null;
 }>();
 const emit = defineEmits<{ "update:month": [month: string]; select: [visitId: string] }>();
@@ -21,6 +23,7 @@ const cells = computed(() => getMonthGrid(props.month));
 const visitByDay = computed(() => new Map(props.visits.map((visit) => [visit.isoDate, visit])));
 const selectedDay = computed(() => props.visits.find((visit) => visit.id === props.selectedId)?.isoDate);
 const year = computed(() => Number(props.month.slice(0, 4)));
+const monthClosures = computed(() => getClosuresInMonth(props.month, props.closures ?? []));
 
 const yearOptions = computed(() => getYears(props.firstMonth, props.lastMonth).map((value) => ({ label: String(value), value })));
 const monthOptions = computed(() =>
@@ -46,8 +49,11 @@ function goToToday() {
 // One state each: rest, hover (only a day with a visit), today (outline), selected (solid, never changed by hover)
 function cellClass(iso: string) {
   const isSelected = iso === selectedDay.value;
+  const isRest = isInClosure(iso, props.closures ?? []);
   return [
     isSelected ? "bg-primary text-white" : visitByDay.value.has(iso) ? "text-stone-800 hover:bg-primary-soft" : "cursor-default text-stone-400",
+    // The grey winter rest band: a day we do not visit, so it never takes the selected colour
+    isRest && !isSelected ? "bg-stone-200 !text-stone-500" : "",
     iso === today ? "today font-extrabold" : "",
   ];
 }
@@ -93,8 +99,14 @@ function cellClass(iso: string) {
       </template>
     </div>
 
+    <p v-for="range in monthClosures" :key="range.from" class="mt-4 flex items-start gap-2 rounded-xl bg-stone-100 p-3 text-sm text-stone-600" data-testid="winter-rest-note">
+      <i class="mt-1 size-2.5 shrink-0 rounded-sm bg-stone-300" />
+      <span><strong class="text-stone-700">Winter rest, {{ getClosureText(range) }}.</strong> The grass barely grows, so we do not visit. You pay the same each month.</span>
+    </p>
+
     <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-primary/8 pt-4 text-xs font-semibold text-stone-500" data-testid="calendar-legend">
       <span v-for="status in STATUSES" :key="status" class="flex items-center gap-2"><i class="size-2 rounded-full" :class="getStatusDot(status)" />{{ status }}</span>
+      <span v-if="closures?.length" class="flex items-center gap-2"><i class="size-2 rounded-sm bg-stone-300" />Winter rest</span>
     </div>
   </AppCard>
 </template>

@@ -55,6 +55,8 @@ export interface ServiceOption {
 export interface ScheduleOptions {
   firstMonth: string;
   lastMonth: string;
+  // The winter rest, as ISO dates, both days included (spec 061 Decision 26)
+  closures: { from: string; to: string }[];
   services: ServiceOption[];
   defaultVisitId: string | null;
   reviewUrl: string | null;
@@ -76,6 +78,8 @@ export interface HomeData {
   openQuote: { id: string; total: number; validTill: string } | null;
   // "What happens next" until the first invoice is paid (spec 061), else null
   timeline: JourneyStep[] | null;
+  // Completed visits this year, for the "visits delivered" line (spec 061 Decision 26)
+  visitsDelivered: number;
 }
 
 // One step of the journey on Home, read from the customer's records each time

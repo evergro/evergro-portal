@@ -167,6 +167,19 @@ class TestScheduleOptions(FrappeTestCase):
 		self.assertEqual(options["lastMonth"], far.strftime("%Y-%m"))
 		self.assertEqual(options["services"], [{"id": "Test Hedge Trim", "name": "Test Hedge Trim"}])
 
+	def test_the_winter_rest_is_in_the_options_and_its_months_are_in_range(self):
+		from portal.tests.plan_utils import set_closure
+
+		make_customer_with_login("options-rest@example.com", "Options Rest")
+		start, end = add_months(getdate(nowdate()), 4), add_days(add_months(getdate(nowdate()), 5), 3)
+		set_closure(start, end)
+		frappe.set_user("options-rest@example.com")
+		options = portal_api.get_schedule_options()
+		self.assertEqual(options["closures"], [{"from": str(start), "to": str(end)}])
+		self.assertEqual(options["lastMonth"], end.strftime("%Y-%m"))
+		frappe.set_user("Administrator")
+		frappe.db.delete("Service Closure", {"parent": "Evergro Portal Settings"})
+
 	def test_the_review_link_comes_from_the_default_company(self):
 		make_customer_with_login("options-review@example.com", "Options Review")
 		company = frappe.defaults.get_global_default("company")

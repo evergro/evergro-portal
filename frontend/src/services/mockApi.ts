@@ -208,6 +208,7 @@ export const getScheduleOptions = () =>
   wait({
     firstMonth: "2025-05",
     lastMonth: "2025-07",
+    closures: [],
     services: [
       { id: "Garden maintenance", name: "Garden maintenance" },
       { id: "Lawn care", name: "Lawn care" },
@@ -224,7 +225,7 @@ export const getHome = (): Promise<HomeData> =>
     notice: visits.find((visit) => visit.status === "Rescheduled") ?? null,
     checklist: { account: true, profile: true, property: false, contact: false, accessNotes: false, card: true, billingDay: false },
     isGuideShown: true,
-    birthdayMonth: null, openQuote: null, timeline: null,
+    birthdayMonth: null, openQuote: null, timeline: null, visitsDelivered: 8,
   })
 export const getProperties = () => wait(properties)
 export const getProperty = (id: string) =>

@@ -65,3 +65,22 @@ export function getYears(first: string, last: string): number[] {
 export function getMonthsInYear(year: number, first: string, last: string): string[] {
   return Array.from({ length: 12 }, (_, index) => toMonth(year, index)).filter((month) => month >= first && month <= last);
 }
+
+export interface ClosureRange {
+  from: string;
+  to: string;
+}
+
+// ISO dates sort by date, so plain comparison is enough
+export const isInClosure = (iso: string, closures: ClosureRange[]) => closures.some((range) => iso >= range.from && iso <= range.to);
+
+// The closures that touch a month, for the note under the calendar
+export function getClosuresInMonth(month: string, closures: ClosureRange[]): ClosureRange[] {
+  return closures.filter((range) => range.from.slice(0, 7) <= month && range.to.slice(0, 7) >= month);
+}
+
+// "3 August to 28 August"
+export function getClosureText(range: ClosureRange): string {
+  const format = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-ZA", { day: "numeric", month: "long" });
+  return `${format(range.from)} to ${format(range.to)}`;
+}
