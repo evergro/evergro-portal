@@ -107,5 +107,5 @@ def get_area_open_preview(zone: str) -> list:
 def send_area_open_messages(zone: str, leads: str | list) -> dict:
 	"""The approve action: sends to the listed leads that are still waiting inside the zone and not yet told."""
 	get_zone(zone, "write")
-	frappe.has_permission("CRM Lead", "write", throw=True)
+	frappe.has_permission("Lead", "write", throw=True)
 	return area_open.approve(zone, frappe.parse_json(leads) if isinstance(leads, str) else leads)

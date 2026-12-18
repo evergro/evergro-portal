@@ -12,7 +12,7 @@ from frappe_paystack.utils.recorded_email import send_recorded_email
 
 from portal.services import lead_messages, message_whatsapp, offers, resume_link, waitlist
 
-LEAD = "CRM Lead"
+LEAD = "Lead"
 TEMPLATE = "Area Opened"
 SENT = "Area opened sent"
 
@@ -54,7 +54,7 @@ def get_preview(zone: str) -> list[dict]:
 				"channels": [
 					channel
 					for channel, value in (
-						("Email", doc.email),
+						("Email", doc.email_id),
 						("WhatsApp", message_whatsapp.get_lead_phone(lead)),
 					)
 					if value
@@ -97,7 +97,7 @@ def send_messages(lead: str) -> None:
 		"suburb": (address.address_line2 if address else "") or _("your area"),
 		"link": link,
 	}
-	if doc.email:
+	if doc.email_id:
 		send_email(doc, values, page)
 	text = _("Good news: we now visit {0}. Your price is ready.").format(values["suburb"])
 	message_whatsapp.send_to_lead("Area Opened", lead, values["first_name"], text, link)
@@ -109,7 +109,7 @@ def send_email(doc, values: dict, page: str) -> None:
 	template = frappe.get_doc("Email Template", TEMPLATE)
 	message = template.get_formatted_response(values)
 	communication = send_recorded_email(
-		recipients=[doc.email],
+		recipients=[doc.email_id],
 		subject=template.get_formatted_subject(values),
 		message=message,
 		reference_doctype=LEAD,

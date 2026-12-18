@@ -23,7 +23,7 @@ CARDS = {
 	),
 	"Quotes Open": ("Quotation", {"docstatus": 1, "status": "Open"}, {"docstatus": 1, "status": "Lost"}),
 	"Quotes Accepted This Month": ("Quotation", {"status": "Ordered"}, {"status": "Open"}),
-	"Waitlist Leads": ("CRM Lead", {"status": "Waitlist"}, {"status": "New"}),
+	"Waitlist Leads": ("Lead", {"status": "Waitlist"}, {"status": "Lead"}),
 	"Payments Failed This Month": ("Paystack Payment Log", {"status": "Failed"}, {"status": "Pending"}),
 }
 
@@ -153,7 +153,7 @@ class TestEvergroDashboard(FrappeTestCase):
 				}
 			).db_insert()
 
-		make("lead", "Zz Waitsuburb", "CRM Lead")
+		make("lead", "Zz Waitsuburb", "Lead")
 		make("customer", "Zz Customersuburb", "Customer")
 		config = get_group_by_chart_config(chart, filters)
 		counts = dict(zip(config["labels"], config["datasets"][0]["values"], strict=True))

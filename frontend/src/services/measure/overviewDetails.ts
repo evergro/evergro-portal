@@ -55,7 +55,7 @@ function getWaitingCard(place: ZoneMapWaiting): MapCard {
       ["Address", place.address_line],
     ],
     links: [
-      ["Open lead", route("crm-lead", place.lead)],
+      ["Open lead", route("lead", place.lead)],
       ["Open address", route("address", place.address)],
     ],
   };

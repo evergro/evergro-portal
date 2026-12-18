@@ -7,6 +7,7 @@ from frappe.utils import add_days, now_datetime
 from portal.api import promo as promo_api
 from portal.api import staff as staff_api
 from portal.services import area_open, offer_property, resume_link
+from portal.tests.lead_notes import remove_leads
 from portal.tests.test_offer_pricing import use_notes_rates
 from portal.tests.test_route_zones import SQUARE, make_zone
 from portal.tests.test_waitlist_report import make_waiting
@@ -21,7 +22,7 @@ SUBJECT = "We now cut lawns in your area"
 def get_told(lead: str) -> list[str]:
 	return frappe.get_all(
 		"Communication",
-		filters={"reference_doctype": "CRM Lead", "reference_name": lead, "subject": SUBJECT},
+		filters={"reference_doctype": "Lead", "reference_name": lead, "subject": SUBJECT},
 		pluck="content",
 	)
 
@@ -29,7 +30,7 @@ def get_told(lead: str) -> list[str]:
 def get_dry_runs(lead: str) -> list[str]:
 	return frappe.get_all(
 		"Notification Log",
-		filters={"document_type": "CRM Lead", "document_name": lead, "type": "Area Opened"},
+		filters={"document_type": "Lead", "document_name": lead, "type": "Area Opened"},
 		pluck="custom_whatsapp_text",
 	)
 
@@ -38,11 +39,10 @@ class AreaOpenCase(FrappeTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		use_notes_rates()
-		offer_property.make_waitlist_status()
 		frappe.db.delete("Route Zone")
-		frappe.db.delete("CRM Lead", {"email": ["like", "wait-%@example.com"]})
+		remove_leads({"email_id": ["like", "wait-%@example.com"]})
 		self.lead = make_waiting("Wait Inside", "8201", INSIDE)
-		frappe.db.set_value("CRM Lead", self.lead, "mobile_no", "0821234500")
+		frappe.db.set_value("Lead", self.lead, "mobile_no", "0821234500")
 		self.outside = make_waiting("Wait Outside", "8202", OUTSIDE)
 		self.zone = make_zone("Area open square", SQUARE)
 
@@ -92,7 +92,7 @@ class TestResumeLink(AreaOpenCase):
 
 	def test_it_stops_working_once_the_person_has_signed_up(self):
 		token = resume_link.make_token(self.lead)
-		frappe.db.set_value("CRM Lead", self.lead, "converted", 1)
+		frappe.db.set_value("Lead", self.lead, "status", "Converted")
 		with self.assertRaises(resume_link.InvalidResumeLink):
 			resume_link.get_prefill(token)
 

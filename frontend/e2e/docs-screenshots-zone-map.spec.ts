@@ -28,7 +28,7 @@ const DATA = {
     property('H', 0, -9, 'Demo Tuesday zone'), property('I', 0.8, -7.5, 'Demo Tuesday zone'), property('J', -0.8, -10.5, 'Demo Tuesday zone'), property('K', 1.6, -9.5, 'Demo Tuesday zone'),
     property('D', 4, 8, 'Demo Thursday zone'), property('E', -1, 14, 'Demo Thursday zone'), property('F', -9, 6, null),
   ],
-  waiting: [{ address: 'Demo Lead-Other', address_line: 'G Example Road, Parkview', ...at(5, 13), lead: 'CRM-LEAD-DEMO', lead_name: 'Demo Lead' }],
+  waiting: [{ address: 'Demo Lead-Other', address_line: 'G Example Road, Parkview', ...at(5, 13), lead: 'LD-DEMO', lead_name: 'Demo Lead' }],
 }
 
 for (const theme of ['light', 'dark']) {

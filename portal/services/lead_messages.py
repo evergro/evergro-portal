@@ -32,8 +32,8 @@ def send_enquiry_received(lead: str) -> None:
 
 
 def send_enquiry(lead: str) -> None:
-	doc = frappe.get_doc("CRM Lead", lead)
-	if doc.email:
+	doc = frappe.get_doc("Lead", lead)
+	if doc.email_id:
 		doc.run_method(ENQUIRY_METHOD)
 
 
@@ -43,8 +43,8 @@ def send_waitlist_joined(lead: str) -> None:
 
 
 def send_waitlist(lead: str) -> None:
-	doc = frappe.get_doc("CRM Lead", lead)
-	if doc.email:
+	doc = frappe.get_doc("Lead", lead)
+	if doc.email_id:
 		doc.run_method(WAITLIST_METHOD)
 	progress = waitlist.get_neighbour_progress(lead)
 	link = message_blocks.get_referral_offer_link()

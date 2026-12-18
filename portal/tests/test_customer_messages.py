@@ -117,13 +117,13 @@ class TestMessagesRender(FrappeTestCase):
 			)
 		if doctype == "Quotation":
 			return make_quotation(self.customer, 3)
-		if doctype == "CRM Lead":
+		if doctype == "Lead":
 			return frappe.get_doc(
 				{
 					"doctype": doctype,
-					"name": "CRM-LEAD-SAMPLE",
+					"name": "LD-SAMPLE",
 					"first_name": "Sam",
-					"email": "sam@example.com",
+					"email_id": "sam@example.com",
 				}
 			)
 		if doctype == "Sales Order":
@@ -342,23 +342,22 @@ class TestMethodAndValueTriggers(FrappeTestCase):
 		self.assertIn("Wasn't you?", content)
 
 	def test_a_joined_lead_gets_the_waitlist_email_from_its_method(self):
-		from portal.services import lead_messages, offer_property
+		from portal.services import lead_messages, lead_party
 
-		offer_property.make_waitlist_status()
 		lead = frappe.get_doc(
 			{
-				"doctype": "CRM Lead",
+				"doctype": "Lead",
 				"first_name": "Wait",
 				"last_name": "Lister",
-				"email": "wait-lister@example.com",
+				"email_id": "wait-lister@example.com",
 			}
 		).insert(ignore_permissions=True)
 		switch("Waitlist Joined", 1)
-		self.assertTrue(offer_property.set_waitlist_status(lead.name))
-		self.assertFalse(offer_property.set_waitlist_status(lead.name))
+		self.assertTrue(lead_party.set_waitlist_status(lead.name))
+		self.assertFalse(lead_party.set_waitlist_status(lead.name))
 		lead_messages.send_waitlist_joined(lead.name)
-		self.assertEqual(len(self.get_sent("CRM Lead", lead.name, "You are on our waitlist")), 1)
-		frappe.delete_doc("CRM Lead", lead.name, ignore_permissions=True, force=True)
+		self.assertEqual(len(self.get_sent("Lead", lead.name, "You are on our waitlist")), 1)
+		frappe.delete_doc("Lead", lead.name, ignore_permissions=True, force=True)
 
 	def test_an_accepted_quote_sends_with_its_pdf(self):
 		customer = make_customer_with_login("accepted-quote@example.com", "Accepted Quote")

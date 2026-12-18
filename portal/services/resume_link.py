@@ -13,9 +13,9 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, cint, flt, now_datetime
 
-from portal.services import lead_customer
+from portal.services import lead_party
 
-LEAD = "CRM Lead"
+LEAD = "Lead"
 SETTINGS = "Evergro Portal Settings"
 RESUME_LINK_DAYS = 30
 SUBJECT = "Offer resume link"
@@ -73,7 +73,7 @@ def is_expired(created) -> bool:
 
 
 def is_signed_up(lead: str) -> bool:
-	return bool(frappe.db.get_value(LEAD, lead, "converted") or lead_customer.find_lead_customer(lead))
+	return lead_party.is_converted(lead)
 
 
 def get_prefill(token) -> dict:
@@ -84,7 +84,7 @@ def get_prefill(token) -> dict:
 		frappe.throw(_(EXPIRED), InvalidResumeLink)
 	return {
 		"name": " ".join(filter(None, (lead.first_name, lead.last_name))),
-		"email": lead.email or "",
+		"email": lead.email_id or "",
 		"phone": lead.mobile_no or "",
 		"street": address.address_line1,
 		"suburb": address.address_line2 or "",
