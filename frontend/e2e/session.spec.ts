@@ -20,7 +20,7 @@ test('logout from the account page ends on / and /portal then needs login', asyn
   await page.getByRole('button', { name: 'Log out' }).last().click()
   await expect(page).toHaveURL(/\/$/)
   await page.goto('/portal')
-  await expect(page).toHaveURL(/\/login\?redirect-to=\/portal/)
+  await expect(page).toHaveURL(/\/login\?redirect-to=(%2F|\/)portal/)
 })
 
 test('a login with no customer sees a clear message, not a login loop', async ({ page }) => {
