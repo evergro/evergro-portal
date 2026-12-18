@@ -166,3 +166,12 @@ class TestEvergroDashboard(FrappeTestCase):
 			card = frappe.get_doc("Number Card", name)
 			self.assertEqual(card.type, "Document Type", name)
 			self.assertEqual(card.module, "Evergro", name)
+
+	def test_the_workspace_on_the_site_shows_every_card_and_the_chart(self):
+		"""A Workspace file is synced by its `modified` stamp: an edit that keeps the old stamp never reaches a site."""
+		blocks = json.loads(frappe.db.get_value("Workspace", "Evergro", "content"))
+		shown = {block["data"].get("number_card_name") for block in blocks if block["type"] == "number_card"}
+		listed = {row.number_card_name for row in frappe.get_doc("Workspace", "Evergro").number_cards}
+		self.assertEqual(shown, listed)
+		self.assertTrue({*CARDS, "Portal Logins", "Cards Expiring Next Month"} <= shown)
+		self.assertTrue(any(block["type"] == "chart" for block in blocks))
