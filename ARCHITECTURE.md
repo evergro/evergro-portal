@@ -161,6 +161,7 @@ portal/
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── messages-catalogue.md
+│   │   ├── pause-change-or-cancel-your-plan.md
 │   │   ├── pay-an-invoice.md
 │   │   ├── price-packages-and-offer-questions.md
 │   │   ├── quote-from-a-verified-property.md
@@ -323,6 +324,11 @@ portal/
 │   │       ├── offer-working-out-phone-dark.webp
 │   │       ├── offer-working-out-phone-light.webp
 │   │       ├── password-phone-light.webp
+│   │       ├── plan-cancel-phone-light.webp
+│   │       ├── plan-change-phone-light.webp
+│   │       ├── plan-laptop-light.webp
+│   │       ├── plan-pause-confirm-phone-light.webp
+│   │       ├── plan-paused-phone-light.webp
 │   │       ├── portal-rollout-report-light.webp
 │   │       ├── portal-settings-desk-light.webp
 │   │       ├── profile-birthday-phone-light.webp
@@ -551,6 +557,8 @@ portal/
 │   │   │   ├── useOfferFlow.ts
 │   │   │   ├── usePayments.test.ts
 │   │   │   ├── usePayments.ts
+│   │   │   ├── usePlan.test.ts
+│   │   │   ├── usePlan.ts
 │   │   │   ├── useProfile.test.ts
 │   │   │   ├── useProfile.ts
 │   │   │   ├── useProperties.test.ts
@@ -611,6 +619,7 @@ portal/
 ├── portal/
 │   ├── api/
 │   │   ├── __init__.py
+│   │   ├── plan.py
 │   │   ├── portal.py
 │   │   ├── promo.py
 │   │   ├── rollout.py
@@ -889,6 +898,7 @@ portal/
 │   │   ├── payment_utils.py
 │   │   ├── plan_utils.py
 │   │   ├── rollout_utils.py
+│   │   ├── scratch_demo.py
 │   │   ├── seed_before_after.py
 │   │   ├── test_add_on_prices.py
 │   │   ├── test_address_search.py

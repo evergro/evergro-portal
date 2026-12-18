@@ -650,3 +650,82 @@ export interface GoogleRating {
   url: string | null;
   reviews: GoogleReview[];
 }
+
+// Pause, change plan and cancel (spec 061 Phase 6)
+export interface PlanPause {
+  startsOn: string;
+  startsOnText: string;
+  resumesOn: string;
+  resumesOnText: string;
+  isConfirmed: boolean;
+  needsConfirmation: boolean;
+}
+
+export interface PlanCard {
+  id: string;
+  property: string;
+  perMonth: number;
+  isEnding: boolean;
+  endsOnText: string | null;
+  pause: PlanPause | null;
+  pendingChangeText: string | null;
+}
+
+export interface PauseChoice {
+  months: number;
+  startsOn: string;
+  startsOnText: string;
+  resumesOn: string;
+  resumesOnText: string;
+  fee: number;
+  feePerMonth: number;
+  problem: string | null;
+}
+
+export interface PauseOptions {
+  subscription: string;
+  property: string;
+  choices: PauseChoice[];
+}
+
+export interface ChangeChoice {
+  package: string;
+  name: string;
+  frequency: "Weekly" | "Fortnightly";
+  visitsPerMonth: number;
+  perMonth: number;
+  isCurrent: boolean;
+}
+
+export interface ChangeOptions {
+  subscription: string;
+  property: string;
+  perMonthNow: number;
+  effectiveOn: string;
+  effectiveOnText: string;
+  choices: ChangeChoice[];
+}
+
+export interface ChangePreview {
+  subscription: string;
+  property: string;
+  perMonthNow: number;
+  package: string;
+  frequency: "Weekly" | "Fortnightly";
+  perMonthAfter: number;
+  visitsPerMonth: number;
+  effectiveOn: string;
+  effectiveOnText: string;
+}
+
+export interface CancelInfo {
+  subscription: string;
+  property: string;
+  lastVisitsOn: string;
+  lastVisitsOnText: string;
+  lastBillOn: string | null;
+  lastBillOnText: string | null;
+  isEnding: boolean;
+  canPause: boolean;
+  reasons: string[];
+}

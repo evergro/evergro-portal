@@ -20,6 +20,7 @@ const rows = [
   { label: "Change your password", icon: "lock", to: "/portal/account/password" },
   { label: "Your payments", icon: "card", to: "/portal/account/payments" },
   { label: "Refer a friend", icon: "gift", to: "/portal/account/refer" },
+  { label: "My plan", icon: "calendar", to: "/portal/account/plan" },
   { label: "My properties", icon: "map", to: "/portal/account/properties" },
   { label: "Notification settings", icon: "bell", to: "/portal/account/notifications" },
 ];

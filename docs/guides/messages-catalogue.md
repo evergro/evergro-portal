@@ -146,3 +146,16 @@ One button, **Rate us on Google**, to the Company's `custom_google_review_url` (
 | Visit Done email | `{{ get_review_ask(doc.for_user, doc.document_type, doc.document_name) }}` in the Notification |
 | Visit Done WhatsApp | Template `visit_done_review` replaces `visit_done` when the ask is allowed |
 | Receipt email (frappe_paystack **Payment Received - Thank You**) | Not edited from this repo. A later paystack change adds `{{ get_review_ask(doc.party, "Payment Entry", doc.name, doc.name) }}` below its button. The Jinja method already exists and returns nothing when the ask is not allowed |
+
+## 8. Pause, cancel, rain and credit (spec 061 Phase 6)
+
+All five are Notifications on the Notification Log, shipped off, with a WhatsApp template in `portal/config/whatsapp_templates.json`.
+
+| Message | Trigger | Channels | PDF | Security tier |
+| :--- | :--- | :--- | :--- | :--- |
+| Plan Paused | The customer confirms a pause | In-app, email, WhatsApp `service_paused` | No | Standard |
+| Plan Resume Reminder | Daily job, `pause_reminder_days` before the restart | In-app, email, WhatsApp `plan_resume_reminder` | No | Standard |
+| Plan Changed | The customer confirms a change (the daily job that applies it sends nothing) | In-app, email, WhatsApp `plan_changed` | No | Standard |
+| Plan Cancelled | The customer cancels | In-app, email (sent whatever the switches say), WhatsApp `service_cancelled` | No | Sensitive |
+| Visit Rain Delay | Staff mark a day rained off | In-app, email, WhatsApp `visit_rain_delay` | No | None |
+| Visit Credit | Daily job finds a missed paid week | In-app, email, WhatsApp `visit_credit` | No | None |

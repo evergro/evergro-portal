@@ -28,6 +28,8 @@ def make_running_plan(email: str, line: str, package: str = "PKG-STANDARD", freq
 	name = frappe.db.get_value(
 		"Subscription", {"custom_service_address": address, "status": ["!=", "Cancelled"]}
 	)
+	# A name freed by an earlier run must not bring its pause history back
+	frappe.db.delete("Comment", {"reference_doctype": "Subscription", "reference_name": name})
 	return customer, address, name
 
 
