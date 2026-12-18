@@ -805,6 +805,7 @@ portal/
 │   │   ├── front_image.py
 │   │   ├── google_rating.py
 │   │   ├── home.py
+│   │   ├── invoice_visits.py
 │   │   ├── journey_timeline.py
 │   │   ├── lawn_shapes.py
 │   │   ├── lead_customer.py
@@ -937,6 +938,7 @@ portal/
 │   │   ├── test_google_rating.py
 │   │   ├── test_home.py
 │   │   ├── test_indexing.py
+│   │   ├── test_invoice_visits.py
 │   │   ├── test_journey_messages.py
 │   │   ├── test_journey_timeline.py
 │   │   ├── test_licence.py

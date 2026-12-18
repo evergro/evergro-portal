@@ -641,6 +641,8 @@ doc_events["Sales Invoice"] = {
 		"portal.services.first_invoice_discount.apply_year_discount",
 		# A visit we missed comes off the next subscription invoice, after every other discount (spec 061 Decision 30)
 		"portal.services.visit_credit.apply_to_invoice",
+		# The visit count of the period, so an August invoice with no visit reads as part of the year's visits (spec 061 Decision 26)
+		"portal.services.invoice_visits.add_visit_count",
 	],
 	"after_insert": [
 		"portal.services.first_invoice_discount.clear_discounts",
