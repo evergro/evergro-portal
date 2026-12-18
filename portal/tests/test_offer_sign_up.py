@@ -9,7 +9,7 @@ from werkzeug.test import EnvironBuilder
 from werkzeug.wrappers import Request
 
 from portal.api import promo as promo_api
-from portal.services import offer_sign_up, offer_subscription, offers, route_zones
+from portal.services import customer_defaults, offer_sign_up, offer_subscription, offers, route_zones
 from portal.tests.lead_notes import remove_leads
 from portal.tests.test_offer_api import DETAILS, OUTSIDE, PIN, SHAPES, OfferTestCase
 from portal.tests.utils import get_type_keys
@@ -40,6 +40,8 @@ class SignUpCase(OfferTestCase):
 	def setUp(self):
 		super().setUp()
 		offer_subscription.seed_plans()
+		# The test runner resets the install value, and ERPNext's Lead to Customer reads it (spec 062 Decision 8)
+		customer_defaults.fill_default_customer_group()
 		frappe.db.set_single_value("Evergro Portal Settings", "first_visit_lead_days", 2)
 		remove_person(EMAIL, PHONE)
 		frappe.set_user("Guest")

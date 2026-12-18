@@ -25,4 +25,6 @@ def remove_leads(filters: dict) -> None:
 		("Notification Log", ("document_type", "document_name")),
 	):
 		frappe.db.delete(doctype, {fields[0]: "Lead", fields[1]: ["in", leads or [""]]})
+	# ...and would be taken for the earlier Customer made from it, with that Customer's properties
+	frappe.db.sql("update `tabCustomer` set lead_name = null where lead_name in %s", (leads or [""],))
 	frappe.db.delete("Lead", {"name": ["in", leads or [""]]})
