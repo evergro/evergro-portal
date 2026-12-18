@@ -1,0 +1,20 @@
+[
+ {
+  "doctype": "Print Format",
+  "name": "Quotation Plan",
+  "doc_type": "Quotation",
+  "module": "Evergro",
+  "standard": "No",
+  "custom_format": 1,
+  "print_format_type": "Jinja",
+  "html": "{% set data = get_quote_print_data(doc) %}\n<style>\n.quote-print { font-size: 12px; color: #1c1c1c; }\n.quote-print h2 { margin: 0 0 4px; }\n.quote-print .muted { color: #666; }\n.quote-print table { width: 100%; border-collapse: collapse; margin-top: 12px; }\n.quote-print th, .quote-print td { padding: 6px 8px; border-bottom: 1px solid #ddd; text-align: left; vertical-align: top; }\n.quote-print th.amount, .quote-print td.amount { text-align: right; white-space: nowrap; }\n.quote-print .total td { font-weight: bold; border-top: 2px solid #1c1c1c; border-bottom: 0; }\n.quote-print h4 { margin: 20px 0 0; }\n</style>\n<div class=\"quote-print\">\n\t<h2>{{ _(\"Quote\") }} {{ doc.name }}</h2>\n\t<p class=\"muted\">{{ doc.customer_name or doc.party_name }}{% if doc.valid_till %} &middot; {{ _(\"Valid until\") }} {{ frappe.utils.formatdate(doc.valid_till) }}{% endif %}</p>\n\t<table>\n\t\t<thead><tr><th>{{ _(\"Item\") }}</th><th class=\"amount\">{{ _(\"Amount\") }}</th></tr></thead>\n\t\t<tbody>\n\t\t\t{% for line in data.lines %}\n\t\t\t<tr><td><strong>{{ line.name }}</strong>{% if line.description and line.description != line.name %}<br><span class=\"muted\">{{ line.description }}</span>{% endif %}</td><td class=\"amount\">{{ line.amount }}</td></tr>\n\t\t\t{% endfor %}\n\t\t\t<tr class=\"total\"><td>{{ _(\"Total\") }}</td><td class=\"amount\">{{ data.total }}</td></tr>\n\t\t</tbody>\n\t</table>\n\t{% if data.extras %}\n\t<h4>{{ _(\"Optional extras\") }}</h4>\n\t<p class=\"muted\">{{ _(\"Not in the total. You can add them when you accept the quote.\") }}</p>\n\t<table><tbody>\n\t\t{% for line in data.extras %}\n\t\t<tr><td>{{ line.name }}</td><td class=\"amount\">{{ line.amount }}</td></tr>\n\t\t{% endfor %}\n\t</tbody></table>\n\t{% endif %}\n\t{% if data.otherOptions %}\n\t<h4>{{ _(\"Other options\") }}</h4>\n\t<p class=\"muted\">{{ _(\"Not in the total. You choose one plan when you accept the quote.\") }}</p>\n\t<table><tbody>\n\t\t{% for option in data.otherOptions %}\n\t\t<tr><td>{{ option.label }}</td><td class=\"amount\">{{ option.perMonth }} {{ _(\"a month\") }}</td></tr>\n\t\t{% endfor %}\n\t</tbody></table>\n\t{% endif %}\n\t{% if doc.terms %}<h4>{{ _(\"Terms\") }}</h4><div class=\"muted\">{{ doc.terms }}</div>{% endif %}\n</div>\n",
+  "line_breaks": 0,
+  "align_labels_right": 0,
+  "show_section_headings": 0,
+  "disabled": 0,
+  "default_print_language": null,
+  "raw_printing": 0,
+  "modified": "2026-12-18 12:00:00.000000",
+  "docstatus": 0
+ }
+]

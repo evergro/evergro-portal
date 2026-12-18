@@ -96,6 +96,8 @@ jinja = {
 		# The Google review button for the receipt and the visit-done email (spec 061 brief item 13)
 		"portal.services.review_ask.get_review_ask",
 		"portal.services.waitlist.get_neighbour_progress",
+		# The quote's print format counts what the page counts (spec 061)
+		"portal.services.quote_print.get_quote_print_data",
 	]
 }
 
@@ -362,6 +364,8 @@ fixtures = [
 			]
 		],
 	},
+	# The quote PDF: the recommended plan in the total, the other plans under "Other options" (spec 061)
+	{"doctype": "Print Format", "filters": [["name", "in", ["Quotation Plan"]]]},
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
 	{
 		"doctype": "Property Setter",
@@ -378,6 +382,8 @@ fixtures = [
 					# A new blog post has comments and likes off, so the AI employee's posts attract no spam (spec 058)
 					"Blog Post-disable_comments-default",
 					"Blog Post-disable_likes-default",
+					# The quote PDF counts what the quote page counts (spec 061)
+					"Quotation-main-default_print_format",
 				],
 			]
 		],

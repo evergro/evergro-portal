@@ -20,6 +20,7 @@ from portal.services import (
 	pricing,
 	quote_choices,
 	quote_pricing,
+	quote_print,
 )
 
 SHARE_KEY = "Document Share Key"
@@ -181,7 +182,14 @@ def is_expired(quotation) -> bool:
 
 
 def get_pdf_url(quotation) -> str:
-	query = urlencode({"doctype": "Quotation", "name": quotation.name, "key": get_share_key(quotation)})
+	query = urlencode(
+		{
+			"doctype": "Quotation",
+			"name": quotation.name,
+			"format": quote_print.PRINT_FORMAT,
+			"key": get_share_key(quotation),
+		}
+	)
 	return f"/api/method/frappe.utils.print_format.download_pdf?{query}"
 
 

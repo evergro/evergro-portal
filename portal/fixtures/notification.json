@@ -356,7 +356,8 @@
   ],
   "is_standard": 0,
   "modified": "2026-12-17 14:00:00.000000",
-  "docstatus": 0
+  "docstatus": 0,
+  "print_format": "Quotation Plan"
  },
  {
   "doctype": "Notification",
@@ -378,7 +379,8 @@
   ],
   "is_standard": 0,
   "modified": "2026-12-17 14:00:00.000000",
-  "docstatus": 0
+  "docstatus": 0,
+  "print_format": "Quotation Plan"
  },
  {
   "doctype": "Notification",

@@ -12,7 +12,7 @@ To find it: Desk > **Quotation**, and Desk > **Evergro Portal Settings** > **Law
 
 ## 2. Mark an extra as optional
 
-In the quote's **Items**, open a line and tick **Optional**. The customer sees it under **Often bought together** with an **Add** button, and it is left out of the total until they add it. The PDF still lists every line, so say in the description that it is an extra.
+In the quote's **Items**, open a line and tick **Optional**. The customer sees it under **Often bought together** with an **Add** button, and it is left out of the total until they add it. The PDF lists it under **Optional extras**, outside the total.
 
 ## 3. Submit
 
@@ -34,7 +34,9 @@ Under the lines, short promises show. **4 weeks' notice to cancel** is among the
 
 When a choice changes a total (adding an extra, choosing Pre-pay), the amount counts to its new value, green on the way up and red on the way down. Every total in the portal does this; with **reduce motion** switched on in the phone or computer it changes at once.
 
-**Accept** asks how much to pay (**Pay a deposit**, or **Pre-pay** when it applies; under Pre-pay one line says the discount falls away if unpaid after **Pre-pay days to pay**, hidden when 0), and the customer's name. **Your name** is already filled in (the quote's contact, or inside the portal the person logged in) and can be changed. The terms open under **Read the terms**. **Download PDF** under the summary gives the standard quote PDF.
+**Accept** asks how much to pay (**Pay a deposit**, or **Pre-pay** when it applies; under Pre-pay one line says the discount falls away if unpaid after **Pre-pay days to pay**, hidden when 0), and the customer's name. **Your name** is already filled in (the quote's contact, or inside the portal the person logged in) and can be changed. The terms open under **Read the terms**. **Download PDF** under the summary gives the quote PDF (print format **Quotation Plan**, also the default for Quotation and the format the Quote Sent and Quote Accepted emails attach). Its total is the page's total: the recommended plan and the lines every plan shares. The other plans are listed under **Other options** with what each costs a month, and optional extras under **Optional extras**, both marked as not in the total.
+
+<img src="../images/guides/quote-pdf-light.webp" alt="The quote PDF: the lines of the recommended plan with a total of R 2 205.40, then Other options listing the other plans with what each costs a month, marked as not in the total">
 
 A quote made with **Make maintenance quote** shows the plans first: Essential, Standard and Premium pills and a Weekly or Biweekly switch, opened on the plan you recommended. The total and the lines change as the customer picks; accepting starts the plan they picked.
 

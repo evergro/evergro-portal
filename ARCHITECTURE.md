@@ -361,6 +361,7 @@ portal/
 │   │       ├── quote-home-card-phone-light.webp
 │   │       ├── quote-lapsed-phone-light.webp
 │   │       ├── quote-link-phone-light.webp
+│   │       ├── quote-pdf-light.webp
 │   │       ├── quote-plan-choice-laptop-light.webp
 │   │       ├── quote-plan-choice-phone-light.webp
 │   │       ├── quote-portal-laptop-light.webp
@@ -702,6 +703,7 @@ portal/
 │   │   ├── email_template.json
 │   │   ├── notification.json
 │   │   ├── notification_type.json
+│   │   ├── print_format.json
 │   │   ├── property_setter.json
 │   │   ├── workflow.json
 │   │   ├── workflow_action_master.json
@@ -864,6 +866,7 @@ portal/
 │   │   ├── quote_link.py
 │   │   ├── quote_portal.py
 │   │   ├── quote_pricing.py
+│   │   ├── quote_print.py
 │   │   ├── rain_delay.py
 │   │   ├── referral_signup.py
 │   │   ├── referrals.py

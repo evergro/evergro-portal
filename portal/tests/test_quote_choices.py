@@ -7,7 +7,14 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from portal.api import staff
-from portal.services import offer_pricing, property_quotation, quote_accept, quote_choices, quote_link
+from portal.services import (
+	offer_pricing,
+	property_quotation,
+	quote_accept,
+	quote_choices,
+	quote_link,
+	quote_print,
+)
 from portal.tests.test_offer_subscription import make_priced_property, make_submitted_quote
 from portal.tests.test_property_quotation import make_staff
 
@@ -154,3 +161,48 @@ class TestAcceptingAChoice(QuoteChoiceCase):
 				SimpleNamespace(items=[row for row in quotation.items if not row.custom_choice_group]),
 				[STANDARD_WEEKLY],
 			)
+
+
+class TestQuotePrint(QuoteChoiceCase):
+	"""The quote PDF counts what the page counts (spec 061)."""
+
+	def test_the_print_total_is_the_page_total(self):
+		page = quote_link.serialize_quote(self.quotation)
+		data = quote_print.get_quote_print_data(self.quotation)
+		self.assertEqual(
+			data["total"], frappe.utils.fmt_money(page["total"], currency=self.quotation.currency)
+		)
+
+	def test_the_other_plans_are_listed_apart_and_not_in_the_lines(self):
+		data = quote_print.get_quote_print_data(self.quotation)
+		self.assertEqual(len(data["otherOptions"]), 5)
+		self.assertIn("Premium, Fortnightly", [option["label"] for option in data["otherOptions"]])
+		recommended_rows = [row for row in self.quotation.items if quote_choices.is_counted(row)]
+		self.assertEqual(len(data["lines"]), len(recommended_rows))
+
+	def test_an_optional_extra_is_listed_apart_and_left_out_of_the_total(self):
+		rows = [row for row in self.quotation.items if quote_choices.is_counted(row)]
+		before = quote_print.get_quote_print_data(self.quotation)["total"]
+		rows[-1].custom_is_optional = 1
+		data = quote_print.get_quote_print_data(self.quotation)
+		self.assertEqual(len(data["extras"]), 1)
+		self.assertNotEqual(data["total"], before)
+
+	def test_the_printed_quote_says_other_options_and_shows_the_total(self):
+		html = frappe.get_print("Quotation", self.name, print_format=quote_print.PRINT_FORMAT)
+		data = quote_print.get_quote_print_data(self.quotation)
+		self.assertIn("Other options", html)
+		self.assertIn(data["total"], html)
+
+	def test_a_quote_without_options_has_no_other_options_heading(self):
+		frappe.db.delete("Quotation Item", {"parent": self.name, "custom_choice_group": ["is", "set"]})
+		html = frappe.get_print("Quotation", self.name, print_format=quote_print.PRINT_FORMAT)
+		self.assertNotIn("Other options", html)
+
+	def test_the_pdf_link_and_the_emails_use_this_format(self):
+		self.assertIn("format=Quotation+Plan", quote_link.get_pdf_url(self.quotation))
+		self.assertEqual(frappe.db.get_value("Notification", "Quote Sent", "print_format"), "Quotation Plan")
+		self.assertEqual(
+			frappe.db.get_value("Property Setter", "Quotation-main-default_print_format", "value"),
+			"Quotation Plan",
+		)
