@@ -49,3 +49,4 @@ Visits continue to the end of the month already paid, and there is no refund. Th
 
 - [Choose your billing date](choose-your-payment-date.md)
 - [Messages catalogue](messages-catalogue.md)
+- A week outside the winter rest in which no visit was made at all (the generator failed, so there is no visit to credit) gets a ToDo for staff on the Subscription, from the daily job `missing_visits.check_for_missing_visits`. There is one ToDo for each plan and week, even after staff close it. Make the visit or credit the week by hand.

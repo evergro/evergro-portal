@@ -414,6 +414,8 @@ scheduler_events = {
 		"portal.services.visit_schedule.create_visits",
 		"portal.services.plan_pause.send_resume_reminders",
 		"portal.services.visit_credit.raise_credits",
+		# A paid week where no visit was made at all gets a ToDo, since the credit cannot see it (spec 061 Decision 30)
+		"portal.services.missing_visits.check_for_missing_visits",
 		# The winter rest told once to each customer, 2 weeks before and in its last week (spec 061 Decision 26)
 		"portal.services.closure_messages.send_closure_messages",
 		"portal.services.once_off_order.invoice_due_orders",

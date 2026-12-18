@@ -809,6 +809,7 @@ portal/
 │   │   ├── member_offers.py
 │   │   ├── message_blocks.py
 │   │   ├── message_email.py
+│   │   ├── missing_visits.py
 │   │   ├── naming.py
 │   │   ├── notification_events.py
 │   │   ├── notification_versions.py
@@ -936,6 +937,7 @@ portal/
 │   │   ├── test_login_security.py
 │   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
+│   │   ├── test_missing_visits.py
 │   │   ├── test_naming.py
 │   │   ├── test_notification_events.py
 │   │   ├── test_notification_events_more.py
