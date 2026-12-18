@@ -85,6 +85,16 @@ class TestOptionsOnTheQuote(QuoteChoiceCase):
 		self.assertEqual(data["total"], recommended[0]["perMonth"])
 		self.assertTrue(all(line["choice"] for line in data["lines"] if line["choice"]))
 
+	def test_every_line_of_a_plan_option_is_billed_monthly_so_the_summary_has_no_once_off_amount(self):
+		data = quote_link.serialize_quote(self.quotation)
+		self.assertEqual(data["kind"], "plan")
+		option = [line for line in data["lines"] if line["choice"] == STANDARD_WEEKLY]
+		self.assertTrue(option)
+		self.assertEqual({line["frequency"] for line in option}, {"monthly"})
+		monthly = sum(line["amount"] for line in option)
+		pill = next(choice for choice in data["choices"] if choice["id"] == STANDARD_WEEKLY)
+		self.assertAlmostEqual(monthly, pill["perMonth"], places=2)
+
 	def test_staff_can_make_another_plan_the_recommended_one(self):
 		frappe.set_user(make_staff())
 		name = staff.make_quotation(self.address, "PKG-ESSENTIAL", "Fortnightly")

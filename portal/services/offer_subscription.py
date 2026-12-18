@@ -123,6 +123,11 @@ def get_plan(item: str, visits: int, interval: str = MONTH) -> str | None:
 	return None
 
 
+def is_once_off_add_on(item: str, plan: str | None) -> bool:
+	"""The one rule for what a plan quote bills once: an add-on with no plan that is not billed by the month."""
+	return not plan and not pricing.is_monthly(item) and is_add_on(item)
+
+
 def get_plan_rows(lines: list[dict], interval: str = MONTH) -> tuple[list[dict], list[str]]:
 	"""One plan row for each line, with the line's quantity. A once-off line has no plan and is returned apart."""
 	package = next((line for line in lines if is_package(line["item_code"])), None)
@@ -132,7 +137,7 @@ def get_plan_rows(lines: list[dict], interval: str = MONTH) -> tuple[list[dict],
 	rows, once_off = [], []
 	for line in lines:
 		plan = get_plan(line["item_code"], visits, interval)
-		if not plan and not pricing.is_monthly(line["item_code"]) and is_add_on(line["item_code"]):
+		if is_once_off_add_on(line["item_code"], plan):
 			once_off.append(line["item_code"])
 		elif not plan:
 			frappe.throw(_("No Subscription Plan bills item {0}.").format(line["item_code"]))

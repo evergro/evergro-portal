@@ -34,7 +34,7 @@ const totalLabel = computed(() => (props.quote.kind === "plan" ? "First payment"
         <dl class="mt-5 space-y-2 border-t border-primary/8 pt-4 text-sm">
           <template v-if="quote.kind === 'plan'">
             <div class="flex justify-between text-stone-600"><dt>Monthly</dt><dd class="font-bold tabular-nums text-primary"><MovingAmount :amount="totals.monthly" :format="formatMoney" /></dd></div>
-            <div class="flex justify-between text-stone-600"><dt>Once off</dt><dd class="font-bold tabular-nums text-primary"><MovingAmount :amount="totals.once" :format="formatMoney" /></dd></div>
+            <div v-if="totals.once > 0" class="flex justify-between text-stone-600" data-testid="quote-once-off"><dt>Once off</dt><dd class="font-bold tabular-nums text-primary"><MovingAmount :amount="totals.once" :format="formatMoney" /></dd></div>
           </template>
           <div class="flex items-end justify-between"><dt class="font-bold text-primary">{{ totalLabel }}</dt><dd class="text-3xl font-black tabular-nums tracking-tight text-primary" data-testid="quote-total"><MovingAmount :amount="totals.total" :format="formatMoney" /></dd></div>
         </dl>

@@ -357,6 +357,8 @@ portal/
 │   │       ├── quote-plan-choice-laptop-light.webp
 │   │       ├── quote-plan-choice-phone-light.webp
 │   │       ├── quote-portal-laptop-light.webp
+│   │       ├── quote-summary-plan-laptop-light.webp
+│   │       ├── quote-summary-plan-phone-light.webp
 │   │       ├── refer-laptop-light.webp
 │   │       ├── refer-offer-clean-up-phone-dark.webp
 │   │       ├── refer-offer-clean-up-phone-light.webp
