@@ -45,7 +45,6 @@ SETTING_KINDS = {
 	"Plan Paused": "invoices",
 	"Plan Resume Reminder": "invoices",
 	"Plan Cancelled": "invoices",
-	"Visit Credit": "reminders",
 	"Winter Rest Heads-up": "reminders",
 	"Winter Rest Welcome Back": "reminders",
 	"Plan Resumed": "invoices",

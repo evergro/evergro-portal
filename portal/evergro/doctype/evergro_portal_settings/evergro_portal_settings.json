@@ -72,8 +72,6 @@
   "pause_reminder_days",
   "pause_maximum_share_percent",
   "pause_fee_per_month",
-  "visit_credit_rounding",
-  "visit_credit_look_back_days",
   "cancellation_reasons",
   "closure_section",
   "service_closures",
@@ -537,22 +535,6 @@
    "default": "100",
    "non_negative": 1,
    "description": "Charged on the normal billing day while a subscription is paused."
-  },
-  {
-   "fieldname": "visit_credit_rounding",
-   "fieldtype": "Select",
-   "label": "Missed visit credit rounding",
-   "options": "Nearest rand\nRound down",
-   "default": "Nearest rand",
-   "description": "A credit is the monthly price divided by the visits in that month, rounded this way."
-  },
-  {
-   "fieldname": "visit_credit_look_back_days",
-   "fieldtype": "Int",
-   "label": "Missed visit credit look-back (days)",
-   "default": "35",
-   "non_negative": 1,
-   "description": "The daily job credits visits missed in the last this many days."
   },
   {
    "fieldname": "cancellation_reasons",

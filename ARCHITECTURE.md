@@ -736,6 +736,7 @@ portal/
 │   │   ├── remove_rain_off.py
 │   │   ├── remove_records.py
 │   │   ├── remove_referral_base_url.py
+│   │   ├── remove_visit_credit.py
 │   │   ├── replace_guessable_offer_slugs.py
 │   │   ├── retire_weed_and_hedge_add_ons.py
 │   │   ├── rewrite_offer_questions_as_conversation.py
@@ -811,7 +812,6 @@ portal/
 │   │   ├── front_image.py
 │   │   ├── google_rating.py
 │   │   ├── home.py
-│   │   ├── invoice_visits.py
 │   │   ├── journey_timeline.py
 │   │   ├── lawn_shapes.py
 │   │   ├── lead_customer.py
@@ -822,7 +822,6 @@ portal/
 │   │   ├── member_offers.py
 │   │   ├── message_blocks.py
 │   │   ├── message_email.py
-│   │   ├── missing_visits.py
 │   │   ├── naming.py
 │   │   ├── notification_events.py
 │   │   ├── notification_versions.py
@@ -880,7 +879,6 @@ portal/
 │   │   ├── visit_change_alerts.py
 │   │   ├── visit_change_raven.py
 │   │   ├── visit_changes.py
-│   │   ├── visit_credit.py
 │   │   ├── visit_schedule.py
 │   │   ├── visit_tasks.py
 │   │   ├── visits.py
@@ -944,14 +942,12 @@ portal/
 │   │   ├── test_google_rating.py
 │   │   ├── test_home.py
 │   │   ├── test_indexing.py
-│   │   ├── test_invoice_visits.py
 │   │   ├── test_journey_messages.py
 │   │   ├── test_journey_timeline.py
 │   │   ├── test_licence.py
 │   │   ├── test_login_security.py
 │   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
-│   │   ├── test_missing_visits.py
 │   │   ├── test_naming.py
 │   │   ├── test_notification_events.py
 │   │   ├── test_notification_events_more.py
@@ -1009,7 +1005,6 @@ portal/
 │   │   ├── test_verified_price.py
 │   │   ├── test_visit_budget.py
 │   │   ├── test_visit_changes.py
-│   │   ├── test_visit_credit.py
 │   │   ├── test_visit_moves.py
 │   │   ├── test_visit_permissions.py
 │   │   ├── test_visit_schedule.py

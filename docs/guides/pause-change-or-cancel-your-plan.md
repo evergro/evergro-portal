@@ -47,14 +47,11 @@ Visits continue to the end of the month already paid, and there is no refund. Th
 
 <img src="../images/guides/plan-laptop-light.webp" alt="My plan on a laptop: one card with the property, the monthly price and the Pause, Change plan and Cancel buttons">
 
-## 4. The visit guarantee and the winter rest
+## 4. Crediting a missed visit
 
-- A paid week outside the winter rest with no completed visit is credited off the next invoice: the monthly price divided by that month's visits, rounded as `visit_credit_rounding` says, added to the invoice's discount. The daily job `visit_credit.raise_credits` is safe to run twice, and the customer gets a **Visit Credit** message. Weeks the customer skipped, paused or inside a closure get none.
-- The **Winter rest dates** table in Evergro Portal Settings stops the visit generator, and the daily job marks visits already inside it Skipped.
+There is no automatic credit. When we miss a paid visit, staff credit the customer by hand: open the customer's Sales Invoice, select **Create > Return / Credit Note**, set the amount, and submit. The next invoice shows the credit.
 
 ## 5. Related
 
 - [Choose your billing date](choose-your-payment-date.md)
 - [Messages catalogue](messages-catalogue.md)
-- A week outside the winter rest in which no visit was made at all (the generator failed, so there is no visit to credit) gets a ToDo for staff on the Subscription, from the daily job `missing_visits.check_for_missing_visits`. There is one ToDo for each plan and week, even after staff close it. Make the visit or credit the week by hand.
-- Every new subscription invoice says how many visits its billing period holds and how many were delivered this year, in the description of its first line (every print format and the portal show it; the invoice's remarks do not print). A period inside the winter rest reads "No visits this billing period, because of our winter rest. Your monthly price stays the same." A paused month gets no count. The count comes from the same days the visit generator uses (`invoice_visits.add_visit_count`), so it is right even when the visits are not made yet.

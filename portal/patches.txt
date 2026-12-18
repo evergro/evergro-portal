@@ -72,3 +72,4 @@ portal.patches.fill_portal_settings_defaults #2026-12-17 pause, credit and cance
 portal.patches.remove_rain_off #2026-12-18 simplify spec 061
 portal.patches.remove_catch_up_settings #2026-12-18 simplify spec 061
 portal.patches.remove_also_notify #2026-12-18 simplify spec 061
+portal.patches.remove_visit_credit #2026-12-18 simplify spec 061

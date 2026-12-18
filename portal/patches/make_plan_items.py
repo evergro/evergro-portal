@@ -1,13 +1,10 @@
 import frappe
 
-ITEMS = (
-	("SVC-PAUSE-FEE", "Pause fee"),
-	("SVC-VISIT-CREDIT", "Visit credit"),
-)
+ITEMS = (("SVC-PAUSE-FEE", "Pause fee"),)
 
 
 def execute():
-	"""The Items of the pause fee line and the missed-visit credit line (spec 061 Phase 6). Safe to run twice."""
+	"""The Item of the pause fee line (spec 061 Phase 6). Safe to run twice."""
 	group = (
 		"Services"
 		if frappe.db.exists("Item Group", "Services")

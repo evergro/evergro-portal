@@ -737,38 +737,6 @@
 			"note": ""
 		},
 		{
-			"name": "visit_credit",
-			"category": "Utility",
-			"setting": "reminders",
-			"kinds": [
-				"Visit Credit"
-			],
-			"security_tier": "none",
-			"is_security": false,
-			"body": "Hi {{1}}, we could not visit on {{2}}, and we are sorry. {{3}} comes off your next invoice. You do not need to do anything: {{4}} Thank you.",
-			"variables": [
-				{
-					"name": "first_name",
-					"sample": "Thandi"
-				},
-				{
-					"name": "old_date",
-					"sample": "Monday 4 May"
-				},
-				{
-					"name": "amount",
-					"sample": "R250,00"
-				},
-				{
-					"name": "link",
-					"sample": "https://example.com/x"
-				}
-			],
-			"button": null,
-			"footer": "From your friendly Neighbourhood Landscapers",
-			"note": ""
-		},
-		{
 			"name": "winter_rest_heads_up",
 			"category": "Utility",
 			"setting": "reminders",

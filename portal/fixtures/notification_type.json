@@ -209,14 +209,6 @@
  },
  {
   "doctype": "Notification Type",
-  "name": "Visit Credit",
-  "type_name": "Visit Credit",
-  "enabled": 1,
-  "docstatus": 0,
-  "modified": "2026-12-17 22:00:00.000000"
- },
- {
-  "doctype": "Notification Type",
   "name": "Winter Rest Heads-up",
   "type_name": "Winter Rest Heads-up",
   "enabled": 1,
