@@ -326,10 +326,6 @@ portal/
 │   │       ├── offer-working-out-phone-dark.webp
 │   │       ├── offer-working-out-phone-light.webp
 │   │       ├── password-phone-light.webp
-│   │       ├── plan-also-notify-form-laptop-light.webp
-│   │       ├── plan-also-notify-form-phone-light.webp
-│   │       ├── plan-also-notify-saved-laptop-light.webp
-│   │       ├── plan-also-notify-saved-phone-light.webp
 │   │       ├── plan-cancel-phone-light.webp
 │   │       ├── plan-change-phone-light.webp
 │   │       ├── plan-laptop-light.webp
@@ -443,7 +439,6 @@ portal/
 │   │   ├── docs-screenshots-offer.spec.ts
 │   │   ├── docs-screenshots-owner-review.spec.ts
 │   │   ├── docs-screenshots-payments.spec.ts
-│   │   ├── docs-screenshots-plan-contact.spec.ts
 │   │   ├── docs-screenshots-plan.spec.ts
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
@@ -733,7 +728,9 @@ portal/
 │   │   ├── queue_front_images.py
 │   │   ├── refresh_offer_questions_and_standard_page.py
 │   │   ├── refresh_robots_rules.py
+│   │   ├── remove_also_notify.py
 │   │   ├── remove_campaign_customer_group_reward.py
+│   │   ├── remove_catch_up_settings.py
 │   │   ├── remove_dog_access_answer.py
 │   │   ├── remove_quote_follow_up_day_14.py
 │   │   ├── remove_rain_off.py
@@ -847,7 +844,6 @@ portal/
 │   │   ├── plan_access.py
 │   │   ├── plan_cancel.py
 │   │   ├── plan_change.py
-│   │   ├── plan_contact.py
 │   │   ├── plan_pause.py
 │   │   ├── prepay_balance.py
 │   │   ├── prepay_expiry.py
@@ -975,7 +971,6 @@ portal/
 │   │   ├── test_patches.py
 │   │   ├── test_payments.py
 │   │   ├── test_photo_sync.py
-│   │   ├── test_plan_contact.py
 │   │   ├── test_plan_pills.py
 │   │   ├── test_plan_self_service.py
 │   │   ├── test_prepay_expiry.py

@@ -76,7 +76,7 @@ def is_closed_between(start, end) -> bool:
 
 def get_plans(customer: str) -> list[dict]:
 	"""The customer's running plans, one card each, with what is happening to them."""
-	from portal.services import plan_contact, plan_pause
+	from portal.services import plan_pause
 
 	names = frappe.get_all(
 		"Subscription",
@@ -99,7 +99,6 @@ def get_plans(customer: str) -> list[dict]:
 				if subscription.cancel_at_period_end
 				else None,
 				"pause": plan_pause.get_state(subscription),
-				"alsoNotify": plan_contact.get_state(subscription),
 				"pendingChangeText": get_date_text(subscription.custom_pending_change_from)
 				if subscription.get("custom_pending_change_from")
 				else None,

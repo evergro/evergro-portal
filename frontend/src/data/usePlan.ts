@@ -1,5 +1,5 @@
 import { createResource } from "frappe-ui";
-import type { AlsoNotify, CancelInfo, ChangeOptions, ChangePreview, PauseOptions, PlanCard, PlanPause } from "@/types";
+import type { CancelInfo, ChangeOptions, ChangePreview, PauseOptions, PlanCard, PlanPause } from "@/types";
 
 // Pause, change plan and cancel (spec 061 Phase 6). The server takes the customer from the session
 const url = (method: string) => `portal.api.plan.${method}`;
@@ -17,7 +17,6 @@ export const useCancelPause = () => createResource<PlanPause | null>({ url: url(
 
 export const useResumeEarly = () => createResource<PlanPause | null>({ url: url("resume_pause_early"), method: "POST" });
 
-export const useSaveAlsoNotify = () => createResource<AlsoNotify | null>({ url: url("save_also_notify"), method: "POST" });
 
 export const useChangeOptions = (subscription: string) =>
   createResource<ChangeOptions>({ url: url("get_change_options"), method: "GET", params: { subscription }, auto: true });

@@ -71,3 +71,4 @@ portal.patches.make_plan_items #2026-12-17 pause fee and visit credit items, cat
 portal.patches.fill_portal_settings_defaults #2026-12-17 pause, credit and cancel reason settings
 portal.patches.remove_rain_off #2026-12-18 simplify spec 061
 portal.patches.remove_catch_up_settings #2026-12-18 simplify spec 061
+portal.patches.remove_also_notify #2026-12-18 simplify spec 061

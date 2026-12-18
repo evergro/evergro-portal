@@ -3,7 +3,7 @@ plan name is checked against it."""
 
 import frappe
 
-from portal.services import plan_access, plan_cancel, plan_change, plan_contact, plan_pause
+from portal.services import plan_access, plan_cancel, plan_change, plan_pause
 from portal.services.customer import get_customer_for_session
 
 
@@ -35,11 +35,6 @@ def cancel_pause(subscription: str) -> dict | None:
 @frappe.whitelist(methods=["POST"])
 def resume_pause_early(subscription: str) -> dict | None:
 	return plan_pause.resume_early(subscription, get_customer_for_session())
-
-
-@frappe.whitelist(methods=["POST"])
-def save_also_notify(subscription: str, name: str = "", phone: str = "", is_agreed: int = 0) -> dict | None:
-	return plan_contact.save(subscription, get_customer_for_session(), name, phone, bool(is_agreed))
 
 
 @frappe.whitelist(methods=["GET"])

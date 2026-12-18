@@ -249,9 +249,6 @@ fixtures = [
 					# Spec 061 Phase 6: pause and plan change
 					"Subscription-custom_paused_from",
 					"Subscription-custom_paused_until",
-					"Subscription-custom_also_notify_name",
-					"Subscription-custom_also_notify_phone",
-					"Subscription-custom_also_notify_agreed",
 					"Subscription-custom_pause_confirmed_on",
 					"Subscription-custom_pause_reminded_on",
 					"Subscription-custom_pending_change",

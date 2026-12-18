@@ -169,4 +169,3 @@ Both are Notifications on the Notification Log, shipped off, with a WhatsApp tem
 | Winter Rest Heads-up | The daily job, from `closure_heads_up_days` (14) days before the closure starts | In-app, email, WhatsApp `winter_rest_heads_up` | No | None |
 | Winter Rest Welcome Back | The daily job, in the last 7 days of the closure, only for a customer with a visit booked after it (the message names the date) | In-app, email, WhatsApp `winter_rest_welcome_back` | No | None |
 
-Visit messages (Visit Tomorrow, Visit Done, Visit Moved, Visit Skipped, Visit Day Changed) also go by WhatsApp to the plan's "also tell" contact when the customer set one and confirmed they agreed (see [Pause, change or cancel your plan](pause-change-or-cancel-your-plan.md)).

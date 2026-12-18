@@ -668,13 +668,6 @@ export interface PlanPause {
   earlyResumeOnText: string | null;
 }
 
-// The one extra person who also hears about visits by WhatsApp (spec 061 Decision 20)
-export interface AlsoNotify {
-  name: string;
-  phone: string;
-  isAgreed: boolean;
-}
-
 export interface PlanCard {
   id: string;
   property: string;
@@ -683,7 +676,6 @@ export interface PlanCard {
   endsOnText: string | null;
   pause: PlanPause | null;
   pendingChangeText: string | null;
-  alsoNotify: AlsoNotify | null;
 }
 
 export interface PauseChoice {

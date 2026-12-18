@@ -518,13 +518,7 @@
     "isEnding",
     "endsOnText",
     "pause",
-    "pendingChangeText",
-    "alsoNotify"
-  ],
-  "AlsoNotify": [
-    "name",
-    "phone",
-    "isAgreed"
+    "pendingChangeText"
   ],
   "PauseChoice": [
     "months",
