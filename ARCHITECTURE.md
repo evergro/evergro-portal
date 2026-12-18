@@ -712,6 +712,7 @@ portal/
 │   │   ├── make_quotation_approval_workflow.py
 │   │   ├── make_vapid_keys.py
 │   │   ├── make_waitlist_lead_status.py
+│   │   ├── migrate_crm_leads_to_erpnext_leads.py
 │   │   ├── move_lawn_outline_to_shapes.py
 │   │   ├── move_service_addresses_to_service_type.py
 │   │   ├── move_slice_rates_to_item_prices.py
@@ -754,6 +755,7 @@ portal/
 │   │   ├── set_no_billing_day_limit.py
 │   │   ├── set_package_contents_and_names.py
 │   │   ├── set_password_link_expiry.py
+│   │   ├── set_residential_customer_group.py
 │   │   ├── set_up_public_website.py
 │   │   ├── set_visit_change_defaults.py
 │   │   ├── simplify_robots_rules.py
@@ -796,6 +798,7 @@ portal/
 │   │   ├── blog_approval.py
 │   │   ├── blog_images.py
 │   │   ├── contact_form.py
+│   │   ├── crm_lead_migration.py
 │   │   ├── customer.py
 │   │   ├── customer_defaults.py
 │   │   ├── customer_notifications.py
@@ -807,6 +810,7 @@ portal/
 │   │   ├── lawn_shapes.py
 │   │   ├── lead_customer.py
 │   │   ├── lead_messages.py
+│   │   ├── lead_party.py
 │   │   ├── login_link.py
 │   │   ├── login_security.py
 │   │   ├── member_offer_plans.py
@@ -901,6 +905,7 @@ portal/
 │   │   ├── e2e_plan_seed.py
 │   │   ├── e2e_seed.py
 │   │   ├── e2e_visit_changes_seed.py
+│   │   ├── lead_notes.py
 │   │   ├── payment_utils.py
 │   │   ├── plan_utils.py
 │   │   ├── rollout_utils.py
@@ -919,6 +924,7 @@ portal/
 │   │   ├── test_brand_assets.py
 │   │   ├── test_card_update.py
 │   │   ├── test_checkout_owner.py
+│   │   ├── test_crm_lead_migration.py
 │   │   ├── test_customer_defaults.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_customer_messages.py
@@ -932,6 +938,7 @@ portal/
 │   │   ├── test_home.py
 │   │   ├── test_indexing.py
 │   │   ├── test_journey_messages.py
+│   │   ├── test_lead_quote.py
 │   │   ├── test_licence.py
 │   │   ├── test_login_security.py
 │   │   ├── test_member_offer_plans.py
@@ -1143,6 +1150,7 @@ portal/
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
 │   ├── 061-customer-journey.md
+│   ├── 062-erpnext-lead.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

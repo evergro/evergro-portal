@@ -14,14 +14,14 @@ To find it: Desk > **Address** > the property > **Evergro** button group, and De
 
 ## 2. Make the customer (a lead's property)
 
-A property from the offer page belongs to a **CRM Lead**. ERPNext quotes a Customer, so the lead becomes one first.
+A property from the offer page belongs to a **Lead**. You can quote the lead directly: ERPNext makes the Customer when the quote is accepted. Make the customer first only if you want it before the quote.
 
-1. Open the Address. **Evergro** > **Make customer** shows when the drawing is verified and the Address has a CRM Lead and no Customer.
-2. Select it. The Customer is made from the lead's name (named by the customer code), in Customer Group **Residential**, and linked to the Address and to the lead's Contact (one with the same email or mobile, else a new one). The lead is marked converted. Selecting it again, or on another property of the same lead, finds the same Customer.
+1. Open the Address. **Evergro** > **Make customer** shows when the drawing is verified and the Address has a Lead and no Customer. This step is optional.
+2. Select it. The Customer is made from the lead's name (named by the customer code), in Customer Group **Residential**, and linked to the Address and to the lead's Contact (one with the same email or mobile, else a new one). ERPNext marks the lead **Converted**. Selecting it again, or on another property of the same lead, finds the same Customer.
 
 ## 3. Make the quotation
 
-1. On the Address, select **Evergro** > **Make maintenance quote** (shown when the drawing is verified and the Address has a Customer).
+1. On the Address, select **Evergro** > **Make maintenance quote** (shown when the drawing is verified and the Address has a Customer or a Lead; a quote to a Lead is addressed to the Lead, and accepting it makes the Customer, Contact and Address links).
 2. Choose the **Recommended frequency**. The table shows the three packages for the drawing, a month and a visit, with the **Recommended** one marked: the smallest package that looks after everything drawn.
 3. Choose the **Recommended plan** (Standard is the usual choice) and tick any **Add-ons**. Each add-on shows its price a month, or once-off for the clean-up.
 4. Select **Make maintenance quote**. The Draft Quotation opens.
