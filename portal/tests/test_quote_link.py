@@ -217,6 +217,18 @@ class TestAcceptOnceOff(FrappeTestCase):
 		data = quote_link.get_shared_quote(quotation.name, get_key(quotation.name))
 		self.assertEqual(data["depositThreshold"], 5000)
 
+	def test_a_quote_of_ordinary_items_has_no_plan_options_and_makes_a_sales_order_only(self):
+		quotation = make_once_off_quote(self.customer, rate=900, optional_rates=[100])
+		data = quote_link.get_shared_quote(quotation.name, get_key(quotation.name))
+		self.assertEqual(data["choices"], [])
+		self.assertEqual(data["total"], 900)
+		self.assertTrue(any(line["isOptional"] for line in data["lines"]))
+		result = self.accept(quotation)
+		frappe.set_user("Administrator")
+		self.assertEqual(result["deposit"], 900)
+		self.assertTrue(frappe.db.exists("Sales Order", {"customer": self.customer, "docstatus": 1}))
+		self.assertFalse(frappe.db.exists("Subscription", {"party": self.customer}))
+
 	def test_accepting_twice_is_refused(self):
 		quotation = make_once_off_quote(self.customer)
 		self.accept(quotation)
