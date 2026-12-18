@@ -24,7 +24,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.waitForTimeout(700)
         await page.screenshot({ path: join(directory, `offer-${name}-phone-${scheme}.png`) })
       }
-      await page.goto('/offer/no-such-offer')
+      await page.goto('/offer/standard')
       await page.getByTestId('offer-cta').waitFor()
       await shot('standard')
       await page.goto('/offer/e2e-offer/address')

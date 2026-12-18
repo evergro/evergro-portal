@@ -682,6 +682,8 @@ def seed_property_price(verified: int = 1) -> str:
 	"""The demo customer's second property (no plan) drawn at the park inside the Demo Tuesday zone, for Your price,
 	Make quotation and Start this plan (spec 028). Its subscriptions from an earlier run are deleted. Returns it."""
 	address = get_second_address(CUSTOMER)
+	# The page test checks a fortnightly price, which depends on this setting; a hand check may have left it at 0
+	frappe.db.set_single_value("Evergro Portal Settings", "fortnightly_uplift_percent", 30)
 	for subscription in frappe.get_all("Subscription", {"custom_service_address": address}, pluck="name"):
 		frappe.db.delete("Service Visit", {"subscription": subscription})
 		frappe.delete_doc("Subscription", subscription, force=True)
