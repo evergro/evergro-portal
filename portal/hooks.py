@@ -404,8 +404,12 @@ scheduler_events = {
 	"daily": [
 		"portal.services.referrals.sync_discounts",
 		"portal.services.quote_follow_up.assign_follow_ups",
+		# Before the visits are made: a plan change starts the day before its period (spec 061 Phase 6)
+		"portal.services.plan_change.apply_due_changes",
 		"portal.services.closures.skip_visits_in_closures",
 		"portal.services.visit_schedule.create_visits",
+		"portal.services.plan_pause.send_resume_reminders",
+		"portal.services.visit_credit.raise_credits",
 		"portal.services.once_off_order.invoice_due_orders",
 		# An unpaid Pre-pay order loses its discount (spec 050)
 		"portal.services.prepay_expiry.remove_unpaid_discounts",

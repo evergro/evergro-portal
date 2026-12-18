@@ -72,3 +72,36 @@ def get_property_text(subscription) -> str:
 
 def is_closed_between(start, end) -> bool:
 	return closures.overlaps_closure(start, end)
+
+
+def get_plans(customer: str) -> list[dict]:
+	"""The customer's running plans, one card each, with what is happening to them."""
+	from portal.services import plan_pause
+
+	names = frappe.get_all(
+		"Subscription",
+		filters={"party_type": "Customer", "party": customer, "status": ["in", properties.RUNNING_STATUSES]},
+		pluck="name",
+		order_by="start_date asc",
+	)
+	cards = []
+	for name in names:
+		subscription = frappe.get_doc("Subscription", name)
+		if not subscription.get("custom_service_address"):
+			continue
+		cards.append(
+			{
+				"id": name,
+				"property": get_property_text(subscription),
+				"perMonth": round(get_monthly_price(subscription), 2),
+				"isEnding": bool(subscription.cancel_at_period_end),
+				"endsOnText": get_date_text(get_paid_until(subscription))
+				if subscription.cancel_at_period_end
+				else None,
+				"pause": plan_pause.get_state(subscription),
+				"pendingChangeText": get_date_text(subscription.custom_pending_change_from)
+				if subscription.get("custom_pending_change_from")
+				else None,
+			}
+		)
+	return cards

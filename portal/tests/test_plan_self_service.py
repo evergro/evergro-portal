@@ -1,0 +1,247 @@
+"""Pause, change plan and cancel from the portal (spec 061 Phase 6)."""
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, add_months, getdate
+
+from portal.services import closures, plan_cancel, plan_change, plan_pause, visit_schedule
+from portal.tests.plan_utils import SERVICE_VISIT, get_visit_dates, make_running_plan, set_closure
+from portal.tests.utils import make_customer_with_login
+
+EMAIL = "selfservice-plan@example.com"
+SETTINGS = "Evergro Portal Settings"
+
+
+class SelfServiceCase(FrappeTestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+		for field, value in (
+			("service_visit_weeks_ahead", 6),
+			("pause_minimum_months", 1),
+			("pause_maximum_months", 3),
+			("pause_maximum_per_year", 1),
+			("pause_maximum_share_percent", 100),
+			("pause_fee_per_month", 100),
+			("pause_reminder_days", 7),
+		):
+			frappe.db.set_single_value(SETTINGS, field, value)
+		self.customer, self.address, self.name = make_running_plan(EMAIL, "1 Self Service Road")
+		frappe.db.delete("Comment", {"reference_doctype": "Subscription", "reference_name": self.name})
+
+	def tearDown(self):
+		frappe.db.delete("Service Closure", {"parent": SETTINGS})
+
+	def subscription(self):
+		return frappe.get_doc("Subscription", self.name)
+
+
+class TestPause(SelfServiceCase):
+	def test_a_pause_sets_the_window_skips_visits_and_stops_new_ones(self):
+		result = plan_pause.pause(self.name, self.customer, 2)
+		subscription = self.subscription()
+		start = getdate(subscription.custom_paused_from)
+		self.assertEqual(getdate(subscription.custom_paused_until), add_months(start, 2))
+		self.assertEqual(result["resumesOn"], str(add_months(start, 2)))
+		inside = [
+			day
+			for day in get_visit_dates(self.name, ("Upcoming", "Skipped"))
+			if start <= day < add_months(start, 2)
+		]
+		self.assertEqual(
+			get_visit_dates(self.name), [day for day in get_visit_dates(self.name) if day not in inside]
+		)
+		visit_schedule.create_visits_for_subscription(self.name, is_announced=False)
+		self.assertTrue(
+			all(not plan_pause.is_paused_on(subscription, day) for day in get_visit_dates(self.name))
+		)
+		self.assertEqual(
+			frappe.db.count("Notification Log", {"type": "Plan Paused", "document_name": self.name}), 1
+		)
+
+	def test_a_paused_month_bills_only_the_pause_fee(self):
+		plan_pause.pause(self.name, self.customer, 1)
+		line = plan_pause.get_fee_line(self.subscription())
+		self.assertEqual((line["item_code"], line["rate"], line["qty"]), ("SVC-PAUSE-FEE", 100, 1))
+		items = self.subscription().get_items_from_plans(self.subscription().plans)
+		self.assertEqual([row["item_code"] for row in items], ["SVC-PAUSE-FEE"])
+
+	def test_the_fee_follows_the_setting(self):
+		frappe.db.set_single_value(SETTINGS, "pause_fee_per_month", 150)
+		plan_pause.pause(self.name, self.customer, 1)
+		self.assertEqual(plan_pause.get_fee_line(self.subscription())["rate"], 150)
+
+	def test_the_length_must_be_inside_the_settings(self):
+		for months in (0, 4):
+			with self.assertRaises(plan_pause.PauseNotAllowed):
+				plan_pause.pause(self.name, self.customer, months)
+
+	def test_a_second_pause_in_a_year_is_refused(self):
+		plan_pause.pause(self.name, self.customer, 1)
+		# The first pause is over
+		frappe.db.set_value(
+			"Subscription",
+			self.name,
+			{"custom_paused_from": add_days(getdate(), -40), "custom_paused_until": add_days(getdate(), -10)},
+		)
+		with self.assertRaises(plan_pause.PauseNotAllowed) as caught:
+			plan_pause.pause(self.name, self.customer, 1)
+		self.assertIn("12 months", str(caught.exception))
+
+	def test_a_pause_that_touches_the_winter_rest_is_refused(self):
+		start = plan_pause.get_window(self.subscription(), 1)[0]
+		set_closure(add_days(start, 10), add_days(start, 24))
+		with self.assertRaises(plan_pause.PauseNotAllowed):
+			plan_pause.pause(self.name, self.customer, 2)
+
+	def test_the_monthly_cap_is_refused(self):
+		frappe.db.set_single_value(SETTINGS, "pause_maximum_share_percent", 0)
+		with self.assertRaises(plan_pause.PauseNotAllowed):
+			plan_pause.pause(self.name, self.customer, 1)
+
+	def test_another_customers_plan_is_not_found(self):
+		other = make_customer_with_login("selfservice-other@example.com", "Self Service Other")
+		for call in (
+			lambda: plan_pause.pause(self.name, other, 1),
+			lambda: plan_pause.get_options(self.name, other),
+			lambda: plan_cancel.cancel(self.name, other, "Moving house"),
+			lambda: plan_change.get_options(self.name, other),
+		):
+			with self.assertRaises(frappe.DoesNotExistError):
+				call()
+
+	def test_the_reminder_goes_once_seven_days_before_and_can_be_confirmed(self):
+		plan_pause.pause(self.name, self.customer, 1)
+		frappe.db.set_value("Subscription", self.name, "custom_paused_until", add_days(getdate(), 7))
+		plan_pause.send_resume_reminders()
+		plan_pause.send_resume_reminders()
+		self.assertEqual(
+			frappe.db.count("Notification Log", {"type": "Plan Resume Reminder", "document_name": self.name}),
+			1,
+		)
+		state = plan_pause.confirm_resume(self.name, self.customer)
+		self.assertTrue(state["isConfirmed"])
+
+	def test_no_reminder_before_the_days(self):
+		plan_pause.pause(self.name, self.customer, 3)
+		plan_pause.send_resume_reminders()
+		self.assertEqual(
+			frappe.db.count("Notification Log", {"type": "Plan Resume Reminder", "document_name": self.name}),
+			0,
+		)
+
+
+class TestCancel(SelfServiceCase):
+	def test_cancel_keeps_visits_to_the_paid_month_and_ends_the_plan_there(self):
+		info = plan_cancel.get_info(self.name, self.customer)
+		self.assertTrue(info["reasons"])
+		self.assertEqual(
+			info["lastVisitsOn"], str(plan_cancel.plan_access.get_paid_until(self.subscription()))
+		)
+		result = plan_cancel.cancel(self.name, self.customer, info["reasons"][0])
+		self.assertTrue(result["isEnding"])
+		subscription = self.subscription()
+		self.assertEqual(subscription.cancel_at_period_end, 1)
+		visit_schedule.create_visits_for_subscription(self.name, is_announced=False)
+		paid_until = plan_cancel.plan_access.get_paid_until(subscription)
+		self.assertTrue(all(day <= paid_until for day in get_visit_dates(self.name)))
+		self.assertFalse(subscription.can_generate_new_invoice(subscription.current_invoice_start))
+		self.assertTrue(
+			frappe.db.exists(
+				"Comment", {"reference_name": self.name, "content": ["like", "%Reason: Too expensive%"]}
+			)
+		)
+		self.assertEqual(
+			frappe.db.count("Notification Log", {"type": "Plan Cancelled", "document_name": self.name}), 1
+		)
+
+	def test_a_reason_outside_the_list_is_refused(self):
+		with self.assertRaises(plan_cancel.CancelNotAllowed):
+			plan_cancel.cancel(self.name, self.customer, "Because")
+
+	def test_cancelling_twice_is_refused(self):
+		plan_cancel.cancel(self.name, self.customer, "Moving house")
+		with self.assertRaises(plan_cancel.CancelNotAllowed):
+			plan_cancel.cancel(self.name, self.customer, "Moving house")
+
+	def test_the_pause_alternative_is_offered_while_a_pause_is_possible(self):
+		self.assertTrue(plan_cancel.get_info(self.name, self.customer)["canPause"])
+		frappe.db.set_single_value(SETTINGS, "pause_maximum_per_year", 0)
+		self.assertFalse(plan_cancel.get_info(self.name, self.customer)["canPause"])
+
+	def test_process_cancels_the_subscription_at_the_end_of_the_paid_month(self):
+		plan_cancel.cancel(self.name, self.customer, "Moving house")
+		subscription = self.subscription()
+		subscription.process(subscription.current_invoice_end)
+		self.assertEqual(self.subscription().status, "Cancelled")
+
+
+class TestChange(SelfServiceCase):
+	def pick_other(self) -> dict:
+		options = plan_change.get_options(self.name, self.customer)
+		return next(
+			row for row in options["choices"] if not row["isCurrent"] and row["frequency"] == "Fortnightly"
+		)
+
+	def test_the_options_show_prices_visits_and_the_start_date(self):
+		options = plan_change.get_options(self.name, self.customer)
+		self.assertEqual(options["effectiveOn"], str(plan_change.get_effective_date(self.subscription())))
+		self.assertEqual(sum(row["isCurrent"] for row in options["choices"]), 1)
+
+	def test_a_change_waits_for_the_next_period_then_applies_and_makes_the_new_visits(self):
+		pick = self.pick_other()
+		preview = plan_change.get_preview(self.name, self.customer, pick["package"], pick["frequency"])
+		self.assertEqual(preview["visitsPerMonth"], 2)
+		before = self.subscription().plans[0].plan
+		plan_change.change(self.name, self.customer, pick["package"], pick["frequency"])
+		self.assertEqual(self.subscription().plans[0].plan, before)
+		effective = getdate(self.subscription().custom_pending_change_from)
+		self.assertTrue(all(day < effective for day in get_visit_dates(self.name)))
+		frappe.db.set_single_value(SETTINGS, "service_visit_weeks_ahead", 12)
+		frappe.db.set_value("Subscription", self.name, "custom_pending_change_from", getdate())
+		plan_change.apply_due_changes()
+		subscription = self.subscription()
+		self.assertIsNone(subscription.custom_pending_change_from)
+		self.assertNotEqual(subscription.plans[0].plan, before)
+
+	def test_the_same_plan_and_a_second_change_are_refused(self):
+		current = next(
+			row for row in plan_change.get_options(self.name, self.customer)["choices"] if row["isCurrent"]
+		)
+		with self.assertRaises(plan_change.ChangeNotAllowed):
+			plan_change.change(self.name, self.customer, current["package"], current["frequency"])
+		pick = self.pick_other()
+		plan_change.change(self.name, self.customer, pick["package"], pick["frequency"])
+		with self.assertRaises(plan_change.ChangeNotAllowed):
+			plan_change.change(self.name, self.customer, pick["package"], pick["frequency"])
+
+	def test_cancelling_drops_a_waiting_change(self):
+		pick = self.pick_other()
+		plan_change.change(self.name, self.customer, pick["package"], pick["frequency"])
+		plan_cancel.cancel(self.name, self.customer, "Moving house")
+		self.assertIsNone(self.subscription().custom_pending_change_from)
+
+
+class TestPlanApi(SelfServiceCase):
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		super().tearDown()
+
+	def test_the_session_customer_sees_their_plan_and_not_another_ones(self):
+		from portal.api import plan as plan_api
+
+		frappe.set_user(EMAIL)
+		cards = plan_api.get_plans()
+		self.assertEqual([card["id"] for card in cards], [self.name])
+		self.assertGreater(cards[0]["perMonth"], 0)
+		make_customer_with_login("selfservice-api-other@example.com", "Api Other")
+		frappe.set_user("selfservice-api-other@example.com")
+		self.assertEqual(plan_api.get_plans(), [])
+		with self.assertRaises(frappe.DoesNotExistError):
+			plan_api.cancel_plan(self.name, "Moving house")
+
+	def test_a_guest_is_refused(self):
+		from portal.api import plan as plan_api
+
+		frappe.set_user("Guest")
+		with self.assertRaises(frappe.PermissionError):
+			plan_api.get_plans()

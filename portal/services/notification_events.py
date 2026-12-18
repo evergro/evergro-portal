@@ -334,6 +334,7 @@ def send_plan_changed(subscription, method=None) -> None:
 	before = subscription.get_doc_before_save()
 	if (
 		not before
+		or subscription.flags.is_plan_change_told
 		or subscription.party_type != "Customer"
 		or get_plan_rows(before) == get_plan_rows(subscription)
 	):
