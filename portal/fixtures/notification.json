@@ -135,7 +135,7 @@
   "condition": "doc.type == \"Service Paused\" and doc.custom_email_to",
   "subject": "Your visits are paused",
   "message_type": "HTML",
-  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>Pay the open invoice and your visits start again.</p>\n{{ get_button(\"Pay now\", get_portal_link(doc.link)) }}\n{{ get_security_line(\"standard\") }}\n<p>The Evergro team</p>",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>Pay the open invoice and your visits start again.</p>\n{{ get_button(\"Pay now\", get_portal_link(doc.link)) }}\n<p>The Evergro team</p>",
   "attach_print": 0,
   "recipients": [
    {
@@ -177,7 +177,7 @@
   "condition": "doc.type == \"Plan Resume Reminder\" and doc.custom_email_to",
   "subject": "Your plan restarts soon",
   "message_type": "HTML",
-  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>One tap tells us the date is right.</p>\n{{ get_button(\"Confirm the date\", get_portal_link(doc.link)) }}\n{{ get_security_line(\"standard\") }}\n<p>The Evergro team</p>",
+  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>One tap tells us the date is right.</p>\n{{ get_button(\"Confirm the date\", get_portal_link(doc.link)) }}\n<p>The Evergro team</p>",
   "attach_print": 0,
   "recipients": [
    {

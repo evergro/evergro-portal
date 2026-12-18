@@ -14,7 +14,7 @@ EMAIL = "messages-customer@example.com"
 # The only emails that keep a PDF: the sent and the accepted quote (invoice and receipt are in frappe_paystack)
 PDF_NOTIFICATIONS = ("Quote Sent", "Quote Accepted")
 SENSITIVE = ("Card Saved", "Password Changed", "New Login")
-STANDARD = ("Plan Changed", "Billing Day Changed", "Visit Day Changed", "Service Paused")
+STANDARD = ("Plan Changed", "Billing Day Changed", "Visit Day Changed")
 SECURITY_START = {"sensitive": "Wasn't you?", "standard": "If this wasn't you"}
 
 
