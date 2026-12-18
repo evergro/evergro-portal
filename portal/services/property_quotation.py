@@ -7,6 +7,7 @@ from frappe.utils import flt
 
 from portal.services import (
 	lead_customer,
+	lead_party,
 	offer_catalogue,
 	offer_pricing,
 	offer_quote,
@@ -191,14 +192,12 @@ def make_quotation(address_name: str, package_id: str, frequency: str, add_ons: 
 	address.check_permission("read")
 	if frequency not in FREQUENCIES:
 		frappe.throw(_("Choose weekly or fortnightly."))
-	customer = lead_customer.get_link(address, "Customer")
-	if not customer:
-		frappe.throw(_("Make the customer for {0} first.").format(address.name))
+	quotation_to, party = get_party(address)
 	quotation = frappe.get_doc(
 		{
 			"doctype": "Quotation",
-			"quotation_to": "Customer",
-			"party_name": customer,
+			"quotation_to": quotation_to,
+			"party_name": party,
 			"order_type": "Sales",
 			"selling_price_list": pricing.PRICE_LIST,
 			"shipping_address_name": address.name,
@@ -210,20 +209,18 @@ def make_quotation(address_name: str, package_id: str, frequency: str, add_ons: 
 	return quotation.name
 
 
-def get_campaign(address) -> str | None:
-	"""The Campaign of the lead's latest offer request, from the note the offer flow wrote (spec 025)."""
+def get_party(address) -> tuple[str, str]:
+	"""The Customer of the property, else its Lead: ERPNext makes the Customer when the quote is accepted (spec 062)."""
+	customer = lead_customer.get_link(address, "Customer")
+	if customer:
+		return "Customer", customer
 	lead = lead_customer.get_link(address, lead_customer.LEAD)
-	if not lead or not frappe.db.exists("DocType", "FCRM Note"):
-		return None
-	titles = frappe.get_all(
-		"FCRM Note",
-		filters={
-			"reference_doctype": lead_customer.LEAD,
-			"reference_docname": lead,
-			"title": ["like", "Offer: %"],
-		},
-		pluck="title",
-		order_by="creation desc",
-		limit=1,
-	)
-	return offers.find_campaign_name(titles[0].removeprefix("Offer: ")) if titles else None
+	if not lead:
+		frappe.throw(_("Address {0} is linked to no customer and no Lead.").format(address.name))
+	return "Lead", lead
+
+
+def get_campaign(address) -> str | None:
+	"""The Campaign of the lead's latest offer request (spec 025), kept on the Lead's own campaign field."""
+	lead = lead_customer.get_link(address, lead_customer.LEAD)
+	return lead_party.get_campaign(lead) if lead else None

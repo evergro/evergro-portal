@@ -3,6 +3,7 @@
 Plans never hold money: each is Based On Price List, so a new Item Price changes every next invoice."""
 
 import frappe
+from erpnext.selling.doctype.quotation.quotation import _make_customer
 from frappe import _
 from frappe.utils import add_days, cint, getdate
 
@@ -217,12 +218,19 @@ def make_first_visits(subscription: str, is_announced: bool = True, replacing: t
 		return []
 
 
+def get_quote_customer(quotation) -> str:
+	"""A quote to a Lead makes the Customer here, as accepting it does: ERPNext links the Address and Contact (spec 062)."""
+	if quotation.quotation_to == "Customer":
+		return quotation.party_name
+	return _make_customer(quotation.name).name
+
+
 def start_subscription(quotation: str, start_date) -> dict:
 	"""Staff: the Subscription of a submitted quote with a package line. The quote stops being chased."""
 	doc = frappe.get_doc("Quotation", quotation)
 	doc.check_permission("read")
-	if doc.docstatus != 1 or doc.quotation_to != "Customer" or not doc.shipping_address_name:
-		frappe.throw(_("Submit a customer's quotation with a property (Shipping Address) first."))
+	if doc.docstatus != 1 or doc.quotation_to not in ("Customer", "Lead") or not doc.shipping_address_name:
+		frappe.throw(_("Submit a customer's or lead's quotation with a property (Shipping Address) first."))
 	if doc.get("custom_subscription"):
 		frappe.throw(_("Subscription {0} was already made from this quote.").format(doc.custom_subscription))
 	if getdate(start_date) < getdate():
@@ -230,6 +238,6 @@ def start_subscription(quotation: str, start_date) -> dict:
 	# A quote with plan options starts on its recommended one
 	rows = quote_choices.get_kept_rows(doc, quote_choices.get_recommended(doc))
 	lines = [{"item_code": item.item_code, "qty": item.qty} for item in rows]
-	result = make_subscription(doc.party_name, doc.shipping_address_name, lines, start_date)
+	result = make_subscription(get_quote_customer(doc), doc.shipping_address_name, lines, start_date)
 	frappe.db.set_value("Quotation", quotation, "custom_subscription", result["subscription"])
 	return result

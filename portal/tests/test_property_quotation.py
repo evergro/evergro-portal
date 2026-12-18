@@ -7,6 +7,7 @@ from frappe.tests.utils import FrappeTestCase
 
 from portal.api import staff
 from portal.services import offer_catalogue, property_quotation
+from portal.tests.lead_notes import remove_leads
 from portal.tests.test_offer_pricing import use_notes_rates
 from portal.tests.utils import make_customer_with_login, make_user
 from portal.tests.visit_utils import make_address
@@ -38,12 +39,15 @@ def set_drawing(address: str, lawn: float, paving: float = 0, beds: float = 0, v
 
 
 def make_lead_property(email: str, line: str) -> str:
+	# ERPNext allows one Lead for an email, and each Lead made a Contact with it
+	remove_leads({"email_id": email})
+	frappe.db.delete("Contact Email", {"email_id": email})
 	lead = frappe.get_doc(
 		{
-			"doctype": "CRM Lead",
+			"doctype": "Lead",
 			"first_name": "Lindiwe",
 			"last_name": "Quote",
-			"email": email,
+			"email_id": email,
 			# A number no seeded Contact has: a lead is matched to a Contact by phone as well as by email
 			"mobile_no": f"07{random.randint(10**7, 10**8 - 1)}",
 		}
@@ -56,7 +60,7 @@ def make_lead_property(email: str, line: str) -> str:
 			"address_line1": line,
 			"city": "Pretoria",
 			"country": "South Africa",
-			"links": [{"link_doctype": "CRM Lead", "link_name": lead.name}],
+			"links": [{"link_doctype": "Lead", "link_name": lead.name}],
 		}
 	).insert(ignore_permissions=True)
 	return address.name
@@ -172,9 +176,9 @@ class TestMakeCustomerFromLead(FrappeTestCase):
 	def test_the_customer_is_linked_to_the_address_and_contact_and_the_lead_is_converted(self):
 		customer = staff.make_customer_from_lead(self.address)
 		address = frappe.get_doc("Address", self.address)
-		lead = next(link.link_name for link in address.links if link.link_doctype == "CRM Lead")
+		lead = next(link.link_name for link in address.links if link.link_doctype == "Lead")
 		self.assertIn(customer, [link.link_name for link in address.links if link.link_doctype == "Customer"])
-		self.assertTrue(frappe.db.get_value("CRM Lead", lead, "converted"))
+		self.assertEqual(frappe.db.get_value("Lead", lead, "status"), "Converted")
 		contact = frappe.db.get_value("Contact Email", {"email_id": "lead-quote@example.com"}, "parent")
 		self.assertTrue(
 			frappe.db.exists(
