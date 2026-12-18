@@ -6,8 +6,10 @@ from frappe.utils import add_days, getdate
 
 from portal.services import closures, rain_delay, visit_schedule
 from portal.tests.plan_utils import SERVICE_VISIT, get_visit_dates, make_running_plan, set_closure
+from portal.tests.test_route_zones import make_zone
 
 EMAIL = "closure-plan@example.com"
+ZONE = "_Test Closure Zone"
 
 
 class ClosureCase(FrappeTestCase):
@@ -15,8 +17,16 @@ class ClosureCase(FrappeTestCase):
 		frappe.set_user("Administrator")
 		frappe.db.set_single_value("Evergro Portal Settings", "service_visit_weeks_ahead", 6)
 		self.customer, self.address, self.subscription = make_running_plan(EMAIL, "1 Closure Road")
-		self.zone = frappe.db.get_value("Address", self.address, "custom_route_zone")
-		frappe.db.set_value("Route Zone", self.zone, "catch_up_weekday", "Friday")
+		self.zone = self.move_to_own_zone()
+
+	def move_to_own_zone(self) -> str:
+		"""Other tests leave plans in the shared test zone; a rained-off day would move their visits too."""
+		if not frappe.db.exists("Route Zone", ZONE):
+			make_zone(ZONE, weekday="Wednesday", catch_up_weekday="Friday")
+		frappe.db.set_value("Address", self.address, "custom_route_zone", ZONE)
+		frappe.db.delete(SERVICE_VISIT, {"subscription": self.subscription})
+		visit_schedule.create_visits_for_subscription(self.subscription, is_announced=False)
+		return ZONE
 
 	def tearDown(self):
 		frappe.db.delete("Service Closure", {"parent": "Evergro Portal Settings"})
