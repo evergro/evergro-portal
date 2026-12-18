@@ -89,7 +89,6 @@ const openVisit = (visitId: string) => router.push({ path: `/portal/schedule/${v
             :month="month"
             :first-month="options.data.firstMonth"
             :last-month="options.data.lastMonth"
-            :closures="options.data.closures"
             :visits="monthVisits.data ?? []"
             :selected-id="pickedId"
             @update:month="setQuery({ month: $event })"

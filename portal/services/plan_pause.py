@@ -8,7 +8,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, add_months, cint, flt, getdate
 
-from portal.services import closures, customer_notifications, message_blocks, plan_access, properties
+from portal.services import customer_notifications, message_blocks, plan_access, properties, visit_changes
 from portal.services.plan_access import get_date_text
 from portal.services.serializers import get_visit_date_text
 
@@ -101,8 +101,6 @@ def get_problem(subscription, months: int) -> str | None:
 	if get_pauses_in_last_year(subscription) >= cint(plan_access.get_setting("pause_maximum_per_year")):
 		return _("You have already paused this plan in the last 12 months.")
 	start, end = get_window(subscription, months)
-	if closures.overlaps_closure(start, add_days(end, -1)):
-		return _("That pause falls in our winter rest, when we do not visit anyway. Pick other months.")
 	if get_paused_share_after(start, end) > flt(plan_access.get_setting("pause_maximum_share_percent")):
 		return _("We have no room for another pause in those months. Please try other months or call us.")
 	return None
@@ -175,7 +173,7 @@ def skip_visits_in_pause(subscription) -> None:
 		order_by="scheduled_date asc",
 	)
 	for name in names:
-		closures.skip_visit(name, REASON)
+		visit_changes.mark_skipped(name, REASON)
 
 
 def has_started(subscription) -> bool:

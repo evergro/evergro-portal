@@ -55,8 +55,6 @@ export interface ServiceOption {
 export interface ScheduleOptions {
   firstMonth: string;
   lastMonth: string;
-  // The winter rest, as ISO dates, both days included (spec 061 Decision 26)
-  closures: { from: string; to: string }[];
   services: ServiceOption[];
   defaultVisitId: string | null;
   reviewUrl: string | null;

@@ -376,8 +376,6 @@ portal/
 │   │       ├── schedule-laptop-light.webp
 │   │       ├── schedule-list-phone-light.webp
 │   │       ├── schedule-visit-laptop-light.webp
-│   │       ├── schedule-winter-rest-laptop-light.webp
-│   │       ├── schedule-winter-rest-phone-light.webp
 │   │       ├── service-visit-desk-light.webp
 │   │       ├── service-visit-rescheduled-desk-light.webp
 │   │       ├── site-map-laptop-light.webp
@@ -489,7 +487,6 @@ portal/
 │   │   ├── visit-history.spec.ts
 │   │   ├── walkthrough.spec.ts
 │   │   ├── website-crawl.spec.ts
-│   │   ├── winter-rest.spec.ts
 │   │   └── zone-map-view.spec.ts
 │   ├── public/
 │   │   ├── icons/
@@ -650,7 +647,6 @@ portal/
 │   │   │   ├── lawn_area_band/
 │   │   │   ├── lawn_area_band_plan/
 │   │   │   ├── route_zone/
-│   │   │   ├── service_closure/
 │   │   │   ├── service_visit/
 │   │   │   ├── service_visit_crew_member/
 │   │   │   ├── service_visit_task/
@@ -801,8 +797,6 @@ portal/
 │   │   ├── birthday_month.py
 │   │   ├── blog_approval.py
 │   │   ├── blog_images.py
-│   │   ├── closure_messages.py
-│   │   ├── closures.py
 │   │   ├── contact_form.py
 │   │   ├── customer.py
 │   │   ├── customer_defaults.py
@@ -928,8 +922,6 @@ portal/
 │   │   ├── test_brand_assets.py
 │   │   ├── test_card_update.py
 │   │   ├── test_checkout_owner.py
-│   │   ├── test_closure_messages.py
-│   │   ├── test_closures.py
 │   │   ├── test_customer_defaults.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_customer_messages.py

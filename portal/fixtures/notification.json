@@ -498,48 +498,6 @@
  },
  {
   "doctype": "Notification",
-  "name": "Winter Rest Heads-up",
-  "enabled": 0,
-  "channel": "Email",
-  "document_type": "Notification Log",
-  "event": "New",
-  "condition": "doc.type == \"Winter Rest Heads-up\" and doc.custom_email_to",
-  "subject": "Your lawn gets a winter rest",
-  "message_type": "HTML",
-  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>You do not need to do anything. We will tell you again when we are back.</p>\n{{ get_button(\"See my schedule\", get_portal_link(doc.link)) }}\n<p>The Evergro team</p>",
-  "attach_print": 0,
-  "recipients": [
-   {
-    "receiver_by_document_field": "custom_email_to"
-   }
-  ],
-  "is_standard": 0,
-  "modified": "2026-12-18 09:00:00.000000",
-  "docstatus": 0
- },
- {
-  "doctype": "Notification",
-  "name": "Winter Rest Welcome Back",
-  "enabled": 0,
-  "channel": "Email",
-  "document_type": "Notification Log",
-  "event": "New",
-  "condition": "doc.type == \"Winter Rest Welcome Back\" and doc.custom_email_to",
-  "subject": "We are back after the winter rest",
-  "message_type": "HTML",
-  "message": "{% set first = frappe.db.get_value(\"User\", doc.for_user, \"first_name\") or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>The grass may be a little long, so the first visits can take a bit more time.</p>\n{{ get_button(\"See my schedule\", get_portal_link(doc.link)) }}\n<p>The Evergro team</p>",
-  "attach_print": 0,
-  "recipients": [
-   {
-    "receiver_by_document_field": "custom_email_to"
-   }
-  ],
-  "is_standard": 0,
-  "modified": "2026-12-18 09:00:00.000000",
-  "docstatus": 0
- },
- {
-  "doctype": "Notification",
   "name": "Plan Resumed",
   "enabled": 0,
   "channel": "Email",

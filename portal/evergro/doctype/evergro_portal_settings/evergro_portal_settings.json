@@ -73,10 +73,6 @@
   "pause_maximum_share_percent",
   "pause_fee_per_month",
   "cancellation_reasons",
-  "closure_section",
-  "service_closures",
-  "closure_heads_up_days",
-  "column_break_closure",
   "messages_tab",
   "whatsapp_section",
   "whatsapp_enabled",
@@ -542,29 +538,6 @@
    "label": "Reasons offered when a customer cancels",
    "default": "Too expensive\nMoving house\nI do the lawn myself\nNot happy with the service\nSomething else",
    "description": "One reason on each line."
-  },
-  {
-   "fieldname": "closure_section",
-   "fieldtype": "Section Break",
-   "label": "Winter rest"
-  },
-  {
-   "fieldname": "service_closures",
-   "fieldtype": "Table",
-   "label": "Winter rest dates",
-   "options": "Service Closure",
-   "description": "The weeks the crew rests each year. No visits are made in these dates."
-  },
-  {
-   "fieldname": "closure_heads_up_days",
-   "fieldtype": "Int",
-   "label": "Winter rest heads-up (days before)",
-   "default": "14",
-   "non_negative": 1
-  },
-  {
-   "fieldname": "column_break_closure",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "messages_tab",

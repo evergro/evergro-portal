@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, getdate
 
-from portal.services import closures, customer_notifications, message_blocks, plan_access, plan_pause
+from portal.services import customer_notifications, message_blocks, plan_access, plan_pause, visit_changes
 
 PLAN_LINK = "/portal/account/plan"
 
@@ -85,7 +85,7 @@ def skip_visits_after_paid_month(subscription) -> None:
 		pluck="name",
 		order_by="scheduled_date asc",
 	):
-		closures.skip_visit(name, _("Your plan ends after the month you have paid for."))
+		visit_changes.mark_skipped(name, _("Your plan ends after the month you have paid for."))
 
 
 def send_cancelled(subscription) -> None:

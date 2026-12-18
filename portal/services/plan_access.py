@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, getdate
 
-from portal.services import closures, properties
+from portal.services import properties
 from portal.services.serializers import get_visit_date_text
 
 SETTINGS = "Evergro Portal Settings"
@@ -68,10 +68,6 @@ def get_rows_price(rows: list[dict], customer: str) -> float:
 def get_property_text(subscription) -> str:
 	address = subscription.get("custom_service_address")
 	return properties.get_property_text(address) if address else _("your property")
-
-
-def is_closed_between(start, end) -> bool:
-	return closures.overlaps_closure(start, end)
 
 
 def get_plans(customer: str) -> list[dict]:

@@ -4,8 +4,8 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, add_months, getdate
 
-from portal.services import closures, plan_cancel, plan_change, plan_pause, visit_schedule
-from portal.tests.plan_utils import SERVICE_VISIT, get_visit_dates, make_running_plan, set_closure
+from portal.services import plan_cancel, plan_change, plan_pause, visit_schedule
+from portal.tests.plan_utils import SERVICE_VISIT, get_visit_dates, make_running_plan
 from portal.tests.utils import make_customer_with_login
 
 EMAIL = "selfservice-plan@example.com"
@@ -27,9 +27,6 @@ class SelfServiceCase(FrappeTestCase):
 			frappe.db.set_single_value(SETTINGS, field, value)
 		self.customer, self.address, self.name = make_running_plan(EMAIL, "1 Self Service Road")
 		frappe.db.delete("Comment", {"reference_doctype": "Subscription", "reference_name": self.name})
-
-	def tearDown(self):
-		frappe.db.delete("Service Closure", {"parent": SETTINGS})
 
 	def subscription(self):
 		return frappe.get_doc("Subscription", self.name)
@@ -86,12 +83,6 @@ class TestPause(SelfServiceCase):
 		with self.assertRaises(plan_pause.PauseNotAllowed) as caught:
 			plan_pause.pause(self.name, self.customer, 1)
 		self.assertIn("12 months", str(caught.exception))
-
-	def test_a_pause_that_touches_the_winter_rest_is_refused(self):
-		start = plan_pause.get_window(self.subscription(), 1)[0]
-		set_closure(add_days(start, 10), add_days(start, 24))
-		with self.assertRaises(plan_pause.PauseNotAllowed):
-			plan_pause.pause(self.name, self.customer, 2)
 
 	def test_the_monthly_cap_is_refused(self):
 		frappe.db.set_single_value(SETTINGS, "pause_maximum_share_percent", 0)

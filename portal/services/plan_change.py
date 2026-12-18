@@ -11,12 +11,12 @@ from frappe import _
 from frappe.utils import add_days, cint, flt, getdate
 
 from portal.services import (
-	closures,
 	customer_notifications,
 	message_blocks,
 	offer_subscription,
 	plan_access,
 	property_quotation,
+	visit_changes,
 )
 from portal.services.area_pricing import FREQUENCIES, VISITS_PER_MONTH
 from portal.services.offer_pricing import ADD_ON_GROUP
@@ -170,7 +170,7 @@ def skip_visits_from(subscription, effective) -> None:
 		pluck="name",
 		order_by="scheduled_date asc",
 	):
-		closures.skip_visit(
+		visit_changes.mark_skipped(
 			name,
 			f"{REASON_PREFIX} {plan_access.get_date_text(effective)}. The new plan makes its own visits.",
 		)

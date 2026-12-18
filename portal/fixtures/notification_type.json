@@ -209,22 +209,6 @@
  },
  {
   "doctype": "Notification Type",
-  "name": "Winter Rest Heads-up",
-  "type_name": "Winter Rest Heads-up",
-  "enabled": 1,
-  "docstatus": 0,
-  "modified": "2026-12-18 09:00:00.000000"
- },
- {
-  "doctype": "Notification Type",
-  "name": "Winter Rest Welcome Back",
-  "type_name": "Winter Rest Welcome Back",
-  "enabled": 1,
-  "docstatus": 0,
-  "modified": "2026-12-18 09:00:00.000000"
- },
- {
-  "doctype": "Notification Type",
   "name": "Plan Resumed",
   "type_name": "Plan Resumed",
   "enabled": 1,

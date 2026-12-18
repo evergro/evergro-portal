@@ -2,14 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   addMonths,
   clampMonth,
-  getClosureText,
-  getClosuresInMonth,
   getMonthGrid,
   getMonthLabel,
   getMonthsInYear,
   getToday,
   getYears,
-  isInClosure,
   isMonth,
 } from "./calendarGrid";
 import { getStatusDot } from "./visitStatus";
@@ -72,26 +69,5 @@ describe("status dots", () => {
     expect(getStatusDot("Upcoming")).toBe("bg-stone-400");
     expect(getStatusDot("Skipped")).toBe("bg-red-500");
     expect(getStatusDot("Rescheduled")).toBe("bg-accent");
-  });
-});
-
-describe("winter rest", () => {
-  const closures = [{ from: "2026-08-03", to: "2026-08-28" }];
-
-  it("marks the days inside a closure, both ends included", () => {
-    expect(isInClosure("2026-08-03", closures)).toBe(true);
-    expect(isInClosure("2026-08-28", closures)).toBe(true);
-    expect(isInClosure("2026-08-02", closures)).toBe(false);
-    expect(isInClosure("2026-08-29", closures)).toBe(false);
-  });
-
-  it("finds the closures that touch a month, also one that starts in the month before", () => {
-    expect(getClosuresInMonth("2026-08", closures)).toHaveLength(1);
-    expect(getClosuresInMonth("2026-07", closures)).toHaveLength(0);
-    expect(getClosuresInMonth("2026-08", [{ from: "2026-07-27", to: "2026-08-10" }])).toHaveLength(1);
-  });
-
-  it("writes the dates without the year", () => {
-    expect(getClosureText(closures[0])).toMatch(/^3 August to 28 August$/);
   });
 });

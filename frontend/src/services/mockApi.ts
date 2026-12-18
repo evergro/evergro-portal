@@ -208,7 +208,6 @@ export const getScheduleOptions = () =>
   wait({
     firstMonth: "2025-05",
     lastMonth: "2025-07",
-    closures: [],
     services: [
       { id: "Garden maintenance", name: "Garden maintenance" },
       { id: "Lawn care", name: "Lawn care" },

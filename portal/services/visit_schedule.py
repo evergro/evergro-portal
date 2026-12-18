@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, getdate
 
-from portal.services import closures, plan_access, plan_pause
+from portal.services import plan_access, plan_pause, public_holidays
 from portal.services.properties import RUNNING_STATUSES
 from portal.services.route_zones import get_first_zone_day
 from portal.services.visit_budget import VISITS_FIELD
@@ -100,8 +100,8 @@ def get_visit_dates(subscription, weekday: str) -> list:
 
 
 def is_open_day(subscription, day) -> bool:
-	"""No visit in the winter rest or while the plan is paused (spec 061 Decisions 25 and 27)."""
-	return not closures.is_closed(day) and not plan_pause.is_paused_on(subscription, day)
+	"""No visit on a day of the default Company's Holiday List (the winter break is one) or while the plan is paused."""
+	return not public_holidays.is_holiday(day) and not plan_pause.is_paused_on(subscription, day)
 
 
 def get_weeks_between(subscription) -> int:
