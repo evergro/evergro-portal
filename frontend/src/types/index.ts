@@ -574,9 +574,24 @@ export interface SharedQuoteLine {
   qty: number;
   amount: number;
   isOptional: boolean;
+  // The plan option this line belongs to, else null: it is on every option (spec 061)
+  choice: string | null;
+  // False for a line of an option that is not the recommended one, so it is left out of the quote's own total
+  isCounted: boolean;
   frequency: "monthly" | "once";
   // The item's before and after photos, shown on the quotation page only (spec 055)
   beforeAfter: { before: string; after: string; caption: string } | null;
+}
+
+// One plan the customer may pick on a quote: a package at a frequency, with what it costs a month (spec 061)
+export interface QuoteChoice {
+  id: string;
+  group: string;
+  packageId: string;
+  label: string;
+  frequency: "Weekly" | "Fortnightly";
+  perMonth: number;
+  isRecommended: boolean;
 }
 
 export interface SharedQuote {
@@ -592,6 +607,8 @@ export interface SharedQuote {
   lines: SharedQuoteLine[];
   // The required lines only; a ticked optional line adds to it
   total: number;
+  // The plans to pick from on an open quote; empty when the quote has no options
+  choices: QuoteChoice[];
   currency: string;
   terms: string;
   termsVersion: string | null;

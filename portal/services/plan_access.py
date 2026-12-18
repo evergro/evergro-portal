@@ -5,7 +5,6 @@ from frappe import _
 from frappe.utils import add_days, getdate
 
 from portal.services import closures, properties
-from portal.services.notification_events import get_money
 from portal.services.serializers import get_visit_date_text
 
 SETTINGS = "Evergro Portal Settings"
@@ -30,6 +29,9 @@ def get_date_text(day) -> str:
 
 
 def get_money_text(amount) -> str:
+	# Imported here: the events read Home, which reads the visit generator, which reads this module
+	from portal.services.notification_events import get_money
+
 	return get_money(amount)
 
 

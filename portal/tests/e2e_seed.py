@@ -1342,6 +1342,27 @@ def seed_quote_page(rate: int = 6000) -> str:
 	return f"{name}|{link}"
 
 
+def seed_plan_choice_quote() -> str:
+	"""A submitted maintenance quote with every plan as an option, Standard weekly recommended, for the demo customer's
+	second property (spec 061). Returns "name|guest link". Call clear_property_price after."""
+	from frappe.utils import add_days, nowdate
+
+	from portal.services import offer_catalogue, offer_subscription, property_quotation, quote_link
+	from portal.tests.test_offer_subscription import use_notes_rates
+
+	use_notes_rates()
+	offer_catalogue.seed()
+	offer_subscription.seed_plans()
+	address = seed_property_price(verified=1)
+	name = property_quotation.make_quotation(address, "PKG-STANDARD", "Weekly", [])
+	quotation = frappe.get_doc("Quotation", name)
+	quotation.valid_till = add_days(nowdate(), 30)
+	quotation.submit()
+	frappe.db.commit()
+	link = urlsplit(quote_link.get_quote_link(name))
+	return f"{name}|{link.path}?{link.query}"
+
+
 def seed_lapsed_quote() -> str:
 	"""A Pre-pay order of the quote customer left unpaid past its days and amended by the daily job's own code, with the
 	quote expired (spec 050). Returns "name|guest link"."""

@@ -4,9 +4,12 @@ import MovingAmount from "@/components/MovingAmount.vue";
 import type { OfferPackage } from "@/types";
 import { getNextPillId } from "../plan";
 
+// The quote page shows the same pills for the plans on a quote (spec 061)
+type PillPackage = Pick<OfferPackage, "id" | "label" | "perMonth">;
+
 // Essential, Standard and Premium as three pills (spec 060). The recommended one carries a badge. Each pill is a tab:
 // the arrow keys move between them, and the panel below shows the chosen package in full.
-const props = defineProps<{ packages: OfferPackage[]; modelValue: string; recommendedId: string | null }>();
+const props = defineProps<{ packages: PillPackage[]; modelValue: string; recommendedId: string | null }>();
 const emit = defineEmits<{ "update:modelValue": [id: string] }>();
 const pills = ref<HTMLElement[]>([]);
 

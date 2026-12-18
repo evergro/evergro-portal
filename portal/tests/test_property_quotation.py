@@ -134,8 +134,9 @@ class TestMakeQuotation(FrappeTestCase):
 			),
 			(0, self.customer, "Standard Selling", self.address),
 		)
-		self.assertEqual(quotation.items[0].item_code, "PKG-PREMIUM")
-		self.assertEqual(quotation.items[1].uom, "Square Meter")
+		recommended = [row for row in quotation.items if row.custom_is_recommended]
+		self.assertEqual(recommended[0].item_code, "PKG-PREMIUM")
+		self.assertEqual(recommended[1].uom, "Square Meter")
 		self.assertAlmostEqual(quotation.net_total, 2456 + 250)
 
 	def test_an_unverified_address_is_refused(self):

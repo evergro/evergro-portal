@@ -440,8 +440,19 @@
     "qty",
     "amount",
     "isOptional",
+    "choice",
+    "isCounted",
     "frequency",
     "beforeAfter"
+  ],
+  "QuoteChoice": [
+    "id",
+    "group",
+    "packageId",
+    "label",
+    "frequency",
+    "perMonth",
+    "isRecommended"
   ],
   "SharedQuote": [
     "name",
@@ -453,6 +464,7 @@
     "kind",
     "lines",
     "total",
+    "choices",
     "currency",
     "terms",
     "termsVersion",

@@ -23,6 +23,8 @@
   "outcome_section",
   "reason",
   "rescheduled_to",
+  "credit_amount",
+  "credit_invoice",
   "arrival_time",
   "finish_time",
   "column_break_outcome",
@@ -183,6 +185,20 @@
    "label": "Rescheduled to",
    "mandatory_depends_on": "eval:doc.status=='Rescheduled'",
    "options": "Service Visit"
+  },
+  {
+   "fieldname": "credit_amount",
+   "fieldtype": "Currency",
+   "label": "Credit for a missed visit",
+   "read_only": 1,
+   "description": "Set when we could not visit in a paid week (spec 061 Decision 30). It comes off the next invoice."
+  },
+  {
+   "fieldname": "credit_invoice",
+   "fieldtype": "Link",
+   "label": "Credited on invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
   },
   {
    "fieldname": "arrival_time",

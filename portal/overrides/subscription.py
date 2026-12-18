@@ -7,7 +7,14 @@ from erpnext.accounts.doctype.subscription.subscription import (
 from frappe import _
 from frappe.utils import cint, getdate, nowdate
 
-from portal.services import first_invoice_discount, offer_subscription, pricing, properties
+from portal.services import (
+	first_invoice_discount,
+	offer_subscription,
+	plan_access,
+	plan_pause,
+	pricing,
+	properties,
+)
 
 
 class EvergroSubscription(Subscription):
@@ -23,6 +30,10 @@ class EvergroSubscription(Subscription):
 		"""ERPNext reads a price list plan's first Item Price, whatever its unit or dates. The portal's reader takes the
 		price in the item's unit valid on the period's first day (spec 028, decisions #57). A yearly plan's row holds a
 		month's quantity, so its invoice bills twelve of them (spec 043 Decision 4)."""
+		fee = plan_pause.get_fee_line(self)
+		if fee:
+			# A paused month bills only the pause fee (spec 061 Decision 31)
+			return [fee]
 		items = super().get_items_from_plans(plans, prorate)
 		factor = self.get_prorate_factor() if prorate else 1
 		for plan, item in zip(plans, items, strict=True):
@@ -40,6 +51,14 @@ class EvergroSubscription(Subscription):
 		for row in self.plans:
 			row.set(first_invoice_discount.FIELD, 0)
 		return invoice
+
+	def can_generate_new_invoice(self, posting_date=None) -> bool:
+		"""A plan that is ending bills nothing for the next period, even on that period's first day (spec 061)."""
+		if self.cancel_at_period_end and getdate(self.current_invoice_start) > plan_access.get_paid_until(
+			self
+		):
+			return False
+		return super().can_generate_new_invoice(posting_date)
 
 	def get_prorate_factor(self) -> float:
 		# The same factor ERPNext works out in get_items_from_plans

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { SharedQuoteLine } from "@/types";
-import { getPayments, getPrepayWarning, getShownQuote, getTotals } from "./quoteTotals";
+import { getChoiceId, getPayments, getPrepayWarning, getQuoteForChoice, getRecommendedChoice, getShownQuote, getTotals } from "./quoteTotals";
 
-const line = (id: string, amount: number, isOptional = false, frequency: "monthly" | "once" = "once"): SharedQuoteLine => ({ id, name: id, description: "", qty: 1, amount, isOptional, frequency, beforeAfter: null });
+const line = (id: string, amount: number, isOptional = false, frequency: "monthly" | "once" = "once"): SharedQuoteLine => ({ id, name: id, description: "", qty: 1, amount, isOptional, choice: null, isCounted: true, frequency, beforeAfter: null });
 const terms = { kind: "once" as const, depositPercent: 50, depositThreshold: 5000, prepayPercent: 5, prepayMinimum: 5000 };
 
 describe("getTotals", () => {
@@ -54,5 +54,34 @@ describe("getPrepayWarning", () => {
     expect(getPrepayWarning(7)).toBe("The discount falls away if unpaid after 7 days.");
     expect(getPrepayWarning(1)).toBe("The discount falls away if unpaid after 1 day.");
     expect(getPrepayWarning(0)).toBe("");
+  });
+});
+
+describe("plan options on a quote (spec 061)", () => {
+  const option = (id: string, packageId: string, frequency: "Weekly" | "Fortnightly", perMonth: number, isRecommended = false) => ({ id, group: "plan", packageId, label: packageId, frequency, perMonth, isRecommended });
+  const choices = [option("plan:S:Weekly", "S", "Weekly", 800, true), option("plan:P:Weekly", "P", "Weekly", 1500), option("plan:P:Fortnightly", "P", "Fortnightly", 800)];
+  const inPlan = (id: string, amount: number, choice: string | null) => ({ ...line(id, amount, false, "monthly"), choice });
+  const quote = { choices, total: 800, lines: [inPlan("s", 800, "plan:S:Weekly"), inPlan("p1", 1000, "plan:P:Weekly"), inPlan("p2", 500, "plan:P:Weekly"), inPlan("pf", 800, "plan:P:Fortnightly"), inPlan("addon", 100, null)] };
+
+  it("opens on the recommended plan", () => {
+    expect(getRecommendedChoice(choices)).toBe("plan:S:Weekly");
+    expect(getRecommendedChoice([])).toBeNull();
+  });
+
+  it("shows the lines of the picked plan and the lines every plan shares, and recalculates the total", () => {
+    const shown = getQuoteForChoice(quote, "plan:P:Weekly");
+    expect(shown.lines.map((item) => item.id)).toEqual(["p1", "p2", "addon"]);
+    expect(shown.total).toBe(1600);
+    expect(getTotals(shown, []).monthly).toBe(1600);
+  });
+
+  it("leaves a quote without options as it is", () => {
+    const plain = { choices: [], total: 5, lines: [line("a", 5)] };
+    expect(getQuoteForChoice(plain, null)).toBe(plain);
+  });
+
+  it("finds the option for a package at a frequency, and none that is not on the quote", () => {
+    expect(getChoiceId(choices, "P", "Fortnightly")).toBe("plan:P:Fortnightly");
+    expect(getChoiceId(choices, "S", "Fortnightly")).toBeNull();
   });
 });

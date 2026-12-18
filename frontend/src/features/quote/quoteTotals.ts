@@ -1,10 +1,23 @@
-import type { QuoteAcceptance, SharedQuote, SharedQuoteLine } from "@/types";
+import type { QuoteAcceptance, QuoteChoice, SharedQuote, SharedQuoteLine } from "@/types";
 
 export type Payment = "deposit" | "prepay";
 
 // A required line is always chosen; an optional one only when added
 export const getChosenLines = (quote: Pick<SharedQuote, "lines">, added: string[]): SharedQuoteLine[] =>
   quote.lines.filter((line) => !line.isOptional || added.includes(line.id));
+
+// The plan the page opens on: the one staff flagged, else the first. Null when the quote has no options (spec 061)
+export const getRecommendedChoice = (choices: QuoteChoice[]): string | null => (choices.find((choice) => choice.isRecommended) ?? choices[0])?.id ?? null;
+
+export const getChoiceId = (choices: QuoteChoice[], packageId: string, frequency: string): string | null =>
+  choices.find((choice) => choice.packageId === packageId && choice.frequency === frequency)?.id ?? null;
+
+// The quote as one plan reads it: the lines every plan shares and the lines of the picked option, with its own total
+export function getQuoteForChoice<T extends Pick<SharedQuote, "lines" | "total" | "choices">>(quote: T, picked: string | null): T {
+  if (!quote.choices.length || !picked) return quote;
+  const lines = quote.lines.filter((line) => !line.choice || line.choice === picked);
+  return { ...quote, lines, total: sum(lines.filter((line) => !line.isOptional)) };
+}
 
 const sum = (lines: SharedQuoteLine[]) => Math.round(lines.reduce((total, line) => total + line.amount, 0) * 100) / 100;
 

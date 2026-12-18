@@ -252,6 +252,8 @@ fixtures = [
 					"Quotation Item-custom_is_optional",
 					"Subscription Plan Detail-custom_first_invoice_discount_percent",
 					"Address-custom_property_section",
+					"Quotation Item-custom_choice_group",
+					"Quotation Item-custom_is_recommended",
 					"Address-custom_property_column",
 					"Address-custom_lawn_map_section",
 					"Address-custom_pin_section",
@@ -608,11 +610,19 @@ doc_events["Sales Invoice"] = {
 		"portal.services.billing_day.apply_billing_day",
 		"portal.services.first_invoice_discount.apply_discounts",
 		# Premium's birthday month, combined with a first-invoice discount (spec 033 Decision 6)
+	# Only the recommended plan counts in the total of a quote with plan options (spec 061)
+	"validate": "portal.services.quote_choices.set_total_of_counted",
 		"portal.services.birthday_month.apply_birthday_discount",
 		# A yearly invoice: one month of the offer and the annual discount as one amount, last (spec 043)
 		"portal.services.first_invoice_discount.apply_year_discount",
+		# A visit we missed comes off the next subscription invoice, after every other discount (spec 061 Decision 30)
+		"portal.services.visit_credit.apply_to_invoice",
+		"portal.services.visit_credit.mark_used",
 	],
-	"after_insert": "portal.services.first_invoice_discount.clear_discounts",
+	"after_insert": [
+		"portal.services.first_invoice_discount.clear_discounts",
+		"portal.services.visit_credit.mark_used",
+	],
 }
 # The drawn shapes give the lawn and paving areas, and the lawn area gives the band (spec 019)
 doc_events["Address"] = {

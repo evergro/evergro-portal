@@ -140,9 +140,12 @@ def accept_shared_quote(
 	optional_lines=None,
 	terms_version: str | None = None,
 	payment: str = "deposit",
+	choices=None,
 ):
 	lines = frappe.parse_json(optional_lines) or []
-	return quote_accept.accept(name, key, accepted_by, lines, terms_version, payment)
+	return quote_accept.accept(
+		name, key, accepted_by, lines, terms_version, payment, frappe.parse_json(choices) or None
+	)
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])

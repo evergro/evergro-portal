@@ -11,7 +11,8 @@ import PaySheet from "./PaySheet.vue";
 import QuoteHero from "./QuoteHero.vue";
 import QuoteLines from "./QuoteLines.vue";
 import QuoteOutcome from "./QuoteOutcome.vue";
-import { getShownQuote, getTotals, type Payment } from "./quoteTotals";
+import QuotePlanPicker from "./QuotePlanPicker.vue";
+import { getQuoteForChoice, getRecommendedChoice, getShownQuote, getTotals, type Payment } from "./quoteTotals";
 import QuoteSummary from "./QuoteSummary.vue";
 
 // One page for a guest with the link from the email (/quote/<name>?key=) and for the customer inside the portal
@@ -26,7 +27,11 @@ const added = ref<string[]>([]);
 const sheet = ref<"" | "pay" | "decline">("");
 const error = ref("");
 const result = ref<QuoteAcceptance | null>(null);
-const shown = computed(() => (quote.data ? getShownQuote(quote.data, result.value, added.value) : null));
+// A quote with plan options opens on the recommended one; the customer's pick changes every line and total shown
+const picked = ref<string | null>(null);
+const choice = computed(() => picked.value ?? (quote.data ? getRecommendedChoice(quote.data.choices) : null));
+const priced = computed(() => (quote.data ? getQuoteForChoice(quote.data, choice.value) : null));
+const shown = computed(() => (priced.value ? getShownQuote(priced.value, result.value, added.value) : null));
 const totals = computed(() => (shown.value ? getTotals(shown.value, added.value) : null));
 const busy = computed(() => accept.resource.loading || pay.resource.loading || decline.resource.loading || reopen.resource.loading);
 watch(sheet, () => (error.value = ""));
@@ -42,7 +47,7 @@ async function run(action: () => Promise<void>) {
 
 const sendAccept = (values: { accepted_by: string; payment: Payment }) =>
   run(async () => {
-    result.value = await accept.send({ ...values, optional_lines: JSON.stringify(added.value), terms_version: quote.data?.termsVersion ?? "" });
+    result.value = await accept.send({ ...values, optional_lines: JSON.stringify(added.value), terms_version: quote.data?.termsVersion ?? "", choices: JSON.stringify(quote.data?.choices.length && choice.value ? [choice.value] : []) });
     sheet.value = "";
     // Straight on to the checkout, which offers the saved card
     if (result.value.url) window.location.assign(result.value.url);
@@ -81,7 +86,10 @@ const sendReopen = () => run(async () => quote.setData(await reopen.send()));
         <QuoteHero :quote="shown" />
         <QuoteOutcome class="mt-5" :quote="shown" :result="result" :busy="busy" :error="error" :in-portal="inPortal" @reopen="sendReopen" @pay="sendPayment" />
         <div class="mt-6 grid items-start gap-6 md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem] lg:gap-10">
-          <QuoteLines v-model="added" :quote="shown" />
+          <div class="min-w-0 space-y-6">
+            <QuotePlanPicker v-if="shown.status === 'open' && quote.data.choices.length && choice" :model-value="choice" @update:model-value="picked = $event" :choices="quote.data.choices" />
+            <QuoteLines v-model="added" :quote="shown" />
+          </div>
           <QuoteSummary :quote="shown" :totals="totals" :in-portal="inPortal" @accept="sheet = 'pay'" @decline="sheet = 'decline'" />
         </div>
         <PaySheet v-if="sheet === 'pay'" :quote="shown" :total="totals.total" :busy="busy" :error="error" @close="sheet = ''" @accept="sendAccept" />
