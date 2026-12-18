@@ -70,7 +70,13 @@ def get_lead_phone(lead: str) -> str | None:
 	return normalise_phone(frappe.db.get_value("CRM Lead", lead, "mobile_no"))
 
 
-def get_phone(customer: str | None, lead: str | None) -> str | None:
+def get_phone(customer: str | None, lead: str | None, contact: str | None = None) -> str | None:
+	"""A lead's phone, else the phone of the plan's "also tell" contact when `contact` is a Subscription, else the
+	customer's."""
+	if contact:
+		from portal.services import plan_contact
+
+		return plan_contact.get_contact_phone(contact)
 	return get_lead_phone(lead) if lead else get_customer_phone(customer)
 
 
@@ -109,10 +115,12 @@ def get_variable_values(template: dict, values: dict, settings) -> list[str]:
 	return ordered
 
 
-def get_skip_reason(customer: str | None, template: dict, lead: str | None = None) -> str | None:
+def get_skip_reason(
+	customer: str | None, template: dict, lead: str | None = None, contact: str | None = None
+) -> str | None:
 	"""Why this customer gets no WhatsApp, or None. Security messages skip the customer's switches. A lead has no
 	switches: it consented to be contacted when it asked for a quote or joined the waitlist."""
-	if not get_phone(customer, lead):
+	if not get_phone(customer, lead, contact):
 		return "no phone"
 	if lead or template["is_security"]:
 		return None
@@ -129,30 +137,36 @@ def send_template(
 	values: dict,
 	document: tuple[str, str] | None = None,
 	lead: str | None = None,
+	contact: str | None = None,
 ) -> str:
 	"""Sends template `name` to the customer's phone (or the CRM Lead's, when `lead` is given); returns `sent`,
 	`dry_run`, `queued` or `skipped: <reason>`.
 
 	A failure is logged and returned as `failed`, so the caller's own work (the Notification Log, a payment) goes on."""
 	template = get_templates()[name]
-	reason = get_skip_reason(customer, template, lead)
+	reason = get_skip_reason(customer, template, lead, contact)
 	if reason:
 		return f"skipped: {reason}"
 	reference = document or (("CRM Lead", lead) if lead else ("Customer", customer))
-	return deliver(customer, template, values, reference, lead)
+	return deliver(customer, template, values, reference, lead, contact)
 
 
 def deliver(
-	customer: str | None, template: dict, values: dict, reference: tuple[str, str], lead: str | None = None
+	customer: str | None,
+	template: dict,
+	values: dict,
+	reference: tuple[str, str],
+	lead: str | None = None,
+	contact: str | None = None,
 ) -> str:
 	settings = frappe.get_single(SETTINGS)
-	phone = get_phone(customer, lead)
+	phone = get_phone(customer, lead, contact)
 	send_at = now_or_window_start(template, settings)
 	if not cint(settings.whatsapp_enabled):
 		record(reference, DRY_RUN, dry_run_text(template, phone, send_at))
 		return "dry_run"
 	if send_at > get_current_time():
-		record(reference, QUEUED, json.dumps(queue_entry(customer, template, values, send_at, lead)))
+		record(reference, QUEUED, json.dumps(queue_entry(customer, template, values, send_at, lead, contact)))
 		return "queued"
 	return send_now(customer or lead, template, values, phone, reference)
 
@@ -170,11 +184,18 @@ def dry_run_text(template: dict, phone: str, send_at: datetime) -> str:
 
 
 def queue_entry(
-	customer: str | None, template: dict, values: dict, send_at: datetime, lead: str | None = None
+	customer: str | None,
+	template: dict,
+	values: dict,
+	send_at: datetime,
+	lead: str | None = None,
+	contact: str | None = None,
 ) -> dict:
+	# The contact is the plan's name, not a phone: the number is read when the message goes out
 	return {
 		"customer": customer,
 		"lead": lead,
+		"contact": contact,
 		"template": template["name"],
 		"values": values,
 		"send_at": send_at.isoformat(),
@@ -241,7 +262,9 @@ def send_queued_messages() -> None:
 			continue
 		template = get_templates()[entry["template"]]
 		reference = (row.reference_doctype, row.reference_name)
-		outcome = deliver(entry["customer"], template, entry["values"], reference, entry.get("lead"))
+		outcome = deliver(
+			entry["customer"], template, entry["values"], reference, entry.get("lead"), entry.get("contact")
+		)
 		# The values can hold a one-time link, so the entry is emptied once it has been handled
 		frappe.db.set_value(
 			"Comment",
@@ -250,14 +273,16 @@ def send_queued_messages() -> None:
 		)
 
 
-def send_for_notification(customer: str, kind: str, values: dict, document: tuple[str, str]) -> str | None:
+def send_for_notification(
+	customer: str, kind: str, values: dict, document: tuple[str, str], contact: str | None = None
+) -> str | None:
 	"""The WhatsApp copy of an in-app notification, when its kind has a template."""
 	template = get_template_for_kind(kind)
 	if not template:
 		return None
 	# The review ask is part of the message, so it is a template of its own (Meta cannot hide a part of one)
 	name = template.get("review_variant") if values.get("review_link") else None
-	return send_template(customer, name or template["name"], values, document)
+	return send_template(customer, name or template["name"], values, document, contact=contact)
 
 
 def get_default_values(customer: str, title: str, body: str, link: str) -> dict:

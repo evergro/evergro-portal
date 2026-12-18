@@ -3,6 +3,7 @@ import ThumbPage from "@/components/ThumbPage.vue";
 import { ref } from "vue";
 import AppButton from "@/components/AppButton.vue";
 import AppCard from "@/components/AppCard.vue";
+import AlsoNotifyForm from "./AlsoNotifyForm.vue";
 import AsyncState from "@/components/AsyncState.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
 import { formatRand, useCancelPause, useConfirmResume, usePlans, useResumeEarly } from "@/data/usePlan";
@@ -16,6 +17,11 @@ const toast = ref("");
 function showToast(message: string) {
   toast.value = message;
   window.setTimeout(() => (toast.value = ""), 2500);
+}
+
+async function onAlsoNotifySaved(message: string) {
+  await plans.reload();
+  showToast(message);
 }
 
 async function endPause(action: typeof cancelPause, subscription: string, message: string) {
@@ -82,6 +88,7 @@ async function confirmResume() {
               <AppButton variant="secondary">Cancel</AppButton>
             </router-link>
           </div>
+          <AlsoNotifyForm v-if="!plan.isEnding" :subscription="plan.id" :current="plan.alsoNotify" @saved="onAlsoNotifySaved" />
         </AppCard>
       </div>
     </AsyncState>

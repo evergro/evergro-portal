@@ -99,6 +99,7 @@ def notify(
 
 		push.send_logs(customer, SETTING_KINDS[kind], logs)
 		send_whatsapp(customer, kind, title, body, link, document, whatsapp_values)
+		send_to_also_notify(customer, kind, title, body, link, document, whatsapp_values)
 	return logs
 
 
@@ -108,6 +109,24 @@ def send_whatsapp(customer, kind, title, body, link, document, values) -> None:
 	if whatsapp.get_template_for_kind(kind):
 		defaults = whatsapp.get_default_values(customer, title, body, link)
 		whatsapp.send_for_notification(customer, kind, {**defaults, **(values or {})}, document)
+
+
+def send_to_also_notify(customer, kind, title, body, link, document, values) -> None:
+	"""A visit message also goes by WhatsApp to the plan's "also tell" contact, in their own name (spec 061 Decision 20).
+	The review ask is left out: it is the customer's own."""
+	from portal.services import plan_contact, whatsapp
+
+	if kind not in plan_contact.VISIT_KINDS or not whatsapp.get_template_for_kind(kind):
+		return
+	subscription = plan_contact.get_visit_subscription(document)
+	if not subscription or not plan_contact.get_contact_phone(subscription):
+		return
+	name = frappe.db.get_value("Subscription", subscription, plan_contact.NAME)
+	defaults = whatsapp.get_default_values(customer, title, body, link)
+	own = {key: value for key, value in (values or {}).items() if key != "review_link"}
+	whatsapp.send_for_notification(
+		customer, kind, {**defaults, **own, "first_name": name.split(" ")[0]}, document, contact=subscription
+	)
 
 
 def has_log(user: str, kind: str, document_type: str, document_name: str) -> bool:

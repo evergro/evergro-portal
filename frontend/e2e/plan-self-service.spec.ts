@@ -28,6 +28,18 @@ for (const width of [414, 1280]) {
     await page.goto('/portal/account/plan')
     await expect(page.getByTestId('plan-card')).toHaveCount(1)
 
+    // Also tell one more person about visits: needs their name, a mobile number and the tick
+    await page.getByTestId('also-notify-open').click()
+    await page.getByTestId('also-notify-name').fill('Thandi Dlamini')
+    await page.getByTestId('also-notify-phone').fill('082 555 0111')
+    await page.getByTestId('also-notify-save').click()
+    await expect(page.getByRole('alert')).toContainText('confirm that they agreed')
+    await page.getByTestId('also-notify-agreed').check()
+    await page.getByTestId('also-notify-save').click()
+    await expect(page.getByTestId('also-notify')).toContainText('Visit messages also go to Thandi Dlamini')
+    await page.reload()
+    await expect(page.getByTestId('also-notify')).toContainText('Thandi Dlamini')
+
     await page.getByRole('button', { name: 'Pause', exact: true }).click()
     await expect(page).toHaveURL(/\/portal\/account\/plan\/pause\?plan=/)
     await page.getByTestId('pause-choice').nth(1).click()

@@ -60,3 +60,16 @@ Visits continue to the end of the month already paid, and there is no refund. Th
 - A week outside the winter rest in which no visit was made at all (the generator failed, so there is no visit to credit) gets a ToDo for staff on the Subscription, from the daily job `missing_visits.check_for_missing_visits`. There is one ToDo for each plan and week, even after staff close it. Make the visit or credit the week by hand.
 - The first `catch_up_round_count` weeks (rounds) after a closure give each stop `catch_up_extra_minutes_per_stop` more minutes in its budgeted hours, because the grass is long. Both are in Evergro Portal Settings > Visits and schedule. The extra time is added when the visit is made, so staff see it on the visit's budgeted hours. With 0 minutes nothing changes.
 - Every new subscription invoice says how many visits its billing period holds and how many were delivered this year, in the description of its first line (every print format and the portal show it; the invoice's remarks do not print). A period inside the winter rest reads "No visits this billing period, because of our winter rest. Your monthly price stays the same." A paused month gets no count. The count comes from the same days the visit generator uses (`invoice_visits.add_visit_count`), so it is right even when the visits are not made yet.
+
+## 5. Also tell someone about visits
+
+On **My plan**, **Also tell someone about visits** adds one extra person (a name and a mobile number) who gets the visit messages by WhatsApp: the day before, moved, skipped, rained off and done (`plan_contact.VISIT_KINDS`). Nothing about money, the account or offers goes to them, and the review ask stays with the customer.
+
+- The customer must tick that the person agreed. Without the tick, or without a mobile number we can send to, nothing is saved and nothing is sent.
+- The person is greeted by their own name. The messages still obey the customer's own WhatsApp switch for that kind of message, and the quiet hours, and the master switch: while WhatsApp is off, a dry run is written for each.
+- The portal link in a visit message needs the customer's login, so it is of little use to the other person. A later change can leave it out for them.
+- Staff can edit the three fields on the Subscription in Desk (`custom_also_notify_name`, `custom_also_notify_phone`, `custom_also_notify_agreed`).
+
+<img src="../images/guides/plan-also-notify-form-phone-light.webp" alt="My plan on a phone with the also-tell form open: their name, their mobile number, a ticked box saying they know and are happy to get these messages, and Save and Close buttons">
+
+<img src="../images/guides/plan-also-notify-saved-laptop-light.webp" alt="My plan on a laptop after saving: the line Visit messages also go to Thandi Dlamini, and a Change who we also tell button">
