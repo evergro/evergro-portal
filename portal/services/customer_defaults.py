@@ -126,6 +126,22 @@ def fill_selling_and_accounts_defaults() -> None:
 		frappe.db.set_single_value("Accounts Settings", "automatically_fetch_payment_terms", 1)
 
 
+def fill_default_customer_group() -> None:
+	"""A Customer ERPNext makes from a Lead gets the default customer group, which Selling Settings stores when it is
+	saved. The install value is the root group, which is no one's choice, so it counts as empty and becomes Residential
+	(spec 062 Decision 8). A group someone chose is kept."""
+	root = get_root_of("Customer Group")
+	if not root:
+		return
+	chosen = frappe.db.get_single_value("Selling Settings", "customer_group")
+	group = chosen if chosen not in (None, "", root) else get_residential_group()
+	if frappe.db.get_default("customer_group") == group and chosen == group:
+		return
+	settings = frappe.get_doc("Selling Settings")
+	settings.customer_group = group
+	settings.save(ignore_permissions=True)
+
+
 def fill_portal_settings() -> None:
 	"""The migrate that added these fields stored 0, so 0 counts as not set (spec 046 Decision 4)."""
 	meta = frappe.get_meta(SETTINGS)

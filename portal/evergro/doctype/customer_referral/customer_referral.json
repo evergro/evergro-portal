@@ -11,6 +11,7 @@
   "status",
   "friend_section",
   "referred_name",
+  "lead",
   "crm_lead",
   "campaign",
   "column_break_friend",
@@ -61,11 +62,20 @@
    "reqd": 1
   },
   {
-   "description": "The CRM Lead the friend filled in on the referral page. When the lead becomes a customer, set Friend as a customer.",
+   "description": "The Lead the friend filled in on the referral page. When the lead becomes a customer, set Friend as a customer.",
+   "fieldname": "lead",
+   "fieldtype": "Link",
+   "label": "Lead",
+   "options": "Lead",
+   "read_only": 1
+  },
+  {
+   "description": "Kept from before spec 062. The Lead field replaces it.",
    "fieldname": "crm_lead",
    "fieldtype": "Data",
-   "label": "CRM Lead",
-   "read_only": 1
+   "label": "CRM Lead (old)",
+   "read_only": 1,
+   "hidden": 1
   },
   {
    "fieldname": "column_break_friend",

@@ -1,6 +1,3 @@
-from portal.services import offer_property
-
-
 def execute():
-	"""The Waitlist CRM Lead Status (spec 027). Only with CRM installed; safe to run twice."""
-	offer_property.make_waitlist_status()
+	"""The Waitlist CRM Lead Status (spec 027) is no longer made: the Waitlist status of a Lead is a Property Setter
+	fixture (spec 062). Kept in patches.txt so a site that ran it is unchanged."""

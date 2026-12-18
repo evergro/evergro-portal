@@ -55,21 +55,25 @@ def get_free_name(doctype: str, prefix: str, code: str | None) -> str | None:
 	return prefix + get_free_code(code, lambda candidate: frappe.db.exists(doctype, prefix + candidate))
 
 
+def get_lead_address(lead: str | None):
+	"""The street and city of the first Address linked to the Lead, for the code of the Customer made from it."""
+	if not lead:
+		return frappe._dict()
+	address = frappe.db.get_value(
+		"Dynamic Link", {"parenttype": "Address", "link_doctype": "Lead", "link_name": lead}, "parent"
+	)
+	return frappe.db.get_value("Address", address, ["address_line1", "city"], as_dict=True) or frappe._dict()
+
+
 def name_customer(customer, method=None) -> None:
+	address = get_lead_address(customer.get("lead_name"))
 	code = get_code(
 		customer.customer_name,
 		customer.customer_type == "Company",
-		customer.get("address_line1"),
-		customer.get("city"),
+		customer.get("address_line1") or address.get("address_line1"),
+		customer.get("city") or address.get("city"),
 	)
 	customer.name = get_free_name("Customer", "", code) or customer.name
-
-
-def name_crm_lead(lead, method=None) -> None:
-	is_company = not lead.first_name and bool(lead.organization)
-	name = lead.organization if is_company else f"{lead.first_name or ''} {lead.last_name or ''}"
-	code = get_code(name, is_company, lead.get("address_line1"), lead.get("city"))
-	lead.name = get_free_name("CRM Lead", "CRM-LD-", code) or lead.name
 
 
 def name_lead(lead, method=None) -> None:
