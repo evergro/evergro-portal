@@ -5,17 +5,29 @@ import AppButton from "@/components/AppButton.vue";
 import AppCard from "@/components/AppCard.vue";
 import AsyncState from "@/components/AsyncState.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
-import { formatRand, useConfirmResume, usePlans } from "@/data/usePlan";
+import { formatRand, useCancelPause, useConfirmResume, usePlans, useResumeEarly } from "@/data/usePlan";
 
 const plans = usePlans();
 const confirm = useConfirmResume();
+const cancelPause = useCancelPause();
+const resumeEarly = useResumeEarly();
 const toast = ref("");
+
+function showToast(message: string) {
+  toast.value = message;
+  window.setTimeout(() => (toast.value = ""), 2500);
+}
+
+async function endPause(action: typeof cancelPause, subscription: string, message: string) {
+  await action.submit({ subscription });
+  await plans.reload();
+  showToast(message);
+}
 
 async function confirmResume() {
   await confirm.submit({ subscription: plans.data?.find((plan) => plan.pause)?.id });
   await plans.reload();
-  toast.value = "Thank you. Your restart date is confirmed.";
-  window.setTimeout(() => (toast.value = ""), 2500);
+  showToast("Thank you. Your restart date is confirmed.");
 }
 </script>
 
@@ -35,6 +47,26 @@ async function confirmResume() {
               Confirm restart on {{ plan.pause.resumesOnText }}
             </AppButton>
             <p v-else-if="plan.pause.isConfirmed" class="mt-1">You confirmed this date.</p>
+            <AppButton
+              v-if="plan.pause.canCancel"
+              variant="secondary"
+              class="mt-3"
+              data-testid="cancel-pause"
+              :disabled="cancelPause.loading"
+              @click="endPause(cancelPause, plan.id, 'Your pause is cancelled. Visits carry on as before.')"
+            >
+              Cancel the pause
+            </AppButton>
+            <AppButton
+              v-else-if="plan.pause.earlyResumeOnText"
+              variant="secondary"
+              class="mt-3"
+              data-testid="resume-early"
+              :disabled="resumeEarly.loading"
+              @click="endPause(resumeEarly, plan.id, 'Your plan restarts early.')"
+            >
+              Restart on {{ plan.pause.earlyResumeOnText }}
+            </AppButton>
           </div>
           <p v-if="plan.pendingChangeText" class="mt-3 rounded-2xl bg-primary-soft p-3 text-sm text-primary">
             Your plan changes on {{ plan.pendingChangeText }}.

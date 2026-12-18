@@ -130,6 +130,76 @@ class TestPause(SelfServiceCase):
 		)
 
 
+class TestEndAPauseEarly(SelfServiceCase):
+	def setUp(self):
+		super().setUp()
+		frappe.db.set_value("Subscription", self.name, "custom_create_service_visits", 1)
+
+	def test_a_pause_that_has_not_started_can_be_cancelled_and_gives_the_visits_back(self):
+		before = get_visit_dates(self.name)
+		plan_pause.pause(self.name, self.customer, 2)
+		self.assertTrue(plan_pause.get_state(self.subscription())["canCancel"])
+		self.assertLess(len(get_visit_dates(self.name)), len(before))
+		self.assertIsNone(plan_pause.cancel_pause(self.name, self.customer))
+		self.assertFalse(self.subscription().custom_paused_until)
+		self.assertEqual(get_visit_dates(self.name), before)
+		self.assertEqual(
+			frappe.db.count("Notification Log", {"type": "Plan Resumed", "document_name": self.name}), 1
+		)
+
+	def test_a_cancelled_pause_does_not_use_up_the_year(self):
+		plan_pause.pause(self.name, self.customer, 1)
+		plan_pause.cancel_pause(self.name, self.customer)
+		self.assertEqual(plan_pause.get_pauses_in_last_year(self.subscription()), 0)
+		plan_pause.pause(self.name, self.customer, 1)
+
+	def test_a_pause_that_has_started_cannot_be_cancelled_only_ended_early(self):
+		self.start_a_pause()
+		with self.assertRaises(plan_pause.PauseNotAllowed):
+			plan_pause.cancel_pause(self.name, self.customer)
+
+	def start_a_pause(self):
+		"""A pause that began ten days ago and ends in two months, with the next unbilled day in five days."""
+		today = getdate()
+		frappe.db.set_value(
+			"Subscription",
+			self.name,
+			{
+				"custom_paused_from": add_days(today, -10),
+				"custom_paused_until": add_days(today, 60),
+				"current_invoice_start": add_days(today, 5),
+			},
+		)
+
+	def test_a_started_pause_ends_at_the_first_unbilled_day_and_visits_come_back(self):
+		self.start_a_pause()
+		subscription = self.subscription()
+		self.assertEqual(plan_pause.get_state(subscription)["canCancel"], False)
+		state = plan_pause.resume_early(self.name, self.customer)
+		resume = add_days(getdate(), 5)
+		self.assertEqual(self.subscription().custom_paused_until, resume)
+		self.assertFalse(plan_pause.is_paused_on(self.subscription(), resume))
+		self.assertTrue(plan_pause.is_paused_on(self.subscription(), add_days(resume, -1)))
+		self.assertEqual(state["resumesOn"], str(resume))
+		self.assertIsNone(state["earlyResumeOnText"])
+		self.assertEqual(plan_pause.get_pauses_in_last_year(self.subscription()), 0)
+		self.assertEqual(
+			frappe.db.count("Notification Log", {"type": "Plan Resumed", "document_name": self.name}), 1
+		)
+
+	def test_a_pause_that_already_ends_at_the_first_unbilled_day_cannot_end_earlier(self):
+		self.start_a_pause()
+		frappe.db.set_value("Subscription", self.name, "custom_paused_until", add_days(getdate(), 5))
+		with self.assertRaises(plan_pause.PauseNotAllowed):
+			plan_pause.resume_early(self.name, self.customer)
+
+	def test_another_customers_plan_is_not_found(self):
+		other = make_customer_with_login("selfservice-early@example.com", "Self Service Early")
+		for call in (plan_pause.cancel_pause, plan_pause.resume_early):
+			with self.assertRaises(frappe.DoesNotExistError):
+				call(self.name, other)
+
+
 class TestCancel(SelfServiceCase):
 	def test_cancel_keeps_visits_to_the_paid_month_and_ends_the_plan_there(self):
 		info = plan_cancel.get_info(self.name, self.customer)

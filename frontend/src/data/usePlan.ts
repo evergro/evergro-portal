@@ -13,6 +13,10 @@ export const usePausePlan = () => createResource<PlanPause | null>({ url: url("p
 
 export const useConfirmResume = () => createResource<PlanPause | null>({ url: url("confirm_resume"), method: "POST" });
 
+export const useCancelPause = () => createResource<PlanPause | null>({ url: url("cancel_pause"), method: "POST" });
+
+export const useResumeEarly = () => createResource<PlanPause | null>({ url: url("resume_pause_early"), method: "POST" });
+
 export const useChangeOptions = (subscription: string) =>
   createResource<ChangeOptions>({ url: url("get_change_options"), method: "GET", params: { subscription }, auto: true });
 

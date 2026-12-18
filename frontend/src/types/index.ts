@@ -659,6 +659,9 @@ export interface PlanPause {
   resumesOnText: string;
   isConfirmed: boolean;
   needsConfirmation: boolean;
+  // A pause that has not started can be cancelled; one that has can end at the first unbilled day
+  canCancel: boolean;
+  earlyResumeOnText: string | null;
 }
 
 export interface PlanCard {

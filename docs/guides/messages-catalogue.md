@@ -154,6 +154,7 @@ All five are Notifications on the Notification Log, shipped off, with a WhatsApp
 | Message | Trigger | Channels | PDF | Security tier |
 | :--- | :--- | :--- | :--- | :--- |
 | Plan Paused | The customer confirms a pause | In-app, email, WhatsApp `service_paused` | No | Standard |
+| Plan Resumed | The customer cancels a pause that has not started, or restarts a running pause early | In-app, email, WhatsApp `plan_resumed` | No | Standard |
 | Plan Resume Reminder | Daily job, `pause_reminder_days` before the restart | In-app, email, WhatsApp `plan_resume_reminder` | No | Standard |
 | Plan Changed | The customer confirms a change (the daily job that applies it sends nothing) | In-app, email, WhatsApp `plan_changed` | No | Standard |
 | Plan Cancelled | The customer cancels | In-app, email (sent whatever the switches say), WhatsApp `service_cancelled` | No | Sensitive |

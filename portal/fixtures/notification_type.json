@@ -238,5 +238,13 @@
   "enabled": 1,
   "docstatus": 0,
   "modified": "2026-12-18 09:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Plan Resumed",
+  "type_name": "Plan Resumed",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-18 10:00:00.000000"
  }
 ]

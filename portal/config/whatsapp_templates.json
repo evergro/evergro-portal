@@ -865,6 +865,34 @@
 			"button": null,
 			"footer": "From your friendly Neighbourhood Landscapers",
 			"note": ""
+		},
+		{
+			"name": "plan_resumed",
+			"category": "Utility",
+			"setting": "invoices",
+			"kinds": [
+				"Plan Resumed"
+			],
+			"security_tier": "standard",
+			"is_security": false,
+			"body": "Hi {{1}}, your plan is running again and your visits are back from {{2}}. You can see it in your portal: {{3}} If this wasn't you, change your password or contact us straight away.",
+			"variables": [
+				{
+					"name": "first_name",
+					"sample": "Thandi"
+				},
+				{
+					"name": "resume_date",
+					"sample": "Monday 7 September"
+				},
+				{
+					"name": "link",
+					"sample": "https://example.com/x"
+				}
+			],
+			"button": null,
+			"footer": "From your friendly Neighbourhood Landscapers",
+			"note": ""
 		}
 	]
 }

@@ -49,6 +49,7 @@ SETTING_KINDS = {
 	"Visit Credit": "reminders",
 	"Winter Rest Heads-up": "reminders",
 	"Winter Rest Welcome Back": "reminders",
+	"Plan Resumed": "invoices",
 }
 
 

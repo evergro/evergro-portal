@@ -201,6 +201,7 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Visit Credit",
 	"Winter Rest Heads-up",
 	"Winter Rest Welcome Back",
+	"Plan Resumed",
 ]
 notification_skip_email_types = CUSTOMER_NOTIFICATION_TYPES
 
@@ -344,6 +345,7 @@ fixtures = [
 					"Visit Credit",
 					"Winter Rest Heads-up",
 					"Winter Rest Welcome Back",
+					"Plan Resumed",
 					"Referral Reward Earned",
 					"Friend Started Paying",
 					"Enquiry Received",

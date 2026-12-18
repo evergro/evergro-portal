@@ -27,6 +27,16 @@ def confirm_resume(subscription: str) -> dict | None:
 	return plan_pause.confirm_resume(subscription, get_customer_for_session())
 
 
+@frappe.whitelist(methods=["POST"])
+def cancel_pause(subscription: str) -> dict | None:
+	return plan_pause.cancel_pause(subscription, get_customer_for_session())
+
+
+@frappe.whitelist(methods=["POST"])
+def resume_pause_early(subscription: str) -> dict | None:
+	return plan_pause.resume_early(subscription, get_customer_for_session())
+
+
 @frappe.whitelist(methods=["GET"])
 def get_change_options(subscription: str) -> dict:
 	return plan_change.get_options(subscription, get_customer_for_session())

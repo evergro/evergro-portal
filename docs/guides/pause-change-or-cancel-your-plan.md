@@ -15,7 +15,15 @@ Rules the server checks: one pause in 12 months (`pause_maximum_per_year`), neve
 
 <img src="../images/guides/plan-pause-confirm-phone-light.webp" alt="Pause my plan on a phone: Pause for 2 months, with the dates visits stop and start again, the R100 a month fee, and the Confirm the pause and Choose again buttons">
 
-<img src="../images/guides/plan-paused-phone-light.webp" alt="My plan on a phone: the property, the monthly price and a green box saying Paused from 23 December until 23 February 2027, with Pause greyed out">
+Changing your mind (`plan_pause.cancel_pause`, `plan_pause.resume_early`):
+
+- **Cancel the pause** shows while the pause has not started. It clears the pause, gives back the visits the pause skipped, and does not count as the year's pause.
+- **Restart on <date>** shows once the pause is running. It ends the pause at the first day not yet billed, so no pause fee is taken for the months after it. The visits the pause skipped from that day come back. It does count as the year's pause.
+- Both send the customer a **Plan Resumed** message (in-app, email and WhatsApp `plan_resumed`, standard security line).
+
+<img src="../images/guides/plan-paused-phone-light.webp" alt="My plan on a phone: the property, the monthly price and a green box saying Paused from 23 December until 23 February 2027, with a Cancel the pause button, and Pause greyed out">
+
+<img src="../images/guides/plan-paused-laptop-light.webp" alt="My plan on a laptop: the same card with the paused box, the Cancel the pause button and the Pause, Change plan and Cancel buttons">
 
 ## 2. Change plan
 

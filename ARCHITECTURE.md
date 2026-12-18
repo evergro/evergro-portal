@@ -328,6 +328,7 @@ portal/
 │   │       ├── plan-change-phone-light.webp
 │   │       ├── plan-laptop-light.webp
 │   │       ├── plan-pause-confirm-phone-light.webp
+│   │       ├── plan-paused-laptop-light.webp
 │   │       ├── plan-paused-phone-light.webp
 │   │       ├── portal-rollout-report-light.webp
 │   │       ├── portal-settings-desk-light.webp

@@ -36,6 +36,16 @@ for (const width of [414, 1280]) {
     await expect(page.getByTestId('pause-done')).toBeVisible()
     await page.getByRole('link', { name: 'Back to my plan' }).click()
     await expect(page.getByTestId('plan-card')).toContainText('Paused from')
+
+    // A pause that has not started can be taken back, and then it does not count as the year's pause
+    await page.getByTestId('cancel-pause').click()
+    await expect(page.getByTestId('plan-card')).not.toContainText('Paused from')
+    await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeEnabled()
+    await page.getByRole('button', { name: 'Pause', exact: true }).click()
+    await page.getByTestId('pause-choice').nth(1).click()
+    await page.getByRole('button', { name: 'Confirm the pause' }).click()
+    await page.getByRole('link', { name: 'Back to my plan' }).click()
+    await expect(page.getByTestId('plan-card')).toContainText('Paused from')
     // Once a year: the Pause button is no longer offered
     await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeDisabled()
 

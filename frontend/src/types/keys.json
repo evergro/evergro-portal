@@ -505,7 +505,9 @@
     "resumesOn",
     "resumesOnText",
     "isConfirmed",
-    "needsConfirmation"
+    "needsConfirmation",
+    "canCancel",
+    "earlyResumeOnText"
   ],
   "PlanCard": [
     "id",
