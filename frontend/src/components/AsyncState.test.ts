@@ -29,4 +29,11 @@ describe("AsyncState", () => {
     await wrapper.find("button").trigger("click");
     expect(reload).toHaveBeenCalledOnce();
   });
+
+  it("says why when the server refused with a message, and offers no retry", () => {
+    const wrapper = render({ error: { messages: ["This plan was made by hand. Please contact us to change it."] } });
+    expect(wrapper.text()).toContain("made by hand");
+    expect(wrapper.text()).not.toContain("Something went wrong");
+    expect(wrapper.find("button").exists()).toBe(false);
+  });
 });
