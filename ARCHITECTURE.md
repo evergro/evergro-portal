@@ -463,6 +463,7 @@ portal/
 │   │   ├── one-map.spec.ts
 │   │   ├── payments.spec.ts
 │   │   ├── pixels.ts
+│   │   ├── plan-self-service.spec.ts
 │   │   ├── profile.spec.ts
 │   │   ├── properties.spec.ts
 │   │   ├── property-location.spec.ts
@@ -787,6 +788,7 @@ portal/
 │   │   ├── birthday_month.py
 │   │   ├── blog_approval.py
 │   │   ├── blog_images.py
+│   │   ├── closure_messages.py
 │   │   ├── closures.py
 │   │   ├── contact_form.py
 │   │   ├── customer.py
@@ -893,12 +895,12 @@ portal/
 │   ├── tests/
 │   │   ├── __init__.py
 │   │   ├── e2e_notifications_seed.py
+│   │   ├── e2e_plan_seed.py
 │   │   ├── e2e_seed.py
 │   │   ├── e2e_visit_changes_seed.py
 │   │   ├── payment_utils.py
 │   │   ├── plan_utils.py
 │   │   ├── rollout_utils.py
-│   │   ├── scratch_demo.py
 │   │   ├── seed_before_after.py
 │   │   ├── test_add_on_prices.py
 │   │   ├── test_address_search.py
@@ -914,6 +916,7 @@ portal/
 │   │   ├── test_brand_assets.py
 │   │   ├── test_card_update.py
 │   │   ├── test_checkout_owner.py
+│   │   ├── test_closure_messages.py
 │   │   ├── test_closures.py
 │   │   ├── test_customer_defaults.py
 │   │   ├── test_customer_lookup.py

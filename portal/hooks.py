@@ -199,6 +199,8 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Plan Cancelled",
 	"Visit Rain Delay",
 	"Visit Credit",
+	"Winter Rest Heads-up",
+	"Winter Rest Welcome Back",
 ]
 notification_skip_email_types = CUSTOMER_NOTIFICATION_TYPES
 
@@ -340,6 +342,8 @@ fixtures = [
 					"Plan Cancelled",
 					"Visit Rain Delay",
 					"Visit Credit",
+					"Winter Rest Heads-up",
+					"Winter Rest Welcome Back",
 					"Referral Reward Earned",
 					"Friend Started Paying",
 					"Enquiry Received",
@@ -410,6 +414,8 @@ scheduler_events = {
 		"portal.services.visit_schedule.create_visits",
 		"portal.services.plan_pause.send_resume_reminders",
 		"portal.services.visit_credit.raise_credits",
+		# The winter rest told once to each customer, 2 weeks before and in its last week (spec 061 Decision 26)
+		"portal.services.closure_messages.send_closure_messages",
 		"portal.services.once_off_order.invoice_due_orders",
 		# An unpaid Pre-pay order loses its discount (spec 050)
 		"portal.services.prepay_expiry.remove_unpaid_discounts",

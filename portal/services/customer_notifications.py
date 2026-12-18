@@ -47,6 +47,8 @@ SETTING_KINDS = {
 	"Plan Cancelled": "invoices",
 	"Visit Rain Delay": "reminders",
 	"Visit Credit": "reminders",
+	"Winter Rest Heads-up": "reminders",
+	"Winter Rest Welcome Back": "reminders",
 }
 
 

@@ -159,3 +159,12 @@ All five are Notifications on the Notification Log, shipped off, with a WhatsApp
 | Plan Cancelled | The customer cancels | In-app, email (sent whatever the switches say), WhatsApp `service_cancelled` | No | Sensitive |
 | Visit Rain Delay | Staff mark a day rained off | In-app, email, WhatsApp `visit_rain_delay` | No | None |
 | Visit Credit | Daily job finds a missed paid week | In-app, email, WhatsApp `visit_credit` | No | None |
+
+## 9. The winter rest messages (spec 061 Decision 26)
+
+Both are Notifications on the Notification Log, shipped off, with a WhatsApp template in `portal/config/whatsapp_templates.json`. The daily job `closure_messages.send_closure_messages` sends them to every customer with a running plan that is not ending. Each goes once for each customer and each row of **Winter rest dates**, so a second run, or a customer who joins inside the window, sends nothing twice.
+
+| Message | Trigger | Channels | PDF | Security tier |
+| :--- | :--- | :--- | :--- | :--- |
+| Winter Rest Heads-up | The daily job, from `closure_heads_up_days` (14) days before the closure starts | In-app, email, WhatsApp `winter_rest_heads_up` | No | None |
+| Winter Rest Welcome Back | The daily job, in the last 7 days of the closure, only for a customer with a visit booked after it (the message names the date) | In-app, email, WhatsApp `winter_rest_welcome_back` | No | None |
