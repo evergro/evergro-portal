@@ -81,7 +81,6 @@
   "catch_up_round_count",
   "column_break_closure",
   "catch_up_extra_minutes_per_stop",
-  "catch_up_extra_crew_hours",
   "messages_tab",
   "whatsapp_section",
   "whatsapp_enabled",
@@ -598,13 +597,6 @@
    "fieldname": "catch_up_extra_minutes_per_stop",
    "fieldtype": "Int",
    "label": "Extra minutes per stop in a catch-up round",
-   "default": "0",
-   "non_negative": 1
-  },
-  {
-   "fieldname": "catch_up_extra_crew_hours",
-   "fieldtype": "Float",
-   "label": "Extra crew hours after a fully rained-off week",
    "default": "0",
    "non_negative": 1
   },

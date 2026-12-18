@@ -345,34 +345,6 @@
 			"note": ""
 		},
 		{
-			"name": "visit_rain_delay",
-			"category": "Utility",
-			"setting": "reminders",
-			"kinds": [
-				"Visit Rain Delay"
-			],
-			"security_tier": "none",
-			"is_security": false,
-			"body": "Hi {{1}}, rain stopped us on {{2}}, so your visit has moved to {{3}}. You do not need to do anything. Thank you for your patience.",
-			"variables": [
-				{
-					"name": "first_name",
-					"sample": "Thandi"
-				},
-				{
-					"name": "old_date",
-					"sample": "Monday 4 May"
-				},
-				{
-					"name": "new_date",
-					"sample": "Wednesday 6 May"
-				}
-			],
-			"button": null,
-			"footer": "From your friendly Neighbourhood Landscapers",
-			"note": ""
-		},
-		{
 			"name": "visit_moved",
 			"category": "Utility",
 			"setting": "reminders",

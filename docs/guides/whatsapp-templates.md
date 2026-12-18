@@ -27,7 +27,6 @@ The list lives in `portal/config/whatsapp_templates.json`, so it is reviewed in 
 | `visit_done` | Utility | Hi {{1}}, today's visit is done. See the photos of your lawn here: {{2}} Thank you for choosing Evergro. | {{1}} first_name, {{2}} link | none | none |
 | `visit_done_review` | Utility | Hi {{1}}, today's visit is done. See the photos of your lawn here: {{2}} If you are happy, a quick Google review helps us a lot: {{3}} Thank you for choosing Evergro. | {{1}} first_name, {{2}} link, {{3}} review_link | none | none |
 | `visit_skipped` | Utility | Hi {{1}}, we could not do your visit on {{2}}. Your new visit is {{3}}. You do not need to do anything. Sorry for the trouble. | {{1}} first_name, {{2}} old_date, {{3}} new_date | none | none |
-| `visit_rain_delay` | Utility | Hi {{1}}, rain stopped us on {{2}}, so your visit has moved to {{3}}. You do not need to do anything. Thank you for your patience. | {{1}} first_name, {{2}} old_date, {{3}} new_date | none | none |
 | `visit_moved` | Utility | Hi {{1}}, your visit has moved from {{2}} to {{3}}. You can see it in your schedule here: {{4}} Thank you. | {{1}} first_name, {{2}} old_date, {{3}} new_date, {{4}} link | none | none |
 | `payment_link` | Utility | Hi {{1}}, invoice {{2}} for R{{3}} is ready. Pay securely here: {{4}} Thank you. | {{1}} first_name, {{2}} invoice, {{3}} amount, {{4}} link | none | none |
 | `payment_received` | Utility | Thanks {{1}}, we received your payment of R{{2}} for invoice {{3}}. Nothing else to do. Your receipt is here: {{4}} Have a lovely week. | {{1}} first_name, {{2}} amount, {{3}} invoice, {{4}} link | none | none |
@@ -56,7 +55,6 @@ Sample values for the Meta submission:
 - `visit_done`: {{1}} = Thandi, {{2}} = https://example.com/x
 - `visit_done_review`: {{1}} = Thandi, {{2}} = https://example.com/x, {{3}} = https://g.page/r/example/review
 - `visit_skipped`: {{1}} = Thandi, {{2}} = Monday 4 May, {{3}} = Wednesday 6 May
-- `visit_rain_delay`: {{1}} = Thandi, {{2}} = Monday 4 May, {{3}} = Wednesday 6 May
 - `visit_moved`: {{1}} = Thandi, {{2}} = Monday 4 May, {{3}} = Wednesday 6 May, {{4}} = https://example.com/x
 - `payment_link`: {{1}} = Thandi, {{2}} = SINV-0042, {{3}} = 850, {{4}} = https://example.com/x
 - `payment_received`: {{1}} = Thandi, {{2}} = 850, {{3}} = SINV-0042, {{4}} = https://example.com/x

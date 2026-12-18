@@ -11,7 +11,6 @@
   "column_break_zone",
   "crew",
   "capacity_per_day",
-  "catch_up_weekday",
   "map_section",
   "boundary_map",
   "boundary"
@@ -63,14 +62,6 @@
    "default": "0",
    "non_negative": 1,
    "description": "How many visits one zone-day holds. A new customer is offered the first day with room. 0 means no limit."
-  },
-  {
-   "fieldname": "catch_up_weekday",
-   "fieldtype": "Select",
-   "label": "Catch-up day",
-   "options": "Friday\nSaturday",
-   "default": "Friday",
-   "description": "Where rained-off visits of this zone move to, in the same week (spec 061 Decision 32)."
   },
   {
    "fieldname": "map_section",

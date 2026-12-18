@@ -11,7 +11,6 @@ frappe.ui.form.on("Route Zone", {
 			});
 		if (!frm.is_new() && frm.doc.is_active) {
 			frm.add_custom_button(__("Send area-open messages"), () => show_area_open_preview(frm));
-			frm.add_custom_button(__("Mark day rained off"), () => show_rain_dialog(frm));
 		}
 	},
 });
@@ -56,24 +55,4 @@ function get_preview_html(rows) {
 	const head = [__("Name"), __("Suburb"), __("Channels"), __("Status")].map((text) => `<th>${text}</th>`).join("");
 	return `<p>${__("Each person gets an email and a WhatsApp with a link to their price. Nothing is sent until you approve.")}</p>
 		<table class="table table-bordered"><thead><tr>${head}</tr></thead><tbody>${rows.map((row) => `<tr>${cells(row)}</tr>`).join("")}</tbody></table>`;
-}
-
-// Moves the zone's visits of one day to the catch-up day and tells each customer (spec 061 Decision 32)
-function show_rain_dialog(frm) {
-	frappe.prompt(
-		[{ fieldname: "date", fieldtype: "Date", label: __("Day rained off"), default: frappe.datetime.get_today(), reqd: 1 }],
-		({ date }) => {
-			frappe.call({
-				method: "portal.api.staff.mark_day_rained_off",
-				args: { zone: frm.doc.name, date },
-				freeze: true,
-				callback({ message }) {
-					const where = message.isSameWeek ? __("the catch-up day") : __("the next open day");
-					frappe.show_alert({ message: __("{0} visits moved to {1} ({2})", [message.moved, message.newDay, where]), indicator: "green" });
-				},
-			});
-		},
-		__("Mark day rained off"),
-		__("Move the visits and tell customers"),
-	);
 }

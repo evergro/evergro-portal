@@ -69,3 +69,4 @@ portal.patches.enable_email_login_link #2026-12-17 spec 061 login link
 portal.patches.fill_portal_settings_defaults #2026-12-17 review ask days
 portal.patches.make_plan_items #2026-12-17 pause fee and visit credit items, catch-up day (spec 061 Phase 6)
 portal.patches.fill_portal_settings_defaults #2026-12-17 pause, credit and cancel reason settings
+portal.patches.remove_rain_off #2026-12-18 simplify spec 061

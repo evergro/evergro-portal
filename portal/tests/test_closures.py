@@ -1,10 +1,10 @@
-"""The winter rest and a rained-off day (spec 061 Phase 10 and Decisions 25, 30 and 32)."""
+"""The winter rest (spec 061 Phase 10 and Decisions 25 and 29)."""
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, getdate
 
-from portal.services import closures, rain_delay, visit_schedule
+from portal.services import closures, visit_schedule
 from portal.tests.plan_utils import SERVICE_VISIT, get_visit_dates, make_running_plan, set_closure
 from portal.tests.test_route_zones import make_zone
 
@@ -20,9 +20,9 @@ class ClosureCase(FrappeTestCase):
 		self.zone = self.move_to_own_zone()
 
 	def move_to_own_zone(self) -> str:
-		"""Other tests leave plans in the shared test zone; a rained-off day would move their visits too."""
+		"""Other tests leave plans in the shared test zone."""
 		if not frappe.db.exists("Route Zone", ZONE):
-			make_zone(ZONE, weekday="Wednesday", catch_up_weekday="Friday")
+			make_zone(ZONE, weekday="Wednesday")
 		frappe.db.set_value("Address", self.address, "custom_route_zone", ZONE)
 		frappe.db.delete(SERVICE_VISIT, {"subscription": self.subscription})
 		visit_schedule.create_visits_for_subscription(self.subscription, is_announced=False)
@@ -73,37 +73,6 @@ class ClosureCase(FrappeTestCase):
 		count = frappe.db.count(SERVICE_VISIT, {"subscription": self.subscription})
 		visit_schedule.create_visits_for_subscription(self.subscription, is_announced=False)
 		self.assertEqual(frappe.db.count(SERVICE_VISIT, {"subscription": self.subscription}), count)
-
-	def test_a_rained_off_day_moves_visits_to_the_catch_up_day_in_the_same_week(self):
-		day = get_visit_dates(self.subscription)[1]
-		result = rain_delay.mark_day_rained_off(self.zone, day)
-		self.assertEqual(result["moved"], 1)
-		self.assertTrue(result["isSameWeek"])
-		moved = get_visit_dates(self.subscription)
-		catch_up = add_days(day, (4 - day.weekday()))
-		self.assertIn(catch_up, moved)
-		self.assertNotIn(day, moved)
-		self.assertEqual(
-			frappe.db.count("Notification Log", {"type": "Visit Rain Delay", "document_type": SERVICE_VISIT}),
-			1,
-		)
-
-	def test_the_catch_up_day_in_the_closure_sends_the_visit_to_the_next_open_day(self):
-		day = get_visit_dates(self.subscription)[1]
-		catch_up = add_days(day, 4 - day.weekday())
-		set_closure(catch_up, add_days(catch_up, 20))
-		new_day, is_same_week = rain_delay.get_new_day(self.zone, day)
-		self.assertFalse(is_same_week)
-		self.assertFalse(closures.is_closed(new_day))
-		self.assertGreater(new_day, add_days(catch_up, 20))
-
-	def test_a_rained_off_catch_up_day_goes_to_the_next_week(self):
-		day = get_visit_dates(self.subscription)[1]
-		catch_up = add_days(day, 4 - day.weekday())
-		new_day, is_same_week = rain_delay.get_new_day(self.zone, catch_up)
-		self.assertFalse(is_same_week)
-		self.assertGreater(new_day, catch_up)
-		self.assertEqual(new_day.strftime("%A"), frappe.db.get_value("Route Zone", self.zone, "weekday"))
 
 
 class TestCatchUpTimeBudget(FrappeTestCase):

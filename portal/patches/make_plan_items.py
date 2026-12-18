@@ -7,8 +7,7 @@ ITEMS = (
 
 
 def execute():
-	"""The Items of the pause fee line and the missed-visit credit line (spec 061 Phase 6), and a catch-up day for every
-	zone that has none. Safe to run twice."""
+	"""The Items of the pause fee line and the missed-visit credit line (spec 061 Phase 6). Safe to run twice."""
 	group = (
 		"Services"
 		if frappe.db.exists("Item Group", "Services")
@@ -27,6 +26,3 @@ def execute():
 					"include_item_in_manufacturing": 0,
 				}
 			).insert(ignore_permissions=True)
-	frappe.db.sql(
-		"update `tabRoute Zone` set catch_up_weekday = 'Friday' where ifnull(catch_up_weekday, '') = ''"
-	)

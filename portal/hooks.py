@@ -195,11 +195,10 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Referral Reward",
 	# Spec 050
 	"Pre-pay Lapsed",
-	# Spec 061 Phase 6: the pause, cancel, rain and credit messages
+	# Spec 061 Phase 6: the pause and cancel messages
 	"Plan Paused",
 	"Plan Resume Reminder",
 	"Plan Cancelled",
-	"Visit Rain Delay",
 	"Visit Credit",
 	"Winter Rest Heads-up",
 	"Winter Rest Welcome Back",
@@ -346,7 +345,6 @@ fixtures = [
 					"Plan Paused",
 					"Plan Resume Reminder",
 					"Plan Cancelled",
-					"Visit Rain Delay",
 					"Visit Credit",
 					"Winter Rest Heads-up",
 					"Winter Rest Welcome Back",
@@ -360,6 +358,7 @@ fixtures = [
 					"Password Changed",
 					"New Login",
 					"Visit Done",
+					"Visit Moved",
 				],
 			]
 		],

@@ -52,6 +52,7 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 | Friend Started Paying | Notification Log of kind Referral Active | Email | No | No, portal link | none | Off |
 | Password Changed | `login_security.update_password`, which wraps Frappe's own `update_password` (override_whitelisted_methods), so a reset by email link and a change in the portal both send it, once. Failure is logged and never blocks the change | Email, WhatsApp `security_password_changed` | No | Yes, the portal address | **long** | Off |
 | New Login | The `on_login` hook (`login_security.check_new_device`) when a customer logs in from a device not seen before, by password or by login link. Never the first login, never staff | Email, WhatsApp `security_new_device` | No | Yes, the login page | **long** | Off |
+| Visit Moved | Staff move a visit with a reason (the **Reschedule** button on a Service Visit), or accept a customer's request. Says the new date and the reason | Email, WhatsApp `visit_moved` | No | No, portal link | none | Off |
 | Visit Done | Notification Log of kind Visit Done. Ends with the Google review button, see section 7 | Email, WhatsApp `visit_done` or `visit_done_review` | No | No, portal link | none | Off |
 
 ## 3. Emails that stay Email Templates
@@ -157,7 +158,6 @@ All five are Notifications on the Notification Log, shipped off, with a WhatsApp
 | Plan Resume Reminder | Daily job, `pause_reminder_days` before the restart | In-app, email, WhatsApp `plan_resume_reminder` | No | None |
 | Plan Changed | The customer confirms a change (the daily job that applies it sends nothing) | In-app, email, WhatsApp `plan_changed` | No | Standard |
 | Plan Cancelled | The customer cancels | In-app, email (sent whatever the switches say), WhatsApp `service_cancelled` | No | Sensitive |
-| Visit Rain Delay | Staff mark a day rained off | In-app, email, WhatsApp `visit_rain_delay` | No | None |
 | Visit Credit | Daily job finds a missed paid week | In-app, email, WhatsApp `visit_credit` | No | None |
 
 ## 9. The winter rest messages (spec 061 Decision 26)
@@ -169,4 +169,4 @@ Both are Notifications on the Notification Log, shipped off, with a WhatsApp tem
 | Winter Rest Heads-up | The daily job, from `closure_heads_up_days` (14) days before the closure starts | In-app, email, WhatsApp `winter_rest_heads_up` | No | None |
 | Winter Rest Welcome Back | The daily job, in the last 7 days of the closure, only for a customer with a visit booked after it (the message names the date) | In-app, email, WhatsApp `winter_rest_welcome_back` | No | None |
 
-Visit messages (Visit Tomorrow, Visit Done, Visit Moved, Visit Skipped, Visit Rain Delay, Visit Day Changed) also go by WhatsApp to the plan's "also tell" contact when the customer set one and confirmed they agreed (see [Pause, change or cancel your plan](pause-change-or-cancel-your-plan.md)).
+Visit messages (Visit Tomorrow, Visit Done, Visit Moved, Visit Skipped, Visit Day Changed) also go by WhatsApp to the plan's "also tell" contact when the customer set one and confirmed they agreed (see [Pause, change or cancel your plan](pause-change-or-cancel-your-plan.md)).

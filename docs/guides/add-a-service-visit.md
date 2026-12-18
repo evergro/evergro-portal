@@ -62,7 +62,7 @@ A visit is never deleted and its date never changes. The portal and the buttons 
 - **Skipped**: the visit did not happen, also when the customer cancels it. Saving asks for a **Reason**, which the customer sees.
 ![A Rescheduled Service Visit in Desk: no Reschedule button, a link to the new visit](../images/guides/service-visit-rescheduled-desk-light.webp)
 
-- **Rescheduled**: select **Reschedule** on an **Upcoming** visit, pick the new date and write a **Reason**. The old visit becomes **Rescheduled** with a link to the new one, and the new visit carries the same property, plan, service, window, crew, notes, team note, tasks and budget. The customer sees the reason and a link to the new visit.
+- **Rescheduled**: select **Reschedule** on an **Upcoming** visit, pick the new date and a **Reason** from the list (Rain, Breakdown, Public holiday, Staff off, Other). The old visit becomes **Rescheduled** with a link to the new one, and the new visit carries the same property, plan, service, window, crew, notes, team note, tasks and budget. The customer gets the **Visit Moved** message with the new date and the reason, in the app and, when you switch them on, by email and WhatsApp. When the whole day is rained off, move each visit of the day the same way.
 
 ## 5. When a customer skips or asks to move a visit
 

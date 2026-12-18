@@ -736,6 +736,8 @@ portal/
 │   │   ├── remove_campaign_customer_group_reward.py
 │   │   ├── remove_dog_access_answer.py
 │   │   ├── remove_quote_follow_up_day_14.py
+│   │   ├── remove_rain_off.py
+│   │   ├── remove_records.py
 │   │   ├── remove_referral_base_url.py
 │   │   ├── replace_guessable_offer_slugs.py
 │   │   ├── retire_weed_and_hedge_add_ons.py
@@ -867,7 +869,6 @@ portal/
 │   │   ├── quote_portal.py
 │   │   ├── quote_pricing.py
 │   │   ├── quote_print.py
-│   │   ├── rain_delay.py
 │   │   ├── referral_signup.py
 │   │   ├── referrals.py
 │   │   ├── resume_link.py
@@ -1024,6 +1025,7 @@ portal/
 │   │   ├── test_website.py
 │   │   ├── test_website_seo.py
 │   │   ├── test_whatsapp.py
+│   │   ├── test_whatsapp_wiring.py
 │   │   ├── test_zone_change.py
 │   │   ├── test_zone_map.py
 │   │   ├── utils.py

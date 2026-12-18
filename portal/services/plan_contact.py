@@ -15,7 +15,6 @@ VISIT_KINDS = (
 	"Visit Done",
 	"Visit Moved",
 	"Visit Skipped",
-	"Visit Rain Delay",
 	"Visit Day Changed",
 )
 

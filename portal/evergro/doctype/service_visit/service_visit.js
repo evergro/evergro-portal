@@ -2,6 +2,7 @@
 // or it would show to the customer as arrived. The server does the same in ServiceVisit._set_defaults.
 const TIME_FIELDS = ["window_start", "window_end", "arrival_time", "finish_time"];
 const STAFF_API = "portal.api.staff";
+const RESCHEDULE_REASONS = ["Rain", "Breakdown", "Public holiday", "Staff off", "Other"];
 
 frappe.ui.form.on("Service Visit", {
 	onload(frm) {
@@ -55,7 +56,7 @@ function reschedule(frm) {
 	frappe.prompt(
 		[
 			{ fieldname: "date", fieldtype: "Date", label: __("New date"), reqd: 1, default: frappe.datetime.add_days(frappe.datetime.get_today(), 1) },
-			{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason, shown to the customer"), reqd: 1 },
+			{ fieldname: "reason", fieldtype: "Select", label: __("Reason, shown to the customer"), options: RESCHEDULE_REASONS, reqd: 1 },
 		],
 		({ date, reason }) =>
 			frappe

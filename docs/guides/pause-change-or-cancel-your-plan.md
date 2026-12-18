@@ -51,7 +51,6 @@ Visits continue to the end of the month already paid, and there is no refund. Th
 
 - A paid week outside the winter rest with no completed visit is credited off the next invoice: the monthly price divided by that month's visits, rounded as `visit_credit_rounding` says, added to the invoice's discount. The daily job `visit_credit.raise_credits` is safe to run twice, and the customer gets a **Visit Credit** message. Weeks the customer skipped, paused or inside a closure get none.
 - The **Winter rest dates** table in Evergro Portal Settings stops the visit generator, and the daily job marks visits already inside it Skipped.
-- **Mark day rained off** on a Route Zone moves that day's visits to the zone's **Catch-up day** (Friday or Saturday) in the same week, else the next open day outside any closure, and tells each customer the new date.
 
 ## 5. Related
 
