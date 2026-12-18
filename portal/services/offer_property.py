@@ -1,4 +1,4 @@
-"""The visitor's property as a standard Address linked to their CRM Lead, and the Waitlist status (spec 027)."""
+"""The visitor's property as a standard Address linked to their Lead (spec 027, spec 062)."""
 
 import json
 
@@ -6,39 +6,10 @@ import frappe
 from frappe.contacts.doctype.address.address import get_preferred_address
 from frappe.utils import flt
 
+from portal.services.lead_party import LEAD
 from portal.services.properties import SERVICE
 
-LEAD = "CRM Lead"
-WAITLIST = "Waitlist"
 COUNTRY = "South Africa"
-
-
-def make_waitlist_status() -> None:
-	"""The CRM Lead Status for people outside every zone. Only with CRM installed, and only once."""
-	if not frappe.db.exists("DocType", "CRM Lead Status") or frappe.db.exists("CRM Lead Status", WAITLIST):
-		return
-	position = frappe.db.sql("select ifnull(max(position), 0) from `tabCRM Lead Status`")[0][0]
-	frappe.get_doc(
-		{
-			"doctype": "CRM Lead Status",
-			"lead_status": WAITLIST,
-			"type": "On Hold",
-			"color": "amber",
-			"position": int(position) + 1,
-		}
-	).insert(ignore_permissions=True)
-
-
-def set_waitlist_status(lead: str) -> bool:
-	"""A new lead, or one nobody has started on (a status of type Open), waits. An ongoing conversation is never set
-	back (spec 027 Decision 5). True when the lead has just joined the waitlist, so its email is sent once."""
-	status = frappe.db.get_value(LEAD, lead, "status")
-	if status != WAITLIST and frappe.db.get_value("CRM Lead Status", status, "type") in (None, "Open"):
-		doc = frappe.get_doc(LEAD, lead)
-		doc.status = WAITLIST
-		doc.save(ignore_permissions=True)
-		return True
-	return False
 
 
 def save_property(lead: str, friend: dict, selection: dict) -> str:

@@ -12,7 +12,9 @@ def execute():
 		"Subscription", filters={"custom_service_address": ["is", "set"]}, pluck="custom_service_address"
 	)
 	from_offer = frappe.get_all(
-		"Dynamic Link", filters={"parenttype": "Address", "link_doctype": "CRM Lead"}, pluck="parent"
+		"Dynamic Link",
+		filters={"parenttype": "Address", "link_doctype": ["in", ["CRM Lead", "Lead"]]},
+		pluck="parent",
 	)
 	gardens = set(on_plans) | set(from_offer)
 	if not gardens:

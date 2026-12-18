@@ -835,7 +835,7 @@ def get_signed_up_referral() -> str:
 	"""The status of the demo customer's newest referral made by an e2e sign-up, and whether it names the friend."""
 	row = frappe.db.get_value(
 		"Customer Referral",
-		{"referrer": CUSTOMER, "referred_customer": ["is", "set"], "crm_lead": ["is", "set"]},
+		{"referrer": CUSTOMER, "referred_customer": ["is", "set"], "lead": ["is", "set"]},
 		["status", "campaign"],
 		as_dict=True,
 		order_by="creation desc",
@@ -1097,8 +1097,8 @@ def clear_offer_sign_ups() -> None:
 		delete_customer_records(customer)
 	for user in users:
 		frappe.delete_doc("User", user, force=True, ignore_permissions=True)
-	for lead in frappe.get_all("CRM Lead", {"email": ["like", SIGN_UP_EMAILS]}, pluck="name"):
-		frappe.delete_doc("CRM Lead", lead, force=True, ignore_permissions=True)
+	for lead in frappe.get_all("Lead", {"email_id": ["like", SIGN_UP_EMAILS]}, pluck="name"):
+		frappe.delete_doc("Lead", lead, force=True, ignore_permissions=True)
 	# The sign-up allows 3 calls in 5 minutes from one address; the tests run from this machine
 	frappe.cache.delete(frappe.cache.make_key("rl:portal.api.promo.start_subscription:127.0.0.1"))
 	frappe.db.commit()
@@ -1449,15 +1449,15 @@ def restore_google_rating() -> None:
 def seed_resume_link(live: int = 1) -> str:
 	"""A waitlisted lead inside the e2e zone and its resume token (spec 061). `live=0` gives a token that no longer works."""
 	from portal.services import offer_property, resume_link
+	from portal.tests.lead_notes import remove_leads
 	from portal.tests.test_waitlist_report import make_waiting
 
 	seed_offer_flow()
-	offer_property.make_waitlist_status()
-	frappe.db.delete("CRM Lead", {"email": "wait-resume-e2e@example.com"})
+	remove_leads({"email_id": "wait-resume-e2e@example.com"})
 	lead = make_waiting("Resume E2E", "8301", {"lat": -26.205, "lng": 28.005})
-	frappe.db.set_value("CRM Lead", lead, {"email": "wait-resume-e2e@example.com", "mobile_no": "0825550177"})
+	frappe.db.set_value("Lead", lead, {"email_id": "wait-resume-e2e@example.com", "mobile_no": "0825550177"})
 	token = resume_link.make_token(lead)
 	if not int(live):
-		frappe.db.set_value("CRM Lead", lead, "converted", 1)
+		frappe.db.set_value("Lead", lead, "status", "Converted")
 	frappe.db.commit()
 	return token

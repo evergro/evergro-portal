@@ -148,7 +148,7 @@ class TestDrawingCheck(FrappeTestCase):
 
 	def test_a_waitlisted_lead_address_gets_no_todo(self):
 		lead = frappe.get_doc(
-			{"doctype": "CRM Lead", "first_name": "Wait", "email": "wait-check@example.com"}
+			{"doctype": "Lead", "first_name": "Wait", "email_id": "wait-check@example.com"}
 		).insert()
 		address = frappe.get_doc(
 			{
@@ -159,7 +159,7 @@ class TestDrawingCheck(FrappeTestCase):
 				"city": "Upington",
 				"country": "South Africa",
 				"custom_lawn_shapes": frappe.as_json(PIN["shapes"]),
-				"links": [{"link_doctype": "CRM Lead", "link_name": lead.name}],
+				"links": [{"link_doctype": "Lead", "link_name": lead.name}],
 			}
 		).insert()
 		self.assertFalse(frappe.db.exists("ToDo", {"reference_name": address.name}))

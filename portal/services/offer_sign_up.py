@@ -10,9 +10,11 @@ from portal.services import (
 	billing_day,
 	first_invoice_discount,
 	lead_customer,
+	lead_party,
 	offer_property,
 	offer_quote,
 	offer_subscription,
+	offers,
 	once_off_order,
 	password,
 	profile,
@@ -178,7 +180,7 @@ def assert_new_person(person: dict) -> None:
 	Without this a stranger who knew a customer's phone could join that customer's account."""
 	contacts = frappe.get_all("Contact Email", filters={"email_id": person["email"]}, pluck="parent")
 	contacts += frappe.get_all("Contact Phone", filters={"phone": person["phone"]}, pluck="parent")
-	lead = referral_signup.find_lead(person)
+	lead = lead_party.find_lead(person)
 	is_known = (
 		frappe.db.exists("User", person["email"])
 		or frappe.db.exists("User", {"email": person["email"]})
@@ -186,10 +188,7 @@ def assert_new_person(person: dict) -> None:
 			"Dynamic Link",
 			{"parenttype": "Contact", "parent": ["in", contacts or [""]], "link_doctype": "Customer"},
 		)
-		or (
-			lead
-			and (frappe.db.get_value("CRM Lead", lead, "converted") or lead_customer.find_lead_customer(lead))
-		)
+		or (lead and (lead_party.is_converted(lead)))
 	)
 	if is_known:
 		frappe.throw(_(NOT_NEW), SignUpRefused)
@@ -204,11 +203,11 @@ def assert_not_own_referral(code, person: dict) -> None:
 
 
 def make_records(slug: str, person: dict, selection: dict, chosen: dict) -> dict:
-	lead = referral_signup.find_lead(person) or referral_signup.make_lead(person, offer_quote.LEAD_SOURCE)
+	lead = lead_party.get_or_make_lead(person, offer_quote.LEAD_SOURCE, offers.find_campaign_name(slug))
 	address = frappe.get_doc("Address", offer_property.save_property(lead, person, selection))
 	offer_quote.add_terms_note(lead, slug, selection)
 	note = offer_quote.get_note(slug, person, selection, chosen["quote"], person["birthday"])
-	referral_signup.add_note(lead, _("Offer: {0}").format(slug), note)
+	lead_party.add_note(lead, _("Offer: {0}").format(slug), note)
 	customer = lead_customer.make_customer_from_lead(address, ignore_permissions=True)
 	contact = add_contact_email(customer, person["email"])
 	user = make_user(person)

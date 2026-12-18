@@ -1,4 +1,4 @@
-"""A visitor outside every Route Zone joins the waitlist as a CRM Lead with their property (spec 027, Phase 1)."""
+"""A visitor outside every Route Zone joins the waitlist as a Lead with their property (spec 027, Phase 1)."""
 
 import json
 from unittest.mock import patch
@@ -9,7 +9,8 @@ from werkzeug.wrappers import Request
 
 from portal.api import promo as promo_api
 from portal.patches import make_waitlist_lead_status
-from portal.services import offer_property, offers
+from portal.services import offers
+from portal.tests.lead_notes import get_notes, remove_leads
 from portal.tests.test_offer_api import DETAILS, OUTSIDE, PIN, SHAPES, OfferTestCase
 from portal.tests.test_property_location import rectangle
 
@@ -19,10 +20,7 @@ FAR_SHAPES = [{"type": "grass", "path": rectangle(OUTSIDE["lat"], OUTSIDE["lng"]
 class WaitlistCase(OfferTestCase):
 	def setUp(self):
 		super().setUp()
-		offer_property.make_waitlist_status()
-		for lead in frappe.get_all("CRM Lead", filters={"email": DETAILS["email"]}, pluck="name"):
-			frappe.db.delete("FCRM Note", {"reference_docname": lead})
-			frappe.delete_doc("CRM Lead", lead, ignore_permissions=True, force=True)
+		remove_leads({"email_id": DETAILS["email"]})
 		for address in frappe.get_all("Address", filters={"address_line1": DETAILS["address"]}, pluck="name"):
 			frappe.delete_doc("Address", address, ignore_permissions=True, force=True)
 		frappe.set_user("Guest")
@@ -46,12 +44,12 @@ class WaitlistCase(OfferTestCase):
 		return promo_api.submit_offer_request(self.slug, details or DETAILS, selection or self.selection())
 
 	def get_lead(self):
-		return frappe.get_doc("CRM Lead", {"email": DETAILS["email"]})
+		return frappe.get_doc("Lead", {"email_id": DETAILS["email"]})
 
 	def get_addresses(self, lead):
 		return frappe.get_all(
 			"Dynamic Link",
-			filters={"parenttype": "Address", "link_doctype": "CRM Lead", "link_name": lead},
+			filters={"parenttype": "Address", "link_doctype": "Lead", "link_name": lead},
 			pluck="parent",
 		)
 
@@ -61,11 +59,12 @@ class TestWaitlistRequest(WaitlistCase):
 		self.assertEqual(self.submit(), {"outcome": "waitlist", "suburb": "Rosebank"})
 		lead = self.get_lead()
 		self.assertEqual((lead.status, lead.source), ("Waitlist", "Offer page"))
-		note = frappe.get_all("FCRM Note", filters={"reference_docname": lead.name}, fields=["content"])
+		note = get_notes(lead.name)
 		self.assertEqual(len(note), 1)
-		self.assertIn("Outcome: waitlist", note[0].content)
-		self.assertIn("Answers:", note[0].content)
-		self.assertIn("lawn&apos;: 398", note[0].content)
+		self.assertIn("Outcome: waitlist", note[0])
+		self.assertIn("Answers:", note[0])
+		self.assertIn("lawn&apos;: 398", note[0])
+		self.assertEqual(lead.campaign_name, frappe.db.get_value("Campaign", {"custom_slug": self.slug}))
 		[name] = self.get_addresses(lead.name)
 		address = frappe.get_doc("Address", name)
 		self.assertEqual(
@@ -84,8 +83,8 @@ class TestWaitlistRequest(WaitlistCase):
 		moved = {"lat": OUTSIDE["lat"] + 0.001, "lng": OUTSIDE["lng"]}
 		self.submit(selection=self.selection(pin=moved))
 		lead = self.get_lead()
-		self.assertEqual(frappe.db.count("CRM Lead", {"email": DETAILS["email"]}), 1)
-		self.assertEqual(frappe.db.count("FCRM Note", {"reference_docname": lead.name}), 2)
+		self.assertEqual(frappe.db.count("Lead", {"email_id": DETAILS["email"]}), 1)
+		self.assertEqual(len(get_notes(lead.name)), 2)
 		[name] = self.get_addresses(lead.name)
 		self.assertEqual(frappe.db.get_value("Address", name, "custom_latitude"), moved["lat"])
 
@@ -105,15 +104,15 @@ class TestWaitlistRequest(WaitlistCase):
 
 	def test_a_lead_nobody_has_started_on_moves_to_the_waitlist(self):
 		self.submit()
-		frappe.db.set_value("CRM Lead", self.get_lead().name, "status", "New")
+		frappe.db.set_value("Lead", self.get_lead().name, "status", "Lead")
 		self.submit()
 		self.assertEqual(self.get_lead().status, "Waitlist")
 
 	def test_an_ongoing_lead_keeps_its_status(self):
 		self.submit()
-		frappe.db.set_value("CRM Lead", self.get_lead().name, "status", "Contacted")
+		frappe.db.set_value("Lead", self.get_lead().name, "status", "Replied")
 		self.submit()
-		self.assertEqual(self.get_lead().status, "Contacted")
+		self.assertEqual(self.get_lead().status, "Replied")
 
 	def test_no_terms_are_needed_but_consent_is(self):
 		campaign = frappe.get_doc("Campaign", frappe.db.get_value("Campaign", {"custom_slug": self.slug}))
@@ -147,15 +146,15 @@ class TestWaitlistRequest(WaitlistCase):
 
 
 class TestWaitlistStatus(WaitlistCase):
-	def test_the_patch_twice_leaves_one_status(self):
-		frappe.set_user("Administrator")
-		make_waitlist_lead_status.execute()
-		make_waitlist_lead_status.execute()
-		self.assertEqual(frappe.db.count("CRM Lead Status", {"name": "Waitlist"}), 1)
-		self.assertEqual(frappe.db.get_value("CRM Lead Status", "Waitlist", "type"), "On Hold")
+	def test_waitlist_is_a_status_a_lead_keeps_when_saved(self):
+		self.submit()
+		lead = self.get_lead()
+		lead.save(ignore_permissions=True)
+		self.assertEqual(frappe.db.get_value("Lead", lead.name, "status"), "Waitlist")
+		self.assertIn("Waitlist", frappe.get_meta("Lead").get_field("status").options.split("\n"))
 
-	def test_without_crm_the_patch_does_nothing(self):
+	def test_the_old_crm_status_patch_changes_nothing(self):
 		frappe.set_user("Administrator")
-		with patch.object(offer_property.frappe.db, "exists", return_value=False) as exists:
-			make_waitlist_lead_status.execute()
-		exists.assert_called_once_with("DocType", "CRM Lead Status")
+		before = frappe.db.count("Lead")
+		make_waitlist_lead_status.execute()
+		self.assertEqual(frappe.db.count("Lead"), before)

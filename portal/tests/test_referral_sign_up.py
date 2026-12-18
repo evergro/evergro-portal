@@ -6,7 +6,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import nowdate
 
-from portal.services import offer_quote, offers, referral_signup, referrals
+from portal.services import lead_party, offer_quote, offers, referral_signup, referrals
 from portal.tests.test_offer_api import OUTSIDE
 from portal.tests.test_offer_flow import make_question
 from portal.tests.test_offer_sign_up import EMAIL, PHONE, SignUpCase
@@ -45,7 +45,7 @@ class ReferralCase(SignUpCase):
 		return frappe.db.get_value(
 			"Customer Referral",
 			{"referrer": self.referrer},
-			["status", "referred_customer", "crm_lead", "campaign", "referred_name"],
+			["status", "referred_customer", "lead", "campaign", "referred_name"],
 			as_dict=True,
 		)
 
@@ -93,9 +93,9 @@ class TestSignUpWithACode(ReferralCase):
 	def test_sign_up_makes_a_signed_up_referral_with_the_campaign(self):
 		result = self.sign_up()
 		referral = self.referral()
-		lead = frappe.db.get_value("CRM Lead", {"email": EMAIL})
+		lead = frappe.db.get_value("Lead", {"email_id": EMAIL})
 		self.assertEqual(
-			(referral.status, referral.referred_customer, referral.crm_lead, referral.campaign),
+			(referral.status, referral.referred_customer, referral.lead, referral.campaign),
 			("Signed up", result["customer"], lead, self.campaign),
 		)
 		friends = referrals.get_referral(self.referrer)["referrals"]
@@ -114,11 +114,11 @@ class TestSignUpWithACode(ReferralCase):
 
 	def test_a_pending_referral_of_the_lead_is_completed_not_doubled(self):
 		frappe.set_user("Administrator")
-		lead = referral_signup.make_lead({"name": "Nomsa Guest", "email": EMAIL, "phone": PHONE})
+		lead = lead_party.make_lead({"name": "Nomsa Guest", "email": EMAIL, "phone": PHONE}, "Referral")
 		referral_signup.add_pending_referral(self.referrer, lead, "Nomsa Guest")
 		frappe.set_user("Guest")
 		result = self.sign_up()
-		self.assertEqual(frappe.db.count("Customer Referral", {"crm_lead": lead}), 1)
+		self.assertEqual(frappe.db.count("Customer Referral", {"lead": lead}), 1)
 		self.assertEqual(self.referral().referred_customer, result["customer"])
 
 
@@ -165,8 +165,8 @@ class TestRequestsWithACode(ReferralCase):
 		self.assertEqual(answer["outcome"], "waitlist")
 		referral = self.referral()
 		self.assertEqual(
-			(referral.status, referral.crm_lead, referral.campaign),
-			("Pending", frappe.db.get_value("CRM Lead", {"email": EMAIL}), self.campaign),
+			(referral.status, referral.lead, referral.campaign),
+			("Pending", frappe.db.get_value("Lead", {"email_id": EMAIL}), self.campaign),
 		)
 
 	def test_the_referrer_asking_for_themselves_makes_no_referral(self):
@@ -175,7 +175,7 @@ class TestRequestsWithACode(ReferralCase):
 			self.slug, self.details(), self.selection(pin=OUTSIDE, package=None, add_ons=[])
 		)
 		self.assertIsNone(self.referral())
-		self.assertTrue(frappe.db.exists("CRM Lead", {"email": EMAIL}))
+		self.assertTrue(frappe.db.exists("Lead", {"email_id": EMAIL}))
 
 
 class TestSeed(FrappeTestCase):
