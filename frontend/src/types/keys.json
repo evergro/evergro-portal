@@ -55,16 +55,7 @@
     "checklist",
     "isGuideShown",
     "birthdayMonth",
-    "openQuote",
-    "timeline",
-    "visitsDelivered"
-  ],
-  "JourneyStep": [
-    "id",
-    "label",
-    "detail",
-    "state",
-    "link"
+    "openQuote"
   ],
   "HomeChecklist": [
     "account",

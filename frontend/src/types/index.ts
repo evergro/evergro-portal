@@ -74,19 +74,6 @@ export interface HomeData {
   birthdayMonth: { month: string; percent: number } | null;
   // The newest open quote the customer has not closed (spec 050)
   openQuote: { id: string; total: number; validTill: string } | null;
-  // "What happens next" until the first invoice is paid (spec 061), else null
-  timeline: JourneyStep[] | null;
-  // Completed visits this year, for the "visits delivered" line (spec 061 Decision 26)
-  visitsDelivered: number;
-}
-
-// One step of the journey on Home, read from the customer's records each time
-export interface JourneyStep {
-  id: "enquiry" | "quote" | "signUp" | "firstVisit" | "firstInvoice";
-  label: string;
-  detail: string;
-  state: "done" | "current" | "upcoming";
-  link: string | null;
 }
 
 // What the customer has set up, true when done

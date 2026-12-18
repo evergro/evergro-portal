@@ -1,7 +1,7 @@
 import frappe
 from frappe.utils import add_days, getdate, nowdate
 
-from portal.services import birthday_month, journey_timeline, quote_portal, visits
+from portal.services import birthday_month, quote_portal, visits
 from portal.services.profile import get_first_name
 
 # A reschedule shows from this many days before the original date
@@ -25,22 +25,7 @@ def get_home(customer: str) -> dict:
 		"isGuideShown": is_guide_open(checklist),
 		"birthdayMonth": birthday_month.get_birthday_month(customer),
 		"openQuote": quote_portal.get_open_quote_card(customer),
-		"timeline": journey_timeline.get_timeline(customer),
-		"visitsDelivered": get_visits_delivered(customer),
 	}
-
-
-def get_visits_delivered(customer: str) -> int:
-	"""Completed visits this calendar year: what the customer's monthly payment has bought, winter rest included."""
-	today = getdate()
-	return frappe.db.count(
-		"Service Visit",
-		{
-			"customer": customer,
-			"status": "Completed",
-			"scheduled_date": ["between", [today.replace(month=1, day=1), today.replace(month=12, day=31)]],
-		},
-	)
 
 
 def get_checklist(customer: str) -> dict:

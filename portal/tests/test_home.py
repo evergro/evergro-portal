@@ -1,6 +1,6 @@
 import frappe
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, getdate, nowdate
+from frappe.utils import add_days, nowdate
 
 from portal.api import portal as portal_api
 from portal.api.portal import get_home
@@ -39,22 +39,6 @@ class TestHome(FrappeTestCase):
 		frappe.set_user("Guest")
 		with self.assertRaises(frappe.PermissionError):
 			get_home()
-
-	def test_visits_delivered_counts_this_years_completed_visits_of_this_customer_only(self):
-		customer = make_customer_with_login("home-delivered@example.com", "Home Delivered")
-		other = make_customer_with_login("home-delivered-other@example.com", "Home Delivered Other")
-		address, other_address = (
-			make_address(customer, "1 Delivered Lane"),
-			make_address(other, "2 Delivered Lane"),
-		)
-		year = getdate().year
-		for day in (f"{year}-01-05", f"{year}-01-12"):
-			make_visit(customer, address, scheduled_date=day, status="Completed")
-		make_visit(customer, address, scheduled_date=f"{year}-01-19", status="Skipped", reason="Rain")
-		make_visit(customer, address, scheduled_date=f"{year - 1}-12-29", status="Completed")
-		make_visit(other, other_address, scheduled_date=f"{year}-01-05", status="Completed")
-		frappe.set_user("home-delivered@example.com")
-		self.assertEqual(get_home()["visitsDelivered"], 2)
 
 
 class TestHomeVisits(FrappeTestCase):

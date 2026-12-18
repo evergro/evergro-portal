@@ -230,10 +230,6 @@ portal/
 │   │       ├── home-member-offer-phone-light.webp
 │   │       ├── home-nothing-booked-phone-light.webp
 │   │       ├── home-phone-light.webp
-│   │       ├── home-timeline-laptop-light.webp
-│   │       ├── home-timeline-phone-light.webp
-│   │       ├── home-visits-delivered-laptop-light.webp
-│   │       ├── home-visits-delivered-phone-light.webp
 │   │       ├── home-visits-laptop-light.webp
 │   │       ├── home-visits-phone-light.webp
 │   │       ├── install-android-light.webp
@@ -733,6 +729,7 @@ portal/
 │   │   ├── remove_records.py
 │   │   ├── remove_referral_base_url.py
 │   │   ├── remove_visit_credit.py
+│   │   ├── remove_winter_closure.py
 │   │   ├── replace_guessable_offer_slugs.py
 │   │   ├── retire_weed_and_hedge_add_ons.py
 │   │   ├── rewrite_offer_questions_as_conversation.py
@@ -806,7 +803,6 @@ portal/
 │   │   ├── front_image.py
 │   │   ├── google_rating.py
 │   │   ├── home.py
-│   │   ├── journey_timeline.py
 │   │   ├── lawn_shapes.py
 │   │   ├── lead_customer.py
 │   │   ├── lead_messages.py
@@ -935,7 +931,6 @@ portal/
 │   │   ├── test_home.py
 │   │   ├── test_indexing.py
 │   │   ├── test_journey_messages.py
-│   │   ├── test_journey_timeline.py
 │   │   ├── test_licence.py
 │   │   ├── test_login_security.py
 │   │   ├── test_member_offer_plans.py

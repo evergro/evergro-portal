@@ -6,7 +6,6 @@ import AppIcon from "@/components/AppIcon.vue";
 import BeforeAfter from "@/components/BeforeAfter.vue";
 import BirthdayMonthCard from "./BirthdayMonthCard.vue";
 import MemberOfferDialog from "./MemberOfferDialog.vue";
-import JourneyTimelineCard from "./JourneyTimelineCard.vue";
 import OpenQuoteCard from "./OpenQuoteCard.vue";
 import InstallCard from "@/features/install/InstallCard.vue";
 import NotificationBell from "@/features/notifications/NotificationBell.vue";
@@ -95,8 +94,6 @@ function dismissWelcome() {
 
     <MemberOfferDialog :is-blocked="isChecklistShown || !home.data" />
 
-    <JourneyTimelineCard :timeline="home.data?.timeline ?? null" />
-
     <OpenQuoteCard :quote="home.data?.openQuote ?? null" />
 
     <BirthdayMonthCard :birthday-month="home.data?.birthdayMonth ?? null" />
@@ -167,9 +164,6 @@ function dismissWelcome() {
       </div>
       <BeforeAfter v-if="lastVisit.beforePhoto && lastVisit.afterPhoto" :before="lastVisit.beforePhoto" :after="lastVisit.afterPhoto" />
       <p v-if="lastVisit.summary" class="mt-4 text-sm leading-6 text-stone-600">{{ lastVisit.summary }}</p>
-      <p v-if="home.data?.visitsDelivered" class="mt-4 border-t border-primary/8 pt-3 text-sm font-semibold text-primary" data-testid="visits-delivered">
-        {{ home.data.visitsDelivered }} {{ home.data.visitsDelivered === 1 ? "visit" : "visits" }} delivered this year
-      </p>
     </AppCard>
     <AppCard v-else-if="home.data" data-testid="last-visit" class="mt-5">
       <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">Last visit</p>
