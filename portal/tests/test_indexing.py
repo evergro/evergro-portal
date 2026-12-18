@@ -168,6 +168,19 @@ class TestSitemap(FrappeTestCase):
 		self.assertIn("We cannot find that page", html)
 		self.assertIn("noindex", seo.add_robots_header(Response(404)).headers["X-Robots-Tag"])
 
+	def test_an_offer_address_that_names_no_offer_is_the_same_friendly_404(self):
+		frappe.set_user("Guest")
+		self.addCleanup(frappe.set_user, "Administrator")
+		from frappe.website.serve import get_response
+
+		frappe.local.request = Request(EnvironBuilder(path="/offer/no-such-offer").get_environ())
+		frappe.local.form_dict = frappe._dict()
+		response = get_response("offer/no-such-offer")
+		html = response.get_data(as_text=True)
+		self.assertEqual(response.status_code, 404)
+		self.assertIn("We cannot find that page", html)
+		self.assertNotIn("Uncaught Server Exception", html)
+
 	def test_every_page_links_to_the_site_map_in_its_footer(self):
 		frappe.set_user("Guest")
 		self.addCleanup(frappe.set_user, "Administrator")

@@ -49,7 +49,7 @@ def redirect_to_standard_offer(path: str) -> None:
 		return
 	if not is_bare:
 		if not offers.find_campaign_name(parts[1]):
-			raise frappe.DoesNotExistError
+			raise frappe.PageDoesNotExistError
 		if offers.is_live_page(parts[1]):
 			return
 	frappe.local.flags.redirect_location = offers.get_default_offer_path(rest)

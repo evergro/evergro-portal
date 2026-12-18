@@ -127,7 +127,7 @@ class TestStandardPage(FrappeTestCase):
 		from portal.www.portal.index import redirect_to_standard_offer
 
 		for path in ("/offer/no-such-offer", "/offer/no-such-offer/address"):
-			with self.assertRaises(frappe.DoesNotExistError):
+			with self.assertRaises(frappe.PageDoesNotExistError):
 				redirect_to_standard_offer(path)
 
 	def test_the_bare_offer_promo_and_start_addresses_go_to_the_default_offer(self):
