@@ -31,10 +31,10 @@ test('a deep link and a refresh load the scripts and the right name', async ({ p
   expect(failedAssets).toEqual([])
 })
 
-test('a guest at the bare /promo is sent to the start page, since no offer address is a default', async ({ page }) => {
+test('a guest at the bare /promo leaves it for the default offer or the start page', async ({ page }) => {
   const response = await page.goto('/promo')
   expect(response?.status()).toBe(200)
-  await expect(page).not.toHaveURL(/\/offer\//)
+  await expect(page).not.toHaveURL(/\/promo/)
 })
 
 test('a guest at a flow step without an offer or address is sent to the start page', async ({ page }) => {

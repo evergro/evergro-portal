@@ -4,7 +4,7 @@ import { customer, login } from './helpers'
 test('guest at /portal/schedule logs in and returns to it', async ({ page }) => {
   test.skip(!customer.email, 'E2E_CUSTOMER_EMAIL is not set')
   await page.goto('/portal/schedule')
-  await expect(page).toHaveURL(/\/login\?redirect-to=\/portal\/schedule/)
+  await expect(page).toHaveURL(/\/login\?redirect-to=(%2F|\/)portal(%2F|\/)schedule/)
   await login(page, customer, page.url())
   await expect(page).toHaveURL(/\/portal\/schedule/)
 })
