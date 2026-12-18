@@ -70,7 +70,12 @@
     "id",
     "name",
     "frequency",
-    "status"
+    "status",
+    "subscription",
+    "isEnding",
+    "endsOnText",
+    "pause",
+    "pendingChangeText"
   ],
   "Property": [
     "id",
@@ -503,6 +508,7 @@
   ],
   "PlanCard": [
     "id",
+    "propertyId",
     "property",
     "perMonth",
     "isEnding",

@@ -1,5 +1,7 @@
 """One plan of a customer, for the self-service pause, change and cancel flows (spec 061 Phase 6)."""
 
+from urllib.parse import quote
+
 import frappe
 from frappe import _
 from frappe.utils import add_days, getdate
@@ -70,10 +72,29 @@ def get_property_text(subscription) -> str:
 	return properties.get_property_text(address) if address else _("your property")
 
 
-def get_plans(customer: str) -> list[dict]:
-	"""The customer's running plans, one card each, with what is happening to them."""
+def get_plan_link(subscription) -> str:
+	"""The plan lives on its property in the portal."""
+	return f"/portal/account/properties/{quote(subscription.get('custom_service_address') or '', safe='')}"
+
+
+def get_state(subscription) -> dict:
+	"""What is happening to a plan: ending, paused or waiting to change. The property page shows it beside the plan."""
 	from portal.services import plan_pause
 
+	return {
+		"isEnding": bool(subscription.cancel_at_period_end),
+		"endsOnText": get_date_text(get_paid_until(subscription))
+		if subscription.cancel_at_period_end
+		else None,
+		"pause": plan_pause.get_state(subscription),
+		"pendingChangeText": get_date_text(subscription.custom_pending_change_from)
+		if subscription.get("custom_pending_change_from")
+		else None,
+	}
+
+
+def get_plans(customer: str) -> list[dict]:
+	"""The customer's running plans, one card each, with what is happening to them."""
 	names = frappe.get_all(
 		"Subscription",
 		filters={"party_type": "Customer", "party": customer, "status": ["in", properties.RUNNING_STATUSES]},
@@ -88,16 +109,10 @@ def get_plans(customer: str) -> list[dict]:
 		cards.append(
 			{
 				"id": name,
+				"propertyId": subscription.custom_service_address,
 				"property": get_property_text(subscription),
 				"perMonth": round(get_monthly_price(subscription), 2),
-				"isEnding": bool(subscription.cancel_at_period_end),
-				"endsOnText": get_date_text(get_paid_until(subscription))
-				if subscription.cancel_at_period_end
-				else None,
-				"pause": plan_pause.get_state(subscription),
-				"pendingChangeText": get_date_text(subscription.custom_pending_change_from)
-				if subscription.get("custom_pending_change_from")
-				else None,
+				**get_state(subscription),
 			}
 		)
 	return cards

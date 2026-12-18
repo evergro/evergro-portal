@@ -3,15 +3,15 @@ title: Pause, change or cancel your plan
 ---
 A customer can pause a plan, change its package or how often we visit, or cancel it, without phoning the office. Each action asks for a clear confirmation and then sends a message by in-app notification, email and WhatsApp (each is off until the owner switches it on, see [Messages catalogue](messages-catalogue.md)).
 
-To find it: **Account** > **My plan** (`/portal/account/plan`). The address of each action keeps the place on a refresh: `/portal/account/plan/pause?plan=<subscription>`, `/change` and `/cancel`.
+To find it: **Account** > **My properties**, then the property. **Pause**, **Change plan** and **Cancel** sit inside the property's **Your plan** card, with a banner when the plan is paused, ending or waiting to change. The address of each action keeps the place on a refresh: `/portal/account/properties/<property>/pause`, `/change` and `/cancel`. A property with no plan sends the customer back to the property. The old `/portal/account/plan` addresses (and the links in older messages) redirect to the plan's property.
 
 ## 1. Pause
 
-1. Select **Pause** and pick 1, 2 or 3 months (the limits are settings: `pause_minimum_months`, `pause_maximum_months`).
+1. Select **Pause** and pick 1, 2 or 3 months (the longest is the setting `pause_maximum_months`) and so the return date.
 2. Read the confirmation: visits stop when the month you have paid for ends, start again on the date shown, and you pay a flat fee for each paused month (`pause_fee_per_month`, R100), taken from your card on your usual billing day. The invoice of a paused month holds only that fee line.
 3. Select **Confirm the pause**.
 
-Rules the server checks: one pause in 12 months (`pause_maximum_per_year`), never overlapping the winter rest, and no more than `pause_maximum_share_percent` of running plans paused in any one month. A choice that breaks a rule is greyed out with the reason. Seven days before the restart (`pause_reminder_days`) the customer gets a reminder, and **Confirm restart** on the plan page records that they confirmed. The plan restarts on that date either way.
+Rules the server checks: one pause in 12 months (`pause_maximum_per_year`)and no pause on a plan that is ending. There is no cap on how many plans are paused. A choice that breaks a rule is greyed out with the reason. Seven days before the restart (`pause_reminder_days`) the customer gets a reminder, and **Confirm restart** on the property's plan card records that they confirmed. The plan restarts on that date either way.
 
 <img src="../images/guides/plan-pause-confirm-phone-light.webp" alt="Pause my plan on a phone: Pause for 2 months, with the dates visits stop and start again, the R100 a month fee, and the Confirm the pause and Choose again buttons">
 
@@ -19,7 +19,7 @@ Changing your mind (`plan_pause.cancel_pause`, `plan_pause.resume_early`):
 
 - **Cancel the pause** shows while the pause has not started. It clears the pause, gives back the visits the pause skipped, and does not count as the year's pause.
 - **Restart on <date>** shows once the pause is running. It ends the pause at the first day not yet billed, so no pause fee is taken for the months after it. The visits the pause skipped from that day come back. It does count as the year's pause.
-- Both send the customer a **Plan Resumed** message (in-app, email and WhatsApp `plan_resumed`, standard security line).
+- Both send the customer a **Plan Resumed** message (in-app and email, standard security line).
 
 <img src="../images/guides/plan-paused-phone-light.webp" alt="My plan on a phone: the property, the monthly price and a green box saying Paused from 23 December until 23 February 2027, with a Cancel the pause button, and Pause greyed out">
 

@@ -35,5 +35,3 @@ export function formatRand(amount: number): string {
   const text = Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
   return `R${text.replace(/\B(?=(\d{3})+(?!\d))/g, " ")}`;
 }
-
-export const getPlanQuery = (route: { query: Record<string, unknown> }): string => (typeof route.query.plan === "string" ? route.query.plan : "");

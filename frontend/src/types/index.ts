@@ -95,6 +95,12 @@ export interface PropertyPlan {
   name: string;
   frequency: string | null;
   status: PlanStatus;
+  // The subscription the plan row belongs to, and what is happening to it (spec 061)
+  subscription: string;
+  isEnding: boolean;
+  endsOnText: string | null;
+  pause: PlanPause | null;
+  pendingChangeText: string | null;
 }
 
 // A property is an Address of the customer. A property can have several running plans, or none
@@ -655,6 +661,7 @@ export interface PlanPause {
 
 export interface PlanCard {
   id: string;
+  propertyId: string;
   property: string;
   perMonth: number;
   isEnding: boolean;

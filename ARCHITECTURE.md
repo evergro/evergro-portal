@@ -627,8 +627,7 @@ portal/
 │   │   ├── staff.py
 │   │   └── visit_schedule.py
 │   ├── config/
-│   │   ├── __init__.py
-│   │   └── whatsapp_templates.json
+│   │   └── __init__.py
 │   ├── evergro/
 │   │   ├── dashboard_chart/
 │   │   │   ├── waitlist_by_suburb/
@@ -717,6 +716,7 @@ portal/
 │   │   ├── move_service_addresses_to_service_type.py
 │   │   ├── move_slice_rates_to_item_prices.py
 │   │   ├── move_standard_visit_items.py
+│   │   ├── prune_portal_settings.py
 │   │   ├── queue_front_images.py
 │   │   ├── refresh_offer_questions_and_standard_page.py
 │   │   ├── refresh_robots_rules.py
@@ -729,6 +729,7 @@ portal/
 │   │   ├── remove_records.py
 │   │   ├── remove_referral_base_url.py
 │   │   ├── remove_visit_credit.py
+│   │   ├── remove_whatsapp_switch.py
 │   │   ├── remove_winter_closure.py
 │   │   ├── replace_guessable_offer_slugs.py
 │   │   ├── retire_weed_and_hedge_add_ons.py
@@ -812,6 +813,7 @@ portal/
 │   │   ├── member_offers.py
 │   │   ├── message_blocks.py
 │   │   ├── message_email.py
+│   │   ├── message_whatsapp.py
 │   │   ├── naming.py
 │   │   ├── notification_events.py
 │   │   ├── notification_versions.py
@@ -874,7 +876,6 @@ portal/
 │   │   ├── visits.py
 │   │   ├── waitlist.py
 │   │   ├── welcome_email.py
-│   │   ├── whatsapp.py
 │   │   ├── zone_change.py
 │   │   ├── zone_map.py
 │   │   └── zone_properties.py
@@ -935,6 +936,7 @@ portal/
 │   │   ├── test_login_security.py
 │   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
+│   │   ├── test_message_whatsapp.py
 │   │   ├── test_naming.py
 │   │   ├── test_notification_events.py
 │   │   ├── test_notification_events_more.py
@@ -1001,8 +1003,6 @@ portal/
 │   │   ├── test_walkthrough_seed.py
 │   │   ├── test_website.py
 │   │   ├── test_website_seo.py
-│   │   ├── test_whatsapp.py
-│   │   ├── test_whatsapp_wiring.py
 │   │   ├── test_zone_change.py
 │   │   ├── test_zone_map.py
 │   │   ├── utils.py

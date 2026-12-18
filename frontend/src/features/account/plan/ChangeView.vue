@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import ThumbPage from "@/components/ThumbPage.vue";
 import { computed, ref } from "vue";
-import { useRoute } from "vue-router";
 import AppButton from "@/components/AppButton.vue";
 import AppCard from "@/components/AppCard.vue";
 import AsyncState from "@/components/AsyncState.vue";
-import { formatRand, getPlanQuery, useChangeOptions, useChangePlan, useChangePreview } from "@/data/usePlan";
+import { formatRand, useChangeOptions, useChangePlan, useChangePreview } from "@/data/usePlan";
 import type { ChangeChoice } from "@/types";
 
-const plan = getPlanQuery(useRoute());
+const { plan, propertyId } = defineProps<{ plan: string; propertyId: string }>();
 const options = useChangeOptions(plan);
 const preview = useChangePreview();
 const change = useChangePlan();
@@ -32,7 +31,7 @@ async function confirm() {
       <AppCard v-if="isDone" data-testid="change-done">
         <p class="text-xl font-extrabold text-primary">Your plan will change</p>
         <p class="mt-2 text-sm leading-6 text-stone-600">The new plan starts on {{ preview.data?.effectiveOnText }}. Until then nothing changes. We have sent you a message.</p>
-        <router-link to="/portal/account/plan" class="mt-5 block"><AppButton>Back to my plan</AppButton></router-link>
+        <router-link :to="`/portal/account/properties/${propertyId}`" class="mt-5 block"><AppButton>Back to my property</AppButton></router-link>
       </AppCard>
       <div v-else-if="preview.data" class="space-y-4" data-testid="change-confirm">
         <AppCard>

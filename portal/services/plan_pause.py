@@ -16,7 +16,6 @@ PAUSE_FEE_ITEM = "SVC-PAUSE-FEE"
 REASON = _("Plan paused at your request.")
 HISTORY_SUBJECT = "Plan paused"
 CANCELLED_SUBJECT = "Pause cancelled"
-PLAN_LINK = "/portal/account/plan"
 MINIMUM_MONTHS = 1
 
 
@@ -196,7 +195,7 @@ def send_paused(subscription) -> None:
 			get_date_text(subscription.custom_paused_until),
 			plan_access.get_money_text(fee),
 		),
-		PLAN_LINK,
+		plan_access.get_plan_link(subscription),
 		("Subscription", subscription.name),
 		is_once=False,
 	)
@@ -282,7 +281,7 @@ def send_resumed(subscription, day, text: str) -> None:
 		_("{0} Your visits at {1} are back from {2}.").format(
 			text, plan_access.get_property_text(subscription), date_text
 		),
-		PLAN_LINK,
+		plan_access.get_plan_link(subscription),
 		("Subscription", subscription.name),
 		is_once=False,
 	)
@@ -328,7 +327,7 @@ def send_resume_reminder(subscription) -> None:
 		_(
 			"Your plan at {0} restarts on {1}. Please confirm the date, or tell us if you need to change it."
 		).format(plan_access.get_property_text(subscription), resume),
-		PLAN_LINK,
+		plan_access.get_plan_link(subscription),
 		("Subscription", subscription.name),
 		is_once=False,
 	)

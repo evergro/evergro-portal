@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import ThumbPage from "@/components/ThumbPage.vue";
 import { computed, ref } from "vue";
-import { useRoute } from "vue-router";
 import AppButton from "@/components/AppButton.vue";
 import AppCard from "@/components/AppCard.vue";
 import AsyncState from "@/components/AsyncState.vue";
-import { formatRand, getPlanQuery, usePauseOptions, usePausePlan } from "@/data/usePlan";
+import { formatRand, usePauseOptions, usePausePlan } from "@/data/usePlan";
 import type { PauseChoice } from "@/types";
 
-const plan = getPlanQuery(useRoute());
+const { plan, propertyId } = defineProps<{ plan: string; propertyId: string }>();
 const options = usePauseOptions(plan);
 const pause = usePausePlan();
 const chosen = ref<PauseChoice | null>(null);
@@ -28,7 +27,7 @@ async function confirm() {
       <AppCard v-if="isDone && chosen" data-testid="pause-done">
         <p class="text-xl font-extrabold text-primary">Your plan is paused</p>
         <p class="mt-2 text-sm leading-6 text-stone-600">Visits stop on {{ chosen.startsOnText }} and start again on {{ chosen.resumesOnText }}. We have sent you a message to confirm it.</p>
-        <router-link to="/portal/account/plan" class="mt-5 block"><AppButton>Back to my plan</AppButton></router-link>
+        <router-link :to="`/portal/account/properties/${propertyId}`" class="mt-5 block"><AppButton>Back to my property</AppButton></router-link>
       </AppCard>
       <div v-else-if="chosen" class="space-y-4" data-testid="pause-confirm">
         <AppCard>

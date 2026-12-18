@@ -6,7 +6,8 @@ import AsyncState from "@/components/AsyncState.vue";
 import ThumbPage from "@/components/ThumbPage.vue";
 import ToastMessage from "@/components/ToastMessage.vue";
 import { useProperty } from "@/data/useProperties";
-import type { Property } from "@/types";
+import type { Property, PropertyPlan } from "@/types";
+import PlanActions from "../plan/PlanActions.vue";
 import AccessNotes from "./AccessNotes.vue";
 import LawnMap from "./LawnMap.vue";
 import PropertyPhoto from "./PropertyPhoto.vue";
@@ -26,6 +27,17 @@ function saved(saved: Property, message = "Access notes saved") {
   resource.setData(saved);
   toast.value = message;
   window.setTimeout(() => (toast.value = ""), 2000);
+}
+
+// A package plan has a row for the package and one for each add-on: the actions show once for the subscription
+function isFirstOfSubscription(plan: PropertyPlan) {
+  return property.value?.plans.find((row) => row.subscription === plan.subscription)?.id === plan.id;
+}
+
+async function reloaded(message: string) {
+  await resource.reload();
+  toast.value = message;
+  window.setTimeout(() => (toast.value = ""), 2500);
 }
 
 function started(property: Property) {
@@ -72,6 +84,7 @@ if (route.query.saved === "lawn") {
                 </p>
               </div>
               <span class="rounded-full px-3 py-1 text-xs font-bold" :class="getStatusTone(plan.status)">{{ getStatusLabel(plan.status) }}</span>
+              <PlanActions v-if="isFirstOfSubscription(plan)" :plan="plan" :property-id="property.id" class="w-full" @changed="reloaded" />
             </li>
           </ul>
           <PropertyPrice v-else-if="property.offer?.isVerified" :property="property" :offer="property.offer" class="mt-1" @started="started" />
@@ -90,9 +103,6 @@ if (route.query.saved === "lawn") {
         <aside class="space-y-4 lg:sticky lg:top-8 lg:self-start">
           <AccessNotes :property="property" @saved="saved" />
           <LawnMap :property="property" />
-          <p v-if="property.plans.length" class="hidden px-1 text-sm leading-6 text-primary/60 lg:block">
-            To change a plan, <router-link to="/portal/support" class="font-bold text-primary underline">contact us</router-link>.
-          </p>
         </aside>
       </div>
     </AsyncState>

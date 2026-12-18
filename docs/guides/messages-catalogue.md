@@ -1,7 +1,7 @@
 ---
 title: Every message we send a customer
 ---
-This page lists every email, Notification, in-app message and WhatsApp template the customer journey sends: what starts it, which channel carries it, whether it has a PDF, whether its button works without a login, how strong its security line is and whether it ships on. Staff read it to find the right place to edit a message. It follows spec 061 (Decisions 34 to 41).
+This page lists every email, Notification, in-app message and WhatsApp message the customer journey sends: what starts it, which channel carries it, whether it has a PDF, whether its button works without a login, how strong its security line is and whether it ships on. Staff read it to find the right place to edit a message. It follows spec 061 (Decisions 34 to 41).
 
 ## 1. How the messages are built
 
@@ -35,8 +35,8 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 
 | Notification | Trigger | Channel | PDF | General link | Security | Default |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Enquiry Received | The contact form, or a quote request from an offer page that is not waitlisted (`portal_enquiry_received`, called by `lead_messages.send_enquiry_received`). Also a WhatsApp, `enquiry_received` | Email | No | Yes, the services page | none | Off |
-| Waitlist Joined | An offer request from a pin outside every zone makes the lead join the waitlist, once, after its property is saved (`portal_waitlist_joined`). Also a WhatsApp, `waitlist_joined`. Says "X of N neighbours" from the setting | Email | No | Yes, the running referral offer (a lead has no referral code of its own: the Customer Referral needs a customer) | none | Off |
+| Enquiry Received | The contact form, or a quote request from an offer page that is not waitlisted (`portal_enquiry_received`, called by `lead_messages.send_enquiry_received`). | Email | No | Yes, the services page | none | Off |
+| Waitlist Joined | An offer request from a pin outside every zone makes the lead join the waitlist, once, after its property is saved (`portal_waitlist_joined`). Also a WhatsApp, `waitlist_joined`, with the count in its text. Says "X of N neighbours" from the setting | Email | No | Yes, the running referral offer (a lead has no referral code of its own: the Customer Referral needs a customer) | none | Off |
 | Quote Sent | A Quotation is submitted with a contact email | Email | Yes | Yes, the quote key link | none | Off |
 | Quote Accepted | The customer accepts on the quote page (`portal_quote_accepted`) | Email | Yes | Yes, the quote key link | none | Off |
 | Quote Follow-up Day 1, Day 3, Day 7 | Days after an Open quote (spec 020) | Email | No | Yes, the quote key link | none | Off |
@@ -53,7 +53,7 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 | Password Changed | `login_security.update_password`, which wraps Frappe's own `update_password` (override_whitelisted_methods), so a reset by email link and a change in the portal both send it, once. Failure is logged and never blocks the change | Email, WhatsApp `security_password_changed` | No | Yes, the portal address | **long** | Off |
 | New Login | The `on_login` hook (`login_security.check_new_device`) when a customer logs in from a device not seen before, by password or by login link. Never the first login, never staff | Email, WhatsApp `security_new_device` | No | Yes, the login page | **long** | Off |
 | Visit Moved | Staff move a visit with a reason (the **Reschedule** button on a Service Visit), or accept a customer's request. Says the new date and the reason | Email, WhatsApp `visit_moved` | No | No, portal link | none | Off |
-| Visit Done | Notification Log of kind Visit Done. Ends with the Google review button, see section 7 | Email, WhatsApp `visit_done` or `visit_done_review` | No | No, portal link | none | Off |
+| Visit Done | Notification Log of kind Visit Done. Ends with the Google review button, see section 7 | Email, WhatsApp `visit_done` | No | No, portal link | none | Off |
 
 ## 3. Emails that stay Email Templates
 
@@ -94,7 +94,7 @@ The emoji in these templates and in the receipt subject are removed (spec 061 De
 
 ## 6. In-app messages (Notification Log kinds)
 
-Every kind writes a Notification Log and a push (when the customer allows it). The WhatsApp template column is the name in `portal/config/whatsapp_templates.json`, sent only when `whatsapp_enabled` is on and the customer's WhatsApp switch allows it. Setting is the customer's switch the kind obeys.
+Every kind writes a Notification Log and a push (when the customer allows it). The WhatsApp column is the **WhatsApp Notification** of that name, which ships disabled (see [WhatsApp messages](whatsapp-templates.md)).
 
 | Kind | Setting | Email Notification | WhatsApp template |
 | :--- | :--- | :--- | :--- |
@@ -102,7 +102,7 @@ Every kind writes a Notification Log and a push (when the customer allows it). T
 | Visit Done | completed | None | visit_done |
 | Visit Moved | reminders | None | visit_moved |
 | Visit Scheduled | reminders | None | None |
-| Visit Skipped | reminders | None | None |
+| Visit Skipped | reminders | None | visit_skipped |
 | Visit Change Requested | reminders | None | None |
 | Visit Day Changed | reminders | Visit Day Changed | None |
 | Invoice Issued | invoices | The invoice email of `frappe_paystack` | payment_link |
@@ -113,7 +113,7 @@ Every kind writes a Notification Log and a push (when the customer allows it). T
 | Card Expiring | invoices | Card Expiring | card_expiring |
 | Quote Sent | invoices | Quote Sent (sent from the Quotation) | quote_sent |
 | Pre-pay Lapsed | invoices | Pre-pay Discount Lapsed | None |
-| Plan Started | invoices | None. The welcome covers it | welcome |
+| Plan Started | invoices | None. The welcome covers it | None |
 | Plan Changed | invoices | Plan Changed | plan_changed |
 | Billing Day Changed | invoices | Billing Day Changed | None |
 | Service Paused | invoices | Service Paused | None |
@@ -122,20 +122,16 @@ Every kind writes a Notification Log and a push (when the customer allows it). T
 | Referral Active | referrals | Friend Started Paying | None |
 | Referral Reward | referrals | Referral Reward Earned | None |
 
-## 7. Messages with no trigger yet
+## 7. Messages with no WhatsApp
 
-| Message | What is missing |
-| :--- | :--- |
-| Visit on our way and quote accepted on WhatsApp | Templates exist for WhatsApp; the event that calls them is not built |
-| WhatsApp for Visit Skipped, Visit Day Changed, Service Paused (overdue) and Referral Reward | Their templates (`visit_skipped`, `referral_reward`) say something else (staff skipped a visit, a named friend joined), so the in-app and email message goes alone until a template that fits is written |
-| A waitlisted lead's own referral link and the 10% for them | A lead has no referral code, only a customer does, and a Customer Referral needs a customer as referrer. The waitlist message links the running referral offer and promises only the friend's free first cut. Decision for the owner: give leads a code and credit it when the lead becomes a customer |
+Visit Scheduled, Visit Change Requested, Visit Day Changed, Invoice Overdue, Card Saved, Pre-pay Lapsed, Plan Started, Billing Day Changed, Service Paused, Plan Resumed, Member Offer and the referral kinds have no WhatsApp: there is no WhatsApp Notification for them, so their logs never get a phone. A message with a WhatsApp is switched on by enabling its WhatsApp Notification. Every Notification (email) and every WhatsApp Notification ships disabled, except the ones that were on before spec 061 (**Pre-pay Discount Lapsed** and the quote follow-ups, as listed above).
 
 ## 8. Related pages
 
 - [Choose which messages you get](choose-your-notifications.md)
 - [See your notifications](see-your-notifications.md)
 - [Invite customers to the portal](invite-customers-to-the-portal.md)
-- [WhatsApp templates](whatsapp-templates.md)
+- [WhatsApp messages](whatsapp-templates.md)
 
 ## 7. The Google review ask
 
@@ -144,17 +140,17 @@ One button, **Rate us on Google**, to the Company's `custom_google_review_url` (
 | Message | How the button gets in |
 | :--- | :--- |
 | Visit Done email | `{{ get_review_ask(doc.for_user, doc.document_type, doc.document_name) }}` in the Notification |
-| Visit Done WhatsApp | Template `visit_done_review` replaces `visit_done` when the ask is allowed |
+| Visit Done WhatsApp | The review ask and link are added to the message text when the ask is allowed |
 | Receipt email (frappe_paystack **Payment Received - Thank You**) | Not edited from this repo. A later paystack change adds `{{ get_review_ask(doc.party, "Payment Entry", doc.name, doc.name) }}` below its button. The Jinja method already exists and returns nothing when the ask is not allowed |
 
 ## 8. Pause and cancel (spec 061 Phase 6)
 
-All of these are Notifications on the Notification Log, shipped off, with a WhatsApp template in `portal/config/whatsapp_templates.json`.
+All of these are Notifications on the Notification Log, shipped off, with a WhatsApp Notification of the same name.
 
 | Message | Trigger | Channels | PDF | Security tier |
 | :--- | :--- | :--- | :--- | :--- |
 | Plan Paused | The customer confirms a pause | In-app, email, WhatsApp `service_paused` | No | Standard |
-| Plan Resumed | The customer cancels a pause that has not started, or restarts a running pause early | In-app, email, WhatsApp `plan_resumed` | No | Standard |
+| Plan Resumed | The customer cancels a pause that has not started, or restarts a running pause early | In-app, email | No | Standard |
 | Plan Resume Reminder | Daily job, `pause_reminder_days` before the restart | In-app, email, WhatsApp `plan_resume_reminder` | No | None |
 | Plan Changed | The customer confirms a change (the daily job that applies it sends nothing) | In-app, email, WhatsApp `plan_changed` | No | Standard |
 | Plan Cancelled | The customer cancels | In-app, email (sent whatever the switches say), WhatsApp `service_cancelled` | No | Sensitive |

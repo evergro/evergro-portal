@@ -24,7 +24,6 @@ from portal.services.visit_budget import VISITS_FIELD
 
 # Plain text: the daily job finds the visits it skipped by this start
 REASON_PREFIX = "Your plan changes from"
-PLAN_LINK = "/portal/account/plan"
 
 
 class ChangeNotAllowed(frappe.ValidationError):
@@ -187,7 +186,7 @@ def send_scheduled(subscription, preview: dict) -> None:
 			plan_access.get_money_text(preview["perMonthAfter"]),
 			preview["visitsPerMonth"],
 		),
-		PLAN_LINK,
+		plan_access.get_plan_link(subscription),
 		("Subscription", subscription.name),
 		is_once=False,
 	)

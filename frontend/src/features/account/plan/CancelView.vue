@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import ThumbPage from "@/components/ThumbPage.vue";
 import { computed, ref } from "vue";
-import { useRoute } from "vue-router";
 import AppButton from "@/components/AppButton.vue";
 import AppCard from "@/components/AppCard.vue";
 import AsyncState from "@/components/AsyncState.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
-import { getPlanQuery, useCancelInfo, useCancelPlan } from "@/data/usePlan";
+import { useCancelInfo, useCancelPlan } from "@/data/usePlan";
 
-const plan = getPlanQuery(useRoute());
+const { plan, propertyId } = defineProps<{ plan: string; propertyId: string }>();
 const info = useCancelInfo(plan);
 const cancel = useCancelPlan();
 const reason = ref("");
@@ -29,13 +28,13 @@ async function confirm() {
       <AppCard v-if="isDone" data-testid="cancel-done">
         <p class="text-xl font-extrabold text-primary">Your plan is cancelled</p>
         <p class="mt-2 text-sm leading-6 text-stone-600">We keep visiting until {{ info.data?.lastVisitsOnText }}. You pay nothing more after your last bill. We have sent you a message.</p>
-        <router-link to="/portal/account/plan" class="mt-5 block"><AppButton>Back to my plan</AppButton></router-link>
+        <router-link :to="`/portal/account/properties/${propertyId}`" class="mt-5 block"><AppButton>Back to my property</AppButton></router-link>
       </AppCard>
       <div v-else-if="info.data" class="space-y-4">
         <AppCard v-if="info.data.canPause" data-testid="cancel-pause-first">
           <p class="text-lg font-extrabold text-primary">Need a break instead?</p>
           <p class="mt-1 text-sm text-stone-600">You can pause for a few months and keep your plan.</p>
-          <router-link :to="{ path: '/portal/account/plan/pause', query: { plan } }" class="mt-4 block"><AppButton variant="secondary">Pause instead</AppButton></router-link>
+          <router-link :to="{ path: `/portal/account/properties/${propertyId}/pause`, query: { plan } }" class="mt-4 block"><AppButton variant="secondary">Pause instead</AppButton></router-link>
         </AppCard>
         <AppCard>
           <p class="text-lg font-extrabold text-primary">Cancel {{ info.data.property }}</p>

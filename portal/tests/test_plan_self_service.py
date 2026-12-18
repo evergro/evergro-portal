@@ -293,6 +293,22 @@ class TestPlanApi(SelfServiceCase):
 		with self.assertRaises(frappe.DoesNotExistError):
 			plan_api.cancel_plan(self.name, "Moving house")
 
+	def test_the_property_shows_the_plan_with_its_state_and_a_link_back_to_it(self):
+		from portal.services import plan_access, properties
+
+		plans = properties.get_plans(self.address, self.customer)
+		self.assertTrue(plans)
+		self.assertTrue(all(plan["subscription"] == self.name and plan["pause"] is None for plan in plans))
+		plan_pause.pause(self.name, self.customer, 1)
+		(plan, *_rest) = properties.get_plans(self.address, self.customer)
+		self.assertEqual(
+			plan["pause"]["resumesOn"], str(plan_access.get_state(self.subscription())["pause"]["resumesOn"])
+		)
+		plan_cancel.cancel(self.name, self.customer, "Moving house")
+		self.assertTrue(properties.get_plans(self.address, self.customer)[0]["isEnding"])
+		link = plan_access.get_plan_link(self.subscription())
+		self.assertTrue(link.startswith("/portal/account/properties/"))
+
 	def test_a_guest_is_refused(self):
 		from portal.api import plan as plan_api
 

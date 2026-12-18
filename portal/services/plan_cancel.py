@@ -7,8 +7,6 @@ from frappe.utils import cint, getdate
 
 from portal.services import customer_notifications, message_blocks, plan_access, plan_pause, visit_changes
 
-PLAN_LINK = "/portal/account/plan"
-
 
 class CancelNotAllowed(frappe.ValidationError):
 	pass
@@ -96,7 +94,7 @@ def send_cancelled(subscription) -> None:
 		_(
 			"Your plan at {0} is cancelled. We keep visiting until {1}, and you pay nothing more after your last bill."
 		).format(plan_access.get_property_text(subscription), paid_until),
-		PLAN_LINK,
+		plan_access.get_plan_link(subscription),
 		("Subscription", subscription.name),
 		is_once=False,
 	)
