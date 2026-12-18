@@ -2,7 +2,7 @@
 
 One button to Evergro's Google review page, added to the receipt email and the visit-done message. It goes only to a
 customer who allows promotions on that channel, never after a failed or late payment, and once per customer for each
-`review_ask_days`. Every send of one event (the email and the WhatsApp of one visit) shares one ask, and the ask is
+`REVIEW_ASK_DAYS`. Every send of one event (the email and the WhatsApp of one visit) shares one ask, and the ask is
 written down as an Info Comment on the Customer, so the setting has one owner and no new doctype."""
 
 import frappe
@@ -15,10 +15,12 @@ from portal.services.visits import get_review_url
 
 SETTINGS = "Evergro Portal Settings"
 MARKER = "Review ask: "
+# One ask in this many days for each customer (spec 061, 2026-12-18)
+REVIEW_ASK_DAYS = 90
 
 
 def get_ask_days() -> int:
-	return cint(frappe.db.get_single_value(SETTINGS, "review_ask_days"))
+	return REVIEW_ASK_DAYS
 
 
 def get_customer_of(user_or_customer: str) -> str | None:

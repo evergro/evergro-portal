@@ -75,3 +75,4 @@ portal.patches.remove_also_notify #2026-12-18 simplify spec 061
 portal.patches.remove_visit_credit #2026-12-18 simplify spec 061
 portal.patches.remove_winter_closure #2026-12-18 simplify spec 061
 portal.patches.remove_whatsapp_switch #2026-12-18 simplify spec 061
+portal.patches.prune_portal_settings #2026-12-18 simplify spec 061

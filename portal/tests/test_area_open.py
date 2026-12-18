@@ -41,7 +41,6 @@ class AreaOpenCase(FrappeTestCase):
 		offer_property.make_waitlist_status()
 		frappe.db.delete("Route Zone")
 		frappe.db.delete("CRM Lead", {"email": ["like", "wait-%@example.com"]})
-		frappe.db.set_single_value(SETTINGS, "resume_link_days", 30)
 		self.lead = make_waiting("Wait Inside", "8201", INSIDE)
 		frappe.db.set_value("CRM Lead", self.lead, "mobile_no", "0821234500")
 		self.outside = make_waiting("Wait Outside", "8202", OUTSIDE)
@@ -75,7 +74,7 @@ class TestResumeLink(AreaOpenCase):
 				resume_link.get_prefill(bad)
 			self.assertIn("expired or was already used", str(caught.exception))
 
-	def test_an_old_link_expires_by_the_setting(self):
+	def test_an_old_link_expires_after_thirty_days(self):
 		token = resume_link.make_token(self.lead)
 		old = add_days(now_datetime(), -31)
 		frappe.db.set_value(
@@ -83,7 +82,12 @@ class TestResumeLink(AreaOpenCase):
 		)
 		with self.assertRaises(resume_link.InvalidResumeLink):
 			resume_link.get_prefill(token)
-		frappe.db.set_single_value(SETTINGS, "resume_link_days", 60)
+		frappe.db.set_value(
+			"Comment",
+			{"reference_name": self.lead, "subject": resume_link.SUBJECT},
+			"creation",
+			add_days(now_datetime(), -(resume_link.RESUME_LINK_DAYS - 1)),
+		)
 		self.assertEqual(resume_link.get_prefill(token)["name"], "Wait Inside")
 
 	def test_it_stops_working_once_the_person_has_signed_up(self):

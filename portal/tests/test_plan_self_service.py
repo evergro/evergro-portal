@@ -17,10 +17,8 @@ class SelfServiceCase(FrappeTestCase):
 		frappe.set_user("Administrator")
 		for field, value in (
 			("service_visit_weeks_ahead", 6),
-			("pause_minimum_months", 1),
 			("pause_maximum_months", 3),
 			("pause_maximum_per_year", 1),
-			("pause_maximum_share_percent", 100),
 			("pause_fee_per_month", 100),
 			("pause_reminder_days", 7),
 		):
@@ -83,11 +81,6 @@ class TestPause(SelfServiceCase):
 		with self.assertRaises(plan_pause.PauseNotAllowed) as caught:
 			plan_pause.pause(self.name, self.customer, 1)
 		self.assertIn("12 months", str(caught.exception))
-
-	def test_the_monthly_cap_is_refused(self):
-		frappe.db.set_single_value(SETTINGS, "pause_maximum_share_percent", 0)
-		with self.assertRaises(plan_pause.PauseNotAllowed):
-			plan_pause.pause(self.name, self.customer, 1)
 
 	def test_another_customers_plan_is_not_found(self):
 		other = make_customer_with_login("selfservice-other@example.com", "Self Service Other")

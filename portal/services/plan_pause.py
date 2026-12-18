@@ -17,6 +17,7 @@ REASON = _("Plan paused at your request.")
 HISTORY_SUBJECT = "Plan paused"
 CANCELLED_SUBJECT = "Pause cancelled"
 PLAN_LINK = "/portal/account/plan"
+MINIMUM_MONTHS = 1
 
 
 class PauseNotAllowed(frappe.ValidationError):
@@ -63,24 +64,6 @@ def get_month_starts(start, end) -> list:
 	return months
 
 
-def get_paused_share_after(start, end) -> float:
-	"""The highest share of running plans that would be paused in any month of the window, this pause included."""
-	running = frappe.db.count("Subscription", {"status": ["in", properties.RUNNING_STATUSES]}) or 1
-	worst = 0
-	for month in get_month_starts(start, end):
-		month_end = add_months(month, 1)
-		paused = frappe.db.count(
-			"Subscription",
-			{
-				"status": ["in", properties.RUNNING_STATUSES],
-				"custom_paused_from": ["<", month_end],
-				"custom_paused_until": [">", month],
-			},
-		)
-		worst = max(worst, (paused + 1) * 100 / running)
-	return worst
-
-
 def get_window(subscription, months: int) -> tuple:
 	start = plan_access.get_next_period_start(subscription)
 	return start, add_months(start, months)
@@ -88,35 +71,26 @@ def get_window(subscription, months: int) -> tuple:
 
 def get_problem(subscription, months: int) -> str | None:
 	"""Why this pause is not allowed, in words for the customer, or None."""
-	least, most = (
-		cint(plan_access.get_setting("pause_minimum_months")),
-		cint(plan_access.get_setting("pause_maximum_months")),
-	)
-	if not least <= months <= most:
-		return _("You can pause for {0} to {1} months.").format(least, most)
+	most = cint(plan_access.get_setting("pause_maximum_months"))
+	if not MINIMUM_MONTHS <= months <= most:
+		return _("You can pause for {0} to {1} months.").format(MINIMUM_MONTHS, most)
 	if has_pause_ahead(subscription):
 		return _("This plan is already paused.")
 	if subscription.cancel_at_period_end:
 		return _("This plan is ending, so it cannot be paused.")
 	if get_pauses_in_last_year(subscription) >= cint(plan_access.get_setting("pause_maximum_per_year")):
 		return _("You have already paused this plan in the last 12 months.")
-	start, end = get_window(subscription, months)
-	if get_paused_share_after(start, end) > flt(plan_access.get_setting("pause_maximum_share_percent")):
-		return _("We have no room for another pause in those months. Please try other months or call us.")
 	return None
 
 
 def get_options(subscription_name: str, customer: str) -> dict:
 	"""What the pause screen shows: the months to pick and, for each, the dates and the fee."""
 	subscription = plan_access.get_owned_subscription(subscription_name, customer)
-	least, most = (
-		cint(plan_access.get_setting("pause_minimum_months")),
-		cint(plan_access.get_setting("pause_maximum_months")),
-	)
+	most = cint(plan_access.get_setting("pause_maximum_months"))
 	return {
 		"subscription": subscription.name,
 		"property": plan_access.get_property_text(subscription),
-		"choices": [get_choice(subscription, months) for months in range(max(least, 1), most + 1)],
+		"choices": [get_choice(subscription, months) for months in range(MINIMUM_MONTHS, most + 1)],
 	}
 
 

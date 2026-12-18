@@ -43,7 +43,6 @@ class ReviewAskCase(FrappeTestCase):
 		self.company = frappe.defaults.get_global_default("company")
 		self.old_url = frappe.db.get_value("Company", self.company, "custom_google_review_url")
 		frappe.db.set_value("Company", self.company, "custom_google_review_url", URL)
-		frappe.db.set_single_value(SETTINGS, "review_ask_days", 90)
 
 	def tearDown(self):
 		frappe.db.set_value("Company", self.company, "custom_google_review_url", self.old_url)
@@ -88,10 +87,6 @@ class TestReviewAskRules(ReviewAskCase):
 		self.assertIsNone(self.ask("V1", "Email"))
 		# The other channel is judged by its own switch, and a refusal records no ask
 		self.assertEqual(self.ask("V1", "WhatsApp"), URL)
-
-	def test_zero_days_switches_the_ask_off(self):
-		frappe.db.set_single_value(SETTINGS, "review_ask_days", 0)
-		self.assertIsNone(self.ask("V1"))
 
 	def test_the_email_part_is_one_button(self):
 		html = review_ask.get_review_ask(self.customer, "Service Visit", "V1")

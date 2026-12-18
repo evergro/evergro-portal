@@ -15,7 +15,6 @@ SETTINGS = "Evergro Portal Settings"
 def seed_plan() -> str:
 	frappe.set_user("Administrator")
 	frappe.db.set_single_value(SETTINGS, "service_visit_weeks_ahead", 6)
-	frappe.db.set_single_value(SETTINGS, "pause_maximum_share_percent", 100)
 	_customer, _address, name = make_running_plan(EMAIL, "9 Plan Demo Road")
 	# Pauses and a waiting change from an earlier run are gone with the old Subscription
 	prepare_demo_login(EMAIL, "E2E_PLAN_PASSWORD")

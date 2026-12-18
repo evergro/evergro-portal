@@ -17,6 +17,7 @@ from portal.services import lead_customer
 
 LEAD = "CRM Lead"
 SETTINGS = "Evergro Portal Settings"
+RESUME_LINK_DAYS = 30
 SUBJECT = "Offer resume link"
 # One answer for every reason, so the page never tells whether a link ever existed
 EXPIRED = (
@@ -68,8 +69,7 @@ def get_lead(token) -> str:
 
 
 def is_expired(created) -> bool:
-	days = cint(frappe.db.get_single_value(SETTINGS, "resume_link_days"))
-	return now_datetime() > add_days(created, days)
+	return now_datetime() > add_days(created, RESUME_LINK_DAYS)
 
 
 def is_signed_up(lead: str) -> bool:

@@ -35,11 +35,10 @@ def get_info(subscription_name: str, customer: str) -> dict:
 	subscription = plan_access.get_owned_subscription(subscription_name, customer)
 	if subscription.cancel_at_period_end:
 		return {**get_dates(subscription), "isEnding": True, "canPause": False, "reasons": []}
-	least = max(cint(plan_access.get_setting("pause_minimum_months")), 1)
 	return {
 		**get_dates(subscription),
 		"isEnding": False,
-		"canPause": plan_pause.get_problem(subscription, least) is None,
+		"canPause": plan_pause.get_problem(subscription, plan_pause.MINIMUM_MONTHS) is None,
 		"reasons": get_reasons(),
 	}
 

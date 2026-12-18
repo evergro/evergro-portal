@@ -63,14 +63,11 @@
   "waitlist_section",
   "waitlist_demand_threshold",
   "waitlist_demand_radius_km",
-  "resume_link_days",
   "pause_section",
-  "pause_minimum_months",
   "pause_maximum_months",
   "pause_maximum_per_year",
   "column_break_pause",
   "pause_reminder_days",
-  "pause_maximum_share_percent",
   "pause_fee_per_month",
   "cancellation_reasons",
   "messages_tab",
@@ -80,7 +77,6 @@
   "column_break_contact",
   "portal_url",
   "review_section",
-  "review_ask_days",
   "website_tab",
   "website_section",
   "information_officer_name",
@@ -469,24 +465,9 @@
    "non_negative": 1
   },
   {
-   "fieldname": "resume_link_days",
-   "fieldtype": "Int",
-   "label": "Area-open link valid for (days)",
-   "default": "30",
-   "non_negative": 1,
-   "description": "How long the link in the Area Opened message works. After that, or once the person has signed up, it says the link has expired."
-  },
-  {
    "fieldname": "pause_section",
    "fieldtype": "Section Break",
    "label": "Pause and credit"
-  },
-  {
-   "fieldname": "pause_minimum_months",
-   "fieldtype": "Int",
-   "label": "Shortest pause (months)",
-   "default": "1",
-   "non_negative": 1
   },
   {
    "fieldname": "pause_maximum_months",
@@ -511,13 +492,6 @@
    "fieldtype": "Int",
    "label": "Resume reminder (days before)",
    "default": "7",
-   "non_negative": 1
-  },
-  {
-   "fieldname": "pause_maximum_share_percent",
-   "fieldtype": "Percent",
-   "label": "Most customers paused in one month (%)",
-   "default": "25",
    "non_negative": 1
   },
   {
@@ -555,7 +529,7 @@
    "fieldtype": "Data",
    "label": "Support phone",
    "options": "Phone",
-   "description": "Printed in customer messages, for example the security line."
+   "description": "Printed in customer messages, for example the security line. Left empty, it is read from the site address and the default Company."
   },
   {
    "fieldname": "column_break_contact",
@@ -566,20 +540,12 @@
    "fieldtype": "Data",
    "label": "Portal URL for messages",
    "options": "URL",
-   "description": "The address customers are sent to, for example https://landscapers.evergro.co.za/portal."
+   "description": "The address customers are sent to, for example https://landscapers.evergro.co.za/portal. Left empty, it is read from the site address and the default Company."
   },
   {
    "fieldname": "review_section",
    "fieldtype": "Section Break",
    "label": "Google review ask"
-  },
-  {
-   "fieldname": "review_ask_days",
-   "fieldtype": "Int",
-   "label": "Days between review asks",
-   "default": "90",
-   "non_negative": 1,
-   "description": "A customer is asked for a Google review at most once in this many days, and only when the Google review link is set on the Company. 0 switches the ask off."
   },
   {
    "fieldname": "website_tab",
