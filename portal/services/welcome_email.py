@@ -10,7 +10,7 @@ import frappe
 from frappe import _
 from frappe.utils import formatdate
 
-from portal.services import billing_day, message_blocks, referrals, rollout, whatsapp
+from portal.services import billing_day, message_blocks, message_whatsapp, referrals, rollout
 from portal.services.customer_notifications import get_customer_users
 
 TEMPLATE = "Welcome"
@@ -99,15 +99,14 @@ def send_welcome_to_customer(customer: str) -> bool:
 		return False
 	user = frappe.get_doc("User", users[0])
 	send_welcome(user, customer)
-	whatsapp.send_template(
-		customer,
-		"welcome",
-		{
-			"first_name": (user.first_name or "").split(" ")[0] or _("there"),
-			"date": get_first_visit_date(customer),
-			"billing_day": get_billing_day_text(customer),
-			"link": message_blocks.get_portal_link(),
-		},
+	message_whatsapp.send_to_user(
+		"Welcome",
+		user.name,
+		_("Your first visit is on {0}. Your plan is billed on the {1}.").format(
+			get_first_visit_date(customer), get_billing_day_text(customer)
+		),
+		message_blocks.get_portal_link(),
+		("Customer", customer),
 	)
 	return True
 

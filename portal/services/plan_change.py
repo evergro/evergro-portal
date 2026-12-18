@@ -190,13 +190,6 @@ def send_scheduled(subscription, preview: dict) -> None:
 		PLAN_LINK,
 		("Subscription", subscription.name),
 		is_once=False,
-		whatsapp_values={
-			"plan": _("{0} visits a month, {1} a month").format(
-				preview["visitsPerMonth"], plan_access.get_money_text(preview["perMonthAfter"])
-			),
-			"from_date": preview["effectiveOnText"],
-			"link": message_blocks.get_portal_link(PLAN_LINK),
-		},
 	)
 
 

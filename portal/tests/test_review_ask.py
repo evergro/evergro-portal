@@ -39,6 +39,7 @@ class ReviewAskCase(FrappeTestCase):
 		self.customer = make_customer_with_login(self.email, "Review Customer")
 		notifications.save_settings(self.customer, "email", {"promotions": True})
 		notifications.save_settings(self.customer, "whatsapp", {"promotions": True})
+		frappe.db.set_value("Customer", self.customer, "mobile_no", "0821234567")
 		self.company = frappe.defaults.get_global_default("company")
 		self.old_url = frappe.db.get_value("Company", self.company, "custom_google_review_url")
 		frappe.db.set_value("Company", self.company, "custom_google_review_url", URL)
@@ -171,15 +172,14 @@ class TestVisitDoneMessages(ReviewAskCase):
 		self.assertIn(URL, first)
 		self.assertNotIn(URL, second)
 
-	def test_the_whatsapp_uses_the_review_template_for_the_first_visit_only(self):
+	def test_the_whatsapp_text_has_the_review_ask_for_the_first_visit_only(self):
 		first = self.finish_visit()
 		second = self.finish_visit()
 		texts = frappe.get_all(
-			"Comment",
-			filters={"subject": "WhatsApp dry run", "reference_name": ["in", [first.name, second.name]]},
-			fields=["reference_name", "content"],
-			order_by="creation asc",
+			"Notification Log",
+			filters={"document_name": ["in", [first.name, second.name]], "custom_whatsapp_to": ["is", "set"]},
+			fields=["document_name", "custom_whatsapp_text"],
 		)
-		by_visit = {row.reference_name: row.content for row in texts}
-		self.assertIn("template visit_done_review", by_visit[first.name])
-		self.assertIn("template visit_done ", by_visit[second.name])
+		by_visit = {row.document_name: row.custom_whatsapp_text for row in texts}
+		self.assertIn(URL, by_visit[first.name])
+		self.assertNotIn(URL, by_visit[second.name])

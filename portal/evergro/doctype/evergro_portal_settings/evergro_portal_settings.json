@@ -75,10 +75,6 @@
   "cancellation_reasons",
   "messages_tab",
   "whatsapp_section",
-  "whatsapp_enabled",
-  "column_break_whatsapp",
-  "whatsapp_send_from",
-  "whatsapp_send_until",
   "contact_section",
   "support_phone",
   "column_break_contact",
@@ -548,30 +544,6 @@
    "fieldname": "whatsapp_section",
    "fieldtype": "Section Break",
    "label": "WhatsApp"
-  },
-  {
-   "fieldname": "whatsapp_enabled",
-   "fieldtype": "Check",
-   "label": "Send WhatsApp messages",
-   "default": "0",
-   "description": "Off means a message is only recorded as a dry run and nothing is sent."
-  },
-  {
-   "fieldname": "column_break_whatsapp",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "whatsapp_send_from",
-   "fieldtype": "Time",
-   "label": "WhatsApp sends from",
-   "default": "07:00:00",
-   "description": "South Africa time. Security messages ignore quiet hours."
-  },
-  {
-   "fieldname": "whatsapp_send_until",
-   "fieldtype": "Time",
-   "label": "WhatsApp sends until",
-   "default": "19:00:00"
   },
   {
    "fieldname": "contact_section",

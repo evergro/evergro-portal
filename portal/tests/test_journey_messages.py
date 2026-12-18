@@ -22,10 +22,11 @@ def get_welcomes(customer: str) -> list[str]:
 
 
 def get_whatsapp_comments(doctype: str, name: str) -> list[str]:
+	"""The texts of the Notification Logs that carry a WhatsApp for the record."""
 	return frappe.get_all(
-		"Comment",
-		filters={"reference_doctype": doctype, "reference_name": name, "subject": "WhatsApp dry run"},
-		pluck="content",
+		"Notification Log",
+		filters={"document_type": doctype, "document_name": name, "custom_whatsapp_to": ["is", "set"]},
+		pluck="custom_whatsapp_text",
 	)
 
 
@@ -99,7 +100,7 @@ class TestEnquiryReceived(WaitlistCase):
 		switch("Enquiry Received", 0)
 		super().tearDown()
 
-	def test_the_contact_form_gets_one_thank_you_by_email_and_whatsapp(self):
+	def test_the_contact_form_gets_one_thank_you_by_email(self):
 		details = {
 			"name": "Thandi Enquiry",
 			"phone": "0821234567",
@@ -111,15 +112,13 @@ class TestEnquiryReceived(WaitlistCase):
 		lead = frappe.db.get_value("CRM Lead", {"email": details["email"]})
 		(content,) = get_emails(lead, "We have your request")
 		self.assertIn("Thandi", content)
-		self.assertEqual(len(get_whatsapp_comments("CRM Lead", lead)), 1)
 		frappe.delete_doc("CRM Lead", lead, ignore_permissions=True, force=True)
 
-	def test_a_lead_without_an_email_still_gets_the_whatsapp_and_no_error(self):
+	def test_a_lead_without_an_email_gets_no_error(self):
 		lead = frappe.get_doc(
 			{"doctype": "CRM Lead", "first_name": "No", "last_name": "Email", "mobile_no": "0821234568"}
 		).insert(ignore_permissions=True)
 		lead_messages.send_enquiry_received(lead.name)
-		self.assertEqual(len(get_whatsapp_comments("CRM Lead", lead.name)), 1)
 		frappe.delete_doc("CRM Lead", lead.name, ignore_permissions=True, force=True)
 
 

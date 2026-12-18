@@ -100,5 +100,4 @@ def send_cancelled(subscription) -> None:
 		PLAN_LINK,
 		("Subscription", subscription.name),
 		is_once=False,
-		whatsapp_values={"last_date": paid_until, "link": message_blocks.get_portal_link(PLAN_LINK)},
 	)

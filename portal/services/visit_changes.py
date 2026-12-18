@@ -239,7 +239,6 @@ def notify_moved_by_staff(new_visit, old_date: str, reason: str) -> None:
 		_("Your visit on {0} is now on {1}. Reason: {2}.").format(old_date, new_date, _(reason)),
 		f"/portal/schedule/{new_visit.name}",
 		(VISIT, new_visit.name),
-		whatsapp_values={"old_date": old_date, "new_date": new_date, "reason": _(reason)},
 	)
 
 
@@ -287,8 +286,6 @@ def notify_reschedule_answered(visit) -> None:
 		f"/portal/schedule/{shown}",
 		(VISIT, shown),
 		is_once=False,
-		whatsapp_values={"old_date": date_text, "new_date": new_date} if is_accepted else None,
-		has_whatsapp=is_accepted,
 	)
 
 

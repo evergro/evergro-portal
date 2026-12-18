@@ -214,5 +214,45 @@
   "enabled": 1,
   "docstatus": 0,
   "modified": "2026-12-18 10:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Welcome",
+  "type_name": "Welcome",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-18 12:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "New Login",
+  "type_name": "New Login",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-18 12:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Password Changed",
+  "type_name": "Password Changed",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-18 12:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Waitlist Joined",
+  "type_name": "Waitlist Joined",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-18 12:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Area Opened",
+  "type_name": "Area Opened",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-18 12:00:00.000000"
  }
 ]

@@ -28,9 +28,9 @@ def get_told(lead: str) -> list[str]:
 
 def get_dry_runs(lead: str) -> list[str]:
 	return frappe.get_all(
-		"Comment",
-		filters={"reference_doctype": "CRM Lead", "reference_name": lead, "subject": "WhatsApp dry run"},
-		pluck="content",
+		"Notification Log",
+		filters={"document_type": "CRM Lead", "document_name": lead, "type": "Area Opened"},
+		pluck="custom_whatsapp_text",
 	)
 
 

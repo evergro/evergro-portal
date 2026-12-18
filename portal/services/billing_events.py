@@ -39,7 +39,6 @@ def send_quote_sent(quotation, method=None) -> None:
 		message.format(quotation.name),
 		f"/portal/quotes/{quotation.name}",
 		("Quotation", quotation.name),
-		whatsapp_values={"quote": quotation.name},
 	)
 
 
@@ -109,7 +108,6 @@ def send_payment_failed(log, method=None) -> None:
 		get_payment_failed_text(invoice.name, log.amount or invoice.grand_total),
 		get_checkout_link(invoice.name),
 		("Paystack Payment Log", log.name),
-		whatsapp_values={"invoice": invoice.name, "amount": get_amount(log.amount or invoice.grand_total)},
 	)
 
 
@@ -207,7 +205,6 @@ def send_cards_expiring() -> None:
 				),
 				CARD_LINK,
 				(CARD, card.name),
-				whatsapp_values={"card_last4": card.last4, "month": month.strftime("%B")},
 			)
 
 

@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, flt, getdate, to_timedelta
 
-from portal.services import amendments, member_offers, offers, referrals, review_ask
+from portal.services import amendments, member_offers, offers, referrals
 from portal.services.customer_notifications import get_customer_users, notify
 from portal.services.properties import get_property_text
 from portal.services.serializers import RANGE_DASH, format_time, get_team_text, get_visit_date_text
@@ -59,10 +59,6 @@ def send_visit_reminder(visit) -> None:
 		body,
 		f"/portal/schedule/{visit.name}",
 		(VISIT, visit.name),
-		whatsapp_values={
-			"date": get_visit_date_text(getdate(visit.scheduled_date)),
-			"time_window": get_day_part(visit.window_start),
-		},
 	)
 
 
@@ -92,16 +88,7 @@ def send_visit_done(visit, method=None) -> None:
 		body,
 		f"/portal/schedule/{visit.name}",
 		(VISIT, visit.name),
-		whatsapp_values=get_review_values(visit),
 	)
-
-
-def get_review_values(visit) -> dict:
-	"""The Google review link for the WhatsApp of a finished visit, when this customer may be asked (brief item 13)."""
-	if not get_customer_users(visit.customer):
-		return {}
-	link = review_ask.get_review_link(visit.customer, "WhatsApp", (VISIT, visit.name))
-	return {"review_link": link} if link else {}
 
 
 def get_checkout_link(invoice: str) -> str:
@@ -133,7 +120,6 @@ def send_invoice_issued(invoice, method=None) -> None:
 		get_invoice_issued_text(invoice.name, invoice.grand_total, invoice.due_date),
 		get_checkout_link(invoice.name),
 		("Sales Invoice", invoice.name),
-		whatsapp_values={"invoice": invoice.name, "amount": get_amount(invoice.grand_total)},
 	)
 
 
@@ -153,7 +139,6 @@ def send_payment_received(payment, method=None) -> None:
 		_("Thank you. We received {0} against {1}.").format(get_money(payment.paid_amount), invoice),
 		"/portal/account/payments/transactions",
 		("Payment Entry", payment.name),
-		whatsapp_values={"invoice": invoice, "amount": get_amount(payment.paid_amount)},
 	)
 
 
@@ -369,7 +354,6 @@ def send_plan_changed(subscription, method=None) -> None:
 		f"/portal/account/properties/{address}" if address else "/portal/account/properties",
 		("Subscription", subscription.name),
 		is_once=False,
-		whatsapp_values={"plan": _("{0} a month").format(price), "from_date": _("your next invoice")},
 	)
 
 

@@ -201,7 +201,9 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Plan Cancelled",
 	"Plan Resumed",
 ]
-notification_skip_email_types = CUSTOMER_NOTIFICATION_TYPES
+# Messages that only carry a WhatsApp: a log of these types is never shown in the bell or emailed
+WHATSAPP_ONLY_TYPES = ["Welcome", "New Login", "Password Changed", "Waitlist Joined", "Area Opened"]
+notification_skip_email_types = CUSTOMER_NOTIFICATION_TYPES + WHATSAPP_ONLY_TYPES
 
 fixtures = [
 	{
@@ -233,6 +235,10 @@ fixtures = [
 					"Customer-custom_referral_code",
 					# Spec 061: who a Notification on a Notification Log emails
 					"Notification Log-custom_email_to",
+					"Notification Log-custom_whatsapp_to",
+					"Notification Log-custom_whatsapp_first_name",
+					"Notification Log-custom_whatsapp_text",
+					"Notification Log-custom_whatsapp_link",
 					"Address-custom_latitude",
 					"Address-custom_longitude",
 					"Address-custom_lawn_area",
@@ -314,7 +320,10 @@ fixtures = [
 		],
 	},
 	# The kinds of the portal's own notifications: the bell's list and the push read them (spec 044)
-	{"doctype": "Notification Type", "filters": [["name", "in", CUSTOMER_NOTIFICATION_TYPES]]},
+	{
+		"doctype": "Notification Type",
+		"filters": [["name", "in", CUSTOMER_NOTIFICATION_TYPES + WHATSAPP_ONLY_TYPES]],
+	},
 	# Customer emails on days 3, 7 and 14 of an Open quote (spec 020)
 	# And the email when an unpaid Pre-pay order lost its discount (spec 050). One entry: a doctype has one fixture file
 	{
@@ -429,8 +438,6 @@ scheduler_events = {
 	# The visit tomorrow, the evening before, in the site's time zone (spec 044 Decision 15)
 	"cron": {
 		"0 17 * * *": ["portal.services.notification_events.send_visit_reminders"],
-		# WhatsApp messages held back by quiet hours go out when the window opens (spec 061 Decision 39)
-		"*/15 * * * *": ["portal.services.whatsapp.send_queued_messages"],
 	},
 }
 # scheduler_events = {
@@ -554,6 +561,8 @@ after_migrate = [
 	"portal.install.check_shared_doctypes",
 	"portal.services.quote_follow_up.restore_switches",
 	"portal.services.message_email.restore_message_switches",
+	# The WhatsApp templates and Notifications, off, added only when missing (spec 061)
+	"portal.services.message_whatsapp.make_records",
 	# The staff setup guide ticks from the data a migrate may have changed (spec 031)
 	"portal.services.setup_guide.refresh",
 	# The Raven channel for skip and reschedule requests, made as Administrator when Raven is installed (spec 042)
@@ -584,7 +593,12 @@ doc_events = {
 # A new customer's notification switches are saved at once, so the screen shows what is stored (spec 041)
 doc_events["Customer"]["after_insert"] = "portal.services.notifications.save_defaults_for_new_customer"
 # The email of a Notification on a Notification Log goes to the right login and shows on the Customer (spec 061)
-doc_events["Notification Log"] = {"before_insert": "portal.services.message_email.set_email_recipient"}
+doc_events["Notification Log"] = {
+	"before_insert": [
+		"portal.services.message_email.set_email_recipient",
+		"portal.services.message_whatsapp.set_whatsapp_fields",
+	]
+}
 doc_events["Communication"] = {
 	"before_insert": "portal.services.message_email.point_communication_at_customer"
 }

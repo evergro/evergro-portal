@@ -10,7 +10,7 @@ from frappe import _
 from frappe.utils import get_url
 from frappe_paystack.utils.recorded_email import send_recorded_email
 
-from portal.services import lead_messages, offers, resume_link, waitlist, whatsapp
+from portal.services import lead_messages, message_whatsapp, offers, resume_link, waitlist
 
 LEAD = "CRM Lead"
 TEMPLATE = "Area Opened"
@@ -53,7 +53,10 @@ def get_preview(zone: str) -> list[dict]:
 				"suburb": (address.address_line2 if address else "") or "",
 				"channels": [
 					channel
-					for channel, value in (("Email", doc.email), ("WhatsApp", whatsapp.get_lead_phone(lead)))
+					for channel, value in (
+						("Email", doc.email),
+						("WhatsApp", message_whatsapp.get_lead_phone(lead)),
+					)
 					if value
 				],
 				"isDone": has_been_told(lead, zone),
@@ -96,7 +99,8 @@ def send_messages(lead: str) -> None:
 	}
 	if doc.email:
 		send_email(doc, values, page)
-	whatsapp.send_template(None, "area_opened", values, lead=lead)
+	text = _("Good news: we now visit {0}. Your price is ready.").format(values["suburb"])
+	message_whatsapp.send_to_lead("Area Opened", lead, values["first_name"], text, link)
 
 
 def send_email(doc, values: dict, page: str) -> None:

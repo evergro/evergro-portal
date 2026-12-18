@@ -13,7 +13,7 @@ This page lists every email, Notification, in-app message and WhatsApp template 
 | Security line | Email Templates **Security Line Sensitive** and **Security Line Standard** | One place to edit. A message adds it with `{{ get_security_line("sensitive") }}` or `{{ get_security_line("standard") }}` |
 | Button | `get_button(label, url)` | One button in every message, one green, so the colour is in one place |
 | Phone and portal address in the security line | **Evergro Portal Settings** > **Messages** > `support_phone`, `portal_url` | When `support_phone` is empty the line uses the default Company's phone |
-| WhatsApp | `portal/services/whatsapp.py`, templates in `portal/config/whatsapp_templates.json` | Built, switched off by `whatsapp_enabled`. See [WhatsApp templates](whatsapp-templates.md) |
+| WhatsApp | A **WhatsApp Notification** and a **WhatsApp Templates** record for each message, made by `portal/services/message_whatsapp.py` | Every WhatsApp Notification ships disabled. See [WhatsApp messages](whatsapp-templates.md) |
 
 ### How a Notification sends an email and records it
 

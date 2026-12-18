@@ -209,11 +209,7 @@ def get_state(subscription) -> dict | None:
 
 
 def send_paused(subscription) -> None:
-	months = round(
-		(getdate(subscription.custom_paused_until) - getdate(subscription.custom_paused_from)).days / 30
-	)
 	fee = flt(plan_access.get_setting("pause_fee_per_month"))
-	last_visit = plan_access.get_paid_until(subscription)
 	customer_notifications.notify(
 		subscription.party,
 		"Plan Paused",
@@ -229,11 +225,6 @@ def send_paused(subscription) -> None:
 		PLAN_LINK,
 		("Subscription", subscription.name),
 		is_once=False,
-		whatsapp_values={
-			"resume_date": get_date_text(subscription.custom_paused_until),
-			"last_date": get_date_text(last_visit),
-			"months": months,
-		},
 	)
 
 
@@ -320,7 +311,6 @@ def send_resumed(subscription, day, text: str) -> None:
 		PLAN_LINK,
 		("Subscription", subscription.name),
 		is_once=False,
-		whatsapp_values={"resume_date": date_text, "link": message_blocks.get_portal_link(PLAN_LINK)},
 	)
 
 
@@ -367,5 +357,4 @@ def send_resume_reminder(subscription) -> None:
 		PLAN_LINK,
 		("Subscription", subscription.name),
 		is_once=False,
-		whatsapp_values={"resume_date": resume, "link": message_blocks.get_portal_link(PLAN_LINK)},
 	)
