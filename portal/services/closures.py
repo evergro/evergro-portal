@@ -5,7 +5,7 @@ A visit day inside a closure is never generated. A visit that already sits in on
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, cint, getdate
+from frappe.utils import add_days, getdate
 
 SETTINGS = "Evergro Portal Settings"
 VISIT = "Service Visit"
@@ -48,16 +48,6 @@ def get_first_open_day(day):
 		if start <= day <= end:
 			day = add_days(end, 1)
 	return day
-
-
-def get_catch_up_minutes(day) -> int:
-	"""Extra minutes a stop gets in the first rounds after a closure, when the grass is long (spec 061 Decision 29). A
-	round is a week: the first `catch_up_round_count` weeks after the last closed day."""
-	minutes = cint(frappe.db.get_single_value(SETTINGS, "catch_up_extra_minutes_per_stop"))
-	rounds = cint(frappe.db.get_single_value(SETTINGS, "catch_up_round_count"))
-	day = getdate(day)
-	is_catch_up = any(end < day <= add_days(end, 7 * rounds) for _start, end in get_closures())
-	return minutes if is_catch_up else 0
 
 
 def skip_visits_in_closures() -> None:

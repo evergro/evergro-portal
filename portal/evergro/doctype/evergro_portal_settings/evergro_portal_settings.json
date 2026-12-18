@@ -78,9 +78,7 @@
   "closure_section",
   "service_closures",
   "closure_heads_up_days",
-  "catch_up_round_count",
   "column_break_closure",
-  "catch_up_extra_minutes_per_stop",
   "messages_tab",
   "whatsapp_section",
   "whatsapp_enabled",
@@ -583,22 +581,8 @@
    "non_negative": 1
   },
   {
-   "fieldname": "catch_up_round_count",
-   "fieldtype": "Int",
-   "label": "Catch-up rounds after the winter rest",
-   "default": "2",
-   "non_negative": 1
-  },
-  {
    "fieldname": "column_break_closure",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "catch_up_extra_minutes_per_stop",
-   "fieldtype": "Int",
-   "label": "Extra minutes per stop in a catch-up round",
-   "default": "0",
-   "non_negative": 1
   },
   {
    "fieldname": "messages_tab",

@@ -57,7 +57,6 @@ Visits continue to the end of the month already paid, and there is no refund. Th
 - [Choose your billing date](choose-your-payment-date.md)
 - [Messages catalogue](messages-catalogue.md)
 - A week outside the winter rest in which no visit was made at all (the generator failed, so there is no visit to credit) gets a ToDo for staff on the Subscription, from the daily job `missing_visits.check_for_missing_visits`. There is one ToDo for each plan and week, even after staff close it. Make the visit or credit the week by hand.
-- The first `catch_up_round_count` weeks (rounds) after a closure give each stop `catch_up_extra_minutes_per_stop` more minutes in its budgeted hours, because the grass is long. Both are in Evergro Portal Settings > Visits and schedule. The extra time is added when the visit is made, so staff see it on the visit's budgeted hours. With 0 minutes nothing changes.
 - Every new subscription invoice says how many visits its billing period holds and how many were delivered this year, in the description of its first line (every print format and the portal show it; the invoice's remarks do not print). A period inside the winter rest reads "No visits this billing period, because of our winter rest. Your monthly price stays the same." A paused month gets no count. The count comes from the same days the visit generator uses (`invoice_visits.add_visit_count`), so it is right even when the visits are not made yet.
 
 ## 5. Also tell someone about visits
