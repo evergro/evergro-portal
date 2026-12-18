@@ -3,7 +3,7 @@ from erpnext.accounts.doctype.subscription_plan.subscription_plan import get_pla
 from frappe import _
 from frappe.utils import flt, to_timedelta
 
-from portal.services import pricing
+from portal.services import closures, pricing
 from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP
 
 ITEM_RATE_FIELD = "custom_target_hourly_rate"
@@ -69,7 +69,9 @@ class VisitBudget:
 		plan_rows = self.get_plan_rows()
 		visit.visit_revenue = sum(self.get_revenue_per_visit(row) for row in plan_rows)
 		visit.target_rate = self.get_target_rate()
-		visit.budgeted_hours = flt(visit.visit_revenue / visit.target_rate, 2)
+		# The first rounds after the winter rest have longer grass, so each stop gets more time (spec 061 Decision 29)
+		extra_hours = closures.get_catch_up_minutes(visit.scheduled_date) / 60
+		visit.budgeted_hours = flt(visit.visit_revenue / visit.target_rate + extra_hours, 2)
 
 	def get_plan_rows(self) -> list:
 		visit = self.visit

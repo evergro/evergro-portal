@@ -2,7 +2,7 @@
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days
+from frappe.utils import add_days, getdate
 
 from portal.services import closures, rain_delay, visit_schedule
 from portal.tests.plan_utils import SERVICE_VISIT, get_visit_dates, make_running_plan, set_closure
@@ -94,3 +94,40 @@ class ClosureCase(FrappeTestCase):
 		self.assertFalse(is_same_week)
 		self.assertGreater(new_day, catch_up)
 		self.assertEqual(new_day.strftime("%A"), frappe.db.get_value("Route Zone", self.zone, "weekday"))
+
+
+class TestCatchUpTimeBudget(FrappeTestCase):
+	"""The first rounds after the winter rest get longer to do a stop (spec 061 Decision 29)."""
+
+	def make_budget_for(self, day) -> float:
+		subscription = frappe.get_doc("Subscription", self.subscription)
+		return visit_schedule.make_visit(subscription, day, []).budgeted_hours
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.customer, self.address, self.subscription = make_running_plan(
+			"catch-up-plan@example.com", "1 Catch Up Road"
+		)
+		frappe.db.set_single_value(
+			"Evergro Portal Settings", {"catch_up_extra_minutes_per_stop": 30, "catch_up_round_count": 2}
+		)
+		self.ended = add_days(getdate(), 20)
+		set_closure(add_days(self.ended, -20), self.ended)
+
+	def tearDown(self):
+		frappe.db.delete("Service Closure", {"parent": "Evergro Portal Settings"})
+
+	def test_a_visit_in_the_first_two_weeks_after_the_closure_gets_the_extra_minutes(self):
+		normal = self.make_budget_for(add_days(self.ended, 15))
+		self.assertEqual(self.make_budget_for(add_days(self.ended, 3)), normal + 0.5)
+		self.assertEqual(self.make_budget_for(add_days(self.ended, 14)), normal + 0.5)
+
+	def test_a_visit_inside_or_long_after_the_closure_gets_none(self):
+		normal = self.make_budget_for(add_days(self.ended, 15))
+		self.assertEqual(self.make_budget_for(add_days(self.ended, 21)), normal)
+
+	def test_zero_extra_minutes_changes_nothing(self):
+		frappe.db.set_single_value("Evergro Portal Settings", "catch_up_extra_minutes_per_stop", 0)
+		self.assertEqual(
+			self.make_budget_for(add_days(self.ended, 3)), self.make_budget_for(add_days(self.ended, 15))
+		)
