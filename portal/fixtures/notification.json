@@ -492,5 +492,27 @@
   "is_standard": 0,
   "modified": "2026-12-17 14:00:00.000000",
   "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "New Login",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "User",
+  "event": "Method",
+  "method": "portal_new_login",
+  "condition": "doc.enabled and doc.email",
+  "subject": "New login to your Evergro account",
+  "message_type": "HTML",
+  "message": "<p>Hi {{ doc.first_name or \"there\" }},</p>\n<p>Your Evergro account was just logged in to from a device we have not seen before.</p>\n<p>Device: {{ doc.portal_device }}<br>Time: {{ doc.portal_login_time }}</p>\n<p>If this was you, there is nothing to do.</p>\n{{ get_button(\"Reset my password\", get_portal_link(\"/login?forgot=1\")) }}\n{{ get_security_line(\"sensitive\") }}\n<p>The Evergro team</p>",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "email"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
  }
 ]

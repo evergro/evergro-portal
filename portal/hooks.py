@@ -347,6 +347,8 @@ fixtures = [
 					"Password Changed",
 				],
 			]
+					"New Login",
+					"Visit Done",
 		],
 	},
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
@@ -450,7 +452,11 @@ scheduler_events = {
 #
 # The setup guide's steps tick from the data, not from a click in the guide (spec 031 Decision 3)
 override_whitelisted_methods = {
-	"frappe.desk.desktop.update_onboarding_step": "portal.services.setup_guide.update_onboarding_step"
+	"frappe.desk.desktop.update_onboarding_step": "portal.services.setup_guide.update_onboarding_step",
+	# Password Changed email after every reset or change; Frappe has no hook for it (spec 061, lane 5b3)
+	"frappe.core.doctype.user.user.update_password": "portal.services.login_security.update_password",
+	# A login link takes a customer to the page they asked for
+	"frappe.www.login.login_via_key": "portal.services.login_link.login_via_key",
 }
 # override_whitelisted_methods = {
 # 	"frappe.desk.doctype.event.event.get_events": "portal.event.get_events"
@@ -458,6 +464,8 @@ override_whitelisted_methods = {
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
+# A customer's login from a new device sends the New Login email (spec 061, lane 5b3)
+on_login = ["portal.services.login_security.check_new_device"]
 # along with any modifications made in other Frappe apps
 # override_doctype_dashboards = {
 # 	"Task": "portal.task.get_dashboard_data"

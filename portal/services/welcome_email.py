@@ -4,6 +4,8 @@ It cannot be a Notification, because its body holds a one-time set-password link
 Communication. It goes through the same route as the Portal Invite. It is sent once, when a customer with a plan has
 both a saved card and a payment, whichever of the two comes last."""
 
+from urllib.parse import urlencode
+
 import frappe
 from frappe import _
 from frappe.utils import formatdate
@@ -39,11 +41,19 @@ def send_welcome(user, customer: str) -> None:
 		{
 			"first_visit": get_first_visit_text(customer),
 			"billing_day": get_billing_day_text(customer),
+			"login_url": get_login_url(user.email),
 			"referral_link": message_blocks.get_referral_link(customer),
 			"referral_percent": frappe.utils.cint(referrals.get_percent_per_friend()),
 			"security_line": message_blocks.get_security_line("standard"),
 		},
 	)
+
+
+def get_login_url(email: str) -> str:
+	"""The login page with the email filled in and the login link ready to send: a link in the welcome would expire
+	in 15 minutes, long before the customer reads it, so the page sends a fresh one when they press the button."""
+	query = urlencode({"link": 1, "email": email, "redirect-to": "/portal"})
+	return message_blocks.get_portal_link(f"/login?{query}")
 
 
 def get_billing_day_text(customer: str) -> str:
