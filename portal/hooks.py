@@ -252,10 +252,10 @@ fixtures = [
 					"Quotation-custom_subscription",
 					"Sales Order-custom_prepay_accepted_on",
 					"Quotation Item-custom_is_optional",
-					"Subscription Plan Detail-custom_first_invoice_discount_percent",
-					"Address-custom_property_section",
 					"Quotation Item-custom_choice_group",
 					"Quotation Item-custom_is_recommended",
+					"Subscription Plan Detail-custom_first_invoice_discount_percent",
+					"Address-custom_property_section",
 					"Address-custom_property_column",
 					"Address-custom_lawn_map_section",
 					"Address-custom_pin_section",
@@ -347,10 +347,10 @@ fixtures = [
 					"Quote Sent",
 					"Quote Accepted",
 					"Password Changed",
-				],
-			]
 					"New Login",
 					"Visit Done",
+				],
+			]
 		],
 	},
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
@@ -464,14 +464,14 @@ override_whitelisted_methods = {
 	# A login link takes a customer to the page they asked for
 	"frappe.www.login.login_via_key": "portal.services.login_link.login_via_key",
 }
+# A customer's login from a new device sends the New Login email (spec 061, lane 5b3)
+on_login = ["portal.services.login_security.check_new_device"]
 # override_whitelisted_methods = {
 # 	"frappe.desk.doctype.event.event.get_events": "portal.event.get_events"
 # }
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
-# A customer's login from a new device sends the New Login email (spec 061, lane 5b3)
-on_login = ["portal.services.login_security.check_new_device"]
 # along with any modifications made in other Frappe apps
 # override_doctype_dashboards = {
 # 	"Task": "portal.task.get_dashboard_data"
@@ -610,6 +610,8 @@ doc_events["Campaign"] = {
 # A submitted quote gets its guest link at once (spec 035)
 # Above the approval limit only a Founder may submit it (spec 035 Decision 7); a limit of 0 switches that off
 doc_events["Quotation"] = {
+	# Only the recommended plan counts in the total of a quote with plan options (spec 061)
+	"validate": "portal.services.quote_choices.set_total_of_counted",
 	"before_submit": "portal.services.quote_approval.check_approval",
 	# The quote's own row and push, after its key exists (spec 049)
 	"on_submit": [
@@ -624,14 +626,11 @@ doc_events["Sales Invoice"] = {
 		"portal.services.billing_day.apply_billing_day",
 		"portal.services.first_invoice_discount.apply_discounts",
 		# Premium's birthday month, combined with a first-invoice discount (spec 033 Decision 6)
-	# Only the recommended plan counts in the total of a quote with plan options (spec 061)
-	"validate": "portal.services.quote_choices.set_total_of_counted",
 		"portal.services.birthday_month.apply_birthday_discount",
 		# A yearly invoice: one month of the offer and the annual discount as one amount, last (spec 043)
 		"portal.services.first_invoice_discount.apply_year_discount",
 		# A visit we missed comes off the next subscription invoice, after every other discount (spec 061 Decision 30)
 		"portal.services.visit_credit.apply_to_invoice",
-		"portal.services.visit_credit.mark_used",
 	],
 	"after_insert": [
 		"portal.services.first_invoice_discount.clear_discounts",
