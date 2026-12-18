@@ -36,6 +36,12 @@ When a choice changes a total (adding an extra, choosing Pre-pay), the amount co
 
 **Accept** asks how much to pay (**Pay a deposit**, or **Pre-pay** when it applies; under Pre-pay one line says the discount falls away if unpaid after **Pre-pay days to pay**, hidden when 0), and the customer's name. **Your name** is already filled in (the quote's contact, or inside the portal the person logged in) and can be changed. The terms open under **Read the terms**. **Download PDF** under the summary gives the standard quote PDF.
 
+A quote made with **Make maintenance quote** shows the plans first: Essential, Standard and Premium pills and a Weekly or Biweekly switch, opened on the plan you recommended. The total and the lines change as the customer picks; accepting starts the plan they picked.
+
+<img src="../images/guides/quote-plan-choice-phone-light.webp" alt="The quote page on a phone with the Weekly and Biweekly switch, three plan pills Essential R1 740, Standard R2 205,40 marked Recommended and Premium R2 456 selected, the Premium lines below and a bottom bar with First payment R2 456,00 and Accept">
+
+<img src="../images/guides/quote-plan-choice-laptop-light.webp" alt="The quote page on a laptop with the plan switch and pills on the left and the Your quote card with the first payment on the right">
+
 <img src="../images/guides/quote-accept-phone-light.webp" alt="The accept sheet on a phone: Pay a deposit R3 000, Pre-pay R5 700 with Save R300 and the discount falls away if unpaid after 7 days, Your name filled in, Read the terms and Pay R3 000">
 
 A customer with a login also gets the **Quote sent** notification and a **Your quote is ready** card on Home. The notification says **Accept it to start your plan** for a monthly plan and **Accept it to book the work** for a once-off quote. The card goes when the quote is accepted (a monthly one too), declined or expired, or when they press its cross.

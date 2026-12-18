@@ -1,7 +1,7 @@
 ---
 title: Quote from a verified property
 ---
-Once staff have checked a property's drawing of grass, paving and garden beds, the price list prices it: **Make quotation** on the Address makes the quote in one click, and **Start subscription** on the accepted quote makes the plan in one more. The prices are the same Item Prices the offer page uses, so the office, the offer page and the customer's portal show the same rand.
+Once staff have checked a property's drawing of grass, paving and garden beds, the price list prices it: **Make maintenance quote** on the Address makes the quote in one click, and **Start subscription** on the accepted quote makes the plan in one more. The prices are the same Item Prices the offer page uses, so the office, the offer page and the customer's portal show the same rand.
 
 To find it: Desk > **Address** > the property > **Evergro** button group, and Desk > **Quotation** > the submitted quote > **Evergro**.
 
@@ -21,10 +21,12 @@ A property from the offer page belongs to a **CRM Lead**. ERPNext quotes a Custo
 
 ## 3. Make the quotation
 
-1. On the Address, select **Evergro** > **Make quotation** (shown when the drawing is verified and the Address has a Customer).
-2. Choose the **Frequency**. The table shows the three packages for the drawing, a month and a visit, with the **Recommended** one marked: the smallest package that looks after everything drawn.
-3. Choose the **Package** and tick any **Add-ons**. Each add-on shows its price a month, or once-off for the clean-up.
-4. Select **Make quotation**. The Draft Quotation opens.
+1. On the Address, select **Evergro** > **Make maintenance quote** (shown when the drawing is verified and the Address has a Customer).
+2. Choose the **Recommended frequency**. The table shows the three packages for the drawing, a month and a visit, with the **Recommended** one marked: the smallest package that looks after everything drawn.
+3. Choose the **Recommended plan** (Standard is the usual choice) and tick any **Add-ons**. Each add-on shows its price a month, or once-off for the clean-up.
+4. Select **Make maintenance quote**. The Draft Quotation opens.
+
+The quote holds every plan that has a price, Essential, Standard and Premium, at both weekly and biweekly: six options. Each line carries an option in **Choice group** (for example `plan:PKG-STANDARD:Weekly`), and the lines of the plan you recommended are ticked **Recommended**. Only the recommended plan counts in the quote's total. On the quote page the customer sees the three plans and the Weekly or Biweekly switch, exactly as on the offer page, opens on your recommended plan, and the total follows their pick. When they accept, the Subscription is made for the plan they picked, and the other options leave the accepted quote. The prices are worked out here, never taken from the customer's browser. Add-ons are on every option.
 
 <img src="../images/guides/address-make-quotation-desk-light.webp" alt="The Make quotation dialog on an Address in Desk: Frequency Weekly, Package Premium, a table with Essential R1 740 a month and R435 a visit, Standard R1 916 a month and R479 a visit marked Recommended, Premium R2 456 a month, and the add-ons with their prices, the clean-up R650 once-off and Weekly Dog Poop Scoop R250 a month ticked">
 

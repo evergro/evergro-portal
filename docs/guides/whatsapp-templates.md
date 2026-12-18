@@ -25,6 +25,7 @@ The list lives in `portal/config/whatsapp_templates.json`, so it is reviewed in 
 | `visit_tomorrow` | Utility | Hi {{1}}, our crew is coming to your lawn tomorrow, {{2}}, in the {{3}}. Please make sure the gate is open. To change the visit, open the portal: {{4}} See you then. 🌿 | {{1}} first_name, {{2}} date, {{3}} time_window, {{4}} link | none | none |
 | `visit_on_our_way` | Utility | Hi {{1}}, our crew is on the way and should arrive in about {{2}} minutes. See you soon. | {{1}} first_name, {{2}} minutes | none | none |
 | `visit_done` | Utility | Hi {{1}}, today's visit is done. See the photos of your lawn here: {{2}} Thank you for choosing Evergro. | {{1}} first_name, {{2}} link | none | none |
+| `visit_done_review` | Utility | Hi {{1}}, today's visit is done. See the photos of your lawn here: {{2}} If you are happy, a quick Google review helps us a lot: {{3}} Thank you for choosing Evergro. | {{1}} first_name, {{2}} link, {{3}} review_link | none | none |
 | `visit_skipped` | Utility | Hi {{1}}, we could not do your visit on {{2}}. Your new visit is {{3}}. You do not need to do anything. Sorry for the trouble. | {{1}} first_name, {{2}} old_date, {{3}} new_date | none | none |
 | `visit_rain_delay` | Utility | Hi {{1}}, rain stopped us on {{2}}, so your visit has moved to {{3}}. You do not need to do anything. Thank you for your patience. | {{1}} first_name, {{2}} old_date, {{3}} new_date | none | none |
 | `visit_moved` | Utility | Hi {{1}}, your visit has moved from {{2}} to {{3}}. You can see it in your schedule here: {{4}} Thank you. | {{1}} first_name, {{2}} old_date, {{3}} new_date, {{4}} link | none | none |
@@ -53,6 +54,7 @@ Sample values for the Meta submission:
 - `visit_tomorrow`: {{1}} = Thandi, {{2}} = Tuesday 5 May, {{3}} = morning, {{4}} = https://example.com/x
 - `visit_on_our_way`: {{1}} = Thandi, {{2}} = 20
 - `visit_done`: {{1}} = Thandi, {{2}} = https://example.com/x
+- `visit_done_review`: {{1}} = Thandi, {{2}} = https://example.com/x, {{3}} = https://g.page/r/example/review
 - `visit_skipped`: {{1}} = Thandi, {{2}} = Monday 4 May, {{3}} = Wednesday 6 May
 - `visit_rain_delay`: {{1}} = Thandi, {{2}} = Monday 4 May, {{3}} = Wednesday 6 May
 - `visit_moved`: {{1}} = Thandi, {{2}} = Monday 4 May, {{3}} = Wednesday 6 May, {{4}} = https://example.com/x

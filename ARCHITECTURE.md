@@ -240,6 +240,8 @@ portal/
 │   │       ├── lawn-area-band-list-desk-light.webp
 │   │       ├── log-out-confirm-laptop-light.webp
 │   │       ├── login-laptop-light.webp
+│   │       ├── login-link-phone-light.webp
+│   │       ├── login-link-sent-laptop-light.webp
 │   │       ├── login-phone-light.webp
 │   │       ├── measure-laptop-light.webp
 │   │       ├── measure-phone-light.webp
@@ -346,6 +348,8 @@ portal/
 │   │       ├── quote-home-card-phone-light.webp
 │   │       ├── quote-lapsed-phone-light.webp
 │   │       ├── quote-link-phone-light.webp
+│   │       ├── quote-plan-choice-laptop-light.webp
+│   │       ├── quote-plan-choice-phone-light.webp
 │   │       ├── quote-portal-laptop-light.webp
 │   │       ├── refer-laptop-light.webp
 │   │       ├── refer-offer-clean-up-phone-dark.webp
@@ -427,6 +431,7 @@ portal/
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
 │   │   ├── docs-screenshots-quote-before-after.spec.ts
+│   │   ├── docs-screenshots-quote-plan-choice.spec.ts
 │   │   ├── docs-screenshots-quote.spec.ts
 │   │   ├── docs-screenshots-refer.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
@@ -458,6 +463,7 @@ portal/
 │   │   ├── property-price.spec.ts
 │   │   ├── quote-before-after.spec.ts
 │   │   ├── quote-link.spec.ts
+│   │   ├── quote-plan-choice.spec.ts
 │   │   ├── refer.spec.ts
 │   │   ├── root.spec.ts
 │   │   ├── route-zone-map.spec.ts
@@ -687,11 +693,13 @@ portal/
 │   │   ├── add_approved_service_terms.py
 │   │   ├── add_quote_decline_and_prepay.py
 │   │   ├── copy_contact_profile_to_user.py
+│   │   ├── enable_email_login_link.py
 │   │   ├── fill_missing_offer_slugs.py
 │   │   ├── fill_portal_settings_defaults.py
 │   │   ├── fix_offer_terms_billing_day.py
 │   │   ├── import_wordpress_blog.py
 │   │   ├── make_custom_description_optional.py
+│   │   ├── make_plan_items.py
 │   │   ├── make_quotation_approval_workflow.py
 │   │   ├── make_vapid_keys.py
 │   │   ├── make_waitlist_lead_status.py
@@ -770,6 +778,7 @@ portal/
 │   │   ├── birthday_month.py
 │   │   ├── blog_approval.py
 │   │   ├── blog_images.py
+│   │   ├── closures.py
 │   │   ├── contact_form.py
 │   │   ├── customer.py
 │   │   ├── customer_defaults.py
@@ -783,6 +792,8 @@ portal/
 │   │   ├── lawn_shapes.py
 │   │   ├── lead_customer.py
 │   │   ├── lead_messages.py
+│   │   ├── login_link.py
+│   │   ├── login_security.py
 │   │   ├── member_offer_plans.py
 │   │   ├── member_offers.py
 │   │   ├── message_blocks.py
@@ -805,6 +816,10 @@ portal/
 │   │   ├── password.py
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
+│   │   ├── plan_access.py
+│   │   ├── plan_cancel.py
+│   │   ├── plan_change.py
+│   │   ├── plan_pause.py
 │   │   ├── prepay_balance.py
 │   │   ├── prepay_expiry.py
 │   │   ├── pricing.py
@@ -818,14 +833,17 @@ portal/
 │   │   ├── push.py
 │   │   ├── quote_accept.py
 │   │   ├── quote_approval.py
+│   │   ├── quote_choices.py
 │   │   ├── quote_decline.py
 │   │   ├── quote_follow_up.py
 │   │   ├── quote_link.py
 │   │   ├── quote_portal.py
 │   │   ├── quote_pricing.py
+│   │   ├── rain_delay.py
 │   │   ├── referral_signup.py
 │   │   ├── referrals.py
 │   │   ├── resume_link.py
+│   │   ├── review_ask.py
 │   │   ├── rollout.py
 │   │   ├── route_zones.py
 │   │   ├── serializers.py
@@ -837,6 +855,7 @@ portal/
 │   │   ├── visit_change_alerts.py
 │   │   ├── visit_change_raven.py
 │   │   ├── visit_changes.py
+│   │   ├── visit_credit.py
 │   │   ├── visit_schedule.py
 │   │   ├── visit_tasks.py
 │   │   ├── visits.py
@@ -868,6 +887,7 @@ portal/
 │   │   ├── e2e_seed.py
 │   │   ├── e2e_visit_changes_seed.py
 │   │   ├── payment_utils.py
+│   │   ├── plan_utils.py
 │   │   ├── rollout_utils.py
 │   │   ├── seed_before_after.py
 │   │   ├── test_add_on_prices.py
@@ -884,6 +904,7 @@ portal/
 │   │   ├── test_brand_assets.py
 │   │   ├── test_card_update.py
 │   │   ├── test_checkout_owner.py
+│   │   ├── test_closures.py
 │   │   ├── test_customer_defaults.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_customer_messages.py
@@ -899,6 +920,7 @@ portal/
 │   │   ├── test_journey_messages.py
 │   │   ├── test_journey_timeline.py
 │   │   ├── test_licence.py
+│   │   ├── test_login_security.py
 │   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
 │   │   ├── test_naming.py
@@ -921,6 +943,7 @@ portal/
 │   │   ├── test_payments.py
 │   │   ├── test_photo_sync.py
 │   │   ├── test_plan_pills.py
+│   │   ├── test_plan_self_service.py
 │   │   ├── test_prepay_expiry.py
 │   │   ├── test_pricing_reader.py
 │   │   ├── test_profile.py
@@ -933,11 +956,13 @@ portal/
 │   │   ├── test_public_holidays.py
 │   │   ├── test_push.py
 │   │   ├── test_quote_approval.py
+│   │   ├── test_quote_choices.py
 │   │   ├── test_quote_follow_up.py
 │   │   ├── test_quote_link.py
 │   │   ├── test_quote_page.py
 │   │   ├── test_referral_sign_up.py
 │   │   ├── test_referrals.py
+│   │   ├── test_review_ask.py
 │   │   ├── test_rollout.py
 │   │   ├── test_rollout_api.py
 │   │   ├── test_rollout_invite.py
@@ -955,6 +980,7 @@ portal/
 │   │   ├── test_verified_price.py
 │   │   ├── test_visit_budget.py
 │   │   ├── test_visit_changes.py
+│   │   ├── test_visit_credit.py
 │   │   ├── test_visit_moves.py
 │   │   ├── test_visit_permissions.py
 │   │   ├── test_visit_schedule.py

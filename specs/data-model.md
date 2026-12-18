@@ -121,6 +121,7 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Email Template` | **Visit day change** | Fixture | The notice of a new visit day | 034 |
 | `Evergro Portal Settings` | `zone_change_notice_days` | Int, 7 | How far ahead a day change starts | 034 |
 | `Quotation Item` | `custom_is_optional` (built) | Check | ERPNext's alternative items mean "instead of", not "as well as" | 035 |
+| `Quotation Item` | `custom_choice_group` (Data), `custom_is_recommended` (Check) (built) | Option id such as `plan:PKG-STANDARD:Weekly`; the recommended flag | Nothing standard groups lines as "pick one" or marks the recommended option; `is_alternative` pairs one main line with alternatives and drops them from the total | 061 |
 | `Evergro Portal Settings` | `quote_deposit_percent`, `quote_approval_limit` (built) | Percent 50, Currency 0 (approval off, spec 050) | No standard setting holds a deposit or an approval limit | 035 |
 | `Evergro Portal Settings` | `quote_deposit_threshold` (built) | Currency, 5000 | A once-off quote above it takes the deposit percent; at or under it is paid in full. No standard setting holds it | 061 |
 | `Evergro Portal Settings` | `waitlist_demand_threshold`, `waitlist_demand_radius_km`, `pause_minimum_months`, `pause_maximum_months`, `pause_maximum_per_year`, `pause_reminder_days`, `pause_maximum_share_percent`, `pause_fee_per_month`, `visit_credit_rounding`, `closure_heads_up_days`, `catch_up_round_count`, `catch_up_extra_minutes_per_stop`, `catch_up_extra_crew_hours` (built, read by later phases) | Int, Float, Percent, Currency, Select | The waitlist, pause, credit and winter rest rules are settings, not hard-coded numbers; no standard setting holds them | 061 |
@@ -147,6 +148,10 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | :--- | :--- | :--- |
 | `Quote Follow-up Day 1`, `Day 3`, `Day 7` | Days 1, 3 and 7 since spec 035 (the patch `remove_quote_follow_up_day_14` deletes the old Day 14); each email carries the quote link through the Jinja method `get_quote_link`. Standard ERPNext Notifications on `Quotation`, event Days After `transaction_date`, only while the status is Open and no subscription was made from the quote (`not doc.custom_subscription`, spec 028). They email the customer the quote PDF. Shipped from the portal, the only app installed for customer-facing ERPNext behaviour | 020 |
 | `Pre-pay Discount Lapsed` | The email after an unpaid Pre-pay order lost its discount, with the quote link. Standard ERPNext Notification on `Sales Order`, event Method `portal_prepay_lapsed`, which only the portal calls; shipped enabled | 050 |
+| `New Login`, `Password Changed` | Emails to a customer whose login came from a new device, or whose password changed. Notifications on `User`, event Method `portal_new_login` and `portal_password_changed`, called by `login_security` (the `on_login` hook and the wrapped `update_password`). Shipped off | 061 |
+| `Visit Done` | Email of the Visit Done kind, ending with the Google review button (`get_review_ask`). Notification on `Notification Log`. Shipped off | 061 |
+
+New storage, none of it a doctype or field: the devices a login used are Info Comments on the `User` (`Known device: <hash of device and browser family>`; the Activity Log keeps the IP but not the user agent, so it cannot hold the device); each review ask is an Info Comment on the `Customer` (`Review ask: <doctype> <name>`). The setting `review_ask_days` (Int, 90) is in **Evergro Portal Settings** > **Messages**. System Settings `login_with_email_link` is switched on with expiry 15 minutes by the patch `enable_email_login_link`.
 
 ## Property setters (fixtures)
 

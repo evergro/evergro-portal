@@ -50,7 +50,9 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 | Service Paused | Notification Log of kind Service Paused (overdue invoice) | Email | No | No, portal checkout | short | Off |
 | Referral Reward Earned | Notification Log of kind Referral Reward | Email | No | No, portal link | none | Off |
 | Friend Started Paying | Notification Log of kind Referral Active | Email | No | No, portal link | none | Off |
-| Password Changed | `portal.services.password.update_password` runs the method `portal_password_changed` on the User | Email | No | Yes, the portal address | **long** | Off |
+| Password Changed | `login_security.update_password`, which wraps Frappe's own `update_password` (override_whitelisted_methods), so a reset by email link and a change in the portal both send it, once. Failure is logged and never blocks the change | Email, WhatsApp `security_password_changed` | No | Yes, the portal address | **long** | Off |
+| New Login | The `on_login` hook (`login_security.check_new_device`) when a customer logs in from a device not seen before, by password or by login link. Never the first login, never staff | Email, WhatsApp `security_new_device` | No | Yes, the login page | **long** | Off |
+| Visit Done | Notification Log of kind Visit Done. Ends with the Google review button, see section 7 | Email, WhatsApp `visit_done` or `visit_done_review` | No | No, portal link | none | Off |
 
 ## 3. Emails that stay Email Templates
 
@@ -85,8 +87,9 @@ The emoji in these templates and in the receipt subject are removed (spec 061 De
 | Email | Where it is made | Notes |
 | :--- | :--- | :--- |
 | Reset your password | Frappe's `frappe/templates/emails/password_reset.html` | Not a Notification. The set-password link is the point of the email |
-| Login from a new device | Frappe v15 has no hook for it | Not built. Written down so it is not forgotten |
-| Password changed | **Password Changed** (above) | Only when the change goes through the portal. A reset by the email link does not run it: Frappe v15 has no hook after a reset |
+| Login from a new device | **New Login** (above) | Built on the `on_login` hook. The device is a hash of the device and browser family, kept as an Info Comment on the User |
+| Password changed | **Password Changed** (above) | Built by wrapping `frappe.core.doctype.user.user.update_password`, so it covers the reset by email link too |
+| Login link | Frappe's `login_with_email_link` template, from `portal.services.login_link.send_login_link` | System Settings: link on, 15 minutes. Frappe's words, not a Notification |
 
 ## 6. In-app messages (Notification Log kinds)
 
@@ -133,3 +136,13 @@ Every kind writes a Notification Log and a push (when the customer allows it). T
 - [See your notifications](see-your-notifications.md)
 - [Invite customers to the portal](invite-customers-to-the-portal.md)
 - [WhatsApp templates](whatsapp-templates.md)
+
+## 7. The Google review ask
+
+One button, **Rate us on Google**, to the Company's `custom_google_review_url` (spec 039). `review_ask.get_review_link` decides, in this order: the link and **Days between review asks** (`review_ask_days`, Evergro Portal Settings > Messages, 90, 0 switches it off) are set; the customer allows promotions on that channel; no invoice is overdue, no payment failed since the last good one, and (for a receipt) the payment was not late; the customer was not asked in the last `review_ask_days` days. The ask is written as an Info Comment on the Customer, one per event, so the email and the WhatsApp of one visit share it.
+
+| Message | How the button gets in |
+| :--- | :--- |
+| Visit Done email | `{{ get_review_ask(doc.for_user, doc.document_type, doc.document_name) }}` in the Notification |
+| Visit Done WhatsApp | Template `visit_done_review` replaces `visit_done` when the ask is allowed |
+| Receipt email (frappe_paystack **Payment Received - Thank You**) | Not edited from this repo. A later paystack change adds `{{ get_review_ask(doc.party, "Payment Entry", doc.name, doc.name) }}` below its button. The Jinja method already exists and returns nothing when the ask is not allowed |
