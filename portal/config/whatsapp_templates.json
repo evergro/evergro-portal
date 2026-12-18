@@ -751,7 +751,7 @@
 			],
 			"security_tier": "none",
 			"is_security": false,
-			"body": "Hi {{1}}, your plan restarts on {{2}}. Please confirm the date in your portal, or tell us if it needs to change: {{3}}",
+			"body": "Hi {{1}}, your plan restarts on {{2}}. Please confirm the date in your portal, or tell us if it needs to change: {{3}} Thank you.",
 			"variables": [
 				{
 					"name": "first_name",
@@ -779,7 +779,7 @@
 			],
 			"security_tier": "none",
 			"is_security": false,
-			"body": "Hi {{1}}, we could not visit on {{2}}, and we are sorry. {{3}} comes off your next invoice. You do not need to do anything: {{4}}",
+			"body": "Hi {{1}}, we could not visit on {{2}}, and we are sorry. {{3}} comes off your next invoice. You do not need to do anything: {{4}} Thank you.",
 			"variables": [
 				{
 					"name": "first_name",
