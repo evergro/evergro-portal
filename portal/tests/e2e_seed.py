@@ -1342,6 +1342,27 @@ def seed_quote_page(rate: int = 6000) -> str:
 	return f"{name}|{link}"
 
 
+def seed_plan_choice_quote() -> str:
+	"""A submitted maintenance quote with every plan as an option, Standard weekly recommended, for the demo customer's
+	second property (spec 061). Returns "name|guest link". Call clear_property_price after."""
+	from frappe.utils import add_days, nowdate
+
+	from portal.services import offer_catalogue, offer_subscription, property_quotation, quote_link
+	from portal.tests.test_offer_subscription import use_notes_rates
+
+	use_notes_rates()
+	offer_catalogue.seed()
+	offer_subscription.seed_plans()
+	address = seed_property_price(verified=1)
+	name = property_quotation.make_quotation(address, "PKG-STANDARD", "Weekly", [])
+	quotation = frappe.get_doc("Quotation", name)
+	quotation.valid_till = add_days(nowdate(), 30)
+	quotation.submit()
+	frappe.db.commit()
+	link = urlsplit(quote_link.get_quote_link(name))
+	return f"{name}|{link.path}?{link.query}"
+
+
 def seed_lapsed_quote() -> str:
 	"""A Pre-pay order of the quote customer left unpaid past its days and amended by the daily job's own code, with the
 	quote expired (spec 050). Returns "name|guest link"."""
@@ -1423,3 +1444,20 @@ def restore_google_rating() -> None:
 	clear_google_rating()
 	google_rating.refresh()
 	frappe.db.commit()
+
+
+def seed_resume_link(live: int = 1) -> str:
+	"""A waitlisted lead inside the e2e zone and its resume token (spec 061). `live=0` gives a token that no longer works."""
+	from portal.services import offer_property, resume_link
+	from portal.tests.test_waitlist_report import make_waiting
+
+	seed_offer_flow()
+	offer_property.make_waitlist_status()
+	frappe.db.delete("CRM Lead", {"email": "wait-resume-e2e@example.com"})
+	lead = make_waiting("Resume E2E", "8301", {"lat": -26.205, "lng": 28.005})
+	frappe.db.set_value("CRM Lead", lead, {"email": "wait-resume-e2e@example.com", "mobile_no": "0825550177"})
+	token = resume_link.make_token(lead)
+	if not int(live):
+		frappe.db.set_value("CRM Lead", lead, "converted", 1)
+	frappe.db.commit()
+	return token

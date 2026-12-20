@@ -1,3 +1,5 @@
+import random
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
@@ -46,9 +48,11 @@ class TestCopyContactProfileToUser(FrappeTestCase):
 		make_customer_with_login("patch-keep@example.com", "Patch Keep")
 		clear_contacts("patch-keep@example.com")
 		add_contact("patch-keep@example.com", mobile_no="0825550222")
-		frappe.db.set_value("User", "patch-keep@example.com", "mobile_no", "0825550999")
+		# User.mobile_no is unique and the dev site's demo users hold the 08255509xx numbers
+		own = f"07{random.randint(10**7, 10**8 - 1)}"
+		frappe.db.set_value("User", "patch-keep@example.com", "mobile_no", own)
 		execute()
-		self.assertEqual(self.user_values("patch-keep@example.com").mobile_no, "0825550999")
+		self.assertEqual(self.user_values("patch-keep@example.com").mobile_no, own)
 
 	def test_it_leaves_the_contact_as_it_was(self):
 		make_customer_with_login("patch-contact@example.com", "Patch Contact")
@@ -132,3 +136,6 @@ class TestMakeCustomDescriptionOptional(FrappeTestCase):
 			frappe.delete_doc(
 				"Custom Field", f"{doctype}-custom_description", force=True, ignore_permissions=True
 			)
+		# Adding a custom field alters the table, which commits it. Without this commit the class rollback keeps the
+		# field with its mandatory flag, and every later test that saves a Quotation, invoice or Subscription fails
+		frappe.db.commit()

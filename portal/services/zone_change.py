@@ -115,6 +115,9 @@ def get_movable_visits(subscription: str, notice_date) -> list[str]:
 
 def send_notice(customer: str, address, old_day: str, new_day: str, start_date) -> None:
 	"""One email from the Visit day change template, when the customer wants visit reminders by email."""
+	# The Notification "Visit Day Changed" sends the same news once staff switch it on (spec 061)
+	if frappe.db.get_value("Notification", "Visit Day Changed", "enabled"):
+		return
 	recipient = frappe.db.get_value("Customer", customer, "email_id") or get_portal_email(customer)
 	if not recipient or not notifications.is_message_allowed(customer, "email", "reminders"):
 		return

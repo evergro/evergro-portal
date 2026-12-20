@@ -6,6 +6,8 @@ from frappe.utils import today
 from frappe.utils.password import check_password
 from frappe.utils.password import update_password as set_password
 
+from portal.services import login_security
+
 
 class WrongPassword(frappe.ValidationError):
 	pass
@@ -28,6 +30,8 @@ def update_password(old_password: str, new_password: str) -> None:
 	set_password(user, new_password, logout_all_sessions=True)
 	# Frappe's own reset does this too; the "force reset after N days" policy reads it
 	frappe.db.set_value("User", user, "last_password_reset_date", today())
+	# The Notification "Password Changed" listens for this method (spec 061)
+	login_security.notify_password_changed(user)
 
 
 def check_new_password_size(new_password: str) -> None:

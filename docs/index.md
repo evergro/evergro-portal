@@ -35,6 +35,7 @@ The Evergro Portal is the customer app for Evergro Landscapers. Customers log in
 | [Get help from the office](guides/get-help.md) | Customers, and staff in Desk |
 | [Choose which messages you get](guides/choose-your-notifications.md) | Customers, and staff who build senders |
 | [See your notifications](guides/see-your-notifications.md) | Customers, and staff |
+| [Every message we send a customer](guides/messages-catalogue.md) | Staff, in Desk |
 | [Invite customers to the portal](guides/invite-customers-to-the-portal.md) | Staff, in Desk |
 | [Link a login to a customer](guides/link-a-login-to-a-customer.md) | Staff, in Desk |
 | [Add a service visit](guides/add-a-service-visit.md) | Staff, in Desk |
@@ -54,6 +55,7 @@ The Evergro Portal is the customer app for Evergro Landscapers. Customers log in
 | [The site map](guides/site-map.md) | Staff and developers |
 | [Launch checklist: Cloudflare and Search Console](guides/launch-checklist-cloudflare-and-search-console.md) | Owner |
 | [See the waitlist](guides/see-the-waitlist.md) | Staff, in Desk and CRM |
+| [Read the Evergro dashboard](guides/read-the-evergro-dashboard.md) | Staff, in Desk |
 | [Where to find it](guides/where-to-find-it.md) | Staff: where each new feature lives, with its screenshot |
 
 Guides for the other screens are written when each screen gets real data.

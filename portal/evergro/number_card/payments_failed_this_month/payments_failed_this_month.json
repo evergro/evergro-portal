@@ -1,0 +1,21 @@
+{
+ "creation": "2026-12-17 09:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Paystack Payment Log",
+ "dynamic_filters_json": "[]",
+ "filters_json": "[[\"Paystack Payment Log\", \"status\", \"=\", \"Failed\"], [\"Paystack Payment Log\", \"modified\", \"Timespan\", \"this month\"]]",
+ "function": "Count",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Payments Failed This Month",
+ "modified": "2026-12-17 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Payments Failed This Month",
+ "owner": "Administrator",
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Daily",
+ "type": "Document Type"
+}

@@ -39,6 +39,8 @@ def make_keys() -> None:
 		)
 	)
 	settings.vapid_private_key = vapid.private_pem().decode()
+	# Only the keys change: a settings value the site never filled in must not stop a migrate
+	settings.flags.ignore_validate = True
 	settings.save(ignore_permissions=True)
 
 

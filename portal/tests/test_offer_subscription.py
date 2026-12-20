@@ -110,7 +110,10 @@ class TestStartSubscription(FrappeTestCase):
 		)
 		result = staff.start_subscription(quotation.name, add_days(nowdate(), 10))
 		subscription = frappe.get_doc("Subscription", result["subscription"])
-		self.assertEqual([row.qty for row in subscription.plans], [item.qty for item in quotation.items])
+		recommended = [
+			item for item in quotation.items if item.custom_is_recommended or not item.custom_choice_group
+		]
+		self.assertEqual([row.qty for row in subscription.plans], [item.qty for item in recommended])
 		subscription.current_invoice_start = subscription.start_date
 		items = subscription.get_items_from_plans(subscription.plans)
 		self.assertAlmostEqual(sum(item["qty"] * item["rate"] for item in items), quotation.net_total)

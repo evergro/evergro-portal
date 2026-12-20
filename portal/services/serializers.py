@@ -105,8 +105,29 @@ def serialize_visit(visit, *, property_text: str, service_name: str, new_date=No
 	}
 
 
-def serialize_property_plan(*, id: str, name: str, frequency: str | None, status: str) -> dict:
-	return {"id": id, "name": name, "frequency": frequency, "status": status}
+def serialize_property_plan(
+	*,
+	id: str,
+	name: str,
+	frequency: str | None,
+	status: str,
+	subscription: str,
+	isEnding: bool,
+	endsOnText: str | None,
+	pause: dict | None,
+	pendingChangeText: str | None,
+) -> dict:
+	return {
+		"id": id,
+		"name": name,
+		"frequency": frequency,
+		"status": status,
+		"subscription": subscription,
+		"isEnding": isEnding,
+		"endsOnText": endsOnText,
+		"pause": pause,
+		"pendingChangeText": pendingChangeText,
+	}
 
 
 def serialize_property(

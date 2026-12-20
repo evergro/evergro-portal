@@ -220,8 +220,11 @@ def send_invite_again(customer: str) -> str:
 	return OUTCOME_SENT_AGAIN
 
 
-def send_invite(user, customer: str) -> None:
+def send_invite(
+	user, customer: str, template_name: str = INVITE_TEMPLATE, extra_values: dict | None = None
+) -> None:
 	"""Evergro's invite words with a new set-password link, sent as a Communication on the Customer.
+	The Welcome email (spec 061) uses the same route with its own template and values.
 
 	The Communication keeps the invite without the link, because anyone who can read the Customer could use it
 	to log in as the customer. The Email Queue row is redacted once the mail is sent."""
@@ -229,12 +232,13 @@ def send_invite(user, customer: str) -> None:
 	user.save(ignore_permissions=True)
 	link = user._reset_password()
 	site_url = get_url(allow_header_override=False)
-	template = frappe.get_doc("Email Template", INVITE_TEMPLATE)
+	template = frappe.get_doc("Email Template", template_name)
 	values = {
 		"first_name": user.first_name or user.last_name or "user",
 		"link": link,
 		"card_url": get_url(CARD_PATH, allow_header_override=False),
 		"site_url": site_url,
+		**(extra_values or {}),
 	}
 	message = template.get_formatted_response(values)
 	communication = send_recorded_email(

@@ -160,10 +160,13 @@ portal/
 │   │   ├── launch-checklist-cloudflare-and-search-console.md
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
+│   │   ├── messages-catalogue.md
+│   │   ├── pause-change-or-cancel-your-plan.md
 │   │   ├── pay-an-invoice.md
 │   │   ├── price-packages-and-offer-questions.md
 │   │   ├── quote-from-a-verified-property.md
 │   │   ├── re-zone-customers.md
+│   │   ├── read-the-evergro-dashboard.md
 │   │   ├── refer-a-friend.md
 │   │   ├── run-a-campaign-offer.md
 │   │   ├── see-and-download-your-invoices.md
@@ -182,6 +185,7 @@ portal/
 │   │   ├── switch-customer.md
 │   │   ├── update-your-card.md
 │   │   ├── update-your-profile.md
+│   │   ├── whatsapp-templates.md
 │   │   ├── where-to-find-it.md
 │   │   └── write-a-blog-post.md
 │   ├── images/
@@ -194,6 +198,7 @@ portal/
 │   │       ├── address-measure-desk-light.webp
 │   │       ├── address-property-desk-light.webp
 │   │       ├── address-verified-map-desk-light.webp
+│   │       ├── area-open-preview-desk-light.webp
 │   │       ├── area-pricing-settings-desk-light.webp
 │   │       ├── billing-date-phone-light.webp
 │   │       ├── billing-date-picker-phone-light.webp
@@ -234,6 +239,8 @@ portal/
 │   │       ├── lawn-area-band-list-desk-light.webp
 │   │       ├── log-out-confirm-laptop-light.webp
 │   │       ├── login-laptop-light.webp
+│   │       ├── login-link-phone-light.webp
+│   │       ├── login-link-sent-laptop-light.webp
 │   │       ├── login-phone-light.webp
 │   │       ├── measure-laptop-light.webp
 │   │       ├── measure-phone-light.webp
@@ -297,6 +304,7 @@ portal/
 │   │       ├── offer-question-phone-dark.webp
 │   │       ├── offer-question-phone-light.webp
 │   │       ├── offer-rating-phone-light.webp
+│   │       ├── offer-resume-plan-phone-light.webp
 │   │       ├── offer-standard-laptop-dark.webp
 │   │       ├── offer-standard-laptop-light.webp
 │   │       ├── offer-standard-phone-dark.webp
@@ -314,6 +322,12 @@ portal/
 │   │       ├── offer-working-out-phone-dark.webp
 │   │       ├── offer-working-out-phone-light.webp
 │   │       ├── password-phone-light.webp
+│   │       ├── plan-cancel-phone-light.webp
+│   │       ├── plan-change-phone-light.webp
+│   │       ├── plan-laptop-light.webp
+│   │       ├── plan-pause-confirm-phone-light.webp
+│   │       ├── plan-paused-laptop-light.webp
+│   │       ├── plan-paused-phone-light.webp
 │   │       ├── portal-rollout-report-light.webp
 │   │       ├── portal-settings-desk-light.webp
 │   │       ├── profile-birthday-phone-light.webp
@@ -339,6 +353,9 @@ portal/
 │   │       ├── quote-home-card-phone-light.webp
 │   │       ├── quote-lapsed-phone-light.webp
 │   │       ├── quote-link-phone-light.webp
+│   │       ├── quote-pdf-light.webp
+│   │       ├── quote-plan-choice-laptop-light.webp
+│   │       ├── quote-plan-choice-phone-light.webp
 │   │       ├── quote-portal-laptop-light.webp
 │   │       ├── refer-laptop-light.webp
 │   │       ├── refer-offer-clean-up-phone-dark.webp
@@ -407,6 +424,7 @@ portal/
 │   │   ├── dialog-no-shift.spec.ts
 │   │   ├── docs-screenshots-amended-checkout.spec.ts
 │   │   ├── docs-screenshots-home.spec.ts
+│   │   ├── docs-screenshots-journey.spec.ts
 │   │   ├── docs-screenshots-measure.spec.ts
 │   │   ├── docs-screenshots-member-offer.spec.ts
 │   │   ├── docs-screenshots-notification-list.spec.ts
@@ -419,6 +437,7 @@ portal/
 │   │   ├── docs-screenshots-profile.spec.ts
 │   │   ├── docs-screenshots-properties.spec.ts
 │   │   ├── docs-screenshots-quote-before-after.spec.ts
+│   │   ├── docs-screenshots-quote-plan-choice.spec.ts
 │   │   ├── docs-screenshots-quote.spec.ts
 │   │   ├── docs-screenshots-refer.spec.ts
 │   │   ├── docs-screenshots-schedule.spec.ts
@@ -437,18 +456,21 @@ portal/
 │   │   ├── offer-address-autocomplete.spec.ts
 │   │   ├── offer-flow.spec.ts
 │   │   ├── offer-referral.spec.ts
+│   │   ├── offer-resume.spec.ts
 │   │   ├── offer-sign-up.spec.ts
 │   │   ├── offer-waitlist.spec.ts
 │   │   ├── offer.spec.ts
 │   │   ├── one-map.spec.ts
 │   │   ├── payments.spec.ts
 │   │   ├── pixels.ts
+│   │   ├── plan-self-service.spec.ts
 │   │   ├── profile.spec.ts
 │   │   ├── properties.spec.ts
 │   │   ├── property-location.spec.ts
 │   │   ├── property-price.spec.ts
 │   │   ├── quote-before-after.spec.ts
 │   │   ├── quote-link.spec.ts
+│   │   ├── quote-plan-choice.spec.ts
 │   │   ├── refer.spec.ts
 │   │   ├── root.spec.ts
 │   │   ├── route-zone-map.spec.ts
@@ -536,6 +558,8 @@ portal/
 │   │   │   ├── useOfferFlow.ts
 │   │   │   ├── usePayments.test.ts
 │   │   │   ├── usePayments.ts
+│   │   │   ├── usePlan.test.ts
+│   │   │   ├── usePlan.ts
 │   │   │   ├── useProfile.test.ts
 │   │   │   ├── useProfile.ts
 │   │   │   ├── useProperties.test.ts
@@ -596,6 +620,7 @@ portal/
 ├── portal/
 │   ├── api/
 │   │   ├── __init__.py
+│   │   ├── plan.py
 │   │   ├── portal.py
 │   │   ├── promo.py
 │   │   ├── rollout.py
@@ -604,6 +629,9 @@ portal/
 │   ├── config/
 │   │   └── __init__.py
 │   ├── evergro/
+│   │   ├── dashboard_chart/
+│   │   │   ├── waitlist_by_suburb/
+│   │   │   └── __init__.py
 │   │   ├── doctype/
 │   │   │   ├── area_rate_slice/
 │   │   │   ├── campaign_deal/
@@ -621,6 +649,17 @@ portal/
 │   │   │   └── __init__.py
 │   │   ├── module_onboarding/
 │   │   │   ├── evergro_setup/
+│   │   │   └── __init__.py
+│   │   ├── number_card/
+│   │   │   ├── active_subscriptions/
+│   │   │   ├── cards_expiring_next_month/
+│   │   │   ├── payments_failed_this_month/
+│   │   │   ├── portal_logins/
+│   │   │   ├── quotes_accepted_this_month/
+│   │   │   ├── quotes_open/
+│   │   │   ├── visits_skipped_or_rescheduled_this_month/
+│   │   │   ├── visits_this_week/
+│   │   │   ├── waitlist_leads/
 │   │   │   └── __init__.py
 │   │   ├── onboarding_step/
 │   │   │   ├── add_the_company_phone_and_whatsapp/
@@ -650,6 +689,7 @@ portal/
 │   │   ├── email_template.json
 │   │   ├── notification.json
 │   │   ├── notification_type.json
+│   │   ├── print_format.json
 │   │   ├── property_setter.json
 │   │   ├── workflow.json
 │   │   ├── workflow_action_master.json
@@ -662,11 +702,13 @@ portal/
 │   │   ├── add_approved_service_terms.py
 │   │   ├── add_quote_decline_and_prepay.py
 │   │   ├── copy_contact_profile_to_user.py
+│   │   ├── enable_email_login_link.py
 │   │   ├── fill_missing_offer_slugs.py
 │   │   ├── fill_portal_settings_defaults.py
 │   │   ├── fix_offer_terms_billing_day.py
 │   │   ├── import_wordpress_blog.py
 │   │   ├── make_custom_description_optional.py
+│   │   ├── make_plan_items.py
 │   │   ├── make_quotation_approval_workflow.py
 │   │   ├── make_vapid_keys.py
 │   │   ├── make_waitlist_lead_status.py
@@ -674,13 +716,21 @@ portal/
 │   │   ├── move_service_addresses_to_service_type.py
 │   │   ├── move_slice_rates_to_item_prices.py
 │   │   ├── move_standard_visit_items.py
+│   │   ├── prune_portal_settings.py
 │   │   ├── queue_front_images.py
 │   │   ├── refresh_offer_questions_and_standard_page.py
 │   │   ├── refresh_robots_rules.py
+│   │   ├── remove_also_notify.py
 │   │   ├── remove_campaign_customer_group_reward.py
+│   │   ├── remove_catch_up_settings.py
 │   │   ├── remove_dog_access_answer.py
 │   │   ├── remove_quote_follow_up_day_14.py
+│   │   ├── remove_rain_off.py
+│   │   ├── remove_records.py
 │   │   ├── remove_referral_base_url.py
+│   │   ├── remove_visit_credit.py
+│   │   ├── remove_whatsapp_switch.py
+│   │   ├── remove_winter_closure.py
 │   │   ├── replace_guessable_offer_slugs.py
 │   │   ├── retire_weed_and_hedge_add_ons.py
 │   │   ├── rewrite_offer_questions_as_conversation.py
@@ -726,6 +776,7 @@ portal/
 │   │   │   └── logo-wordmark-white.png
 │   │   └── js/
 │   │       ├── address.js
+│   │       ├── clear_wordpress_storage.js
 │   │       ├── customer_list.js
 │   │       ├── lawn_measure.bundle.ts
 │   │       ├── quotation.js
@@ -735,6 +786,7 @@ portal/
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── amendments.py
+│   │   ├── area_open.py
 │   │   ├── area_pricing.py
 │   │   ├── area_rates.py
 │   │   ├── before_after.py
@@ -754,8 +806,14 @@ portal/
 │   │   ├── home.py
 │   │   ├── lawn_shapes.py
 │   │   ├── lead_customer.py
+│   │   ├── lead_messages.py
+│   │   ├── login_link.py
+│   │   ├── login_security.py
 │   │   ├── member_offer_plans.py
 │   │   ├── member_offers.py
+│   │   ├── message_blocks.py
+│   │   ├── message_email.py
+│   │   ├── message_whatsapp.py
 │   │   ├── naming.py
 │   │   ├── notification_events.py
 │   │   ├── notification_versions.py
@@ -774,6 +832,10 @@ portal/
 │   │   ├── password.py
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
+│   │   ├── plan_access.py
+│   │   ├── plan_cancel.py
+│   │   ├── plan_change.py
+│   │   ├── plan_pause.py
 │   │   ├── prepay_balance.py
 │   │   ├── prepay_expiry.py
 │   │   ├── pricing.py
@@ -787,13 +849,17 @@ portal/
 │   │   ├── push.py
 │   │   ├── quote_accept.py
 │   │   ├── quote_approval.py
+│   │   ├── quote_choices.py
 │   │   ├── quote_decline.py
 │   │   ├── quote_follow_up.py
 │   │   ├── quote_link.py
 │   │   ├── quote_portal.py
 │   │   ├── quote_pricing.py
+│   │   ├── quote_print.py
 │   │   ├── referral_signup.py
 │   │   ├── referrals.py
+│   │   ├── resume_link.py
+│   │   ├── review_ask.py
 │   │   ├── rollout.py
 │   │   ├── route_zones.py
 │   │   ├── serializers.py
@@ -809,6 +875,7 @@ portal/
 │   │   ├── visit_tasks.py
 │   │   ├── visits.py
 │   │   ├── waitlist.py
+│   │   ├── welcome_email.py
 │   │   ├── zone_change.py
 │   │   ├── zone_map.py
 │   │   └── zone_properties.py
@@ -831,15 +898,18 @@ portal/
 │   ├── tests/
 │   │   ├── __init__.py
 │   │   ├── e2e_notifications_seed.py
+│   │   ├── e2e_plan_seed.py
 │   │   ├── e2e_seed.py
 │   │   ├── e2e_visit_changes_seed.py
 │   │   ├── payment_utils.py
+│   │   ├── plan_utils.py
 │   │   ├── rollout_utils.py
 │   │   ├── seed_before_after.py
 │   │   ├── test_add_on_prices.py
 │   │   ├── test_address_search.py
 │   │   ├── test_amendments.py
 │   │   ├── test_api_guard.py
+│   │   ├── test_area_open.py
 │   │   ├── test_area_pricing.py
 │   │   ├── test_before_after.py
 │   │   ├── test_billing_day.py
@@ -851,17 +921,22 @@ portal/
 │   │   ├── test_checkout_owner.py
 │   │   ├── test_customer_defaults.py
 │   │   ├── test_customer_lookup.py
+│   │   ├── test_customer_messages.py
 │   │   ├── test_customer_notifications.py
 │   │   ├── test_email_dark_mode.py
+│   │   ├── test_evergro_dashboard.py
 │   │   ├── test_first_invoice_discount.py
 │   │   ├── test_fixtures.py
 │   │   ├── test_front_image.py
 │   │   ├── test_google_rating.py
 │   │   ├── test_home.py
 │   │   ├── test_indexing.py
+│   │   ├── test_journey_messages.py
 │   │   ├── test_licence.py
+│   │   ├── test_login_security.py
 │   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
+│   │   ├── test_message_whatsapp.py
 │   │   ├── test_naming.py
 │   │   ├── test_notification_events.py
 │   │   ├── test_notification_events_more.py
@@ -882,6 +957,7 @@ portal/
 │   │   ├── test_payments.py
 │   │   ├── test_photo_sync.py
 │   │   ├── test_plan_pills.py
+│   │   ├── test_plan_self_service.py
 │   │   ├── test_prepay_expiry.py
 │   │   ├── test_pricing_reader.py
 │   │   ├── test_profile.py
@@ -894,11 +970,13 @@ portal/
 │   │   ├── test_public_holidays.py
 │   │   ├── test_push.py
 │   │   ├── test_quote_approval.py
+│   │   ├── test_quote_choices.py
 │   │   ├── test_quote_follow_up.py
 │   │   ├── test_quote_link.py
 │   │   ├── test_quote_page.py
 │   │   ├── test_referral_sign_up.py
 │   │   ├── test_referrals.py
+│   │   ├── test_review_ask.py
 │   │   ├── test_rollout.py
 │   │   ├── test_rollout_api.py
 │   │   ├── test_rollout_invite.py
@@ -1064,6 +1142,7 @@ portal/
 │   ├── 040-end-to-end-walk-through-and-polish.md
 │   ├── 043-sign-up-payment-choice.md
 │   ├── 044-notifications-and-push.md
+│   ├── 061-customer-journey.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

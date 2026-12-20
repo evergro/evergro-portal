@@ -157,6 +157,7 @@ class TestAcceptOnceOff(FrappeTestCase):
 		frappe.set_user("Administrator")
 		self.customer = make_customer_with_login(EMAIL, "Quote Link Customer")
 		frappe.db.set_single_value(SETTINGS, "quote_deposit_percent", 50)
+		frappe.db.set_single_value(SETTINGS, "quote_deposit_threshold", 1000)
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
@@ -190,6 +191,43 @@ class TestAcceptOnceOff(FrappeTestCase):
 		self.assertIn("Thandi Mokoena", comment)
 		self.assertIn(offers_version(quotation), comment)
 		self.assertIn("Extra 200", comment)
+
+	def set_threshold(self, value=5000):
+		frappe.db.set_single_value(SETTINGS, "quote_deposit_threshold", value)
+
+	def test_exactly_the_threshold_is_paid_in_full(self):
+		self.set_threshold()
+		result = self.accept(make_once_off_quote(self.customer, rate=5000))
+		self.assertEqual(result["deposit"], 5000)
+
+	def test_just_above_the_threshold_takes_the_deposit_percent(self):
+		self.set_threshold()
+		result = self.accept(make_once_off_quote(self.customer, rate=5000.5))
+		self.assertEqual(result["deposit"], 2500.25)
+
+	def test_the_threshold_and_percent_come_from_the_settings(self):
+		self.set_threshold(800)
+		frappe.db.set_single_value(SETTINGS, "quote_deposit_percent", 30)
+		result = self.accept(make_once_off_quote(self.customer, rate=1000))
+		self.assertEqual(result["deposit"], 300)
+
+	def test_the_shared_quote_carries_the_threshold(self):
+		self.set_threshold()
+		quotation = make_once_off_quote(self.customer)
+		data = quote_link.get_shared_quote(quotation.name, get_key(quotation.name))
+		self.assertEqual(data["depositThreshold"], 5000)
+
+	def test_a_quote_of_ordinary_items_has_no_plan_options_and_makes_a_sales_order_only(self):
+		quotation = make_once_off_quote(self.customer, rate=900, optional_rates=[100])
+		data = quote_link.get_shared_quote(quotation.name, get_key(quotation.name))
+		self.assertEqual(data["choices"], [])
+		self.assertEqual(data["total"], 900)
+		self.assertTrue(any(line["isOptional"] for line in data["lines"]))
+		result = self.accept(quotation)
+		frappe.set_user("Administrator")
+		self.assertEqual(result["deposit"], 900)
+		self.assertTrue(frappe.db.exists("Sales Order", {"customer": self.customer, "docstatus": 1}))
+		self.assertFalse(frappe.db.exists("Subscription", {"party": self.customer}))
 
 	def test_accepting_twice_is_refused(self):
 		quotation = make_once_off_quote(self.customer)
@@ -236,5 +274,6 @@ class TestAcceptPackage(FrappeTestCase):
 		self.assertTrue(subscription)
 		self.assertEqual(frappe.db.get_value("Subscription", subscription, "party"), customer)
 		self.assertEqual(result["next"], "invite")
+		self.assertNotIn("deposit", result)
 		invite.assert_called_once_with(customer)
 		self.assertEqual(quote_link.get_shared_quote(name, key)["status"], "accepted")

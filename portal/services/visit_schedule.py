@@ -7,6 +7,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, getdate
 
+from portal.services import plan_access, plan_pause, public_holidays
 from portal.services.properties import RUNNING_STATUSES
 from portal.services.route_zones import get_first_zone_day
 from portal.services.visit_budget import VISITS_FIELD
@@ -84,12 +85,23 @@ def get_visit_dates(subscription, weekday: str) -> list:
 	last = add_days(getdate(), 7 * weeks_ahead)
 	if subscription.end_date:
 		last = min(last, getdate(subscription.end_date))
+	if subscription.get("custom_pending_change_from"):
+		# The plan changes on that day, and its visits are made from the new plan (spec 061 Phase 6)
+		last = min(last, add_days(getdate(subscription.custom_pending_change_from), -1))
+	if subscription.get("cancel_at_period_end"):
+		# A cancelled plan keeps its visits to the end of the month already paid (spec 061 Decision 17)
+		last = min(last, plan_access.get_paid_until(subscription))
 	dates = []
 	while day <= last:
-		if day >= getdate():
+		if day >= getdate() and is_open_day(subscription, day):
 			dates.append(day)
 		day = add_days(day, step)
 	return dates
+
+
+def is_open_day(subscription, day) -> bool:
+	"""No visit on a day of the default Company's Holiday List (the winter break is one) or while the plan is paused."""
+	return not public_holidays.is_holiday(day) and not plan_pause.is_paused_on(subscription, day)
 
 
 def get_weeks_between(subscription) -> int:

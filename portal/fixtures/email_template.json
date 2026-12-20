@@ -27,5 +27,45 @@
   "response": "",
   "modified": "2026-12-02 22:00:00.000000",
   "docstatus": 0
+ },
+ {
+  "doctype": "Email Template",
+  "name": "Security Line Sensitive",
+  "subject": "Security line (sensitive changes)",
+  "use_html": 1,
+  "response_html": "<p>Wasn't you? Reset your password now at <a href=\"{{ portal_url }}\">{{ portal_url }}</a> and call us on {{ support_phone }} so we can secure your account.</p>",
+  "response": "",
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Email Template",
+  "name": "Security Line Standard",
+  "subject": "Security line (other account changes)",
+  "use_html": 1,
+  "response_html": "<p>If this wasn't you, change your password or contact us straight away.</p>",
+  "response": "",
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Email Template",
+  "name": "Welcome",
+  "subject": "Welcome to Evergro",
+  "use_html": 1,
+  "response_html": "<p>Hi {{ first_name }},</p>\n<p>Welcome to Evergro. We are glad to look after your lawn.</p>\n<p><b>Your first visit</b><br>{{ first_visit }}. We message you the evening before.</p>\n<p><b>Your portal</b><br>See your visits, pay and keep your details up to date. No password needed: we email you a link that logs you in.</p>\n<p><a href=\"{{ login_url }}\" style=\"background:#1f7a4d;background-image:linear-gradient(#1f7a4d,#1f7a4d);color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;display:inline-block\">Log in to my portal</a></p>\n<p>Prefer a password? <a href=\"{{ link }}\">Set my password</a>.</p>\n<p><b>Billing</b><br>You pay monthly in advance, on the {{ billing_day }}, from the card you saved.</p>\n<p><b>Cancel any time</b><br>Your last bill is the month you have paid for, and your visits carry on until it ends.</p>\n<p><b>Tell a friend</b><br>Every friend who joins gets their first cut free, and you get {{ referral_percent }}% off your lawn visits for each of them. Your link: {{ referral_link }}</p>\n{{ security_line }}\n<p>The Evergro team</p>",
+  "response": "",
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Email Template",
+  "name": "Area Opened",
+  "subject": "We now cut lawns in your area",
+  "use_html": 1,
+  "response_html": "<p>Hi {{ first_name }},</p>\n<p>Good news. We now cut lawns in {{ suburb }}.</p>\n<p>Your price is ready when you are.</p>\n<p><a href=\"{{ link }}\" style=\"background:#1f7a4d;background-image:linear-gradient(#1f7a4d,#1f7a4d);color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;display:inline-block\">Get my price</a></p>\n<p>The Evergro team</p>",
+  "response": "",
+  "modified": "2026-12-17 14:00:00.000000",
+  "docstatus": 0
  }
 ]

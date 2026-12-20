@@ -47,8 +47,8 @@ PAGES = (
 	("about", "About us", "2026-12-06"),
 	("projects", "Projects", "2026-12-06"),
 	("contact", "Contact", "2026-12-06"),
-	("privacy", "Privacy policy", "2026-12-06"),
-	("terms-and-conditions", "Terms and conditions", "2026-12-06"),
+	("privacy", "Privacy policy", "2026-12-17"),
+	("terms-and-conditions", "Terms and conditions", "2026-12-17"),
 	("login", "Customer login", "2026-12-06"),
 	("site-map", "Site map", "2026-12-06"),
 )

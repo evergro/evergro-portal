@@ -52,6 +52,14 @@ class TestPush(FrappeTestCase):
 	def subscribe(self):
 		portal_api.save_push_subscription(SUBSCRIPTION)
 
+	def test_keys_are_made_on_a_site_whose_price_position_was_never_filled_in(self):
+		position = frappe.db.get_single_value("Evergro Portal Settings", "standard_price_position_percent")
+		frappe.db.set_single_value("Evergro Portal Settings", "standard_price_position_percent", 0)
+		frappe.db.set_single_value("Evergro Portal Settings", "vapid_public_key", "")
+		push.make_keys()
+		self.assertTrue(frappe.db.get_single_value("Evergro Portal Settings", "vapid_public_key"))
+		frappe.db.set_single_value("Evergro Portal Settings", "standard_price_position_percent", position)
+
 	def test_keys_are_made_once_and_the_private_key_is_never_returned(self):
 		push.make_keys()
 		key = frappe.db.get_single_value("Evergro Portal Settings", "vapid_public_key")

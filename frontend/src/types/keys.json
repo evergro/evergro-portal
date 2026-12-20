@@ -70,7 +70,12 @@
     "id",
     "name",
     "frequency",
-    "status"
+    "status",
+    "subscription",
+    "isEnding",
+    "endsOnText",
+    "pause",
+    "pendingChangeText"
   ],
   "Property": [
     "id",
@@ -369,6 +374,17 @@
     "invoice",
     "amountNow"
   ],
+  "ResumedOffer": [
+    "name",
+    "email",
+    "phone",
+    "street",
+    "suburb",
+    "city",
+    "postalCode",
+    "pin",
+    "shapes"
+  ],
   "PaymentChoice": [
     "id",
     "amountNow",
@@ -421,8 +437,19 @@
     "qty",
     "amount",
     "isOptional",
+    "choice",
+    "isCounted",
     "frequency",
     "beforeAfter"
+  ],
+  "QuoteChoice": [
+    "id",
+    "group",
+    "packageId",
+    "label",
+    "frequency",
+    "perMonth",
+    "isRecommended"
   ],
   "SharedQuote": [
     "name",
@@ -434,6 +461,7 @@
     "kind",
     "lines",
     "total",
+    "choices",
     "currency",
     "terms",
     "termsVersion",
@@ -443,6 +471,7 @@
     "lapsedBalance",
     "pdfUrl",
     "depositPercent",
+    "depositThreshold",
     "prepayPercent",
     "prepayMinimum",
     "prepayUnpaidDays"
@@ -466,5 +495,78 @@
     "count",
     "url",
     "reviews"
+  ],
+  "PlanPause": [
+    "startsOn",
+    "startsOnText",
+    "resumesOn",
+    "resumesOnText",
+    "isConfirmed",
+    "needsConfirmation",
+    "canCancel",
+    "earlyResumeOnText"
+  ],
+  "PlanCard": [
+    "id",
+    "propertyId",
+    "property",
+    "perMonth",
+    "isEnding",
+    "endsOnText",
+    "pause",
+    "pendingChangeText"
+  ],
+  "PauseChoice": [
+    "months",
+    "startsOn",
+    "startsOnText",
+    "resumesOn",
+    "resumesOnText",
+    "fee",
+    "feePerMonth",
+    "problem"
+  ],
+  "PauseOptions": [
+    "subscription",
+    "property",
+    "choices"
+  ],
+  "ChangeChoice": [
+    "package",
+    "name",
+    "frequency",
+    "visitsPerMonth",
+    "perMonth",
+    "isCurrent"
+  ],
+  "ChangeOptions": [
+    "subscription",
+    "property",
+    "perMonthNow",
+    "effectiveOn",
+    "effectiveOnText",
+    "choices"
+  ],
+  "ChangePreview": [
+    "subscription",
+    "property",
+    "perMonthNow",
+    "package",
+    "frequency",
+    "perMonthAfter",
+    "visitsPerMonth",
+    "effectiveOn",
+    "effectiveOnText"
+  ],
+  "CancelInfo": [
+    "subscription",
+    "property",
+    "lastVisitsOn",
+    "lastVisitsOnText",
+    "lastBillOn",
+    "lastBillOnText",
+    "isEnding",
+    "canPause",
+    "reasons"
   ]
 }

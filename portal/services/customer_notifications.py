@@ -41,6 +41,11 @@ SETTING_KINDS = {
 	"Billing Day Changed": "invoices",
 	"Card Expiring": "invoices",
 	"Referral Reward": "referrals",
+	# Spec 061 Phase 6: the pause and cancel messages
+	"Plan Paused": "invoices",
+	"Plan Resume Reminder": "invoices",
+	"Plan Cancelled": "invoices",
+	"Plan Resumed": "invoices",
 }
 
 
@@ -49,11 +54,18 @@ def get_customer_users(customer: str) -> list[str]:
 
 
 def notify(
-	customer: str, kind: str, title: str, body: str, link: str, document, is_once: bool = True
+	customer: str,
+	kind: str,
+	title: str,
+	body: str,
+	link: str,
+	document,
+	is_once: bool = True,
 ) -> list[str]:
 	"""Writes the notification for each login of the customer and pushes it where allowed; returns the new logs.
 
-	`document` is the (doctype, name) the event is about. With `is_once`, a login gets one log per kind and record."""
+	`document` is the (doctype, name) the event is about. With `is_once`, a login gets one log per kind and record.
+	A WhatsApp Notification of the kind sends the WhatsApp from the log (`message_whatsapp`)."""
 	if kind not in SETTING_KINDS:
 		frappe.throw(_("Unknown kind of notification."), frappe.ValidationError)
 	document_type, document_name = document

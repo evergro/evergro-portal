@@ -82,7 +82,11 @@ When Evergro accepts, the visit becomes **Rescheduled** with "Moved to … at yo
 
 At the end of a completed visit, **How did we do?** asks for a Google review. Select **Rate us on Google** and the review page opens in a new tab. Upcoming, skipped and moved visits do not ask.
 
-## 9. Related pages
+## 9. A break in the year
+
+The visit generator makes no visit on a day of the Company's default **Holiday List**. To close for a few weeks, add those dates to that list in Desk. Visits already made for those days stay, so move or skip them by hand.
+
+## 10. Related pages
 
 - [Find your way around](find-your-way-around.md)
 - [Add a service visit](add-a-service-visit.md)

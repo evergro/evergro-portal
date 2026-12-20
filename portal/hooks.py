@@ -83,7 +83,23 @@ home_page = "index"
 
 # add methods and filters to jinja environment
 # The follow-up emails carry the quote link (spec 035)
-jinja = {"methods": ["portal.services.quote_link.get_quote_link"]}
+jinja = {
+	"methods": [
+		"portal.services.quote_link.get_quote_link",
+		# The shared parts of every customer message (spec 061)
+		"portal.services.message_blocks.get_security_line",
+		"portal.services.message_blocks.get_button",
+		"portal.services.message_blocks.get_portal_link",
+		"portal.services.message_blocks.get_support_phone",
+		"portal.services.message_blocks.get_referral_link",
+		"portal.services.message_blocks.get_referral_offer_link",
+		# The Google review button for the receipt and the visit-done email (spec 061 brief item 13)
+		"portal.services.review_ask.get_review_ask",
+		"portal.services.waitlist.get_neighbour_progress",
+		# The quote's print format counts what the page counts (spec 061)
+		"portal.services.quote_print.get_quote_print_data",
+	]
+}
 
 # Installation
 # ------------
@@ -179,8 +195,15 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Referral Reward",
 	# Spec 050
 	"Pre-pay Lapsed",
+	# Spec 061 Phase 6: the pause and cancel messages
+	"Plan Paused",
+	"Plan Resume Reminder",
+	"Plan Cancelled",
+	"Plan Resumed",
 ]
-notification_skip_email_types = CUSTOMER_NOTIFICATION_TYPES
+# Messages that only carry a WhatsApp: a log of these types is never shown in the bell or emailed
+WHATSAPP_ONLY_TYPES = ["Welcome", "New Login", "Password Changed", "Waitlist Joined", "Area Opened"]
+notification_skip_email_types = CUSTOMER_NOTIFICATION_TYPES + WHATSAPP_ONLY_TYPES
 
 fixtures = [
 	{
@@ -210,6 +233,12 @@ fixtures = [
 					"Customer-custom_billing_day",
 					"Customer-custom_billing_day_changed_on",
 					"Customer-custom_referral_code",
+					# Spec 061: who a Notification on a Notification Log emails
+					"Notification Log-custom_email_to",
+					"Notification Log-custom_whatsapp_to",
+					"Notification Log-custom_whatsapp_first_name",
+					"Notification Log-custom_whatsapp_text",
+					"Notification Log-custom_whatsapp_link",
 					"Address-custom_latitude",
 					"Address-custom_longitude",
 					"Address-custom_lawn_area",
@@ -220,9 +249,18 @@ fixtures = [
 					"Address-custom_lawn_map",
 					"Address-custom_route_zone",
 					"Subscription-custom_create_service_visits",
+					# Spec 061 Phase 6: pause and plan change
+					"Subscription-custom_paused_from",
+					"Subscription-custom_paused_until",
+					"Subscription-custom_pause_confirmed_on",
+					"Subscription-custom_pause_reminded_on",
+					"Subscription-custom_pending_change",
+					"Subscription-custom_pending_change_from",
 					"Quotation-custom_subscription",
 					"Sales Order-custom_prepay_accepted_on",
 					"Quotation Item-custom_is_optional",
+					"Quotation Item-custom_choice_group",
+					"Quotation Item-custom_is_recommended",
 					"Subscription Plan Detail-custom_first_invoice_discount_percent",
 					"Address-custom_property_section",
 					"Address-custom_property_column",
@@ -264,10 +302,28 @@ fixtures = [
 	{
 		"doctype": "Email Template",
 		# Visit day change: a property moved to a zone with another weekday (spec 034)
-		"filters": [["name", "in", ["Portal Invite", "Evergro Campaign Offer", "Visit day change"]]],
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Portal Invite",
+					"Evergro Campaign Offer",
+					"Visit day change",
+					# Spec 061: the shared security line, and the two emails with a computed body
+					"Security Line Sensitive",
+					"Security Line Standard",
+					"Welcome",
+					"Area Opened",
+				],
+			]
+		],
 	},
 	# The kinds of the portal's own notifications: the bell's list and the push read them (spec 044)
-	{"doctype": "Notification Type", "filters": [["name", "in", CUSTOMER_NOTIFICATION_TYPES]]},
+	{
+		"doctype": "Notification Type",
+		"filters": [["name", "in", CUSTOMER_NOTIFICATION_TYPES + WHATSAPP_ONLY_TYPES]],
+	},
 	# Customer emails on days 3, 7 and 14 of an Open quote (spec 020)
 	# And the email when an unpaid Pre-pay order lost its discount (spec 050). One entry: a doctype has one fixture file
 	{
@@ -281,10 +337,34 @@ fixtures = [
 					"Quote Follow-up Day 3",
 					"Quote Follow-up Day 7",
 					"Pre-pay Discount Lapsed",
+					# Spec 061: customer emails staff edit in the Notification list, all shipped off
+					"Plan Changed",
+					"Billing Day Changed",
+					"Visit Day Changed",
+					"Card Saved",
+					"Card Expiring",
+					"Payment Failed",
+					"Service Paused",
+					"Plan Paused",
+					"Plan Resume Reminder",
+					"Plan Cancelled",
+					"Plan Resumed",
+					"Referral Reward Earned",
+					"Friend Started Paying",
+					"Enquiry Received",
+					"Waitlist Joined",
+					"Quote Sent",
+					"Quote Accepted",
+					"Password Changed",
+					"New Login",
+					"Visit Done",
+					"Visit Moved",
 				],
 			]
 		],
 	},
+	# The quote PDF: the recommended plan in the total, the other plans under "Other options" (spec 061)
+	{"doctype": "Print Format", "filters": [["name", "in", ["Quotation Plan"]]]},
 	# Every new invoice takes the customer's unallocated advances, such as the card check (spec 009, Decision 4)
 	{
 		"doctype": "Property Setter",
@@ -301,6 +381,8 @@ fixtures = [
 					# A new blog post has comments and likes off, so the AI employee's posts attract no spam (spec 058)
 					"Blog Post-disable_comments-default",
 					"Blog Post-disable_likes-default",
+					# The quote PDF counts what the quote page counts (spec 061)
+					"Quotation-main-default_print_format",
 				],
 			]
 		],
@@ -336,7 +418,10 @@ scheduler_events = {
 	"daily": [
 		"portal.services.referrals.sync_discounts",
 		"portal.services.quote_follow_up.assign_follow_ups",
+		# Before the visits are made: a plan change starts the day before its period (spec 061 Phase 6)
+		"portal.services.plan_change.apply_due_changes",
 		"portal.services.visit_schedule.create_visits",
+		"portal.services.plan_pause.send_resume_reminders",
 		"portal.services.once_off_order.invoice_due_orders",
 		# An unpaid Pre-pay order loses its discount (spec 050)
 		"portal.services.prepay_expiry.remove_unpaid_discounts",
@@ -351,7 +436,9 @@ scheduler_events = {
 		"portal.services.google_rating.refresh",
 	],
 	# The visit tomorrow, the evening before, in the site's time zone (spec 044 Decision 15)
-	"cron": {"0 17 * * *": ["portal.services.notification_events.send_visit_reminders"]},
+	"cron": {
+		"0 17 * * *": ["portal.services.notification_events.send_visit_reminders"],
+	},
 }
 # scheduler_events = {
 # 	"all": [
@@ -381,8 +468,14 @@ scheduler_events = {
 #
 # The setup guide's steps tick from the data, not from a click in the guide (spec 031 Decision 3)
 override_whitelisted_methods = {
-	"frappe.desk.desktop.update_onboarding_step": "portal.services.setup_guide.update_onboarding_step"
+	"frappe.desk.desktop.update_onboarding_step": "portal.services.setup_guide.update_onboarding_step",
+	# Password Changed email after every reset or change; Frappe has no hook for it (spec 061, lane 5b3)
+	"frappe.core.doctype.user.user.update_password": "portal.services.login_security.update_password",
+	# A login link takes a customer to the page they asked for
+	"frappe.www.login.login_via_key": "portal.services.login_link.login_via_key",
 }
+# A customer's login from a new device sends the New Login email (spec 061, lane 5b3)
+on_login = ["portal.services.login_security.check_new_device"]
 # override_whitelisted_methods = {
 # 	"frappe.desk.doctype.event.event.get_events": "portal.event.get_events"
 # }
@@ -459,10 +552,17 @@ after_request = ["portal.website.seo.add_robots_header"]
 
 after_install = "portal.install.check_shared_doctypes"
 # The quote follow-ups ship off; a migrate keeps the ones staff switched on (spec 045 Decision 1)
-before_migrate = ["portal.services.quote_follow_up.remember_switches"]
+before_migrate = [
+	"portal.services.quote_follow_up.remember_switches",
+	# Every customer Notification keeps the switch staff gave it (spec 061)
+	"portal.services.message_email.remember_message_switches",
+]
 after_migrate = [
 	"portal.install.check_shared_doctypes",
 	"portal.services.quote_follow_up.restore_switches",
+	"portal.services.message_email.restore_message_switches",
+	# The WhatsApp templates and Notifications, off, added only when missing (spec 061)
+	"portal.services.message_whatsapp.make_records",
 	# The staff setup guide ticks from the data a migrate may have changed (spec 031)
 	"portal.services.setup_guide.refresh",
 	# The Raven channel for skip and reschedule requests, made as Administrator when Raven is installed (spec 042)
@@ -492,14 +592,28 @@ doc_events = {
 }
 # A new customer's notification switches are saved at once, so the screen shows what is stored (spec 041)
 doc_events["Customer"]["after_insert"] = "portal.services.notifications.save_defaults_for_new_customer"
+# The email of a Notification on a Notification Log goes to the right login and shows on the Customer (spec 061)
+doc_events["Notification Log"] = {
+	"before_insert": [
+		"portal.services.message_email.set_email_recipient",
+		"portal.services.message_whatsapp.set_whatsapp_fields",
+	]
+}
+doc_events["Communication"] = {
+	"before_insert": "portal.services.message_email.point_communication_at_customer"
+}
 # A customer stays a Website User and lands in the portal (spec 017, Decisions 15 and 16)
 doc_events["User"]["validate"] = "portal.routing.validate_user"
 # A newly saved card becomes the customer's one card (spec 009, Decisions 1 and 2)
 doc_events["Paystack Customer Authorization"] = {
 	"on_update": "portal.services.payments.keep_one_card",
-	# Card saved: the R1 card check or any saved card (spec 049)
-	"after_insert": "portal.services.billing_events.send_card_saved",
+	# Card saved: the R1 card check or any saved card (spec 049), and the welcome once a payment is there too (spec 061)
+	"after_insert": [
+		"portal.services.billing_events.send_card_saved",
+		"portal.services.welcome_email.welcome_after_card",
+	],
 }
+
 # Every plan says how often the crew comes, for the visit budget and the portal's frequency (spec 008)
 # A campaign's questions and deals are checked when staff save it (spec 025)
 doc_events["Campaign"] = {
@@ -513,6 +627,8 @@ doc_events["Campaign"] = {
 # A submitted quote gets its guest link at once (spec 035)
 # Above the approval limit only a Founder may submit it (spec 035 Decision 7); a limit of 0 switches that off
 doc_events["Quotation"] = {
+	# Only the recommended plan counts in the total of a quote with plan options (spec 061)
+	"validate": "portal.services.quote_choices.set_total_of_counted",
 	"before_submit": "portal.services.quote_approval.check_approval",
 	# The quote's own row and push, after its key exists (spec 049)
 	"on_submit": [
@@ -531,7 +647,9 @@ doc_events["Sales Invoice"] = {
 		# A yearly invoice: one month of the offer and the annual discount as one amount, last (spec 043)
 		"portal.services.first_invoice_discount.apply_year_discount",
 	],
-	"after_insert": "portal.services.first_invoice_discount.clear_discounts",
+	"after_insert": [
+		"portal.services.first_invoice_discount.clear_discounts",
+	],
 }
 # The drawn shapes give the lawn and paving areas, and the lawn area gives the band (spec 019)
 doc_events["Address"] = {
@@ -586,7 +704,13 @@ doc_events["Customer"]["on_update"].append("portal.services.customer_defaults.ma
 
 # The customer's notifications: the bell's list and a push where their settings allow it (spec 044)
 doc_events["Service Visit"] = {"on_update": "portal.services.notification_events.send_visit_done"}
-doc_events["Payment Entry"] = {"on_submit": "portal.services.notification_events.send_payment_received"}
+# The welcome waits for the first payment as well as the first card (spec 061)
+doc_events["Payment Entry"] = {
+	"on_submit": [
+		"portal.services.notification_events.send_payment_received",
+		"portal.services.welcome_email.welcome_after_payment",
+	]
+}
 doc_events["Customer Referral"] = {"after_insert": "portal.services.notification_events.send_referral_added"}
 
 # More of what the customer is told (spec 049). frappe_paystack's documents are hooked here, so that app is not changed

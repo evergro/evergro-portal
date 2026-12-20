@@ -142,10 +142,13 @@ def accept_quote(
 	optional_lines=None,
 	terms_version: str | None = None,
 	payment: str = "deposit",
+	choices=None,
 ):
 	lines = frappe.parse_json(optional_lines) or []
 	customer = get_customer_for_session()
-	return quote_portal.accept(customer, name, accepted_by, lines, terms_version, payment)
+	return quote_portal.accept(
+		customer, name, accepted_by, lines, terms_version, payment, frappe.parse_json(choices) or None
+	)
 
 
 @frappe.whitelist(methods=["POST"])

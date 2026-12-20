@@ -1,6 +1,6 @@
 import { createResource } from "frappe-ui";
 import { config } from "@/config/env";
-import type { MeasureShape, OfferFlow, OfferQuote, OfferSignUp, OpenDay, PaymentChoices } from "@/types";
+import type { MeasureShape, OfferFlow, OfferQuote, OfferSignUp, OpenDay, PaymentChoices, ResumedOffer } from "@/types";
 
 // The guest steps of an offer (spec 025). Every call is public and rate limited on the server.
 const path = (method: string) => `${config.promoApiPath}.${method}`;
@@ -18,6 +18,9 @@ export const useOpenDays = () => createResource<OpenDay[]>({ url: path("get_open
 export const usePaymentChoices = () => createResource<PaymentChoices>({ url: path("get_payment_choices"), method: "POST" });
 
 export const useStartSubscription = () => createResource<OfferSignUp>({ url: path("start_subscription"), method: "POST" });
+
+// The link in the Area Opened message: one call that gives the person back their own details and property (spec 061)
+export const useResumeOffer = () => createResource<ResumedOffer>({ url: path("resume_offer"), method: "POST" });
 
 // Whether we work where the pin is. The visitor is not told here: a pin outside every zone goes on to the details
 export async function fetchServiceArea(pin: { lat: number; lng: number }): Promise<{ isServed: boolean; weekday: string | null }> {

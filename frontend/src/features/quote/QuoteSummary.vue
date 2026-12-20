@@ -15,9 +15,9 @@ const isOpen = computed(() => props.quote.status === "open");
 const payments = computed(() => getPayments(props.quote, props.totals.total));
 const note = computed(() => {
   if (props.quote.kind === "plan") return "Nothing to pay today. Your plan is billed each month.";
-  const { deposit, saving, hasPrepay } = payments.value;
+  const { deposit, saving, hasPrepay, isFullPayment } = payments.value;
   if (deposit <= 0) return "";
-  const start = `Pay a ${props.quote.depositPercent}% deposit (${formatMoney(deposit)}) to start`;
+  const start = isFullPayment ? `Pay ${formatMoney(deposit)} in full to start` : `Pay a ${props.quote.depositPercent}% deposit (${formatMoney(deposit)}) to start`;
   return hasPrepay ? `${start}, or Pre-pay and save ${formatMoney(saving)}.` : `${start}.`;
 });
 const totalLabel = computed(() => (props.quote.kind === "plan" ? "First payment" : "Total"));

@@ -13,6 +13,7 @@ from portal.services import (
 	quote_accept,
 	quote_decline,
 	quote_link,
+	resume_link,
 	support,
 )
 
@@ -139,9 +140,12 @@ def accept_shared_quote(
 	optional_lines=None,
 	terms_version: str | None = None,
 	payment: str = "deposit",
+	choices=None,
 ):
 	lines = frappe.parse_json(optional_lines) or []
-	return quote_accept.accept(name, key, accepted_by, lines, terms_version, payment)
+	return quote_accept.accept(
+		name, key, accepted_by, lines, terms_version, payment, frappe.parse_json(choices) or None
+	)
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -185,3 +189,10 @@ def submit_contact_message(name: str, phone: str, email: str, message: str, cons
 			"website": website,
 		}
 	)
+
+
+# The person's details come only with the one-time link from the Area Opened message (spec 061 Phase 4)
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=20, seconds=300)
+def resume_offer(token: str):
+	return resume_link.get_prefill(token)

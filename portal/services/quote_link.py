@@ -18,7 +18,9 @@ from portal.services import (
 	offers,
 	prepay_balance,
 	pricing,
+	quote_choices,
 	quote_pricing,
+	quote_print,
 )
 
 SHARE_KEY = "Document Share Key"
@@ -92,7 +94,10 @@ def serialize_quote(quotation) -> dict:
 		"property": get_property_line(quotation.shipping_address_name),
 		"kind": "plan" if is_plan else "once",
 		"lines": lines,
-		"total": flt(sum(line["amount"] for line in lines if not line["isOptional"]), 2),
+		"total": flt(
+			sum(line["amount"] for line in lines if not line["isOptional"] and line["isCounted"]), 2
+		),
+		"choices": quote_choices.get_choices(quotation) if status == "open" else [],
 		"currency": quotation.currency,
 		"terms": offers.get_terms(quotation.terms),
 		"termsVersion": offers.get_terms_version(quotation.terms),
@@ -111,12 +116,13 @@ def serialize_quote(quotation) -> dict:
 def get_shown_lines(quotation, status: str, is_plan: bool) -> list[dict]:
 	"""An open quote offers every extra. After that only the extras that were added show, as part of the quote
 	(spec 052)."""
+	rows = quote_choices.get_counted_rows(quotation, status)
 	if status == "open":
-		return [serialize_line(row, is_plan) for row in quotation.items]
+		return [serialize_line(row, is_plan) for row in rows]
 	added = get_added_rows(quotation) if status == "accepted" else set()
 	return [
 		{**serialize_line(row, is_plan), "isOptional": False}
-		for row in quotation.items
+		for row in rows
 		if not row.get("custom_is_optional") or row.name in added
 	]
 
@@ -176,7 +182,14 @@ def is_expired(quotation) -> bool:
 
 
 def get_pdf_url(quotation) -> str:
-	query = urlencode({"doctype": "Quotation", "name": quotation.name, "key": get_share_key(quotation)})
+	query = urlencode(
+		{
+			"doctype": "Quotation",
+			"name": quotation.name,
+			"format": quote_print.PRINT_FORMAT,
+			"key": get_share_key(quotation),
+		}
+	)
 	return f"/api/method/frappe.utils.print_format.download_pdf?{query}"
 
 
@@ -212,6 +225,8 @@ def serialize_line(row, is_plan: bool) -> dict:
 		"qty": flt(row.qty),
 		"amount": flt(row.amount, 2),
 		"isOptional": bool(row.get("custom_is_optional")),
+		"choice": quote_choices.get_option(row),
+		"isCounted": quote_choices.is_counted(row),
 		"frequency": "monthly" if is_monthly else "once",
 		"beforeAfter": before_after.get_before_after(row.item_code),
 	}

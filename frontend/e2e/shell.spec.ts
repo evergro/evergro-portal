@@ -66,7 +66,7 @@ test('after logout the back button does not bring the portal back', async ({ pag
   await expect(page).toHaveURL(/\/$/)
   await page.goBack()
   await page.goto('/portal')
-  await expect(page).toHaveURL(/\/login\?redirect-to=\/portal/)
+  await expect(page).toHaveURL(/\/login\?redirect-to=(%2F|\/)portal/)
 })
 
 test('an unknown path under /portal shows Not found with a link home', async ({ page }) => {

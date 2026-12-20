@@ -95,6 +95,12 @@ export interface PropertyPlan {
   name: string;
   frequency: string | null;
   status: PlanStatus;
+  // The subscription the plan row belongs to, and what is happening to it (spec 061)
+  subscription: string;
+  isEnding: boolean;
+  endsOnText: string | null;
+  pause: PlanPause | null;
+  pendingChangeText: string | null;
 }
 
 // A property is an Address of the customer. A property can have several running plans, or none
@@ -479,6 +485,19 @@ export interface OfferSignUp {
   amountNow: number;
 }
 
+// A waitlisted person's details and property, from the one-time link in the Area Opened message (spec 061)
+export interface ResumedOffer {
+  name: string;
+  email: string;
+  phone: string;
+  street: string;
+  suburb: string;
+  city: string;
+  postalCode: string;
+  pin: { lat: number; lng: number };
+  shapes: MeasureShape[];
+}
+
 export type PaymentChoiceId = "service_day" | "month" | "year";
 
 // One way to pay on Start your plan, with what it charges now (spec 043)
@@ -550,9 +569,24 @@ export interface SharedQuoteLine {
   qty: number;
   amount: number;
   isOptional: boolean;
+  // The plan option this line belongs to, else null: it is on every option (spec 061)
+  choice: string | null;
+  // False for a line of an option that is not the recommended one, so it is left out of the quote's own total
+  isCounted: boolean;
   frequency: "monthly" | "once";
   // The item's before and after photos, shown on the quotation page only (spec 055)
   beforeAfter: { before: string; after: string; caption: string } | null;
+}
+
+// One plan the customer may pick on a quote: a package at a frequency, with what it costs a month (spec 061)
+export interface QuoteChoice {
+  id: string;
+  group: string;
+  packageId: string;
+  label: string;
+  frequency: "Weekly" | "Fortnightly";
+  perMonth: number;
+  isRecommended: boolean;
 }
 
 export interface SharedQuote {
@@ -568,6 +602,8 @@ export interface SharedQuote {
   lines: SharedQuoteLine[];
   // The required lines only; a ticked optional line adds to it
   total: number;
+  // The plans to pick from on an open quote; empty when the quote has no options
+  choices: QuoteChoice[];
   currency: string;
   terms: string;
   termsVersion: string | null;
@@ -578,6 +614,8 @@ export interface SharedQuote {
   lapsedBalance: number | null;
   pdfUrl: string | null;
   depositPercent: number;
+  // A total at or under this is paid in full to accept; above it, the deposit percent
+  depositThreshold: number;
   prepayPercent: number;
   prepayMinimum: number;
   // Days a Pre-pay order may stay unpaid before the discount falls away; 0 never
@@ -606,4 +644,87 @@ export interface GoogleRating {
   count: number;
   url: string | null;
   reviews: GoogleReview[];
+}
+
+// Pause, change plan and cancel (spec 061 Phase 6)
+export interface PlanPause {
+  startsOn: string;
+  startsOnText: string;
+  resumesOn: string;
+  resumesOnText: string;
+  isConfirmed: boolean;
+  needsConfirmation: boolean;
+  // A pause that has not started can be cancelled; one that has can end at the first unbilled day
+  canCancel: boolean;
+  earlyResumeOnText: string | null;
+}
+
+export interface PlanCard {
+  id: string;
+  propertyId: string;
+  property: string;
+  perMonth: number;
+  isEnding: boolean;
+  endsOnText: string | null;
+  pause: PlanPause | null;
+  pendingChangeText: string | null;
+}
+
+export interface PauseChoice {
+  months: number;
+  startsOn: string;
+  startsOnText: string;
+  resumesOn: string;
+  resumesOnText: string;
+  fee: number;
+  feePerMonth: number;
+  problem: string | null;
+}
+
+export interface PauseOptions {
+  subscription: string;
+  property: string;
+  choices: PauseChoice[];
+}
+
+export interface ChangeChoice {
+  package: string;
+  name: string;
+  frequency: "Weekly" | "Fortnightly";
+  visitsPerMonth: number;
+  perMonth: number;
+  isCurrent: boolean;
+}
+
+export interface ChangeOptions {
+  subscription: string;
+  property: string;
+  perMonthNow: number;
+  effectiveOn: string;
+  effectiveOnText: string;
+  choices: ChangeChoice[];
+}
+
+export interface ChangePreview {
+  subscription: string;
+  property: string;
+  perMonthNow: number;
+  package: string;
+  frequency: "Weekly" | "Fortnightly";
+  perMonthAfter: number;
+  visitsPerMonth: number;
+  effectiveOn: string;
+  effectiveOnText: string;
+}
+
+export interface CancelInfo {
+  subscription: string;
+  property: string;
+  lastVisitsOn: string;
+  lastVisitsOnText: string;
+  lastBillOn: string | null;
+  lastBillOnText: string | null;
+  isEnding: boolean;
+  canPause: boolean;
+  reasons: string[];
 }

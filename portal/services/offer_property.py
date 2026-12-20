@@ -29,12 +29,16 @@ def make_waitlist_status() -> None:
 	).insert(ignore_permissions=True)
 
 
-def set_waitlist_status(lead: str) -> None:
+def set_waitlist_status(lead: str) -> bool:
 	"""A new lead, or one nobody has started on (a status of type Open), waits. An ongoing conversation is never set
-	back (spec 027 Decision 5)."""
+	back (spec 027 Decision 5). True when the lead has just joined the waitlist, so its email is sent once."""
 	status = frappe.db.get_value(LEAD, lead, "status")
 	if status != WAITLIST and frappe.db.get_value("CRM Lead Status", status, "type") in (None, "Open"):
-		frappe.db.set_value(LEAD, lead, "status", WAITLIST)
+		doc = frappe.get_doc(LEAD, lead)
+		doc.status = WAITLIST
+		doc.save(ignore_permissions=True)
+		return True
+	return False
 
 
 def save_property(lead: str, friend: dict, selection: dict) -> str:

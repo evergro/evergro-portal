@@ -7,7 +7,7 @@
 <p>All prices are in South African rand (ZAR). Evergro is not registered for VAT, so no VAT is added.</p>
 
 <h2>Once-off work</h2>
-<p>A {{ "%g" | format(policy.deposit_percent) }}% deposit secures the booking and buys the materials. The balance is due within 7 days of completion. If rain or unsafe weather stops work, we come back within 3 working days where we can and tell you first.</p>
+<p>A {{ "%g" | format(policy.deposit_percent) }}% deposit secures the booking and buys the materials when the total is above R{{ "{:,.0f}".format(policy.deposit_threshold) }}. A total of R{{ "{:,.0f}".format(policy.deposit_threshold) }} or less is paid in full when you accept. The balance is due within 7 days of completion. If rain or unsafe weather stops work, we come back within 3 working days where we can and tell you first.</p>
 
 <h2>Regular garden care</h2>
 <ul>

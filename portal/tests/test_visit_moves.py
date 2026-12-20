@@ -91,11 +91,24 @@ class TestVisitMoves(FrappeTestCase):
 		with self.assertRaises(frappe.PermissionError):
 			staff_api.reschedule_visit(visit.name, str(add_days(getdate(), 12)), "Rain")
 		frappe.set_user(STAFF)
-		with self.assertRaises(frappe.ValidationError):
-			staff_api.reschedule_visit(visit.name, str(add_days(getdate(), 12)), " ")
+		for reason in (" ", "Because"):
+			with self.assertRaises(frappe.ValidationError):
+				staff_api.reschedule_visit(visit.name, str(add_days(getdate(), 12)), reason)
 		new = staff_api.reschedule_visit(visit.name, str(add_days(getdate(), 12)), "Rain")
 		frappe.set_user("Administrator")
 		self.assertEqual(frappe.db.get_value("Service Visit", visit.name, "rescheduled_to"), new)
+
+	def test_a_staff_move_tells_the_customer_the_new_date_and_the_reason(self):
+		visit = self.make_full_visit()
+		frappe.set_user(STAFF)
+		new = staff_api.reschedule_visit(visit.name, str(add_days(getdate(), 12)), "Breakdown")
+		frappe.set_user("Administrator")
+		log = frappe.get_last_doc(
+			"Notification Log",
+			{"type": "Visit Moved", "document_name": new, "for_user": "visit-moves@example.com"},
+		)
+		self.assertIn("Breakdown", log.email_content)
+		self.assertIn(add_days(getdate(), 12).strftime("%-d %B"), log.email_content)
 
 	def test_a_visit_with_activity_cannot_be_deleted(self):
 		for values in (

@@ -5,7 +5,7 @@ from urllib.parse import quote
 
 import frappe
 from frappe import _
-from frappe.utils import escape_html, flt
+from frappe.utils import cint, escape_html, flt, get_url_to_form
 
 from portal.services import offer_pricing, quote_follow_up, route_zones
 from portal.services.offer_property import LEAD, WAITLIST
@@ -121,16 +121,27 @@ def has_coverage_changed(zone) -> bool:
 
 def add_todo(zone, leads: list[str], agent: str) -> None:
 	if len(leads) == 1:
-		text = _("1 person on the waitlist is inside {0}. Contact them.").format(zone.name)
+		text = _("1 person on the waitlist is inside {0}.").format(zone.name)
 	else:
-		text = _("{0} people on the waitlist are inside {1}. Contact them.").format(len(leads), zone.name)
+		text = _("{0} people on the waitlist are inside {1}.").format(len(leads), zone.name)
 	link = f'<a href="{get_leads_link(leads)}">{escape_html(_("Open the leads"))}</a>'
+	zone_link = f'<a href="{get_url_to_form("Route Zone", zone.name)}">{escape_html(_("Open the zone"))}</a>'
+	steps = escape_html(_("On the zone, press Send area-open messages, read the list and approve it."))
 	frappe.get_doc(
 		{
 			"doctype": "ToDo",
 			"allocated_to": agent,
 			"reference_type": "Route Zone",
 			"reference_name": zone.name,
-			"description": f"<p>{escape_html(text)}</p><p>{link}</p>",
+			"description": f"<p>{escape_html(text)}</p><p>{steps}</p><p>{zone_link} | {link}</p>",
 		}
 	).insert(ignore_permissions=True)
+
+
+def get_neighbour_progress(lead: str) -> dict:
+	"""How many waiting households share the lead's suburb, and the number that opens an area (a setting).
+
+	Every waitlisted lead consented when it joined, because the request is refused without the tick."""
+	needed = cint(frappe.db.get_single_value(SETTINGS, "waitlist_demand_threshold"))
+	row = next((row for row in get_area_rows() if lead in row["lead_names"]), None)
+	return {"count": row["leads"] if row else 1, "needed": needed, "suburb": row["suburb"] if row else ""}

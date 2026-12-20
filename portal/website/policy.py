@@ -6,7 +6,7 @@ from frappe.utils import cint, flt
 
 SETTINGS = "Evergro Portal Settings"
 # Bump this in the same commit as any change to the wording of either page
-POLICY_LAST_UPDATED = "6 December 2026"
+POLICY_LAST_UPDATED = "17 December 2026"
 
 
 def get_policy_values() -> dict:
@@ -16,6 +16,7 @@ def get_policy_values() -> dict:
 		"officer_name": settings.information_officer_name,
 		"officer_email": settings.information_officer_email,
 		"deposit_percent": flt(settings.quote_deposit_percent),
+		"deposit_threshold": flt(settings.quote_deposit_threshold),
 		"prepay_percent": flt(settings.prepay_discount_percent),
 		"prepay_minimum": flt(settings.prepay_discount_minimum),
 		"prepay_days": cint(settings.prepay_unpaid_days),

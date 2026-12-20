@@ -34,6 +34,8 @@ COPIED_FIELDS = (
 	"target_rate",
 	"budgeted_hours",
 )
+# What staff pick when they move a visit; the customer reads it in the Visit Moved message
+RESCHEDULE_REASONS = ("Rain", "Breakdown", "Public holiday", "Staff off", "Other")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -207,16 +209,37 @@ def move_visit(visit, new_date, reason: str, **original_values):
 	return new_visit
 
 
+def mark_skipped(name: str, reason: str) -> None:
+	"""A plan change, pause or end skips a visit through the document, so a waiting request to move it closes the usual way."""
+	visit = frappe.get_doc(VISIT, name)
+	visit.update({"status": "Skipped", "reason": reason})
+	visit.save(ignore_permissions=True)
+
+
 def reschedule(name: str, new_date, reason: str) -> str:
-	"""Staff move a visit in Desk. Returns the new visit."""
+	"""Staff move a visit in Desk and the customer is told the new date and why. Returns the new visit."""
 	visit = frappe.get_doc(VISIT, name)
 	visit.check_permission("write")
-	reason = (reason or "").strip()
-	if not reason:
-		frappe.throw(_("Give a reason for moving the visit."), frappe.ValidationError)
+	if reason not in RESCHEDULE_REASONS:
+		frappe.throw(_("Pick a reason for moving the visit."), frappe.ValidationError)
 	if getdate(new_date) < getdate():
 		frappe.throw(_("The new date has passed."), frappe.ValidationError)
-	return move_visit(visit, new_date, reason).name
+	old_date = get_visit_date_text(getdate(visit.scheduled_date))
+	new_visit = move_visit(visit, new_date, reason)
+	notify_moved_by_staff(new_visit, old_date, reason)
+	return new_visit.name
+
+
+def notify_moved_by_staff(new_visit, old_date: str, reason: str) -> None:
+	new_date = get_visit_date_text(getdate(new_visit.scheduled_date))
+	customer_notifications.notify(
+		new_visit.customer,
+		"Visit Moved",
+		_("Visit moved"),
+		_("Your visit on {0} is now on {1}. Reason: {2}.").format(old_date, new_date, _(reason)),
+		f"/portal/schedule/{new_visit.name}",
+		(VISIT, new_visit.name),
+	)
 
 
 def decline(name: str, reason: str):
@@ -242,7 +265,8 @@ def get_pending(name: str):
 def notify_reschedule_answered(visit) -> None:
 	"""Tells the customer's logins that staff answered: the bell's list and, where allowed, a push (spec 044)."""
 	date_text = get_visit_date_text(getdate(visit.scheduled_date))
-	if visit.customer_request == ACCEPTED:
+	is_accepted = visit.customer_request == ACCEPTED
+	if is_accepted:
 		new_date = get_visit_date_text(
 			getdate(frappe.db.get_value(VISIT, visit.rescheduled_to, "scheduled_date"))
 		)

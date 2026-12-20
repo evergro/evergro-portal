@@ -25,9 +25,11 @@ def get_quote(customer: str, name) -> dict:
 	return {**data, "acceptName": frappe.utils.get_fullname(frappe.session.user)}
 
 
-def accept(customer: str, name, accepted_by, optional_lines, terms_version, payment) -> dict:
+def accept(customer: str, name, accepted_by, optional_lines, terms_version, payment, choices=None) -> dict:
 	quotation = get_owned_quotation(customer, name)
-	return quote_accept.accept_quotation(quotation, accepted_by, optional_lines, terms_version, payment)
+	return quote_accept.accept_quotation(
+		quotation, accepted_by, optional_lines, terms_version, payment, choices
+	)
 
 
 def pay(customer: str, name) -> dict:
@@ -56,10 +58,13 @@ def dismiss_card(customer: str, name) -> None:
 
 def get_required_total(name: str) -> float:
 	"""Without the optional extras, as the page shows it before any is added."""
-	lines = frappe.get_all(
-		"Quotation Item", filters={"parent": name, "custom_is_optional": 0}, pluck="amount"
+	rows = frappe.get_all(
+		"Quotation Item",
+		filters={"parent": name, "custom_is_optional": 0},
+		fields=["amount", "custom_choice_group", "custom_is_recommended"],
 	)
-	return flt(sum(lines), 2)
+	# Only the recommended plan counts until the customer picks another (spec 061)
+	return flt(sum(row.amount for row in rows if not row.custom_choice_group or row.custom_is_recommended), 2)
 
 
 def get_open_quote_card(customer: str) -> dict | None:

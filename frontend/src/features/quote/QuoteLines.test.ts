@@ -4,7 +4,7 @@ import QuoteLines from "./QuoteLines.vue";
 import type { SharedQuote, SharedQuoteLine } from "@/types";
 
 const pair = { before: "/files/b.jpg", after: "/files/a.jpg", caption: "Cleared in one visit." };
-const line = (id: string, beforeAfter: SharedQuoteLine["beforeAfter"], isOptional = false): SharedQuoteLine => ({ id, name: `Job ${id}`, description: "", qty: 1, amount: 100, isOptional, frequency: "once", beforeAfter });
+const line = (id: string, beforeAfter: SharedQuoteLine["beforeAfter"], isOptional = false): SharedQuoteLine => ({ id, name: `Job ${id}`, description: "", qty: 1, amount: 100, isOptional, choice: null, isCounted: true, frequency: "once", beforeAfter });
 const quote = (lines: SharedQuoteLine[]) => ({ kind: "once", status: "open", lines }) as unknown as SharedQuote;
 const mountLines = (lines: SharedQuoteLine[]) => mount(QuoteLines, { props: { quote: quote(lines), modelValue: [] } });
 

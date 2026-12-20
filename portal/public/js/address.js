@@ -1,6 +1,7 @@
 // The measuring map on the Address form: the same drawing as the portal, for staff (spec 019, phase 4).
 // Verified by staff shows the drawing read only, so staff can still see what they approved (spec 030).
-// A verified drawing is priced: Make customer for a lead's property, then Make quotation (spec 028).
+// A verified drawing is priced: Make customer for a lead's property, then Make maintenance quote: every plan as an option
+// at both frequencies, one of them recommended (spec 061).
 frappe.ui.form.on("Address", {
 	refresh(frm) {
 		add_price_buttons(frm);
@@ -29,7 +30,7 @@ function get_link(frm, doctype) {
 function add_price_buttons(frm) {
 	if (frm.is_new() || !frm.doc.custom_lawn_verified || frm.is_dirty()) return;
 	if (get_link(frm, "Customer")) {
-		frm.add_custom_button(__("Make quotation"), () => open_quotation_dialog(frm), EVERGRO);
+		frm.add_custom_button(__("Make maintenance quote"), () => open_quotation_dialog(frm), EVERGRO);
 	} else if (get_link(frm, "CRM Lead")) {
 		frm.add_custom_button(
 			__("Make customer"),
@@ -71,14 +72,14 @@ function get_add_on_label(add_on) {
 async function open_quotation_dialog(frm) {
 	let prices = await get_prices(frm.doc.name, "Weekly");
 	const dialog = new frappe.ui.Dialog({
-		title: __("Make quotation"),
+		title: __("Make maintenance quote"),
 		fields: [
-			{ fieldname: "frequency", fieldtype: "Select", label: __("Frequency"), options: ["Weekly", "Fortnightly"], default: "Weekly", reqd: 1 },
-			{ fieldname: "package", fieldtype: "Select", label: __("Package"), reqd: 1 },
+			{ fieldname: "frequency", fieldtype: "Select", label: __("Recommended frequency"), options: ["Weekly", "Fortnightly"], default: "Weekly", reqd: 1, description: __("The customer can switch between weekly and biweekly on the quote page.") },
+			{ fieldname: "package", fieldtype: "Select", label: __("Recommended plan"), reqd: 1, description: __("The quote opens on this plan and its total counts it. The customer picks any plan on the page.") },
 			{ fieldname: "prices", fieldtype: "HTML" },
 			{ fieldname: "add_ons", fieldtype: "MultiCheck", label: __("Add-ons"), columns: 1, options: prices.addOns.map((add_on) => ({ label: get_add_on_label(add_on), value: add_on.id })) },
 		],
-		primary_action_label: __("Make quotation"),
+		primary_action_label: __("Make maintenance quote"),
 		primary_action: (values) =>
 			frappe
 				.call({

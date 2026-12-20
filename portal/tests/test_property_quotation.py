@@ -1,5 +1,7 @@
 """Make customer and Make quotation from a verified Address (spec 028 Phase 1)."""
 
+import random
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
@@ -42,7 +44,8 @@ def make_lead_property(email: str, line: str) -> str:
 			"first_name": "Lindiwe",
 			"last_name": "Quote",
 			"email": email,
-			"mobile_no": "0825550101",
+			# A number no seeded Contact has: a lead is matched to a Contact by phone as well as by email
+			"mobile_no": f"07{random.randint(10**7, 10**8 - 1)}",
 		}
 	).insert(ignore_permissions=True)
 	address = frappe.get_doc(
@@ -134,8 +137,9 @@ class TestMakeQuotation(FrappeTestCase):
 			),
 			(0, self.customer, "Standard Selling", self.address),
 		)
-		self.assertEqual(quotation.items[0].item_code, "PKG-PREMIUM")
-		self.assertEqual(quotation.items[1].uom, "Square Meter")
+		recommended = [row for row in quotation.items if row.custom_is_recommended]
+		self.assertEqual(recommended[0].item_code, "PKG-PREMIUM")
+		self.assertEqual(recommended[1].uom, "Square Meter")
 		self.assertAlmostEqual(quotation.net_total, 2456 + 250)
 
 	def test_an_unverified_address_is_refused(self):

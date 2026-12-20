@@ -5,29 +5,38 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "general_tab",
   "profile_section",
   "max_profile_picture_mb",
   "column_break_profile",
   "max_access_notes_length",
+  "payments_tab",
   "payments_section",
   "card_check_amount",
   "column_break_payments",
   "billing_day_change_interval_days",
   "annual_discount_percent",
+  "referrals_tab",
   "referrals_section",
   "referral_percent_per_friend",
   "referral_percent_cap",
   "column_break_referrals",
   "referral_item_group",
-  "lawns_section",
-  "max_lawn_area",
-  "column_break_lawns",
+  "quotes_tab",
+  "quotes_section",
   "quote_follow_up_agent",
-  "quote_deposit_percent",
   "quote_approval_limit",
+  "column_break_lawns",
+  "deposit_section",
+  "quote_deposit_percent",
+  "quote_deposit_threshold",
+  "column_break_deposit",
   "prepay_discount_percent",
   "prepay_discount_minimum",
   "prepay_unpaid_days",
+  "pricing_tab",
+  "lawns_section",
+  "max_lawn_area",
   "area_pricing_section",
   "pricing_method",
   "weed_control_rate_per_square_metre",
@@ -41,6 +50,7 @@
   "clean_up_percent_of_premium",
   "area_rates_section",
   "area_rates",
+  "visits_tab",
   "visits_section",
   "service_visit_weeks_ahead",
   "first_visit_lead_days",
@@ -50,16 +60,40 @@
   "reschedule_cut_off_hours",
   "column_break_visit_changes",
   "reschedule_window_days",
+  "waitlist_section",
+  "waitlist_demand_threshold",
+  "waitlist_demand_radius_km",
+  "pause_section",
+  "pause_maximum_months",
+  "pause_maximum_per_year",
+  "column_break_pause",
+  "pause_reminder_days",
+  "pause_fee_per_month",
+  "cancellation_reasons",
+  "messages_tab",
+  "whatsapp_section",
+  "contact_section",
+  "support_phone",
+  "column_break_contact",
+  "portal_url",
+  "review_section",
+  "website_tab",
   "website_section",
   "information_officer_name",
   "column_break_website",
   "information_officer_email",
+  "push_tab",
   "push_section",
   "vapid_public_key",
   "column_break_push",
   "vapid_private_key"
  ],
  "fields": [
+  {
+   "fieldname": "general_tab",
+   "fieldtype": "Tab Break",
+   "label": "General"
+  },
   {
    "fieldname": "profile_section",
    "fieldtype": "Section Break",
@@ -86,6 +120,11 @@
    "label": "Longest access notes (characters)",
    "non_negative": 1,
    "reqd": 1
+  },
+  {
+   "fieldname": "payments_tab",
+   "fieldtype": "Tab Break",
+   "label": "Payments"
   },
   {
    "fieldname": "payments_section",
@@ -123,6 +162,11 @@
    "non_negative": 1
   },
   {
+   "fieldname": "referrals_tab",
+   "fieldtype": "Tab Break",
+   "label": "Referrals"
+  },
+  {
    "fieldname": "referrals_section",
    "fieldtype": "Section Break",
    "label": "Referrals"
@@ -157,22 +201,14 @@
    "options": "Item Group"
   },
   {
-   "fieldname": "lawns_section",
+   "fieldname": "quotes_tab",
+   "fieldtype": "Tab Break",
+   "label": "Quotes and deposit"
+  },
+  {
+   "fieldname": "quotes_section",
    "fieldtype": "Section Break",
-   "label": "Lawns and quotes"
-  },
-  {
-   "default": "5000",
-   "description": "The largest lawn area a customer may draw, in m\u00b2. It stops a slipped click from pricing a farm.",
-   "fieldname": "max_lawn_area",
-   "fieldtype": "Int",
-   "label": "Largest lawn (m\u00b2)",
-   "non_negative": 1,
-   "reqd": 1
-  },
-  {
-   "fieldname": "column_break_lawns",
-   "fieldtype": "Column Break"
+   "label": "Quotes"
   },
   {
    "description": "Fallback only. Each follow-up ToDo (a phone call when a quote is still Open 1, 3 and 7 days after its date) goes to the person the Quotation is assigned to, else to the agent who made it. This person gets it when neither can be found, such as a quote from the portal.",
@@ -180,6 +216,23 @@
    "fieldtype": "Link",
    "label": "Quote follow-up agent",
    "options": "User"
+  },
+  {
+   "default": "0",
+   "description": "A quote above this needs a Founder before it is submitted. 0 switches approval off. To switch it back on, set the amount here and tick Is Active on the Workflow \"Quotation approval\".",
+   "fieldname": "quote_approval_limit",
+   "fieldtype": "Currency",
+   "label": "Quote approval limit",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_lawns",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "deposit_section",
+   "fieldtype": "Section Break",
+   "label": "Deposit and Pre-pay"
   },
   {
    "default": "50",
@@ -190,12 +243,16 @@
    "non_negative": 1
   },
   {
-   "default": "0",
-   "description": "A quote above this needs a Founder before it is submitted. 0 switches approval off. To switch it back on, set the amount here and tick Is Active on the Workflow \"Quotation approval\".",
-   "fieldname": "quote_approval_limit",
+   "fieldname": "quote_deposit_threshold",
    "fieldtype": "Currency",
-   "label": "Quote approval limit",
-   "non_negative": 1
+   "label": "Quote deposit threshold",
+   "default": "5000",
+   "non_negative": 1,
+   "description": "A once-off quote with a total above this takes the deposit percent to accept. A total at or under it is paid in full to accept."
+  },
+  {
+   "fieldname": "column_break_deposit",
+   "fieldtype": "Column Break"
   },
   {
    "default": "5",
@@ -220,6 +277,25 @@
    "fieldtype": "Int",
    "label": "Pre-pay days to pay",
    "non_negative": 1
+  },
+  {
+   "fieldname": "pricing_tab",
+   "fieldtype": "Tab Break",
+   "label": "Pricing"
+  },
+  {
+   "fieldname": "lawns_section",
+   "fieldtype": "Section Break",
+   "label": "Lawns"
+  },
+  {
+   "default": "5000",
+   "description": "The largest lawn area a customer may draw, in m\u00b2. It stops a slipped click from pricing a farm.",
+   "fieldname": "max_lawn_area",
+   "fieldtype": "Int",
+   "label": "Largest lawn (m\u00b2)",
+   "non_negative": 1,
+   "reqd": 1
   },
   {
    "description": "How a lawn's price is worked out. Per m\u00b2: the grass area times the rate, never below the minimum per visit. Bands: the Subscription Plan of the Lawn Area Band.",
@@ -302,6 +378,11 @@
    "options": "Area Rate Slice"
   },
   {
+   "fieldname": "visits_tab",
+   "fieldtype": "Tab Break",
+   "label": "Visits and schedule"
+  },
+  {
    "fieldname": "visits_section",
    "fieldtype": "Section Break",
    "label": "Visits from subscriptions"
@@ -364,6 +445,114 @@
    "non_negative": 1
   },
   {
+   "fieldname": "waitlist_section",
+   "fieldtype": "Section Break",
+   "label": "Waitlist"
+  },
+  {
+   "fieldname": "waitlist_demand_threshold",
+   "fieldtype": "Int",
+   "label": "Neighbours needed to open an area",
+   "default": "8",
+   "non_negative": 1,
+   "description": "Shown to people on the waitlist as 'X of N neighbours'."
+  },
+  {
+   "fieldname": "waitlist_demand_radius_km",
+   "fieldtype": "Float",
+   "label": "Neighbour radius (km)",
+   "default": "2",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "pause_section",
+   "fieldtype": "Section Break",
+   "label": "Pause and credit"
+  },
+  {
+   "fieldname": "pause_maximum_months",
+   "fieldtype": "Int",
+   "label": "Longest pause (months)",
+   "default": "3",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "pause_maximum_per_year",
+   "fieldtype": "Int",
+   "label": "Pauses allowed each year",
+   "default": "1",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_pause",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pause_reminder_days",
+   "fieldtype": "Int",
+   "label": "Resume reminder (days before)",
+   "default": "7",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "pause_fee_per_month",
+   "fieldtype": "Currency",
+   "label": "Pause fee for each month",
+   "default": "100",
+   "non_negative": 1,
+   "description": "Charged on the normal billing day while a subscription is paused."
+  },
+  {
+   "fieldname": "cancellation_reasons",
+   "fieldtype": "Small Text",
+   "label": "Reasons offered when a customer cancels",
+   "default": "Too expensive\nMoving house\nI do the lawn myself\nNot happy with the service\nSomething else",
+   "description": "One reason on each line."
+  },
+  {
+   "fieldname": "messages_tab",
+   "fieldtype": "Tab Break",
+   "label": "Messages"
+  },
+  {
+   "fieldname": "whatsapp_section",
+   "fieldtype": "Section Break",
+   "label": "WhatsApp"
+  },
+  {
+   "fieldname": "contact_section",
+   "fieldtype": "Section Break",
+   "label": "Contact details in messages"
+  },
+  {
+   "fieldname": "support_phone",
+   "fieldtype": "Data",
+   "label": "Support phone",
+   "options": "Phone",
+   "description": "Printed in customer messages, for example the security line. Left empty, it is read from the site address and the default Company."
+  },
+  {
+   "fieldname": "column_break_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "portal_url",
+   "fieldtype": "Data",
+   "label": "Portal URL for messages",
+   "options": "URL",
+   "description": "The address customers are sent to, for example https://landscapers.evergro.co.za/portal. Left empty, it is read from the site address and the default Company."
+  },
+  {
+   "fieldname": "review_section",
+   "fieldtype": "Section Break",
+   "label": "Google review ask"
+  },
+  {
+   "fieldname": "website_tab",
+   "fieldtype": "Tab Break",
+   "label": "Website"
+  },
+  {
    "fieldname": "website_section",
    "fieldtype": "Section Break",
    "label": "Public website"
@@ -386,6 +575,11 @@
    "label": "Information Officer email",
    "default": "privacy@landscapers.evergro.co.za",
    "description": "Shown on the Privacy policy page. The mailbox must exist before launch."
+  },
+  {
+   "fieldname": "push_tab",
+   "fieldtype": "Tab Break",
+   "label": "Push"
   },
   {
    "fieldname": "push_section",
@@ -414,7 +608,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-06 14:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

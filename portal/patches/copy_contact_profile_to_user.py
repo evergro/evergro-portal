@@ -42,6 +42,9 @@ def copy_blank_fields(user: str, contact_values: dict) -> None:
 	for field, (value, contact_name) in contact_values.items():
 		if current[field]:
 			continue
+		# User.mobile_no is unique: two logins on contacts with one number cannot both have it
+		if field == "mobile_no" and frappe.db.exists("User", {"mobile_no": value, "name": ["!=", user]}):
+			continue
 		if field == "user_image":
 			value = give_photo_to_user(value, contact_name, user)
 		frappe.db.set_value("User", user, field, value, update_modified=False)

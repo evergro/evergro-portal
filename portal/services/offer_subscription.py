@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, cint, getdate
 
-from portal.services import offer_catalogue, pricing, properties, route_zones, visit_schedule
+from portal.services import offer_catalogue, pricing, properties, quote_choices, route_zones, visit_schedule
 from portal.services.area_pricing import FREQUENCIES, SETTINGS, VISITS_PER_MONTH
 from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP, get_package_plan_name
 from portal.services.visit_budget import VISITS_FIELD
@@ -227,7 +227,9 @@ def start_subscription(quotation: str, start_date) -> dict:
 		frappe.throw(_("Subscription {0} was already made from this quote.").format(doc.custom_subscription))
 	if getdate(start_date) < getdate():
 		frappe.throw(_("The start date cannot be in the past."))
-	lines = [{"item_code": item.item_code, "qty": item.qty} for item in doc.items]
+	# A quote with plan options starts on its recommended one
+	rows = quote_choices.get_kept_rows(doc, quote_choices.get_recommended(doc))
+	lines = [{"item_code": item.item_code, "qty": item.qty} for item in rows]
 	result = make_subscription(doc.party_name, doc.shipping_address_name, lines, start_date)
 	frappe.db.set_value("Quotation", quotation, "custom_subscription", result["subscription"])
 	return result

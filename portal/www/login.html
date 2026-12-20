@@ -149,6 +149,13 @@
   }
   button.submit:hover { background: var(--green-dark); }
   button.submit:disabled { opacity: 0.6; cursor: not-allowed; }
+  button.link-login {
+    width: 100%; padding: 13px; margin-top: 10px; border: 1px solid var(--green); border-radius: 8px;
+    background: #fff; color: var(--green); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button.link-login:hover { background: #eef4f1; }
+  button.link-login:disabled { opacity: 0.6; cursor: not-allowed; }
+  .link-hint { text-align: center; font-size: 12px; color: var(--text-muted); margin: 8px 0 0; }
   .help-line { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 18px; }
   .help-line a { color: var(--text-dark); font-weight: 600; text-decoration: none; }
   .msg {
@@ -168,7 +175,7 @@
     .mobile-logo img { height: 30px; display: block; }
     .form-center h2 { font-size: 28px; }
     input[type="email"], input[type="password"], input[type="text"] { padding: 15px 14px; font-size: 16px; border-radius: 12px; }
-    button.submit { padding: 16px; font-size: 15px; border-radius: 12px; }
+    button.submit, button.link-login { padding: 16px; font-size: 15px; border-radius: 12px; }
     .form-center { flex: 1; display: flex; flex-direction: column; justify-content: center; }
   }
 </style>
@@ -230,6 +237,8 @@
         </div>
 
         <button type="submit" class="submit" id="submitBtn">Sign in to portal</button>
+        <button type="button" class="link-login" id="linkBtn">Send me a login link</button>
+        <p class="link-hint">No password needed. The link works for 15 minutes.</p>
       </form>
 
       <div class="help-line">Need help? <a href="/contact">Contact Evergro support</a></div>
@@ -245,6 +254,7 @@ const submitBtn = document.getElementById('submitBtn');
 const togglePwd = document.getElementById('togglePwd');
 const pwdInput = document.getElementById('pwd');
 const forgotLink = document.getElementById('forgotLink');
+const linkBtn = document.getElementById('linkBtn');
 
 togglePwd.addEventListener('click', () => {
   const isPwd = pwdInput.type === 'password';
@@ -260,6 +270,40 @@ function showError(text) {
 function getParam(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
+
+function showSuccess(text) {
+  errorMsg.textContent = text;
+  errorMsg.className = 'msg success';
+}
+
+// The welcome email and the new-login email open this page with the email filled in
+const emailParam = getParam('email');
+if (emailParam) document.getElementById('usr').value = emailParam;
+if (getParam('forgot')) showSuccess('Type your email, then press "Forgot password?" to reset your password.');
+if (getParam('link')) showSuccess('Press "Send me a login link" and we will email you a link that logs you in.');
+
+linkBtn.addEventListener('click', async () => {
+  const usr = document.getElementById('usr').value.trim();
+  if (!usr) {
+    showError('Enter your email above first, then press "Send me a login link".');
+    return;
+  }
+  linkBtn.disabled = true;
+  try {
+    const res = await fetch('/api/method/portal.services.login_link.send_login_link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `email=${encodeURIComponent(usr)}&redirect_to=${encodeURIComponent(getParam('redirect-to') || '')}`
+    });
+    if (res.status === 429) throw new Error('Too many tries. Please wait a while and try again.');
+    if (!res.ok) throw new Error('Could not send the link. Please try again.');
+    // The same words for every email, so nobody can tell who is a customer
+    showSuccess('If that email is registered, a login link is on its way. It works for 15 minutes.');
+  } catch (err) {
+    showError(err.message || 'Could not send the link. Please try again.');
+  }
+  linkBtn.disabled = false;
+});
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();

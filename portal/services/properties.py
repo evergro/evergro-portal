@@ -167,7 +167,18 @@ def get_plans(address: str, customer: str) -> list[dict]:
 		.orderby(subscription.name)
 		.orderby(detail.idx)
 	).run(as_dict=True)
-	return [get_plan(row) for row in get_shown_rows(rows)]
+	states = {name: get_state(name) for name in dict.fromkeys(row.subscription for row in rows)}
+	return [get_plan(row, states[row.subscription]) for row in get_shown_rows(rows)]
+
+
+def get_state(subscription: str) -> dict:
+	"""The plan's state, for the pause, change and cancel buttons and banners on the property (spec 061)."""
+	from portal.services import plan_access
+
+	return {
+		"subscription": subscription,
+		**plan_access.get_state(frappe.get_doc("Subscription", subscription)),
+	}
 
 
 def get_shown_rows(rows: list) -> list:
@@ -187,7 +198,7 @@ def get_item_group(plan: str) -> str | None:
 	)
 
 
-def get_plan(row) -> dict:
+def get_plan(row, state: dict) -> dict:
 	plan = frappe.get_cached_doc("Subscription Plan", row.plan)
 	visits_per_month = cint(plan.get(VISITS_FIELD))
 	return serialize_property_plan(
@@ -197,6 +208,7 @@ def get_plan(row) -> dict:
 		# Required on new plans. An old plan saved without it shows no frequency rather than a guess
 		frequency=get_frequency_text(visits_per_month) if visits_per_month > 0 else None,
 		status=row.status,
+		**state,
 	)
 
 

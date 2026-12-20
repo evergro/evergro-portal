@@ -121,7 +121,11 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Email Template` | **Visit day change** | Fixture | The notice of a new visit day | 034 |
 | `Evergro Portal Settings` | `zone_change_notice_days` | Int, 7 | How far ahead a day change starts | 034 |
 | `Quotation Item` | `custom_is_optional` (built) | Check | ERPNext's alternative items mean "instead of", not "as well as" | 035 |
+| `Quotation Item` | `custom_choice_group` (Data), `custom_is_recommended` (Check) (built) | Option id such as `plan:PKG-STANDARD:Weekly`; the recommended flag | Nothing standard groups lines as "pick one" or marks the recommended option; `is_alternative` pairs one main line with alternatives and drops them from the total | 061 |
 | `Evergro Portal Settings` | `quote_deposit_percent`, `quote_approval_limit` (built) | Percent 50, Currency 0 (approval off, spec 050) | No standard setting holds a deposit or an approval limit | 035 |
+| `Evergro Portal Settings` | `quote_deposit_threshold` (built) | Currency, 5000 | A once-off quote above it takes the deposit percent; at or under it is paid in full. No standard setting holds it | 061 |
+| `Evergro Portal Settings` | `waitlist_demand_threshold`, `waitlist_demand_radius_km`, `pause_maximum_months`, `pause_maximum_per_year`, `pause_reminder_days`, `pause_fee_per_month`, (built, read by later phases) | Int, Float, Percent, Currency, Select | The waitlist and pause rules are settings, not hard-coded numbers; no standard setting holds them | 061 |
+| `Evergro Portal Settings` | `support_phone`, `portal_url` (built) | Data, Data (optional: read from the Company and the site address when empty) | The phone and portal address printed in messages | 061 |
 | `Evergro Portal Settings` | `prepay_discount_percent`, `prepay_discount_minimum` (built) | Percent 5, Currency 5000 | No standard setting holds a discount for paying an order up front | 050 |
 | `Evergro Portal Settings` | `prepay_unpaid_days` (built) | Int, 7 (0 never) | No standard setting holds how long an early-payment discount waits for the money | 050 |
 | `Sales Order` | `custom_prepay_accepted_on` (built) | Date, read only, no copy | The standard additional discount may also be given by staff, so it cannot say that an order is Pre-pay, and no field holds the day it was accepted (a staff **Amend** keeps it) | 050 |
@@ -143,6 +147,10 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | :--- | :--- | :--- |
 | `Quote Follow-up Day 1`, `Day 3`, `Day 7` | Days 1, 3 and 7 since spec 035 (the patch `remove_quote_follow_up_day_14` deletes the old Day 14); each email carries the quote link through the Jinja method `get_quote_link`. Standard ERPNext Notifications on `Quotation`, event Days After `transaction_date`, only while the status is Open and no subscription was made from the quote (`not doc.custom_subscription`, spec 028). They email the customer the quote PDF. Shipped from the portal, the only app installed for customer-facing ERPNext behaviour | 020 |
 | `Pre-pay Discount Lapsed` | The email after an unpaid Pre-pay order lost its discount, with the quote link. Standard ERPNext Notification on `Sales Order`, event Method `portal_prepay_lapsed`, which only the portal calls; shipped enabled | 050 |
+| `New Login`, `Password Changed` | Emails to a customer whose login came from a new device, or whose password changed. Notifications on `User`, event Method `portal_new_login` and `portal_password_changed`, called by `login_security` (the `on_login` hook and the wrapped `update_password`). Shipped off | 061 |
+| `Visit Done` | Email of the Visit Done kind, ending with the Google review button (`get_review_ask`). Notification on `Notification Log`. Shipped off | 061 |
+
+New storage, none of it a doctype or field: the devices a login used are Info Comments on the `User` (`Known device: <hash of device and browser family>`; the Activity Log keeps the IP but not the user agent, so it cannot hold the device); each review ask is an Info Comment on the `Customer` (`Review ask: <doctype> <name>`). The setting `review_ask_days` (Int, 90) is in **Evergro Portal Settings** > **Messages**. System Settings `login_with_email_link` is switched on with expiry 15 minutes by the patch `enable_email_login_link`.
 
 ## Property setters (fixtures)
 
@@ -158,6 +166,7 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Company` | `custom_whatsapp` | Data | Company has a phone field but no WhatsApp field | 012 |
 | `Paystack Customer Authorization` | `custom_default` | Check | Exists | 009 |
 | `Customer` | `custom_referral_code` | Data, unique, read only | The code a customer shares | 010 |
+| `Notification Log` | `custom_email_to` | Data (Email), read only | The address a Notification on the log emails, set only when the customer takes that kind by email. A Notification condition cannot read the customer's switches, so the recipient field carries the answer. Nothing standard holds it | 061 |
 | `Address` | `image` | Attach Image | The property photo on the card. Existed on the site (added by hand before the `custom_` rule) and served by `get_private_image`, so it is adopted into the fixtures, not renamed | 008 |
 | `Address` | `custom_access_notes` | Small Text | Gate and access notes the crew sees | 008 |
 | `Address` | `custom_latitude`, `custom_longitude` | Float | The map pin. Address has no coordinates in standard ERPNext. The crew app reads them | 019 |
@@ -212,3 +221,7 @@ Layout only: no fieldname or type of a data field changed. Each standard doctype
 
 Marketing copy that changes rarely stays in `frontend/src/config/promo/*.json`, reviewed in pull requests: guide questions, intro slides, FAQs, how-it-works steps, analysis steps, house layouts, map config, member promos. Move one into a doctype only when someone other than a developer needs to edit it. The Google Maps key is never in these files: it comes from the site config `google_maps_api_key` through `get_map_config` (spec 013).
 - Question pictures (spec 048): `portal/public/images/questions/{lawn,beds,dog,pool,overgrown}.webp`, the default picture of a Campaign Question by key (`offer_flow.QUESTION_PHOTOS`). The Campaign Question's own **Image** wins.
+
+## Spec 061 Phase 6: pause and plan change
+
+`Subscription` custom fields (read only, no copy): `custom_paused_from`, `custom_paused_until`, `custom_pause_confirmed_on`, `custom_pause_reminded_on` (Date) and `custom_pending_change` (Long Text, the new plan rows as JSON), `custom_pending_change_from` (Date). No standard Subscription field holds a customer pause or a change that waits for the next period. Cancel uses the standard `cancel_at_period_end`. Evergro Portal Settings: `cancellation_reasons` (Small Text, one reason a line). Item `SVC-PAUSE-FEE` (made by patch `make_plan_items`). Notification Log custom fields `custom_whatsapp_to`, `custom_whatsapp_first_name`, `custom_whatsapp_text`, `custom_whatsapp_link`: what the WhatsApp Notification of a message reads, because it takes its values only from fields of the trigger document.

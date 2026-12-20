@@ -54,7 +54,9 @@ def make_invoice(
 			"set_posting_time": 1,
 			"posting_date": posting_date,
 			"due_date": add_days(posting_date, due_in),
-			# The test's own due date, not the Company's Due on Receipt terms (spec 046)
+			# The test's own due date, not the terms the customer group fetches (spec 046): the due date is checked
+			# against the template, so the template is cleared as well
+			"payment_terms_template": "",
 			"payment_schedule": [{"due_date": add_days(posting_date, due_in), "invoice_portion": 100}],
 			"items": [{"item_code": make_service_item(INVOICE_ITEM), "qty": 1, "rate": rate}],
 			"remarks": remarks,

@@ -4,7 +4,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, getdate, nowdate
 
-from portal.services import visit_schedule
+from portal.services import public_holidays, visit_schedule
 from portal.services.route_zones import get_first_zone_day
 from portal.tests.test_route_zones import SQUARE, make_zone
 from portal.tests.utils import make_customer_with_login
@@ -67,6 +67,28 @@ class TestVisitSchedule(FrappeTestCase):
 			(visit.customer, visit.address, visit.status, visit.service),
 			(self.customer, self.address, "Upcoming", ITEM),
 		)
+
+	def test_a_day_on_the_default_holiday_list_gets_no_visit(self):
+		subscription = self.make_subscription(self.weekly)
+		first = get_first_zone_day("Tuesday", nowdate())
+		holiday_list = public_holidays.get_holiday_list()
+		self.assertTrue(holiday_list, "the test site has a default Holiday List")
+		holiday = frappe.get_doc(
+			{
+				"doctype": "Holiday",
+				"parent": holiday_list,
+				"parenttype": "Holiday List",
+				"parentfield": "holidays",
+				"holiday_date": add_days(first, 7),
+				"description": "_Test Winter break",
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(lambda: frappe.delete_doc("Holiday", holiday.name, force=True))
+		visit_schedule.create_visits()
+		dates = self.get_dates(subscription)
+		self.assertIn(first, dates)
+		self.assertNotIn(add_days(first, 7), dates)
+		self.assertIn(add_days(first, 14), dates)
 
 	def test_a_second_run_adds_nothing(self):
 		subscription = self.make_subscription(self.weekly)

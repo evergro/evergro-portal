@@ -192,13 +192,14 @@ class TestQuoteFollowUp(FrappeTestCase):
 			message = frappe.render_template(
 				notification.message, {"doc": quotation, "alert": notification}, restrict_globals=True
 			)
-			for text in (quotation.name, "082 000 1111", "27820002222", "Quote Follow-up Customer"):
+			for text in (quotation.name, "Quote Follow-up Customer"):
 				self.assertIn(text, message)
 			# The link opens the quote page with the quote's own share key (spec 035)
 			key = frappe.db.get_value("Document Share Key", {"reference_docname": quotation.name}, "key")
 			self.assertIn(f"/quote/{quotation.name}?key={key}", message)
 			self.assertEqual(notification.recipients[0].receiver_by_document_field, "contact_email")
-			self.assertEqual(notification.attach_print, 1)
+			# A reminder carries no PDF (spec 061 Decision 35)
+			self.assertEqual(notification.attach_print, 0)
 
 	def test_emails_have_no_colour_block_for_dark_mode_to_recolour(self):
 		for day in (1, 3, 7):

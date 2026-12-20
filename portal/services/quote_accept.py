@@ -12,7 +12,15 @@ from frappe import _
 from frappe.utils import add_days, cint, flt, now_datetime, nowdate
 from frappe_paystack.api import make_payment_link_for_owner
 
-from portal.services import offer_subscription, offers, once_off_order, quote_link, quote_pricing, rollout
+from portal.services import (
+	offer_subscription,
+	offers,
+	once_off_order,
+	quote_choices,
+	quote_link,
+	quote_pricing,
+	rollout,
+)
 from portal.services.area_pricing import SETTINGS
 
 MAX_NAME = 140
@@ -23,12 +31,16 @@ class QuoteNotAcceptable(frappe.ValidationError):
 	pass
 
 
-def accept(name, key, accepted_by, optional_lines: list, terms_version, payment: str = DEPOSIT) -> dict:
+def accept(
+	name, key, accepted_by, optional_lines: list, terms_version, payment: str = DEPOSIT, choices=None
+) -> dict:
 	quotation = quote_link.get_valid_quotation(name, key)
-	return accept_quotation(quotation, accepted_by, optional_lines, terms_version, payment)
+	return accept_quotation(quotation, accepted_by, optional_lines, terms_version, payment, choices)
 
 
-def accept_quotation(quotation, accepted_by, optional_lines: list, terms_version, payment=DEPOSIT) -> dict:
+def accept_quotation(
+	quotation, accepted_by, optional_lines: list, terms_version, payment=DEPOSIT, choices=None
+) -> dict:
 	"""The caller has already checked who may accept this quote: the share key, or the session's customer."""
 	if payment not in (DEPOSIT, PREPAY):
 		frappe.throw(_("Choose a deposit or Pre-pay."), QuoteNotAcceptable)
@@ -38,18 +50,26 @@ def accept_quotation(quotation, accepted_by, optional_lines: list, terms_version
 	accepted_by = get_valid_name(accepted_by)
 	if quote_link.get_status(quotation) != "open":
 		frappe.throw(_("This quote was already accepted or is closed."), QuoteNotAcceptable)
-	if terms_version != offers.get_terms_version(quotation.terms):
+	# A quote with no terms has no version, and the page sends an empty one
+	if (terms_version or "") != (offers.get_terms_version(quotation.terms) or ""):
 		frappe.throw(_("The terms of this quote changed. Open the link again."), QuoteNotAcceptable)
 	ticked = get_ticked_rows(quotation, optional_lines)
+	# The plan comes from the options stored on the quote, never from a price or a line the browser sends
+	chosen = quote_choices.get_chosen(quotation, choices)
 	with once_off_order.as_system_user():
 		customer = _make_customer(quotation.name, ignore_permissions=True)
 		customer_name = customer.name if customer else quotation.party_name
-		rows = [row for row in quotation.items if not row.get("custom_is_optional") or row.name in ticked]
+		rows = [
+			row
+			for row in quote_choices.get_kept_rows(quotation, chosen)
+			if not row.get("custom_is_optional") or row.name in ticked
+		]
 		if any(offer_subscription.is_package(row.item_code) for row in rows):
 			result = start_subscription(quotation, customer_name, rows)
 		else:
 			result = make_sales_order(quotation, rows, payment)
-	add_acceptance_comment(quotation, accepted_by, ticked, terms_version)
+		quote_choices.keep_chosen(quotation, chosen)
+	add_acceptance_comment(quotation, accepted_by, ticked, terms_version, chosen)
 	return result
 
 
@@ -114,6 +134,8 @@ def make_sales_order(quotation, rows, payment: str) -> dict:
 	order.submit()
 	# The unticked extras were declined, not still owed: the quote is Ordered, not Partially Ordered (decisions)
 	frappe.db.set_value("Quotation", quotation.name, "status", "Ordered")
+	# The Notification "Quote Accepted" listens for this method, once the quote says Ordered (spec 061)
+	frappe.get_doc("Quotation", quotation.name).run_method("portal_quote_accepted")
 	amount = flt(order.grand_total, 2) if payment == PREPAY else get_deposit_amount(order)
 	url = make_payment_link_for_owner(order, amount) if amount > 0 else ""
 	return {
@@ -133,18 +155,20 @@ def add_prepay_discount(order) -> None:
 
 
 def get_deposit_amount(order) -> float:
-	percent = flt(frappe.db.get_single_value(SETTINGS, "quote_deposit_percent"))
-	return flt(flt(order.grand_total) * percent / 100, 2)
+	return quote_pricing.get_amount_due_to_accept(flt(order.grand_total))
 
 
-def add_acceptance_comment(quotation, accepted_by: str, ticked: set[str], terms_version) -> None:
+def add_acceptance_comment(
+	quotation, accepted_by: str, ticked: set[str], terms_version, chosen: list[str] | None = None
+) -> None:
 	extras = [row.description or row.item_name for row in quotation.items if row.name in ticked]
 	text = _(
-		"Accepted on the quote link page by {0} at {1}. Optional extras ticked: {2}. Terms version: {3}."
+		"Accepted on the quote link page by {0} at {1}. Optional extras ticked: {2}. Terms version: {3}. Plan: {4}."
 	).format(
 		frappe.bold(accepted_by),
 		now_datetime().strftime("%Y-%m-%d %H:%M"),
 		", ".join(frappe.utils.strip_html(extra) for extra in extras) or _("none"),
 		terms_version or _("no terms"),
+		", ".join(chosen or []) or _("not a choice"),
 	)
 	quotation.add_comment("Comment", text)

@@ -11,7 +11,7 @@ from frappe_paystack.utils.late_fee_amendment import get_late_fee_amount
 
 from portal.services import offer_subscription, quote_link, referrals
 from portal.services.customer_notifications import get_customer_users, notify
-from portal.services.notification_events import get_checkout_link, get_money
+from portal.services.notification_events import get_amount, get_checkout_link, get_money
 from portal.services.notifications import is_message_allowed
 
 CARD = "Paystack Customer Authorization"

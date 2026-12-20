@@ -1,0 +1,25 @@
+import frappe
+
+ITEMS = (("SVC-PAUSE-FEE", "Pause fee"),)
+
+
+def execute():
+	"""The Item of the pause fee line (spec 061 Phase 6). Safe to run twice."""
+	group = (
+		"Services"
+		if frappe.db.exists("Item Group", "Services")
+		else frappe.db.get_value("Item Group", {"is_group": 0})
+	)
+	for code, name in ITEMS:
+		if not frappe.db.exists("Item", code):
+			frappe.get_doc(
+				{
+					"doctype": "Item",
+					"item_code": code,
+					"item_name": name,
+					"item_group": group,
+					"stock_uom": "Nos",
+					"is_stock_item": 0,
+					"include_item_in_manufacturing": 0,
+				}
+			).insert(ignore_permissions=True)

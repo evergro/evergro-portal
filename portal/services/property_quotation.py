@@ -5,7 +5,15 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-from portal.services import lead_customer, offer_catalogue, offer_pricing, offer_quote, offers, pricing
+from portal.services import (
+	lead_customer,
+	offer_catalogue,
+	offer_pricing,
+	offer_quote,
+	offers,
+	pricing,
+	quote_choices,
+)
 from portal.services.area_pricing import FREQUENCIES, SETTINGS
 
 STAFF_ROLES = {"Sales User", "Sales Manager", "System Manager"}
@@ -83,6 +91,36 @@ def get_drawing_lines(address, package_id: str, frequency: str, add_ons: list[st
 	return lines
 
 
+def get_choice_lines(address, package_id: str, frequency: str, add_ons: list[str]) -> list[dict]:
+	"""The lines of a quote with plan options: every priced package at both frequencies, each option's lines grouped
+	under its id, the recommended one first and flagged, then the add-ons every plan shares. Each option is what the
+	offer page shows for the same areas and frequency (spec 061 Decision 3)."""
+	assert_verified(address)
+	prices = {name: get_property_prices(address, name) for name in FREQUENCIES}
+	order = [frequency, *(name for name in FREQUENCIES if name != frequency)]
+	lines = []
+	for name in order:
+		for package in prices[name]["packages"]:
+			if package["isQuote"]:
+				continue
+			is_recommended = package["id"] == package_id and name == frequency
+			lines += get_option_lines(address, package["id"], name, is_recommended)
+	if not any(line["custom_is_recommended"] for line in lines):
+		frappe.throw(
+			_("{0} has no price for this property. Quote it by hand.").format(package_id), PropertyNotPriced
+		)
+	lines += [get_add_on_line(add_on, prices[frequency]["addOns"]) for add_on in add_ons or []]
+	return lines
+
+
+def get_option_lines(address, package_id: str, frequency: str, is_recommended: bool) -> list[dict]:
+	option = quote_choices.make_option_id(package_id, frequency)
+	return [
+		{**line, "custom_choice_group": option, "custom_is_recommended": int(is_recommended)}
+		for line in get_drawing_lines(address, package_id, frequency, [])
+	]
+
+
 def make_line(item_code: str, qty: float, rate: float, description: str | None = None) -> dict:
 	return {
 		"item_code": item_code,
@@ -147,7 +185,8 @@ def get_add_on_line(add_on_id: str, add_ons: list[dict]) -> dict:
 
 
 def make_quotation(address_name: str, package_id: str, frequency: str, add_ons: list[str]) -> str:
-	"""A Draft Quotation for staff to check and submit. The property is the shipping address, where the work is done."""
+	"""A Draft Quotation for staff to check and submit, with every plan as an option and `package_id` at `frequency` the
+	recommended one. The property is the shipping address, where the work is done."""
 	address = frappe.get_doc("Address", address_name)
 	address.check_permission("read")
 	if frequency not in FREQUENCIES:
@@ -164,7 +203,7 @@ def make_quotation(address_name: str, package_id: str, frequency: str, add_ons: 
 			"selling_price_list": pricing.PRICE_LIST,
 			"shipping_address_name": address.name,
 			"campaign": get_campaign(address),
-			"items": get_lines(address, package_id, frequency, add_ons),
+			"items": get_choice_lines(address, package_id, frequency, add_ons),
 		}
 	)
 	quotation.insert()
