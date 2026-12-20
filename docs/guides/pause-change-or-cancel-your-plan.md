@@ -21,9 +21,9 @@ Changing your mind (`plan_pause.cancel_pause`, `plan_pause.resume_early`):
 - **Restart on <date>** shows once the pause is running. It ends the pause at the first day not yet billed, so no pause fee is taken for the months after it. The visits the pause skipped from that day come back. It does count as the year's pause.
 - Both send the customer a **Plan Resumed** message (in-app and email, standard security line).
 
-<img src="../images/guides/plan-paused-phone-light.webp" alt="My plan on a phone: the property, the monthly price and a green box saying Paused from 23 December until 23 February 2027, with a Cancel the pause button, and Pause greyed out">
+<img src="../images/guides/plan-paused-phone-light.webp" alt="Property details on a phone: the Your plan card with the plan name, Active, and a green box saying Paused from 23 December until 23 February 2027, with a Cancel the pause button, and Pause greyed out">
 
-<img src="../images/guides/plan-paused-laptop-light.webp" alt="My plan on a laptop: the same card with the paused box, the Cancel the pause button and the Pause, Change plan and Cancel buttons">
+<img src="../images/guides/plan-paused-laptop-light.webp" alt="Property details on a laptop: the Your plan card with the paused box, the Cancel the pause button and the Pause, Change plan and Cancel buttons">
 
 ## 2. Change plan
 
@@ -45,7 +45,7 @@ Visits continue to the end of the month already paid, and there is no refund. Th
 
 <img src="../images/guides/plan-cancel-phone-light.webp" alt="Cancel my plan on a phone: the date visits continue until, and a list of reasons to pick from with the Cancel my plan button below">
 
-<img src="../images/guides/plan-laptop-light.webp" alt="My plan on a laptop: one card with the property, the monthly price and the Pause, Change plan and Cancel buttons">
+<img src="../images/guides/plan-laptop-light.webp" alt="Property details on a laptop: the Your plan card with the plan name, Active, and the Pause, Change plan and Cancel buttons">
 
 ## 4. Crediting a missed visit
 

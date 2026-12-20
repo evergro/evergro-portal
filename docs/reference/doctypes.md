@@ -61,7 +61,7 @@ A range of lawn sizes in m², with the Subscription Plan to sell for each freque
 
 ### Customer Referral
 
-One friend a customer referred: `referrer`, `referred_name`, `referred_customer` (a friend can be referred once), `crm_lead` (read only, the CRM Lead the friend made on the referral page) and `status` (`Pending` or `Signed up`, set from `referred_customer`). The friend's current state and the discount are worked out, not stored (spec 010).
+One friend a customer referred: `referrer`, `referred_name`, `referred_customer` (a friend can be referred once), `lead` (read only, the Lead the friend made on the referral page; the old `crm_lead` text field stays, hidden) and `status` (`Pending` or `Signed up`, set from `referred_customer`). The friend's current state and the discount are worked out, not stored (spec 010).
 
 ### Customer Notification Setting
 

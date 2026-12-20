@@ -1,13 +1,13 @@
 ---
 title: See the waitlist
 ---
-A visitor whose property is outside every Route Zone still answers the questions, draws their lawn and leaves their details. They then see that we do not work in their area yet and that they are on the waitlist. The office finds every waiting person as a CRM Lead with the status **Waitlist** and their property as an Address, so it can choose the next zone from real demand.
+A visitor whose property is outside every Route Zone still answers the questions, draws their lawn and leaves their details. They then see that we do not work in their area yet and that they are on the waitlist. The office finds every waiting person as a standard ERPNext **Lead** with the status **Waitlist** and their property as an Address, so it can choose the next zone from real demand.
 
-To find it: Desk > **CRM Lead**, filter **Status** = **Waitlist**, or `/crm/leads` and the **Waitlist** status.
+To find it: Desk > **Lead**, filter **Status** = **Waitlist** (`/app/lead?status=Waitlist`).
 
 ## 1. Before you start
 
-- Frappe CRM is installed. A migrate makes the **Waitlist** status (type On Hold, amber) when it is missing.
+- The **Waitlist** status is one of the Lead's statuses. A migrate adds it (a Property Setter on the Lead's **Status** options).
 - At least one Route Zone exists (see [Set up route zones](set-up-route-zones.md)). With no zone at all, every visitor is waitlisted.
 
 ## 2. What the visitor sees
@@ -26,11 +26,11 @@ To find it: Desk > **CRM Lead**, filter **Status** = **Waitlist**, or `/crm/lead
 
 | Record | What it holds |
 | :--- | :--- |
-| **CRM Lead** | Name, mobile number and email, source **Offer page**, status **Waitlist**. A person who asks again is found by phone or email: no second lead. A lead that someone is already working on (any status that is not of type Open) keeps its status |
-| **FCRM Note** on the lead | The offer, `Outcome: waitlist`, the address, the answers in the visitor's words, the pin, the areas in m² and the consent with its date and wording |
-| **Address** | Type **Other**, line 1, the suburb as line 2, city, postal code, the pin and the drawn shapes, linked to the CRM Lead in **Links**. Lawn, paving and beds areas are worked out on save. A second request for the same street and postal code updates its pin and shapes (unless **Verified by staff**); another street adds a second Address |
+| **Lead** | Name, mobile number and email, source **Offer page**, the offer in **Campaign**, status **Waitlist**. A person who asks again is found by phone or email: no second lead. A lead that someone is already working on (any status except **Lead** and **Open**) keeps its status |
+| **Notes** on the lead (its **Notes** table) | The offer, `Outcome: waitlist`, the address, the answers in the visitor's words, the pin, the areas in m² and the consent with its date and wording |
+| **Address** | Type **Other**, line 1, the suburb as line 2, city, postal code, the pin and the drawn shapes, linked to the Lead in **Links**. Lawn, paving and beds areas are worked out on save. A second request for the same street and postal code updates its pin and shapes (unless **Verified by staff**); another street adds a second Address |
 
-The Address does not show on the lead's form (CRM Lead has no address section). Open Desk > **Address** and filter **Links** on the lead's name, or search the street. A waiting person's Address gets no Street View picture, so it costs no Google call; it gets one when it is linked to a Customer.
+The Lead's form lists its Address in the side panel. You can also open Desk > **Address** and filter **Links** on the lead's name, or search the street. A waiting person's Address gets no Street View picture, so it costs no Google call; it gets one when it is linked to a Customer.
 
 > Note: every offer request saves its Address this way, not only the waitlist. A priced or quoted request's Address is linked to its lead too.
 
@@ -45,7 +45,7 @@ Open Desk > search **Waitlist by area** (a report in the Evergro module, for Sal
 | **Lawn m²** | All their drawn lawn together |
 | **Newest request** | When the newest Address there was last saved |
 | **Monthly value (Essential weekly)** | An estimate: each lawn priced today as Essential every week, from the same Price List as the offer. A lawn we quote by hand counts 0 |
-| **Open** | Opens the CRM Lead list with exactly those leads |
+| **Open** | Opens the Lead list with exactly those leads |
 
 **Status** is **Waitlist** by default, so a lead staff converted or moved on is left out; clear it to see every offer request by area. **From date** keeps only requests saved since that day. The busiest areas come first.
 
@@ -73,7 +73,7 @@ Each message holds a link like `/offer/standard?resume=<token>`. It opens the of
 
 <img src="../images/guides/offer-resume-plan-phone-light.webp" alt="The offer on a phone opened from an area-open link: the price page with the person's package and monthly price already worked out">
 
-Move each lead from **Waitlist** to **New** when you start working with them, then follow up as with any lead. Converting a Waitlist lead to a Deal in CRM works and leaves the Address as it is.
+Move each lead from **Waitlist** to **Open** when you start working with them, then follow up as with any lead. When a quote to the lead is accepted, ERPNext makes the Customer by itself and keeps the Address (see [Quote from a verified property](quote-from-a-verified-property.md)).
 
 ### What the person is told when they join
 

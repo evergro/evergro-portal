@@ -5,7 +5,7 @@ import { findInZoneMap, getCard } from "./overviewDetails";
 const DATA: ZoneMapData = {
   zones: [{ name: "Sky City North", weekday: "Tuesday", crew: null, is_active: 1, boundary: [], property_count: 2, waiting_count: 1 }],
   properties: [{ address: "Thandi-Billing", address_line: "4 Acacia Road, Sky City", lat: -26, lng: 28, customer: "CUST-1", customer_name: "Thandi Nkosi", zone: null, subscription: null }],
-  waiting: [{ address: "Sipho-Other", address_line: "9 Protea Street, Palm Ridge", lat: -26.1, lng: 28.1, lead: "CRM-LEAD-1", lead_name: "Sipho Dube" }],
+  waiting: [{ address: "Sipho-Other", address_line: "9 Protea Street, Palm Ridge", lat: -26.1, lng: 28.1, lead: "LD-1", lead_name: "Sipho Dube" }],
 };
 
 const texts = (text: string) => findInZoneMap(DATA, text).map((match) => match.text);
@@ -42,6 +42,6 @@ describe("getCard", () => {
   });
 
   it("links a waiting person to the lead and the address", () => {
-    expect(getCard({ kind: "waiting", item: DATA.waiting[0] }).links[0]).toEqual(["Open lead", "/app/crm-lead/CRM-LEAD-1"]);
+    expect(getCard({ kind: "waiting", item: DATA.waiting[0] }).links[0]).toEqual(["Open lead", "/app/lead/LD-1"]);
   });
 });

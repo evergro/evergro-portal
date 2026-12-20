@@ -12,14 +12,14 @@ The **Evergro** workspace in Desk opens with an **At a glance** row of number ca
 | Visits Skipped or Rescheduled This Month | Service Visit | Status **Skipped** or **Rescheduled**, scheduled this month |
 | Quotes Open | Quotation | Submitted quotes with status **Open**. A quote past its valid date stays here until staff close it |
 | Quotes Accepted This Month | Quotation | Status **Ordered** or **Partially Ordered**, last changed this month (the accept time is not stored on its own) |
-| Waitlist Leads | CRM Lead | Status **Waitlist** |
+| Waitlist Leads | Lead | Status **Waitlist** |
 | Portal Logins | User | Enabled Website Users with the **Customer** role: one per login, not per customer |
 | Payments Failed This Month | Paystack Payment Log | Status **Failed**, last changed this month |
 | Cards Expiring Next Month | Paystack Customer Authorization | Active saved cards that expire at the end of next month, the same rule as the card-expiring message. The month is worked out in the browser by the card's dynamic filter |
 
 ## The chart
 
-**Waitlist by Suburb** groups Addresses by suburb for every Address linked to a CRM Lead. A suburb sits on the Address, not the Lead, and an Address cannot be filtered by its Lead's status, so it also counts leads that are not on the waitlist. For the waitlist alone open the **Waitlist by area** report from the same workspace. Desk charts do not open a list when clicked.
+**Waitlist by Suburb** groups Addresses by suburb for every Address linked to a Lead. A suburb sits on the Address, not the Lead, and an Address cannot be filtered by its Lead's status, so it also counts leads that are not on the waitlist. For the waitlist alone open the **Waitlist by area** report from the same workspace. Desk charts do not open a list when clicked.
 
 ## For developers
 

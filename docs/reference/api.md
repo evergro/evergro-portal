@@ -233,7 +233,7 @@ Response: `ZoneMapData` in `frontend/src/services/measure/overview.ts`.
 | :--- | :--- |
 | `zones` | `name`, `weekday`, `crew`, `is_active`, `boundary` (`[{lat, lng}]`, empty when not drawn), `property_count` (by **Route zone**), `waiting_count` (pins inside the boundary). Inactive zones are included |
 | `properties` | One for each enabled customer `Address` with a pin: `address`, `address_line`, `lat`, `lng`, `customer`, `customer_name`, `zone`, `subscription` (the oldest running one, or `null`) |
-| `waiting` | One for each pinned `Address` of a waitlisted `CRM Lead` that is not also a customer's: `address`, `address_line`, `lat`, `lng`, `lead`, `lead_name` |
+| `waiting` | One for each pinned `Address` of a waitlisted `Lead` that is not also a customer's: `address`, `address_line`, `lat`, `lng`, `lead`, `lead_name` |
 
 ```js
 const { message } = await frappe.call({ method: "portal.api.portal.get_zone_map", type: "GET" });

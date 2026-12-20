@@ -25,7 +25,7 @@ A **Blogger** writes and saves a Draft and chooses **Send for review**. A **Webs
 
 ## 3. Messages from the contact form
 
-A visitor fills in name, mobile number, email, message and a tick that lets us contact them. The form makes a **CRM Lead** with the source *Website contact form*, or adds a note to the lead that already has the same phone or email. Open **CRM** to read the message in the lead's notes. A person can send five messages an hour from one address, and a hidden field catches simple bots. Nothing in the logs holds a name, phone number or message. No email goes out, so check the CRM leads each working day.
+A visitor fills in name, mobile number, email, message and a tick that lets us contact them. The form makes a **Lead** with the source *Website contact form*, or adds a note to the lead that already has the same phone or email. Open **CRM** to read the message in the lead's notes. A person can send five messages an hour from one address, and a hidden field catches simple bots. Nothing in the logs holds a name, phone number or message. No email goes out, so check the CRM leads each working day.
 
 ## 4. What search engines see
 

@@ -142,7 +142,10 @@ class TestTransactions(FrappeTestCase):
 		self.assertLess(ids.index(self.overdue), ids.index(self.paid))
 
 	def test_download_returns_the_invoice_pdf(self):
-		download_invoice(self.due)
+		# wkhtmltopdf fetches the print styles from the site's own address, which this machine cannot resolve for a
+		# `*.local` site, so the page it loads is the local web server
+		with patch.dict(frappe.local.conf, {"host_name": "http://127.0.0.1:8000"}):
+			download_invoice(self.due)
 		self.assertEqual(frappe.local.response.type, "pdf")
 		self.assertEqual(frappe.local.response.filename, f"{self.due}.pdf")
 		self.assertTrue(frappe.local.response.filecontent.startswith(b"%PDF"))

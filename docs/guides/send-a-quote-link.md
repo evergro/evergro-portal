@@ -28,6 +28,12 @@ On submit the quote gets its link, valid until the quote's **Valid Till** date. 
 
 <img src="../images/guides/quote-link-phone-light.webp" alt="The quote page on a phone: a green block with the quote number, valid until date and Hi E2E Quote Customer, your quote is ready, then what is included, an extra with an Add button, and a bottom bar with the total, Accept and Not for me">
 
+On a monthly plan quote the summary reads the plan's whole price as **Monthly**, which is the same amount as the plan button. **Once off** shows only when the quote has a real once-off add-on. Nothing is due today.
+
+<img src="../images/guides/quote-summary-plan-phone-light.webp" alt="The Your quote card on a phone for a Standard weekly plan: five lines, Monthly R2 205,40, First payment R2 205,40, no Once off row, and Accept in the bottom bar">
+
+<img src="../images/guides/quote-summary-plan-laptop-light.webp" alt="The quote page on a laptop with the Your quote card beside the lines, showing Monthly R2 205,40 and no Once off row">
+
 A line whose item has before and after photos shows them under its text; staff add them as in [Add before and after photos to a service](add-before-and-after-photos.md).
 
 Under the lines, short promises show. **4 weeks' notice to cancel** is among them on a monthly plan quote only: a once-off job has nothing to cancel.

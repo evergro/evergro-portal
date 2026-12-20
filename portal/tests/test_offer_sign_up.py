@@ -9,7 +9,8 @@ from werkzeug.test import EnvironBuilder
 from werkzeug.wrappers import Request
 
 from portal.api import promo as promo_api
-from portal.services import offer_sign_up, offer_subscription, offers, route_zones
+from portal.services import customer_defaults, offer_sign_up, offer_subscription, offers, route_zones
+from portal.tests.lead_notes import remove_leads
 from portal.tests.test_offer_api import DETAILS, OUTSIDE, PIN, SHAPES, OfferTestCase
 from portal.tests.utils import get_type_keys
 
@@ -22,8 +23,8 @@ def remove_person(email: str, phone: str) -> None:
 	"""The dev site keeps what a hand check made; each test starts without this person."""
 	for doctype, field in (("User", "name"), ("Has Role", "parent"), ("Portal User", "user")):
 		frappe.db.delete(doctype, {field: email})
-	for field, value in (("email", email), ("mobile_no", phone)):
-		frappe.db.delete("CRM Lead", {field: value})
+	for field, value in (("email_id", email), ("mobile_no", phone)):
+		remove_leads({field: value})
 	contacts = frappe.get_all("Contact Email", {"email_id": email}, pluck="parent")
 	contacts += frappe.get_all("Contact Phone", {"phone": phone}, pluck="parent")
 	for doctype, field in (
@@ -39,6 +40,8 @@ class SignUpCase(OfferTestCase):
 	def setUp(self):
 		super().setUp()
 		offer_subscription.seed_plans()
+		# The test runner resets the install value, and ERPNext's Lead to Customer reads it (spec 062 Decision 8)
+		customer_defaults.fill_default_customer_group()
 		frappe.db.set_single_value("Evergro Portal Settings", "first_visit_lead_days", 2)
 		remove_person(EMAIL, PHONE)
 		frappe.set_user("Guest")
@@ -69,7 +72,7 @@ class SignUpCase(OfferTestCase):
 	def count_records(self) -> tuple:
 		return (
 			frappe.db.count("User", {"name": EMAIL}),
-			frappe.db.count("CRM Lead", {"email": EMAIL}),
+			frappe.db.count("Lead", {"email_id": EMAIL}),
 			frappe.db.count("Contact Email", {"email_id": EMAIL}),
 		)
 
@@ -97,8 +100,9 @@ class TestSignUp(SignUpCase):
 			},
 			{("Customer", customer.name)},
 		)
-		lead = frappe.get_doc("CRM Lead", {"email": EMAIL})
-		self.assertTrue(lead.converted)
+		lead = frappe.get_doc("Lead", {"email_id": EMAIL})
+		self.assertEqual(lead.status, "Converted")
+		self.assertEqual(frappe.db.get_value("Customer", {"lead_name": lead.name}), customer.name)
 		self.assertEqual(self.count_records(), (1, 1, 1))
 
 	def test_the_subscription_costs_what_the_plan_step_showed(self):
@@ -149,12 +153,12 @@ class TestSignUp(SignUpCase):
 	def test_an_existing_lead_is_converted_not_doubled(self):
 		frappe.set_user("Administrator")
 		frappe.get_doc(
-			{"doctype": "CRM Lead", "first_name": "Nomsa", "last_name": "Guest", "mobile_no": PHONE}
+			{"doctype": "Lead", "first_name": "Nomsa", "last_name": "Guest", "mobile_no": PHONE}
 		).insert()
 		frappe.set_user("Guest")
 		self.sign_up()
-		leads = frappe.get_all("CRM Lead", {"mobile_no": PHONE}, ["converted"])
-		self.assertEqual([lead.converted for lead in leads], [1])
+		leads = frappe.get_all("Lead", {"mobile_no": PHONE}, ["status"])
+		self.assertEqual([lead.status for lead in leads], ["Converted"])
 
 
 class TestSignUpRefused(SignUpCase):

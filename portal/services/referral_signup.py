@@ -1,5 +1,5 @@
 """A friend who opens a customer's referral link: the offer flow it opens, and the referral their sign-up or request
-records (spec 010, spec 032). Also the lead helpers every offer outcome shares."""
+records (spec 010, spec 032)."""
 
 import re
 from urllib.parse import quote
@@ -67,49 +67,6 @@ def validate_place(details: dict, friend: dict) -> None:
 		frappe.throw(_("Enter a 4 digit postal code, like 1449."), InvalidReferralDetails)
 
 
-def find_lead(friend: dict) -> str | None:
-	"""The same person is matched by phone or email, so a referral never makes a second lead."""
-	for field, value in (
-		("mobile_no", friend["phone"]),
-		("phone", friend["phone"]),
-		("email", friend["email"]),
-	):
-		lead = frappe.db.get_value("CRM Lead", {field: value}, "name")
-		if lead:
-			return lead
-	return None
-
-
-def make_lead(friend: dict, source: str = LEAD_SOURCE) -> str:
-	if not frappe.db.exists("CRM Lead Source", source):
-		frappe.get_doc({"doctype": "CRM Lead Source", "source_name": source}).insert(ignore_permissions=True)
-	first_name, _separator, last_name = friend["name"].partition(" ")
-	lead = frappe.get_doc(
-		{
-			"doctype": "CRM Lead",
-			"first_name": first_name,
-			"last_name": last_name,
-			"email": friend["email"],
-			"mobile_no": friend["phone"],
-			"source": source,
-		}
-	)
-	lead.insert(ignore_permissions=True)
-	return lead.name
-
-
-def add_note(lead: str, title: str, content: str) -> None:
-	frappe.get_doc(
-		{
-			"doctype": "FCRM Note",
-			"title": title,
-			"content": content,
-			"reference_doctype": "CRM Lead",
-			"reference_docname": lead,
-		}
-	).insert(ignore_permissions=True)
-
-
 def get_referral_campaign(slug: str | None) -> str | None:
 	"""The running Referral discount Campaign behind a page address, else none, so the Settings percent applies."""
 	from portal.services import offers
@@ -123,14 +80,14 @@ def get_referral_campaign(slug: str | None) -> str | None:
 
 
 def add_pending_referral(referrer: str, lead: str, friend_name: str, campaign: str | None = None) -> None:
-	if frappe.db.exists("Customer Referral", {"referrer": referrer, "crm_lead": lead}):
+	if frappe.db.exists("Customer Referral", {"referrer": referrer, "lead": lead}):
 		return
 	frappe.get_doc(
 		{
 			"doctype": "Customer Referral",
 			"referrer": referrer,
 			"referred_name": friend_name,
-			"crm_lead": lead,
+			"lead": lead,
 			"campaign": campaign,
 		}
 	).insert(ignore_permissions=True)
@@ -193,7 +150,7 @@ def add_signed_up_referral(code, slug: str, lead: str, customer: str, name: str)
 	"""A friend who signed up is Signed up at once. A Pending referral this lead already has (a quote request, the old
 	form) is completed rather than a second one made, so the first referrer keeps the friend."""
 	existing = frappe.db.get_value(
-		"Customer Referral", {"crm_lead": lead, "referred_customer": ["is", "not set"]}, "name"
+		"Customer Referral", {"lead": lead, "referred_customer": ["is", "not set"]}, "name"
 	)
 	if existing:
 		referral = frappe.get_doc("Customer Referral", existing)
@@ -209,7 +166,7 @@ def add_signed_up_referral(code, slug: str, lead: str, customer: str, name: str)
 			"referrer": referrer,
 			"referred_name": name,
 			"referred_customer": customer,
-			"crm_lead": lead,
+			"lead": lead,
 			"campaign": get_referral_campaign(slug),
 		}
 	).insert(ignore_permissions=True)

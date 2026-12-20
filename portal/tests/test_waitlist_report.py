@@ -6,7 +6,8 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from portal.evergro.report.waitlist_by_area import waitlist_by_area
-from portal.services import offer_property, referral_signup
+from portal.services import lead_party, offer_property
+from portal.tests.lead_notes import remove_leads
 from portal.tests.test_offer_pricing import use_notes_rates
 from portal.tests.test_property_location import rectangle
 from portal.tests.utils import make_user
@@ -33,8 +34,8 @@ def make_waiting(name: str, postal_code: str, pin: dict, metres: int = 20, statu
 		"city": "Polokwane",
 		"postal_code": postal_code,
 	}
-	lead = referral_signup.make_lead(friend, "Offer page")
-	frappe.db.set_value("CRM Lead", lead, "status", status)
+	lead = lead_party.make_lead(friend, "Offer page")
+	frappe.db.set_value("Lead", lead, "status", status)
 	shapes = [{"type": "grass", "path": rectangle(pin["lat"], pin["lng"], metres, metres)}]
 	offer_property.save_property(lead, friend, {"pin": pin, "shapes": shapes})
 	return lead
@@ -43,10 +44,9 @@ def make_waiting(name: str, postal_code: str, pin: dict, metres: int = 20, statu
 class WaitlistReportCase(FrappeTestCase):
 	def setUp(self):
 		use_notes_rates()
-		offer_property.make_waitlist_status()
 		for address in frappe.get_all("Address", filters={"pincode": ["in", CODES]}, pluck="name"):
 			frappe.delete_doc("Address", address, ignore_permissions=True, force=True)
-		frappe.db.delete("CRM Lead", {"email": ["like", "wait-%@example.com"]})
+		remove_leads({"email_id": ["like", "wait-%@example.com"]})
 		frappe.db.delete("Route Zone", {"zone_name": ["like", "Waitlist zone%"]})
 
 
@@ -65,7 +65,7 @@ class TestReport(WaitlistReportCase):
 		self.assertAlmostEqual(rows["8102"]["lawn"], 900, delta=20)
 		# 400 m² of lawn: 200 x R0.80 + 200 x R0.55 = R270 a visit, 4 visits, two lawns
 		self.assertAlmostEqual(rows["8101"]["value"], 2160, delta=30)
-		self.assertIn("/app/crm-lead?name=", rows["8101"]["open"])
+		self.assertIn("/app/lead?name=", rows["8101"]["open"])
 
 	def test_a_converted_lead_is_left_out_by_the_default_status(self):
 		make_waiting("Wait Four", "8101", HERE)

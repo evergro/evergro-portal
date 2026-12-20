@@ -44,7 +44,7 @@ More screens, with steps for each, are in [`docs/`](docs/index.md).
 
 ## Installation
 
-This app is built for Evergro. It needs Frappe v15 and these apps on the same site: ERPNext v15, [`frappe_paystack`](https://github.com/evergro/frappe_paystack) (payments and saved cards) and [Frappe CRM](https://github.com/frappe/crm) (the app uses its **CRM Lead** doctype for people who sign up from an offer). Raven is optional: when it is installed, skip and reschedule requests are also posted to a Raven channel. `pyproject.toml` adds one Python package, `pywebpush`. `hooks.py` declares no `required_apps`, so install the others yourself first.
+This app is built for Evergro. It needs Frappe v15 and these apps on the same site: ERPNext v15, [`frappe_paystack`](https://github.com/evergro/frappe_paystack) (payments and saved cards) (offer, referral, waitlist and contact form requests are standard ERPNext Leads; Frappe CRM is no longer used). Raven is optional: when it is installed, skip and reschedule requests are also posted to a Raven channel. `pyproject.toml` adds one Python package, `pywebpush`. `hooks.py` declares no `required_apps`, so install the others yourself first.
 
 ```bash
 cd ~/frappe-bench

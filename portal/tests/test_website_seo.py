@@ -12,6 +12,7 @@ from werkzeug.wrappers import Request
 
 from portal.patches import import_wordpress_blog
 from portal.services import contact_form
+from portal.tests.lead_notes import get_notes, remove_leads
 from portal.tests.test_website import render
 from portal.website import crawlers, gone, images, seo
 
@@ -218,9 +219,7 @@ class TestContactPage(FrappeTestCase):
 		self.remove_leads()
 
 	def remove_leads(self):
-		for lead in frappe.get_all("CRM Lead", filters={"email": CONTACT["email"]}, pluck="name"):
-			frappe.db.delete("FCRM Note", {"reference_docname": lead})
-			frappe.delete_doc("CRM Lead", lead, ignore_permissions=True, force=True)
+		remove_leads({"email_id": CONTACT["email"]})
 
 	def test_the_page_shows_the_company_phone_and_whatsapp(self):
 		company = frappe.defaults.get_global_default("company")
@@ -235,20 +234,20 @@ class TestContactPage(FrappeTestCase):
 
 	def test_a_message_makes_a_lead_with_a_note_and_escapes_the_text(self):
 		contact_form.submit_message({**CONTACT, "message": "Hello <script>x</script>"})
-		lead = frappe.get_doc("CRM Lead", {"email": CONTACT["email"]})
+		lead = frappe.get_doc("Lead", {"email_id": CONTACT["email"]})
 		self.assertEqual(lead.source, contact_form.LEAD_SOURCE)
-		note = frappe.get_all("FCRM Note", filters={"reference_docname": lead.name}, fields=["content"])
+		note = get_notes(lead.name, "Website message")
 		self.assertEqual(len(note), 1)
-		self.assertNotIn("<script>", note[0].content)
+		self.assertNotIn("<script>", note[0])
 
 	def test_the_same_person_writing_twice_adds_a_note_not_a_lead(self):
 		contact_form.submit_message(CONTACT)
 		contact_form.submit_message(CONTACT)
-		self.assertEqual(frappe.db.count("CRM Lead", {"email": CONTACT["email"]}), 1)
+		self.assertEqual(frappe.db.count("Lead", {"email_id": CONTACT["email"]}), 1)
 
 	def test_a_filled_hidden_field_stores_nothing(self):
 		contact_form.submit_message({**CONTACT, "website": "http://spam.example"})
-		self.assertEqual(frappe.db.count("CRM Lead", {"email": CONTACT["email"]}), 0)
+		self.assertEqual(frappe.db.count("Lead", {"email_id": CONTACT["email"]}), 0)
 
 	def test_bad_details_are_refused(self):
 		for change in (
@@ -261,7 +260,7 @@ class TestContactPage(FrappeTestCase):
 		):
 			with self.subTest(change=change), self.assertRaises(contact_form.InvalidContactMessage):
 				contact_form.submit_message({**CONTACT, **change})
-		self.assertEqual(frappe.db.count("CRM Lead", {"email": CONTACT["email"]}), 0)
+		self.assertEqual(frappe.db.count("Lead", {"email_id": CONTACT["email"]}), 0)
 
 	def test_the_method_is_public_and_rate_limited(self):
 		from portal.api import promo

@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 
 import frappe
 from frappe import _
-from frappe.utils import flt, get_url, getdate, strip_html
+from frappe.utils import cint, flt, get_url, getdate, strip_html
 
 from portal.services import (
 	before_after,
@@ -82,9 +82,10 @@ def get_shared_quote(name, key) -> dict:
 def serialize_quote(quotation) -> dict:
 	"""The page's payload, for the guest link and for the customer inside the portal (spec 050)."""
 	status = get_status(quotation)
-	is_plan = any(offer_subscription.is_package(row.item_code) for row in quotation.items)
+	package = next((row for row in quotation.items if offer_subscription.is_package(row.item_code)), None)
+	is_plan = package is not None
 	balance = prepay_balance.get_balance(quotation.name) if status == "accepted" else None
-	lines = get_shown_lines(quotation, status, is_plan)
+	lines = get_shown_lines(quotation, status, cint(package.qty) if package else None)
 	return {
 		"name": quotation.name,
 		"date": str(quotation.transaction_date),
@@ -113,15 +114,15 @@ def serialize_quote(quotation) -> dict:
 	}
 
 
-def get_shown_lines(quotation, status: str, is_plan: bool) -> list[dict]:
+def get_shown_lines(quotation, status: str, visits: int | None) -> list[dict]:
 	"""An open quote offers every extra. After that only the extras that were added show, as part of the quote
 	(spec 052)."""
 	rows = quote_choices.get_counted_rows(quotation, status)
 	if status == "open":
-		return [serialize_line(row, is_plan) for row in rows]
+		return [serialize_line(row, visits) for row in rows]
 	added = get_added_rows(quotation) if status == "accepted" else set()
 	return [
-		{**serialize_line(row, is_plan), "isOptional": False}
+		{**serialize_line(row, visits), "isOptional": False}
 		for row in rows
 		if not row.get("custom_is_optional") or row.name in added
 	]
@@ -200,7 +201,7 @@ def get_property_line(address: str | None) -> str | None:
 	return ", ".join(part for part in (line1, line2, city) if part)
 
 
-def serialize_line(row, is_plan: bool) -> dict:
+def serialize_line(row, visits: int | None) -> dict:
 	name = (row.item_name or row.item_code or "").strip()
 	description = strip_html(row.description or "").strip()
 	if offer_subscription.is_package(row.item_code):
@@ -215,8 +216,9 @@ def serialize_line(row, is_plan: bool) -> dict:
 			offer_pricing.get_plain_description(frappe.db.get_value("Item", row.item_code, "description"))
 			or description
 		)
-	is_monthly = is_plan and (
-		offer_subscription.is_package(row.item_code) or pricing.is_monthly(row.item_code)
+	# In a plan quote every line is billed by the month except a once-off add-on, the rule the subscription uses
+	is_monthly = visits is not None and not offer_subscription.is_once_off_add_on(
+		row.item_code, offer_subscription.get_plan(row.item_code, visits)
 	)
 	return {
 		"id": row.name,

@@ -257,6 +257,8 @@ fixtures = [
 					"Subscription-custom_pending_change",
 					"Subscription-custom_pending_change_from",
 					"Quotation-custom_subscription",
+					# Spec 062: the CRM Lead a Lead was copied from
+					"Lead-custom_crm_lead",
 					"Sales Order-custom_prepay_accepted_on",
 					"Quotation Item-custom_is_optional",
 					"Quotation Item-custom_choice_group",
@@ -378,6 +380,8 @@ fixtures = [
 					"Address-address_type-options",
 					# Address links show the street, suburb and city, not the country (spec 040)
 					"Address-main-search_fields",
+					# A person outside every zone waits as a Lead with this status (spec 027, 062)
+					"Lead-status-options",
 					# A new blog post has comments and likes off, so the AI employee's posts attract no spam (spec 058)
 					"Blog Post-disable_comments-default",
 					"Blog Post-disable_likes-default",
@@ -663,7 +667,6 @@ doc_events["Address"] = {
 # New Customers, leads and addresses get readable names by the owner's code (spec 022)
 doc_events["Customer"]["autoname"] = "portal.services.naming.name_customer"
 doc_events["Lead"]["autoname"] = "portal.services.naming.name_lead"
-doc_events["CRM Lead"] = {"autoname": "portal.services.naming.name_crm_lead"}
 doc_events["Address"]["autoname"] = "portal.services.naming.name_address"
 # A picture of the front of the property, refreshed when its location changes (spec 023)
 doc_events["Address"]["on_update"] = [

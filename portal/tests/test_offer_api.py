@@ -7,6 +7,7 @@ from werkzeug.wrappers import Request
 
 from portal.api import promo as promo_api
 from portal.services import lawn_shapes, offer_catalogue, offer_flow, offer_questions, offer_quote, offers
+from portal.tests.lead_notes import get_notes, remove_leads
 from portal.tests.test_offer_flow import make_question
 from portal.tests.test_offer_pricing import use_notes_rates
 from portal.tests.test_offers import make_campaign
@@ -217,7 +218,7 @@ class TestRecommendation(OfferTestCase):
 class TestRequest(OfferTestCase):
 	def setUp(self):
 		super().setUp()
-		frappe.db.delete("CRM Lead", {"email": DETAILS["email"]})
+		remove_leads({"email_id": DETAILS["email"]})
 		frappe.set_user("Guest")
 		frappe.local.request_ip = "10.9.8.7"
 		frappe.local.request = Request(EnvironBuilder(method="POST").get_environ())
@@ -241,32 +242,23 @@ class TestRequest(OfferTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			self.submit(selection=self.selection(terms_version="stale"))
 		self.submit(selection=self.selection(terms_version=offer["termsVersion"]))
-		lead = frappe.db.get_value("CRM Lead", {"email": DETAILS["email"]})
-		notes = frappe.get_all(
-			"FCRM Note",
-			filters={"reference_docname": lead, "title": ["like", "Terms accepted%"]},
-			fields=["content"],
-		)
+		lead = frappe.db.get_value("Lead", {"email_id": DETAILS["email"]})
+		notes = get_notes(lead, "Terms accepted")
 		self.assertEqual(len(notes), 1)
-		self.assertIn("Terms one", notes[0].content)
+		self.assertIn("Terms one", notes[0])
 		campaign.custom_terms = "<p>Terms two</p>"
 		campaign.save(ignore_permissions=True)
 		self.assertNotEqual(offers.get_offer(self.slug)["termsVersion"], offer["termsVersion"])
 		self.submit(selection=self.selection(terms_version=offers.get_offer(self.slug)["termsVersion"]))
-		self.assertEqual(
-			frappe.db.count("FCRM Note", {"reference_docname": lead, "title": ["like", "Terms accepted%"]}), 2
-		)
+		self.assertEqual(len(get_notes(lead, "Terms accepted")), 2)
 
 	def test_city_and_a_four_digit_postal_code_are_required(self):
 		for bad in ({"city": ""}, {"postal_code": ""}, {"postal_code": "21960"}, {"postal_code": "21a6"}):
 			with self.assertRaises(frappe.ValidationError):
 				self.submit(details={**DETAILS, **bad})
 		self.submit()
-		lead = frappe.db.get_value("CRM Lead", {"email": DETAILS["email"]})
-		note = frappe.get_all(
-			"FCRM Note", filters={"reference_docname": lead, "title": ["like", "Offer:%"]}, fields=["content"]
-		)[0]
-		self.assertIn("Johannesburg 2196", note.content)
+		lead = frappe.db.get_value("Lead", {"email_id": DETAILS["email"]})
+		self.assertIn("Johannesburg 2196", get_notes(lead, "Offer:")[0])
 
 	def selection(self, **changes):
 		return {
@@ -284,44 +276,36 @@ class TestRequest(OfferTestCase):
 
 	def test_a_request_makes_a_lead_with_the_selection_in_a_note(self):
 		self.assertEqual(self.submit()["outcome"], "priced")
-		lead = frappe.get_doc("CRM Lead", {"email": DETAILS["email"]})
+		lead = frappe.get_doc("Lead", {"email_id": DETAILS["email"]})
 		self.assertEqual(lead.source, "Offer page")
-		note = frappe.get_all("FCRM Note", filters={"reference_docname": lead.name}, fields=["content"])[
-			0
-		].content
+		note = get_notes(lead.name, "Offer:")[0]
 		for text in ("Premium", "SRV-POOP-SCOOP-ADDON", "Consent given", "Rosebank"):
 			self.assertIn(text, note)
 
 	def test_only_the_birthday_month_is_kept(self):
 		self.submit(details={**DETAILS, "birthday": "1990-07-23"})
-		note = frappe.get_all(
-			"FCRM Note",
-			filters={"reference_docname": frappe.db.get_value("CRM Lead", {"email": DETAILS["email"]})},
-			fields=["content"],
-		)[0].content
+		note = get_notes(frappe.db.get_value("Lead", {"email_id": DETAILS["email"]}), "Offer:")[0]
 		self.assertIn("Birthday month: July", note)
 		self.assertNotIn("1990", note)
 
 	def test_the_same_person_twice_adds_a_note_not_a_lead(self):
 		self.submit()
 		self.submit()
-		self.assertEqual(frappe.db.count("CRM Lead", {"email": DETAILS["email"]}), 1)
+		self.assertEqual(frappe.db.count("Lead", {"email_id": DETAILS["email"]}), 1)
 
 	def test_without_consent_nothing_is_saved(self):
 		with self.assertRaises(frappe.ValidationError):
 			self.submit(details={**DETAILS, "consent": 0})
-		self.assertEqual(frappe.db.count("CRM Lead", {"email": DETAILS["email"]}), 0)
+		self.assertEqual(frappe.db.count("Lead", {"email_id": DETAILS["email"]}), 0)
 
 	def test_a_pin_outside_the_zones_is_still_a_lead_on_the_waitlist(self):
 		self.assertEqual(self.submit(selection=self.selection(pin=OUTSIDE))["outcome"], "waitlist")
-		self.assertEqual(frappe.db.count("CRM Lead", {"email": DETAILS["email"]}), 1)
+		self.assertEqual(frappe.db.count("Lead", {"email_id": DETAILS["email"]}), 1)
 
 	def test_the_price_in_the_note_is_worked_out_on_the_server(self):
 		self.submit(selection=self.selection(package="PKG-ESSENTIAL", perMonth=1))
-		lead = frappe.get_doc("CRM Lead", {"email": DETAILS["email"]})
-		note = frappe.get_all("FCRM Note", filters={"reference_docname": lead.name}, fields=["content"])[
-			0
-		].content
+		lead = frappe.get_doc("Lead", {"email_id": DETAILS["email"]})
+		note = get_notes(lead.name, "Offer:")[0]
 		self.assertNotIn("R1.00 a month", note)
 		self.assertIn("R1,7", note)
 

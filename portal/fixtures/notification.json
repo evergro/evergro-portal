@@ -256,20 +256,20 @@
   "name": "Enquiry Received",
   "enabled": 0,
   "channel": "Email",
-  "document_type": "CRM Lead",
+  "document_type": "Lead",
   "event": "Method",
-  "condition": "doc.email",
+  "condition": "doc.email_id",
   "subject": "We have your request",
   "message_type": "HTML",
   "message": "{% set first = doc.first_name or \"there\" %}\n<p>Hi {{ first }},</p>\n<p>Thank you for getting in touch. We have your request. There is nothing you need to do now.</p>\n<p>If it cannot wait, call us on {{ get_support_phone() }}.</p>\n{{ get_button(\"See our services\", get_portal_link(\"/services\")) }}\n<p>The Evergro team</p>",
   "attach_print": 0,
   "recipients": [
    {
-    "receiver_by_document_field": "email"
+    "receiver_by_document_field": "email_id"
    }
   ],
   "is_standard": 0,
-  "modified": "2026-12-17 14:00:00.000000",
+  "modified": "2026-12-18 13:00:00.000000",
   "docstatus": 0,
   "method": "portal_enquiry_received"
  },
@@ -278,20 +278,20 @@
   "name": "Waitlist Joined",
   "enabled": 0,
   "channel": "Email",
-  "document_type": "CRM Lead",
+  "document_type": "Lead",
   "event": "Method",
-  "condition": "doc.email",
+  "condition": "doc.email_id",
   "subject": "You are on our waitlist",
   "message_type": "HTML",
   "message": "{% set first = doc.first_name or \"there\" %}\n{% set progress = get_neighbour_progress(doc.name) %}\n<p>Hi {{ first }},</p>\n<p>We do not cut lawns in {{ progress.suburb or \"your area\" }} yet, so you are on our waitlist.</p>\n<p>We open a new area when {{ progress.needed }} neighbours join. So far {{ progress.count }} of {{ progress.needed }} have.</p>\n<p>Know a neighbour? Every friend who joins through your link gets their first cut free, and it helps us open your area sooner.</p>\n{{ get_button(\"Share Evergro with a neighbour\", get_referral_offer_link()) }}\n<p>The Evergro team</p>",
   "attach_print": 0,
   "recipients": [
    {
-    "receiver_by_document_field": "email"
+    "receiver_by_document_field": "email_id"
    }
   ],
   "is_standard": 0,
-  "modified": "2026-12-17 14:00:00.000000",
+  "modified": "2026-12-18 13:00:00.000000",
   "docstatus": 0,
   "method": "portal_waitlist_joined"
  },

@@ -8,14 +8,14 @@ from frappe import _
 from frappe.utils import cint, escape_html, flt, get_url_to_form
 
 from portal.services import offer_pricing, quote_follow_up, route_zones
-from portal.services.offer_property import LEAD, WAITLIST
+from portal.services.lead_party import LEAD, WAITLIST
 
 SETTINGS = "Evergro Portal Settings"
 ESTIMATE_FREQUENCY = "Weekly"
 
 
 def get_waiting_properties(status: str | None = WAITLIST, from_date: str | None = None) -> list[dict]:
-	"""Every Address linked to a CRM Lead, with the lead, for leads in the status (all statuses when empty)."""
+	"""Every Address linked to a Lead, with the lead, for leads in the status (all statuses when empty)."""
 	address, link, lead = (
 		frappe.qb.DocType("Address"),
 		frappe.qb.DocType("Dynamic Link"),
@@ -76,7 +76,7 @@ def get_monthly_estimate(place) -> float:
 
 
 def get_leads_link(leads: list[str]) -> str:
-	return "/app/crm-lead?name=" + quote(json.dumps(["in", leads]))
+	return "/app/lead?name=" + quote(json.dumps(["in", leads]))
 
 
 def get_waiting_inside(boundary: list[dict]) -> list[str]:

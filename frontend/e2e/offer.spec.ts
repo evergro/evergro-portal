@@ -18,16 +18,16 @@ test('a guest sees a running offer with its reward and a contact button', async 
   await expect(page.getByTestId('offer-cta')).toHaveAttribute('href', /\/offer\/e2e-offer\/address$/)
 })
 
-test('an unknown, ended or future address lands on the standard page', async ({ page }) => {
-  await page.goto('/offer/no-such-offer')
-  await expect(page).toHaveURL(/\/offer\/standard$/)
-  await expect(page.getByTestId('offer-cta')).toHaveAttribute('href', /\/offer\/standard\/address$/)
-  await expect(page.getByTestId('offer-reward')).toHaveCount(0)
-  await expect(page.getByText(/^Ends /)).toHaveCount(0)
+test('an address that names no offer is a 404 page that links to the standard offer (spec 059)', async ({ page }) => {
+  const response = await page.goto('/offer/no-such-offer')
+  expect(response?.status()).toBe(404)
+  await expect(page.locator('a[href="/offer/standard"]').first()).toBeVisible()
 })
 
 test('the standard page starts the flow with no deal', async ({ page }) => {
-  await page.goto('/offer/no-such-offer')
+  await page.goto('/offer/standard')
+  await expect(page.getByTestId('offer-reward')).toHaveCount(0)
+  await expect(page.getByText(/^Ends /)).toHaveCount(0)
   await page.getByTestId('offer-cta').click()
   await expect(page).toHaveURL(/\/offer\/standard\/address$/)
   await expect(page.getByTestId('offer-street')).toBeVisible()
@@ -108,7 +108,7 @@ const getFit = (page: Page) =>
   })
 
 for (const [width, height] of SIZES) {
-  for (const path of ['/offer/e2e-offer', '/offer/e2e-hero-offer', '/offer/no-such-offer', '/offer/e2e-members-offer']) {
+  for (const path of ['/offer/e2e-offer', '/offer/e2e-hero-offer', '/offer/standard', '/offer/e2e-members-offer']) {
     test(`${path} does not scroll at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await page.goto(path)

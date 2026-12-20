@@ -26,7 +26,6 @@ class TestZoneMap(FrappeTestCase):
 
 	def setUp(self):
 		use_notes_rates()
-		offer_property.make_waitlist_status()
 		frappe.db.delete("Route Zone")
 		self.zone = make_zone("Map square", SQUARE, weekday="Tuesday")
 

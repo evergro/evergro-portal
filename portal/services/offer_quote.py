@@ -10,6 +10,7 @@ from portal.services import (
 	area_rates,
 	lawn_shapes,
 	lead_messages,
+	lead_party,
 	offer_flow,
 	offer_pricing,
 	offer_property,
@@ -235,12 +236,10 @@ def is_answered(requirement: str, answers: dict) -> bool:
 
 
 def submit_request(slug: str, details: dict, selection: dict) -> dict:
-	"""A lead for the office with the whole selection in a note and the property as an Address. The price is worked
+	"""A Lead for the office with the whole selection in a note and the property as an Address. The price is worked
 	out again here. A pin outside every zone is waitlisted: no package and no terms, since nothing is bought (spec 027)."""
 	if not cint(details.get("consent")):
 		frappe.throw(_("Please tick the box so we may contact you."), InvalidOfferRequest)
-	if not frappe.db.exists("DocType", "CRM Lead"):
-		frappe.throw(_("We cannot take your details right now. Please phone us."))
 	pin = selection.get("pin") or {}
 	is_waitlist = not check_service_area(pin.get("lat"), pin.get("lng"))["isServed"]
 	if not is_waitlist:
@@ -254,14 +253,14 @@ def submit_request(slug: str, details: dict, selection: dict) -> dict:
 		}
 	)
 	quote = get_waitlist_quote(slug, selection) if is_waitlist else get_selection_quote(slug, selection)
-	lead = referral_signup.find_lead(friend) or referral_signup.make_lead(friend, LEAD_SOURCE)
-	has_joined = offer_property.set_waitlist_status(lead) if is_waitlist else False
+	lead = lead_party.get_or_make_lead(friend, LEAD_SOURCE, offers.find_campaign_name(slug))
+	has_joined = lead_party.set_waitlist_status(lead) if is_waitlist else False
 	referral_signup.add_lead_referral(selection.get("ref"), slug, lead, friend)
 	offer_property.save_property(lead, friend, selection)
 	if not is_waitlist:
 		add_terms_note(lead, slug, selection)
 	birthday = None if is_waitlist else details.get("birthday")
-	referral_signup.add_note(
+	lead_party.add_note(
 		lead, _("Offer: {0}").format(slug), get_note(slug, friend, selection, quote, birthday)
 	)
 	if is_waitlist:
@@ -360,6 +359,6 @@ def add_terms_note(lead: str, slug: str, selection: dict) -> None:
 	"""One more note for every acceptance, with the version, the date and the words. Earlier ones are never changed."""
 	terms, version = get_current_terms(slug)
 	if terms:
-		referral_signup.add_note(
+		lead_party.add_note(
 			lead, _("Terms accepted: {0}").format(version), f"<p>{now_datetime():%Y-%m-%d %H:%M}</p>{terms}"
 		)

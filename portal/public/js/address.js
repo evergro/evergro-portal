@@ -1,6 +1,6 @@
 // The measuring map on the Address form: the same drawing as the portal, for staff (spec 019, phase 4).
 // Verified by staff shows the drawing read only, so staff can still see what they approved (spec 030).
-// A verified drawing is priced: Make customer for a lead's property, then Make maintenance quote: every plan as an option
+// A verified drawing is priced: Make maintenance quote (to the customer or the lead; Make customer for a lead first, if wanted): every plan as an option
 // at both frequencies, one of them recommended (spec 061).
 frappe.ui.form.on("Address", {
 	refresh(frm) {
@@ -29,9 +29,12 @@ function get_link(frm, doctype) {
 
 function add_price_buttons(frm) {
 	if (frm.is_new() || !frm.doc.custom_lawn_verified || frm.is_dirty()) return;
-	if (get_link(frm, "Customer")) {
+	const has_customer = Boolean(get_link(frm, "Customer"));
+	// A quote goes to a Lead too: ERPNext makes the Customer when it is accepted (spec 062)
+	if (has_customer || get_link(frm, "Lead")) {
 		frm.add_custom_button(__("Make maintenance quote"), () => open_quotation_dialog(frm), EVERGRO);
-	} else if (get_link(frm, "CRM Lead")) {
+	}
+	if (!has_customer && get_link(frm, "Lead")) {
 		frm.add_custom_button(
 			__("Make customer"),
 			() =>

@@ -116,19 +116,3 @@ class TestRecordNames(FrappeTestCase):
 		lead.address_line1 = "9911 Test Road"
 		lead.insert(ignore_permissions=True)
 		self.assertEqual(lead.name, "LD-ZX9911QW")
-
-	def test_a_crm_lead_gets_crm_ld_and_the_code(self):
-		if not frappe.db.exists("DocType", "CRM Lead"):
-			self.skipTest("CRM is not installed")
-		lead = frappe.get_doc({"doctype": "CRM Lead", "first_name": "Zola", "last_name": "Xaba"})
-		lead.address_line1 = "9921 Test Road"
-		lead.city = "Qwaqwa"
-		lead.insert(ignore_permissions=True)
-		self.assertEqual(lead.name, "CRM-LD-ZX9921QW")
-
-	def test_a_crm_lead_without_an_address_keeps_the_crm_name(self):
-		if not frappe.db.exists("DocType", "CRM Lead"):
-			self.skipTest("CRM is not installed")
-		lead = frappe.get_doc({"doctype": "CRM Lead", "first_name": "Zola", "last_name": "Xaba"})
-		lead.insert(ignore_permissions=True)
-		self.assertTrue(lead.name.startswith("CRM-LEAD-"))

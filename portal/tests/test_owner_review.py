@@ -118,11 +118,9 @@ class TestNotificationDefaults(FrappeTestCase):
 		self.assertTrue(notifications.get_settings(chosen.name, "email")["promotions"])
 
 
-def make_crm_lead(email: str) -> str:
+def make_lead(email: str) -> str:
 	return (
-		frappe.get_doc(
-			{"doctype": "CRM Lead", "first_name": "Thandi", "last_name": "Service", "email": email}
-		)
+		frappe.get_doc({"doctype": "Lead", "first_name": "Thandi", "last_name": "Service", "email_id": email})
 		.insert(ignore_permissions=True)
 		.name
 	)
@@ -155,7 +153,7 @@ class TestServiceAddress(FrappeTestCase):
 	def test_the_offer_makes_one_service_address_that_is_preferred_for_billing(self):
 		from portal.services import lead_customer, offer_property
 
-		lead = make_crm_lead("service-one@example.com")
+		lead = make_lead("service-one@example.com")
 		name = offer_property.save_property(lead, self.friend, self.selection)
 		customer = lead_customer.make_customer_from_lead(
 			frappe.get_doc("Address", name), ignore_permissions=True
@@ -167,7 +165,7 @@ class TestServiceAddress(FrappeTestCase):
 	def test_a_second_garden_of_the_same_lead_is_not_preferred(self):
 		from portal.services import offer_property
 
-		lead = make_crm_lead("service-two@example.com")
+		lead = make_lead("service-two@example.com")
 		offer_property.save_property(lead, self.friend, self.selection)
 		second = offer_property.save_property(
 			lead, {**self.friend, "address": "43 Service Road"}, self.selection
@@ -177,7 +175,7 @@ class TestServiceAddress(FrappeTestCase):
 	def test_making_the_customer_turns_an_older_other_address_into_service(self):
 		from portal.services import lead_customer
 
-		lead = make_crm_lead("service-older@example.com")
+		lead = make_lead("service-older@example.com")
 		address = frappe.get_doc(
 			{
 				"doctype": "Address",
@@ -186,7 +184,7 @@ class TestServiceAddress(FrappeTestCase):
 				"address_line1": "45 Service Road",
 				"city": "Johannesburg",
 				"country": "South Africa",
-				"links": [{"link_doctype": "CRM Lead", "link_name": lead}],
+				"links": [{"link_doctype": "Lead", "link_name": lead}],
 			}
 		).insert(ignore_permissions=True)
 		customer = lead_customer.make_customer_from_lead(address, ignore_permissions=True)
@@ -197,7 +195,7 @@ class TestServiceAddress(FrappeTestCase):
 	def test_the_patch_moves_offer_gardens_to_service_and_never_billing(self):
 		from portal.patches import move_service_addresses_to_service_type
 
-		lead = make_crm_lead("service-patch@example.com")
+		lead = make_lead("service-patch@example.com")
 		made = {}
 		for kind in ("Other", "Billing"):
 			made[kind] = (
@@ -209,7 +207,7 @@ class TestServiceAddress(FrappeTestCase):
 						"address_line1": f"47 {kind} Road",
 						"city": "Johannesburg",
 						"country": "South Africa",
-						"links": [{"link_doctype": "CRM Lead", "link_name": lead}],
+						"links": [{"link_doctype": "Lead", "link_name": lead}],
 					}
 				)
 				.insert(ignore_permissions=True)

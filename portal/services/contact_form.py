@@ -1,4 +1,4 @@
-"""The contact form on the public website: a CRM Lead for the office, with the message as a note (spec 058).
+"""The contact form on the public website: a Lead for the office, with the message as a note (spec 058).
 
 Public by design. The caller is rate limited, a hidden field catches simple bots, and nothing here logs a name, a phone
 number or a message."""
@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, escape_html, now_datetime, validate_email_address
 
-from portal.services import lead_messages, referral_signup
+from portal.services import lead_messages, lead_party, referral_signup
 
 LEAD_SOURCE = "Website contact form"
 MAX_MESSAGE_LENGTH = 2000
@@ -23,11 +23,9 @@ def submit_message(details: dict) -> dict:
 	"""Make or update the lead and add the message. A filled hidden field says "thanks" and stores nothing."""
 	if (details.get("website") or "").strip():
 		return {"ok": True}
-	if not frappe.db.exists("DocType", "CRM Lead"):
-		frappe.throw(_("We cannot take your message right now. Please phone us."), InvalidContactMessage)
 	friend = get_valid_message(details)
-	lead = referral_signup.find_lead(friend) or referral_signup.make_lead(friend, LEAD_SOURCE)
-	referral_signup.add_note(lead, _("Website message"), get_note(friend["message"]))
+	lead = lead_party.get_or_make_lead(friend, LEAD_SOURCE)
+	lead_party.add_note(lead, _("Website message"), get_note(friend["message"]))
 	lead_messages.send_enquiry_received(lead)
 	return {"ok": True}
 

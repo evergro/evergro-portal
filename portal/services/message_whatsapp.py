@@ -109,7 +109,7 @@ def normalise_phone(raw: str | None) -> str | None:
 
 
 def get_lead_phone(lead: str) -> str | None:
-	return normalise_phone(frappe.db.get_value("CRM Lead", lead, "mobile_no"))
+	return normalise_phone(frappe.db.get_value("Lead", lead, "mobile_no"))
 
 
 def get_customer_phone(customer: str, user: str) -> str | None:
@@ -178,7 +178,7 @@ def send_to_lead(kind: str, lead: str, first_name: str, text: str, link: str) ->
 	"""A lead has no login, so its log belongs to Guest. The lead consented on the form, so no switch is read."""
 	phone = get_lead_phone(lead)
 	if phone:
-		insert_log(kind, "Guest", text, link, ("CRM Lead", lead), phone, first_name)
+		insert_log(kind, "Guest", text, link, ("Lead", lead), phone, first_name)
 
 
 def insert_log(kind, user, text, link, document, phone=None, first_name=None) -> None:

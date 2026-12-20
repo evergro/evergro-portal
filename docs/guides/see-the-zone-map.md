@@ -8,7 +8,7 @@ To find it: Desk (`/app`) > **Route Zone** (`/app/route-zone`) > the view switch
 ## 1. Before you start
 
 - At least one zone is drawn, see [Set up route zones](set-up-route-zones.md).
-- A property shows only when its **Address** is enabled, has a map pin, and is linked to a **Customer** or to a waitlisted **CRM Lead**.
+- A property shows only when its **Address** is enabled, has a map pin, and is linked to a **Customer** or to a waitlisted **Lead**.
 
 ## 2. Read the map
 

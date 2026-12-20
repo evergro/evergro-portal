@@ -3,6 +3,7 @@
 Plans never hold money: each is Based On Price List, so a new Item Price changes every next invoice."""
 
 import frappe
+from erpnext.selling.doctype.quotation.quotation import _make_customer
 from frappe import _
 from frappe.utils import add_days, cint, getdate
 
@@ -122,6 +123,11 @@ def get_plan(item: str, visits: int, interval: str = MONTH) -> str | None:
 	return None
 
 
+def is_once_off_add_on(item: str, plan: str | None) -> bool:
+	"""The one rule for what a plan quote bills once: an add-on with no plan that is not billed by the month."""
+	return not plan and not pricing.is_monthly(item) and is_add_on(item)
+
+
 def get_plan_rows(lines: list[dict], interval: str = MONTH) -> tuple[list[dict], list[str]]:
 	"""One plan row for each line, with the line's quantity. A once-off line has no plan and is returned apart."""
 	package = next((line for line in lines if is_package(line["item_code"])), None)
@@ -131,7 +137,7 @@ def get_plan_rows(lines: list[dict], interval: str = MONTH) -> tuple[list[dict],
 	rows, once_off = [], []
 	for line in lines:
 		plan = get_plan(line["item_code"], visits, interval)
-		if not plan and not pricing.is_monthly(line["item_code"]) and is_add_on(line["item_code"]):
+		if is_once_off_add_on(line["item_code"], plan):
 			once_off.append(line["item_code"])
 		elif not plan:
 			frappe.throw(_("No Subscription Plan bills item {0}.").format(line["item_code"]))
@@ -217,12 +223,19 @@ def make_first_visits(subscription: str, is_announced: bool = True, replacing: t
 		return []
 
 
+def get_quote_customer(quotation) -> str:
+	"""A quote to a Lead makes the Customer here, as accepting it does: ERPNext links the Address and Contact (spec 062)."""
+	if quotation.quotation_to == "Customer":
+		return quotation.party_name
+	return _make_customer(quotation.name).name
+
+
 def start_subscription(quotation: str, start_date) -> dict:
 	"""Staff: the Subscription of a submitted quote with a package line. The quote stops being chased."""
 	doc = frappe.get_doc("Quotation", quotation)
 	doc.check_permission("read")
-	if doc.docstatus != 1 or doc.quotation_to != "Customer" or not doc.shipping_address_name:
-		frappe.throw(_("Submit a customer's quotation with a property (Shipping Address) first."))
+	if doc.docstatus != 1 or doc.quotation_to not in ("Customer", "Lead") or not doc.shipping_address_name:
+		frappe.throw(_("Submit a customer's or lead's quotation with a property (Shipping Address) first."))
 	if doc.get("custom_subscription"):
 		frappe.throw(_("Subscription {0} was already made from this quote.").format(doc.custom_subscription))
 	if getdate(start_date) < getdate():
@@ -230,6 +243,6 @@ def start_subscription(quotation: str, start_date) -> dict:
 	# A quote with plan options starts on its recommended one
 	rows = quote_choices.get_kept_rows(doc, quote_choices.get_recommended(doc))
 	lines = [{"item_code": item.item_code, "qty": item.qty} for item in rows]
-	result = make_subscription(doc.party_name, doc.shipping_address_name, lines, start_date)
+	result = make_subscription(get_quote_customer(doc), doc.shipping_address_name, lines, start_date)
 	frappe.db.set_value("Quotation", quotation, "custom_subscription", result["subscription"])
 	return result
