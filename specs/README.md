@@ -73,6 +73,7 @@ All in [`done/`](done/). A done spec whose follow-up work moved says where in it
 | 023 | [Property front image](done/023-property-front-image.md) | the photo on `PropertiesView` and `PropertyView` | 008, 019 | Done (Phase 1); Google billing in 038 |
 | 024 | [Campaign offers and campaign emails](done/024-campaign-offers.md) | `/offer/<slug>` | 012 | Done (Phase 1) |
 | 025 | [Offer packages, questions and sliced pricing](done/025-offer-packages-and-questions.md) | `/offer/<slug>/*`, Home guide | 013, 019, 021, 024 | Done. Follow-up in 026, 027, 029, 033 |
+| 063 | [WhatsApp hub: chats, agents and the chatbot](063-whatsapp-hub.md) | `/whatsapp`, the WhatsApp tab in Desk (app `evergro_whatsapp`) | 062 | Draft |
 
 Spec 006 comes before 005 because Home reads visits.
 
