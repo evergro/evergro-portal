@@ -28,7 +28,7 @@ Owner decisions of 2026-12-20 unless marked **assumed**.
 
 | # | Decision | Choice |
 | :--- | :--- | :--- |
-| 1 | Where the code lives | A new app and repo `evergro_whatsapp` (GitHub `evergro/evergro-whatsapp`, branch `main`). It installs alone on top of `frappe`, `erpnext`, `frappe_whatsapp` and `frappe_whatsapp_chatbot`. It does not need `portal`, `freepbx` or `crm`; when `portal` is installed it uses portal links (pay, schedule, plan, offer) through one adapter |
+| 1 | Where the code lives | A new app and repo `evergro_whatsapp`, private and proprietary licence, local only for now (GitHub later). It installs alone on top of `frappe`, `erpnext`, `frappe_whatsapp` and `frappe_whatsapp_chatbot`. It does not need `portal`, `freepbx` or `crm`; when `portal` is installed it uses portal links (pay, schedule, plan, offer) through one adapter |
 | 2 | Upstream apps | `frappe_whatsapp` (installed, 1.0.12) and `frappe_whatsapp_chatbot` (shridarpatil, pinned to commit `e98a655`, 2026-03-30) are installed **unmodified**. No fork. Generic fixes go upstream as pull requests. `whatsapp_chat` (the pop-up) is not installed for now |
 | 3 | CRM | CRM stays installed and `freepbx` keeps its CRM code for now (a later spec). The new app never imports, reads or writes CRM doctypes. CRM's `WhatsApp Message` hooks still run while CRM is installed (`crm.api.whatsapp.validate` rewrites `reference_doctype`/`reference_name` to a matching CRM Lead, Deal or Contact), so **the new app never relies on `reference_doctype` or `reference_name`**; it links a message to its chat with its own field |
 | 4 | Spec layout | This master spec in `portal/specs`; one spec per phase in `evergro_whatsapp/specs/`, numbered from 001 |
@@ -55,7 +55,7 @@ Owner decisions of 2026-12-20 unless marked **assumed**.
 | 15 | Reuse | Labels are standard Tags, internal notes are Comments with @mentions, history is the Version log plus the chat's event table, bell alerts are Notification Log. Only the chat state, the 24-hour timer, quick replies and the agent doctype are ours |
 | 16 | Event log | Child table on the chat: bot started, lead made, queued (why), claimed, transferred (from, to), note added, template sent, retry, label changed, closing message, rating, closed (by whom or by idle). Each row has the time and the user. The tab draws these between the messages |
 | 17 | Suppliers and staff | A number that matches a Supplier or Employee gets no bot reply, no Lead and no queue. Their numbers are kept in the chatbot's own **Excluded Numbers** table (synced on save). Their messages show on the record's tab and in a managers-only "Suppliers and staff" view with an unread count |
-| 18 | Office hours | One owner: the ERPNext Service Level Agreement's working hours and Holiday List (decision 31). Default Monday to Friday 08:00 to 17:00. The chatbot's own business-hours switch stays off, so the bot answers at any hour |
+| 18 | Office hours | One owner: the ERPNext Service Level Agreement's working hours and Holiday List (decision 31). Monday to Friday 08:00 to 17:00 and Saturday 09:00 to 14:00 (owner, 2026-12-20). The chatbot's own business-hours switch stays off, so the bot answers at any hour |
 
 ### The bot
 
@@ -214,7 +214,7 @@ Each phase is one spec in `apps/evergro_whatsapp/specs/`, a thin slice through d
 ## Open questions
 
 1. Which staff users are the first agents and managers? (Needed in phase 4.)
-2. Should Saturday morning be in office hours? Default Monday to Friday 08:00 to 17:00.
+2. Answered 2026-12-20: Saturday 09:00 to 14:00 counts as office hours.
 3. CRM's own `WhatsApp Message` hooks also send CRM notifications to users assigned to a CRM Lead. Leave them, or switch CRM's WhatsApp off in its settings while CRM stays installed? Phase 0 checks what switching it off does.
 4. The exact wording of the bot's messages and the closing text: drafted in phase 5 and 6 for the owner to edit in Desk.
 
