@@ -22,7 +22,7 @@ Frappe v15 `Notification.send_an_email` already makes a **Communication** before
 1. `Notification Log` `before_insert` fills the custom field `custom_email_to` with the login's address, but only when the customer takes this kind by email (the customer's **Emails** switches, `is_message_allowed`). The Notification's recipient is that field, so a customer who switched the kind off gets the bell and no email. A card change ignores the switch, because it is how a customer finds out it was not them.
 2. `Communication` `before_insert` points the Communication at the **Customer**, so staff see what the customer was told on the customer's timeline.
 
-A migrate imports the fixture over the site's Notifications. `remember_message_switches` and `restore_message_switches` (before and after the migrate) keep each Notification's on or off switch, so editing the words in the app never switches a message off. Editing the words in Desk is overwritten by the next migrate: change the fixture too.
+The app ships each Notification and Email Template in `portal/records/` and makes it only when the site does not have it (`portal/services/shipped_records.py`). A migrate never writes over it, so edit the words and the on or off switch in Desk. A wording change made in the app reaches only a site that does not have the record yet.
 
 ### PDF and link rules
 
@@ -68,7 +68,7 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 
 ## 4. Emails from `frappe_paystack`
 
-`frappe_paystack` works without the portal, so it has its own emails and does not call the portal's blocks. They stay code-sent Email bodies (Jinja files in `frappe_paystack/templates/emails/`), because each is built by a scheduler job or a submit hook from amounts, kinds and dates that a Notification condition cannot read. Every one is a Communication on its document through `send_recorded_email`, including the refund receipt, which was a plain `frappe.sendmail` before spec 061.
+`frappe_paystack` works without the portal, so it has its own emails and does not call the portal's blocks. The invoice emails are Jinja files in `frappe_paystack/templates/emails/`. The three payment reminders and the notice before an overdue card charge are **Notifications** (**Payment Reminder 1**, **2**, **3 (Final)**, **Card Charge Notice**), so staff edit their words in Desk. Every one is a Communication on its document.
 
 | Email | Trigger | Channel | PDF | General link | Security | Default |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -82,6 +82,19 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 | POS payment link | Staff send it from a POS Invoice | Email | No | Yes, the Paystack checkout link | none | Staff action |
 
 The emoji in these templates and in the receipt subject are removed (spec 061 Decision 37). A site's own Payment Request message or receipt that staff edited keeps its words.
+
+### Send one by hand
+
+Staff can send the same words to one customer. Open the document, press **Email**, pick the **Email Template** and check the text before sending. A pay link shows only when the invoice or Dunning already has one open; press the Paystack button first if it has none.
+
+| Email Template | Open this document |
+| :--- | :--- |
+| Payment Reminder 1, 2 and 3 Final (send by hand) | Dunning or Sales Invoice |
+| Card Charge Notice (send by hand) | Sales Invoice or Sales Order |
+| Invoice Ready (send by hand), Payment Failed (send by hand) | Sales Invoice |
+| Service Paused (send by hand) | Sales Invoice |
+| Payment Received (send by hand) | Payment Entry |
+| Quote Ready (send by hand), Quote Follow-up (send by hand) | Quotation |
 
 ## 5. Emails that are Frappe's own
 

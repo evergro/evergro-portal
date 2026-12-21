@@ -688,8 +688,6 @@ portal/
 │   │   └── __init__.py
 │   ├── fixtures/
 │   │   ├── custom_field.json
-│   │   ├── email_template.json
-│   │   ├── notification.json
 │   │   ├── notification_type.json
 │   │   ├── print_format.json
 │   │   ├── property_setter.json
@@ -788,6 +786,9 @@ portal/
 │   │       ├── route_zone_map.bundle.ts
 │   │       ├── subscription.js
 │   │       └── zone_map_view.bundle.ts
+│   ├── records/
+│   │   ├── email_template.json
+│   │   └── notification.json
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── amendments.py
@@ -872,6 +873,7 @@ portal/
 │   │   ├── serializers.py
 │   │   ├── service_names.py
 │   │   ├── setup_guide.py
+│   │   ├── shipped_records.py
 │   │   ├── sign_up_payment.py
 │   │   ├── support.py
 │   │   ├── verified_price.py

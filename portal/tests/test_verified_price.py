@@ -133,7 +133,7 @@ class TestApprovedServiceTerms(FrappeTestCase):
 
 	def test_the_offer_email_names_the_summer_special_and_the_notice(self):
 
-		with open(frappe.get_app_path("portal", "fixtures", "email_template.json")) as file:
+		with open(frappe.get_app_path("portal", "records", "email_template.json")) as file:
 			html = next(row for row in json.load(file) if row["name"] == "Evergro Campaign Offer")[
 				"response_html"
 			]

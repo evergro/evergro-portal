@@ -67,5 +67,59 @@
   "response": "",
   "modified": "2026-12-17 14:00:00.000000",
   "docstatus": 0
+ },
+ {
+  "doctype": "Email Template",
+  "name": "Quote Ready (send by hand)",
+  "subject": "Your Evergro quote {{ name }}",
+  "use_html": 1,
+  "response_html": "<p>Hi {{ customer_name or party_name }},</p><p>Your quote {{ name }} is ready. The total is {{ frappe.utils.fmt_money(grand_total, currency=currency) }}.</p><p>Open it on your phone, tick any extras and accept it online. You do not need to log in.</p><p><a href=\"{{ get_quote_link(name) }}\">View my quote</a></p><p>The Evergro team</p>",
+  "response": "",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Email Template",
+  "name": "Quote Follow-up (send by hand)",
+  "subject": "Your Evergro quote {{ name }}",
+  "use_html": 1,
+  "response_html": "<p>Hi {{ customer_name or party_name }},</p><p>Thank you for asking us for a quote.</p><p>Quote {{ name }} is {{ frappe.utils.fmt_money(grand_total, currency=currency) }}.</p><p>Open it on your phone, tick any extras and accept it online. You do not need to log in.</p><p><a href=\"{{ get_quote_link(name) }}\">View my quote</a></p><p>If you would like a different size or day, reply to this email and we will sort it out.</p><p>The Evergro team</p>",
+  "response": "",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Email Template",
+  "name": "Invoice Ready (send by hand)",
+  "subject": "Your Evergro invoice {{ name }}",
+  "use_html": 1,
+  "response_html": "<p>Hi {{ customer_name }},</p><p>Invoice {{ name }} for {{ frappe.utils.fmt_money(grand_total, currency=currency) }} is ready to pay. Due {{ frappe.utils.formatdate(due_date) }}.</p><p><a href=\"{{ get_portal_link('/portal/account/payments/checkout?invoice=' ~ name) }}\">Pay now</a></p><p>The Evergro team</p>",
+  "response": "",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Email Template",
+  "name": "Payment Failed (send by hand)",
+  "subject": "Your payment did not go through",
+  "use_html": 1,
+  "response_html": "<p>Hi {{ customer_name }},</p><p>Your card was declined for {{ name }} ({{ frappe.utils.fmt_money(outstanding_amount, currency=currency) }}). Update your card to avoid a late fee.</p><p>It takes a minute to fix.</p><p><a href=\"{{ get_portal_link('/portal/account/payments/checkout?invoice=' ~ name) }}\">Pay now</a></p><p>The Evergro team</p>",
+  "response": "",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Email Template",
+  "name": "Service Paused (send by hand)",
+  "subject": "Your visits are paused",
+  "use_html": 1,
+  "response_html": "<p>Hi {{ customer_name }},</p><p>An invoice is overdue, so your visits are paused until it is paid.</p><p>Pay the open invoice and your visits start again.</p><p><a href=\"{{ get_portal_link('/portal/account/payments/transactions') }}\">Pay now</a></p><p>The Evergro team</p>",
+  "response": "",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Email Template",
+  "name": "Payment Received (send by hand)",
+  "subject": "Payment received",
+  "use_html": 1,
+  "response_html": "<p>Hi {{ party_name }},</p><p>Thank you. We received {{ frappe.utils.fmt_money(paid_amount, currency=paid_to_account_currency) }}.</p><p>The Evergro team</p>",
+  "response": "",
+  "docstatus": 0
  }
 ]
