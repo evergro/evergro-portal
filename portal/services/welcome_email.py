@@ -2,13 +2,14 @@
 
 It cannot be a Notification, because its body holds a one-time set-password link that is redacted from the stored
 Communication. It goes through the same route as the Portal Invite. It is sent once, when a customer with a plan has
-both a saved card and a payment, whichever of the two comes last."""
+both a saved card and a payment, whichever of the two comes last. Only a customer whose first Subscription was made
+on or after **Welcome customers from** in Evergro Portal Settings gets it, so an existing customer never does."""
 
 from urllib.parse import urlencode
 
 import frappe
 from frappe import _
-from frappe.utils import formatdate
+from frappe.utils import formatdate, getdate
 
 from portal.services import billing_day, message_blocks, message_whatsapp, referrals, rollout
 from portal.services.customer_notifications import get_customer_users
@@ -83,13 +84,32 @@ def has_plan(customer: str) -> bool:
 	)
 
 
+def get_first_plan_date(customer: str):
+	"""When the customer's first Subscription was made, cancelled ones included."""
+	return frappe.db.get_value(
+		"Subscription",
+		{"party_type": "Customer", "party": customer},
+		"creation",
+		order_by="creation asc",
+	)
+
+
+def is_new_customer(customer: str) -> bool:
+	"""False without a date in the settings: nobody is welcomed by mistake."""
+	welcome_from = frappe.get_single(message_blocks.SETTINGS).welcome_from_date
+	first_plan = get_first_plan_date(customer)
+	return bool(welcome_from and first_plan and getdate(first_plan) >= getdate(welcome_from))
+
+
 def is_welcome_due(customer: str) -> bool:
 	subject = frappe.db.get_value("Email Template", TEMPLATE, "subject")
 	was_sent = frappe.db.exists(
 		"Communication",
 		{"reference_doctype": "Customer", "reference_name": customer, "subject": subject},
 	)
-	return not was_sent and has_plan(customer) and has_card_and_payment(customer)
+	return (
+		not was_sent and is_new_customer(customer) and has_plan(customer) and has_card_and_payment(customer)
+	)
 
 
 def send_welcome_to_customer(customer: str) -> bool:

@@ -16,6 +16,8 @@
 			<td class="body-content" align="center" valign="top">
 				<table class="email-container" border="0" cellpadding="0" cellspacing="0"
 					width="{% if header %} 600 {% else %} 100% {% endif %}">
+					{# A branded design carries the white wordmark in its own header #}
+					{% if "Logo%20Landscape%20White.png" not in (content or "") %}
 					<tr>
 						<td align="left" valign="middle" style="padding-bottom:12px">
 							<a href="{{ site_url or '' }}">
@@ -29,6 +31,7 @@
 							</a>
 						</td>
 					</tr>
+					{% endif %}
 					<tr>
 						<td valign="top">
 							{{ header or "" }}
