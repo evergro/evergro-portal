@@ -106,12 +106,22 @@ def apply_filters(query, visit, month, status, service, year):
 	return query
 
 
+def get_visit_service_name(visit) -> str:
+	if not visit.service:
+		return ""
+	label = service_names.get_item_label(visit.service)
+	if not visit.subscription or not service_names.get_service_label(visit.service):
+		return label
+	visits = service_names.get_plan_visits(visit.subscription).get(visit.service)
+	return service_names.add_frequency(label, visits)
+
+
 def get_visit(name: str) -> dict:
 	doc = frappe.get_doc("Service Visit", name)
 	visit = serialize_visit(
 		doc,
 		property_text=get_property_text(doc.address),
-		service_name=service_names.get_item_label(doc.service) if doc.service else "",
+		service_name=get_visit_service_name(doc),
 		new_date=frappe.db.get_value("Service Visit", doc.rescheduled_to, "scheduled_date")
 		if doc.rescheduled_to
 		else None,

@@ -41,7 +41,7 @@ class TestServiceNames(FrappeTestCase):
 		plans = get_property(address, self.customer)["plans"]
 		self.assertEqual(
 			[(plan["name"], plan["frequency"]) for plan in plans],
-			[("Standard lawn maintenance", "Weekly"), (service_names.get_item_label(WEED), "Monthly")],
+			[("Standard yard maintenance", "Weekly"), ("Hard surface weed control", "Monthly")],
 		)
 
 	def test_each_kind_of_old_item_has_a_plain_name(self):
@@ -49,7 +49,13 @@ class TestServiceNames(FrappeTestCase):
 		self.assertEqual(
 			service_names.get_service_label("SRV-MAINT-PROP-WEEKLY"), "Standard property maintenance"
 		)
-		self.assertEqual(service_names.get_item_label("PKG-PREMIUM"), "Premium lawn maintenance")
+		self.assertEqual(service_names.get_item_label("PKG-PREMIUM"), "Premium yard maintenance")
+
+	def test_an_order_takes_how_often_from_the_package_quantity(self):
+		line = {**make_line("PKG-STANDARD", 800), "qty": 4}
+		order = frappe.get_doc({"doctype": "Sales Order", "items": [line]})
+		(shown,) = service_names.get_customer_lines(order)
+		self.assertEqual(shown.item_name, "Standard yard maintenance, weekly")
 
 	def test_a_package_invoice_is_one_line_and_the_stored_lines_stay(self):
 		invoice = frappe.get_doc(
@@ -67,9 +73,24 @@ class TestServiceNames(FrappeTestCase):
 		lines = service_names.get_customer_lines(invoice)
 		self.assertEqual(
 			[(line.item_name, line.amount) for line in lines],
-			[("Standard lawn maintenance", 600), (service_names.get_item_label(WEED), 116)],
+			[("Standard yard maintenance", 600), (service_names.get_item_label(WEED), 116)],
 		)
 		self.assertEqual([row.item_code for row in stored], ["PKG-STANDARD", "SVC-LAWN-SM", "SVC-PAVE", WEED])
+
+	def test_a_name_that_stands_alone_says_how_often(self):
+		customer = self.customer
+		address = make_address(customer, "4 Plain Words Road")
+		plan = make_plan("Test Biweekly Yard 500", "SRV-MAINT-WEEKLY", 500, visits_per_month=2)
+		subscription = make_subscription(customer, plan, service_address=address)
+		invoice = frappe.get_doc(
+			{
+				"doctype": "Sales Invoice",
+				"subscription": subscription,
+				"items": [make_line("SRV-MAINT-WEEKLY", 500)],
+			}
+		)
+		(line,) = service_names.get_customer_lines(invoice)
+		self.assertEqual(line.item_name, "Standard yard maintenance, biweekly")
 
 	def test_an_item_with_its_own_name_is_left_alone(self):
 		make_service_item("Test Names Mulch")

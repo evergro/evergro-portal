@@ -75,7 +75,7 @@ class TestYourPrice(FrappeTestCase):
 		# One plan for each service in plain words, not one row for each slice
 		self.assertEqual(
 			[(plan["name"], plan["frequency"]) for plan in property_["plans"]],
-			[("Standard lawn maintenance", "Weekly"), ("Weekly Dog Poop Scoop", "Monthly")],
+			[("Standard yard maintenance", "Weekly"), ("Weekly Dog Poop Scoop", "Monthly")],
 		)
 		subscription = frappe.get_doc("Subscription", {"custom_service_address": self.address})
 		self.assertEqual((subscription.party, str(subscription.start_date)), (self.customer, start))

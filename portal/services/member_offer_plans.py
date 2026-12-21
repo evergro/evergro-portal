@@ -229,15 +229,22 @@ def get_once_off_price(address: str, item: str) -> float:
 	return flt(price)
 
 
+def get_standalone_name(plan: str) -> str:
+	"""A plan's name with how often, since nothing beside it says so. An add-on's name is its own."""
+	label = properties.get_plan_label(plan)
+	if not service_names.get_service_label(properties.get_plan_item(plan)):
+		return label
+	visits = cint(frappe.get_cached_value("Subscription Plan", plan, VISITS_FIELD))
+	return service_names.add_frequency(label, visits)
+
+
 def get_added_names(rows: list[dict]) -> list[str]:
 	"""The new plan's rows as the customer reads them: a package's slices are not named beside it."""
 	items = [properties.get_plan_item(row["plan"]) for row in rows]
 	has_package = any(offer_subscription.is_package(item) for item in items)
 	hidden = service_names.SLICE_ITEMS if has_package else []
 	names = [
-		properties.get_plan_label(row["plan"])
-		for row, item in zip(rows, items, strict=True)
-		if item not in hidden
+		get_standalone_name(row["plan"]) for row, item in zip(rows, items, strict=True) if item not in hidden
 	]
 	return list(dict.fromkeys(names))
 

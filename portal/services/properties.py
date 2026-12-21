@@ -222,7 +222,7 @@ def get_plan(row, state: dict) -> dict:
 
 
 def get_plan_label(plan_name: str) -> str:
-	"""A plan in the customer's words, without how often (shown beside it): "Standard lawn maintenance", "Weekly Dog
+	"""A plan in the customer's words, without how often (shown beside it): "Standard yard maintenance", "Weekly Dog
 	Poop Scoop". A plan staff made by hand for some other item keeps its own name."""
 	plan = frappe.get_cached_doc("Subscription Plan", plan_name)
 	item_name, group = service_names.get_item(plan.item)
