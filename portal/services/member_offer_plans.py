@@ -16,6 +16,7 @@ from portal.services import (
 	pricing,
 	properties,
 	property_quotation,
+	service_names,
 )
 from portal.services.area_pricing import VISITS_PER_MONTH
 from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP
@@ -195,7 +196,7 @@ def get_preview(customer: str, campaign: str, address: str) -> dict:
 		"propertyId": address,
 		"perMonthBefore": flt(get_monthly_price(before, customer), 2),
 		"perMonthAfter": flt(get_monthly_price(after, customer), 2),
-		"added": [get_plan_name(row["plan"]) for row in changes["added"]],
+		"added": get_added_names(changes["added"]),
 		"hasChange": bool(changes["added"] or changes["removed"] or once_off),
 		"isByHand": bool(changes["todos"]),
 	}
@@ -228,8 +229,17 @@ def get_once_off_price(address: str, item: str) -> float:
 	return flt(price)
 
 
-def get_plan_name(plan: str) -> str:
-	return properties.get_plan_label(plan)
+def get_added_names(rows: list[dict]) -> list[str]:
+	"""The new plan's rows as the customer reads them: a package's slices are not named beside it."""
+	items = [properties.get_plan_item(row["plan"]) for row in rows]
+	has_package = any(offer_subscription.is_package(item) for item in items)
+	hidden = service_names.SLICE_ITEMS if has_package else []
+	names = [
+		properties.get_plan_label(row["plan"])
+		for row, item in zip(rows, items, strict=True)
+		if item not in hidden
+	]
+	return list(dict.fromkeys(names))
 
 
 def apply_offer(customer: str, offer: dict, address: str, day=None) -> dict:

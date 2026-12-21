@@ -41,9 +41,8 @@ class TestYourPrice(FrappeTestCase):
 		self.assertEqual(len(offer["packages"]), 3)
 		self.assertEqual(offer["recommendationId"], "PKG-STANDARD")
 		self.assertEqual(len(offer["startDates"]), 4)
-		# The clean-up shows with its once-off price for this property (spec 045 Decision 8)
-		clean_up = next(add_on for add_on in offer["addOns"] if add_on["id"] == "SRV-CLEANUP")
-		self.assertTrue(clean_up["onceOff"])
+		# This page does not ask when the lawn was last cut, so it never offers the clean-up (owner, 2026-12-21)
+		self.assertNotIn("SRV-CLEANUP", [add_on["id"] for add_on in offer["addOns"]])
 		self.assertFalse(offer["hasCard"])
 
 	def test_an_unverified_property_shows_no_price(self):
@@ -73,30 +72,24 @@ class TestYourPrice(FrappeTestCase):
 			self.address, "PKG-STANDARD", "Weekly", '["SRV-POOP-SCOOP-ADDON"]', start
 		)
 		self.assertIsNone(property_["offer"])
-		# The customer reads the package and the add-on, not one row for each slice, each named once in plain words
-		# with how often beside it (spec 040)
+		# One plan for each service in plain words, not one row for each slice
 		self.assertEqual(
 			[(plan["name"], plan["frequency"]) for plan in property_["plans"]],
-			[("Standard Yard Maintenance - Weekly", "Weekly"), ("Weekly Dog Poop Scoop", "Monthly")],
+			[("Standard lawn maintenance", "Weekly"), ("Weekly Dog Poop Scoop", "Monthly")],
 		)
 		subscription = frappe.get_doc("Subscription", {"custom_service_address": self.address})
 		self.assertEqual((subscription.party, str(subscription.start_date)), (self.customer, start))
 		with self.assertRaises(frappe.ValidationError):
 			portal_api.start_property_plan(self.address, "PKG-STANDARD", "Weekly", "[]", start)
 
-	def test_a_clean_up_is_a_once_off_order_on_the_first_visit_day(self):
+	def test_a_clean_up_cannot_be_bought_from_the_property_page(self):
 		make_card(self.customer)
 		frappe.db.set_value(
 			"Paystack Customer Authorization", {"customer": self.customer}, "recurring_consent", 1
 		)
-		offer = self.get()["offer"]
-		start = offer["startDates"][0]
-		price = next(add_on for add_on in offer["addOns"] if add_on["id"] == "SRV-CLEANUP")["onceOff"]
-		portal_api.start_property_plan(self.address, "PKG-STANDARD", "Weekly", '["SRV-CLEANUP"]', start)
-		frappe.set_user("Administrator")
-		order = frappe.get_doc("Sales Order", {"customer": self.customer, "docstatus": 1})
-		self.assertEqual(str(order.delivery_date), start)
-		self.assertEqual([(item.item_code, item.rate) for item in order.items], [("SRV-CLEANUP", price)])
+		start = self.get()["offer"]["startDates"][0]
+		with self.assertRaises(frappe.ValidationError):
+			portal_api.start_property_plan(self.address, "PKG-STANDARD", "Weekly", '["SRV-CLEANUP"]', start)
 
 	def test_a_day_that_is_not_offered_is_refused(self):
 		make_card(self.customer)

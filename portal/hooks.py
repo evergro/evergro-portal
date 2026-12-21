@@ -654,7 +654,11 @@ doc_events["Sales Invoice"] = {
 	"after_insert": [
 		"portal.services.first_invoice_discount.clear_discounts",
 	],
+	# The PDF reads "Standard lawn maintenance", not the lawn's slices or internal plan names (display only)
+	"before_print": "portal.services.service_names.set_print_lines",
 }
+# The same lines in frappe_paystack's invoice emails
+paystack_invoice_lines = "portal.services.service_names.get_customer_lines"
 # The drawn shapes give the lawn and paving areas, and the lawn area gives the band (spec 019)
 doc_events["Address"] = {
 	"validate": [

@@ -6,6 +6,7 @@ from frappe.query_builder import Case
 from frappe.query_builder.functions import Extract, Max, Min
 from frappe.utils import add_months, cint, get_first_day, get_last_day, getdate, nowdate
 
+from portal.services import service_names
 from portal.services.properties import get_property_text
 from portal.services.serializers import serialize_visit
 from portal.services.visit_changes import get_change_fields
@@ -49,10 +50,8 @@ def get_services(customer: str) -> list[dict]:
 		pluck="service",
 		distinct=True,
 	)
-	names = dict(
-		frappe.get_all("Item", filters={"name": ["in", codes]}, fields=["name", "item_name"], as_list=True)
-	)
-	return sorted(({"id": code, "name": names.get(code) or code} for code in codes), key=lambda s: s["name"])
+	services = [{"id": code, "name": service_names.get_item_label(code)} for code in codes]
+	return sorted(services, key=lambda service: service["name"])
 
 
 def get_default_visit_id(customer: str) -> str | None:
@@ -112,7 +111,7 @@ def get_visit(name: str) -> dict:
 	visit = serialize_visit(
 		doc,
 		property_text=get_property_text(doc.address),
-		service_name=frappe.db.get_value("Item", doc.service, "item_name") if doc.service else "",
+		service_name=service_names.get_item_label(doc.service) if doc.service else "",
 		new_date=frappe.db.get_value("Service Visit", doc.rescheduled_to, "scheduled_date")
 		if doc.rescheduled_to
 		else None,

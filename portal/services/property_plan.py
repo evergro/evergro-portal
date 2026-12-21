@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import getdate
 
-from portal.services import offer_subscription, once_off_order, properties, property_quotation
+from portal.services import offer_pricing, offer_subscription, once_off_order, properties, property_quotation
 from portal.services.area_pricing import FREQUENCIES
 
 AUTHORIZATION = "Paystack Customer Authorization"
@@ -35,10 +35,16 @@ def get_offer(address_name: str, customer: str) -> dict | None:
 		"packages": weekly["packages"],
 		"fortnightlyPackages": property_quotation.get_property_prices(address, "Fortnightly")["packages"],
 		"recommendationId": weekly["recommendationId"],
-		"addOns": [{**add_on, "isSuggested": False} for add_on in weekly["addOns"]],
+		"addOns": [{**add_on, "isSuggested": False} for add_on in get_offered_add_ons(weekly["addOns"])],
 		"startDates": [str(day) for day in get_start_dates(address)],
 		"hasCard": has_card(customer),
 	}
+
+
+def get_offered_add_ons(add_ons: list[dict]) -> list[dict]:
+	"""No clean-up on a property page: it is offered only when the customer says the lawn has not been cut in a month,
+	and this page does not ask (owner, 2026-12-21)."""
+	return [add_on for add_on in add_ons if add_on["id"] != offer_pricing.CLEAN_UP]
 
 
 def get_start_dates(address) -> list:
@@ -59,6 +65,8 @@ def start_plan(
 		frappe.throw(_("Choose weekly or every two weeks."))
 	if not has_card(customer):
 		frappe.throw(_("Add a card first, so the monthly invoice is paid on time."), NoSavedCard)
+	if offer_pricing.CLEAN_UP in (add_ons or []):
+		frappe.throw(_("Please contact us to book a clean-up."))
 	address = frappe.get_doc("Address", address_name)
 	if str(getdate(start_date)) not in [str(day) for day in get_start_dates(address)]:
 		frappe.throw(_("Choose one of the start days shown."))
