@@ -78,3 +78,5 @@ portal.patches.remove_whatsapp_switch #2026-12-18 simplify spec 061
 portal.patches.prune_portal_settings #2026-12-18 simplify spec 061
 portal.patches.set_residential_customer_group #2026-12-18 spec 062
 portal.patches.migrate_crm_leads_to_erpnext_leads #2026-12-18 spec 062
+portal.patches.add_clean_up_after_a_month #2026-12-21
+portal.patches.fill_portal_settings_defaults #2026-12-21 welcome customers from

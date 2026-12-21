@@ -4,8 +4,9 @@ import json
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from frappe.utils import nowdate
 
-from portal.services import customer_notifications, message_blocks, welcome_email
+from portal.services import customer_notifications, message_blocks, shipped_records, welcome_email
 from portal.tests.test_quote_follow_up import make_quotation
 from portal.tests.utils import make_customer_with_login
 
@@ -19,7 +20,7 @@ SECURITY_START = {"sensitive": "Wasn't you?", "standard": "If this wasn't you"}
 
 
 def get_fixture_rows() -> list[dict]:
-	with open(frappe.get_app_path("portal", "fixtures", "notification.json")) as file:
+	with open(frappe.get_app_path("portal", "records", "notification.json")) as file:
 		return json.load(file)
 
 
@@ -375,3 +376,35 @@ class TestMethodAndValueTriggers(FrappeTestCase):
 			)
 			or frappe.db.exists("Email Queue", {"communication": communication})
 		)
+
+
+class TestStaffEmailTemplates(FrappeTestCase):
+	def test_every_send_by_hand_template_renders_from_the_documents_fields(self):
+		"""The Email dialog renders a template with the document's fields, not with `doc` (owner, 2026-12-21)."""
+		fields = {
+			"name": "ACC-TEST-0001",
+			"doctype": "Sales Invoice",
+			"customer_name": "Test Customer",
+			"party_name": "Test Customer",
+			"grand_total": 800,
+			"outstanding_amount": 800,
+			"paid_amount": 800,
+			"currency": "ZAR",
+			"paid_to_account_currency": "ZAR",
+			"due_date": nowdate(),
+		}
+		customer = make_customer_with_login("staff-template@example.com", "Staff Template")
+		fields["name"] = make_quotation(customer, 1).name
+		shipped_records.make_missing_records()
+		names = frappe.get_all("Email Template", filters={"name": ["like", "%(send by hand)"]}, pluck="name")
+		ours = [
+			row["name"]
+			for row in shipped_records.get_rows("email_template.json")
+			if "(send by hand)" in row["name"]
+		]
+		self.assertEqual(len(ours), 6)
+		self.assertTrue(set(ours) <= set(names))
+		for name in ours:
+			email = frappe.get_doc("Email Template", name).get_formatted_email(dict(fields))
+			self.assertNotIn("{{", email["subject"] + email["message"])
+			self.assertIn("Test Customer", email["message"])

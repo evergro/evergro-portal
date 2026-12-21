@@ -17,8 +17,9 @@ ESSENTIAL = "PKG-ESSENTIAL"
 STANDARD = "PKG-STANDARD"
 PREMIUM = "PKG-PREMIUM"
 DEFAULT_STANDARD_POSITION = 65
-# The catalogue's add-on items end in "- Monthly Add-On"; the customer reads the service only (spec 040)
-ADD_ON_SUFFIX = re.compile(r"\s*-\s*(monthly\s+)?add-on$", re.IGNORECASE)
+# The catalogue's add-on items end in "- Monthly Add-On" (older ones in "Add On"); the customer reads the service only
+# (spec 040)
+ADD_ON_SUFFIX = re.compile(r"\s*(-\s*)?(\bmonthly\s+)?\badd[- ]on$", re.IGNORECASE)
 # The customer's word for every 2 weeks; the stored value stays Fortnightly (spec 060 Decision 2)
 FREQUENCY_WORDS = {"Weekly": "Weekly", "Fortnightly": "Biweekly"}
 

@@ -300,70 +300,10 @@ fixtures = [
 			]
 		],
 	},
-	# Evergro's words for the portal invite email (spec 017) and the campaign email staff copy (spec 024)
-	{
-		"doctype": "Email Template",
-		# Visit day change: a property moved to a zone with another weekday (spec 034)
-		"filters": [
-			[
-				"name",
-				"in",
-				[
-					"Portal Invite",
-					"Evergro Campaign Offer",
-					"Visit day change",
-					# Spec 061: the shared security line, and the two emails with a computed body
-					"Security Line Sensitive",
-					"Security Line Standard",
-					"Welcome",
-					"Area Opened",
-				],
-			]
-		],
-	},
 	# The kinds of the portal's own notifications: the bell's list and the push read them (spec 044)
 	{
 		"doctype": "Notification Type",
 		"filters": [["name", "in", CUSTOMER_NOTIFICATION_TYPES + WHATSAPP_ONLY_TYPES]],
-	},
-	# Customer emails on days 3, 7 and 14 of an Open quote (spec 020)
-	# And the email when an unpaid Pre-pay order lost its discount (spec 050). One entry: a doctype has one fixture file
-	{
-		"doctype": "Notification",
-		"filters": [
-			[
-				"name",
-				"in",
-				[
-					"Quote Follow-up Day 1",
-					"Quote Follow-up Day 3",
-					"Quote Follow-up Day 7",
-					"Pre-pay Discount Lapsed",
-					# Spec 061: customer emails staff edit in the Notification list, all shipped off
-					"Plan Changed",
-					"Billing Day Changed",
-					"Visit Day Changed",
-					"Card Saved",
-					"Card Expiring",
-					"Payment Failed",
-					"Service Paused",
-					"Plan Paused",
-					"Plan Resume Reminder",
-					"Plan Cancelled",
-					"Plan Resumed",
-					"Referral Reward Earned",
-					"Friend Started Paying",
-					"Enquiry Received",
-					"Waitlist Joined",
-					"Quote Sent",
-					"Quote Accepted",
-					"Password Changed",
-					"New Login",
-					"Visit Done",
-					"Visit Moved",
-				],
-			]
-		],
 	},
 	# The quote PDF: the recommended plan in the total, the other plans under "Other options" (spec 061)
 	{"doctype": "Print Format", "filters": [["name", "in", ["Quotation Plan"]]]},
@@ -555,16 +495,11 @@ after_request = ["portal.website.seo.add_robots_header"]
 # ignore_translatable_strings_from = []
 
 after_install = "portal.install.check_shared_doctypes"
-# The quote follow-ups ship off; a migrate keeps the ones staff switched on (spec 045 Decision 1)
-before_migrate = [
-	"portal.services.quote_follow_up.remember_switches",
-	# Every customer Notification keeps the switch staff gave it (spec 061)
-	"portal.services.message_email.remember_message_switches",
-]
+after_sync = "portal.services.shipped_records.make_missing_records"
 after_migrate = [
 	"portal.install.check_shared_doctypes",
-	"portal.services.quote_follow_up.restore_switches",
-	"portal.services.message_email.restore_message_switches",
+	# Notifications and Email Templates, added only when missing: staff's words and switches stay
+	"portal.services.shipped_records.make_missing_records",
 	# The WhatsApp templates and Notifications, off, added only when missing (spec 061)
 	"portal.services.message_whatsapp.make_records",
 	# The staff setup guide ticks from the data a migrate may have changed (spec 031)
@@ -654,7 +589,11 @@ doc_events["Sales Invoice"] = {
 	"after_insert": [
 		"portal.services.first_invoice_discount.clear_discounts",
 	],
+	# The PDF reads "Standard yard maintenance", not the lawn's slices or internal plan names (display only)
+	"before_print": "portal.services.service_names.set_print_lines",
 }
+# The same lines in frappe_paystack's invoice emails
+paystack_invoice_lines = "portal.services.service_names.get_customer_lines"
 # The drawn shapes give the lawn and paving areas, and the lawn area gives the band (spec 019)
 doc_events["Address"] = {
 	"validate": [

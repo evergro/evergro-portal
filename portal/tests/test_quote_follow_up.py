@@ -1,14 +1,11 @@
-import json
-
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
+from portal.services import shipped_records
 from portal.services.quote_follow_up import (
 	assign_follow_ups,
 	get_due_follow_ups,
-	remember_switches,
-	restore_switches,
 )
 from portal.tests.utils import make_customer_with_login
 
@@ -81,21 +78,16 @@ class TestQuoteFollowUp(FrappeTestCase):
 		self.assertEqual(sorted(days), [1, 3, 7])
 
 	def test_they_ship_switched_off(self):
-		"""The owner switched them off on 2026-12-04; a migrate imports the fixture with force, so it must say off."""
-		path = frappe.get_app_path("portal", "fixtures", "notification.json")
-		with open(path) as file:
-			rows = [row for row in json.load(file) if row["name"] in FOLLOW_UPS]
+		"""The owner switched them off on 2026-12-04."""
+		rows = [row for row in shipped_records.get_rows("notification.json") if row["name"] in FOLLOW_UPS]
 		self.assertEqual([row["enabled"] for row in rows], [0, 0, 0])
 
-	def test_a_migrate_keeps_the_switch_staff_turned_on(self):
+	def test_a_migrate_keeps_the_switch_and_the_words_staff_chose(self):
 		switch_follow_ups(0)
-		frappe.db.set_value("Notification", "Quote Follow-up Day 3", "enabled", 1)
-		remember_switches()
-		# What the fixture import does: every one back to the file's value
-		switch_follow_ups(0)
-		restore_switches()
-		enabled = [frappe.db.get_value("Notification", name, "enabled") for name in FOLLOW_UPS]
-		self.assertEqual(enabled, [0, 1, 0])
+		day = "Quote Follow-up Day 3"
+		frappe.db.set_value("Notification", day, {"enabled": 1, "subject": "Staff words"})
+		shipped_records.make_missing_records()
+		self.assertEqual(frappe.db.get_value("Notification", day, ["enabled", "subject"]), (1, "Staff words"))
 
 	def test_switched_off_follow_ups_give_no_todo(self):
 		switch_follow_ups(0)

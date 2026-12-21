@@ -71,7 +71,13 @@ CONVERSATION = [
 		"Grass should never lose more than a third of its height in one cut. A long gap needs a clean-up before the weekly rhythm starts.",
 		[
 			("recent", "In the last two weeks", "Good, so it's easy to keep up.", "", NOTHING),
-			("month", "About a month ago", "Not too far gone.", "", NOTHING),
+			(
+				"month",
+				"About a month ago",
+				"Noted. We'll get it back in shape first.",
+				"It's been a month since the last cut, so we start with a once-off clean-up.",
+				("Add add-on", "SRV-CLEANUP"),
+			),
 			(
 				"long",
 				"Longer than that",

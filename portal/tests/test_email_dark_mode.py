@@ -2,6 +2,8 @@ import frappe
 from frappe.email.email_body import get_formatted_html
 from frappe.tests.utils import FrappeTestCase
 
+from portal.services.shipped_records import get_rows
+
 BRAND_GREEN = "#1f7a4d"
 
 
@@ -15,6 +17,18 @@ class TestEmailDarkMode(FrappeTestCase):
 		self.assertIn('<meta name="color-scheme" content="light only"', html)
 		self.assertIn('<meta name="supported-color-schemes" content="light only"', html)
 		self.assertIn("color-scheme:light only", html)
+
+	def test_a_design_with_its_own_header_gets_no_second_logo(self):
+		header = '<img src="/files/Logo%20Landscape%20White.png" />'
+		self.assertNotIn("Logo%20Landscape%20Black.png", get_formatted_html("Subject", header))
+		self.assertIn("Logo%20Landscape%20Black.png", get_formatted_html("Subject", "<p>Hello</p>"))
+
+	def test_the_shipped_invite_is_the_branded_design(self):
+		(invite,) = [row for row in get_rows("email_template.json") if row["name"] == "Portal Invite"]
+		html = invite["response_html"]
+		for part in ("Logo%20Landscape%20White.png", "#073b24", "The Evergro Landscapers Team", "{{ link }}"):
+			self.assertIn(part, html)
+		self.assertIn(f"background-image:linear-gradient({BRAND_GREEN},{BRAND_GREEN})", html)
 
 	def test_invite_button_has_a_gradient_beside_its_background_colour(self):
 		template = frappe.get_doc("Email Template", "Portal Invite")

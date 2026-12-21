@@ -38,8 +38,10 @@ class TestWelcome(FrappeTestCase):
 		frappe.db.set_value("Customer", self.customer, "mobile_no", "0821234567")
 		frappe.db.set_value("Customer", self.customer, "custom_billing_day", "5")
 
-	def send(self, has_plan=True, has_card_and_payment=True) -> bool:
+	def send(self, has_plan=True, has_card_and_payment=True, first_plan="2026-12-21 09:00:00") -> bool:
+		frappe.db.set_single_value("Evergro Portal Settings", "welcome_from_date", "2026-12-21")
 		with (
+			patch.object(welcome_email, "get_first_plan_date", return_value=first_plan),
 			patch.object(welcome_email, "has_plan", return_value=has_plan),
 			patch.object(welcome_email, "has_card_and_payment", return_value=has_card_and_payment),
 		):
@@ -57,6 +59,15 @@ class TestWelcome(FrappeTestCase):
 		self.assertFalse(self.send(has_card_and_payment=False))
 		self.assertFalse(self.send(has_plan=False))
 		self.assertEqual(get_welcomes(self.customer), [])
+
+	def test_a_customer_from_before_the_cut_off_never_gets_it(self):
+		self.assertFalse(self.send(first_plan="2026-12-20 23:59:59"))
+		self.assertEqual(get_welcomes(self.customer), [])
+
+	def test_without_a_cut_off_date_nobody_is_welcomed(self):
+		frappe.db.set_single_value("Evergro Portal Settings", "welcome_from_date", None)
+		with patch.object(welcome_email, "get_first_plan_date", return_value="2026-12-21 09:00:00"):
+			self.assertFalse(welcome_email.is_new_customer(self.customer))
 
 	def test_a_customer_without_a_login_gets_nothing(self):
 		frappe.db.delete("Portal User", {"parent": self.customer})

@@ -76,6 +76,7 @@
   "support_phone",
   "column_break_contact",
   "portal_url",
+  "welcome_from_date",
   "review_section",
   "website_tab",
   "website_section",
@@ -543,6 +544,13 @@
    "description": "The address customers are sent to, for example https://landscapers.evergro.co.za/portal. Left empty, it is read from the site address and the default Company."
   },
   {
+   "default": "2026-12-21",
+   "description": "The welcome email goes only to customers whose first Subscription was made on or after this date. Empty sends it to nobody.",
+   "fieldname": "welcome_from_date",
+   "fieldtype": "Date",
+   "label": "Welcome customers from"
+  },
+  {
    "fieldname": "review_section",
    "fieldtype": "Section Break",
    "label": "Google review ask"
@@ -608,7 +616,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-17 12:00:00.000000",
+ "modified": "2026-12-21 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

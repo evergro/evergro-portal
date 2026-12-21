@@ -688,8 +688,6 @@ portal/
 │   │   └── __init__.py
 │   ├── fixtures/
 │   │   ├── custom_field.json
-│   │   ├── email_template.json
-│   │   ├── notification.json
 │   │   ├── notification_type.json
 │   │   ├── print_format.json
 │   │   ├── property_setter.json
@@ -702,6 +700,7 @@ portal/
 │   ├── patches/
 │   │   ├── __init__.py
 │   │   ├── add_approved_service_terms.py
+│   │   ├── add_clean_up_after_a_month.py
 │   │   ├── add_quote_decline_and_prepay.py
 │   │   ├── copy_contact_profile_to_user.py
 │   │   ├── enable_email_login_link.py
@@ -787,6 +786,9 @@ portal/
 │   │       ├── route_zone_map.bundle.ts
 │   │       ├── subscription.js
 │   │       └── zone_map_view.bundle.ts
+│   ├── records/
+│   │   ├── email_template.json
+│   │   └── notification.json
 │   ├── services/
 │   │   ├── __init__.py
 │   │   ├── amendments.py
@@ -869,7 +871,9 @@ portal/
 │   │   ├── rollout.py
 │   │   ├── route_zones.py
 │   │   ├── serializers.py
+│   │   ├── service_names.py
 │   │   ├── setup_guide.py
+│   │   ├── shipped_records.py
 │   │   ├── sign_up_payment.py
 │   │   ├── support.py
 │   │   ├── verified_price.py
@@ -994,6 +998,7 @@ portal/
 │   │   ├── test_seed_existing_add_ons.py
 │   │   ├── test_seo_titles.py
 │   │   ├── test_serializers.py
+│   │   ├── test_service_names.py
 │   │   ├── test_service_visit.py
 │   │   ├── test_setup_guide.py
 │   │   ├── test_sign_up_payment.py

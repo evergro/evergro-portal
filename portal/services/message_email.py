@@ -4,8 +4,6 @@
 email, so staff read and edit the words in the Notification list. Frappe makes a Communication for each of these
 sends; the hooks here point that Communication at the Customer and keep the customer's own switches."""
 
-import json
-
 import frappe
 
 from portal.hooks import CUSTOMER_NOTIFICATION_TYPES
@@ -43,26 +41,3 @@ def point_communication_at_customer(communication, method=None) -> None:
 	if customer:
 		communication.reference_doctype = "Customer"
 		communication.reference_name = customer
-
-
-def get_shipped_names() -> list[str]:
-	"""The Notifications this app ships, from its fixture."""
-	with open(frappe.get_app_path("portal", "fixtures", "notification.json")) as file:
-		return [row["name"] for row in json.load(file)]
-
-
-def remember_message_switches() -> None:
-	"""before_migrate. A migrate imports the fixture over the site's Notifications, which would turn off again what
-	staff switched on. The app owns the words, the site owns the switch."""
-	names = get_shipped_names()
-	frappe.flags.message_switches = frappe.get_all(
-		"Notification", filters={"name": ["in", names]}, fields=["name", "enabled"]
-	)
-
-
-def restore_message_switches() -> None:
-	"""after_migrate: each Notification that existed before the migrate gets its switch back."""
-	for row in frappe.flags.pop("message_switches", None) or []:
-		frappe.db.set_value("Notification", row.name, "enabled", row.enabled)
-	# Frappe keeps the enabled Notifications of each doctype in the cache
-	frappe.cache.delete_key("notifications")
