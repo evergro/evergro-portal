@@ -2,18 +2,18 @@
 
 import frappe
 
-MESSAGE = "WhatsApp Message"
-# Marks the messages of ours that a customer may answer, apart from what staff type about the same quote
-LABEL = "Evergro quote answer"
+from portal.services.whatsapp import marks
 
 
-def get_text(text: str) -> dict:
-	return {"content_type": "text", "message": text}
+def get_text(text: str, is_question: bool = False) -> dict:
+	"""`is_question`: we asked for typed words, so the next plain text answers it."""
+	return {"content_type": "text", "message": text, "is_question": is_question}
 
 
-def get_buttons(text: str, buttons) -> dict:
+def get_buttons(text: str, buttons, is_question: bool = False) -> dict:
 	rows = [{"id": key, "title": title} for key, title in buttons]
-	return {"content_type": "interactive", "message": text, "buttons": frappe.as_json(rows)}
+	fields = {"content_type": "interactive", "message": text, "buttons": frappe.as_json(rows)}
+	return {**fields, "is_question": is_question}
 
 
 def get_list(text: str, rows: list[dict], button: str, section: str) -> dict:
@@ -23,23 +23,24 @@ def get_list(text: str, rows: list[dict], button: str, section: str) -> dict:
 
 def get_flow(text: str, flow: str, button: str, footer: str) -> dict:
 	fields = {"content_type": "flow", "message": text, "flow": flow, "flow_cta": button}
-	return {**fields, "labels": {"footer": footer}}
+	return {**fields, "labels": {"footer": footer}, "is_question": True}
 
 
 def deliver(incoming, quotation: str, fields: dict) -> None:
 	"""A send that Meta refuses is logged; the customer's message and what we did with it stay."""
 	fields = dict(fields)
 	labels = fields.pop("labels", None)
+	kind = marks.QUESTION if fields.pop("is_question", False) else marks.ANSWER
 	try:
 		message = frappe.get_doc(
 			{
-				"doctype": MESSAGE,
+				"doctype": marks.MESSAGE,
 				"type": "Outgoing",
 				"to": incoming.get("from"),
 				"whatsapp_account": incoming.whatsapp_account,
 				"reference_doctype": "Quotation",
 				"reference_name": quotation,
-				"label": LABEL,
+				"label": marks.get_label(kind, quotation),
 				**fields,
 			}
 		)

@@ -4,6 +4,7 @@ import frappe
 from frappe import _
 
 from portal.services import once_off_order, quote_link
+from portal.services.whatsapp import marks
 
 REASON = "Quotation Lost Reason"
 REASONS = ("Too expensive", "Found someone else", "Not needed now", "Wrong scope", "Something else")
@@ -29,7 +30,9 @@ def reopen(quotation, comment: str | None = None) -> None:
 	lock(quotation)
 	if quote_link.get_status(quotation) != "declined" or quote_link.is_expired(quotation):
 		frappe.throw(_("This quote can no longer be reopened."), QuoteNotDeclinable)
-	quotation.db_set({"status": "Open", "order_lost_reason": None})
+	# Someone who has answered us on WhatsApp gets no more follow-ups (spec 068)
+	status = "Replied" if marks.has_answered(quotation.name) else "Open"
+	quotation.db_set({"status": status, "order_lost_reason": None})
 	frappe.db.delete("Quotation Lost Reason Detail", {"parent": quotation.name, "parenttype": "Quotation"})
 	with once_off_order.as_system_user():
 		quotation.reload()

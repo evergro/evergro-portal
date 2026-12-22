@@ -443,4 +443,5 @@ TODO_SAID_MORE = (
 	'{customer} said more about why your quote {quote} is not for them: "{note}". Please read it and answer if it needs an answer.',
 	'{customer} said more about why quote {quote} is not for them: "{note}". Please read it and answer if it needs an answer.',
 )
+TODO_WROTE = '{customer} wrote on WhatsApp about quote {quote}: "{note}". Please read it and answer.'
 REOPEN_COMMENT = "Reopened by the customer on WhatsApp."

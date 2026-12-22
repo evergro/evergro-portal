@@ -69,7 +69,15 @@ The customer can tap a button:
 
 Any answer sets the quote to **Replied**, which stops both the WhatsApp and the email follow-ups. The quote can still be accepted.
 
-The portal acts only when the customer's message replies to one of our messages about that quote, from the number we sent it to. A message typed without replying to ours is not acted on: it stays in the WhatsApp messages for staff to answer.
+The portal acts on a tap, or a swipe reply, to one of our messages about that quote, from the number we sent it to. Plain text typed without swiping counts too when all of this is true:
+
+- the newest message anyone sent that number (us, staff or a bot) is our question: what to change, the form, "Something else", "Too expensive", "I did not get it right", or "already accepted" and "has run out";
+- it was sent less than 24 hours ago;
+- the text is not STOP or START, not a complaint, billing problem or request for a person (the hub's words), and the number is not a supplier's or staff member's.
+
+One answer is taken for each question. Thanks or an emoji alone is not an answer: nothing is sent and the question stays open. With two open quotes, the one we asked about last gets the answer, and a later follow-up ends the question. Everything else is ordinary chat for staff or the chatbot.
+
+ERPNext would set an answered quote back to **Open** when it works the status out again, for example when its Sales Order is cancelled. The portal keeps it **Replied**.
 
 ## 6. Related
 

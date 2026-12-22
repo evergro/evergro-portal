@@ -5,7 +5,8 @@ import json
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import add_days, nowdate
+from erpnext.selling.doctype.quotation.quotation import make_sales_order
+from frappe.utils import add_days, add_to_date, now_datetime, nowdate
 
 from portal.services import quote_link, shipped_records
 from portal.services.quote_follow_up import get_due_follow_ups
@@ -181,7 +182,7 @@ class TestChangeSomething(ReplyCase):
 	def last_sent_id_of_question(self, quotation) -> str:
 		return frappe.db.get_value(
 			"WhatsApp Message",
-			{"type": "Outgoing", "reference_doctype": "Quotation", "reference_name": quotation.name},
+			{"type": "Outgoing", "label": ["like", f"Evergro quote %: {quotation.name}"]},
 			"message_id",
 			order_by="creation desc",
 		)
@@ -297,7 +298,11 @@ class TestNotNow(ReplyCase):
 		self.list_payload = sent["interactive"]
 		return frappe.db.get_value(
 			"WhatsApp Message",
-			{"type": "Outgoing", "content_type": "interactive", "reference_name": quotation.name},
+			{
+				"type": "Outgoing",
+				"content_type": "interactive",
+				"label": ["like", f"Evergro quote %: {quotation.name}"],
+			},
 			"message_id",
 			order_by="creation desc",
 		)
@@ -339,7 +344,7 @@ class TestNotNow(ReplyCase):
 		self.answer(meta.interactive(self.tap_not_now(quotation), "list_reply", reason))
 		return frappe.db.get_value(
 			"WhatsApp Message",
-			{"type": "Outgoing", "reference_doctype": "Quotation", "reference_name": quotation.name},
+			{"type": "Outgoing", "label": ["like", f"Evergro quote %: {quotation.name}"]},
 			"message_id",
 			order_by="creation desc",
 		)
@@ -360,3 +365,186 @@ class TestNotNow(ReplyCase):
 		self.assertEqual(self.status(quotation), "Lost")
 		self.assertIn("I wanted paving", self.todos(quotation)[-1].description)
 		self.assertEqual(self.sent, [])
+
+
+class TestTypedAnswers(ReplyCase):
+	"""Most people type without swiping to reply."""
+
+	def setUp(self):
+		super().setUp()
+		frappe.db.set_value("WhatsApp Flow", wording.FLOW_NAME, "status", "Draft")
+
+	def ask(self, quotation=None):
+		"""A quote whose customer tapped Change something, so we have asked."""
+		quotation = quotation or self.make_quote()
+		self.tap(self.follow_up(quotation), "Change something")
+		return quotation
+
+	def type(self, text: str, message_id: str | None = None) -> None:
+		self.sent.clear()
+		meta.post_webhook(PHONE, {"type": "text", "text": {"body": text}}, message_id)
+
+	def changes(self, quotation) -> str:
+		return " ".join(row.description for row in self.todos(quotation))
+
+	def test_a_typed_answer_without_a_swipe_reaches_the_todo_once(self):
+		quotation = self.ask()
+		self.type("Every two weeks please")
+		self.assertIn("I have your message", self.texts()[0])
+		self.assertIn("Every two weeks please", self.changes(quotation))
+		self.assertIn("Every two weeks please", self.comments(quotation))
+		# We did not ask again, so ordinary chat is left alone
+		self.type("And what about Saturdays")
+		self.assertEqual(self.sent, [])
+		self.assertNotIn("Saturdays", self.changes(quotation))
+
+	def test_an_answer_counts_once_even_when_our_thanks_did_not_go(self):
+		quotation = self.ask()
+		with patch(meta.UPSTREAM.format("whatsapp_message"), side_effect=RuntimeError):
+			self.type("Fridays")
+		self.type("Saturdays")
+		self.assertEqual(self.sent, [])
+		self.assertNotIn("Saturdays", self.changes(quotation))
+
+	def test_thanks_or_an_emoji_is_no_answer_and_the_question_stays_open(self):
+		quotation = self.ask()
+		for courtesy in ("Thanks!", "thank you \U0001f60a", "\U0001f44d"):
+			self.type(courtesy)
+			self.assertEqual(self.sent, [], courtesy)
+		self.assertIn("see their message", self.changes(quotation))
+		self.type("The back garden too")
+		self.assertIn("The back garden too", self.changes(quotation))
+
+	def test_stop_start_and_an_escalation_are_the_hubs(self):
+		quotation = self.ask()
+		for text in ("STOP", "start", "I have a complaint"):
+			self.type(text)
+			self.assertEqual(self.sent, [], text)
+			self.assertNotIn(text, self.changes(quotation))
+
+	def test_a_newer_message_from_anyone_ends_the_question(self):
+		quotation = self.ask()
+		frappe.get_doc(
+			{
+				"doctype": "WhatsApp Message",
+				"type": "Outgoing",
+				"to": "+27 82 555 0101",
+				"content_type": "text",
+				"message": "Staff here",
+				"whatsapp_account": meta.ACCOUNT,
+			}
+		).insert(ignore_permissions=True)
+		self.type("Fridays")
+		self.assertEqual(self.sent, [])
+		self.assertNotIn("Fridays", self.changes(quotation))
+
+	def test_a_question_older_than_a_day_is_over(self):
+		quotation = self.ask()
+		yesterday = add_to_date(now_datetime(), hours=-25)
+		frappe.db.sql("update `tabWhatsApp Message` set creation=%s where type='Outgoing'", yesterday)
+		self.type("Fridays")
+		self.assertNotIn("Fridays", self.changes(quotation))
+
+	def test_a_supplier_or_staff_number_is_the_hubs(self):
+		quotation = self.ask()
+		self.is_staff.return_value = True
+		self.type("Fridays")
+		self.assertNotIn("Fridays", self.changes(quotation))
+
+	def test_two_open_quotes_the_one_we_asked_about_last_gets_the_answer(self):
+		first = self.ask()
+		second = self.ask()
+		self.type("Fridays")
+		self.assertIn("Fridays", self.changes(second))
+		self.assertNotIn("Fridays", self.changes(first))
+		# A follow-up about one of them is newer than the question and asks nothing
+		third = self.ask()
+		self.follow_up(self.make_quote())
+		self.type("Mondays")
+		self.assertNotIn("Mondays", self.changes(third))
+
+	def test_a_repeated_webhook_of_a_typed_answer_acts_once(self):
+		quotation = self.ask()
+		for _attempt in range(2):
+			self.type("Fridays", "wamid.in.typed")
+		self.assertEqual(self.changes(quotation).count("Fridays"), 1)
+
+	def test_more_after_something_else_and_about_an_accepted_quote(self):
+		quotation = self.make_quote()
+		self.tap(self.follow_up(quotation), "Not now")
+		context = frappe.db.get_value(
+			"WhatsApp Message",
+			{"type": "Outgoing", "content_type": "interactive"},
+			"message_id",
+			order_by="creation desc",
+		)
+		self.answer(meta.interactive(context, "list_reply", "Something else"))
+		self.type("We are moving house")
+		self.assertIn("We are moving house", self.todos(quotation)[-1].description)
+		self.type("Anyway, about the gate")
+		self.assertNotIn("about the gate", self.changes(quotation))
+
+		accepted = self.make_quote()
+		context = self.follow_up(accepted)
+		accepted.db_set("status", "Ordered")
+		self.tap(context, "Change something")
+		self.type("Can the crew come earlier")
+		self.assertIn("wrote on WhatsApp about quote", self.changes(accepted))
+		self.assertIn("I have your message", self.texts()[0])
+
+	def test_a_number_crm_knows_still_gets_its_answers(self):
+		"""CRM rewrites the reference of every message of a contact's number."""
+		if "crm" not in frappe.get_installed_apps():
+			self.skipTest("Frappe CRM is not installed")
+		contact = frappe.get_doc(
+			{"doctype": "Contact", "first_name": "Thandi", "phone_nos": [{"phone": PHONE}]}
+		)
+		contact.phone_nos[0].is_primary_mobile_no = 1
+		contact.insert(ignore_permissions=True)
+		for doctype, filters in (
+			("Contact Phone", {"parent": contact.name}),
+			("Contact", {"name": contact.name}),
+		):
+			self.addCleanup(frappe.db.delete, doctype, filters)
+		# Its own notice to agents asks for permission as the webhook's Guest and fails; not ours to test
+		self.start(patch("crm.api.whatsapp.notify_agent"))
+		quotation = self.ask()
+		references = frappe.get_all(
+			"WhatsApp Message",
+			filters={"type": "Outgoing", "label": ["like", f"%{quotation.name}"]},
+			pluck="reference_doctype",
+		)
+		self.assertIn("Contact", references)
+		self.type("Fridays")
+		self.assertIn("Fridays", self.changes(quotation))
+
+
+class TestAnsweredStaysReplied(ReplyCase):
+	def test_erpnext_working_the_status_out_again_keeps_replied(self):
+		quotation = self.make_quote()
+		self.tap(self.follow_up(quotation), "Change something")
+		quotation = frappe.get_doc("Quotation", quotation.name)
+		quotation.set_status(update=True)
+		self.assertEqual(self.status(quotation), "Replied")
+		quotation.save(ignore_permissions=True)
+		self.assertEqual(self.status(quotation), "Replied")
+
+	def test_a_cancelled_order_does_not_start_the_follow_ups_again(self):
+		quotation = self.make_quote()
+		self.tap(self.follow_up(quotation), "Change something")
+		order = make_sales_order(quotation.name)
+		order.delivery_date = nowdate()
+		order.insert(ignore_permissions=True)
+		order.submit()
+		self.assertEqual(self.status(quotation), "Ordered")
+		order.cancel()
+		self.assertEqual(self.status(quotation), "Replied")
+
+	def test_an_unanswered_quote_still_goes_back_to_open(self):
+		quotation = self.make_quote()
+		order = make_sales_order(quotation.name)
+		order.delivery_date = nowdate()
+		order.insert(ignore_permissions=True)
+		order.submit()
+		order.cancel()
+		self.assertEqual(self.status(quotation), "Open")

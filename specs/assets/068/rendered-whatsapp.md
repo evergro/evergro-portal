@@ -455,7 +455,7 @@ Only "Something else" ticked:
 
 > Of course, Thandi. What would you like to change on quote SAL-QTN-2026-00065? For example the plan, how often we come, the size, the day or the extras. Type it here in one message and I will look at it.
 
-**Customer:** swipes to reply to that message: "Every two weeks please"
+**Customer:** types, with or without swiping: "Every two weeks please"
 
 **Evergro:**
 
@@ -591,7 +591,7 @@ Only "Something else" ticked:
 
 > Of course, Thandi. What would you like to change on quote SAL-QTN-2026-00065? For example the plan, how often we come, the size, the day or the extras. Type it here in one message and we will look at it.
 
-**Customer:** swipes to reply to that message: "Every two weeks please"
+**Customer:** types, with or without swiping: "Every two weeks please"
 
 **Evergro:**
 
@@ -685,4 +685,5 @@ The quote opens again and the conversation goes on as under "Change something".
 - ToDo, more words after a no: Thandi Mokoena said more about why your quote SAL-QTN-2026-00065 is not for them: "I wanted paving". Please read it and answer if it needs an answer.
 - ToDo: Thandi Mokoena answered our WhatsApp and wants to change quote SAL-QTN-2026-00065. To change: the plan, the day. In their words: "Fridays". Reach them: Phone call. This quote has no maker, so please take it. Change the quote, send it again and let them know. We told them we would come back to them.
 - ToDo, more words after a no: Thandi Mokoena said more about why quote SAL-QTN-2026-00065 is not for them: "I wanted paving". Please read it and answer if it needs an answer.
+- ToDo, words about a quote already accepted or closed: Thandi Mokoena wrote on WhatsApp about quote SAL-QTN-2026-00065: "Can the crew come earlier". Please read it and answer.
 - Comment on a decline: Thandi Mokoena said not now to quote SAL-QTN-2026-00065 on WhatsApp. Reason: Too expensive.

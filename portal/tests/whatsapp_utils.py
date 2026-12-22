@@ -63,7 +63,12 @@ class WhatsAppTestCase(FrappeTestCase):
 		consent = "portal.services.whatsapp.consent."
 		self.has_hub = self.start(patch(consent + "has_stop_handling", return_value=True))
 		self.opted_out = self.start(patch(consent + "has_opted_out", return_value=False))
-		self.start(patch(consent + "is_stop_or_start", lambda text: (text or "").lower() == "stop"))
+		self.start(
+			patch(consent + "is_stop_or_start", lambda text: (text or "").lower() in ("stop", "start"))
+		)
+		# The hub's words, as far as these tests need them
+		self.start(patch(consent + "is_for_a_person", lambda text: "complaint" in text.lower()))
+		self.is_staff = self.start(patch(consent + "is_supplier_or_staff", return_value=False))
 
 	def start(self, patcher):
 		mock = patcher.start()

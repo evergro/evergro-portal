@@ -551,7 +551,11 @@ has_permission = {"Service Visit": "portal.permissions.has_service_visit_permiss
 permission_query_conditions = {"Service Visit": "portal.permissions.get_service_visit_conditions"}
 
 # Fixes cancelling a subscription in Desk on ERPNext v15 (spec 006, Decision 20) and checks its Service Address (spec 008)
-override_doctype_class = {"Subscription": "portal.overrides.subscription.EvergroSubscription"}
+override_doctype_class = {
+	"Subscription": "portal.overrides.subscription.EvergroSubscription",
+	# Keeps an answered quote Replied (spec 068)
+	"Quotation": "portal.overrides.quotation.EvergroQuotation",
+}
 
 # A photo added to one of these fills the linked records that have none (spec 015)
 doc_events = {

@@ -41,7 +41,7 @@ class Answer:
 		return _(pair[0] if self.is_person else pair[1]).format(**values)
 
 	def closed(self) -> list:
-		return [send.get_text(self.say(wording.QUOTE_CLOSED))]
+		return [send.get_text(self.say(wording.QUOTE_CLOSED), is_question=True)]
 
 	def mark_answered(self) -> None:
 		if self.quotation.status == "Open":
@@ -53,7 +53,7 @@ class Answer:
 			quote_decline.reopen(self.quotation, _(wording.REOPEN_COMMENT))
 		if self.is_expired:
 			self.record_change()
-			return [send.get_text(self.say(wording.QUOTE_EXPIRED))]
+			return [send.get_text(self.say(wording.QUOTE_EXPIRED), is_question=True)]
 		if self.status != "open":
 			return self.closed()
 		self.mark_answered()
@@ -71,7 +71,7 @@ class Answer:
 			},
 		)
 		if not flow:
-			return send.get_text(self.say(wording.QUESTION))
+			return send.get_text(self.say(wording.QUESTION), is_question=True)
 		return send.get_flow(
 			self.say(wording.FORM_INTRO), flow, _(wording.FORM_BUTTON), _(wording.FORM_FOOTER)
 		)
@@ -101,11 +101,20 @@ class Answer:
 			self.record_more(words)
 			return []
 		if self.status != "open" and not self.is_expired:
-			return self.closed()
-		if not self.is_expired:
-			self.mark_answered()
-		self.record_change(note=words)
+			self.record_wrote(words)
+		else:
+			if not self.is_expired:
+				self.mark_answered()
+			self.record_change(note=words)
 		return [send.get_text(self.say(wording.THANKS_TYPED))]
+
+	def record_wrote(self, words: str) -> None:
+		"""About a quote that is already accepted or closed: a person reads it."""
+		text = _(wording.TODO_WROTE).format(
+			customer=self.customer_name, quote=self.quotation.name, note=words
+		)
+		add_comment(self.quotation, text)
+		add_todo(self.quotation, get_agent(self.quotation), escape_html(text))
 
 	def not_now(self) -> list:
 		if self.status != "open" or self.is_expired:
@@ -137,11 +146,12 @@ class Answer:
 		text = self.say(wording.REASON_REPLIES[reason], smaller=smaller)
 		if reason in wording.REASONS_TO_CHANGE:
 			buttons = [(key, _(title)) for key, title in (wording.CHANGE_MY_QUOTE, wording.NO_THANKS)]
-			return send.get_buttons(text, buttons)
+			return send.get_buttons(text, buttons, is_question=True)
 		if self.quotation.valid_till:
 			until = message_blocks.get_date_text(self.quotation.valid_till)
 			text = f"{text} {_(wording.OPEN_AGAIN).format(valid_until=until)}"
-		return send.get_text(text)
+		# "Something else" asks them to type more
+		return send.get_text(text, is_question=reason == wording.OTHER_REASON)
 
 	def no_thanks(self) -> list:
 		return [send.get_text(self.say(wording.NO_THANKS_REPLY))]
