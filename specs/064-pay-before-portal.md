@@ -51,7 +51,13 @@ A new offer or area-open sign-up sees only a **Finish your sign-up** screen unti
 
 ### Phase 3: reminder after 1 day, cancel after 3
 
-- Build: a daily scheduled job and two settings.
+- Build: a daily job at 09:00, site time, three settings in **Evergro Portal Settings**: **Remind and cancel unpaid sign-ups** (off), reminder after 1 day, cancel after 3 days (0 is never).
+- Reminder, once for each sign-up, by `notify` (bell and push), with the Notification **Sign-up Reminder** (email, shipped off) and the WhatsApp of the same name (shipped off). Not while a payment may be on its way.
+- Cancel only when, re-checked with the Customer, its invoices and its Payment Logs locked: still flagged and enabled; no saved card, Payment Entry (draft too), Journal Entry, Service Visit; one running Subscription, not paused or ending; no order or invoice other than the sign-up's own; every invoice wholly unpaid; no log with money, none touched in the last 60 minutes, and Paystack says `failed`, `abandoned` or unknown for each. An error asking Paystack means do not cancel. The reminder must have gone at least the gap between the two settings earlier.
+- What cancelling does: cancels the sign-up's own unpaid invoices and its once-off order, closes its pay links, cancels the Subscription and disables the Customer. Nothing is deleted by the portal (frappe_paystack's own daily tidy later removes dead pay links).
+- Staff work found: one ToDo to the **Quote follow-up agent**, nothing changed.
+- They log in afterwards: the Finish screen says the sign-up was cancelled and offers **Start again**, which makes a new plan from the old one (same property and plans, next open day, the once-off work again) and asks for the payment. The offer form refuses the same email and says to log in.
+- Money arrives afterwards: a Payment Entry for a cancelled sign-up enables the Customer first, so ERPNext can book it, and staff get a ToDo to restart the plan or refund. Money a Payment Log holds and nothing booked does the same at the next run.
 
 ## Tests
 
