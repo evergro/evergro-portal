@@ -6,6 +6,8 @@ test.skip(!customer.email, 'E2E_CUSTOMER_EMAIL is not set')
 test('an expired session on /portal/schedule ends on /login', async ({ page, context }) => {
   await login(page, customer)
   await page.goto('/portal/schedule')
+  // A reply still on its way would set the session cookie again
+  await page.waitForLoadState('networkidle')
   await context.clearCookies()
   // The next profile request answers 403 and the app sends the user to login. It can happen before or after this click.
   await page.getByRole('link', { name: 'Home' }).first().click({ timeout: 3000 }).catch(() => {})

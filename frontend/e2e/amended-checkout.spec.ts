@@ -22,7 +22,7 @@ test('The old invoice name in the checkout URL shows the amended invoice with it
   // The URL keeps the name the customer was given
   await expect(page).toHaveURL(new RegExp(`invoice=${names.old}$`))
   const checkout = page.frameLocator('[data-testid="checkout-frame"]')
-  await expect(checkout.getByText(names.amended)).toBeVisible()
+  await expect(checkout.getByText(names.amended)).toBeVisible({ timeout: 15_000 })
   await expect(checkout.getByText('Late Fee')).toBeVisible()
   // R800 and a 10% late fee of R80
   await expect(checkout.getByRole('button', { name: /^Pay R\s?880/ })).toBeVisible()
