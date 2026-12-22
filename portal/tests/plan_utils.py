@@ -20,6 +20,8 @@ def make_running_plan(email: str, line: str, package: str = "PKG-STANDARD", freq
 	# Visits need a target rate for their time budget (spec 006)
 	company = frappe.defaults.get_global_default("company")
 	frappe.db.set_value("Company", company, "custom_default_target_hourly_rate", 200)
+	# A site may have pausing switched off
+	frappe.db.set_single_value(SETTINGS, {"pause_maximum_months": 3, "pause_maximum_per_year": 1})
 	make_card(customer)
 	frappe.db.set_value("Paystack Customer Authorization", {"customer": customer}, "recurring_consent", 1)
 	start = property_plan.get_offer(address, customer)["startDates"][0]

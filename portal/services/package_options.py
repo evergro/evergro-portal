@@ -6,17 +6,12 @@ rows, not a naming rule."""
 
 import frappe
 
-OPTION = "Offer Package Option"
 SETTINGS = "Evergro Portal Settings"
 
 
-def get_options() -> list[dict]:
-	return frappe.get_all(
-		OPTION,
-		filters={"parent": SETTINGS, "parenttype": SETTINGS},
-		fields=["package", "frequency", "item"],
-		order_by="idx asc",
-	)
+def get_options() -> list:
+	# Read on every plan and invoice line, so from the cached document
+	return frappe.get_cached_doc(SETTINGS).get("package_options") or []
 
 
 def get_sold_items() -> list[str]:

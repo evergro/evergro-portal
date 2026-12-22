@@ -123,6 +123,7 @@ class TestWeedControlAddOn(FrappeTestCase):
 					"currency": "ZAR",
 					"billing_interval": "Month",
 					"billing_interval_count": 1,
+					"custom_visits_per_month": 1,
 				}
 			).insert(ignore_permissions=True)
 		plan = frappe.db.get_value("Subscription Plan", filters)

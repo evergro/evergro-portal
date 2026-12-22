@@ -3,9 +3,10 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import add_days, add_months, flt, getdate
+from frappe.utils import add_days, add_months, flt, get_last_day, getdate
 
 from portal.services import (
+	billing_day,
 	offer_sign_up,
 	offer_subscription,
 	referrals,
@@ -146,7 +147,9 @@ class TestMonthNow(PaymentCase):
 		self.assertEqual(len(invoices), 1)
 		invoice = invoices[0]
 		start = getdate(result["firstVisit"])
-		self.assertEqual((invoice.posting_date, invoice.due_date, invoice.from_date), (start, start, start))
+		# The billing day is the first visit's; from the 29th it is the last day of the month (spec 016)
+		due = start if start.day <= billing_day.LAST_BILLING_DAY else get_last_day(start)
+		self.assertEqual((invoice.posting_date, invoice.due_date, invoice.from_date), (start, due, start))
 		self.assertEqual(flt(invoice.outstanding_amount), shown)
 		self.assertEqual(result["amountNow"], shown)
 		self.assertEqual(

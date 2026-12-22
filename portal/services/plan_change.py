@@ -86,7 +86,7 @@ def get_summary(subscription) -> dict:
 	return {
 		"subscription": subscription.name,
 		"property": plan_access.get_property_text(subscription),
-		"perMonthNow": flt(plan_access.get_monthly_price(subscription), 2),
+		"perMonthNow": plan_access.get_monthly_price(subscription),
 	}
 
 
@@ -98,7 +98,7 @@ def get_preview(subscription_name: str, customer: str, package: str, frequency: 
 		**get_summary(subscription),
 		"package": package,
 		"frequency": frequency,
-		"perMonthAfter": flt(plan_access.get_rows_price(rows, subscription), 2),
+		"perMonthAfter": plan_access.get_rows_price(rows, subscription),
 		"visitsPerMonth": VISITS_PER_MONTH[frequency],
 		"effectiveOn": str(effective),
 		"effectiveOnText": plan_access.get_date_text(effective),

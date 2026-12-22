@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate, nowdate
 
-from portal.services import pricing
+from portal.services import package_options, pricing
 
 RATE_CARD, CUSTOM = "Rate card", "Custom"
 FIELDS = [
@@ -63,6 +63,29 @@ def get(
 			PackagePriceMissing,
 		)
 	return row
+
+
+def is_priced(plan: str, customer: str, address: str | None, on_date=None) -> bool:
+	"""Whether the plan has a price to read. False only for a sold Item with no row: an invoice then fails, and
+	everything else asks this first and leaves the amount out (spec 070 Decision 11)."""
+	item = frappe.get_cached_value("Subscription Plan", plan, "item")
+	return not package_options.is_sold_item(item) or bool(find(item, customer, address, on_date))
+
+
+def is_subscription_priced(subscription, on_date=None, rows=None) -> bool:
+	"""`rows` are plan rows not on the subscription yet (a preview of a change)."""
+	day = on_date or get_reading_date(subscription)
+	address = subscription.get("custom_service_address")
+	return all(
+		is_priced(row.get("plan"), subscription.party, address, day) for row in rows or subscription.plans
+	)
+
+
+def log_missing(subscription: str, what: str) -> None:
+	frappe.log_error(
+		title=f"No package price: {subscription}",
+		message=f"{what} left out. Add the customer's Item Price for this property (spec 070).",
+	)
 
 
 def get_visit_share(row: dict) -> float:

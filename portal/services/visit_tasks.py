@@ -46,8 +46,8 @@ def get_package_tasks(subscription: str, item: str, scheduled_date, is_first: bo
 	for child in get_work_items(package, address):
 		tasks += get_item_tasks(child)
 	if is_first:
-		price = package_price.get(item, customer, address, scheduled_date)
-		if price.custom_extra_item:
+		price = package_price.find(item, customer, address, scheduled_date)
+		if price and price.custom_extra_item:
 			tasks += get_item_tasks(price.custom_extra_item)
 	return tasks
 

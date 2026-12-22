@@ -62,7 +62,7 @@ def is_monthly(item_code: str) -> bool:
 def get_plan_rate(
 	plan: str, on_date=None, customer: str | None = None, address: str | None = None
 ) -> float | None:
-	"""A sold package Item bills the customer's own price for the property (spec 070), else: the rate of a Based On Price List plan's item, read like every other price. None for a Fixed or Monthly Rate plan,
+	"""The rate of a Based On Price List plan's item, read like every other price. None for a Fixed or Monthly Rate plan,
 	and for an item with no price in its stock unit: an existing plan then bills as ERPNext reads it (spec 028 D1)."""
 	determination, item, price_list = frappe.db.get_value(
 		"Subscription Plan", plan, ["price_determination", "item", "price_list"]

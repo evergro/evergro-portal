@@ -458,13 +458,14 @@ on_login = ["portal.services.login_security.check_new_device"]
 
 # Request Events
 # ----------------
-# before_request = ["portal.utils.before_request"]
+# ERPNext must not write a customer's price from a quote or invoice (spec 070)
+before_request = ["portal.services.price_guard.apply"]
 # Customer, quote and offer pages carry a noindex header (spec 058)
 after_request = ["portal.website.seo.add_robots_header"]
 
 # Job Events
 # ----------
-# before_job = ["portal.utils.before_job"]
+before_job = ["portal.services.price_guard.apply"]
 # after_job = ["portal.utils.after_job"]
 
 # User Data Protection

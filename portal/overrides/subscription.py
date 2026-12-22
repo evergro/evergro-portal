@@ -14,10 +14,13 @@ from portal.services import (
 	plan_access,
 	plan_end,
 	plan_pause,
+	price_guard,
 	pricing,
 	properties,
 )
 from portal.services.visit_budget import VISITS_FIELD
+
+price_guard.apply()
 
 
 def set_package_line(item: dict, plan: str) -> None:

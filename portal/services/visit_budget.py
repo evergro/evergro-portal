@@ -67,9 +67,19 @@ class VisitBudget:
 			visit.visit_revenue = visit.target_rate = visit.budgeted_hours = None
 			return
 		plan_rows = self.get_plan_rows()
+		if not self.is_priced(plan_rows):
+			# The visit is still made. With no rate saved, the next save works the budget out once the price exists
+			visit.visit_revenue = visit.target_rate = visit.budgeted_hours = None
+			package_price.log_missing(visit.subscription, "The visit budget was")
+			return
 		visit.visit_revenue = sum(self.get_revenue_per_visit(row) for row in plan_rows)
 		visit.target_rate = self.get_target_rate()
 		visit.budgeted_hours = flt(visit.visit_revenue / visit.target_rate, 2)
+
+	def is_priced(self, plan_rows: list) -> bool:
+		return package_price.is_subscription_priced(
+			self.subscription, self.visit.scheduled_date, [{"plan": plan.name} for _row, plan in plan_rows]
+		)
 
 	def get_plan_rows(self) -> list:
 		visit = self.visit

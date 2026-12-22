@@ -345,7 +345,13 @@ def send_plan_changed(subscription, method=None) -> None:
 
 	address = subscription.get("custom_service_address")
 	rows = [{"plan": row.plan, "qty": frappe.utils.cint(row.qty)} for row in subscription.plans]
-	price = get_money(get_subscription_price(rows, subscription))
+	amount = get_subscription_price(rows, subscription)
+	if amount is None:
+		from portal.services import package_price
+
+		package_price.log_missing(subscription.name, "The plan changed message was")
+		return
+	price = get_money(amount)
 	notify(
 		subscription.party,
 		"Plan Changed",

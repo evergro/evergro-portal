@@ -190,6 +190,9 @@ def sync_discount(referrer: str) -> None:
 		pluck="name",
 	):
 		subscription = frappe.get_doc("Subscription", name)
+		if not package_price.is_subscription_priced(subscription):
+			package_price.log_missing(name, "The referral discount was")
+			continue
 		amount = flt(percent / 100 * get_standard_visit_total(subscription), 2)
 		if flt(subscription.additional_discount_amount) != amount:
 			subscription.db_set("additional_discount_amount", amount)

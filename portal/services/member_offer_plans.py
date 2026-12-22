@@ -200,21 +200,24 @@ def get_preview(customer: str, campaign: str, address: str) -> dict:
 		"amountNow": flt(sum(row["amount"] for row in once_off), 2),
 		"startDates": [str(day) for day in offer_subscription.get_start_dates(address)] if once_off else [],
 		"propertyId": address,
-		"perMonthBefore": flt(get_subscription_price(before, subscription), 2),
-		"perMonthAfter": flt(get_subscription_price(after, subscription), 2),
+		"perMonthBefore": get_cents(get_subscription_price(before, subscription)),
+		"perMonthAfter": get_cents(get_subscription_price(after, subscription)),
 		"added": get_added_names(changes["added"]),
 		"hasChange": bool(changes["added"] or changes["removed"] or once_off),
 		"isByHand": bool(changes["todos"]),
 	}
 
 
-def get_subscription_price(rows: list[dict], subscription) -> float:
-	return get_monthly_price(
-		rows,
-		subscription.party,
-		subscription.get("custom_service_address"),
-		package_price.get_reading_date(subscription),
-	)
+def get_subscription_price(rows: list[dict], subscription) -> float | None:
+	"""What the rows cost a month on this subscription's property. None when a price is missing."""
+	day = package_price.get_reading_date(subscription)
+	if not package_price.is_subscription_priced(subscription, day, rows):
+		return None
+	return get_monthly_price(rows, subscription.party, subscription.get("custom_service_address"), day)
+
+
+def get_cents(amount: float | None) -> float | None:
+	return None if amount is None else flt(amount, 2)
 
 
 def get_once_off(campaign: str, address: str) -> list[dict]:
@@ -306,11 +309,16 @@ def order_once_off(customer: str, campaign: str, address: str, day) -> str | Non
 
 
 def get_comment(offer: dict, preview: dict) -> str:
+	added = ", ".join(preview["added"]) or _("nothing new")
+	if preview["perMonthAfter"] is None:
+		return _("Member offer {0}: added {1}. The deal comes off the next invoice.").format(
+			offer["name"], added
+		)
 	return _(
 		"Member offer {0}: added {1}. The plan is now {2} a month (was {3}); the deal comes off the next invoice."
 	).format(
 		offer["name"],
-		", ".join(preview["added"]) or _("nothing new"),
+		added,
 		fmt_money(preview["perMonthAfter"], currency="ZAR"),
-		fmt_money(preview["perMonthBefore"], currency="ZAR"),
+		fmt_money(preview["perMonthBefore"] or 0, currency="ZAR"),
 	)

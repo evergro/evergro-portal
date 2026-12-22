@@ -2,6 +2,10 @@ from erpnext.stock.doctype.item_price.item_price import ItemPrice
 from frappe.query_builder import DocType
 from frappe.query_builder.functions import Cast_
 
+from portal.services import price_guard
+
+price_guard.apply()
+
 
 class EvergroItemPrice(ItemPrice):
 	def get_duplicate_price_query(self):
