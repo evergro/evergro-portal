@@ -217,6 +217,13 @@ def mark_skipped(name: str, reason: str) -> None:
 	visit.save(ignore_permissions=True)
 
 
+def mark_upcoming(name: str) -> None:
+	"""A pause taken back or ended early gives the visit it skipped back to the schedule."""
+	visit = frappe.get_doc(VISIT, name)
+	visit.update({"status": "Upcoming", "reason": None})
+	visit.save(ignore_permissions=True)
+
+
 def reschedule(name: str, new_date, reason: str) -> str:
 	"""Staff move a visit in Desk and the customer is told the new date and why. Returns the new visit."""
 	visit = frappe.get_doc(VISIT, name)
