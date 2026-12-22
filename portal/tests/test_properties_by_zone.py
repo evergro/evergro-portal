@@ -1,6 +1,7 @@
 """Properties by zone and the pins on the zone map (spec 034 Phases 1 and 2)."""
 
 import frappe
+from frappe.desk.query_report import run
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
@@ -46,6 +47,23 @@ class TestPropertiesByZone(FrappeTestCase):
 	def run_report(self, **filters):
 		_columns, rows, _message, _chart, summary = properties_by_zone.execute(filters)
 		return {row["address"]: row for row in rows}, summary
+
+	def test_desk_opens_the_report_for_sales_who_cannot_read_subscriptions(self):
+		user = "zone-report-sales@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": user,
+					"first_name": "Zone Sales",
+					"send_welcome_email": 0,
+					"roles": [{"role": "Sales Manager"}, {"role": "Sales User"}],
+				}
+			).insert(ignore_permissions=True)
+		frappe.set_user(user)
+		rows = run("Properties by zone", filters={})["result"]
+		addresses = [row["address"] for row in rows if isinstance(row, dict)]
+		self.assertIn(self.pinned["address"], addresses)
 
 	def test_a_property_without_a_pin_shows_with_the_no_pin_filter(self):
 		rows, _summary = self.run_report(no_pin=1)
