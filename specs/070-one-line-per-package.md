@@ -190,3 +190,4 @@ Each has a recommended default; the spec is written to it.
 
 - 2026-12-22: Spec written from the approved design and checked against the code. No code.
 - 2026-12-22: Owner confirmed a price per customer and property (question 1) and gave the go for phases 0 to 3, on dev only.
+- 2026-12-22: Phase 0 done. `pricing.get_selling_price` and the "has any price" check of `get_plan_rate` ignore rows with a customer. Two tests in `test_pricing_reader` fail without the fix (9.99 read for everyone) and pass with it (11 of 11 on `test-portal.local`). Not done: the hand check on `evergro.local` and the read-only count of customer Item Prices on production (question 9).

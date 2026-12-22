@@ -30,7 +30,13 @@ def get_selling_price(item_code: str, on_date=None, price_list: str = PRICE_LIST
 	unit = uom or stock_uom
 	prices = frappe.get_all(
 		"Item Price",
-		filters={"item_code": item_code, "price_list": price_list, "selling": 1},
+		# A price that names a customer is that customer's alone (spec 070)
+		filters={
+			"item_code": item_code,
+			"price_list": price_list,
+			"selling": 1,
+			"customer": ["is", "not set"],
+		},
 		fields=["price_list_rate", "uom", "valid_from", "valid_upto"],
 		order_by="valid_from desc, creation desc",
 	)
@@ -60,7 +66,8 @@ def get_plan_rate(plan: str, on_date=None) -> float | None:
 	if determination != "Based On Price List":
 		return None
 	price_list = price_list or PRICE_LIST
-	if not frappe.db.exists("Item Price", {"item_code": item, "price_list": price_list}):
+	general = {"item_code": item, "price_list": price_list, "customer": ["is", "not set"]}
+	if not frappe.db.exists("Item Price", general):
 		# No price at all (a package line): 0, as ERPNext reads it, without its read check on the plan
 		return 0.0
 	rate = get_selling_rate(item, on_date, price_list)
