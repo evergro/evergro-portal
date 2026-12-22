@@ -8,6 +8,8 @@ from frappe.model.naming import append_number_if_name_exists
 
 STREET_NUMBER = re.compile(r"\d+")
 CODE_DIGITS = re.compile(r"^([A-Z]{2})(\d{4})([A-Z]{2})$")
+# A name holds 140 characters, less room for the "-1" of a clash
+MAX_ADDRESS_NAME = 134
 
 
 def get_letters(text: str) -> str:
@@ -88,4 +90,6 @@ def name_address(address, method=None) -> None:
 	line = (address.address_line1 or "").strip()
 	if not customer or not line:
 		return
-	address.name = append_number_if_name_exists("Address", f"{line} - {customer}")
+	# A long street or customer name would not fit the name column, and the sign-up would fail
+	name = f"{line} - {customer}"[:MAX_ADDRESS_NAME].rstrip()
+	address.name = append_number_if_name_exists("Address", name)
