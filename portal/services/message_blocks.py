@@ -12,6 +12,28 @@ SECURITY_TEMPLATES = {"sensitive": "Security Line Sensitive", "standard": "Secur
 BUTTON_COLOUR = "#1f7a4d"
 
 
+def get_money(amount) -> str:
+	"""R1 250,00, the one way a message writes rand (a Jinja method; the Python senders use the same function)."""
+	from portal.services.notification_events import get_money as write_money
+
+	return write_money(amount)
+
+
+def get_first_name(full_name: str | None) -> str:
+	"""The first word of a name, or "there" when there is none, for "Hi {name},"."""
+	words = (full_name or "").split()
+	return words[0] if words else _("there")
+
+
+def get_date_text(date) -> str:
+	"""Tuesday 5 January, with the year only when it is not this year: the one way a message writes a day."""
+	from frappe.utils import getdate
+
+	from portal.services.serializers import get_visit_date_text
+
+	return get_visit_date_text(getdate(date)) if date else ""
+
+
 def get_support_phone() -> str:
 	"""The setting, else the company's own number, so no number is written in a message."""
 	phone = frappe.db.get_single_value(SETTINGS, "support_phone")

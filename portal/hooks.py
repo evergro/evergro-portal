@@ -91,6 +91,11 @@ jinja = {
 		"portal.services.message_blocks.get_button",
 		"portal.services.message_blocks.get_portal_link",
 		"portal.services.message_blocks.get_support_phone",
+		# One way to write rand, a first name and a day (spec 066)
+		"portal.services.message_blocks.get_money",
+		"portal.services.message_blocks.get_first_name",
+		"portal.services.message_blocks.get_date_text",
+		"portal.services.quote_follow_up.get_quote_sender",
 		"portal.services.message_blocks.get_referral_link",
 		"portal.services.message_blocks.get_referral_offer_link",
 		# The Google review button for the receipt and the visit-done email (spec 061 brief item 13)
