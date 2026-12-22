@@ -9,6 +9,7 @@ frappe.ui.form.on("Subscription", {
 	},
 	refresh(frm) {
 		if (!frm.is_new() && frm.doc.status !== "Cancelled") replace_cancel_button(frm);
+		if (!frm.is_new() && frm.doc.status !== "Cancelled") add_price_buttons(frm);
 		show_missing_for_visits(frm);
 		if (frm.is_new() || frm.doc.status === "Cancelled" || !frm.doc.custom_create_service_visits) return;
 		frm.add_custom_button(__("Create visits now"), () => create_visits(frm));
@@ -54,6 +55,41 @@ function ask_to_cancel(frm) {
 			dialog.hide();
 			frm.call("cancel_subscription", { skip_all_visits: skip_all_visits ? 1 : 0 }).then(() => frm.reload_doc());
 		},
+	});
+	dialog.show();
+}
+
+// A price by hand, or back to today's rate card, both from the next period (spec 070)
+function add_price_buttons(frm) {
+	frm.add_custom_button(__("Set price by hand"), () => ask_price(frm), __("Price"));
+	frm.add_custom_button(
+		__("Return to rate card"),
+		() =>
+			frappe.confirm(__("Use today's rate card from the next period start?"), () =>
+				change_price(frm, "portal.api.staff.return_to_rate_card", {}),
+			),
+		__("Price"),
+	);
+}
+
+function change_price(frm, method, args) {
+	return frappe.call({ method, args: { subscription: frm.doc.name, ...args }, freeze: true }).then(({ message }) => {
+		frappe.show_alert({ message: __("The new price starts on {0}.", [frappe.datetime.str_to_user(message)]), indicator: "green" });
+		frm.reload_doc();
+	});
+}
+
+async function ask_price(frm) {
+	const { message: form } = await frappe.call({ method: "portal.api.staff.get_quick_quote_form", type: "GET" });
+	const dialog = new frappe.ui.Dialog({
+		title: __("Set price by hand"),
+		fields: [
+			{ fieldname: "price", fieldtype: "Currency", label: __("Price a month"), reqd: 1 },
+			{ fieldname: "greencare", fieldtype: "Select", label: __("GreenCare size (Premium only)"), options: ["", ...form.greencare] },
+			{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 },
+		],
+		primary_action_label: __("Set price"),
+		primary_action: (values) => change_price(frm, "portal.api.staff.set_price_by_hand", values).then(() => dialog.hide()),
 	});
 	dialog.show();
 }

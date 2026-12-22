@@ -7,9 +7,11 @@ from frappe import _
 
 from portal.services import (
 	area_open,
+	custom_price,
 	lead_customer,
 	offer_subscription,
 	property_quotation,
+	quick_quote,
 	quote_link,
 	visit_changes,
 	visit_closing,
@@ -44,6 +46,37 @@ def make_quotation(address: str, package: str, frequency: str, add_ons: str | li
 	get_address(address)
 	add_ons = json.loads(add_ons) if isinstance(add_ons, str) else add_ons
 	return property_quotation.make_quotation(address, package, frequency, add_ons or [])
+
+
+@frappe.whitelist(methods=["GET"])
+def get_quick_quote_form() -> dict:
+	property_quotation.assert_staff()
+	return quick_quote.get_form()
+
+
+@frappe.whitelist(methods=["POST"])
+def make_quick_quote(address: str, options: str | list, reason: str, greencare: str | None = None) -> str:
+	"""A quote at prices typed by hand (spec 070). No drawing is needed."""
+	get_address(address)
+	frappe.has_permission("Quotation", "create", throw=True)
+	return quick_quote.make(address, frappe.parse_json(options), reason, greencare)
+
+
+def get_priced_subscription(subscription: str):
+	property_quotation.assert_staff()
+	doc = frappe.get_doc("Subscription", subscription)
+	doc.check_permission("write")
+	return doc
+
+
+@frappe.whitelist(methods=["POST"])
+def set_price_by_hand(subscription: str, price: float, reason: str, greencare: str | None = None) -> str:
+	return custom_price.set_by_hand(get_priced_subscription(subscription), price, greencare, reason)
+
+
+@frappe.whitelist(methods=["POST"])
+def return_to_rate_card(subscription: str) -> str:
+	return custom_price.return_to_rate_card(get_priced_subscription(subscription))
 
 
 @frappe.whitelist(methods=["POST"])

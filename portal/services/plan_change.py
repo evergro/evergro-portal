@@ -14,6 +14,8 @@ from portal.services import (
 	customer_notifications,
 	message_blocks,
 	offer_subscription,
+	package_options,
+	package_price,
 	plan_access,
 	property_quotation,
 	visit_changes,
@@ -44,7 +46,7 @@ def get_current(subscription) -> dict:
 		frappe.throw(_("This plan was made by hand. Please contact us to change it."), ChangeNotAllowed)
 	visits = cint(frappe.get_cached_value("Subscription Plan", row.plan, VISITS_FIELD))
 	frequency = next((name for name, count in VISITS_PER_MONTH.items() if count == visits), None)
-	return {"package": get_row_item(row), "frequency": frequency}
+	return {"package": package_options.get_definition(get_row_item(row)), "frequency": frequency}
 
 
 def get_address(subscription):
@@ -66,16 +68,28 @@ def get_kept_rows(subscription) -> list[dict]:
 	]
 
 
-def get_new_rows(subscription, package: str, frequency: str) -> list[dict]:
+def get_new_line(subscription, package: str, frequency: str) -> dict:
+	"""The new package's line, priced from the rate card on the verified drawing."""
 	if frequency not in FREQUENCIES:
 		frappe.throw(_("Choose weekly or every two weeks."), ChangeNotAllowed)
-	interval = offer_subscription.get_plan_interval(subscription.plans[0].plan)
 	try:
 		lines = property_quotation.get_lines(get_address(subscription), package, frequency, [])
 	except property_quotation.PropertyNotPriced:
 		frappe.throw(_("We cannot price that plan online. Please contact us."), ChangeNotAllowed)
-	rows, _once_off = offer_subscription.get_plan_rows(lines, interval)
+	return lines[0]
+
+
+def get_new_rows(subscription, line: dict) -> list[dict]:
+	interval = offer_subscription.get_plan_interval(subscription.plans[0].plan)
+	rows, _once_off = offer_subscription.get_plan_rows([line], interval)
 	return rows + get_kept_rows(subscription)
+
+
+def get_new_price(subscription, line: dict) -> float | None:
+	"""A month of the new plan: the new line at its quoted price and the add-ons the plan keeps. None when an add-on's
+	price cannot be read."""
+	kept = plan_access.get_rows_price(get_kept_rows(subscription), subscription)
+	return None if kept is None else flt(flt(line["rate"]) + kept, 2)
 
 
 def get_effective_date(subscription):
@@ -86,26 +100,31 @@ def get_summary(subscription) -> dict:
 	return {
 		"subscription": subscription.name,
 		"property": plan_access.get_property_text(subscription),
-		"perMonthNow": flt(plan_access.get_monthly_price(subscription), 2),
+		"perMonthNow": plan_access.get_monthly_price(subscription),
 	}
 
 
-def get_preview(subscription_name: str, customer: str, package: str, frequency: str) -> dict:
+def get_preview(
+	subscription_name: str, customer: str, package: str, frequency: str, line: dict | None = None
+) -> dict:
 	subscription = plan_access.get_owned_subscription(subscription_name, customer)
-	rows = get_new_rows(subscription, package, frequency)
+	line = line or get_new_line(subscription, package, frequency)
 	effective = get_effective_date(subscription)
 	return {
 		**get_summary(subscription),
 		"package": package,
 		"frequency": frequency,
-		"perMonthAfter": flt(plan_access.get_rows_price(rows, customer), 2),
+		"perMonthAfter": get_new_price(subscription, line),
 		"visitsPerMonth": VISITS_PER_MONTH[frequency],
 		"effectiveOn": str(effective),
 		"effectiveOnText": plan_access.get_date_text(effective),
 	}
 
 
-def change(subscription_name: str, customer: str, package: str, frequency: str) -> dict:
+def change(
+	subscription_name: str, customer: str, package: str, frequency: str, line: dict | None = None
+) -> dict:
+	"""`line` is an accepted quote's package line, whose price is then the one billed; else the rate card's."""
 	subscription = plan_access.get_owned_subscription(subscription_name, customer)
 	if subscription.cancel_at_period_end:
 		frappe.throw(_("This plan is ending, so it cannot be changed."), ChangeNotAllowed)
@@ -116,15 +135,28 @@ def change(subscription_name: str, customer: str, package: str, frequency: str) 
 			),
 			ChangeNotAllowed,
 		)
+	# custom_price builds on this module
+	from portal.services import custom_price
+
+	if custom_price.is_custom(customer, subscription.custom_service_address):
+		frappe.throw(custom_price.get_agreed_message(), ChangeNotAllowed)
 	current = get_current(subscription)
 	if (package, frequency) == (current["package"], current["frequency"]):
 		frappe.throw(_("That is your plan already."), ChangeNotAllowed)
-	rows = get_new_rows(subscription, package, frequency)
+	line = line or get_new_line(subscription, package, frequency)
+	rows = get_new_rows(subscription, line)
 	effective = get_effective_date(subscription)
+	# A different Item from the one billed now, so its price can start at once without changing this period's bill
+	package_price.set_from_line(
+		line,
+		customer,
+		subscription.custom_service_address,
+		package_price.get_price_start(subscription.current_invoice_start),
+	)
 	subscription.update({"custom_pending_change": json.dumps(rows), "custom_pending_change_from": effective})
 	subscription.save(ignore_permissions=True)
 	skip_visits_from(subscription, effective)
-	preview = get_preview(subscription_name, customer, package, frequency)
+	preview = get_preview(subscription_name, customer, package, frequency, line)
 	send_scheduled(subscription, preview)
 	return preview
 

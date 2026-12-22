@@ -3,7 +3,7 @@
 import frappe
 from frappe import _
 
-from portal.services import offers
+from portal.services import offers, package_options
 from portal.services.area_pricing import FREQUENCIES
 
 DEAL_TYPES_WITH_ITEM = ("Free add-on",)
@@ -137,6 +137,8 @@ def validate_effect(row) -> None:
 		frappe.throw(
 			_("Row {0}: {1} is not an item in the group {2}.").format(row.idx, row.effect_value, group)
 		)
+	if row.effect == "Suggest package" and package_options.is_sold_item(row.effect_value):
+		frappe.throw(_("Row {0}: choose the package, not an Item sold for it.").format(row.idx))
 	if row.effect == "Set frequency" and row.effect_value not in FREQUENCIES:
 		frappe.throw(_("Row {0}: choose Weekly or Fortnightly.").format(row.idx))
 

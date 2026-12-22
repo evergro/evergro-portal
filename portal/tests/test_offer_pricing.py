@@ -23,6 +23,7 @@ def use_notes_rates() -> None:
 	settings = frappe.get_doc(SETTINGS)
 	settings.fortnightly_uplift_percent = 0
 	settings.weekly_minimum_per_visit = settings.fortnightly_minimum_per_visit = 250
+	settings.standard_price_position_percent = 65
 	settings.save(ignore_permissions=True)
 
 

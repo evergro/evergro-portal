@@ -8,7 +8,7 @@ import requests
 from frappe.utils import add_days, add_to_date, now_datetime, nowdate
 
 from portal.api import portal as portal_api
-from portal.services import offers, shipped_records, sign_up_chase, sign_up_lock
+from portal.services import offers, plan_access, shipped_records, sign_up_chase, sign_up_lock
 from portal.services.customer import get_customers_for_session
 from portal.tests.payment_utils import VERIFY, FakePaystack, make_card, pay_invoice, receive_money
 from portal.tests.test_offer_flow import make_question
@@ -322,6 +322,18 @@ class TestAfterTheCancel(ChaseCase):
 		frappe.set_user(EMAIL)
 		with self.assertRaises(frappe.ValidationError):
 			portal_api.restart_sign_up()
+
+	def test_starting_again_bills_the_price_first_agreed(self):
+		result = self.make_sign_up()
+		old = frappe.get_doc("Subscription", result["subscription"])
+		self.remind_then_cancel(result)
+		frappe.set_user(EMAIL)
+		portal_api.restart_sign_up()
+		frappe.set_user("Administrator")
+		new = frappe.get_last_doc("Subscription", {"party": result["customer"]})
+		self.assertNotEqual(new.name, old.name)
+		self.assertEqual(plan_access.get_monthly_price(new), plan_access.get_monthly_price(old))
+		self.assertGreater(plan_access.get_monthly_price(new), 0)
 
 	def test_a_customer_staff_disabled_cannot_start_again(self):
 		result = self.make_sign_up()

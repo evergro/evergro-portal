@@ -98,7 +98,7 @@ def start_subscription(quotation, customer: str, rows) -> dict:
 	if running:
 		return plan_upgrade.accept(running, quotation, rows)
 	start_date = offer_subscription.get_start_dates(address, 1)[0]
-	lines = [{"item_code": row.item_code, "qty": row.qty} for row in rows]
+	lines = [offer_subscription.get_row_line(row) for row in rows]
 	result = offer_subscription.make_subscription(
 		customer, address, lines, start_date, ignore_permissions=True
 	)

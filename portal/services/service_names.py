@@ -6,6 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from portal.services import package_options
 from portal.services.offer_catalogue import CALL_OUT_ITEM, GREENCARE, LAWN
 from portal.services.offer_pricing import (
 	ADD_ON_GROUP,
@@ -32,7 +33,10 @@ def get_service_label(item_code: str) -> str | None:
 	"""The maintenance service the item is billed for, or None when the item has a name of its own."""
 	item_name, group = get_item(item_code)
 	if group == PACKAGE_GROUP:
-		return _("{0} yard maintenance").format(item_name)
+		# An Item sold is named with "Yard Maintenance" and its frequency already; the package's own name is used
+		definition = package_options.get_definition(item_code)
+		name = item_name if definition == item_code else get_item(definition)[0]
+		return _("{0} yard maintenance").format(name)
 	if item_code in SLICE_ITEMS:
 		return _("Yard maintenance")
 	if item_code in LEGACY_LAWN:

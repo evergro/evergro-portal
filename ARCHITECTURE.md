@@ -653,6 +653,7 @@ portal/
 │   │   │   ├── evergro_portal_settings/
 │   │   │   ├── lawn_area_band/
 │   │   │   ├── lawn_area_band_plan/
+│   │   │   ├── offer_package_option/
 │   │   │   ├── route_zone/
 │   │   │   ├── service_visit/
 │   │   │   ├── service_visit_crew_member/
@@ -709,6 +710,7 @@ portal/
 │   │   └── workflow_state.json
 │   ├── overrides/
 │   │   ├── __init__.py
+│   │   ├── item_price.py
 │   │   ├── quotation.py
 │   │   └── subscription.py
 │   ├── patches/
@@ -762,6 +764,7 @@ portal/
 │   │   ├── save_notification_defaults.py
 │   │   ├── seed_offer_catalogue.py
 │   │   ├── seed_offer_subscription_plans.py
+│   │   ├── seed_package_options.py
 │   │   ├── seed_public_holidays.py
 │   │   ├── seed_referral_campaign.py
 │   │   ├── seed_spring_special_questions.py
@@ -809,6 +812,7 @@ portal/
 │   │       ├── clear_wordpress_storage.js
 │   │       ├── customer_list.js
 │   │       ├── lawn_measure.bundle.ts
+│   │       ├── quick_quote.js
 │   │       ├── quotation.js
 │   │       ├── route_zone_map.bundle.ts
 │   │       ├── subscription.js
@@ -844,6 +848,7 @@ portal/
 │   │   ├── card_prompt.py
 │   │   ├── contact_form.py
 │   │   ├── crm_lead_migration.py
+│   │   ├── custom_price.py
 │   │   ├── customer.py
 │   │   ├── customer_defaults.py
 │   │   ├── customer_notifications.py
@@ -879,6 +884,10 @@ portal/
 │   │   ├── offer_subscription.py
 │   │   ├── offers.py
 │   │   ├── once_off_order.py
+│   │   ├── package_option_seed.py
+│   │   ├── package_options.py
+│   │   ├── package_parts.py
+│   │   ├── package_price.py
 │   │   ├── package_update.py
 │   │   ├── password.py
 │   │   ├── payment_alert.py
@@ -891,6 +900,7 @@ portal/
 │   │   ├── plan_upgrade.py
 │   │   ├── prepay_balance.py
 │   │   ├── prepay_expiry.py
+│   │   ├── price_guard.py
 │   │   ├── pricing.py
 │   │   ├── profile.py
 │   │   ├── profile_picture.py
@@ -900,6 +910,7 @@ portal/
 │   │   ├── property_quotation.py
 │   │   ├── public_holidays.py
 │   │   ├── push.py
+│   │   ├── quick_quote.py
 │   │   ├── quote_accept.py
 │   │   ├── quote_approval.py
 │   │   ├── quote_choices.py
@@ -907,6 +918,7 @@ portal/
 │   │   ├── quote_follow_up.py
 │   │   ├── quote_link.py
 │   │   ├── quote_portal.py
+│   │   ├── quote_prices.py
 │   │   ├── quote_pricing.py
 │   │   ├── quote_print.py
 │   │   ├── referral_signup.py
@@ -971,6 +983,7 @@ portal/
 │   │   ├── e2e_seed.py
 │   │   ├── e2e_visit_changes_seed.py
 │   │   ├── lead_notes.py
+│   │   ├── package_utils.py
 │   │   ├── payment_utils.py
 │   │   ├── plan_utils.py
 │   │   ├── qa_users.py
@@ -993,6 +1006,7 @@ portal/
 │   │   ├── test_card_update.py
 │   │   ├── test_checkout_owner.py
 │   │   ├── test_crm_lead_migration.py
+│   │   ├── test_custom_price.py
 │   │   ├── test_customer_defaults.py
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_customer_messages.py
@@ -1014,6 +1028,7 @@ portal/
 │   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
 │   │   ├── test_message_whatsapp.py
+│   │   ├── test_missing_price.py
 │   │   ├── test_name_lead_sources_patch.py
 │   │   ├── test_naming.py
 │   │   ├── test_notification_events.py
@@ -1028,8 +1043,11 @@ portal/
 │   │   ├── test_offer_waitlist.py
 │   │   ├── test_offers.py
 │   │   ├── test_once_off_order.py
+│   │   ├── test_one_line_invoice.py
+│   │   ├── test_one_line_quote.py
 │   │   ├── test_orphan_share_keys_patch.py
 │   │   ├── test_owner_review.py
+│   │   ├── test_package_price.py
 │   │   ├── test_package_update.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
@@ -1301,6 +1319,7 @@ portal/
 │   ├── 067-desk-cancel-visits.md
 │   ├── 068-branded-messages.md
 │   ├── 069-hold-visits-when-overdue.md
+│   ├── 070-one-line-per-package.md
 │   ├── 071-save-card-prompt.md
 │   ├── 072-visits-have-an-owner.md
 │   ├── 073-home-payment-alert.md

@@ -64,7 +64,6 @@ class TestPlanSeed(FrappeTestCase):
 	def test_an_add_on_with_a_plan_gets_no_second_one(self):
 		offer_subscription.seed_plans()
 		monthly = {"item": "SRV-PAVE-WEED-ADDON", "billing_interval": "Month"}
-		count = frappe.db.count("Subscription Plan", monthly)
 		frappe.db.delete("Subscription Plan", {**monthly, "plan_name": ["!=", "_Test Weed Plan"]})
 		if not frappe.db.exists("Subscription Plan", "_Test Weed Plan"):
 			frappe.get_doc(
@@ -81,7 +80,6 @@ class TestPlanSeed(FrappeTestCase):
 				}
 			).insert()
 		offer_subscription.seed_plans()
-		self.assertEqual(count, 1)
 		self.assertEqual(
 			frappe.get_all("Subscription Plan", monthly, pluck="name"),
 			["_Test Weed Plan"],

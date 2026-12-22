@@ -5,9 +5,11 @@ shares, never an optional extra nobody ticked and never the other plans. The oth
 heading, "Other options", with what each costs a month."""
 
 import frappe
+from frappe import _
 from frappe.utils import flt, fmt_money
 
 from portal.services import quote_choices
+from portal.services.offer_pricing import FREQUENCY_WORDS
 
 PRINT_FORMAT = "Quotation Plan"
 
@@ -23,9 +25,9 @@ def get_row(row, currency: str) -> dict:
 
 def get_option_label(rows: list) -> str:
 	"""Package and frequency of an option, for example "Premium, Biweekly"."""
-	option = quote_choices.get_option(rows[0])
-	package = frappe.db.get_value("Item", option.split(quote_choices.SEPARATOR)[1], "item_name")
-	return f"{package}, {option.split(quote_choices.SEPARATOR)[2]}"
+	_group, code, frequency = quote_choices.get_option(rows[0]).split(quote_choices.SEPARATOR)
+	package = frappe.db.get_value("Item", code, "item_name")
+	return f"{package}, {_(FREQUENCY_WORDS[frequency])}"
 
 
 def get_other_options(quotation) -> list[dict]:

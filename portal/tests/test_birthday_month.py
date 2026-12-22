@@ -4,7 +4,7 @@ import frappe
 from frappe.utils import add_days, add_months, flt, get_first_day, getdate, nowdate
 
 from portal.api import portal as portal_api
-from portal.services import birthday_month, first_invoice_discount, offer_catalogue, sign_up_lock
+from portal.services import birthday_month, first_invoice_discount, sign_up_lock
 from portal.tests.test_offer_sign_up import EMAIL, SignUpCase
 
 
@@ -47,12 +47,19 @@ class TestBirthdayMonth(SignUpCase):
 		return {item.item_code: item for item in frappe.get_doc("Sales Invoice", invoice.name).items}
 
 	def assert_half_off(self, lines):
-		self.assertEqual(flt(lines["SVC-LAWN-SM"].discount_percentage), 50)
-		greencare = next(code for code in lines if code in offer_catalogue.GREENCARE)
-		self.assertEqual(flt(lines[greencare].discount_percentage), 0)
+		"""Half off the visit part of the one line: the GreenCare inside it is not discounted."""
+		[line] = lines.values()
+		self.assertAlmostEqual(line.discount_amount, self.get_visit_amount(line) / 2, delta=0.01)
+
+	def get_visit_amount(self, line) -> float:
+		customer = frappe.db.get_value("Sales Invoice", line.parent, "customer")
+		return frappe.db.get_value(
+			"Item Price", {"customer": customer, "item_code": line.item_code}, "custom_visit_amount"
+		)
 
 	def assert_full_price(self, lines):
-		self.assertEqual(flt(lines["SVC-LAWN-SM"].discount_percentage), 0)
+		[line] = lines.values()
+		self.assertEqual(flt(line.discount_percentage), 0)
 
 	def test_seven_months_of_premium_with_no_late_invoice_halves_the_visit_lines_of_that_invoice_only(self):
 		subscription = self.make_plan()
@@ -88,16 +95,17 @@ class TestBirthdayMonth(SignUpCase):
 		frappe.db.set_value("Subscription", subscription, "additional_discount_percentage", 10)
 		lines = self.make_invoice(subscription)
 		self.assert_half_off(lines)
-		invoice = frappe.get_doc("Sales Invoice", lines["SVC-LAWN-SM"].parent)
+		invoice = frappe.get_doc("Sales Invoice", next(iter(lines.values())).parent)
 		self.assertEqual(flt(invoice.additional_discount_percentage), 10)
 
 	def test_a_first_invoice_discount_and_the_birthday_combine(self):
 		subscription = self.make_plan()
-		row = frappe.get_doc("Subscription", subscription).plans[1]
+		row = frappe.get_doc("Subscription", subscription).plans[0]
 		frappe.db.set_value("Subscription Plan Detail", row.name, first_invoice_discount.FIELD, 50)
 		item = frappe.db.get_value("Subscription Plan", row.plan, "item")
-		lines = self.make_invoice(subscription)
-		self.assertEqual(flt(lines[item].discount_percentage), 75)
+		line = self.make_invoice(subscription)[item]
+		# Half off, then half off again, of the visit part
+		self.assertAlmostEqual(line.discount_amount, self.get_visit_amount(line) * 0.75, delta=0.01)
 
 	def test_home_shows_the_card_only_in_the_month_before(self):
 		subscription = self.make_plan()

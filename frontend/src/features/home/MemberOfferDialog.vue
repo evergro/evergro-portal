@@ -112,9 +112,9 @@ const choice = "flex min-h-12 w-full items-center rounded-2xl border px-4 py-2 t
           <p v-if="preview.data.isByHand">This plan is changed by our team. Say yes and we will phone you to set it up.</p>
           <template v-else-if="preview.data.hasChange">
             <p v-if="preview.data.added.length">We add {{ preview.data.added.join(", ") }} to your plan.</p>
-            <template v-if="preview.data.added.length || preview.data.perMonthAfter !== preview.data.perMonthBefore">
+            <template v-if="preview.data.perMonthAfter != null && (preview.data.added.length || preview.data.perMonthAfter !== preview.data.perMonthBefore)">
               <p class="mt-2 text-2xl font-black text-white" data-testid="member-offer-price">{{ formatRand(preview.data.perMonthAfter) }} a month</p>
-              <p>Now {{ formatRand(preview.data.perMonthBefore) }} a month. The deal comes off your next invoice.</p>
+              <p>Now {{ formatRand(preview.data.perMonthBefore ?? 0) }} a month. The deal comes off your next invoice.</p>
             </template>
             <p v-for="row in preview.data.onceOff" :key="row.name" class="mt-2 flex items-baseline justify-between gap-3 font-bold text-white" data-testid="member-offer-once-off">
               <span>{{ row.name }}</span><span>{{ row.amount ? formatRand(row.amount) : "Free" }}</span>
@@ -143,7 +143,8 @@ const choice = "flex min-h-12 w-full items-center rounded-2xl border px-4 py-2 t
         <p class="mt-3 text-sm leading-6 text-white/80">
           <template v-if="respond.data?.isByHand">Our team will phone you to set it up.</template>
           <template v-else-if="respond.data?.onceOff.length && respond.data.added.length === 0">We'll do it on {{ formatStartDate(day) }}. Nothing to pay.</template>
-          <template v-else-if="respond.data?.hasChange">From your next invoice your plan is {{ formatRand(respond.data.perMonthAfter) }} a month, and the deal comes off that invoice.</template>
+          <template v-else-if="respond.data?.hasChange && respond.data.perMonthAfter != null">From your next invoice your plan is {{ formatRand(respond.data.perMonthAfter) }} a month, and the deal comes off that invoice.</template>
+          <template v-else-if="respond.data?.hasChange">The deal comes off your next invoice.</template>
           <template v-else>Your plan already has this.</template>
         </p>
         <button type="button" :class="[primary, 'mt-6']" data-testid="member-offer-see-plan" @click="seePlan">See my plan</button>

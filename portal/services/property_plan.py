@@ -4,7 +4,14 @@ import frappe
 from frappe import _
 from frappe.utils import getdate
 
-from portal.services import offer_pricing, offer_subscription, once_off_order, properties, property_quotation
+from portal.services import (
+	custom_price,
+	offer_pricing,
+	offer_subscription,
+	once_off_order,
+	properties,
+	property_quotation,
+)
 from portal.services.area_pricing import FREQUENCIES
 
 AUTHORIZATION = "Paystack Customer Authorization"
@@ -65,6 +72,8 @@ def start_plan(
 		frappe.throw(_("Choose weekly or every two weeks."))
 	if not has_card(customer):
 		frappe.throw(_("Add a card first, so the monthly invoice is paid on time."), NoSavedCard)
+	if custom_price.is_custom(customer, address_name):
+		frappe.throw(custom_price.get_agreed_message())
 	if offer_pricing.CLEAN_UP in (add_ons or []):
 		frappe.throw(_("Please contact us to book a clean-up."))
 	address = frappe.get_doc("Address", address_name)

@@ -120,6 +120,10 @@ class TestMaintenanceQuoteToLead(LeadQuoteCase):
 		self.assertEqual(
 			frappe.db.get_value("Subscription", result_subscription(quotation.name), "party"), customer
 		)
+		# The price follows the property to the new customer
+		[row] = [row for row in frappe.get_doc("Quotation", quotation.name).items if row.custom_price_parts]
+		price = {"customer": customer, "custom_property": self.address, "item_code": row.item_code}
+		self.assertEqual(frappe.db.get_value("Item Price", price, "price_list_rate"), row.rate)
 
 
 def result_subscription(quotation: str) -> str:

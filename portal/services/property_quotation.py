@@ -1,6 +1,8 @@
 """Prices and quote lines for a verified property (spec 028). The same engine as the offer flow prices it, from the
 areas the server worked out of the Address's own shapes, never from a browser."""
 
+import json
+
 import frappe
 from frappe import _
 from frappe.utils import flt
@@ -8,10 +10,11 @@ from frappe.utils import flt
 from portal.services import (
 	lead_customer,
 	lead_party,
-	offer_catalogue,
 	offer_pricing,
 	offer_quote,
 	offers,
+	package_options,
+	package_parts,
 	pricing,
 	quote_choices,
 )
@@ -82,12 +85,7 @@ def get_drawing_lines(address, package_id: str, frequency: str, add_ons: list[st
 		frappe.throw(
 			_("{0} has no price for this property. Quote it by hand.").format(package_id), PropertyNotPriced
 		)
-	visits = package["visitsPerMonth"]
-	lines = [get_package_line(package)]
-	lines += [get_slice_line(line, visits) for line in package["lines"]]
-	if package["monthlyExtraItem"]:
-		lines.append(make_line(package["monthlyExtraItem"], 1, package["monthlyExtra"]))
-	lines += get_call_out_lines(package)
+	lines = [get_package_line(package, areas=get_areas(address))]
 	lines += [get_add_on_line(add_on, prices["addOns"]) for add_on in add_ons or []]
 	return lines
 
@@ -135,41 +133,22 @@ def make_line(item_code: str, qty: float, rate: float, description: str | None =
 	}
 
 
-def get_package_line(package: dict) -> dict:
-	description = _("{0}, {1} visits a month").format(package["name"], package["visitsPerMonth"])
-	# Its quantity is the visits a month, so the quote says the frequency and the subscription reads it back
-	return make_line(package["id"], package["visitsPerMonth"], 0, description)
-
-
-def get_slice_line(line: dict, visits: int) -> dict:
-	description = _("{0}: {1} m² a visit, {2} visits a month").format(line["label"], line["quantity"], visits)
-	return make_line(line["item"], line["quantity"] * visits, line["rate"], description)
-
-
-def get_call_out_lines(package: dict) -> list[dict]:
-	"""The difference up to the minimum call-out, in whole cents at R0.01, so the quantity is a whole number."""
-	top_up = round((flt(package["perVisit"]) - sum(flt(line["amount"]) for line in package["lines"])) * 100)
-	if top_up <= 0:
-		return []
-	unit = pricing.get_selling_rate(offer_catalogue.CALL_OUT_ITEM)
-	if flt(unit, 2) != offer_catalogue.CALL_OUT_UNIT_PRICE:
+def get_package_line(package: dict, areas: dict) -> dict:
+	"""One line for the whole package: the Item sold for this frequency, at the price of a month (spec 070)."""
+	item = package_options.get_sold_item(package["id"], package["frequency"])
+	if not item:
 		frappe.throw(
-			_("Item {0} needs a Standard Selling price of R0.01 a unit.").format(
-				offer_catalogue.CALL_OUT_ITEM
-			),
-			PropertyNotPriced,
+			_("No item is set up to sell {0}. Please contact us.").format(package["name"]), PropertyNotPriced
 		)
-	# One line brings the slices to the package's visit price: the call-out minimum, the fortnightly uplift, and what
-	# Standard adds (spec 060 Decision 11)
-	reason = (
-		_("Flower bed maintenance and hard surface weed control")
-		if package["id"] == offer_pricing.STANDARD
-		else _("Top-up to the price of the visit")
-	)
-	description = _("{0}: R{1} a visit, {2} visits a month").format(
-		reason, f"{top_up / 100:,.2f}", package["visitsPerMonth"]
-	)
-	return [make_line(offer_catalogue.CALL_OUT_ITEM, top_up * package["visitsPerMonth"], unit, description)]
+	description = _("{0}, {1} visits a month").format(package["name"], package["visitsPerMonth"])
+	parts = package_parts.get_parts(package)
+	return {
+		**make_line(item, 1, parts["rate"], description),
+		# Set with the rate, or ERPNext reads a list price from some customer's Item Price and shows a discount
+		"price_list_rate": parts["rate"],
+		"custom_price_parts": json.dumps(parts),
+		"custom_price_basis": package_parts.get_basis(package, areas),
+	}
 
 
 def get_add_on_line(add_on_id: str, add_ons: list[dict]) -> dict:

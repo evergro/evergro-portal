@@ -4,7 +4,7 @@ import frappe
 from frappe.utils import flt
 
 from portal.api import portal as portal_api
-from portal.services import notifications, offer_catalogue, sign_up_lock
+from portal.services import notifications, offer_subscription, sign_up_lock
 from portal.tests.test_offer_sign_up import EMAIL, SignUpCase
 from portal.tests.test_offers import make_campaign
 from portal.tests.utils import make_customer_with_login
@@ -138,34 +138,39 @@ class TestPackageUpgrade(MemberPlanCase):
 
 	def test_standard_to_premium_adds_greencare_and_the_percent_applies_once(self):
 		campaign = self.upgrade_offer()
+		frappe.set_user(EMAIL)
+		preview = portal_api.get_member_offer_preview(campaign, self.address)
 		self.accept(campaign)
 		frappe.set_user("Administrator")
 		items = self.items()
-		self.assertIn("PKG-PREMIUM", items)
-		self.assertNotIn("PKG-STANDARD", items)
-		greencare = next(code for code in items if code in offer_catalogue.GREENCARE)
-		first = self.make_invoice()
-		self.assertEqual(flt(first[greencare].discount_percentage), 50)
-		# The slices did not change, so they carry no deal
-		self.assertEqual(flt(first["SVC-LAWN-SM"].discount_percentage), 0)
-		second = self.make_invoice()
-		self.assertEqual(flt(second[greencare].discount_percentage), 0)
+		self.assertIn("PKG-YARD-PREMIUM-WEEKLY", items)
+		self.assertNotIn("PKG-YARD-STANDARD-WEEKLY", items)
+		added = preview["perMonthAfter"] - preview["perMonthBefore"]
+		# Half off what the upgrade adds, once
+		line = self.make_invoice()["PKG-YARD-PREMIUM-WEEKLY"]
+		self.assertAlmostEqual(line.discount_amount, added / 2, delta=0.01)
+		self.assertEqual(flt(self.make_invoice()["PKG-YARD-PREMIUM-WEEKLY"].discount_percentage), 0)
+
+	def test_a_price_agreed_by_hand_is_not_upgraded(self):
+		campaign = self.upgrade_offer()
+		frappe.db.set_value("Item Price", {"customer": self.customer}, "custom_price_source", "Custom")
+		frappe.set_user(EMAIL)
+		with self.assertRaisesRegex(frappe.ValidationError, "agreed with us"):
+			portal_api.get_member_offer_preview(campaign, self.address)
 
 	def test_an_old_plan_gets_no_upgrade_but_a_todo(self):
 		campaign = self.upgrade_offer()
 		frappe.set_user("Administrator")
 		doc = frappe.get_doc("Subscription", self.subscription)
-		doc.plans = [
-			row
-			for row in doc.plans
-			if frappe.db.get_value("Subscription Plan", row.plan, "item") != "PKG-STANDARD"
-		]
+		# A plan from before packages has no package row, only its services
+		doc.plans = []
+		doc.append("plans", {"plan": offer_subscription.get_plan("SVC-LAWN-SM", 4, "Month"), "qty": 400})
 		doc.save(ignore_permissions=True)
 		frappe.set_user(EMAIL)
 		self.assertTrue(portal_api.get_member_offer_preview(campaign, self.address)["isByHand"])
 		self.accept(campaign)
 		frappe.set_user("Administrator")
-		self.assertNotIn("PKG-PREMIUM", self.items())
+		self.assertNotIn("PKG-YARD-PREMIUM-WEEKLY", self.items())
 		self.assertTrue(
 			frappe.db.exists(
 				"ToDo", {"reference_name": self.subscription, "description": ["like", "%by hand%"]}

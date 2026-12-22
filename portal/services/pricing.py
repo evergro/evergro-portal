@@ -7,6 +7,8 @@ add-on sold per Month), so a reader that took the first row would show the wrong
 import frappe
 from frappe.utils import flt, getdate, nowdate
 
+from portal.services import package_options
+
 PRICE_LIST = "Standard Selling"
 # The unit of an add-on that is paid every month. Any other unit is a once-off price (spec 028, the clean-up)
 MONTH = "Month"
@@ -30,7 +32,13 @@ def get_selling_price(item_code: str, on_date=None, price_list: str = PRICE_LIST
 	unit = uom or stock_uom
 	prices = frappe.get_all(
 		"Item Price",
-		filters={"item_code": item_code, "price_list": price_list, "selling": 1},
+		# A price that names a customer is that customer's alone (spec 070)
+		filters={
+			"item_code": item_code,
+			"price_list": price_list,
+			"selling": 1,
+			"customer": ["is", "not set"],
+		},
 		fields=["price_list_rate", "uom", "valid_from", "valid_upto"],
 		order_by="valid_from desc, creation desc",
 	)
@@ -51,7 +59,9 @@ def is_monthly(item_code: str) -> bool:
 	return frappe.db.get_value("Item", item_code, "stock_uom") == MONTH
 
 
-def get_plan_rate(plan: str, on_date=None) -> float | None:
+def get_plan_rate(
+	plan: str, on_date=None, customer: str | None = None, address: str | None = None
+) -> float | None:
 	"""The rate of a Based On Price List plan's item, read like every other price. None for a Fixed or Monthly Rate plan,
 	and for an item with no price in its stock unit: an existing plan then bills as ERPNext reads it (spec 028 D1)."""
 	determination, item, price_list = frappe.db.get_value(
@@ -60,7 +70,12 @@ def get_plan_rate(plan: str, on_date=None) -> float | None:
 	if determination != "Based On Price List":
 		return None
 	price_list = price_list or PRICE_LIST
-	if not frappe.db.exists("Item Price", {"item_code": item, "price_list": price_list}):
+	if package_options.is_sold_item(item):
+		from portal.services import package_price
+
+		return flt(package_price.get(item, customer, address, on_date, price_list).price_list_rate)
+	general = {"item_code": item, "price_list": price_list, "customer": ["is", "not set"]}
+	if not frappe.db.exists("Item Price", general):
 		# No price at all (a package line): 0, as ERPNext reads it, without its read check on the plan
 		return 0.0
 	rate = get_selling_rate(item, on_date, price_list)
@@ -70,10 +85,12 @@ def get_plan_rate(plan: str, on_date=None) -> float | None:
 	return rate
 
 
-def get_billed_rate(plan: str, qty: float = 1, customer: str | None = None, on_date=None) -> float:
+def get_billed_rate(
+	plan: str, qty: float = 1, customer: str | None = None, on_date=None, address: str | None = None
+) -> float:
 	"""The rate the subscription invoice bills for one unit of a plan row: the portal's reader for a price list plan
 	(as `overrides/subscription.py` bills it), else the plan's own cost, else ERPNext's first Item Price."""
-	rate = get_plan_rate(plan, on_date)
+	rate = get_plan_rate(plan, on_date, customer, address)
 	if rate is not None:
 		return rate
 	determination, cost, item, price_list = frappe.db.get_value(

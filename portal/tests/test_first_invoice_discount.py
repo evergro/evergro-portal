@@ -1,12 +1,15 @@
 """The offer's reward and deals on the first invoice of a sign-up's subscription only (spec 029 Phase 3)."""
 
+import json
+
 import frappe
 from frappe.utils import flt
 
-from portal.services import first_invoice_discount, offer_catalogue
+from portal.services import first_invoice_discount
 from portal.tests.test_offer_sign_up import SignUpCase
 
 AGENT = "Administrator"
+PACKAGE_ITEM = "PKG-YARD-ESSENTIAL-BIWEEKLY"
 
 
 class DiscountCase(SignUpCase):
@@ -33,53 +36,60 @@ class DiscountCase(SignUpCase):
 
 
 class TestFirstInvoiceDiscount(DiscountCase):
-	def test_a_free_first_cut_weekly_takes_a_quarter_off_the_visit_lines_of_the_first_invoice_only(self):
+	def get_line(self, subscription: str):
+		"""The invoice's package line, with what a visit and the GreenCare in it cost."""
+		invoice = self.make_invoice(subscription)
+		[line] = [item for item in invoice.items if item.item_code.startswith("PKG-YARD-")]
+		price = frappe.db.get_value(
+			"Item Price", {"customer": invoice.customer, "item_code": line.item_code}, "custom_visit_amount"
+		)
+		return invoice, line, price
+
+	def test_a_free_first_cut_weekly_takes_a_quarter_off_the_visit_part_of_the_first_invoice_only(self):
 		self.set_reward("Free first cut")
 		subscription = self.sign_up(selection=self.selection(answers={}))["subscription"]
-		first = self.lines(self.make_invoice(subscription))
-		self.assertEqual(flt(first["SVC-LAWN-SM"].discount_percentage), 25)
-		self.assertAlmostEqual(first["SVC-LAWN-SM"].rate, first["SVC-LAWN-SM"].price_list_rate * 0.75)
-		self.assertEqual(flt(first["SRV-POOP-SCOOP-ADDON"].discount_percentage), 0)
-		greencare = next(code for code in first if code in offer_catalogue.GREENCARE)
-		self.assertEqual(flt(first[greencare].discount_percentage), 0)
-		second = self.lines(self.make_invoice(subscription))
-		self.assertEqual(flt(second["SVC-LAWN-SM"].discount_percentage), 0)
+		invoice, line, visit = self.get_line(subscription)
+		self.assertAlmostEqual(line.discount_amount, visit / 4, delta=0.01)
+		add_on = next(item for item in invoice.items if item.item_code == "SRV-POOP-SCOOP-ADDON")
+		self.assertEqual(flt(add_on.discount_percentage), 0)
+		self.assertEqual(flt(self.get_line(subscription)[1].discount_percentage), 0)
 
-	def test_a_free_add_on_deal_is_free_once(self):
+	def test_a_free_add_on_deal_on_the_greencare_inside_the_line_is_free_once(self):
 		self.set_reward("")
 		subscription = self.sign_up()["subscription"]
-		first = self.make_invoice(subscription)
-		greencare = next(item for item in first.items if item.item_code in offer_catalogue.GREENCARE)
-		self.assertEqual((flt(greencare.discount_percentage), greencare.amount), (100, 0))
-		second = self.make_invoice(subscription)
-		greencare = next(item for item in second.items if item.item_code in offer_catalogue.GREENCARE)
-		self.assertGreater(greencare.amount, 0)
+		_invoice, line, visit = self.get_line(subscription)
+		self.assertAlmostEqual(line.amount, visit, delta=0.01)
+		second = self.get_line(subscription)[1]
+		self.assertGreater(second.amount, visit)
 
 	def test_the_referral_discount_on_the_subscription_still_applies_with_the_line_discount(self):
 		self.set_reward("Discount %", 10)
 		subscription = self.sign_up(selection=self.selection(answers={}))["subscription"]
 		frappe.set_user("Administrator")
 		frappe.db.set_value("Subscription", subscription, "additional_discount_percentage", 5)
-		invoice = self.make_invoice(subscription)
+		invoice, line, visit = self.get_line(subscription)
 		self.assertEqual(flt(invoice.additional_discount_percentage), 5)
-		self.assertEqual(flt(self.lines(invoice)["SVC-LAWN-SM"].discount_percentage), 10)
+		self.assertAlmostEqual(line.discount_amount, visit / 10, delta=0.01)
 		self.assertAlmostEqual(invoice.net_total, invoice.total * 0.95, delta=0.05)
 
-	def test_a_fixed_price_brings_the_visit_lines_to_that_price(self):
+	def test_a_fixed_price_brings_the_visit_part_to_that_price(self):
 		self.set_reward("Fixed price", 500)
 		subscription = self.sign_up(selection=self.selection(answers={}, add_ons=[]))["subscription"]
-		invoice = self.make_invoice(subscription)
-		visit = sum(item.amount for item in invoice.items if item.item_code not in offer_catalogue.GREENCARE)
-		# A line's rate has two decimals, so a per m² line lands within a few rand of the price (decisions #76)
-		self.assertAlmostEqual(visit, 500, delta=10)
+		_invoice, line, visit = self.get_line(subscription)
+		# The GreenCare inside the line is charged beside the fixed price
+		self.assertAlmostEqual(line.amount - (line.price_list_rate - visit), 500, delta=0.05)
 
 
 class TestOfferPercents(DiscountCase):
 	def get(self, deals, reward=None):
-		package = {"id": "PKG-ESSENTIAL", "visitsPerMonth": 2, "lines": [{"item": "SVC-LAWN-SM"}]}
+		package = {"id": "PKG-ESSENTIAL", "visitsPerMonth": 2}
 		lines = [
-			{"item_code": "PKG-ESSENTIAL", "qty": 2, "rate": 0},
-			{"item_code": "SVC-LAWN-SM", "qty": 400, "rate": 0.8},
+			{
+				"item_code": PACKAGE_ITEM,
+				"qty": 1,
+				"rate": 1000,
+				"custom_price_parts": json.dumps({"rate": 1000, "visit_amount": 1000, "extra_item": None}),
+			},
 			{"item_code": "SRV-POOP-SCOOP-ADDON", "qty": 1, "rate": 250},
 		]
 		self.set_reward(reward or "")
@@ -87,7 +97,7 @@ class TestOfferPercents(DiscountCase):
 
 	def test_a_fortnightly_free_cut_is_half_and_two_discounts_never_pass_a_hundred(self):
 		offer = self.get([{"type": "Percent off first month", "value": 50}], "Free first cut")
-		self.assertEqual(offer["percents"]["SVC-LAWN-SM"], 75)
+		self.assertEqual(offer["percents"][PACKAGE_ITEM], 75)
 		self.assertEqual(offer["percents"]["SRV-POOP-SCOOP-ADDON"], 50)
 
 	def test_a_deal_for_another_package_does_nothing(self):
@@ -96,7 +106,7 @@ class TestOfferPercents(DiscountCase):
 
 	def test_a_free_cut_from_the_reward_and_a_deal_is_one_free_cut(self):
 		offer = self.get([{"type": "Free first cut"}], "Free first cut")
-		self.assertEqual(offer["percents"]["SVC-LAWN-SM"], 50)
+		self.assertEqual(offer["percents"][PACKAGE_ITEM], 50)
 
 	def test_a_coupon_deal_makes_one_todo(self):
 		offer = self.get([{"type": "Coupon Code", "couponCode": "SPRING10", "label": "10% off"}])

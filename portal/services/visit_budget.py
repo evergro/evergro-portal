@@ -3,7 +3,7 @@ from erpnext.utilities.product import get_price
 from frappe import _
 from frappe.utils import flt, to_timedelta
 
-from portal.services import pricing
+from portal.services import package_options, package_price, pricing
 from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP
 
 ITEM_RATE_FIELD = "custom_target_hourly_rate"
@@ -70,13 +70,23 @@ class VisitBudget:
 			visit.visit_revenue = visit.target_rate = visit.budgeted_hours = None
 			return
 		plan_rows = self.get_plan_rows()
+		if not self.is_priced(plan_rows):
+			# The visit is still made. With no rate saved, the next save works the budget out once the price exists
+			visit.visit_revenue = visit.target_rate = visit.budgeted_hours = None
+			package_price.log_missing(visit.subscription, "The visit budget was")
+			return
 		visit.visit_revenue = sum(self.get_revenue_per_visit(row) for row in plan_rows)
 		visit.target_rate = self.get_target_rate()
 		visit.budgeted_hours = flt(visit.visit_revenue / visit.target_rate, 2)
 
+	def is_priced(self, plan_rows: list) -> bool:
+		return package_price.is_subscription_priced(
+			self.subscription, self.visit.scheduled_date, [{"plan": plan.name} for _row, plan in plan_rows]
+		)
+
 	def get_plan_rows(self) -> list:
 		visit = self.visit
-		subscription = frappe.get_doc("Subscription", visit.subscription)
+		subscription = self.subscription = frappe.get_doc("Subscription", visit.subscription)
 		if subscription.party_type != "Customer" or subscription.party != visit.customer:
 			frappe.throw(
 				_("Subscription {0} is not for customer {1}.").format(visit.subscription, visit.customer)
@@ -109,6 +119,15 @@ class VisitBudget:
 			frappe.throw(
 				_("Set Visits per month ({0}) on Subscription Plan {1}.").format(VISITS_FIELD, plan.name)
 			)
+		if package_options.is_sold_item(plan.item):
+			# GreenCare is inside the one price and is not this visit's work (spec 070 Decision 10)
+			price = package_price.get(
+				plan.item,
+				self.subscription.party,
+				self.subscription.get("custom_service_address"),
+				self.visit.scheduled_date,
+			)
+			return flt(price.custom_visit_amount) * flt(row.qty) / visits_per_month
 		# A Monthly Rate plan's cost is already the price for one month
 		if plan.price_determination == "Monthly Rate":
 			rate = flt(plan.cost)
@@ -128,7 +147,10 @@ class VisitBudget:
 		return flt(price.price_list_rate) if price else 0
 
 	def get_target_rate(self) -> float:
-		rate = flt(frappe.db.get_value("Item", self.visit.service, ITEM_RATE_FIELD))
+		# A sold Item without a rate of its own takes its package's
+		items = (self.visit.service, package_options.get_definition(self.visit.service))
+		rates = (flt(frappe.db.get_value("Item", item, ITEM_RATE_FIELD)) for item in items)
+		rate = next((rate for rate in rates if rate), 0)
 		if not rate:
 			company = frappe.defaults.get_global_default("company")
 			rate = flt(frappe.db.get_value("Company", company, COMPANY_RATE_FIELD)) if company else 0

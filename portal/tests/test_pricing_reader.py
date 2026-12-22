@@ -8,6 +8,7 @@ from frappe.utils import add_days, nowdate
 
 from portal.services import area_rates, offer_catalogue, offer_pricing, pricing
 from portal.tests.test_offer_pricing import get_package, use_notes_rates
+from portal.tests.utils import make_customer_with_login
 
 ITEM = "_Test Pricing Reader Item"
 
@@ -50,6 +51,29 @@ def add_price(code: str, rate: float, uom: str, **dates) -> None:
 	).insert(ignore_permissions=True)
 
 
+def make_price_customer() -> str:
+	return make_customer_with_login("price-reader@example.com")
+
+
+def make_plan(item: str) -> str:
+	name = f"{item} plan"
+	if not frappe.db.exists("Subscription Plan", name):
+		frappe.get_doc(
+			{
+				"doctype": "Subscription Plan",
+				"plan_name": name,
+				"item": item,
+				"price_determination": "Based On Price List",
+				"price_list": pricing.PRICE_LIST,
+				"currency": "ZAR",
+				"billing_interval": "Month",
+				"billing_interval_count": 1,
+				"custom_visits_per_month": 1,
+			}
+		).insert(ignore_permissions=True)
+	return name
+
+
 class TestSellingRate(FrappeTestCase):
 	def test_the_price_in_the_stock_unit_wins_over_another_unit(self):
 		item = make_item(pricing.MONTH)
@@ -69,6 +93,24 @@ class TestSellingRate(FrappeTestCase):
 		self.assertEqual(pricing.get_selling_rate(item), 100)
 		self.assertEqual(pricing.get_selling_rate(item, add_days(nowdate(), 10)), 120)
 		self.assertIsNone(pricing.get_selling_rate(item, add_days(nowdate(), -31)))
+
+
+class TestCustomerPrices(FrappeTestCase):
+	"""Spec 070: a price that names a customer is that customer's alone, never everyone's."""
+
+	def test_a_newer_customer_price_is_not_read_as_the_price(self):
+		item = make_item()
+		add_price(item, 100, "Nos", valid_from=add_days(nowdate(), -30))
+		add_price(item, 9.99, "Nos", valid_from=add_days(nowdate(), -1), customer=make_price_customer())
+		self.assertEqual(pricing.get_selling_rate(item), 100)
+
+	def test_an_item_with_only_a_customer_price_has_no_price(self):
+		item = make_item()
+		add_price(item, 9.99, "Nos", customer=make_price_customer())
+		self.assertIsNone(pricing.get_selling_rate(item))
+		plan = make_plan(item)
+		# As an item with no price at all: 0, not None, which would leave the invoice with ERPNext's first Item Price
+		self.assertEqual(pricing.get_plan_rate(plan), 0)
 
 
 class TestWholeSquareMetres(FrappeTestCase):

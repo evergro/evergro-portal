@@ -126,12 +126,10 @@ class TestLinesAddUp(FrappeTestCase):
 				expected = get_package(AREAS, package, frequency)["perMonth"]
 				self.assertAlmostEqual(total, expected, delta=0.05, msg=f"{package} {frequency}")
 
-	def test_standard_bills_no_bed_slice_but_a_top_up(self):
-		lines = property_quotation.get_drawing_lines(self.address, "PKG-STANDARD", "Weekly", [])
-		items = [line["item_code"] for line in lines]
-		self.assertNotIn("SVC-BEDS", items)
-		self.assertIn(offer_catalogue.CALL_OUT_ITEM, items)
-		self.assertEqual(lines[0]["description"], "Standard Yard Maintenance - Weekly, 4 visits a month")
+	def test_the_package_is_one_line_that_says_how_often(self):
+		[line] = property_quotation.get_drawing_lines(self.address, "PKG-STANDARD", "Weekly", [])
+		self.assertEqual(line["item_code"], "PKG-YARD-STANDARD-WEEKLY")
+		self.assertEqual(line["description"], "Standard Yard Maintenance - Weekly, 4 visits a month")
 
 
 class TestQuoteLines(FrappeTestCase):

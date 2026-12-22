@@ -8,20 +8,34 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-from portal.services import offer_catalogue, offer_subscription
+from portal.services import offer_catalogue, offer_subscription, package_options, package_parts, package_price
 
 FIELD = "custom_first_invoice_discount_percent"
 SETTINGS = "Evergro Portal Settings"
 
 
-def get_row_percents(subscription: str) -> dict[str, float]:
-	"""Item code to percent for the plan rows that still carry a first-invoice discount."""
+def get_row_percents(subscription: str, on_date=None) -> dict[str, float]:
+	"""Item code to percent for the plan rows that still carry a first-invoice discount. A package line's percent is
+	taken on its visit part only, as of `on_date`."""
 	rows = frappe.get_all(
 		"Subscription Plan Detail",
 		filters={"parent": subscription, "parenttype": "Subscription", FIELD: [">", 0]},
 		fields=["plan", FIELD],
 	)
-	return {frappe.db.get_value("Subscription Plan", row.plan, "item"): flt(row[FIELD]) for row in rows}
+	percents = {frappe.db.get_value("Subscription Plan", row.plan, "item"): flt(row[FIELD]) for row in rows}
+	if not percents:
+		return percents
+	doc = frappe.get_doc("Subscription", subscription)
+	return {item: percent * get_line_share(doc, item, on_date) for item, percent in percents.items()}
+
+
+def get_line_share(subscription, item: str, on_date=None) -> float:
+	"""How much of the item's line a visit discount applies to: all of it, except a package line, which holds GreenCare
+	too (spec 070 Decision 10)."""
+	if not package_options.is_sold_item(item):
+		return 1.0
+	price = package_price.get(item, subscription.party, subscription.get("custom_service_address"), on_date)
+	return package_price.get_visit_share(price)
 
 
 def apply_discounts(invoice, method=None) -> None:
@@ -31,7 +45,7 @@ def apply_discounts(invoice, method=None) -> None:
 		return
 	if offer_subscription.get_months_per_invoice(invoice.subscription) > 1:
 		return
-	percents = get_row_percents(invoice.subscription)
+	percents = get_row_percents(invoice.subscription, invoice.from_date)
 	for item in invoice.items:
 		if percents.get(item.item_code):
 			set_line_discount(item, percents[item.item_code])
@@ -48,7 +62,7 @@ def apply_year_discount(invoice, method=None) -> None:
 	if months == 1:
 		return
 	rows = [(item.item_code, flt(item.rate), flt(item.qty) / months) for item in invoice.items]
-	discount = get_year_discount(rows, get_row_percents(invoice.subscription), months)
+	discount = get_year_discount(rows, get_row_percents(invoice.subscription, invoice.from_date), months)
 	invoice.additional_discount_percentage = 0
 	invoice.apply_discount_on = invoice.get("apply_discount_on") or "Grand Total"
 	invoice.discount_amount = flt(flt(invoice.get("discount_amount")) + discount, 2)
@@ -98,15 +112,16 @@ def set_line_discount(item, percent: float) -> None:
 	item.rate = price - item.discount_amount
 
 
-def add_line_discount(item, percent: float) -> None:
+def add_line_discount(item, percent: float, share: float = 1.0) -> None:
 	"""A second discount on a line that may already have one (the birthday month, spec 033), combined as
-	1 - (1 - a)(1 - b) on the list price, like two offer discounts (decisions #76)."""
-	if not flt(item.discount_percentage):
-		set_line_discount(item, percent)
+	1 - (1 - a)(1 - b) on the list price, like two offer discounts (decisions #76). Both percents are of the `share`
+	of the line a visit costs (see get_line_share), so they combine before they are scaled to the line."""
+	if not share:
 		return
-	combined = 100 - (100 - flt(item.discount_percentage)) * (100 - flt(percent)) / 100
-	item.rate = flt(item.price_list_rate)
-	set_line_discount(item, combined)
+	already = flt(item.discount_percentage) / share
+	if already:
+		item.rate = flt(item.price_list_rate)
+	set_line_discount(item, (100 - (100 - already) * (100 - percent) / 100) * share)
 
 
 def clear_discounts(invoice, method=None) -> None:
@@ -126,8 +141,10 @@ def clear_discounts(invoice, method=None) -> None:
 def get_offer_percents(campaign: str | None, deals: list[dict], package: dict, lines: list[dict]) -> dict:
 	"""Item code to percent for the first invoice: the campaign's reward, then each deal, combined so two discounts on a
 	line never pass 100% (decisions #76). Also the deals that need a person, as `todos`."""
-	visit_items = get_visit_items(package, lines)
-	items = [line["item_code"] for line in lines]
+	visit_items = get_visit_items(lines)
+	# GreenCare inside the package line is named as its own item, so a GreenCare deal finds it
+	extra = next((parts["extra_item"] for parts in map(package_parts.read, lines) if parts), None)
+	items = [line["item_code"] for line in lines] + ([extra] if extra else [])
 	percents, todos = {}, []
 	# One free first cut, even when the reward and a deal both give it
 	reward = frappe.db.get_value("Campaign", campaign, "custom_reward_type") if campaign else None
@@ -138,15 +155,36 @@ def get_offer_percents(campaign: str | None, deals: list[dict], package: dict, l
 		for item in targets:
 			percents[item] = 100 - (100 - percents.get(item, 0)) * (100 - share) / 100
 	return {
-		"percents": {item: flt(value, 4) for item, value in percents.items() if value > 0},
+		"percents": {item: flt(value, 4) for item, value in fold_extra(percents, lines).items() if value > 0},
 		"todos": todos,
 	}
 
 
-def get_visit_items(package: dict, lines: list[dict]) -> list[str]:
-	"""The lines a visit costs: the package, the slices and the call-out top-up, not GreenCare or an add-on."""
-	charged = {package["id"], offer_catalogue.CALL_OUT_ITEM, *(line["item"] for line in package["lines"])}
-	return [line["item_code"] for line in lines if line["item_code"] in charged]
+def get_visit_items(lines: list[dict]) -> list[str]:
+	"""The lines a visit costs: the package, not an add-on."""
+	return [line["item_code"] for line in lines if package_parts.read(line)]
+
+
+def fold_extra(percents: dict, lines: list[dict]) -> dict:
+	"""A package row's percent is of its visit part (see get_line_share), so what a deal takes off the GreenCare
+	inside the line is added to it in those units."""
+	for line in lines:
+		parts = package_parts.read(line)
+		extra_percent = percents.pop(parts.get("extra_item"), 0) if parts else 0
+		if extra_percent and parts["visit_amount"]:
+			added = extra_percent * (parts["rate"] - parts["visit_amount"]) / parts["visit_amount"]
+			percents[line["item_code"]] = percents.get(line["item_code"], 0) + added
+	return percents
+
+
+def get_line_percents(percents: dict, lines: list[dict]) -> dict:
+	"""The percent off each whole line, as the invoice takes it: what a screen shows before there is a plan."""
+	shares = {
+		line["item_code"]: parts["visit_amount"] / parts["rate"]
+		for line in lines
+		if (parts := package_parts.read(line)) and parts["rate"]
+	}
+	return {item: percent * shares.get(item, 1) for item, percent in percents.items()}
 
 
 def get_reward_share(campaign: str | None, package: dict, lines: list[dict], visit_items: list[str]) -> tuple:
@@ -161,7 +199,7 @@ def get_reward_share(campaign: str | None, package: dict, lines: list[dict], vis
 	if reward == "Discount %":
 		return min(flt(value), 100), visit_items
 	if reward == "Fixed price":
-		total = sum(line["qty"] * line["rate"] for line in lines if line["item_code"] in visit_items)
+		total = sum(parts["visit_amount"] for parts in map(package_parts.read, lines) if parts)
 		return (max(0, 100 - flt(value) / total * 100) if total else 0), visit_items
 	return 0, []
 

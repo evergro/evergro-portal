@@ -1,12 +1,13 @@
 """Make customer and Make quotation from a verified Address (spec 028 Phase 1)."""
 
+import json
 import random
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from portal.api import staff
-from portal.services import offer_catalogue, property_quotation
+from portal.services import property_quotation
 from portal.tests.lead_notes import remove_leads
 from portal.tests.test_offer_pricing import use_notes_rates
 from portal.tests.utils import make_customer_with_login, make_user
@@ -77,36 +78,25 @@ class TestQuoteLines(FrappeTestCase):
 		doc = frappe.get_doc("Address", address or self.address)
 		return property_quotation.get_lines(doc, package, frequency, add_ons or [])
 
-	def test_premium_weekly_has_the_package_slices_greencare_and_the_add_ons(self):
+	def test_premium_weekly_is_one_line_with_greencare_inside_and_the_add_ons_beside_it(self):
 		lines = self.lines("PKG-PREMIUM", add_ons=["SRV-POOP-SCOOP-ADDON", "SRV-CLEANUP"])
-		quantities = {line["item_code"]: (line["qty"], line["rate"]) for line in lines}
-		self.assertEqual(lines[0]["item_code"], "PKG-PREMIUM")
-		self.assertEqual(lines[0]["rate"], 0)
-		self.assertEqual(quantities["SVC-LAWN-SM"], (800, 0.8))
-		self.assertEqual(quantities["SVC-LAWN-MED"], (1600, 0.55))
-		self.assertEqual(quantities["SVC-LAWN-LG"], (400, 0.4))
-		self.assertEqual(quantities["SVC-PAVE"], (600, 0.1))
-		self.assertEqual(quantities["SVC-BEDS"], (320, 0.55))
-		self.assertEqual(quantities["SVC-GREENCARE-LG"], (1, 540))
-		self.assertEqual(quantities["SRV-POOP-SCOOP-ADDON"], (1, 250))
-		self.assertIn(
-			"once-off", next(line for line in lines if line["item_code"] == "SRV-CLEANUP")["description"]
+		self.assertEqual(
+			[line["item_code"] for line in lines],
+			["PKG-YARD-PREMIUM-WEEKLY", "SRV-POOP-SCOOP-ADDON", "SRV-CLEANUP"],
 		)
-		self.assertNotIn(offer_catalogue.CALL_OUT_ITEM, quantities)
-		package_lines = [line for line in lines if not line["item_code"].startswith("SRV-")]
-		self.assertAlmostEqual(sum(line["qty"] * line["rate"] for line in package_lines), 2456)
+		self.assertEqual((lines[0]["qty"], lines[0]["rate"], lines[1]["rate"]), (1, 2456, 250))
+		parts = json.loads(lines[0]["custom_price_parts"])
+		self.assertEqual((parts["visit_amount"], parts["extra_item"]), (1916, "SVC-GREENCARE-LG"))
+		self.assertIn("once-off", lines[2]["description"])
 
-	def test_a_small_lawn_gets_the_call_out_top_up_in_cents(self):
+	def test_a_small_lawn_pays_the_minimum_call_out_in_the_one_line(self):
 		set_drawing(self.address, 100)
-		lines = self.lines("PKG-ESSENTIAL")
-		quantities = {line["item_code"]: (line["qty"], line["rate"]) for line in lines}
-		self.assertEqual(quantities["SVC-LAWN-SM"], (400, 0.8))
-		self.assertEqual(quantities[offer_catalogue.CALL_OUT_ITEM], (17000 * 4, 0.01))
-		self.assertAlmostEqual(sum(line["qty"] * line["rate"] for line in lines), 1000)
+		[line] = self.lines("PKG-ESSENTIAL")
+		self.assertEqual((line["qty"], line["rate"]), (1, 1000))
 
-	def test_fortnightly_counts_two_visits(self):
-		quantities = {line["item_code"]: line["qty"] for line in self.lines("PKG-ESSENTIAL", "Fortnightly")}
-		self.assertEqual(quantities["SVC-LAWN-SM"], 400)
+	def test_fortnightly_is_its_own_item(self):
+		[line] = self.lines("PKG-ESSENTIAL", "Fortnightly")
+		self.assertEqual(line["item_code"], "PKG-YARD-ESSENTIAL-BIWEEKLY")
 
 	def test_an_unverified_property_is_not_priced(self):
 		set_drawing(self.address, 700, verified=0)
@@ -142,8 +132,7 @@ class TestMakeQuotation(FrappeTestCase):
 			(0, self.customer, "Standard Selling", self.address),
 		)
 		recommended = [row for row in quotation.items if row.custom_is_recommended]
-		self.assertEqual(recommended[0].item_code, "PKG-PREMIUM")
-		self.assertEqual(recommended[1].uom, "Square Meter")
+		self.assertEqual(recommended[0].item_code, "PKG-YARD-PREMIUM-WEEKLY")
 		self.assertAlmostEqual(quotation.net_total, 2456 + 250)
 
 	def test_an_unverified_address_is_refused(self):

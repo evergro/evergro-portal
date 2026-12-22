@@ -53,7 +53,9 @@ update_website_context = ["portal.website.context.update_context"]
 # include js in doctype views
 # Staff see the pin and the lawn outline on the Address form (spec 019, phase 3)
 doctype_js = {
-	"Address": "public/js/address.js",
+	"Address": ["public/js/address.js", "public/js/quick_quote.js"],
+	"Customer": "public/js/quick_quote.js",
+	"Lead": "public/js/quick_quote.js",
 	"Quotation": "public/js/quotation.js",
 	"Subscription": "public/js/subscription.js",
 	"ToDo": "public/js/todo.js",
@@ -308,6 +310,16 @@ fixtures = [
 					"Quotation Item-custom_is_optional",
 					"Quotation Item-custom_choice_group",
 					"Quotation Item-custom_is_recommended",
+					# Spec 070: one customer's dated price for one property
+					"Item Price-custom_property",
+					"Quotation Item-custom_price_basis",
+					"Quotation Item-custom_price_parts",
+					"Item Price-custom_price_source",
+					"Item Price-custom_visit_amount",
+					"Item Price-custom_referral_base",
+					"Item Price-custom_extra_item",
+					"Item Price-custom_reason",
+					"Item Price-custom_review_date",
 					"Subscription Plan Detail-custom_first_invoice_discount_percent",
 					"Address-custom_property_section",
 					"Address-custom_property_column",
@@ -499,13 +511,14 @@ on_login = ["portal.services.login_security.check_new_device"]
 
 # Request Events
 # ----------------
-# before_request = ["portal.utils.before_request"]
+# ERPNext must not write a customer's price from a quote or invoice (spec 070)
+before_request = ["portal.services.price_guard.apply"]
 # Customer, quote and offer pages carry a noindex header (spec 058)
 after_request = ["portal.website.seo.add_robots_header"]
 
 # Job Events
 # ----------
-# before_job = ["portal.utils.before_job"]
+before_job = ["portal.services.price_guard.apply"]
 # after_job = ["portal.utils.after_job"]
 
 # User Data Protection
@@ -590,6 +603,8 @@ permission_query_conditions = {"Service Visit": "portal.permissions.get_service_
 # Fixes cancelling a subscription in Desk on ERPNext v15 (spec 006, Decision 20) and checks its Service Address (spec 008)
 override_doctype_class = {
 	"Subscription": "portal.overrides.subscription.EvergroSubscription",
+	# One price a day for each customer and property (spec 070)
+	"Item Price": "portal.overrides.item_price.EvergroItemPrice",
 	# Keeps an answered quote Replied (spec 068)
 	"Quotation": "portal.overrides.quotation.EvergroQuotation",
 }
@@ -653,7 +668,10 @@ doc_events["Campaign"] = {
 doc_events["Quotation"] = {
 	# Only the recommended plan counts in the total of a quote with plan options (spec 061)
 	"validate": "portal.services.quote_choices.set_total_of_counted",
-	"before_submit": "portal.services.quote_approval.check_approval",
+	"before_submit": [
+		"portal.services.quote_prices.check_package_lines",
+		"portal.services.quote_approval.check_approval",
+	],
 	"on_trash": "portal.services.quote_link.delete_share_keys",
 	# The quote's own row and push, after its key exists (spec 049)
 	"on_submit": [

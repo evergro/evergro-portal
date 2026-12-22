@@ -578,8 +578,9 @@ export interface MemberOffer {
 // What accepting a member offer does to one property's plan (spec 033)
 export interface MemberOfferPreview {
   propertyId: string;
-  perMonthBefore: number;
-  perMonthAfter: number;
+  // Null when a price is missing, so no amount is shown (spec 070)
+  perMonthBefore: number | null;
+  perMonthAfter: number | null;
   added: string[];
   hasChange: boolean;
   // A deal the office adds by hand (an upgrade on an old plan)
@@ -696,7 +697,7 @@ export interface PlanCard {
   id: string;
   propertyId: string;
   property: string;
-  perMonth: number;
+  perMonth: number | null;
   isEnding: boolean;
   endsOnText: string | null;
   pause: PlanPause | null;

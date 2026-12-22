@@ -130,7 +130,8 @@ def get_payment_choices(slug: str, selection: dict) -> dict:
 	_rows, once_off = offer_subscription.get_plan_rows(lines)
 	offer = get_offer_discounts(slug, chosen, lines, once_off)
 	is_free_cut = is_free_cut_only(slug, chosen, once_off)
-	return sign_up_payment.get_choices(lines, once_off, offer["percents"], is_free_cut)
+	percents = first_invoice_discount.get_line_percents(offer["percents"], lines)
+	return sign_up_payment.get_choices(lines, once_off, percents, is_free_cut)
 
 
 DISCOUNT_REWARDS = ("Free first cut", "Discount %", "Fixed price")

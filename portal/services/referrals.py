@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, get_url, getdate, nowdate
 
-from portal.services import offer_subscription, pricing
+from portal.services import offer_subscription, package_options, package_price, pricing
 
 SETTINGS = "Evergro Portal Settings"
 LIVE_SUBSCRIPTION_STATUSES = ("Active", "Past Due Date", "Unpaid")
@@ -157,7 +157,16 @@ def get_standard_visit_total(subscription) -> float:
 	total = 0.0
 	for line in subscription.plans:
 		item = frappe.db.get_value("Subscription Plan", line.plan, "item")
-		if frappe.db.get_value("Item", item, "item_group") == item_group:
+		if package_options.is_sold_item(item):
+			# One line holds the whole package; the price remembers its standard visit part (spec 070 Decision 10)
+			price = package_price.get(
+				item,
+				subscription.party,
+				subscription.get("custom_service_address"),
+				package_price.get_reading_date(subscription),
+			)
+			total += flt(price.custom_referral_base) * flt(line.qty)
+		elif frappe.db.get_value("Item", item, "item_group") == item_group:
 			rate = pricing.get_billed_rate(line.plan, line.qty, subscription.party, on_date)
 			total += rate * flt(line.qty)
 	# A yearly invoice covers twelve months, so it takes twelve months of the discount (spec 043 Decision 9)
@@ -181,6 +190,9 @@ def sync_discount(referrer: str) -> None:
 		pluck="name",
 	):
 		subscription = frappe.get_doc("Subscription", name)
+		if not package_price.is_subscription_priced(subscription):
+			package_price.log_missing(name, "The referral discount was")
+			continue
 		amount = flt(percent / 100 * get_standard_visit_total(subscription), 2)
 		if flt(subscription.additional_discount_amount) != amount:
 			subscription.db_set("additional_discount_amount", amount)

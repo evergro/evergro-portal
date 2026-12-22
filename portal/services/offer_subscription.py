@@ -7,7 +7,16 @@ from erpnext.selling.doctype.quotation.quotation import _make_customer
 from frappe import _
 from frappe.utils import add_days, cint, getdate
 
-from portal.services import offer_catalogue, pricing, properties, quote_choices, route_zones, visit_schedule
+from portal.services import (
+	offer_catalogue,
+	package_options,
+	package_price,
+	pricing,
+	properties,
+	quote_choices,
+	route_zones,
+	visit_schedule,
+)
 from portal.services.area_pricing import FREQUENCIES, SETTINGS, VISITS_PER_MONTH
 from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP, get_package_plan_name
 from portal.services.visit_budget import VISITS_FIELD
@@ -25,8 +34,15 @@ def get_plan_specs() -> list[tuple[str, int, str]]:
 		visits, label = VISITS_PER_MONTH[frequency], _(frequency).lower()
 		for item in [*SLICE_ITEMS, offer_catalogue.CALL_OUT_ITEM]:
 			specs.append((item, visits, f"{get_item_name(item)}, {label}"))
-		for item in frappe.get_all("Item", filters={"item_group": PACKAGE_GROUP}, pluck="name"):
+		definitions = {
+			"item_group": PACKAGE_GROUP,
+			"name": ["not in", package_options.get_sold_items() or [""]],
+		}
+		for item in frappe.get_all("Item", filters=definitions, pluck="name"):
 			specs.append((item, visits, get_package_plan_name(item, frequency)))
+	for option in package_options.get_options():
+		# The one plan of an Item sold, named as the Item (spec 070 Decision 5)
+		specs.append((option.item, VISITS_PER_MONTH[option.frequency], get_item_name(option.item)))
 	specs += [(item, 1, f"{get_item_name(item)}, {_('monthly')}") for item in offer_catalogue.GREENCARE]
 	offered = {"item_group": ADD_ON_GROUP, "disabled": 0, "name": ["not in", offer_catalogue.RETIRED_ADD_ONS]}
 	for item in frappe.get_all("Item", filters=offered, pluck="name"):
@@ -133,7 +149,7 @@ def get_plan_rows(lines: list[dict], interval: str = MONTH) -> tuple[list[dict],
 	package = next((line for line in lines if is_package(line["item_code"])), None)
 	if not package:
 		frappe.throw(_("The quote has no package line, so it is not a plan."))
-	visits = cint(package["qty"])
+	visits = get_line_visits(package["item_code"], package["qty"])
 	rows, once_off = [], []
 	for line in lines:
 		plan = get_plan(line["item_code"], visits, interval)
@@ -144,6 +160,24 @@ def get_plan_rows(lines: list[dict], interval: str = MONTH) -> tuple[list[dict],
 		else:
 			rows.append({"plan": plan, "qty": get_whole_quantity(line)})
 	return rows, once_off
+
+
+def get_line_visits(item: str, qty) -> int:
+	"""The visits a month a package line stands for: the frequency of the Item sold. An older quote's package row says
+	it with its quantity."""
+	frequency = package_options.get_frequency(item)
+	return VISITS_PER_MONTH[frequency] if frequency else cint(qty)
+
+
+def get_row_line(row) -> dict:
+	"""A quote row as the line a plan is made from, with the price it quoted."""
+	return {
+		"item_code": row.item_code,
+		"qty": row.qty,
+		"rate": row.rate,
+		"custom_price_parts": row.get("custom_price_parts"),
+		"custom_price_basis": row.get("custom_price_basis"),
+	}
 
 
 def get_whole_quantity(line: dict) -> int:
@@ -193,6 +227,8 @@ def make_subscription(
 	if properties.get_plans(address, customer):
 		frappe.throw(_("{0} already has a running plan.").format(address))
 	rows, once_off = get_plan_rows(lines, interval)
+	for line in lines:
+		package_price.set_from_line(line, customer, address, package_price.get_price_start(start_date))
 	subscription = frappe.get_doc(
 		{
 			"doctype": "Subscription",
@@ -242,7 +278,7 @@ def start_subscription(quotation: str, start_date) -> dict:
 		frappe.throw(_("The start date cannot be in the past."))
 	# A quote with plan options starts on its recommended one
 	rows = quote_choices.get_kept_rows(doc, quote_choices.get_recommended(doc))
-	lines = [{"item_code": item.item_code, "qty": item.qty} for item in rows]
+	lines = [get_row_line(item) for item in rows]
 	result = make_subscription(get_quote_customer(doc), doc.shipping_address_name, lines, start_date)
 	frappe.db.set_value("Quotation", quotation, "custom_subscription", result["subscription"])
 	return result
