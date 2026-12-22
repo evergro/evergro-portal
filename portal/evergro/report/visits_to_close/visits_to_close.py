@@ -44,15 +44,15 @@ def get_note(visit) -> str:
 
 def get_columns() -> list[dict]:
 	columns = [
-		("visit", _("Visit"), "Link", "Service Visit", 150),
+		("visit", _("Visit"), "Link", "Service Visit", 145),
 		("scheduled_date", _("Date"), "Date", None, 110),
-		("customer", _("Customer"), "Link", "Customer", 120),
-		("customer_name", _("Name"), "Data", None, 180),
-		("property", _("Property"), "Data", None, 220),
-		("zone", _("Zone"), "Link", "Route Zone", 140),
-		("arrival_time", _("Arrived"), "Time", None, 90),
+		("customer", _("Customer"), "Link", "Customer", 100),
+		("customer_name", _("Name"), "Data", None, 160),
+		("property", _("Property"), "Data", None, 165),
+		("zone", _("Zone"), "Link", "Route Zone", 130),
+		("arrival_time", _("Arrived"), "Time", None, 80),
 		("finish_time", _("Finished"), "Time", None, 90),
-		("note", _("Check first"), "Data", None, 130),
+		("note", _("Check first"), "Data", None, 170),
 	]
 	return [
 		{"fieldname": name, "label": label, "fieldtype": kind, "options": options, "width": width}
