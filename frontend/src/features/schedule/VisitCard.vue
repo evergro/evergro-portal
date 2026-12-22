@@ -46,7 +46,8 @@ function onClick(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
         <span v-if="getProgressText(visit)" class="mt-1.5 block text-xs font-bold text-primary" data-testid="visit-progress">{{ getProgressText(visit) }}</span>
         <span v-if="visit.request?.state === 'Reschedule requested'" class="mt-1.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold whitespace-nowrap text-primary" data-testid="visit-move-asked">Move asked</span>
       </span>
-      <StatusBadge :status="getVisitLabel(visit)" />
+      <!-- The sentence says it better than a badge, and needs the width on a phone -->
+      <StatusBadge v-if="!getProgressText(visit)" :status="getVisitLabel(visit)" />
       <AppIcon name="chevron" :size="17" class="shrink-0 text-stone-400 transition" :class="{ 'rotate-90': open }" />
     </a>
     </router-link>

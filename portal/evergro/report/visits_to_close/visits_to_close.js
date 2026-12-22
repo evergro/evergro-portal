@@ -19,14 +19,14 @@ function with_ticked(action) {
 }
 
 function confirm_completed(visits) {
-	frappe.confirm(__("Mark {0} visits completed?", [visits.length]), () => close("close_visits", { visits }));
+	frappe.confirm(__("Mark these visits completed: {0}?", [visits.length]), () => close("close_visits", { visits }));
 }
 
 function ask_reason(visits) {
 	frappe.prompt(
 		{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason, shown to the customer"), reqd: 1 },
 		({ reason }) => close("mark_visits_not_done", { visits, reason }),
-		__("{0} visits did not happen", [visits.length]),
+		__("Did not happen: {0}", [visits.length]),
 		__("Save"),
 	);
 }
@@ -42,7 +42,7 @@ function show_result({ closed, left }) {
 	const rows = left.map(
 		(row) => `<li>${frappe.utils.get_form_link("Service Visit", row.visit, true)}: ${frappe.utils.escape_html(row.reason)}</li>`,
 	);
-	const text = [__("Closed {0} visits.", [closed.length])];
-	if (left.length) text.push(__("Left {0} as they were:", [left.length]), `<ul>${rows.join("")}</ul>`);
+	const text = [__("Visits closed: {0}.", [closed.length])];
+	if (left.length) text.push(__("Left as they were: {0}.", [left.length]), `<ul>${rows.join("")}</ul>`);
 	frappe.msgprint({ title: __("Visits to close"), message: text.join("<br>"), indicator: left.length ? "orange" : "green" });
 }

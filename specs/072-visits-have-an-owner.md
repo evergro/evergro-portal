@@ -1,7 +1,7 @@
 # Visits have an owner
 
 Date: 2026-12-22
-Status: **In progress.**
+Status: **Built on `feat/072-visits-have-an-owner` 2026-12-22, not merged or deployed.**
 
 ## Problem
 
@@ -73,3 +73,5 @@ The capacity warning, a crew screen, photos, Issues, and a closed-at time.
 ## Progress
 
 - 2026-12-22: spec written.
+- 2026-12-22: all five phases built. Changes from the plan: the zone list marks a zone **No time window** (no setup guide step); `reschedule_visit` no longer asks for a pricing staff role, only write on the visit, so a Dispatcher can use **Reschedule**; a Visit done WhatsApp goes only on the visit's own day, because its template says "today's visit"; a ToDo form button opens the report. No customer capacity warning, crew screen, photos or Issues.
+- Screenshots in `specs/assets/072/` are from `test-freepbx.local` with a dev server on port 8003. Not checked: production, v16, the scheduler running the 17:30 job itself (the function was called), emails and WhatsApp as delivered.

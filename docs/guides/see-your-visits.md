@@ -46,9 +46,14 @@ A switch at the top chooses **List** or **Calendar**. It stays at the top, with 
 
 The filters are above the list, and only in **List**. Pick a status, a service or a year. The list shows only the visits that match. The filters stay when you refresh or open a visit.
 
-The list puts the visits coming up first, under **Coming up**, with the next one on top. Past visits follow by month, newest first. Keep scrolling down and older visits load by themselves.
+The list puts the visits coming up first, under **Coming up**, with the next one on top. Past visits follow by month, newest first, including any that the office has not closed yet. Keep scrolling down and older visits load by themselves.
 
 ## 6. Skipped and moved visits
+
+- On the day, once the crew arrives, the visit says **The team arrived at 09:10** and can no longer be skipped or moved.
+- After the day, until the office closes it, the visit says **We are confirming this visit**. It then becomes **Completed** or **Skipped**.
+
+<img src="../images/guides/schedule-confirming-phone-light.webp" alt="The Schedule on a phone: under Coming up a visit saying The team arrived at 09:10, and in December a past visit saying We are confirming this visit">
 
 - A **Skipped** visit did not happen, for example because the gate was locked or you cancelled. The visit says why.
 - A **Rescheduled** visit moved to another day. It says why and shows the new date. Select **See the new visit** to open it.

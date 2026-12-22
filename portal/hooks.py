@@ -56,6 +56,7 @@ doctype_js = {
 	"Address": "public/js/address.js",
 	"Quotation": "public/js/quotation.js",
 	"Subscription": "public/js/subscription.js",
+	"ToDo": "public/js/todo.js",
 }
 doctype_list_js = {"Customer": "public/js/customer_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}

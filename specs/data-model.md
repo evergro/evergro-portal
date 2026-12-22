@@ -30,6 +30,8 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Service Visit` | Normal, shared | `Maintenance Visit` has no skipped or rescheduled status, no before and after photos, no arrival and finish times, no link to the plan price, no budgeted hours and no crew split. The crew app (`evergro_field`) writes it too, so it is created only if it does not exist (global shared-doctype rule) | 006 |
 | `Service Visit Task` | Child of Service Visit and of Item (`custom_visit_tasks`), shared | A list of what to do and was done | 006, 056 |
 | `Service Visit Crew Member` | Child of Service Visit, shared | One row for each person on the visit, with allocated and actual hours | 006 |
+| `Role` **Dispatcher** (a record, not a doctype) | Fixture, desk access | No standard role means "owns the visits". Its reads on `Customer`, `Address`, `Employee`, `Item` are added as Custom DocPerm by `services/dispatcher.py` | 072 |
+| `Report` **Visits to close** (a record) | Script Report | A list filter cannot say "before today" | 072 |
 | `Customer Notification Setting` | Normal, one row per customer and channel | Ten switches would need ten custom fields on `Contact` | 011 |
 | `Customer Referral` | Normal | Nothing standard records a referred person, status and reward | 010 |
 | `Evergro Portal Settings` | Single | Largest profile picture (spec 007), longest access notes (spec 008), discount for each friend, most discount and the standard visit item group (spec 010), billing day change interval (spec 016), largest lawn (spec 019, `max_lawn_area`, 5000), the pricing method and the per m² rates (spec 019 Phase 6). Spec 020 adds `quote_follow_up_agent` (Link User, no default): who gets the ToDo to phone a customer about an Open quote. (`Portal Settings` already exists in Frappe, so this name is different. Frappe's own `max_file_size` is 25 MB, too big for a picture. Support numbers live on `Company`, spec 012. Spec 058 adds `information_officer_name` and `information_officer_email` (Data), named on the Privacy policy page: the page needs a person for POPIA requests and no standard doctype holds one) | 007, 008, 010, 016, 058 |
@@ -78,7 +80,7 @@ Not customer visible: `visit_revenue`, `target_rate`, `budgeted_hours`, the crew
 
 Nothing deletes a visit (spec 056): the app marks it Skipped or Rescheduled, and `on_trash` refuses a visit that is not Upcoming or has an arrival, finish, photo, crew hours, a customer request or a visit moved to it.
 
-Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role gets read on rows where `customer` is theirs, through the permission hooks in spec 006.
+Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Dispatcher` read and write, no create or delete (spec 072). `Customer` role gets read on rows where `customer` is theirs, through the permission hooks in spec 006.
 
 ### Customer Notification Setting
 
@@ -94,7 +96,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 ### Route Zone
 
-`zone_name` (Data, unique, the name), `weekday` (Select Monday to Saturday, required), `is_active` (Check, 1), `crew` (Link Employee Group), `capacity_per_day` (Int, 0 = no limit), `boundary` (JSON, hidden, the polygon `[{lat, lng}]`, checked like a lawn shape), `boundary_map` (HTML, the Desk map). Permissions: System Manager and Sales Manager write, Sales User read. Spec 021 also adds `Evergro Portal Settings.service_visit_weeks_ahead` (Int, 4).
+`zone_name` (Data, unique, the name), `weekday` (Select Monday to Saturday, required), `is_active` (Check, 1), `crew` (Link Employee Group), `capacity_per_day` (Int, 0 = no limit), `boundary` (JSON, hidden, the polygon `[{lat, lng}]`, checked like a lawn shape), `boundary_map` (HTML, the Desk map), `default_window_start` and `default_window_end` (Time, spec 072: the time every new visit of the zone copies; no standard doctype holds a time window for an area). Permissions: System Manager and Sales Manager write, Sales User and Dispatcher read. Spec 021 also adds `Evergro Portal Settings.service_visit_weeks_ahead` (Int, 4).
 
 ### Area Rate Slice, Campaign Question, Campaign Deal (spec 025)
 

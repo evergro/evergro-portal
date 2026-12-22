@@ -21,7 +21,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Staff guides",
-   "link_count": 6,
+   "link_count": 7,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -81,6 +81,16 @@
    "label": "Invite customers to the portal",
    "link_count": 0,
    "link_to": "https://github.com/evergro/evergro-portal/blob/main/docs/guides/invite-customers-to-the-portal.md",
+   "link_type": "URL",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Close the day's visits",
+   "link_count": 0,
+   "link_to": "https://github.com/evergro/evergro-portal/blob/main/docs/guides/close-the-days-visits.md",
    "link_type": "URL",
    "onboard": 0,
    "type": "Link"
