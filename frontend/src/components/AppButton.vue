@@ -1,7 +1,7 @@
 <script setup lang="ts">
 withDefaults(
   defineProps<{
-    variant?: "primary" | "secondary" | "danger";
+    variant?: "primary" | "secondary" | "danger" | "destructive";
     type?: "button" | "submit";
     disabled?: boolean;
   }>(),
@@ -18,6 +18,7 @@ withDefaults(
       'bg-primary text-white shadow-lg shadow-primary/15 hover:bg-primary/90': variant === 'primary',
       'border border-primary/15 bg-white text-primary hover:bg-primary-soft': variant === 'secondary',
       'bg-red-50 text-red-700 hover:bg-red-100': variant === 'danger',
+      'bg-red-700 text-white shadow-lg shadow-red-700/15 hover:bg-red-800': variant === 'destructive',
     }"
   >
     <slot />
