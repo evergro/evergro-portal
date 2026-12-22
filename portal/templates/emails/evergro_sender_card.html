@@ -1,0 +1,13 @@
+{# The grey card that says who the email is from: the team, the person who made a quote, or a staff signature #}
+<table class="evergro-sender-card" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0;background-color:#f5f5f5;background-image:linear-gradient(#f5f5f5,#f5f5f5);border-left:4px solid #073b24;border-radius:10px;">
+	<tr>
+		<td width="55" valign="top" style="width:55px;padding:18px 0 18px 16px;">
+			<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="55" height="55" align="center" valign="middle" style="width:55px;height:55px;line-height:55px;border-radius:50%;background-color:#073b24;background-image:linear-gradient(#073b24,#073b24);color:#ffffff;font-size:20px;font-weight:bold;">{{ card.initials | e }}</td></tr></table>
+		</td>
+		<td valign="middle" style="padding:18px 14px 18px 15px;line-height:1.5;">
+			<strong style="color:#000000;font-size:16px;">{{ card.name | e }}</strong><br>
+			<span style="color:#666666;font-size:13px;">{{ card.title | e }}</span>
+			{% if card.website %}<br><a href="{{ card.website | e }}" style="color:#073b24;font-size:13px;font-weight:bold;text-decoration:none;">{{ card.website_label | e }}</a>{% endif %}
+		</td>
+	</tr>
+</table>

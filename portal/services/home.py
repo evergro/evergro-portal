@@ -1,7 +1,15 @@
 import frappe
 from frappe.utils import add_days, getdate, nowdate
 
-from portal.services import birthday_month, quote_portal, visits
+from portal.services import (
+	birthday_month,
+	card_prompt,
+	payment_alert,
+	quote_portal,
+	visit_hold,
+	visit_progress,
+	visits,
+)
 from portal.services.profile import get_first_name
 
 # A reschedule shows from this many days before the original date
@@ -16,28 +24,36 @@ def get_home(customer: str) -> dict:
 	"""Everything Home shows, in one request. The greeting names the person (the User), not the customer."""
 	user = frappe.db.get_value("User", frappe.session.user, ["first_name", "full_name"], as_dict=True)
 	checklist = get_checklist(customer)
+	is_shown = is_guide_open(checklist)
 	return {
 		"firstName": get_first_name(user),
 		"nextVisit": get_next_visit(customer),
 		"lastVisit": get_last_visit(customer),
 		"notice": get_notice(customer),
 		"checklist": checklist,
-		"isGuideShown": is_guide_open(checklist),
+		"isGuideShown": is_shown,
 		"birthdayMonth": birthday_month.get_birthday_month(customer),
 		"openQuote": quote_portal.get_open_quote_card(customer),
+		"isOnHold": visit_hold.is_held(customer),
+		"cardPrompt": card_prompt.get_card_prompt(customer, checklist, is_shown),
+		"paymentAlert": payment_alert.get_payment_alert(customer),
 	}
 
 
 def get_checklist(customer: str) -> dict:
 	"""What the customer has set up, read from the data and not remembered on the device."""
+	is_by_transfer = card_prompt.pays_by_transfer(customer)
 	return {
 		"account": True,
 		"profile": has_profile(),
 		"property": has_measured_property(customer),
 		"contact": has_chosen_contact_method(customer),
 		"accessNotes": has_access_notes(customer),
-		"card": has_active_card(customer),
-		"billingDay": bool(frappe.db.get_value("Customer", customer, "custom_billing_day")),
+		# None: the step does not apply, as both are about paying by card
+		"card": None if is_by_transfer else has_active_card(customer),
+		"billingDay": None
+		if is_by_transfer
+		else bool(frappe.db.get_value("Customer", customer, "custom_billing_day")),
 	}
 
 
@@ -46,7 +62,7 @@ def is_guide_shown(customer: str) -> bool:
 
 
 def is_guide_open(checklist: dict) -> bool:
-	return not all(checklist.values()) and not is_guide_dismissed()
+	return any(done is False for done in checklist.values()) and not is_guide_dismissed()
 
 
 def has_profile() -> bool:
@@ -116,8 +132,8 @@ def has_active_card(customer: str) -> bool:
 
 
 def get_next_visit(customer: str) -> dict | None:
-	filters = {"status": "Upcoming", "scheduled_date": [">=", nowdate()]}
-	return get_first_visit(customer, filters, "scheduled_date asc, window_start asc")
+	name = visit_progress.get_next_visit_name(customer)
+	return visits.get_visit(name) if name else None
 
 
 def get_last_visit(customer: str) -> dict | None:

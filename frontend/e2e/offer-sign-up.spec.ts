@@ -64,6 +64,8 @@ test('a guest signs up, adds a card and lands in the portal', async ({ page }) =
   await page.getByTestId('offer-password').fill('short')
   await page.getByTestId('offer-send').click()
   await expect(page.getByTestId('offer-error')).toContainText('at least 8')
+  // Seen without scrolling, or the button looks dead
+  await expect(page.getByTestId('offer-error')).toBeInViewport()
   await page.getByTestId('offer-password').fill('Green lawns 4 every Tuesday!')
   const days = page.getByTestId('offer-first-visit').getByRole('radio')
   await expect(days).toHaveCount(5)

@@ -4,7 +4,7 @@
  "doctype": "Number Card",
  "document_type": "Quotation",
  "dynamic_filters_json": "[]",
- "filters_json": "[[\"Quotation\", \"docstatus\", \"=\", 1], [\"Quotation\", \"status\", \"=\", \"Open\"]]",
+ "filters_json": "[[\"Quotation\", \"docstatus\", \"=\", 1], [\"Quotation\", \"status\", \"in\", [\"Open\", \"Replied\"]]]",
  "function": "Count",
  "idx": 0,
  "is_public": 1,

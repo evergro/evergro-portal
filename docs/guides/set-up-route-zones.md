@@ -19,7 +19,8 @@ To find it: Desk (`/app`) > **Route Zone** (`/app/route-zone`) > **Add Route Zon
 3. The other active zones show faint white with a label "{zone} · {weekday}", so you can draw next to them without drawing over one by accident. They cannot be clicked. Zones may still overlap; a pin in two zones goes to the first by name.
 4. Click each corner of the zone, then the first corner, **Finish** or **Enter**. Click the zone's size to drag its corners, or **Delete shape** to start again. Only the first shape is the zone.
 5. Optional: pick the **Crew** (an Employee Group) and set **Capacity per day**, the number of visits one zone-day holds (0 is no limit). A new customer is offered the first zone-day with room.
-6. Select **Save**.
+6. Check the **Window start** and **Window end**: the time the customer is told for every new visit. A new zone starts with 08:00 to 12:00. A zone made before these fields has none, and shows **No time window** in the list. When you set or change a window, upcoming visits with no time get it. A visit that already has a time keeps it.
+7. Select **Save**.
 
 <img src="../images/guides/route-zone-desk-light.webp" alt="The Route Zone Demo Tuesday zone in Desk: Weekday Tuesday, Active ticked, an empty Crew, Capacity per day 8, each with its help text, and under Area a satellite map with the zone drawn as a green four-sided shape of 2 219 027 m², and the Undo, Finish and Delete shape buttons">
 

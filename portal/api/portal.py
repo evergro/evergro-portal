@@ -7,6 +7,7 @@ from frappe import _
 from portal.services import (
 	amendments,
 	billing_day,
+	card_prompt,
 	customer_notifications,
 	home,
 	member_offers,
@@ -24,8 +25,10 @@ from portal.services import (
 	route_zones,
 	serializers,
 	sign_up_payment,
+	sign_up_restart,
 	support,
 	visit_changes,
+	visit_hold,
 	visits,
 	zone_map,
 	zone_properties,
@@ -46,6 +49,7 @@ def get_customers():
 			customer=customer,
 			customer_name=frappe.db.get_value("Customer", customer, "customer_name"),
 			is_active=customer == active,
+			is_by_transfer=card_prompt.pays_by_transfer(customer),
 		)
 		for customer in get_customers_for_session()
 	]
@@ -212,6 +216,7 @@ def get_visit(visit_id):
 def skip_visit(visit_id):
 	customer = get_customer_for_session()
 	assert_owns("Service Visit", visit_id, customer)
+	visit_hold.assert_not_held(visit_id)
 	visit_changes.skip(visit_id)
 	return visits.get_visit(visit_id)
 
@@ -220,6 +225,7 @@ def skip_visit(visit_id):
 def request_reschedule(visit_id, date, note=None):
 	customer = get_customer_for_session()
 	assert_owns("Service Visit", visit_id, customer)
+	visit_hold.assert_not_held(visit_id)
 	visit_changes.request_reschedule(visit_id, date, note)
 	return visits.get_visit(visit_id)
 
@@ -365,6 +371,12 @@ def start_card_update():
 @frappe.whitelist()
 def get_finish_sign_up():
 	return sign_up_payment.get_finish_sign_up(get_customer_for_session(allow_unpaid=True))
+
+
+@frappe.whitelist(methods=["POST"])
+def restart_sign_up() -> dict:
+	sign_up_restart.restart(get_customer_for_session(allow_unpaid=True))
+	return {"status": "ok"}
 
 
 @frappe.whitelist()

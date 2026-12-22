@@ -1,3 +1,4 @@
+import { computed } from "vue";
 import { call, createResource } from "frappe-ui";
 import { config } from "@/config/env";
 import { getCustomerAccounts } from "@/services/api";
@@ -15,6 +16,12 @@ export function useCustomers() {
     ...(config.useMockApi ? { resourceFetcher: getCustomerAccounts } : {}),
   });
   return customers;
+}
+
+// True for a commercial customer who pays by EFT: the payment screens then say nothing of cards
+export function useIsByTransfer() {
+  const resource = useCustomers();
+  return computed(() => Boolean(resource.data?.find((account) => account.isActive)?.isByTransfer));
 }
 
 // The server checks the customer is one of theirs. A loading screen covers the page reload, so no data from the other customer stays on screen.

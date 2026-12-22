@@ -25,7 +25,7 @@ One trip to a customer's property. Shared with the planned crew app (`evergro_fi
 | :--- | :--- | :--- |
 | `customer`, `address` | The customer and the property | Required |
 | `subscription`, `service` | What the customer buys | `service` comes from the plan when blank: the package, else the one item that is not in **Offer Add-ons**. The subscription must be the customer's |
-| `scheduled_date`, `window_start`, `window_end` | When the visit is planned | The window end must be after its start |
+| `scheduled_date`, `window_start`, `window_end` | When the visit is planned | The window end must be after its start. A new visit with no time copies its Route Zone's window (spec 072) |
 | `status` | `Upcoming`, `Completed`, `Skipped`, `Rescheduled` | A customer's cancellation is `Skipped` |
 | `reason` | Why it was skipped or moved | Required for `Skipped` and `Rescheduled` |
 | `rescheduled_to` | The new visit | Required for `Rescheduled`, same customer |
@@ -40,7 +40,15 @@ One trip to a customer's property. Shared with the planned crew app (`evergro_fi
 | `visit_revenue`, `target_rate`, `budgeted_hours` | The budget | Read only. Copied when the visit is new or its subscription or service changes |
 | `actual_man_hours`, `hours_variance`, `revenue_per_man_hour` | How it went | Read only. Never shown to the customer |
 
-Permissions: System Manager has full access. The `Customer` role can read, and the hooks in `portal/permissions.py` narrow that to the customer's own visits, so Frappe serves a visit's private photos only to its customer and staff.
+While [visits are held](../guides/hold-visits-when-overdue.md), the permission query also leaves a held customer's Upcoming visits of today and later out of every staff list.
+
+Permissions: System Manager has full access. `Dispatcher` can read and write, not create or delete (spec 072). The `Customer` role can read, and the hooks in `portal/permissions.py` narrow that to the customer's own visits, so Frappe serves a visit's private photos only to its customer and staff.
+
+### Dispatcher role
+
+The office person who owns the visits ([Close the day's visits](../guides/close-the-days-visits.md)). A fixture. Read and write on `Service Visit`, read on `Route Zone`. `portal/services/dispatcher.py` adds, after a migrate, read on `Customer` and `Address` and select on `Employee` and `Item`. Frappe then keeps its own copy of the permissions of those four doctypes, as the Role Permissions Manager does.
+
+`Route Zone` holds `default_window_start` and `default_window_end` (Time): both or neither, the end after the start. New zones start with 08:00 to 12:00.
 
 ### Evergro Portal Settings
 

@@ -9,7 +9,7 @@ from frappe import _
 from frappe.utils import add_months, date_diff, flt, getdate, nowdate
 from frappe_paystack.utils.late_fee_amendment import get_late_fee_amount
 
-from portal.services import offer_subscription, quote_link, referrals
+from portal.services import offer_subscription, quote_link, referrals, visit_hold
 from portal.services.customer_notifications import get_customer_users, notify
 from portal.services.notification_events import get_amount, get_checkout_link, get_money
 from portal.services.notifications import is_message_allowed
@@ -180,11 +180,15 @@ def send_service_paused(tag_link, method=None) -> None:
 	"""Tag Link after_insert: frappe_paystack tags a Customer Service Paused. Each pause is a new Tag Link."""
 	if tag_link.tag != SERVICE_PAUSED_TAG or tag_link.document_type != "Customer":
 		return
+	# Say the visits are on hold only when they really are (spec 069)
+	is_held = visit_hold.is_held(tag_link.document_name)
 	notify(
 		tag_link.document_name,
 		"Service Paused",
-		_("Visits on hold"),
-		_("An invoice is overdue, so your visits are on hold until it is paid."),
+		_("Visits on hold") if is_held else _("Payment overdue"),
+		_("An invoice is overdue, so your visits are on hold until it is paid.")
+		if is_held
+		else _("An invoice is overdue. Please pay it as soon as you can."),
 		"/portal/account/payments/checkout",
 		("Tag Link", tag_link.name),
 	)

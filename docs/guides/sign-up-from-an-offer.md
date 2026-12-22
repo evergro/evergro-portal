@@ -76,7 +76,17 @@ The success screen shows your first visit day, your package and its price a mont
 
 Select **Go to my portal** to open Home.
 
-## 6. Related pages
+## 6. If the payment is not made
+
+This is off until staff tick **Remind and cancel unpaid sign-ups** in **Evergro Portal Settings**, section **Unpaid sign-ups**.
+
+- After **Remind after (days)**, 1 by default, you get one reminder: **Finish your sign-up**.
+- After **Cancel after (days)**, 3 by default, the sign-up is cancelled: the unpaid invoice, once-off order and plan are cancelled and the account is disabled. Nothing is deleted. 0 means never.
+- Log in afterwards and the screen says **Your sign-up was cancelled**. **Start again** makes the same plan from the next open day and asks for the payment. The offer page does not accept the same email again.
+- A sign-up with a payment on its way is left alone. A sign-up with staff work on it (a visit, a payment entry, another order or plan) is left alone too, and the quote follow-up agent gets a ToDo.
+- A payment that arrives after the cancellation is kept: the customer is enabled again and staff get a ToDo to restart the plan or refund.
+
+## 7. Related pages
 
 - [Quote from a verified property](quote-from-a-verified-property.md#5-after-a-sign-up-from-an-offer): what staff see after a sign-up
 - [Update your card](update-your-card.md)

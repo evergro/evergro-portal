@@ -4,12 +4,14 @@ import AppIcon from "@/components/AppIcon.vue";
 import AsyncState from "@/components/AsyncState.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import { getInvoiceDownloadUrl, useTransactions } from "@/data/usePayments";
+import { useIsByTransfer } from "@/data/useCustomers";
 import type { Transaction } from "@/types";
 
 const transactions = useTransactions();
+const isByTransfer = useIsByTransfer();
 
 const canPay = (transaction: Transaction) =>
-  transaction.type === "Invoice" && transaction.status !== "Paid";
+  !isByTransfer.value && transaction.type === "Invoice" && transaction.status !== "Paid";
 </script>
 
 <template>

@@ -10,14 +10,26 @@ frappe.ui.form.on("Subscription", {
 	refresh(frm) {
 		if (!frm.is_new() && frm.doc.status !== "Cancelled") replace_cancel_button(frm);
 		if (!frm.is_new() && frm.doc.status !== "Cancelled") add_price_buttons(frm);
-		if (frm.is_new() || !frm.doc.custom_create_service_visits) return;
-		frm.add_custom_button(__("Create visits now"), () =>
-			frappe
-				.call({ method: "portal.api.visit_schedule.create_visits_now", args: { subscription: frm.doc.name }, freeze: true })
-				.then(({ message }) => frappe.show_alert({ message: message.length ? __("{0} visits created.", [message.length]) : __("No new visits: they are all there."), indicator: "green" })),
-		);
+		show_missing_for_visits(frm);
+		if (frm.is_new() || frm.doc.status === "Cancelled" || !frm.doc.custom_create_service_visits) return;
+		frm.add_custom_button(__("Create visits now"), () => create_visits(frm));
 	},
 });
+
+// Returns nothing: Desk calls .finally on what a button returns, which frappe.call's promise does not have
+function create_visits(frm) {
+	frappe
+		.call({ method: "portal.api.visit_schedule.create_visits_now", args: { subscription: frm.doc.name }, freeze: true })
+		.then(({ message }) => frappe.show_alert({ message: message.length ? __("{0} visits created.", [message.length]) : __("No new visits: they are all there."), indicator: "green" }));
+}
+
+// What visits still need, worked out by the server on load (spec 073)
+function show_missing_for_visits(frm) {
+	const missing = frm.doc.__onload?.missing_for_visits || [];
+	if (!frm.is_new() && missing.length) {
+		frm.set_intro(__("Before visits can be made, this plan needs: {0}.", [missing.join(", ")]), "orange");
+	}
+}
 
 // Cancel asks what happens to the visits (spec 067). ERPNext's own confirm has no such choice, so its button is replaced.
 function replace_cancel_button(frm) {

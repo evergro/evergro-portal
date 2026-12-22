@@ -30,6 +30,8 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 | `Service Visit` | Normal, shared | `Maintenance Visit` has no skipped or rescheduled status, no before and after photos, no arrival and finish times, no link to the plan price, no budgeted hours and no crew split. The crew app (`evergro_field`) writes it too, so it is created only if it does not exist (global shared-doctype rule) | 006 |
 | `Service Visit Task` | Child of Service Visit and of Item (`custom_visit_tasks`), shared | A list of what to do and was done | 006, 056 |
 | `Service Visit Crew Member` | Child of Service Visit, shared | One row for each person on the visit, with allocated and actual hours | 006 |
+| `Role` **Dispatcher** (a record, not a doctype) | Fixture, desk access | No standard role means "owns the visits". Its reads on `Customer`, `Address`, `Employee`, `Item` are added as Custom DocPerm by `services/dispatcher.py` | 072 |
+| `Report` **Visits to close** (a record) | Script Report | A list filter cannot say "up to today" | 072 |
 | `Customer Notification Setting` | Normal, one row per customer and channel | Ten switches would need ten custom fields on `Contact` | 011 |
 | `Customer Referral` | Normal | Nothing standard records a referred person, status and reward | 010 |
 | `Evergro Portal Settings` | Single | Largest profile picture (spec 007), longest access notes (spec 008), discount for each friend, most discount and the standard visit item group (spec 010), billing day change interval (spec 016), largest lawn (spec 019, `max_lawn_area`, 5000), the pricing method and the per m² rates (spec 019 Phase 6). Spec 020 adds `quote_follow_up_agent` (Link User, no default): who gets the ToDo to phone a customer about an Open quote. (`Portal Settings` already exists in Frappe, so this name is different. Frappe's own `max_file_size` is 25 MB, too big for a picture. Support numbers live on `Company`, spec 012. Spec 058 adds `information_officer_name` and `information_officer_email` (Data), named on the Privacy policy page: the page needs a person for POPIA requests and no standard doctype holds one) | 007, 008, 010, 016, 058 |
@@ -79,7 +81,7 @@ Not customer visible: `visit_revenue`, `target_rate`, `budgeted_hours`, the crew
 
 Nothing deletes a visit (spec 056): the app marks it Skipped or Rescheduled, and `on_trash` refuses a visit that is not Upcoming or has an arrival, finish, photo, crew hours, a customer request or a visit moved to it.
 
-Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role gets read on rows where `customer` is theirs, through the permission hooks in spec 006.
+Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Dispatcher` read and write, no create or delete (spec 072). `Customer` role gets read on rows where `customer` is theirs, through the permission hooks in spec 006.
 
 ### Customer Notification Setting
 
@@ -95,7 +97,7 @@ Naming: `SV-.YYYY.-.#####`. Permissions: System Manager full. `Customer` role ge
 
 ### Route Zone
 
-`zone_name` (Data, unique, the name), `weekday` (Select Monday to Saturday, required), `is_active` (Check, 1), `crew` (Link Employee Group), `capacity_per_day` (Int, 0 = no limit), `boundary` (JSON, hidden, the polygon `[{lat, lng}]`, checked like a lawn shape), `boundary_map` (HTML, the Desk map). Permissions: System Manager and Sales Manager write, Sales User read. Spec 021 also adds `Evergro Portal Settings.service_visit_weeks_ahead` (Int, 4).
+`zone_name` (Data, unique, the name), `weekday` (Select Monday to Saturday, required), `is_active` (Check, 1), `crew` (Link Employee Group), `capacity_per_day` (Int, 0 = no limit), `boundary` (JSON, hidden, the polygon `[{lat, lng}]`, checked like a lawn shape), `boundary_map` (HTML, the Desk map), `default_window_start` and `default_window_end` (Time, spec 072: the time every new visit of the zone copies; no standard doctype holds a time window for an area). Permissions: System Manager and Sales Manager write, Sales User and Dispatcher read. Spec 021 also adds `Evergro Portal Settings.service_visit_weeks_ahead` (Int, 4).
 
 ### Area Rate Slice, Campaign Question, Campaign Deal (spec 025)
 
@@ -128,6 +130,7 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Evergro Portal Settings` | `quote_deposit_threshold` (built) | Currency, 5000 | A once-off quote above it takes the deposit percent; at or under it is paid in full. No standard setting holds it | 061 |
 | `Evergro Portal Settings` | `waitlist_demand_threshold`, `waitlist_demand_radius_km`, `pause_maximum_months`, `pause_maximum_per_year`, `pause_reminder_days`, `pause_fee_per_month`, (built, read by later phases) | Int, Float, Percent, Currency, Select | The waitlist and pause rules are settings, not hard-coded numbers; no standard setting holds them | 061 |
 | `Evergro Portal Settings` | `support_phone`, `portal_url` (built) | Data, Data (optional: read from the Company and the site address when empty) | The phone and portal address printed in messages | 061 |
+| `Evergro Portal Settings` | `staff_signature_title` (built) | Data, "Client Services" | The one title of every staff email signature. `Employee.designation` differs per person and the owner wants one title. The signature itself is the standard `User.email_signature` | 068 |
 | `Evergro Portal Settings` | `prepay_discount_percent`, `prepay_discount_minimum` (built) | Percent 5, Currency 5000 | No standard setting holds a discount for paying an order up front | 050 |
 | `Evergro Portal Settings` | `prepay_unpaid_days` (built) | Int, 7 (0 never) | No standard setting holds how long an early-payment discount waits for the money | 050 |
 | `Sales Order` | `custom_prepay_accepted_on` (built) | Date, read only, no copy | The standard additional discount may also be given by staff, so it cannot say that an order is Pre-pay, and no field holds the day it was accepted (a staff **Amend** keeps it) | 050 |
@@ -140,8 +143,12 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Subscription Plan` | A yearly twin ("…, paid yearly", billing interval Year) of each monthly offer plan (built, patch `seed_yearly_subscription_plans`) | Records | A plan's interval is what makes ERPNext bill a year; plans never hold money | 043 |
 | `Evergro Portal Settings` | `skip_cut_off_hours`, `reschedule_cut_off_hours`, `reschedule_window_days` (built) | Int 0, 48, 14 | When a customer may skip or ask to move a visit, and how far ahead; no standard setting holds them | 042 |
 | `Raven Bot`, `Raven Workspace`, `Raven Channel` | **Evergro Portal**, **Evergro** (only when the site has no workspace), **Skip and reschedule requests** (built, `after_migrate`, only with Raven) | Records | Raven's own records for the staff alert | 042 |
-| `Notification Type` | **Visit Tomorrow**, **Visit Done**, **Visit Moved**, **Invoice Issued**, **Payment Received**, **Member Offer**, **Referral Added**, **Referral Active**, **Quote Sent**, **Card Saved**, **Payment Failed**, **Invoice Overdue**, **Service Paused**, **Visit Scheduled**, **Visit Skipped**, **Visit Change Requested**, **Visit Day Changed**, **Plan Started**, **Plan Changed**, **Billing Day Changed**, **Card Expiring**, **Referral Reward**, **Pre-pay Lapsed** (built, fixture; all in `notification_skip_email_types`) | Records | The kind of each customer `Notification Log`: the bell's icon and filter, with no custom field on the log; Frappe never emails them | 044, 049, 050 |
+| `Notification Type` | **Visit Tomorrow**, **Visit Done**, **Visit Moved**, **Invoice Issued**, **Payment Received**, **Member Offer**, **Referral Added**, **Referral Active**, **Quote Sent**, **Card Saved**, **Payment Failed**, **Invoice Overdue**, **Service Paused**, **Visit Scheduled**, **Visit Skipped**, **Visit Change Requested**, **Visit Day Changed**, **Plan Started**, **Plan Changed**, **Billing Day Changed**, **Card Expiring**, **Referral Reward**, **Pre-pay Lapsed**, **Sign-up Reminder** (spec 064) (built, fixture; all in `notification_skip_email_types`) | Records | The kind of each customer `Notification Log`: the bell's icon and filter, with no custom field on the log; Frappe never emails them | 044, 049, 050 |
 | `Evergro Portal Settings` | `vapid_public_key` (Small Text, read only), `vapid_private_key` (Password, read only), section **Push notifications** (built, made by the patch `make_vapid_keys`) | Keys | Our own Web Push; `Push Notification Settings` holds only the relay's keys | 044 |
+
+## Visit hold (spec 069)
+
+`Evergro Portal Settings.hold_visits_when_overdue` (Check, off): holds the visits of customers tagged `Service Paused`; no standard setting holds it. The state is derived from the standard `Tag Link`; a visit whose day passed on hold gets a standard `Comment` (subject **Visit on hold**). Script report **Visits on hold** lists who is or would be held.
 
 ## Notifications (fixtures)
 
@@ -150,6 +157,7 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Quote Follow-up Day 1`, `Day 3`, `Day 7` | Days 1, 3 and 7 since spec 035 (the patch `remove_quote_follow_up_day_14` deletes the old Day 14); each email carries the quote link through the Jinja method `get_quote_link`. Standard ERPNext Notifications on `Quotation`, event Days After `transaction_date`, only while the status is Open and no subscription was made from the quote (`not doc.custom_subscription`, spec 028). They email the customer the quote PDF. Shipped from the portal, the only app installed for customer-facing ERPNext behaviour | 020 |
 | `Pre-pay Discount Lapsed` | The email after an unpaid Pre-pay order lost its discount, with the quote link. Standard ERPNext Notification on `Sales Order`, event Method `portal_prepay_lapsed`, which only the portal calls; shipped enabled | 050 |
 | `New Login`, `Password Changed` | Emails to a customer whose login came from a new device, or whose password changed. Notifications on `User`, event Method `portal_new_login` and `portal_password_changed`, called by `login_security` (the `on_login` hook and the wrapped `update_password`). Shipped off | 061 |
+| `Sign-up Reminder` | Email of the one reminder to an unpaid offer sign-up. Notification on `Notification Log`. Shipped off | 064 |
 | `Visit Done` | Email of the Visit Done kind, ending with the Google review button (`get_review_ask`). Notification on `Notification Log`. Shipped off | 061 |
 
 New storage, none of it a doctype or field: the devices a login used are Info Comments on the `User` (`Known device: <hash of device and browser family>`; the Activity Log keeps the IP but not the user agent, so it cannot hold the device); each review ask is an Info Comment on the `Customer` (`Review ask: <doctype> <name>`). The setting `review_ask_days` (Int, 90) is in **Evergro Portal Settings** > **Messages**. System Settings `login_with_email_link` is switched on with expiry 15 minutes by the patch `enable_email_login_link`.
@@ -225,6 +233,14 @@ Layout only: no fieldname or type of a data field changed. Each standard doctype
 - `Customer` is a standard role. Customers are `Website User` accounts, so Desk (`/app`) refuses them.
 - The portal never opens standard `/api/resource` access to customers. Customers read data only through `portal.api.portal`, which checks ownership (spec 003). The `Service Visit` permission hooks add defence in depth and let private photos load. 
 
+## Unpaid sign-up follow-up (spec 064 Phase 3)
+
+Evergro Portal Settings, section **Unpaid sign-ups**: `chase_unpaid_sign_ups` (Check, off), `sign_up_reminder_days` (Int, 1, 0 never), `sign_up_cancel_days` (Int, 3, 0 never). The patch `set_sign_up_follow_up_days` fills the days. No new field or doctype: a cancelled sign-up is a `Customer` still flagged `custom_sign_up_unpaid`, `disabled`, with an Info `Comment` (subject **Sign-up cancelled**). Staff follow-up is a standard `ToDo` on the Customer.
+
+## Home payment alert and ready for visits (spec 073)
+
+No storage. `HomeData.paymentAlert` is derived from `Sales Invoice`, `Paystack Payment Log`, `Dunning` and `Payment Entry`. What a plan lacks before visits is derived in `zone_properties.get_missing` and shown on the Subscription form and in **Properties by zone**.
+
 ## Static content kept in the frontend (v1)
 
 Marketing copy that changes rarely stays in `frontend/src/config/promo/*.json`, reviewed in pull requests: guide questions, intro slides, FAQs, how-it-works steps, analysis steps, house layouts, map config, member promos. Move one into a doctype only when someone other than a developer needs to edit it. The Google Maps key is never in these files: it comes from the site config `google_maps_api_key` through `get_map_config` (spec 013).
@@ -232,4 +248,4 @@ Marketing copy that changes rarely stays in `frontend/src/config/promo/*.json`, 
 
 ## Spec 061 Phase 6: pause and plan change
 
-`Subscription` custom fields (read only, no copy): `custom_paused_from`, `custom_paused_until`, `custom_pause_confirmed_on`, `custom_pause_reminded_on` (Date) and `custom_pending_change` (Long Text, the new plan rows as JSON), `custom_pending_change_from` (Date). No standard Subscription field holds a customer pause or a change that waits for the next period. Cancel uses the standard `cancel_at_period_end`. Evergro Portal Settings: `cancellation_reasons` (Small Text, one reason a line). Item `SVC-PAUSE-FEE` (made by patch `make_plan_items`). Notification Log custom fields `custom_whatsapp_to`, `custom_whatsapp_first_name`, `custom_whatsapp_text`, `custom_whatsapp_link`: what the WhatsApp Notification of a message reads, because it takes its values only from fields of the trigger document.
+`Subscription` custom fields (read only, no copy): `custom_paused_from`, `custom_paused_until`, `custom_pause_confirmed_on`, `custom_pause_reminded_on` (Date) and `custom_pending_change` (Long Text, the new plan rows as JSON), `custom_pending_change_from` (Date). No standard Subscription field holds a customer pause or a change that waits for the next period. Cancel uses the standard `cancel_at_period_end`. Evergro Portal Settings: `cancellation_reasons` (Small Text, one reason a line). Item `SVC-PAUSE-FEE` (made by patch `make_plan_items`). Notification Log custom fields `custom_whatsapp_to`, `custom_whatsapp_first_name`, `custom_whatsapp_text`, `custom_whatsapp_link`: what the WhatsApp Notification of a message reads, because it takes its values only from fields of the trigger document. Spec 068 adds `custom_whatsapp_button_path`, `custom_whatsapp_attachment` (Small Text), `custom_whatsapp_template` (which of two templates of one type) and `custom_whatsapp_value_3`, `_4`, `_5` (Data), and the Notification Types `Quote Follow-up Day 1`, `3` and `7`. An answered quote uses the standard `Quotation.status` value `Replied`. `WhatsApp Message.label` holds `Evergro quote sent|answer|question: <Quotation>` on our messages. `Quotation` has a class override that keeps `Replied`. The "change my quote" form is a `WhatsApp Flow` record named `quote_change_request`.

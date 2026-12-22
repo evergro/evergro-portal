@@ -111,11 +111,18 @@ def get_first_name(user: str) -> str | None:
 	return ((frappe.db.get_value("User", user, "first_name") or "").split() or [None])[0]
 
 
+def get_quote_sender_user(quotation) -> str | None:
+	"""The staff user a follow-up comes from: who made the quote, else the Quote follow-up agent of the settings."""
+	for user in (quotation.get("owner"), frappe.db.get_single_value(SETTINGS, "quote_follow_up_agent")):
+		if is_staff_user(user) and get_first_name(user):
+			return user
+	return None
+
+
 def get_quote_sender(quotation) -> dict:
 	"""Who a follow-up is signed by (spec 066 Decision 4): the person who made the quote, else the Quote follow-up agent
 	of the settings, else the team. `isPerson` tells the text to say "I" or "we"."""
-	for user in (quotation.get("owner"), frappe.db.get_single_value(SETTINGS, "quote_follow_up_agent")):
-		first_name = get_first_name(user) if is_staff_user(user) else None
-		if first_name:
-			return {"name": first_name, "isPerson": True}
+	user = get_quote_sender_user(quotation)
+	if user:
+		return {"name": get_first_name(user), "isPerson": True}
 	return {"name": _("the Evergro team"), "isPerson": False}

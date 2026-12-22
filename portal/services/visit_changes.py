@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, cint, getdate, now_datetime, to_timedelta
+from frappe.utils import add_days, cint, escape_html, getdate, now_datetime, to_timedelta
 
 from portal.services import customer_notifications, public_holidays, visit_change_alerts, visit_change_raven
 from portal.services.serializers import get_visit_date_text
@@ -46,7 +46,8 @@ def get_start(visit) -> datetime:
 
 
 def is_before_cut_off(visit, setting: str) -> bool:
-	if visit.status != "Upcoming":
+	# Nothing is skipped or moved once the crew has arrived (spec 072)
+	if visit.status != "Upcoming" or visit.arrival_time:
 		return False
 	hours = cint(frappe.db.get_single_value(SETTINGS, setting))
 	return now_datetime() < get_start(visit) - timedelta(hours=hours)
@@ -216,6 +217,13 @@ def mark_skipped(name: str, reason: str) -> None:
 	visit.save(ignore_permissions=True)
 
 
+def mark_upcoming(name: str) -> None:
+	"""A pause taken back or ended early gives the visit it skipped back to the schedule."""
+	visit = frappe.get_doc(VISIT, name)
+	visit.update({"status": "Upcoming", "reason": None})
+	visit.save(ignore_permissions=True)
+
+
 def reschedule(name: str, new_date, reason: str) -> str:
 	"""Staff move a visit in Desk and the customer is told the new date and why. Returns the new visit."""
 	visit = frappe.get_doc(VISIT, name)
@@ -236,12 +244,16 @@ def notify_moved_by_staff(new_visit, old_date: str, reason: str) -> None:
 		new_visit.customer,
 		"Visit Moved",
 		_("Visit moved"),
-		_("Sorry, we had to move your visit on {0} to {1}. Reason: {2}.").format(
-			old_date, new_date, _(reason)
-		),
+		get_moved_text(old_date, new_date, reason),
 		f"/portal/schedule/{new_visit.name}",
 		(VISIT, new_visit.name),
 	)
+
+
+def get_moved_text(old_date: str, new_date: str, reason: str) -> str:
+	text = _("Sorry, we had to move your visit on {0} to {1}.").format(old_date, new_date)
+	# "Other" tells the customer nothing
+	return text if reason == "Other" else f"{text} {_('Reason: {0}.').format(_(reason).lower())}"
 
 
 def decline(name: str, reason: str):
@@ -305,7 +317,7 @@ def close_request(visit, status: str) -> None:
 	(spec 045 Decision 11). The visit itself no longer shows the request."""
 	visit_change_alerts.close_todos(visit.name)
 	text = _("The request to move the visit of {0} on {1} is closed: the visit was {2}.").format(
-		get_customer_name(visit.customer),
+		escape_html(get_customer_name(visit.customer)),
 		get_visit_date_text(getdate(visit.scheduled_date)),
 		_(CLOSED_BY.get(status, status.lower())),
 	)
@@ -314,17 +326,18 @@ def close_request(visit, status: str) -> None:
 
 def describe_skip(visit) -> str:
 	return _("{0} skipped the visit of {1}. The crew does not go; the price does not change.").format(
-		get_customer_name(visit.customer), get_visit_date_text(getdate(visit.scheduled_date))
+		escape_html(get_customer_name(visit.customer)), get_visit_date_text(getdate(visit.scheduled_date))
 	)
 
 
 def describe_request(visit) -> str:
 	text = _("{0} asks to move the visit of {1} to {2}. Accept or decline it on the visit.").format(
-		get_customer_name(visit.customer),
+		escape_html(get_customer_name(visit.customer)),
 		get_visit_date_text(getdate(visit.scheduled_date)),
 		get_visit_date_text(getdate(visit.requested_date)),
 	)
-	return f"{text} {_('Note')}: {visit.request_note}" if visit.request_note else text
+	# The ToDo and the Raven post are HTML, and the note is the customer's own words
+	return f"{text} {_('Note')}: {escape_html(visit.request_note)}" if visit.request_note else text
 
 
 def get_customer_name(customer: str) -> str:

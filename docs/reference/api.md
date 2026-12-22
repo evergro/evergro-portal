@@ -19,7 +19,7 @@ Every method the Vue app calls. Customer methods live in `portal.api.portal` and
 
 Returns the customers this login can use, by name, with the active one marked. GET. The account menu and the Account screen offer a switch only when there is more than one.
 
-Response: a list of `CustomerAccount` (`id`, `name`, `isActive`) in `frontend/src/types/index.ts`.
+Response: a list of `CustomerAccount` (`id`, `name`, `isActive`, `isSignUpUnpaid`, `isByTransfer`) in `frontend/src/types/index.ts`. `isByTransfer` is true for a commercial customer group with no saved card, who pays by EFT.
 
 ### switch_customer
 
@@ -95,12 +95,17 @@ Response: `HomeData` in `frontend/src/types/index.ts`.
 
 | Key | Source |
 | :--- | :--- |
+| `paymentAlert` | `PaymentAlert` when a payment failed or an invoice is overdue and no money is on its way, else `null` (spec 073) |
 | `firstName` | The `User`'s first name, as in `get_profile`. The greeting says "Hi" and this |
 | `nextVisit` | The earliest `Upcoming` visit from today, as a `Visit`, or `null` |
 | `lastVisit` | The latest `Completed` visit, as a `Visit`, or `null` |
 | `notice` | A `Rescheduled` visit from 7 days before its date until its new visit's date has passed, or a `Skipped` visit until 2 days after its date, as a `Visit`, or `null`. With several, the soonest date |
-| `checklist` | `HomeChecklist`: `account` (always true), `contact` (a `Customer Notification Setting` was saved, not merely opened), `accessNotes` (a property has `custom_access_notes`), `card` (an active `Paystack Customer Authorization`; only its existence is checked) |
+| `checklist` | `HomeChecklist`: `account` (always true), `contact` (a `Customer Notification Setting` was saved, not merely opened), `accessNotes` (a property has `custom_access_notes`), `card` (an active `Paystack Customer Authorization`; only its existence is checked). `card` and `billingDay` are null for a customer who pays by EFT, and the step is not shown |
 | `isNewMember` | The customer was made in the last 14 days and the checklist is not complete |
+| `isOnHold` | Visits are held for an overdue invoice: the switch **Hold visits when an invoice is overdue** is on and the customer is tagged `Service Paused` |
+| `cardPrompt` | `{hasBillingDay}` when Home should ask for a saved card: a running plan, not ending, that is collected from cards (the gateway has **Auto Charge Subscriptions** on and the customer group is not commercial), no active card, not locked at sign-up, and the setup guide not showing. Else `null` |
+
+A `Visit` has `hold`: `active` while it is held, `passed` when its day went by during a hold, else `null`. A held visit has `canSkip` and `canReschedule` false, and `skip_visit` and `request_reschedule` refuse it.
 
 ```ts
 // frontend/src/data/useHome.ts
@@ -156,6 +161,10 @@ Skips an upcoming visit before it starts (spec 042). POST. Another customer's vi
 Asks to move a visit to one of its `rescheduleDates` (`date` as `YYYY-MM-DD`, `note` up to 500 characters). POST. Returns the `Visit`, whose `request.state` is `Reschedule requested`.
 
 Every `Visit` carries `canSkip`, `canReschedule`, `rescheduleDates` (`{ isoDate, label }`) and `request` (`{ state, requestedDate, note, declineReason }` or `null`). Staff answer with `portal.api.staff.accept_reschedule(visit)` (returns the new visit) and `portal.api.staff.decline_reschedule(visit, reason)`, both POST and both needing write permission on the visit. `portal.api.staff.reschedule_visit(visit, date, reason)` (POST, staff only) is the Desk **Reschedule** button: it marks the visit `Rescheduled` and returns the new visit's name (spec 056).
+
+A `Visit` also carries `progress` (`confirming`, `arrived` or `null`) and `isAhead` (spec 072). `confirming` is an `Upcoming` visit whose date has passed, or that was finished today and is not closed. `arrived` has an arrival time today and no finish. Dates are those of the site's time zone.
+
+The Desk report **Visits to close** calls `portal.api.staff.close_visits(visits)` and `portal.api.staff.mark_visits_not_done(visits, reason)`. Both are POST, need write permission on `Service Visit` and return `{ "closed": [names], "left": [{ "visit", "reason" }] }`.
 
 ### get_properties
 
@@ -392,6 +401,12 @@ Returns the checkout page for the whole outstanding amount of one invoice. POST.
 | `invoice` | string | Checked like `download_invoice`: an old name opens the checkout of the newest amendment, so `?invoice=ACC-SINV-2026-00262` pays `ACC-SINV-2026-00262-1` with its late fee. A paid invoice gives `InvoiceAlreadyPaid` (HTTP 417) |
 
 Response: `{"url": "/paystack-checkout/<payment log>", "invoice": "<the invoice being paid>"}`. `invoice` is the newest amendment, so it differs from the argument when the invoice was amended. A second call reuses the open link, so a double tap makes one Payment Request. ERPNext only lets staff create a Payment Request, so after the ownership check `frappe_paystack.api.make_payment_link_for_owner` makes it as Administrator.
+
+### restart_sign_up
+
+`portal.api.portal.restart_sign_up()`
+
+Makes a new plan from a sign-up that was cancelled because it was not paid (spec 064). POST, no arguments, the customer comes from the session. Refused when there is no cancelled sign-up. `get_finish_sign_up` returns `isCancelled` for it, and `start_card_update` refuses until the restart.
 
 ### start_card_update
 

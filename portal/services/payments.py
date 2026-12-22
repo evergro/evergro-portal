@@ -5,6 +5,7 @@ from frappe import _
 from frappe.utils import flt
 from frappe_paystack.api import make_card_check_link, make_payment_link_for_owner
 
+from portal.services import sign_up_chase
 from portal.services.serializers import (
 	serialize_invoice_transaction,
 	serialize_payment_card,
@@ -81,6 +82,8 @@ def start_invoice_payment(invoice: str) -> dict:
 
 def start_card_update(customer: str) -> dict:
 	"""The card check checkout that proves and saves a new card. An open one is reused."""
+	if sign_up_chase.is_cancelled(customer):
+		frappe.throw(_("Your sign-up was cancelled. Choose Start again first."), frappe.ValidationError)
 	amount = flt(frappe.get_single(SETTINGS).card_check_amount)
 	company = frappe.defaults.get_global_default("company")
 	return {"url": make_card_check_link(customer, company, amount), "amount": amount}

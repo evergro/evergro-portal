@@ -109,7 +109,7 @@ def find_open_quote(customer: str, address: str, option_ids: set[str]) -> str | 
 			"party_name": customer,
 			"shipping_address_name": address,
 			"docstatus": 1,
-			"status": "Open",
+			"status": ["in", ("Open", "Replied")],
 			"custom_subscription": ["is", "not set"],
 		},
 		pluck="name",

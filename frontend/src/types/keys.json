@@ -9,6 +9,8 @@
     "property",
     "service",
     "status",
+    "progress",
+    "isAhead",
     "arrival",
     "finish",
     "summary",
@@ -24,7 +26,8 @@
     "canSkip",
     "canReschedule",
     "rescheduleDates",
-    "request"
+    "request",
+    "hold"
   ],
   "VisitRequest": [
     "state",
@@ -55,7 +58,18 @@
     "checklist",
     "isGuideShown",
     "birthdayMonth",
-    "openQuote"
+    "openQuote",
+    "isOnHold",
+    "cardPrompt",
+    "paymentAlert"
+  ],
+  "PaymentAlert": [
+    "reason",
+    "isCardDeclined",
+    "count",
+    "invoice",
+    "amount",
+    "isByTransfer"
   ],
   "HomeChecklist": [
     "account",
@@ -175,7 +189,8 @@
     "id",
     "name",
     "isActive",
-    "isSignUpUnpaid"
+    "isSignUpUnpaid",
+    "isByTransfer"
   ],
   "Referral": [
     "name",

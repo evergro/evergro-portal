@@ -1,6 +1,7 @@
 """Properties by zone and the pins on the zone map (spec 034 Phases 1 and 2)."""
 
 import frappe
+from frappe.desk.query_report import run
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
@@ -47,6 +48,23 @@ class TestPropertiesByZone(FrappeTestCase):
 		_columns, rows, _message, _chart, summary = properties_by_zone.execute(filters)
 		return {row["address"]: row for row in rows}, summary
 
+	def test_desk_opens_the_report_for_sales_who_cannot_read_subscriptions(self):
+		user = "zone-report-sales@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": user,
+					"first_name": "Zone Sales",
+					"send_welcome_email": 0,
+					"roles": [{"role": "Sales Manager"}, {"role": "Sales User"}],
+				}
+			).insert(ignore_permissions=True)
+		frappe.set_user(user)
+		rows = run("Properties by zone", filters={})["result"]
+		addresses = [row["address"] for row in rows if isinstance(row, dict)]
+		self.assertIn(self.pinned["address"], addresses)
+
 	def test_a_property_without_a_pin_shows_with_the_no_pin_filter(self):
 		rows, _summary = self.run_report(no_pin=1)
 		self.assertIn(self.unpinned["address"], rows)
@@ -69,6 +87,33 @@ class TestPropertiesByZone(FrappeTestCase):
 	def test_a_cancelled_subscription_is_left_out(self):
 		cancelled = self.make_property("3 Gone Road", self.zone, pin=True, status="Cancelled")
 		self.assertNotIn(cancelled["address"], self.run_report()[0])
+
+	def test_it_says_what_each_plan_lacks_before_visits(self):
+		rows = self.run_report(not_ready=1)[0]
+		self.assertEqual(
+			rows[self.unpinned["address"]]["missing"],
+			"Map pin, Route zone, Verified drawing, Create service visits ticked",
+		)
+		frappe.db.set_value("Address", self.pinned["address"], "custom_lawn_verified", 1)
+		frappe.db.set_value("Subscription", self.pinned["subscription"], "custom_create_service_visits", 1)
+		self.assertNotIn(self.pinned["address"], self.run_report(not_ready=1)[0])
+		self.assertEqual(self.run_report()[0][self.pinned["address"]]["missing"], "")
+
+	def test_a_plan_with_no_property_or_a_second_plan_is_listed_too(self):
+		loose = make_subscription(self.customer, self.plan)
+		second = make_subscription(self.customer, self.plan, service_address=self.pinned["address"])
+		_columns, rows, *_rest = properties_by_zone.execute({"not_ready": 1})
+		by_plan = {row["subscription"]: row for row in rows}
+		self.assertTrue(by_plan[loose]["missing"].startswith("Service Address"))
+		self.assertIn(second, by_plan)
+		self.assertIn("First payment", self.missing_when_unpaid(loose))
+
+	def missing_when_unpaid(self, subscription):
+		frappe.db.set_value("Customer", self.customer, "custom_sign_up_unpaid", 1)
+		self.addCleanup(frappe.db.set_value, "Customer", self.customer, "custom_sign_up_unpaid", 0)
+		doc = frappe.get_doc("Subscription", subscription)
+		doc.run_method("onload")
+		return doc.get_onload("missing_for_visits")
 
 	def test_the_footer_counts_each_zone_against_its_capacity(self):
 		self.make_property("4 Second Road", self.zone, pin=True)

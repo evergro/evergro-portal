@@ -126,7 +126,8 @@ class TestNotificationEventsMore(FrappeTestCase):
 		billing_events.send_service_paused(frappe._dict(tag, tag="VIP"))
 		billing_events.send_service_paused(tag)
 		billing_events.send_service_paused(tag)
-		self.assertEqual([log.subject for log in get_logs("Service Paused")], ["Visits on hold"])
+		# The hold switch is off by default, so nothing claims a hold (spec 069)
+		self.assertEqual([log.subject for log in get_logs("Service Paused")], ["Payment overdue"])
 
 	def test_card_expiring_a_month_before_once(self):
 		month = add_months(getdate(), 1)

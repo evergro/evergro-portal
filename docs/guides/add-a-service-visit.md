@@ -19,10 +19,10 @@ To find it: Desk (`/app`) > **Service Visit** > **Add Service Visit**.
 1. Select the **Customer** and the **Property** (their address).
 2. Select the **Subscription** the visit belongs to. **Service** fills itself in when the subscription sells a package, or one service with or without add-ons (items in **Offer Add-ons**). The budget of a service with add-ons counts the service only. With two or more services, pick one.
 3. Set the **Scheduled date**. It is fixed once you save: to move a visit later, use **Reschedule** (section 4).
-3. Set the and the **Window start** and **Window end** the customer sees.
-4. Leave **Status** at **Upcoming**.
-5. On the **Crew and budget** tab, add a row for each **Employee** on the visit.
-6. Select **Save**. When the visit has a subscription, **Tasks** fill themselves in from its plan (see Tasks come from the plan).
+4. Check the **Window start** and **Window end** the customer sees. Left blank, they are filled from the property's [Route Zone](set-up-route-zones.md) when you save.
+5. Leave **Status** at **Upcoming**.
+6. On the **Crew and budget** tab, add a row for each **Employee** on the visit.
+7. Select **Save**. When the visit has a subscription, **Tasks** fill themselves in from its plan (see Tasks come from the plan).
 
 The budget fields fill in when you save:
 
@@ -66,7 +66,7 @@ A visit is never deleted and its date never changes. The portal and the buttons 
 
 ## 5. When a customer skips or asks to move a visit
 
-Customers skip a visit or ask to move it in the portal (spec 042). Everyone whose role can change a Service Visit (today System Manager) gets a **ToDo** linked to the visit, and when Raven is installed the bot **Evergro Portal** posts it in the channel **Skip and reschedule requests**.
+Customers skip a visit or ask to move it in the portal (spec 042). Everyone whose role can change a Service Visit (Dispatcher and System Manager) gets a **ToDo** linked to the visit, and when Raven is installed the bot **Evergro Portal** posts it in the channel **Skip and reschedule requests**.
 
 - A **skip** is done at once: the visit is **Skipped** and **Customer request** says **Skipped by customer**. Close the ToDo once the crew knows.
 - A **request to move** waits for you. The Service Visit list shows it orange as **Reschedule requested**, and the visit shows the date asked for and the customer's note.
@@ -81,5 +81,6 @@ Either answer closes the request's ToDos and tells the customer in the portal's 
 
 ## 6. Related pages
 
+- [Close the day's visits](close-the-days-visits.md)
 - [See your visits](see-your-visits.md)
 - [Doctypes and fields](../reference/doctypes.md#service-visit)

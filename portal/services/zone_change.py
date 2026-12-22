@@ -9,6 +9,7 @@ from frappe_paystack.utils.recorded_email import send_recorded_email
 
 from portal.services import notification_events, notifications, offer_subscription, properties
 from portal.services.route_zones import get_first_zone_day
+from portal.services.serializers import get_visit_date_text
 
 SETTINGS = "Evergro Portal Settings"
 TEMPLATE = "Visit day change"
@@ -127,7 +128,7 @@ def send_notice(customer: str, address, old_day: str, new_day: str, start_date) 
 		"property": properties.format_address(address),
 		"old_weekday": old_day,
 		"new_weekday": new_day,
-		"start_date": format_date(start_date, "d MMMM yyyy"),
+		"start_date": get_visit_date_text(getdate(start_date)),
 	}
 	send_recorded_email(
 		recipients=[recipient],

@@ -5,7 +5,7 @@ import AppCard from "@/components/AppCard.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import type { Visit } from "@/types";
 import { addMonths, getMonthGrid, getMonthLabel, getMonthOf, getMonthsInYear, getToday, getYears } from "./calendarGrid";
-import { STATUSES, getStatusDot } from "./visitStatus";
+import { STATUSES, getStatusDot, getVisitDot, getVisitLabel } from "./visitStatus";
 
 const props = defineProps<{
   month: string;
@@ -19,6 +19,9 @@ const emit = defineEmits<{ "update:month": [month: string]; select: [visitId: st
 const today = getToday();
 const cells = computed(() => getMonthGrid(props.month));
 const visitByDay = computed(() => new Map(props.visits.map((visit) => [visit.isoDate, visit])));
+const hasHeld = computed(() => props.visits.some((visit) => visit.hold));
+const hasConfirming = computed(() => props.visits.some((visit) => !visit.hold && visit.progress === "confirming"));
+const hasArrived = computed(() => props.visits.some((visit) => !visit.hold && visit.progress === "arrived"));
 const selectedDay = computed(() => props.visits.find((visit) => visit.id === props.selectedId)?.isoDate);
 const year = computed(() => Number(props.month.slice(0, 4)));
 
@@ -81,13 +84,13 @@ function cellClass(iso: string) {
           type="button"
           class="relative grid h-11 place-items-center rounded-xl text-sm font-semibold transition-colors"
           :class="cellClass(cell.iso)"
-          :aria-label="`${cell.day}: ${visitByDay.get(cell.iso)!.status}`"
+          :aria-label="`${cell.day}: ${getVisitLabel(visitByDay.get(cell.iso)!)}`"
           :aria-pressed="cell.iso === selectedDay"
           :data-day="cell.iso"
           @click="emit('select', visitByDay.get(cell.iso)!.id)"
         >
           {{ cell.day }}
-          <i class="absolute bottom-1 size-1.5 rounded-full" :class="[getStatusDot(visitByDay.get(cell.iso)!.status), cell.iso === selectedDay ? 'ring-2 ring-white' : '']" />
+          <i class="absolute bottom-1 size-1.5 rounded-full" :class="[getVisitDot(visitByDay.get(cell.iso)!), cell.iso === selectedDay ? 'ring-2 ring-white' : '']" />
         </button>
         <span v-else class="grid h-11 place-items-center rounded-xl text-sm font-semibold" :class="cellClass(cell.iso)" :data-day="cell.iso" :aria-current="cell.iso === today ? 'date' : undefined">{{ cell.day }}</span>
       </template>
@@ -95,6 +98,9 @@ function cellClass(iso: string) {
 
     <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-primary/8 pt-4 text-xs font-semibold text-stone-500" data-testid="calendar-legend">
       <span v-for="status in STATUSES" :key="status" class="flex items-center gap-2"><i class="size-2 rounded-full" :class="getStatusDot(status)" />{{ status }}</span>
+      <span v-if="hasArrived" class="flex items-center gap-2"><i class="size-2 rounded-full bg-sky-500" />On site</span>
+      <span v-if="hasConfirming" class="flex items-center gap-2"><i class="size-2 rounded-full bg-primary/40" />Being confirmed</span>
+      <span v-if="hasHeld" class="flex items-center gap-2"><i class="size-2 rounded-full bg-amber-500" />On hold</span>
     </div>
   </AppCard>
 </template>

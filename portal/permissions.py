@@ -1,5 +1,7 @@
 import frappe
 
+from portal.services import visit_hold
+
 # Customers are website users. Staff are system users, and their roles decide as usual.
 # Hooks can only take permission away, never give more than the roles give.
 
@@ -23,7 +25,8 @@ def has_service_visit_permission(doc, ptype=None, user=None, debug=False):
 def get_service_visit_conditions(user=None):
 	user = user or frappe.session.user
 	if user == "Administrator" or not is_customer_user(user):
-		return ""
+		# Staff and crew do not see the held visits as stops (spec 069)
+		return visit_hold.get_list_condition()
 	customers = get_customers_for_user(user)
 	if not customers:
 		return "1=0"

@@ -17,7 +17,7 @@ Rules the server checks: one pause in 12 months (`pause_maximum_per_year`)and no
 
 Changing your mind (`plan_pause.cancel_pause`, `plan_pause.resume_early`):
 
-- **Cancel the pause** shows while the pause has not started. It clears the pause, gives back the visits the pause skipped, and does not count as the year's pause.
+- **Cancel the pause** shows while the pause has not started. It clears the pause, sets the visits the pause skipped back to Upcoming (no second visit is made), and does not count as the year's pause.
 - **Restart on <date>** shows once the pause is running. It ends the pause at the first day not yet billed, so no pause fee is taken for the months after it. The visits the pause skipped from that day come back. It does count as the year's pause.
 - Both send the customer a **Plan Resumed** message (in-app and email, standard security line).
 

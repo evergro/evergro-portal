@@ -28,7 +28,7 @@ const customer: Customer = {
 }
 
 // The mock visits offer no skip or move: the real rules live on the server (spec 042)
-const noChanges = { canSkip: false, canReschedule: false, rescheduleDates: [], request: null }
+const noChanges = { canSkip: false, canReschedule: false, rescheduleDates: [], request: null, hold: null, progress: null }
 const visits: Visit[] = ([
   {
     id: "v5",
@@ -108,7 +108,7 @@ const visits: Visit[] = ([
     status: "Skipped",
     reason: "Access gate was locked when our team arrived.",
   },
-] as Omit<Visit, keyof typeof noChanges>[]).map((visit) => ({ ...noChanges, ...visit }))
+] as Omit<Visit, keyof typeof noChanges | "isAhead">[]).map((visit) => ({ ...noChanges, ...visit, isAhead: visit.status === "Upcoming" }))
 
 const properties: Property[] = [
   {
@@ -224,7 +224,7 @@ export const getHome = (): Promise<HomeData> =>
     notice: visits.find((visit) => visit.status === "Rescheduled") ?? null,
     checklist: { account: true, profile: true, property: false, contact: false, accessNotes: false, card: true, billingDay: false },
     isGuideShown: true,
-    birthdayMonth: null, openQuote: null,
+    birthdayMonth: null, openQuote: null, isOnHold: false, cardPrompt: null, paymentAlert: null,
   })
 export const getProperties = () => wait(properties)
 export const getProperty = (id: string) =>

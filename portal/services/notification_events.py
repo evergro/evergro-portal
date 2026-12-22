@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, flt, getdate, to_timedelta
 
-from portal.services import amendments, member_offers, offers, referrals
+from portal.services import amendments, member_offers, offers, referrals, visit_progress
 from portal.services.customer_notifications import get_customer_users, notify
 from portal.services.properties import get_property_text
 from portal.services.serializers import RANGE_DASH, format_time, get_team_text, get_visit_date_text
@@ -40,10 +40,14 @@ def send_visit_reminders() -> None:
 		send_visit_reminder(frappe.get_doc(VISIT, name))
 
 
+def get_window_text(start: str, end: str) -> str:
+	if start and end:
+		return _("between {0} and {1}").format(start, end)
+	return start or end
+
+
 def send_visit_reminder(visit) -> None:
-	window = RANGE_DASH.join(
-		part for part in (format_time(visit.window_start), format_time(visit.window_end)) if part
-	)
+	window = get_window_text(format_time(visit.window_start), format_time(visit.window_end))
 	place = get_property_text(visit.address)
 	body = (
 		_("Your visit is tomorrow")
@@ -69,9 +73,12 @@ def get_day_part(window_start) -> str:
 
 
 def send_visit_done(visit, method=None) -> None:
-	"""Service Visit on_update: when it becomes Completed. A second save adds nothing (one per visit)."""
+	"""Service Visit on_update: when it becomes Completed. A second save adds nothing (one per visit). An old visit
+	closed late says nothing, so filing a batch sends no burst (spec 072)."""
 	before = visit.get_doc_before_save()
 	if visit.status != "Completed" or (before and before.status == "Completed"):
+		return
+	if not visit_progress.is_recent(visit):
 		return
 	finish = format_time(visit.finish_time)
 	body = (
@@ -99,10 +106,20 @@ def get_checkout_link(invoice: str) -> str:
 	)
 
 
-def get_invoice_issued_text(name: str, total, due_date) -> str:
-	return _("Invoice {0} for {1} is ready. Please pay by {2}.").format(
-		name, get_money(total), get_visit_date_text(getdate(due_date))
+def get_invoice_issued_text(name: str, total, due_date, is_charged: bool = False) -> str:
+	"""Someone whose saved card we charge must not be asked to pay, or they pay twice."""
+	text = (
+		_("Invoice {0} for {1} is ready. We charge your saved card on {2}, so there is nothing to do.")
+		if is_charged
+		else _("Invoice {0} for {1} is ready. Please pay by {2}.")
 	)
+	return text.format(name, get_money(total), get_visit_date_text(getdate(due_date)))
+
+
+def is_charged_to_card(invoice) -> bool:
+	from frappe_paystack.utils.customer_emails import is_collected_by_saved_card
+
+	return is_collected_by_saved_card(invoice)
 
 
 def send_invoice_issued(invoice, method=None) -> None:
@@ -117,7 +134,9 @@ def send_invoice_issued(invoice, method=None) -> None:
 		invoice.customer,
 		"Invoice Issued",
 		_("Invoice issued"),
-		get_invoice_issued_text(invoice.name, invoice.grand_total, invoice.due_date),
+		get_invoice_issued_text(
+			invoice.name, invoice.grand_total, invoice.due_date, is_charged_to_card(invoice)
+		),
 		get_checkout_link(invoice.name),
 		("Sales Invoice", invoice.name),
 	)
@@ -271,7 +290,7 @@ def send_visit_skipped(visit) -> None:
 		visit.customer,
 		"Visit Skipped",
 		_("Visit skipped"),
-		_("Done. We have skipped your {0} visit. Your price does not change.").format(
+		_("We have skipped your {0} visit, as you asked. Your price does not change.").format(
 			get_visit_date_text(getdate(visit.scheduled_date))
 		),
 		f"/portal/schedule/{visit.name}",

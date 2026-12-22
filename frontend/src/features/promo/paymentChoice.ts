@@ -70,7 +70,7 @@ export function getPaidLines(signUp: OfferSignUp, isPaid: boolean): string[] {
     `Your ${signUp.packageName} plan starts on ${day}, then ${visits} on the same day.`,
     isPaid
       ? `You paid ${formatRand(signUp.amountNow)} for your first ${period}. We email your receipt.`
-      : `Your invoice for ${formatRand(signUp.amountNow)} is due on ${day}. Pay it in the portal before then.`,
+      : `Pay your invoice for ${formatRand(signUp.amountNow)} to open your portal. No visit is booked until you do.`,
     `Your next invoice comes on ${next}, and your card pays it on your billing day.`,
   ];
   if (signUp.onceOffTotal) lines.push(`Your once-off clean-up (${formatRand(signUp.onceOffTotal)}) is charged to your card on ${day}.`);

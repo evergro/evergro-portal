@@ -96,6 +96,22 @@ class TestRecordNames(FrappeTestCase):
 		).insert(ignore_permissions=True)
 		self.assertEqual(address.name, "9901 Test Road - ZX9901QW-1")
 
+	def test_a_long_street_and_customer_name_still_fit_in_the_address_name(self):
+		customer = make_customer("Zed Xylophone " + "Long " * 20)
+		values = {
+			"doctype": "Address",
+			"address_title": "Long",
+			"address_type": "Shipping",
+			"address_line1": "Unit 12, The Very Long Lifestyle Estate, " + "Boulevard " * 8,
+			"city": "Qwaqwa",
+			"country": "South Africa",
+			"links": [{"link_doctype": "Customer", "link_name": customer.name}],
+		}
+		first = frappe.get_doc(values).insert(ignore_permissions=True)
+		second = frappe.get_doc(values).insert(ignore_permissions=True)
+		self.assertLessEqual(len(second.name), 140)
+		self.assertNotEqual(first.name, second.name)
+
 	def test_an_address_without_a_customer_keeps_the_standard_name(self):
 		address = frappe.get_doc(
 			{

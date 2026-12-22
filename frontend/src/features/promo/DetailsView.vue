@@ -73,10 +73,11 @@ function next() {
       <label class="mt-5 flex items-start gap-3 text-sm text-white/85">
         <input v-model="state.consent" type="checkbox" data-testid="offer-consent" class="mt-1 size-5 shrink-0 accent-[#E5D403]" />{{ CONSENT }}
       </label>
-      <p v-if="error" role="alert" class="mt-3 text-sm font-semibold text-accent" data-testid="offer-error">{{ error }}</p>
     </form>
     <template #aside><StepAside /></template>
     <template v-if="!isWorkingOut" #footer>
+      <!-- Beside the button: at the end of the form it sits below the screen, and the button looks dead -->
+      <p v-if="error" role="alert" class="mb-3 text-sm font-semibold text-accent" data-testid="offer-error">{{ error }}</p>
       <button type="submit" form="details-form" data-testid="offer-send" :disabled="submit.loading" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-bold text-primary shadow-md shadow-black/25 active:scale-[0.98] disabled:opacity-80 motion-reduce:active:scale-100">
         <template v-if="isAcknowledged">Got it<AppIcon name="check" :size="18" /></template>
         <template v-else-if="submit.loading"><StepSpinner />Sending…</template>

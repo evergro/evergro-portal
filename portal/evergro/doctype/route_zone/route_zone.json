@@ -11,6 +11,8 @@
   "column_break_zone",
   "crew",
   "capacity_per_day",
+  "default_window_start",
+  "default_window_end",
   "map_section",
   "boundary_map",
   "boundary"
@@ -64,6 +66,19 @@
    "description": "How many visits one zone-day holds. A new customer is offered the first day with room. 0 means no limit."
   },
   {
+   "fieldname": "default_window_start",
+   "fieldtype": "Time",
+   "label": "Window start",
+   "in_list_view": 1,
+   "description": "The time the crew is expected. Every new visit in this zone gets it, and the customer is told it. Leave both blank to promise no time."
+  },
+  {
+   "fieldname": "default_window_end",
+   "fieldtype": "Time",
+   "label": "Window end",
+   "in_list_view": 1
+  },
+  {
    "fieldname": "map_section",
    "fieldtype": "Section Break",
    "label": "Area",
@@ -83,7 +98,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-01 20:00:00.000000",
+ "modified": "2026-12-22 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Route Zone",
@@ -110,6 +125,10 @@
   {
    "read": 1,
    "role": "Sales User"
+  },
+  {
+   "read": 1,
+   "role": "Dispatcher"
   }
  ],
  "sort_field": "weekday",

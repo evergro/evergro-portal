@@ -62,6 +62,11 @@
   "reschedule_cut_off_hours",
   "column_break_visit_changes",
   "reschedule_window_days",
+  "hold_visits_when_overdue",
+  "sign_up_chase_section",
+  "chase_unpaid_sign_ups",
+  "sign_up_reminder_days",
+  "sign_up_cancel_days",
   "waitlist_section",
   "waitlist_demand_threshold",
   "waitlist_demand_radius_km",
@@ -79,6 +84,7 @@
   "column_break_contact",
   "portal_url",
   "welcome_from_date",
+  "staff_signature_title",
   "review_section",
   "website_tab",
   "website_section",
@@ -459,6 +465,41 @@
    "non_negative": 1
   },
   {
+   "default": "0",
+   "description": "Off: a customer tagged Service Paused is only told an invoice is overdue. On: their upcoming visits are left off staff and crew lists, get no reminder and show On hold in the portal. Run the Visits on hold report before you turn it on.",
+   "fieldname": "hold_visits_when_overdue",
+   "fieldtype": "Check",
+   "label": "Hold visits when an invoice is overdue"
+  },
+  {
+   "fieldname": "sign_up_chase_section",
+   "fieldtype": "Section Break",
+   "label": "Unpaid sign-ups"
+  },
+  {
+   "default": "0",
+   "description": "Off: nothing is sent or cancelled. On: an offer sign-up that has not paid gets one reminder and is then cancelled: its unpaid invoice and plan are cancelled and the customer disabled. Nothing is deleted, and a sign-up with staff work on it is left for you (spec 064).",
+   "fieldname": "chase_unpaid_sign_ups",
+   "fieldtype": "Check",
+   "label": "Remind and cancel unpaid sign-ups"
+  },
+  {
+   "default": "1",
+   "description": "0 sends no reminder.",
+   "fieldname": "sign_up_reminder_days",
+   "fieldtype": "Int",
+   "label": "Remind after (days)",
+   "non_negative": 1
+  },
+  {
+   "default": "3",
+   "description": "0 never cancels.",
+   "fieldname": "sign_up_cancel_days",
+   "fieldtype": "Int",
+   "label": "Cancel after (days)",
+   "non_negative": 1
+  },
+  {
    "fieldname": "waitlist_section",
    "fieldtype": "Section Break",
    "label": "Waitlist"
@@ -564,6 +605,13 @@
    "label": "Welcome customers from"
   },
   {
+   "default": "Client Services",
+   "description": "The title under every staff member's name in their email signature and on the card of a quote follow-up. A signature already written keeps its title until it is emptied and the User is saved.",
+   "fieldname": "staff_signature_title",
+   "fieldtype": "Data",
+   "label": "Staff signature title"
+  },
+  {
    "fieldname": "review_section",
    "fieldtype": "Section Break",
    "label": "Google review ask"
@@ -629,7 +677,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-22 15:00:00.000000",
+ "modified": "2026-12-22 18:30:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

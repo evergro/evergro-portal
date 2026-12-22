@@ -7,6 +7,9 @@ import BeforeAfter from "@/components/BeforeAfter.vue";
 import BirthdayMonthCard from "./BirthdayMonthCard.vue";
 import MemberOfferDialog from "./MemberOfferDialog.vue";
 import OpenQuoteCard from "./OpenQuoteCard.vue";
+import PaymentAlertCard from "./PaymentAlertCard.vue";
+import SaveCardCard from "./SaveCardCard.vue";
+import VisitHoldCard from "@/components/VisitHoldCard.vue";
 import InstallCard from "@/features/install/InstallCard.vue";
 import NotificationBell from "@/features/notifications/NotificationBell.vue";
 import PushPromptCard from "@/features/notifications/PushPromptCard.vue";
@@ -16,7 +19,10 @@ import { useReferral } from "@/data/useReferral";
 import AsyncState from "@/components/AsyncState.vue";
 import CustomerLine from "@/components/CustomerLine.vue";
 import AccountMenu from "@/components/AccountMenu.vue";
+import { isPromptSnoozed } from "./cardPrompt";
+import { getProgressText } from "@/features/schedule/visitStatus";
 import { getGreeting } from "./greeting";
+import { getHomeAlert } from "./homeAlert";
 
 const home = useHome();
 // Picked once per visit to Home, so it does not change while the customer reads the page
@@ -24,6 +30,10 @@ const greeting = getGreeting();
 const nextVisit = computed(() => home.data?.nextVisit);
 const lastVisit = computed(() => home.data?.lastVisit);
 const notice = computed(() => home.data?.notice);
+// One card at a time: the payment alert first, and no offers while it shows (spec 073)
+const isCardSnoozed = isPromptSnoozed();
+const alert = computed(() => getHomeAlert(home.data, isCardSnoozed));
+const hasPaymentAlert = computed(() => alert.value === "payment");
 // The referral card states the real offer from the referral settings, never a made-up amount (spec 041)
 const referral = useReferral();
 const referralText = computed(() => {
@@ -42,7 +52,9 @@ const items = [
   { id: "billingDay", label: "Choose your billing day", to: "/portal/account/payments" },
   { id: "contact", label: "Choose how we contact you", to: "/portal/account/notifications" },
 ] as const;
-const checklist = computed(() => items.map((item) => ({ ...item, done: !!home.data?.checklist[item.id] })));
+const checklist = computed(() =>
+  items.filter((item) => home.data?.checklist[item.id] !== null).map((item) => ({ ...item, done: !!home.data?.checklist[item.id] })),
+);
 const progress = computed(() => Math.round((checklist.value.filter((i) => i.done).length / checklist.value.length) * 100));
 const isChecklistShown = computed(() => !!home.data?.isGuideShown && !isClosed.value);
 
@@ -89,16 +101,22 @@ function dismissWelcome() {
       </ul>
     </AppCard>
 
-    <InstallCard v-if="home.data && !isChecklistShown" />
-    <PushPromptCard v-if="home.data" />
+    <PaymentAlertCard v-if="hasPaymentAlert" :alert="home.data!.paymentAlert!" :is-on-hold="home.data!.isOnHold" />
 
-    <MemberOfferDialog :is-blocked="isChecklistShown || !home.data" />
+    <VisitHoldCard v-if="alert === 'hold'" class="mb-5" hold="active" />
 
-    <OpenQuoteCard :quote="home.data?.openQuote ?? null" />
+    <SaveCardCard :prompt="alert === 'card' ? home.data!.cardPrompt : null" />
 
-    <BirthdayMonthCard :birthday-month="home.data?.birthdayMonth ?? null" />
+    <InstallCard v-if="home.data && !isChecklistShown && !hasPaymentAlert" />
+    <PushPromptCard v-if="home.data && !hasPaymentAlert" />
 
-    <AppCard v-if="notice" data-testid="visit-notice" class="mb-5 !border-accent/50 !bg-accent-soft">
+    <MemberOfferDialog :is-blocked="isChecklistShown || hasPaymentAlert || !home.data" />
+
+    <OpenQuoteCard :quote="alert === 'quote' ? home.data!.openQuote : null" />
+
+    <BirthdayMonthCard :birthday-month="alert === 'birthday' ? home.data!.birthdayMonth : null" />
+
+    <AppCard v-if="notice && alert === 'notice'" data-testid="visit-notice" class="mb-5 !border-accent/50 !bg-accent-soft">
       <div class="flex gap-3">
         <span class="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary"><AppIcon name="clock" :size="19" /></span>
         <div>
@@ -118,12 +136,20 @@ function dismissWelcome() {
     </AppCard>
 
     <div class="grid gap-5 md:grid-cols-2">
-      <AppCard v-if="nextVisit" data-testid="next-visit" class="overflow-hidden !border-0 !bg-gradient-to-br !from-primary !to-emerald-900 text-white">
+      <AppCard v-if="nextVisit?.hold" data-testid="next-visit">
+        <div class="flex items-start justify-between gap-3">
+          <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">Next visit</p>
+          <StatusBadge status="On hold" />
+        </div>
+        <p class="mt-4 text-xl font-black text-primary">{{ nextVisit.date }}</p>
+        <p class="mt-1 text-sm leading-6 text-primary/65">{{ nextVisit.service }} · {{ nextVisit.property }}</p>
+      </AppCard>
+      <AppCard v-else-if="nextVisit" data-testid="next-visit" class="overflow-hidden !border-0 !bg-gradient-to-br !from-primary !to-emerald-900 text-white">
         <div class="flex items-start justify-between">
           <div>
             <p class="text-xs font-bold tracking-widest text-white/55 uppercase">Next visit</p>
             <p class="mt-4 text-2xl font-black">{{ nextVisit.date }}</p>
-            <p class="mt-1 text-sm text-white/70">{{ nextVisit.timeWindow }}</p>
+            <p class="mt-1 text-sm text-white/70" data-testid="next-visit-time">{{ getProgressText(nextVisit) ?? nextVisit.timeWindow }}</p>
           </div>
           <span class="grid size-11 place-items-center rounded-2xl bg-white/10"><AppIcon name="calendar" /></span>
         </div>
@@ -143,7 +169,7 @@ function dismissWelcome() {
         </div>
       </AppCard>
 
-      <AppCard class="relative overflow-hidden !bg-accent-soft">
+      <AppCard v-if="!hasPaymentAlert" class="relative overflow-hidden !bg-accent-soft">
         <div class="absolute -top-8 -right-7 size-28 rounded-full bg-accent/35" />
         <span class="grid size-11 place-items-center rounded-2xl bg-accent text-primary"><AppIcon name="gift" /></span>
         <p class="mt-5 text-xl font-black text-primary">Good lawns grow together.</p>

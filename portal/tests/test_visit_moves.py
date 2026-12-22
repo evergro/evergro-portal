@@ -107,7 +107,7 @@ class TestVisitMoves(FrappeTestCase):
 			"Notification Log",
 			{"type": "Visit Moved", "document_name": new, "for_user": "visit-moves@example.com"},
 		)
-		self.assertIn("Breakdown", log.email_content)
+		self.assertIn("Reason: breakdown.", log.email_content)
 		self.assertIn(add_days(getdate(), 12).strftime("%-d %B"), log.email_content)
 
 	def test_a_visit_with_activity_cannot_be_deleted(self):

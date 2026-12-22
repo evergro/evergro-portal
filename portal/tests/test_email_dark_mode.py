@@ -2,9 +2,8 @@ import frappe
 from frappe.email.email_body import get_formatted_html
 from frappe.tests.utils import FrappeTestCase
 
+from portal.services.message_blocks import BUTTON_COLOUR
 from portal.services.shipped_records import get_rows
-
-BRAND_GREEN = "#1f7a4d"
 
 
 class TestEmailDarkMode(FrappeTestCase):
@@ -18,21 +17,21 @@ class TestEmailDarkMode(FrappeTestCase):
 		self.assertIn('<meta name="supported-color-schemes" content="light only"', html)
 		self.assertIn("color-scheme:light only", html)
 
-	def test_a_design_with_its_own_header_gets_no_second_logo(self):
-		header = '<img src="/files/Logo%20Landscape%20White.png" />'
-		self.assertNotIn("Logo%20Landscape%20Black.png", get_formatted_html("Subject", header))
-		self.assertIn("Logo%20Landscape%20Black.png", get_formatted_html("Subject", "<p>Hello</p>"))
+	def test_the_shell_colours_carry_a_gradient(self):
+		html = get_formatted_html("Subject", "<p>Hello</p>")
+		for colour in ("#073b24", "#e5d403", "#ffffff", "#f5f5f5"):
+			# The inliner writes white short and puts a space after the comma
+			short = "#fff" if colour == "#ffffff" else colour
+			self.assertRegex(html, rf"linear-gradient\(({colour}|{short}), ?({colour}|{short})\)")
 
-	def test_the_shipped_invite_is_the_branded_design(self):
+	def test_the_shipped_invite_leaves_the_header_card_and_footer_to_the_shell(self):
 		(invite,) = [row for row in get_rows("email_template.json") if row["name"] == "Portal Invite"]
 		html = invite["response_html"]
-		for part in ("Logo%20Landscape%20White.png", "#073b24", "The Evergro Landscapers team", "{{ link }}"):
-			self.assertIn(part, html)
-		self.assertIn(f"background-image:linear-gradient({BRAND_GREEN},{BRAND_GREEN})", html)
+		for part in ("Logo%20Landscape%20White.png", "All rights reserved", "card_url", "<table"):
+			self.assertNotIn(part, html)
+		self.assertIn('get_button("Set my password", link)', html)
 
 	def test_invite_button_has_a_gradient_beside_its_background_colour(self):
 		template = frappe.get_doc("Email Template", "Portal Invite")
-		self.assertIn(f"background:{BRAND_GREEN}", template.response_html)
-		self.assertIn(
-			f"background-image:linear-gradient({BRAND_GREEN},{BRAND_GREEN})", template.response_html
-		)
+		html = template.get_formatted_response({"first_name": "Sam", "link": "https://example.com/reset"})
+		self.assertIn(f"background-image:linear-gradient({BUTTON_COLOUR},{BUTTON_COLOUR})", html)

@@ -11,6 +11,10 @@ export interface Visit {
   property: string;
   service: string;
   status: VisitStatus;
+  // Where an Upcoming visit really is (spec 072): its day passed and the office has not closed it, or the crew is there
+  progress: "confirming" | "arrived" | null;
+  // Still to happen, or happening now
+  isAhead: boolean;
   arrival?: string | null;
   finish?: string | null;
   summary?: string | null;
@@ -28,6 +32,8 @@ export interface Visit {
   canReschedule: boolean;
   rescheduleDates: RescheduleDate[];
   request: VisitRequest | null;
+  // Held for an overdue invoice (spec 069): "active" now, "passed" for a day that went by on hold
+  hold: "active" | "passed" | null;
 }
 
 export type VisitRequestState = "Skipped by customer" | "Reschedule requested" | "Reschedule accepted" | "Reschedule declined";
@@ -74,6 +80,24 @@ export interface HomeData {
   birthdayMonth: { month: string; percent: number } | null;
   // The newest open quote the customer has not closed (spec 050)
   openQuote: { id: string; total: number; validTill: string } | null;
+  // Visits are held for an overdue invoice (spec 069)
+  isOnHold: boolean;
+  // Ask for a saved card (spec 071), else null. Without a billing day the card pays each invoice when it is due
+  cardPrompt: { hasBillingDay: boolean } | null;
+  // A declined card or an overdue invoice (spec 073), else null
+  paymentAlert: PaymentAlert | null;
+}
+
+export interface PaymentAlert {
+  reason: "declined" | "overdue";
+  // The failed charge was to the saved card
+  isCardDeclined: boolean;
+  count: number;
+  // Set when there is exactly one
+  invoice: string | null;
+  amount: number;
+  // A commercial group pays by EFT, so no card is mentioned
+  isByTransfer: boolean;
 }
 
 // What the customer has set up, true when done
@@ -83,8 +107,9 @@ export interface HomeChecklist {
   property: boolean;
   contact: boolean;
   accessNotes: boolean;
-  card: boolean;
-  billingDay: boolean;
+  // null when the step does not apply: a customer who pays by EFT
+  card: boolean | null;
+  billingDay: boolean | null;
 }
 
 export type PlanStatus = "Trialling" | "Active" | "Past Due Date" | "Unpaid";
@@ -232,6 +257,8 @@ export interface CustomerAccount {
   isActive: boolean;
   // An offer sign-up that has not paid yet sees only the Finish your sign-up screen (spec 064)
   isSignUpUnpaid?: boolean;
+  // A commercial group with no saved card pays by EFT, so no card is mentioned
+  isByTransfer?: boolean;
 }
 
 export type FriendStatus = "Pending" | "Active" | "Paused" | "Ended";

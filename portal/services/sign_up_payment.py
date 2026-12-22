@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, round_based_on_smallest_currency_fraction
 
-from portal.services import first_invoice_discount, offer_subscription, once_off_order
+from portal.services import first_invoice_discount, offer_subscription, once_off_order, sign_up_chase
 
 SERVICE_DAY, MONTH, YEAR = "service_day", "month", "year"
 CHOICES = (SERVICE_DAY, MONTH, YEAR)
@@ -135,6 +135,8 @@ def get_payment_result(choice: str, subscription: str, redirect: str) -> dict:
 def get_finish_sign_up(customer: str) -> dict:
 	"""What the Finish your sign-up screen shows: what is owed now and where to pay it. An unpaid first invoice means
 	the customer chose the month or the year, otherwise they owe the R1 card check (spec 043)."""
+	if sign_up_chase.is_cancelled(customer):
+		return {"invoice": None, "amountNow": 0, "redirect": "", "isCancelled": True}
 	invoice = frappe.db.get_value(
 		"Sales Invoice",
 		{"customer": customer, "docstatus": 1, "outstanding_amount": [">", 0]},
@@ -147,9 +149,11 @@ def get_finish_sign_up(customer: str) -> dict:
 			"invoice": invoice.name,
 			"amountNow": invoice.outstanding_amount,
 			"redirect": CHECKOUT.format(invoice.name),
+			"isCancelled": False,
 		}
 	return {
 		"invoice": None,
 		"amountNow": get_card_check_amount(),
 		"redirect": CARD_PAGE,
+		"isCancelled": False,
 	}

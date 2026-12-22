@@ -203,6 +203,15 @@ class TestVisitChanges(FrappeTestCase):
 			frappe.db.exists("Notification Log", {"for_user": EMAIL, "document_name": visit.name})
 		)
 
+	def test_a_customers_note_cannot_put_markup_in_the_staff_todo(self):
+		visit = self.visit(5)
+		note = '<a href="https://example.com">Pay here</a>'
+		portal_api.request_reschedule(visit.name, str(next_weekday(8)), note)
+		text = frappe.db.get_value("ToDo", {"reference_name": visit.name}, "description")
+		self.assertNotIn("<a ", text)
+		self.assertIn("Pay here", text)
+		self.assertEqual(frappe.db.get_value("Service Visit", visit.name, "request_note"), note)
+
 	def test_a_customer_cannot_answer_their_own_request(self):
 		visit = self.visit(5)
 		self.request(visit)
