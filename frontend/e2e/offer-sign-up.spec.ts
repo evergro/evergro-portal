@@ -57,7 +57,7 @@ async function reachStart(page: Page, person: Person) {
   await expect(page.getByTestId('offer-details-summary')).toContainText(person.email)
 }
 
-test('a guest signs up, adds a card and lands in the portal', async ({ page }) => {
+test('a guest signs up, adds a card and is held until Paystack confirms it', async ({ page }) => {
   await mockPaystack(page)
   const email = `e2e-signup-${Date.now()}@example.com`
   await reachStart(page, { name: 'Thandi Signup', phone: `082 ${String(Date.now()).slice(-7)}`, email })
@@ -88,8 +88,9 @@ test('a guest signs up, adds a card and lands in the portal', async ({ page }) =
   await expect(page.getByTestId('offer-success-price')).toContainText('a month')
   await expect(page.getByTestId('offer-success')).toContainText('Your card pays it on the day')
   await page.getByTestId('offer-success-portal').click()
-  await expect(page.getByRole('heading', { name: 'Hi Thandi' })).toBeVisible({ timeout: 30_000 })
-  await expect(page.getByTestId('checklist-card')).toBeVisible()
+  // The portal opens once Paystack has confirmed the card to the server (spec 064), which the fake Paystack never does
+  await expect(page.getByRole('heading', { name: 'Finish your sign-up' })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByTestId('finish-pay')).toBeVisible()
 })
 
 // Spec 043: the visitor pays the first month, or a year, now in the checkout, which saves the card with consent

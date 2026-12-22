@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GAUTENG_BIAS, PlaceSearch } from "./places";
+import { GAUTENG_BIAS, PlaceSearch, START_WAIT } from "./places";
 
 const location = (lat: number, lng: number) => ({ toJSON: () => ({ lat, lng }) });
 // Google's Geocoder is a class, so the fake is one too
@@ -43,6 +43,14 @@ describe("PlaceSearch", () => {
   it("finds typed text with Places Text Search", async () => {
     const searchByText = vi.fn().mockResolvedValue({ places: [{ location: location(-26.0, 28.0), viewport: null }] });
     expect(await new PlaceSearch(fakeMaps({ searchByText })).findPlace("Fourways")).toEqual({ location: { lat: -26.0, lng: 28.0 }, viewport: null });
+  });
+
+  it("lets a map open without the address when Google does not answer", async () => {
+    vi.useFakeTimers();
+    const search = new PlaceSearch(fakeMaps({ searchByText: vi.fn(() => new Promise(() => undefined)) }));
+    const start = search.findStart("24 Jacaranda Lane");
+    await vi.advanceTimersByTimeAsync(START_WAIT);
+    expect(await start).toBeNull();
   });
 
   it("falls back to geocoding when Places is not enabled, and stops asking Places", async () => {

@@ -15,7 +15,7 @@ test.use({ colorScheme: 'light', deviceScaleFactor: 2 })
 const phone = { width: 390, height: 844 }
 const laptop = { width: 1280, height: 900 }
 const bench = join(import.meta.dirname, '..', '..', '..', '..')
-const measurePath = '/portal/account/properties/E2E%20Schedule%20Customer-Billing/measure'
+const measurePath = '/portal/account/properties/24%20Jacaranda%20Lane%20-%20E2E%20Schedule%20Customer/measure'
 // [type, metres north of the pin, metres east, height, width]: a front and a back lawn, and the gravel path as paving
 const shapes = JSON.stringify([
   ['grass', 6, -14, 12, 18],
@@ -65,7 +65,7 @@ test('Desk forms', async ({ page }) => {
   seed('seed_measure_demo', { shapes })
   await page.setViewportSize({ width: 1280, height: 1000 })
   await login(page, staff)
-  await page.goto('/app/address/E2E%20Schedule%20Customer-Billing')
+  await page.goto('/app/address/24%20Jacaranda%20Lane%20-%20E2E%20Schedule%20Customer')
   await page.locator('.pm-map-box').scrollIntoViewIfNeeded({ timeout: 30_000 })
   await page.locator('.pm-map').getByText('Report a map error').waitFor({ timeout: 30_000 })
   await page.locator('[data-fieldname="custom_property_section"]').first().scrollIntoViewIfNeeded()

@@ -29,6 +29,16 @@ export const multiple = {
   secondCustomer: process.env.E2E_MULTI_SECOND_CUSTOMER ?? '',
 }
 
+// Home shows one alert at a time, an unpaid invoice first (spec 073). This leaves only the one a test is about.
+export async function showOnlyAlert(page: Page, kind: 'notice' | 'birthdayMonth') {
+  await page.route('**/api/method/portal.api.portal.get_home', async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    const kept = body.message[kind]
+    await route.fulfill({ response, json: { message: { ...body.message, paymentAlert: null, isOnHold: false, notice: null, openQuote: null, cardPrompt: null, birthdayMonth: null, [kind]: kept } } })
+  })
+}
+
 export async function login(page: Page, account: Account, path = '/login') {
   await page.goto(path)
   await page.locator('#usr').fill(account.email)

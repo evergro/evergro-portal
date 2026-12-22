@@ -12,7 +12,7 @@ test.use({ colorScheme: 'light', deviceScaleFactor: 2 })
 
 const phone = { width: 390, height: 844 }
 const laptop = { width: 1280, height: 900 }
-const firstProperty = '/portal/account/properties/E2E%20Schedule%20Customer-Billing'
+const firstProperty = '/portal/account/properties/24%20Jacaranda%20Lane%20-%20E2E%20Schedule%20Customer'
 
 async function shot(page: Page, name: string, fullPage = false) {
   mkdirSync(directory, { recursive: true })
@@ -38,7 +38,7 @@ test('properties on a phone and a laptop', async ({ page }) => {
 
 test('a property on a phone and a laptop', async ({ page }) => {
   await open(page, phone, firstProperty)
-  await page.getByRole('img', { name: /Garden at/ }).waitFor()
+  await page.getByRole('img', { name: /Photo of/ }).waitFor()
   await shot(page, 'property-phone', true)
   await page.getByTestId('access-notes').getByRole('button', { name: 'Edit' }).click()
   await page.getByTestId('access-notes').scrollIntoViewIfNeeded()

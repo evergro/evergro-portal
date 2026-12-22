@@ -34,6 +34,16 @@ const backPath = computed(() => `/portal/account/properties/${propertyId.value}`
 const DEFAULT_CENTRE = { lat: -26.2, lng: 28.05 };
 
 watch(property, (value) => value && !editor.value && start(), { immediate: true });
+// An old link to a property that is gone, or not theirs, or no connection
+watch(
+  () => !property.value && resource.error,
+  (failure) => {
+    if (!failure) return;
+    isLoading.value = false;
+    error.value = "We could not open this property. Go back and choose it again.";
+  },
+  { immediate: true },
+);
 
 async function start() {
   try {
@@ -60,7 +70,7 @@ async function getStartCentre(): Promise<LatLngLiteral> {
   const value = property.value!;
   if (value.latitude && value.longitude) return { lat: value.latitude, lng: value.longitude };
   if (value.lawnShapes.length) return getCentre(value.lawnShapes[0].path);
-  return (await search.value!.findPlace(value.address))?.location ?? DEFAULT_CENTRE;
+  return (await search.value!.findStart(value.address))?.location ?? DEFAULT_CENTRE;
 }
 
 function goTo(place: FoundPlace) {

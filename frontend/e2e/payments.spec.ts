@@ -97,7 +97,7 @@ test('Pay now opens the Paystack checkout in the portal and a paid card shows th
   await expect(checkout.getByText(unpaid.id)).toBeVisible()
   await payWithNewCard(checkout)
   await expect(page.getByText('Payment received')).toBeVisible()
-  await expect(page.getByText(`receipt for ${unpaid.id}`)).toBeVisible()
+  await expect(page.getByText(`Your payment for invoice ${unpaid.id} is recorded.`)).toBeVisible()
 })
 
 test('A declined new card keeps the customer on the checkout with the reason', async ({ page }) => {

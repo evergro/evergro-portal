@@ -36,7 +36,7 @@ test('My properties lists every property of the customer', async ({ page }) => {
   await expect(cards.nth(0)).toContainText('Monthly Garden Care R600')
   await expect(cards.nth(0)).toContainText('Active')
   await expect(cards.nth(0)).toContainText(properties[0].lastVisit!)
-  await expect(cards.nth(0).getByRole('img', { name: /Garden at/ })).toBeVisible()
+  await expect(cards.nth(0).getByRole('img', { name: /Photo of/ })).toBeVisible()
   // The second property has no plan, visit or photo yet
   await expect(cards.nth(1)).toContainText(/No plan/)
   await expect(cards.nth(1)).toContainText('No visits yet')
@@ -61,7 +61,7 @@ test('A property shows its plans with their status, last visit, photo and access
   await expect(page.getByTestId('property-detail')).toContainText(`Last visit ${first.lastVisit}`)
   await expect(page.getByTestId('access-notes')).toContainText(first.accessNotes!)
   // The private photo loads through get_private_image
-  const photo = page.getByRole('img', { name: /Garden at/ })
+  const photo = page.getByRole('img', { name: /Photo of/ })
   await expect(photo).toBeVisible()
   await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
 })

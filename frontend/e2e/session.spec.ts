@@ -8,8 +8,8 @@ test('an expired session on /portal/schedule ends on /login', async ({ page, con
   await page.goto('/portal/schedule')
   await context.clearCookies()
   // The next profile request answers 403 and the app sends the user to login. It can happen before or after this click.
-  await page.getByRole('link', { name: 'Account' }).first().click({ timeout: 3000 }).catch(() => {})
-  await expect(page).toHaveURL(/\/login\?redirect-to=%2Fportal%2F(schedule|account)/)
+  await page.getByRole('link', { name: 'Home' }).first().click({ timeout: 3000 }).catch(() => {})
+  await expect(page).toHaveURL(/\/login\?redirect-to=%2Fportal(%2Fschedule)?$/)
 })
 
 test('logout from the account page ends on / and /portal then needs login', async ({ page }) => {

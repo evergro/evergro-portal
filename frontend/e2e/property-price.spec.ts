@@ -58,10 +58,8 @@ test('Start this plan books the package with an add-on and the price gives way t
   await page.getByTestId('price-start-PKG-STANDARD').click()
   await page.getByTestId('start-addon-SRV-POOP-SCOOP-ADDON').click()
   await expect(page.getByTestId('start-plan-total')).toHaveText('R2 455,40')
-  // The clean-up is once-off on the first visit, priced from this property, and not in the month (spec 045)
-  await page.getByTestId('start-addon-SRV-CLEANUP').click()
-  await expect(page.getByTestId('start-plan-total')).toHaveText('R2 455,40')
-  await expect(page.getByTestId('start-plan-once-off')).toContainText('Once-off on your first visit')
+  // The clean-up is booked with us, not here
+  await expect(page.getByTestId('start-addon-SRV-CLEANUP')).toHaveCount(0)
   await page.getByTestId('start-plan-confirm').click()
   await expect(page.getByTestId('property-price')).toHaveCount(0)
   await expect(page.getByTestId('property-plan')).toHaveCount(2)

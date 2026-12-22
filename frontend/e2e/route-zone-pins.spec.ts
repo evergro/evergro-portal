@@ -20,6 +20,6 @@ test('the demo zone shows its pins and their counts under the map', async ({ pag
   await context.addCookies([{ name: 'sid', value: bench('make_staff_session'), domain: new URL(page.url()).hostname, path: '/' }])
   await page.goto('/app/route-zone/Demo Tuesday zone')
   const map = page.locator('[data-fieldname="boundary_map"]')
-  await expect(map.getByTestId('zone-pin-counts')).toHaveText(counts, { timeout: 30_000 })
+  await expect(map.getByTestId('zone-pin-counts')).toHaveText(new RegExp(`^${counts} · \\d+ waiting inside$`), { timeout: 30_000 })
   await expect(page.locator('.indicator-pill').filter({ hasText: 'Not Saved' })).toHaveCount(0)
 })

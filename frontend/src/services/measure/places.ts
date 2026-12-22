@@ -10,6 +10,9 @@ export type LocationBias = { center: LatLngLiteral; radius: number };
 // The offer's street field (spec 048 Decision 13): round Johannesburg and Alberton, 50 km (Google's largest bias circle)
 export const GAUTENG_BIAS: LocationBias = { center: { lat: -26.24, lng: 28.08 }, radius: 50_000 };
 
+// How long a map waits for the property's address before it opens on the default centre
+export const START_WAIT = 6_000;
+
 // What every search box says when Google refuses both Places and Geocoding (spec 030 Decision 5)
 export const SEARCH_UNAVAILABLE = "Search is not available right now";
 
@@ -92,6 +95,13 @@ export class PlaceSearch {
     const words = text.trim().replace(/\s+/g, " ").toLowerCase();
     if (!words) return null;
     return remember(`find:${words}`, async () => (await this.searchText(text)) ?? (await this.geocode(text)));
+  }
+
+  // Where a map opens for a property with no pin. A slow answer must not keep the map away: the box still searches.
+  async findStart(text: string): Promise<FoundPlace | null> {
+    let timer: ReturnType<typeof setTimeout>;
+    const tooSlow = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), START_WAIT)));
+    return Promise.race([this.findPlace(text), tooSlow]).finally(() => clearTimeout(timer));
   }
 
   private async searchText(text: string): Promise<FoundPlace | null> {

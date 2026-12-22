@@ -22,6 +22,8 @@ async function contentBox(page: Page) {
 // On a phone the account menu is the avatar on Home; on desktop it is in the side nav on every page.
 async function openLongPage(page: Page, path: string) {
   await page.goto(path)
+  await page.locator('#main-content').waitFor()
+  await page.getByRole('button', { name: 'Account menu' }).first().waitFor()
   await page.evaluate(() => document.querySelector('#main-content')?.setAttribute('style', 'min-height: 200vh'))
 }
 

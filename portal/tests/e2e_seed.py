@@ -927,7 +927,7 @@ def seed_route_zone() -> None:
 	zone = frappe.get_doc("Route Zone", "Demo Tuesday zone")
 	zone.boundary = json.dumps(boundary)
 	zone.save()
-	address = frappe.get_doc("Address", f"{CUSTOMER}-Billing")
+	address = frappe.get_doc("Address", get_demo_address())
 	address.custom_route_zone = None
 	address.save()
 	frappe.db.set_value("Subscription", get_zone_demo_subscription(), "custom_create_service_visits", 1)
@@ -937,14 +937,14 @@ def seed_route_zone() -> None:
 def clear_route_zone() -> None:
 	"""Undoes seed_route_zone, so the daily job makes no visits for the demo customer."""
 	frappe.db.set_value("Subscription", get_zone_demo_subscription(), "custom_create_service_visits", 0)
-	frappe.db.set_value("Address", f"{CUSTOMER}-Billing", "custom_route_zone", None)
+	frappe.db.set_value("Address", get_demo_address(), "custom_route_zone", None)
 	frappe.db.commit()
 
 
 def get_zone_demo_subscription() -> str:
 	return frappe.get_all(
 		"Subscription",
-		{"party": CUSTOMER, "custom_service_address": f"{CUSTOMER}-Billing"},
+		{"party": CUSTOMER, "custom_service_address": get_demo_address()},
 		pluck="name",
 		order_by="name",
 	)[0]
@@ -1285,7 +1285,7 @@ def get_zone_pin_counts(zone: str = "Demo Tuesday zone") -> str:
 	frappe.set_user("Administrator")
 	pins = zone_properties.get_pins(zone)
 	count = len(pins["properties"])
-	return f"{count} {'property' if count == 1 else 'properties'} · {len(pins['waiting'])} waiting"
+	return f"{count} {'property' if count == 1 else 'properties'}"
 
 
 QUOTE_CUSTOMER = "E2E Quote Customer"
