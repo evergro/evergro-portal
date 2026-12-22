@@ -7,7 +7,7 @@ Desk walked on `evergro.local` as Dispatcher, Sales User, Sales Manager and Syst
 | 1 Dispatcher: accept a move, reschedule for rain | Refused with "no permission for Subscription Plan", so a Dispatcher could not move or save a subscription visit. A moved visit also lost its budget | High | Yes | 28d12f5 |
 | 1 Skip or move request | Links or markup in the customer's note reached the staff ToDo and Raven post | High | Yes | b62a90d |
 | 1 Visits to close | Listed customer codes only, while the 17:30 ToDo names the customers | Low | Yes | edec4b4, 4ca72f5 |
-| 1 Today's visits | No single view shows today's visits with window and crew ([screenshot](visit-list-no-window-or-crew.webp)) | Medium | No (new view) | |
+| 1 Today's visits | No single view showed today's visits with window and crew ([screenshot](visit-list-no-window-or-crew.webp)) | Medium | Yes, two columns on Visits to close | after this walk |
 | 1 Sales User | No Evergro workspace; `/app/evergro` shows "Not permitted" ([screenshot](sales-user-no-workspace.webp)) | Medium | No (decide who gets it) | |
 | 1 System Manager without sales roles | Visits to close, Portal Rollout, Properties by zone and the quote cards refuse | Low | No (role setup) | |
 | 1 Dispatcher reach | Settings, invoices, subscriptions, users' records and prices are refused. The user list shows names (standard Frappe) | Low | No (Frappe) | |

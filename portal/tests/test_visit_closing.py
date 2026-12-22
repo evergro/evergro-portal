@@ -64,6 +64,22 @@ class TestVisitClosing(FrappeTestCase):
 			row["customer_name"], frappe.db.get_value("Customer", self.customer, "customer_name")
 		)
 
+	def test_the_list_shows_the_window_and_the_crew(self):
+		full = self.visit(0, window_start="08:00:00", window_end="12:00:00")
+		frappe.get_doc(
+			{
+				"doctype": "Service Visit Crew Member",
+				"parent": full,
+				"parenttype": "Service Visit",
+				"parentfield": "crew",
+				"employee_name": "Sipho Dlamini",
+			}
+		).db_insert()
+		bare = self.visit(-1)
+		rows = {row["visit"]: row for row in execute()[1]}
+		self.assertEqual((rows[full]["window"], rows[full]["crew"]), ("08:00\u201312:00", "Sipho Dlamini"))
+		self.assertEqual((rows[bare]["window"], rows[bare]["crew"]), (None, None))
+
 	def test_a_batch_tells_only_of_recent_visits(self):
 		old, older, yesterday, today = self.visit(-9), self.visit(-2), self.visit(-1), self.visit(0)
 		result = self.close(old, older, yesterday, today)

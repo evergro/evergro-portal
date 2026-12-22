@@ -21,6 +21,8 @@ def get_open_visits(last_day) -> list:
 			"scheduled_date",
 			"customer",
 			"address",
+			"window_start",
+			"window_end",
 			"arrival_time",
 			"finish_time",
 			"customer_request",
