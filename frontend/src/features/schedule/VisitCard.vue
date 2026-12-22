@@ -39,7 +39,7 @@ function onClick(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
         <span class="text-lg font-black leading-none">{{ visit.day }}</span>
       </span>
       <span class="min-w-0 flex-1">
-        <span class="block truncate font-extrabold text-primary">{{ visit.service }}</span>
+        <span class="block font-extrabold break-words text-primary">{{ visit.service }}</span>
         <span class="mt-1 block text-xs text-stone-500">{{ visit.date }}<template v-if="visit.timeWindow"> · {{ visit.timeWindow }}</template></span>
         <span v-if="visit.request?.state === 'Reschedule requested'" class="mt-1.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold whitespace-nowrap text-primary" data-testid="visit-move-asked">Move asked</span>
       </span>
