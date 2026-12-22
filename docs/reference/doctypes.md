@@ -40,6 +40,8 @@ One trip to a customer's property. Shared with the planned crew app (`evergro_fi
 | `visit_revenue`, `target_rate`, `budgeted_hours` | The budget | Read only. Copied when the visit is new or its subscription or service changes |
 | `actual_man_hours`, `hours_variance`, `revenue_per_man_hour` | How it went | Read only. Never shown to the customer |
 
+While [visits are held](../guides/hold-visits-when-overdue.md), the permission query also leaves a held customer's Upcoming visits of today and later out of every staff list.
+
 Permissions: System Manager has full access. The `Customer` role can read, and the hooks in `portal/permissions.py` narrow that to the customer's own visits, so Frappe serves a visit's private photos only to its customer and staff.
 
 ### Evergro Portal Settings

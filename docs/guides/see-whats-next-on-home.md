@@ -27,6 +27,12 @@ When more than one visit was moved or skipped, the card shows the one with the s
 
 <img src="../images/guides/home-visits-phone-light.webp" alt="Home on a phone: Hi Schedule with the customer name under it, the rescheduled notice with the dates 16 November 2026 and 14 December 2026 and the reason, and the Next visit card for 30 November 2026">
 
+## 3a. Visits on hold
+
+When an invoice is long overdue and Evergro holds visits, a card at the top says **Your visits are on hold**, with **Pay now**. The next visit is marked **On hold**. The hold ends when you pay what is overdue.
+
+<img src="../images/guides/home-on-hold-phone-light.webp" alt="Home on a phone for a demo customer: an amber card saying Your visits are on hold with a Pay now button, above the next visit marked On hold">
+
 ## 4. Your last visit
 
 The **Last visit** card shows your latest completed visit: its date, the before and after photos and what the crew did. Each photo shows a grey, pulsing box while it loads. If a photo cannot load, the grey box stays. To see the times, the tasks and the team, open the visit in **Schedule**.

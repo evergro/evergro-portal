@@ -1,7 +1,7 @@
 # Hold visits when an invoice is overdue
 
 Date: 2026-12-22
-Status: **In progress.** Owner decision of 2026-12-22.
+Status: **Built 2026-12-22, not migrated, not deployed.** Owner decision of 2026-12-22.
 
 ## Problem
 
@@ -60,3 +60,4 @@ Moving or crediting held visits, a crew app, changing the shipped `Service Pause
 ## Progress
 
 - 2026-12-22: spec written.
+- 2026-12-22: built. The reminder is gated in `customer_notifications.notify`, because every reminder passes through it. Screenshots in `specs/assets/069/` come from the dev server with every backend call stubbed. To prove after a migrate: the setting in the Desk form, the report on the site, the Payment Entry hook and the 23:55 job.

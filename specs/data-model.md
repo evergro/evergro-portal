@@ -141,6 +141,10 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Notification Type` | **Visit Tomorrow**, **Visit Done**, **Visit Moved**, **Invoice Issued**, **Payment Received**, **Member Offer**, **Referral Added**, **Referral Active**, **Quote Sent**, **Card Saved**, **Payment Failed**, **Invoice Overdue**, **Service Paused**, **Visit Scheduled**, **Visit Skipped**, **Visit Change Requested**, **Visit Day Changed**, **Plan Started**, **Plan Changed**, **Billing Day Changed**, **Card Expiring**, **Referral Reward**, **Pre-pay Lapsed** (built, fixture; all in `notification_skip_email_types`) | Records | The kind of each customer `Notification Log`: the bell's icon and filter, with no custom field on the log; Frappe never emails them | 044, 049, 050 |
 | `Evergro Portal Settings` | `vapid_public_key` (Small Text, read only), `vapid_private_key` (Password, read only), section **Push notifications** (built, made by the patch `make_vapid_keys`) | Keys | Our own Web Push; `Push Notification Settings` holds only the relay's keys | 044 |
 
+## Visit hold (spec 069)
+
+`Evergro Portal Settings.hold_visits_when_overdue` (Check, off): holds the visits of customers tagged `Service Paused`; no standard setting holds it. The state is derived from the standard `Tag Link`; a visit whose day passed on hold gets a standard `Comment` (subject **Visit on hold**). Script report **Visits on hold** lists who is or would be held.
+
 ## Notifications (fixtures)
 
 | Notification | Why | Spec |

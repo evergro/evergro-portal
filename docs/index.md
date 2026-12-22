@@ -39,6 +39,7 @@ The Evergro Portal is the customer app for Evergro Landscapers. Customers log in
 | [Invite customers to the portal](guides/invite-customers-to-the-portal.md) | Staff, in Desk |
 | [Link a login to a customer](guides/link-a-login-to-a-customer.md) | Staff, in Desk |
 | [Add a service visit](guides/add-a-service-visit.md) | Staff, in Desk |
+| [Hold visits when an invoice is overdue](guides/hold-visits-when-overdue.md) | Staff, in Desk |
 | [Set up a new site with the setup guide](guides/set-up-a-new-site.md) | Staff, in Desk |
 | [Set up route zones and visits from subscriptions](guides/set-up-route-zones.md) | Staff, in Desk |
 | [See every zone and property on one map](guides/see-the-zone-map.md) | Staff, in Desk |
