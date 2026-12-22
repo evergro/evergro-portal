@@ -58,3 +58,5 @@ No new doctype or field. Jinja methods added in `hooks.py`.
 ## Progress
 
 - 2026-12-22: spec written.
+- 2026-12-22: follow-up sender (Quotation owner, then Quote follow-up agent, then the team), `get_money`, `get_first_name`, `get_date_text`, `get_place_word` Jinja helpers; every email and WhatsApp text rewritten, with update patches that keep staff edits (`rewrite_messages_in_one_voice`, `rewrite_whatsapp_templates_in_one_voice`); Plan Cancelled email and `service_cancelled` removed, `service_paused` renamed `plan_paused`; welcome text fixed (no "Cancel any time", no visit date shown as "to be confirmed").
+- 2026-12-22: in-app texts in `notification_events.py`, `billing_events.py`, `visit_changes.py`, the offer, quote and checkout screens and the docs reworded (no cancel promises, "yard", "every two weeks"). Rendered emails are in `.claude/status/rendered-portal-emails-2026-12-22.md`. Change from plan: the visit-day-change and offer-question wording changed only where the audit flagged it; the public website pages (`www/*.py`) were not touched.
