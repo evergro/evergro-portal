@@ -55,12 +55,15 @@ def serialize_customer(
 	}
 
 
-def serialize_customer_account(*, customer: str, customer_name: str, is_active: bool) -> dict:
+def serialize_customer_account(
+	*, customer: str, customer_name: str, is_active: bool, is_by_transfer: bool
+) -> dict:
 	return {
 		"id": customer,
 		"name": customer_name,
 		"isActive": is_active,
 		"isSignUpUnpaid": sign_up_lock.is_sign_up_unpaid(customer),
+		"isByTransfer": is_by_transfer,
 	}
 
 

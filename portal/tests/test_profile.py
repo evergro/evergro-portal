@@ -113,8 +113,20 @@ class TestProfile(FrappeTestCase):
 		self.assertEqual(
 			get_customers(),
 			[
-				{"id": "List Business", "name": "List Business", "isActive": False, "isSignUpUnpaid": False},
-				{"id": "List Personal", "name": "List Personal", "isActive": True, "isSignUpUnpaid": False},
+				{
+					"id": "List Business",
+					"name": "List Business",
+					"isActive": False,
+					"isSignUpUnpaid": False,
+					"isByTransfer": False,
+				},
+				{
+					"id": "List Personal",
+					"name": "List Personal",
+					"isActive": True,
+					"isSignUpUnpaid": False,
+					"isByTransfer": False,
+				},
 			],
 		)
 

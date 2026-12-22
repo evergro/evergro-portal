@@ -18,6 +18,14 @@ def get_card_prompt(customer: str, checklist: dict, is_guide_shown: bool) -> dic
 	return {"hasBillingDay": checklist["billingDay"]}
 
 
+def pays_by_transfer(customer: str) -> bool:
+	"""A commercial group with no saved card pays by EFT, so no screen speaks of a card to them."""
+	company = frappe.defaults.get_global_default("company")
+	if not is_commercial(customer, company):
+		return False
+	return not frappe.db.exists("Paystack Customer Authorization", {"customer": customer, "active": 1})
+
+
 def has_collected_plan(customer: str) -> bool:
 	"""A running plan, not ending, that frappe_paystack collects from a card. Commercial groups pay by transfer."""
 	companies = frappe.get_all(

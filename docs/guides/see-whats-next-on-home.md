@@ -91,6 +91,8 @@ For the first 14 days after your account is made, a dark green card at the top o
 3. **Add gate or access notes**, done once any of your properties has access notes ([See your properties](see-your-properties.md)).
 4. **Review your payment card**, done once you have a saved card ([Update your card](update-your-card.md)).
 
+Business customers who pay by EFT see no card or billing day step.
+
 Select an item to go to its screen. The card goes away when all four are done or when you are 14 days past sign-up. The cross hides it on this device only.
 
 <img src="../images/guides/home-checklist-phone-light.webp" alt="Home on a phone with the getting started card: Finish setting up your account, a progress bar a quarter full, Account created ticked and three items still to do">

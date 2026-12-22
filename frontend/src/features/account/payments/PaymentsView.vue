@@ -5,14 +5,16 @@ import AppCard from "@/components/AppCard.vue";
 import AppDatePicker from "@/components/AppDatePicker.vue";
 import ListRow from "@/components/ListRow.vue";
 import AppIcon from "@/components/AppIcon.vue";
+import { useIsByTransfer } from "@/data/useCustomers";
 import { usePaymentMethod } from "@/data/usePayments";
 import { describeBillingDay, getBillingDayFromDate, getNextBillingDate, getTomorrow, useBillingDay, useUpdateBillingDay } from "@/data/useBillingDay";
 
 const billingDay = useBillingDay();
 const card = usePaymentMethod();
+const isByTransfer = useIsByTransfer();
 // Only once the read says there is no card, so a customer with a card never sees the prompt flash. Frappe sends no
 // `message` when there is no card, so the answer is undefined, not null
-const hasNoCard = computed(() => card.fetched && card.data == null && !card.loading && !card.error);
+const hasNoCard = computed(() => !isByTransfer.value && card.fetched && card.data == null && !card.loading && !card.error);
 const update = useUpdateBillingDay();
 const pickedDate = ref("");
 const tomorrow = getTomorrow();
@@ -58,11 +60,12 @@ async function save(date: string) {
       <AppIcon name="arrow" :size="18" class="shrink-0 text-accent" />
     </router-link>
     <AppCard class="!py-1">
-      <ListRow label="Pay current invoice" icon="card" to="/portal/account/payments/checkout" />
+      <ListRow v-if="!isByTransfer" label="Pay current invoice" icon="card" to="/portal/account/payments/checkout" />
       <ListRow label="Transactions" icon="calendar" to="/portal/account/payments/transactions" />
-      <ListRow label="Active card" icon="card" to="/portal/account/payments/card" />
+      <ListRow v-if="!isByTransfer" label="Active card" icon="card" to="/portal/account/payments/card" />
     </AppCard>
-    <AppCard class="mt-5" data-testid="billing-date-card">
+    <p v-if="isByTransfer" class="mt-4 text-sm text-stone-600" data-testid="pays-by-eft">You pay by EFT. Each invoice can be downloaded under Transactions.</p>
+    <AppCard v-else class="mt-5" data-testid="billing-date-card">
       <p class="text-sm font-bold text-primary">Billing date</p>
       <p class="mt-1 mb-4 text-sm text-stone-500">Choose your next available billing date.</p>
       <AppDatePicker

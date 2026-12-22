@@ -107,8 +107,9 @@ export interface HomeChecklist {
   property: boolean;
   contact: boolean;
   accessNotes: boolean;
-  card: boolean;
-  billingDay: boolean;
+  // null when the step does not apply: a customer who pays by EFT
+  card: boolean | null;
+  billingDay: boolean | null;
 }
 
 export type PlanStatus = "Trialling" | "Active" | "Past Due Date" | "Unpaid";
@@ -256,6 +257,8 @@ export interface CustomerAccount {
   isActive: boolean;
   // An offer sign-up that has not paid yet sees only the Finish your sign-up screen (spec 064)
   isSignUpUnpaid?: boolean;
+  // A commercial group with no saved card pays by EFT, so no card is mentioned
+  isByTransfer?: boolean;
 }
 
 export type FriendStatus = "Pending" | "Active" | "Paused" | "Ended";

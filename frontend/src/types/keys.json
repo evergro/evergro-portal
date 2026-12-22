@@ -189,7 +189,8 @@
     "id",
     "name",
     "isActive",
-    "isSignUpUnpaid"
+    "isSignUpUnpaid",
+    "isByTransfer"
   ],
   "Referral": [
     "name",

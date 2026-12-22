@@ -52,7 +52,9 @@ const items = [
   { id: "billingDay", label: "Choose your billing day", to: "/portal/account/payments" },
   { id: "contact", label: "Choose how we contact you", to: "/portal/account/notifications" },
 ] as const;
-const checklist = computed(() => items.map((item) => ({ ...item, done: !!home.data?.checklist[item.id] })));
+const checklist = computed(() =>
+  items.filter((item) => home.data?.checklist[item.id] !== null).map((item) => ({ ...item, done: !!home.data?.checklist[item.id] })),
+);
 const progress = computed(() => Math.round((checklist.value.filter((i) => i.done).length / checklist.value.length) * 100));
 const isChecklistShown = computed(() => !!home.data?.isGuideShown && !isClosed.value);
 

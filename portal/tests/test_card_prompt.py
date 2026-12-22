@@ -5,6 +5,7 @@ from unittest.mock import patch
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
+from portal.api import portal as portal_api
 from portal.services import card_prompt, home, sign_up_lock
 from portal.tests.payment_utils import make_card
 from portal.tests.utils import make_customer_with_login
@@ -59,3 +60,16 @@ class TestCardPrompt(FrappeTestCase):
 		self.addCleanup(frappe.db.set_value, "Subscription", self.subscription, "cancel_at_period_end", 0)
 		frappe.db.set_value("Subscription", self.subscription, "cancel_at_period_end", 1)
 		self.assertIsNone(self.get_prompt())
+
+	def test_a_commercial_customer_who_pays_by_eft_has_no_card_steps(self):
+		frappe.set_user("card-prompt@example.com")
+		self.addCleanup(frappe.set_user, "Administrator")
+		with patch(COMMERCIAL, return_value=True):
+			checklist = home.get_checklist(self.customer)
+			self.assertEqual((checklist["card"], checklist["billingDay"]), (None, None))
+			# A step that does not apply must not hold the setup guide open
+			self.assertFalse(
+				home.is_guide_open({**checklist, **dict.fromkeys(checklist, True), "card": None})
+			)
+			self.assertTrue(portal_api.get_customers()[0]["isByTransfer"])
+		self.assertFalse(portal_api.get_customers()[0]["isByTransfer"])
