@@ -710,6 +710,7 @@ portal/
 │   │   ├── add_clean_up_after_a_month.py
 │   │   ├── add_quote_decline_and_prepay.py
 │   │   ├── copy_contact_profile_to_user.py
+│   │   ├── delete_orphan_quote_share_keys.py
 │   │   ├── enable_email_login_link.py
 │   │   ├── fill_missing_offer_slugs.py
 │   │   ├── fill_portal_settings_defaults.py
@@ -725,6 +726,7 @@ portal/
 │   │   ├── move_service_addresses_to_service_type.py
 │   │   ├── move_slice_rates_to_item_prices.py
 │   │   ├── move_standard_visit_items.py
+│   │   ├── name_lead_sources_after_campaigns.py
 │   │   ├── prune_portal_settings.py
 │   │   ├── queue_front_images.py
 │   │   ├── refresh_offer_questions_and_standard_page.py
@@ -960,6 +962,7 @@ portal/
 │   │   ├── test_member_offer_plans.py
 │   │   ├── test_member_offers.py
 │   │   ├── test_message_whatsapp.py
+│   │   ├── test_name_lead_sources_patch.py
 │   │   ├── test_naming.py
 │   │   ├── test_notification_events.py
 │   │   ├── test_notification_events_more.py
@@ -973,6 +976,7 @@ portal/
 │   │   ├── test_offer_waitlist.py
 │   │   ├── test_offers.py
 │   │   ├── test_once_off_order.py
+│   │   ├── test_orphan_share_keys_patch.py
 │   │   ├── test_owner_review.py
 │   │   ├── test_package_update.py
 │   │   ├── test_password.py
