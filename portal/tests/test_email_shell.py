@@ -82,6 +82,24 @@ class TestEmailShell(FrappeTestCase):
 		for part in (">NM<", "Ntando Mazibuko", "Client Services | Evergro Landscapers"):
 			self.assertIn(part, card)
 
+	def test_a_company_without_a_website_gets_no_website_line(self):
+		company = email_shell.get_company()
+		website = frappe.db.get_value("Company", company, "website")
+		frappe.db.set_value("Company", company, "website", "")
+		frappe.clear_document_cache("Company", company)
+		try:
+			card = email_shell.get_sender_card()
+		finally:
+			frappe.db.set_value("Company", company, "website", website)
+			frappe.clear_document_cache("Company", company)
+		self.assertNotIn("<a ", card)
+
+	def test_no_sent_via_erpnext_under_an_email(self):
+		from portal.patches import hide_sent_via_footer
+
+		hide_sent_via_footer.execute()
+		self.assertNotIn("Sent via", render("<p>Hello</p>"))
+
 	def test_the_preheader_comes_before_the_header(self):
 		html = render(message_blocks.get_preheader("Your visit is done") + "<p>Hello</p>")
 		self.assertEqual(html.count("Your visit is done"), 1)

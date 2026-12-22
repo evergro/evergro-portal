@@ -20,7 +20,14 @@ BANNED = (
 	"valued customer",
 )
 # What a subject may use as the reference a customer can see: a quote, invoice or receipt number, or a date
-REFERENCES = ("doc.name", "{{ name }}", "prevdoc_docname", "get_date_text", "{{ start_date }}")
+REFERENCES = (
+	"doc.name",
+	"{{ name }}",
+	"prevdoc_docname",
+	"get_date_text",
+	"{{ start_date }}",
+	"doc.document_name",
+)
 SUBJECT_ONLY_ROWS = ("Security Line Sensitive", "Security Line Standard")
 
 
@@ -50,6 +57,19 @@ class TestShippedVoice(FrappeTestCase):
 			if row["name"] in NO_REFERENCE:
 				continue
 			self.assertTrue(any(token in subject for token in REFERENCES), f"{row['name']}: {subject}")
+
+	def test_email_text_is_plain_ascii(self):
+		"""The campaign offer keeps its own design and words; every other email has straight quotes and no dashes."""
+		for row in get_rows():
+			if row["name"] != "Evergro Campaign Offer":
+				self.assertTrue((row["subject"] + get_body(row)).isascii(), row["name"])
+
+	def test_every_email_with_something_to_press_has_one_main_button(self):
+		for row in get_rows():
+			if row["name"] in (*SUBJECT_ONLY_ROWS, "Evergro Campaign Offer"):
+				continue
+			buttons = get_body(row).count("get_button(") + get_body(row).count("get_button_by_hand(")
+			self.assertEqual(buttons, 1, row["name"])
 
 	def test_a_whatsapp_body_never_starts_or_ends_with_a_variable(self):
 		for _kind, name, _category, intro, label, closing in message_whatsapp.MESSAGES:

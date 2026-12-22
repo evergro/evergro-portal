@@ -86,3 +86,5 @@ portal.patches.rewrite_messages_in_one_voice #2026-12-22 spec 066
 portal.patches.rewrite_whatsapp_templates_in_one_voice #2026-12-22 spec 066
 portal.patches.fill_portal_settings_defaults #2026-12-22 staff signature title (spec 068)
 portal.patches.fill_staff_signatures #2026-12-22 spec 068
+portal.patches.send_branded_messages #2026-12-22 spec 068
+portal.patches.hide_sent_via_footer #2026-12-22 spec 068

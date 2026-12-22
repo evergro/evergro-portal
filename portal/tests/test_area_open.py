@@ -16,7 +16,7 @@ from portal.tests.utils import make_customer_with_login
 SETTINGS = "Evergro Portal Settings"
 INSIDE = {"lat": -26.205, "lng": 28.005}
 OUTSIDE = {"lat": -26.5, "lng": 28.5}
-SUBJECT = "We now cut lawns in your area"
+SUBJECT = ("like", "Evergro Landscapers: we now cut lawns in %")
 
 
 def get_told(lead: str) -> list[str]:

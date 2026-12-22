@@ -154,7 +154,7 @@ class TestVisitDoneMessages(ReviewAskCase):
 			filters={
 				"reference_doctype": "Customer",
 				"reference_name": self.customer,
-				"subject": "Your visit is done",
+				"subject": ("like", "Evergro Landscapers: your visit on % is done"),
 			},
 			pluck="content",
 			order_by="creation asc",
