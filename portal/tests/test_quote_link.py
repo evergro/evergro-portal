@@ -114,6 +114,21 @@ class TestQuoteLink(FrappeTestCase):
 					quote_link.get_shared_quote(name, key)
 				self.assertEqual(str(error.exception), "This link is not valid.")
 
+	def test_deleting_a_quote_deletes_its_keys(self):
+		draft = make_once_off_quote(self.customer, submit=False)
+		draft.get_document_share_key()
+		frappe.delete_doc("Quotation", draft.name, force=True, ignore_permissions=True)
+		self.assertFalse(frappe.db.exists("Document Share Key", {"reference_docname": draft.name}))
+
+	def test_a_key_of_an_earlier_quote_with_the_same_name_opens_nothing(self):
+		quotation = make_once_off_quote(self.customer)
+		old_key = get_key(quotation.name)
+		frappe.db.set_value("Document Share Key", {"key": old_key}, "creation", add_days(nowdate(), -3))
+		frappe.db.set_value("Quotation", quotation.name, "creation", add_days(nowdate(), -1))
+		frappe.set_user("Guest")
+		with self.assertRaises(quote_link.InvalidQuoteLink):
+			quote_link.get_shared_quote(quotation.name, old_key)
+
 	def test_the_guest_methods_are_rate_limited(self):
 		for method in (promo.get_shared_quote, promo.accept_shared_quote):
 			self.assertIn(method, frappe.guest_methods)
