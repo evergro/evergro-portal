@@ -29,5 +29,8 @@ export const getErrorMessage = (failure: unknown): string => (failure as { messa
 // Every amount on a quote has its cents (spec 041)
 export const formatMoney = (amount: number): string => formatRand(amount, true);
 
+// A package line is only a heading for the lines under it and carries no price, so "R0,00 a month" would read as a bug
+export const formatLineAmount = (amount: number): string => (amount === 0 ? "Included" : formatMoney(amount));
+
 export const formatDay = (day: string | null | undefined): string =>
   day ? new Date(`${day}T00:00:00`).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" }) : "";

@@ -200,7 +200,7 @@ def serialize_invoice_transaction(invoice) -> dict:
 	return {
 		"id": invoice.name,
 		"date": frappe.utils.getdate(invoice.posting_date).strftime(DISPLAY_DATE_FORMAT),
-		"amount": invoice.grand_total,
+		"amount": invoice.rounded_total or invoice.grand_total,
 		"status": get_invoice_status(invoice.outstanding_amount, invoice.due_date),
 		"type": "Invoice",
 	}

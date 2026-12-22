@@ -168,6 +168,9 @@ class TestCrawlerFiles(FrappeTestCase):
 		self.assertNotIn("X-Robots-Tag", seo.add_robots_header(Response(200)).headers)
 		self.assertIn("noindex", seo.add_robots_header(Response(404)).headers["X-Robots-Tag"])
 
+	def test_no_response_is_left_alone_so_the_real_error_shows(self):
+		self.assertIsNone(seo.add_robots_header(None))
+
 
 class TestOldAddresses(FrappeTestCase):
 	def test_the_old_post_address_moves_once_and_removed_pages_are_gone(self):

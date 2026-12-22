@@ -127,6 +127,15 @@ class TestTransactions(FrappeTestCase):
 		self.assertEqual(rows[self.due]["status"], "Due")
 		self.assertEqual(rows[self.due]["amount"], 500)
 
+	def test_an_invoice_shows_the_rounded_total_the_customer_pays(self):
+		frappe.db.set_single_value("Global Defaults", "disable_rounded_total", 0)
+		frappe.set_user("Administrator")
+		rounded = make_invoice(self.customer, 650.4, days_ago=3)
+		frappe.set_user("history-mine@example.com")
+		invoice = frappe.get_doc("Sales Invoice", rounded)
+		self.assertEqual((invoice.grand_total, invoice.rounded_total), (650.4, 650))
+		self.assertEqual(self.by_id()[rounded]["amount"], 650)
+
 	def test_a_payment_entry_is_a_paid_payment(self):
 		row = self.by_id()[self.payment]
 		self.assertEqual((row["type"], row["status"], row["amount"]), ("Payment", "Paid", 800))

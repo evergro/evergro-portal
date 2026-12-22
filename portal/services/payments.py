@@ -34,7 +34,7 @@ def list_transactions(customer: str) -> list[dict]:
 	invoices = frappe.get_all(
 		"Sales Invoice",
 		filters={"customer": customer, "docstatus": 1, "is_return": 0},
-		fields=["name", "posting_date", "grand_total", "outstanding_amount", "due_date"],
+		fields=["name", "posting_date", "grand_total", "rounded_total", "outstanding_amount", "due_date"],
 	)
 	payments = frappe.get_all(
 		"Payment Entry",

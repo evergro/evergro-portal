@@ -3,7 +3,7 @@ import { computed } from "vue";
 import AppButton from "@/components/AppButton.vue";
 import AppIcon from "@/components/AppIcon.vue";
 import MovingAmount from "@/components/MovingAmount.vue";
-import { formatMoney } from "@/data/useQuote";
+import { formatLineAmount, formatMoney } from "@/data/useQuote";
 import type { SharedQuote } from "@/types";
 import { getPayments, type getTotals } from "./quoteTotals";
 
@@ -29,7 +29,7 @@ const totalLabel = computed(() => (props.quote.kind === "plan" ? "First payment"
       <div class="p-6">
         <h2 class="text-lg font-black text-primary">Your quote</h2>
         <ul class="mt-4 space-y-2.5 text-sm">
-          <li v-for="line in totals.chosen" :key="line.id" class="flex justify-between gap-3"><span class="text-stone-600">{{ line.name }}</span><span class="shrink-0 font-bold tabular-nums text-primary">{{ formatMoney(line.amount) }}</span></li>
+          <li v-for="line in totals.chosen" :key="line.id" class="flex justify-between gap-3"><span class="text-stone-600">{{ line.name }}</span><span class="shrink-0 font-bold tabular-nums text-primary">{{ formatLineAmount(line.amount) }}</span></li>
         </ul>
         <dl class="mt-5 space-y-2 border-t border-primary/8 pt-4 text-sm">
           <template v-if="quote.kind === 'plan'">

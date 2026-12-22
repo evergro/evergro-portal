@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import AppIcon from "@/components/AppIcon.vue";
 import QuoteBeforeAfter from "./QuoteBeforeAfter.vue";
-import { formatMoney } from "@/data/useQuote";
+import { formatLineAmount } from "@/data/useQuote";
 import type { SharedQuote, SharedQuoteLine } from "@/types";
 
 const props = defineProps<{ quote: SharedQuote }>();
@@ -11,7 +11,7 @@ const added = defineModel<string[]>({ required: true });
 const included = computed(() => props.quote.lines.filter((line) => !line.isOptional));
 const extras = computed(() => props.quote.lines.filter((line) => line.isOptional));
 const isOpen = computed(() => props.quote.status === "open");
-const suffix = (line: SharedQuoteLine) => (line.frequency === "monthly" ? "a month" : "once off");
+const suffix = (line: SharedQuoteLine) => (line.amount === 0 ? "" : line.frequency === "monthly" ? "a month" : "once off");
 const toggle = (id: string) => (added.value = added.value.includes(id) ? added.value.filter((other) => other !== id) : [...added.value, id]);
 const heading = "text-xs font-extrabold uppercase tracking-[0.14em] text-primary/55";
 // Only a monthly plan has a notice period; a once-off job has nothing to cancel (spec 052)
@@ -34,7 +34,7 @@ const trust = computed(() => [
             <span class="block font-extrabold text-primary">{{ line.name }}</span>
             <span v-if="line.description" class="mt-0.5 block text-sm leading-5 text-stone-500">{{ line.description }}</span>
           </span>
-          <span class="shrink-0 text-right"><span class="block text-lg font-black tabular-nums text-primary">{{ formatMoney(line.amount) }}</span><span class="block text-xs font-semibold text-primary/55">{{ suffix(line) }}</span></span>
+          <span class="shrink-0 text-right"><span class="block text-lg font-black tabular-nums text-primary">{{ formatLineAmount(line.amount) }}</span><span class="block text-xs font-semibold text-primary/55">{{ suffix(line) }}</span></span>
           </div>
           <QuoteBeforeAfter :line="line" />
         </li>
@@ -50,7 +50,7 @@ const trust = computed(() => [
           <span v-if="line.description" class="mt-1 block text-sm leading-5 text-stone-500">{{ line.description }}</span>
           <QuoteBeforeAfter :line="line" />
           <span class="mt-auto flex items-end justify-between gap-3 pt-3">
-            <span><span class="block font-black tabular-nums text-primary">{{ formatMoney(line.amount) }}</span><span class="block text-xs font-semibold text-primary/55">{{ suffix(line) }}</span></span>
+            <span><span class="block font-black tabular-nums text-primary">{{ formatLineAmount(line.amount) }}</span><span class="block text-xs font-semibold text-primary/55">{{ suffix(line) }}</span></span>
             <button v-if="isOpen" type="button" class="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-4 text-sm font-extrabold transition active:scale-[0.97]" :class="added.includes(line.id) ? 'bg-primary text-white' : 'border border-primary/20 text-primary hover:bg-primary-soft'" :aria-pressed="added.includes(line.id)" :data-testid="`quote-optional-${line.id}`" @click="toggle(line.id)"><AppIcon :name="added.includes(line.id) ? 'check' : 'plus'" :size="15" />{{ added.includes(line.id) ? "Added" : "Add" }}</button>
           </span>
         </li>

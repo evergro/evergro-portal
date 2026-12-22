@@ -24,6 +24,9 @@ FEED = "/rss.xml"
 
 def add_robots_header(response, request=None, **_ignored):
 	"""A header, not only a meta tag: it covers the single page app and the pages a crawler cannot read the head of."""
+	# Frappe passes no response when the request already failed; touching it would hide the real error behind this one
+	if response is None:
+		return response
 	path = getattr(frappe.local, "request", None) and frappe.local.request.path
 	if (path and not is_indexable(path)) or response.status_code >= 400:
 		response.headers["X-Robots-Tag"] = "noindex, nofollow"
