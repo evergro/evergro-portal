@@ -13,7 +13,7 @@ The records the portal reads and the fields it adds to standard doctypes. The fu
 | `Address` | The customer's properties, through the standard **Links** rows to the `Customer`. See [Set up a property](../guides/set-up-a-property.md) |
 | `Sales Invoice` | Billing history |
 | `Paystack Customer Authorization` | The saved card, from `frappe_paystack` |
-| `Subscription`, `Subscription Plan`, `Item`, `Company`, `Employee` | What a visit is budgeted from, and the crew. `Subscription` is overridden (`portal/overrides/subscription.py`) to fix **Cancel Subscription** on ERPNext v15 and to check that its **Service Address** is the customer's |
+| `Subscription`, `Subscription Plan`, `Item`, `Company`, `Employee` | What a visit is budgeted from, and the crew. `Subscription` is overridden (`portal/overrides/subscription.py`) to fix **Cancel Subscription** on ERPNext v15 (it skips the visits after the paid month, or every upcoming visit when you tick **Skip all upcoming visits now**; spec 067) and to check that its **Service Address** is the customer's |
 
 ## Doctypes this app owns
 
