@@ -82,6 +82,7 @@
   "column_break_contact",
   "portal_url",
   "welcome_from_date",
+  "staff_signature_title",
   "review_section",
   "website_tab",
   "website_section",
@@ -589,6 +590,13 @@
    "fieldname": "welcome_from_date",
    "fieldtype": "Date",
    "label": "Welcome customers from"
+  },
+  {
+   "default": "Client Services",
+   "description": "The title under every staff member's name in their email signature and on the card of a quote follow-up. A signature already written keeps its title until it is emptied and the User is saved.",
+   "fieldname": "staff_signature_title",
+   "fieldtype": "Data",
+   "label": "Staff signature title"
   },
   {
    "fieldname": "review_section",

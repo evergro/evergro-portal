@@ -42,13 +42,17 @@ class TestSecurityLine(FrappeTestCase):
 
 	def test_the_sensitive_line_has_an_action_and_the_number_from_settings(self):
 		line = message_blocks.get_security_line("sensitive")
-		self.assertIn("Wasn't you? Reset your password now at", line)
-		self.assertIn("https://example.com/portal", line)
+		self.assertIn("Wasn't you?", line)
+		self.assertIn("Reset your password</a> now", line)
+		self.assertIn("/login?forgot=1", line)
 		self.assertIn("082 111 2222", line)
 
 	def test_the_standard_line_is_short_and_has_no_number(self):
 		line = message_blocks.get_security_line("standard")
-		self.assertIn("If this wasn't you, change your password or contact us straight away.", line)
+		self.assertIn(
+			"If this wasn't you, or you did not expect it, change your password and contact us straight away.",
+			line,
+		)
 		self.assertNotIn("082", line)
 
 	def test_an_unknown_tier_fails_loudly(self):
@@ -150,7 +154,7 @@ class TestMessagesRender(FrappeTestCase):
 			message = frappe.render_template(row["message"], context, restrict_globals=True)
 			self.assertTrue(subject.strip(), row["name"])
 			self.assertIn("<a href=", message, row["name"])
-			self.assertIn("Evergro Landscapers", message, row["name"])
+			self.assertIn("Evergro Landscapers", subject, row["name"])
 			for tier, start in SECURITY_START.items():
 				expects = f'get_security_line("{tier}")' in row["message"]
 				self.assertEqual(start in message, expects, f"{row['name']} {tier}")
@@ -173,18 +177,21 @@ class TestMessagesRender(FrappeTestCase):
 				"referral_link": "https://example.com/refer/SAM123",
 				"referral_percent": 10,
 				"billing_day": "15th",
-				"security_line": message_blocks.get_security_line("standard"),
+				"first_visit_date": "Monday 4 January",
+				"referral_cap": 50,
 			}
 		)
 		for text in (
 			"first visit",
-			"monthly in advance, on the 15th",
+			"Monday 4 January",
+			"in advance, on the 15th",
 			"stop your plan",
 			"10%",
+			"up to 50%",
 			"/refer/SAM123",
-			"If this wasn't you",
 		):
 			self.assertIn(text.lower(), html.lower())
+		self.assertNotIn("this wasn't you", html.lower())
 
 
 class TestNotificationsSendCommunications(FrappeTestCase):
@@ -231,7 +238,7 @@ class TestNotificationsSendCommunications(FrappeTestCase):
 			filters={
 				"reference_doctype": "Customer",
 				"reference_name": self.customer,
-				"subject": "Your Evergro plan has changed",
+				"subject": ("like", "Evergro Landscapers: your plan has changed,%"),
 			},
 			fields=["name", "content", "communication_type"],
 			order_by="creation desc",
@@ -282,7 +289,7 @@ class TestNotificationsSendCommunications(FrappeTestCase):
 			filters={
 				"reference_doctype": "Customer",
 				"reference_name": self.customer,
-				"subject": "Your card is saved",
+				"subject": ("like", "Evergro Landscapers: your card is saved,%"),
 			},
 			pluck="content",
 		)
@@ -301,7 +308,7 @@ class TestWelcomeEmail(FrappeTestCase):
 			filters={
 				"reference_doctype": "Customer",
 				"reference_name": customer,
-				"subject": "Welcome to Evergro",
+				"subject": "Welcome to Evergro Landscapers",
 			},
 			pluck="content",
 		)
@@ -326,7 +333,7 @@ class TestMethodAndValueTriggers(FrappeTestCase):
 		for name in ("Password Changed", "Waitlist Joined", "Quote Accepted"):
 			switch(name, 0)
 
-	def get_sent(self, reference_doctype: str, reference_name: str, subject: str) -> list:
+	def get_sent(self, reference_doctype: str, reference_name: str, subject: tuple) -> list:
 		return frappe.get_all(
 			"Communication",
 			filters={
@@ -342,7 +349,9 @@ class TestMethodAndValueTriggers(FrappeTestCase):
 		make_customer_with_login(email, "Pw Notice")
 		switch("Password Changed", 1)
 		frappe.get_doc("User", email).run_method("portal_password_changed")
-		(content,) = self.get_sent("User", email, "Your Evergro password was changed")
+		(content,) = self.get_sent(
+			"User", email, ("like", "Evergro Landscapers: your portal password was changed,%")
+		)
 		self.assertIn("Wasn't you?", content)
 
 	def test_a_joined_lead_gets_the_waitlist_email_from_its_method(self):
@@ -360,7 +369,10 @@ class TestMethodAndValueTriggers(FrappeTestCase):
 		self.assertTrue(lead_party.set_waitlist_status(lead.name))
 		self.assertFalse(lead_party.set_waitlist_status(lead.name))
 		lead_messages.send_waitlist_joined(lead.name)
-		self.assertEqual(len(self.get_sent("Lead", lead.name, "You are on our waitlist")), 1)
+		self.assertEqual(
+			len(self.get_sent("Lead", lead.name, ("like", "Evergro Landscapers: you are on our waitlist,%"))),
+			1,
+		)
 		frappe.delete_doc("Lead", lead.name, ignore_permissions=True, force=True)
 
 	def test_an_accepted_quote_sends_with_its_pdf(self):
@@ -410,4 +422,5 @@ class TestStaffEmailTemplates(FrappeTestCase):
 		for name in ours:
 			email = frappe.get_doc("Email Template", name).get_formatted_email(dict(fields))
 			self.assertNotIn("{{", email["subject"] + email["message"])
-			self.assertIn("Test Customer", email["message"])
+			# The greeting uses the first word of the document's name
+			self.assertIn("Hi Test,", email["message"], name)

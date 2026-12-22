@@ -4,6 +4,7 @@ It stays silent whenever money may already be on its way, so nobody is asked to 
 
 import frappe
 from frappe.utils import add_to_date, flt, get_datetime, getdate, now_datetime, nowdate
+from frappe_paystack.utils.card_charge import UNBOOKED_STATUSES, has_unbooked_charge
 from frappe_paystack.utils.customer_kind import is_commercial
 from frappe_paystack.utils.overdue_collection import LINK_IN_USE_MINUTES
 
@@ -11,8 +12,6 @@ INVOICE = "Sales Invoice"
 DUNNING = "Dunning"
 PAYMENT_LOG = "Paystack Payment Log"
 DECLINED, OVERDUE = "declined", "overdue"
-# Money Paystack took that is not booked on the invoice yet
-UNBOOKED_STATUSES = ("Processed", "Needs Attention")
 # Below a cent is nothing owed
 NOTHING = 0.005
 
@@ -98,7 +97,14 @@ def get_payment_logs(versions: list[str]) -> list:
 			logs += frappe.get_all(
 				PAYMENT_LOG,
 				filters={"linked_doctype": doctype, "linked_docname": ["in", names]},
-				fields=["name", "status", "modified", "customer_authorization"],
+				fields=[
+					"name",
+					"status",
+					"modified",
+					"customer_authorization",
+					"linked_doctype",
+					"linked_docname",
+				],
 				order_by="modified asc",
 			)
 	return logs
@@ -110,7 +116,9 @@ def is_recent(moment) -> bool:
 
 def is_money_on_its_way(versions: list[str], logs: list) -> bool:
 	"""In flight, or just made."""
-	if any(log.status in UNBOOKED_STATUSES for log in logs):
+	# A charge to a card that is not answered yet, or money waiting to be booked
+	charged = {(log.linked_doctype, log.linked_docname) for log in logs if log.status in UNBOOKED_STATUSES}
+	if any(has_unbooked_charge(doctype, name) for doctype, name in charged):
 		return True
 	if any(log.status in ("Pending", "Completed") and is_recent(log.modified) for log in logs):
 		return True

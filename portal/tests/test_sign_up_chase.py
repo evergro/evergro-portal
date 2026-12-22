@@ -10,7 +10,7 @@ from frappe.utils import add_days, add_to_date, now_datetime, nowdate
 from portal.api import portal as portal_api
 from portal.services import offers, shipped_records, sign_up_chase, sign_up_lock
 from portal.services.customer import get_customers_for_session
-from portal.tests.payment_utils import VERIFY, FakePaystack, pay_invoice, receive_money
+from portal.tests.payment_utils import VERIFY, FakePaystack, make_card, pay_invoice, receive_money
 from portal.tests.test_offer_flow import make_question
 from portal.tests.test_offer_sign_up import EMAIL, SignUpCase
 
@@ -195,6 +195,14 @@ class TestCancel(ChaseCase):
 		for status in ("success", "ongoing"):
 			self.paystack.record(log, status, 1, {})
 			self.assert_left_alone(result)
+
+	def test_a_card_charge_in_flight_is_not_cancelled(self):
+		result = self.make_sign_up()
+		card = make_card(result["customer"])
+		self.make_log("Customer", result["customer"], customer_authorization=card)
+		# The saved card itself also blocks; take it away to see the charge does on its own
+		frappe.db.delete("Paystack Customer Authorization", {"name": card})
+		self.assert_left_alone(result)
 
 	def test_an_unanswered_paystack_is_uncertain_so_nothing_is_cancelled(self):
 		result = self.make_sign_up()

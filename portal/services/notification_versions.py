@@ -46,8 +46,9 @@ def refresh_invoice(row, values: dict, name: str) -> dict:
 	values["link"] = notification_events.get_checkout_link(latest)
 	fee = get_late_fee_amount(frappe.get_doc("Sales Invoice", latest))
 	if row.type == "Invoice Issued":
+		is_charged = notification_events.is_charged_to_card(frappe.get_doc("Sales Invoice", latest))
 		values["body"] = notification_events.get_invoice_issued_text(
-			invoice.name, invoice.grand_total, invoice.due_date
+			invoice.name, invoice.grand_total, invoice.due_date, is_charged
 		)
 	elif row.type == "Payment Failed":
 		values["body"] = billing_events.get_payment_failed_text(invoice.name, invoice.outstanding_amount)

@@ -66,8 +66,8 @@ Wording (Phase 3):
 | Reminder title | Finish your sign-up |
 | Reminder body | Your sign-up is not finished, so no visit to your yard is booked yet. Please pay by Friday 25 December 2026, or we cancel the sign-up. (A commercial group reads "property". With cancelling off the second sentence is "Pay to book your first visit.") |
 | Email subject | Evergro Landscapers: finish your sign-up, <date> |
-| Email body | Hi <first name>, the reminder body, "If you have already paid, thank you.", button **Finish my sign-up** |
-| WhatsApp | your Evergro sign-up is not finished yet. Finish it here: <link> If you have already paid, thank you. |
+| Email | Heading **Finish your sign-up**, Hi <first name>, the reminder body, button **Finish my sign-up**, then **What happens next**: Log in and pay. We book your first visit. The crew arrives on that day. Then "If you have already paid, thank you, and please ignore this. If you need help, reply to this email." |
+| WhatsApp | Header **Your sign-up is not finished**, "Hi <first name>,", the reminder body, "If you have already paid, thank you.", button **Finish my sign-up** |
 | Finish screen after cancelling | **Your sign-up was cancelled**. It was not paid in time, so no visit is booked and nothing is owed. You can start again with the same plan for the same yard. Button **Start again** |
 
 The reminder is in the `invoices` preference of **Account > Notifications**, so a customer who switched that off on a channel does not get it there.

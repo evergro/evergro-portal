@@ -120,6 +120,11 @@ class TestWhenItShows(PaymentAlertCase):
 			self.assertIsNotNone(self.alert(), status)
 			frappe.db.set_value("Sales Invoice", invoice, "outstanding_amount", 0)
 
+	def test_a_card_charge_with_no_answer_hides_it_however_old(self):
+		invoice = self.make_invoice()
+		make_log(invoice, "Pending", minutes_ago=500, card=make_card(self.customer))
+		self.assertIsNone(self.alert())
+
 	def test_an_abandoned_retry_leaves_the_decline_standing(self):
 		invoice = self.make_invoice()
 		make_log(invoice, "Failed", minutes_ago=300)

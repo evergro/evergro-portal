@@ -257,6 +257,30 @@
  },
  {
   "doctype": "Notification Type",
+  "name": "Quote Follow-up Day 1",
+  "type_name": "Quote Follow-up Day 1",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-22 12:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Quote Follow-up Day 3",
+  "type_name": "Quote Follow-up Day 3",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-22 12:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Quote Follow-up Day 7",
+  "type_name": "Quote Follow-up Day 7",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-22 12:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
   "name": "Sign-up Reminder",
   "type_name": "Sign-up Reminder",
   "enabled": 1,

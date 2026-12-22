@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-	<meta name="viewport" content="width=device-width" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<meta name="color-scheme" content="light only" />
 	<meta name="supported-color-schemes" content="light only" />
@@ -10,49 +10,62 @@
 	<title>{{ subject or "" }}</title>
 </head>
 
-<body>
-	<table class="body-table {% if header or with_container %} with-container {% endif %}" cellpadding="0" cellspacing="0">
+{# The one wrapper of every email of the site (spec 068). Records hold the wording only #}
+{% set shell = get_email_shell(content) %}
+<body style="margin:0;padding:0;">
+	{{ shell.preheader }}
+	<table class="body-table {% if header or with_container %} with-container {% endif %}" cellpadding="0" cellspacing="0" width="100%" style="background-color:#f4f7f3;background-image:linear-gradient(#f4f7f3,#f4f7f3);font-family:Verdana,Geneva,sans-serif;">
 		<tr>
-			<td class="body-content" align="center" valign="top">
-				<table class="email-container" border="0" cellpadding="0" cellspacing="0"
-					width="{% if header %} 600 {% else %} 100% {% endif %}">
-					{# A branded design carries the white wordmark in its own header #}
-					{% if "Logo%20Landscape%20White.png" not in (content or "") %}
+			<td class="body-content" align="center" valign="top" style="padding:20px 8px;">
+				<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+				<table class="email-container" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;text-align:left;">
+					{% if not shell.has_header %}
 					<tr>
-						<td align="left" valign="middle" style="padding-bottom:12px">
+						<td align="center" style="background-color:#073b24;background-image:linear-gradient(#073b24,#073b24);padding:22px 24px 16px;border-radius:12px 12px 0 0;text-align:center;">
 							<a href="{{ site_url or '' }}">
-								{# A mail client needs an absolute https address to a PNG, so the real wordmark is used when the Email Account has no logo #}
-								<img
-									src="{{ brand_logo or ((site_url or '') ~ '/assets/portal/images/Logo%20Landscape%20Black.png') }}"
-									height="28"
-									alt="Evergro Landscapers"
-									class="brand-logo"
-								/>
-							</a>
+								{# A mail client needs an absolute https address to a PNG #}
+								<img src="{{ brand_logo or ((site_url or '') ~ '/assets/portal/images/Logo%20Landscape%20White.png') }}" height="36" alt="Evergro Landscapers" class="brand-logo" style="height:36px;border:0;margin:0 0 10px;" />
+							</a><br>
+							<span style="color:#8bc53f;font-size:10px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;line-height:1.6;">Professional Landscaping and Lawn Care</span>
+						</td>
+					</tr>
+					<tr>
+						<td height="5" style="height:5px;line-height:5px;font-size:5px;background-color:#e5d403;background-image:linear-gradient(#e5d403,#e5d403);">&nbsp;</td>
+					</tr>
+					{% endif %}
+					<tr>
+						<td valign="top" style="background-color:#ffffff;background-image:linear-gradient(#ffffff,#ffffff);">
+							{% if header %}<div style="padding:0 24px;">{{ header }}</div>{% endif %}
+							<table class="email-body" border="0" cellpadding="0" cellspacing="0" width="100%">
+								<tr>
+									<td valign="top" style="font-size:15px;line-height:1.7;color:#333333;padding:{% if shell.has_header %}0{% else %}24px 24px{% endif %};">
+										{{ shell.content }}
+									</td>
+								</tr>
+							</table>
+							{% if shell.card %}
+							<div style="padding:0 24px 28px;">
+								{% set card = shell.card %}
+								{% include "templates/emails/evergro_sender_card.html" %}
+							</div>
+							{% endif %}
+						</td>
+					</tr>
+					{% if shell.footer %}
+					<tr>
+						<td valign="top">
+							{% with footer = shell.footer %}
+							{% include "templates/emails/evergro_footer.html" %}
+							{% endwith %}
 						</td>
 					</tr>
 					{% endif %}
 					<tr>
 						<td valign="top">
-							{{ header or "" }}
-						</td>
-					</tr>
-					<tr>
-						<td valign="top">
-							<table class="email-body" border="0" cellpadding="0" cellspacing="0" width="100%">
-								<tr>
-									<td valign="top">
-										<p>{{ content }}</p>
-									</td>
-								</tr>
-							</table>
-						</td>
-					</tr>
-					<tr>
-						<td valign="top">
+							{# Frappe's own: the Email Account's footer, the unsubscribe link and the open-tracking pixel #}
 							<table class="email-footer" border="0" cellpadding="0" cellspacing="0" width="100%">
 								<tr>
-									<td valign="top" data-email-footer="true">
+									<td valign="top" data-email-footer="true" style="padding:8px 24px 0;text-align:center;">
 										{{ footer }}
 									</td>
 								</tr>
@@ -65,6 +78,7 @@
 						</td>
 					</tr>
 				</table>
+				<!--[if mso]></td></tr></table><![endif]-->
 			</td>
 		</tr>
 	</table>

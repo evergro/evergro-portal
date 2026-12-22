@@ -184,7 +184,8 @@ class TestQuoteFollowUp(FrappeTestCase):
 			message = frappe.render_template(
 				notification.message, {"doc": quotation, "alert": notification}, restrict_globals=True
 			)
-			for text in (quotation.name, "Quote Follow-up Customer"):
+			# The greeting uses the customer's first name
+			for text in (quotation.name, "Hi Quote,"):
 				self.assertIn(text, message)
 			# The link opens the quote page with the quote's own share key (spec 035)
 			key = frappe.db.get_value("Document Share Key", {"reference_docname": quotation.name}, "key")

@@ -3,10 +3,11 @@ Phase 3)."""
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, format_date, getdate, nowdate
+from frappe.utils import add_days, getdate, nowdate
 
 from portal.services import notifications
 from portal.services.route_zones import get_first_zone_day
+from portal.services.serializers import get_visit_date_text
 from portal.tests.test_route_zones import SQUARE, make_zone
 from portal.tests.utils import make_customer_with_login
 from portal.tests.visit_utils import make_address, make_plan, make_service_item, make_subscription
@@ -81,7 +82,6 @@ class TestZoneChange(FrappeTestCase):
 		self.assertLessEqual(min(moved), add_days(get_first_zone_day("Thursday", add_days(notice, 1)), 7))
 		self.assertEqual(self.emails(), 1)
 		queued = frappe.get_last_doc("Email Queue", {"reference_name": self.address})
-		message = queued.message
 		communication = frappe.get_all(
 			"Communication",
 			{"reference_doctype": "Address", "reference_name": self.address, "sent_or_received": "Sent"},
@@ -90,8 +90,9 @@ class TestZoneChange(FrappeTestCase):
 		)
 		self.assertEqual(len(communication), 1)
 		self.assertEqual(queued.communication, communication[0])
-		self.assertIn("Thursdays instead of Tuesdays", message)
-		self.assertIn(format_date(min(moved), "d MMMM yyyy"), message)
+		content = frappe.db.get_value("Communication", communication[0], "content")
+		for words in ("Tuesdays", "Thursdays", get_visit_date_text(min(moved))):
+			self.assertIn(words, content)
 
 	def test_nothing_is_deleted_the_old_visits_are_rescheduled_to_the_new_ones(self):
 		notice = add_days(getdate(), 7)

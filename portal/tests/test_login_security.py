@@ -15,10 +15,11 @@ IPHONE = (
 )
 IPHONE_NEWER = IPHONE.replace("17_0", "18_1").replace("Version/17.0", "Version/18.1")
 WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-SUBJECT = "New login to your Evergro account"
+SUBJECT = ("like", "Evergro Landscapers: new login to your portal,%")
+PASSWORD_CHANGED = ("like", "Evergro Landscapers: your portal password was changed,%")
 
 
-def get_sent(user: str, subject: str) -> list:
+def get_sent(user: str, subject: str | tuple) -> list:
 	return frappe.get_all(
 		"Communication",
 		filters={"reference_doctype": "User", "reference_name": user, "subject": subject},
@@ -100,7 +101,7 @@ class TestPasswordChangedEmail(FrappeTestCase):
 			result = login_security.update_password("A-Strong-Pass-123!")
 		frappe.set_user("Administrator")
 		self.assertEqual(result, "/portal")
-		(content,) = get_sent(self.email, "Your Evergro password was changed")
+		(content,) = get_sent(self.email, PASSWORD_CHANGED)
 		self.assertIn("Wasn't you?", content)
 
 	def test_a_refused_change_sends_nothing(self):
@@ -112,7 +113,7 @@ class TestPasswordChangedEmail(FrappeTestCase):
 			frappe.set_user(self.email)
 			login_security.update_password("A-Strong-Pass-123!")
 		frappe.set_user("Administrator")
-		self.assertEqual(get_sent(self.email, "Your Evergro password was changed"), [])
+		self.assertEqual(get_sent(self.email, PASSWORD_CHANGED), [])
 
 	def test_a_failing_email_never_blocks_the_change(self):
 		with patch("frappe.core.doctype.user.user.update_password", return_value="/portal"):
@@ -201,4 +202,4 @@ class TestEmailLoginLink(FrappeTestCase):
 
 	def test_the_welcome_has_the_login_link_first_and_the_password_second(self):
 		body = frappe.db.get_value("Email Template", "Welcome", "response_html")
-		self.assertLess(body.index("{{ login_url }}"), body.index("{{ link }}"))
+		self.assertLess(body.index('get_button("Log in to my portal", login_url)'), body.index("{{ link }}"))

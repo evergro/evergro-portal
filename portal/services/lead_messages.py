@@ -49,6 +49,6 @@ def send_waitlist(lead: str) -> None:
 	progress = waitlist.get_neighbour_progress(lead)
 	link = message_blocks.get_referral_offer_link()
 	text = _(
-		"You are on our waiting list for {0}. {1} of {2} neighbours have joined. Tell a neighbour: we visit when {2} are on the list."
+		"We do not cut lawns in {0} yet. So far {1} of {2} neighbours have joined, and when {2} have we look at opening the area."
 	).format(progress["suburb"] or _("your area"), progress["count"], progress["needed"])
 	message_whatsapp.send_to_lead("Waitlist Joined", lead, get_first_name(doc), text, link)

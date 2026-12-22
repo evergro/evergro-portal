@@ -3,6 +3,7 @@
 import frappe
 from frappe.utils import add_to_date, flt, get_datetime, now_datetime
 from frappe_paystack.utils.attempts import RETRYABLE_STATUSES, last_transaction
+from frappe_paystack.utils.card_charge import has_unbooked_charge
 from frappe_paystack.utils.late_fee_amendment import is_unpaid
 from frappe_paystack.utils.overdue_collection import LINK_IN_USE_MINUTES
 
@@ -141,6 +142,8 @@ def get_payment_logs(customer: str) -> list:
 				filters={"linked_doctype": doctype, "linked_docname": ["in", names]},
 				fields=[
 					"name",
+					"linked_doctype",
+					"linked_docname",
 					"company",
 					"status",
 					"modified",
@@ -161,6 +164,8 @@ def has_money_on_its_way(customer: str) -> bool:
 	logs = get_payment_logs(customer)
 	recent = add_to_date(now_datetime(), minutes=-LINK_IN_USE_MINUTES)
 	if any(is_money_in_log(log) or get_datetime(log.modified) > recent for log in logs):
+		return True
+	if any(has_unbooked_charge(log.linked_doctype, log.linked_docname) for log in logs):
 		return True
 	try:
 		if any(is_at_paystack(log) for log in logs):

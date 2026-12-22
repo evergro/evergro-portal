@@ -9,6 +9,7 @@ from frappe_paystack.utils import customer_emails
 from portal.api import promo
 from portal.services import (
 	customer_notifications,
+	message_blocks,
 	notifications,
 	prepay_balance,
 	prepay_expiry,
@@ -204,7 +205,8 @@ class TestLapsedPayment(PrepayCase):
 		[email] = self.get_emails(amended)
 		self.assertEqual(email.recipients, EMAIL)
 		self.assertIn(f"/quote/{quotation.name}?key=", email.content)
-		self.assertIn(frappe.get_doc("Sales Order", amended).get_formatted("grand_total"), email.content)
+		total = frappe.db.get_value("Sales Order", amended, "grand_total")
+		self.assertIn(message_blocks.get_money(total), email.content)
 		# Only this order's: the checkout commits, so earlier tests' rows stay
 		filters = {"type": "Pre-pay Lapsed", "for_user": EMAIL, "document_name": amended}
 		self.assertEqual(
