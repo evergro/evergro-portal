@@ -308,6 +308,8 @@ fixtures = [
 			]
 		],
 	},
+	# Who owns the visits in the office (spec 072); its reads on standard doctypes are in services/dispatcher.py
+	{"doctype": "Role", "filters": [["name", "in", ["Dispatcher"]]]},
 	# The kinds of the portal's own notifications: the bell's list and the push read them (spec 044)
 	{
 		"doctype": "Notification Type",
@@ -507,9 +509,14 @@ after_request = ["portal.website.seo.add_robots_header"]
 # ignore_translatable_strings_from = []
 
 after_install = "portal.install.check_shared_doctypes"
-after_sync = "portal.services.shipped_records.make_missing_records"
+after_sync = [
+	"portal.services.shipped_records.make_missing_records",
+	"portal.services.dispatcher.set_up_permissions",
+]
 after_migrate = [
 	"portal.install.check_shared_doctypes",
+	# The Dispatcher's reads on standard doctypes, added once (spec 072)
+	"portal.services.dispatcher.set_up_permissions",
 	# Notifications and Email Templates, added only when missing: staff's words and switches stay
 	"portal.services.shipped_records.make_missing_records",
 	# The WhatsApp templates and Notifications, off, added only when missing (spec 061)
