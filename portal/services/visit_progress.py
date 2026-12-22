@@ -2,7 +2,7 @@
 closed stays Upcoming for the office, and the customer is not told it is still to come."""
 
 import frappe
-from frappe.utils import getdate, nowdate
+from frappe.utils import add_days, getdate, nowdate
 
 VISIT = "Service Visit"
 CONFIRMING = "confirming"
@@ -20,6 +20,11 @@ def get_progress(visit) -> str | None:
 	if day == today and visit.arrival_time:
 		return CONFIRMING if visit.finish_time else ARRIVED
 	return None
+
+
+def is_recent(visit) -> bool:
+	"""Dated today or yesterday (or later): closing it is still news to the customer. Closing older ones is filing."""
+	return getdate(visit.scheduled_date) >= add_days(getdate(), -1)
 
 
 def is_ahead(visit) -> bool:

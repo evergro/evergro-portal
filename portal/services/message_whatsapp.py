@@ -7,7 +7,7 @@ when the customer opted out or has none, so nothing is sent."""
 
 import frappe
 from frappe import _
-from frappe.utils import strip_html
+from frappe.utils import getdate, strip_html
 
 from portal.services import message_blocks, notifications
 from portal.services.customer_notifications import SETTING_KINDS
@@ -186,7 +186,7 @@ def set_whatsapp_fields(log, method=None) -> None:
 	"""Notification Log before_insert, for the login of a customer. A log that already carries a phone is left as it is."""
 	if log.type not in get_message_types() or log.get("custom_whatsapp_to"):
 		return
-	if has_message_for(log):
+	if has_message_for(log) or is_late_visit_done(log):
 		return
 	customer = frappe.db.get_value("Portal User", {"parenttype": "Customer", "user": log.for_user}, "parent")
 	phone = customer and get_customer_phone(customer, log.for_user)
@@ -201,6 +201,14 @@ def set_whatsapp_fields(log, method=None) -> None:
 	)[0] or _("there")
 	log.custom_whatsapp_text = text
 	log.custom_whatsapp_link = message_blocks.get_portal_link(log.link)
+
+
+def is_late_visit_done(log) -> bool:
+	"""The template says "today's visit is done", so a visit closed the next day gets no WhatsApp (spec 072)."""
+	if log.type != "Visit Done" or log.document_type != "Service Visit":
+		return False
+	day = frappe.db.get_value("Service Visit", log.document_name, "scheduled_date")
+	return bool(day and getdate(day) < getdate())
 
 
 def has_message_for(log) -> bool:
