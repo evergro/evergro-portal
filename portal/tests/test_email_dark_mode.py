@@ -26,7 +26,7 @@ class TestEmailDarkMode(FrappeTestCase):
 	def test_the_shipped_invite_is_the_branded_design(self):
 		(invite,) = [row for row in get_rows("email_template.json") if row["name"] == "Portal Invite"]
 		html = invite["response_html"]
-		for part in ("Logo%20Landscape%20White.png", "#073b24", "The Evergro Landscapers Team", "{{ link }}"):
+		for part in ("Logo%20Landscape%20White.png", "#073b24", "The Evergro Landscapers team", "{{ link }}"):
 			self.assertIn(part, html)
 		self.assertIn(f"background-image:linear-gradient({BRAND_GREEN},{BRAND_GREEN})", html)
 
