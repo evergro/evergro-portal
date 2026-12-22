@@ -60,7 +60,7 @@ None yet.
 - 2026-12-22: an answered quote gets the standard Quotation status **Replied**. The email follow-ups and the phone tasks take only Open quotes, so they stop with no new field and no change to their records. The quote page, the plan upgrade and the Quotes Open card count Replied as open.
 - 2026-12-22: a button is a fixed address plus one ending, so the ending is the link without the site, and a link to another site goes through a signed redirect (`portal.api.whatsapp.open_link`).
 - 2026-12-22: marketing templates are sent only with `evergro_whatsapp` installed and the number not opted out. `waitlist_joined` is now Marketing.
-- 2026-12-22: open: the hub's triage does not read `ignore_chatbot`, so it needs one check of `portal.services.whatsapp.replies.is_portal_reply`. The PDF's file name is fixed (`Quote.pdf`).
+- 2026-12-22: the hub asks `portal.services.whatsapp.replies.is_portal_reply` before it answers (`evergro_whatsapp`, branch `feat/portal-answers-quote-replies`). The PDF's file name is fixed (`Quote.pdf`).
 - 2026-12-22: a typed answer needs no swipe. It counts when the newest message to that number is our question, under 24 hours old, once; thanks or an emoji is no answer. STOP, START, escalations, requests for a person and supplier or staff numbers stay the hub's.
 - 2026-12-22: our messages carry the quote in `WhatsApp Message.label`, because Frappe CRM rewrites `reference_doctype` and `reference_name`.
 - 2026-12-22: ERPNext `set_status` turned a submitted Replied quote back to Open, so `portal.overrides.quotation.EvergroQuotation` keeps it Replied.
