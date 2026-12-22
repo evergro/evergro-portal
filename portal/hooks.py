@@ -53,7 +53,9 @@ update_website_context = ["portal.website.context.update_context"]
 # include js in doctype views
 # Staff see the pin and the lawn outline on the Address form (spec 019, phase 3)
 doctype_js = {
-	"Address": "public/js/address.js",
+	"Address": ["public/js/address.js", "public/js/quick_quote.js"],
+	"Customer": "public/js/quick_quote.js",
+	"Lead": "public/js/quick_quote.js",
 	"Quotation": "public/js/quotation.js",
 	"Subscription": "public/js/subscription.js",
 }
@@ -279,6 +281,8 @@ fixtures = [
 					"Item Price-custom_visit_amount",
 					"Item Price-custom_referral_base",
 					"Item Price-custom_extra_item",
+					"Item Price-custom_reason",
+					"Item Price-custom_review_date",
 					"Subscription Plan Detail-custom_first_invoice_discount_percent",
 					"Address-custom_property_section",
 					"Address-custom_property_column",

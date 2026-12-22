@@ -135,6 +135,11 @@ def change(
 			),
 			ChangeNotAllowed,
 		)
+	# custom_price builds on this module
+	from portal.services import custom_price
+
+	if custom_price.is_custom(customer, subscription.custom_service_address):
+		frappe.throw(custom_price.get_agreed_message(), ChangeNotAllowed)
 	current = get_current(subscription)
 	if (package, frequency) == (current["package"], current["frequency"]):
 		frappe.throw(_("That is your plan already."), ChangeNotAllowed)

@@ -5,11 +5,12 @@ general price, so a plan with no row is an error and never a guess."""
 
 import frappe
 from frappe import _
-from frappe.utils import flt, getdate, nowdate
+from frappe.utils import add_months, flt, getdate, nowdate
 
 from portal.services import package_options, package_parts, pricing
 
 RATE_CARD, CUSTOM = "Rate card", "Custom"
+REVIEW_MONTHS = 12
 FIELDS = [
 	"name",
 	"price_list_rate",
@@ -111,7 +112,7 @@ def set_price(
 	referral_base: float,
 	extra_item: str | None = None,
 	valid_from=None,
-	source: str = RATE_CARD,
+	reason: str = "",
 	basis: str = "",
 ) -> str:
 	"""Writes the price from `valid_from` (today by default). A row of the same day is corrected only while no invoice
@@ -119,7 +120,10 @@ def set_price(
 	day = getdate(valid_from or nowdate())
 	values = {
 		"price_list_rate": flt(rate, 2),
-		"custom_price_source": source,
+		# A price with a reason was set by hand
+		"custom_price_source": CUSTOM if reason else RATE_CARD,
+		"custom_reason": reason,
+		"custom_review_date": add_months(nowdate(), REVIEW_MONTHS) if reason else None,
 		"custom_visit_amount": flt(visit_amount, 2),
 		"custom_referral_base": flt(referral_base, 2),
 		"custom_extra_item": extra_item,
@@ -145,6 +149,7 @@ def set_price(
 			**values,
 		}
 	)
+	price.flags.from_portal = True
 	return price.insert(ignore_permissions=True).name
 
 
@@ -152,6 +157,7 @@ def change(name: str, item: str, customer: str, address: str | None, day, values
 	assert_not_billed(item, customer, address, day)
 	price = frappe.get_doc("Item Price", name)
 	price.update(values)
+	price.flags.from_portal = True
 	price.save(ignore_permissions=True)
 	return name
 
@@ -176,6 +182,7 @@ def set_from_line(line: dict, customer: str, address: str, valid_from) -> None:
 		referral_base=parts["referral_base"],
 		extra_item=parts["extra_item"],
 		valid_from=valid_from,
+		reason=parts.get("reason") or "",
 		basis=line.get(package_parts.BASIS_FIELD) or "",
 	)
 

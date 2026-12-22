@@ -151,6 +151,13 @@ class TestPackageUpgrade(MemberPlanCase):
 		self.assertAlmostEqual(line.discount_amount, added / 2, delta=0.01)
 		self.assertEqual(flt(self.make_invoice()["PKG-YARD-PREMIUM-WEEKLY"].discount_percentage), 0)
 
+	def test_a_price_agreed_by_hand_is_not_upgraded(self):
+		campaign = self.upgrade_offer()
+		frappe.db.set_value("Item Price", {"customer": self.customer}, "custom_price_source", "Custom")
+		frappe.set_user(EMAIL)
+		with self.assertRaisesRegex(frappe.ValidationError, "agreed with us"):
+			portal_api.get_member_offer_preview(campaign, self.address)
+
 	def test_an_old_plan_gets_no_upgrade_but_a_todo(self):
 		campaign = self.upgrade_offer()
 		frappe.set_user("Administrator")

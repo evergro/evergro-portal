@@ -78,3 +78,16 @@ The customer's billing day is the first visit's day of the month (the 29th to th
 - [See your properties](see-your-properties.md): the customer's **Your price**
 - [Follow up open quotes](follow-up-open-quotes.md)
 - [Price packages and offer questions](price-packages-and-offer-questions.md)
+
+## A price set by hand
+
+Use this when the price was agreed with the customer and is not the rate card's. The property needs no drawing, but it needs a Route Zone before the quote can be accepted.
+
+1. On the Lead, Customer or Address, select **Evergro** > **Quick quote**.
+2. Choose the property, type a price a month for each package and frequency you offer, and give one reason. For a Premium price also choose the GreenCare size. The customer never sees the reason.
+3. Select **Make quote**, check the Draft Quotation, submit it and send its link as usual.
+
+A price whose visit work (the price less GreenCare) is below the visits times the minimum visit charge can only be submitted by a **Sales Manager**. Accepting writes the customer's price as **Custom**, with the reason and a review date 12 months on. It does not change with the rate card, and the customer cannot upgrade it or use **Your price**: they are asked to call or WhatsApp us.
+
+On a running Subscription, **Price** > **Set price by hand** changes the price from the next period start, and **Price** > **Return to rate card** goes back to today's rate card from the next period start (the drawing must be verified). A price changed in Desk on the Item Price is marked Custom too.
+

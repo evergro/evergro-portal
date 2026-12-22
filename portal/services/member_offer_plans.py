@@ -8,6 +8,7 @@ from frappe import _
 from frappe.utils import cint, flt, fmt_money, getdate, rounded
 
 from portal.services import (
+	custom_price,
 	first_invoice_discount,
 	offer_catalogue,
 	offer_pricing,
@@ -177,6 +178,8 @@ def get_upgrade(subscription, deal) -> dict | None:
 		return None
 	if package_options.get_definition(get_row_item(package_row)) == deal.package:
 		return {"added": [], "removed": []}
+	if custom_price.is_custom(subscription.party, address.name):
+		frappe.throw(custom_price.get_agreed_message())
 	visits = cint(frappe.get_cached_value("Subscription Plan", package_row.plan, VISITS_FIELD))
 	frequency = next(name for name, count in VISITS_PER_MONTH.items() if count == visits)
 	try:

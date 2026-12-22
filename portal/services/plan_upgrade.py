@@ -9,6 +9,7 @@ from frappe import _
 from frappe.utils import cint, flt
 
 from portal.services import (
+	custom_price,
 	offer_pricing,
 	offer_subscription,
 	once_off_order,
@@ -40,6 +41,8 @@ def get_problem(subscription) -> str | None:
 		return _("You already have a change waiting.")
 	if plan_pause.has_pause_ahead(subscription):
 		return _("This plan is paused.")
+	if custom_price.is_custom(subscription.party, subscription.get("custom_service_address")):
+		return custom_price.get_agreed_message()
 	address = frappe.get_cached_doc("Address", subscription.get("custom_service_address"))
 	if not address.custom_lawn_verified:
 		return _("We still need to check your lawn drawing.")

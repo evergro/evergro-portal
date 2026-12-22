@@ -206,6 +206,7 @@ New storage, none of it a doctype or field: the devices a login used are Info Co
 | `Item Price` | `custom_price_source` | Select Rate card, Custom | Whether the price was worked out from the rate card or set by hand, so a later repricing knows which it may change | 070 |
 | `Item Price` | `custom_visit_amount`, `custom_referral_base` | Currency | The parts of the one price that visit hours and visit discounts (without GreenCare) and the referral discount (standard visit work only) are worked from. One line no longer shows them | 070 |
 | `Item Price` | `custom_extra_item` | Link Item | The GreenCare size inside the price, so visits still list its tasks | 070 |
+| `Item Price` | `custom_reason` (Small Text), `custom_review_date` (Date) | Why a price was set by hand, and when to look at it again (12 months) | 070 |
 
 ### Desk layout (owner review 2, 2026-12-01)
 
