@@ -41,6 +41,7 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 | 053 | [Amended documents show their newest version](done/053-amend-instead-of-edit.md) | checkout, notifications, quote page | 050; frappe_paystack 010 | Done 2026-12-06; owner check left |
 | 062 | [Standard ERPNext Leads instead of CRM Leads](062-erpnext-lead.md) | Lead, Quotation, Waitlist report, contact form | 027, 035, 061 | In progress |
 | 061 | [The customer journey: nobody has to phone us](061-customer-journey.md) | Home, quote page, waitlist, WhatsApp, pause and cancel | 027, 035, 060 | Draft |
+| 070 | [One line per package](070-one-line-per-package.md) | offer pages, `/quote/<name>`, the portal plan card, Quotation, Subscription and Item Price in Desk | 028, 043, 060, 064, 065, 067 | Draft |
 
 ## Done
 
