@@ -6,7 +6,7 @@ from frappe.query_builder import Case
 from frappe.query_builder.functions import Extract, Max, Min
 from frappe.utils import add_months, cint, get_first_day, get_last_day, getdate, nowdate
 
-from portal.services import service_names, visit_hold, visit_progress
+from portal.services import package_options, service_names, visit_hold, visit_progress
 from portal.services.properties import get_property_text
 from portal.services.serializers import serialize_visit
 from portal.services.visit_changes import get_change_fields
@@ -50,7 +50,9 @@ def get_services(customer: str) -> list[dict]:
 		pluck="service",
 		distinct=True,
 	)
-	services = [{"id": code, "name": service_names.get_item_label(code)} for code in codes]
+	# Weekly and biweekly are two Items of one package, and the customer reads one name for both (spec 070)
+	packages = {package_options.get_definition(code) for code in codes}
+	services = [{"id": code, "name": service_names.get_item_label(code)} for code in packages]
 	return sorted(services, key=lambda service: service["name"])
 
 
@@ -112,7 +114,7 @@ def apply_filters(query, visit, month, status, service, year):
 			frappe.throw(_("Unknown status {0}.").format(status), frappe.ValidationError)
 		query = query.where(visit.status == status)
 	if service:
-		query = query.where(visit.service == service)
+		query = query.where(visit.service.isin(package_options.get_items_of(service)))
 	if year:
 		query = query.where(Extract("year", visit.scheduled_date) == cint(year))
 	return query

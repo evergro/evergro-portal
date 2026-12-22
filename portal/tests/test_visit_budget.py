@@ -4,7 +4,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
-from portal.services import offer_subscription, property_quotation
+from portal.services import offer_subscription, property_quotation, visits
 from portal.tests.test_offer_subscription import make_priced_property
 from portal.tests.visit_utils import make_visit
 
@@ -27,12 +27,21 @@ class TestPackageVisitBudget(FrappeTestCase):
 			self.customer, self.address, lines, add_days(nowdate(), 60), ignore_permissions=True
 		)["subscription"]
 
-	def test_a_weekly_visit_earns_the_weekly_lines_only_and_its_service_is_the_package(self):
+	def test_a_weekly_visit_earns_the_weekly_lines_only_and_its_service_is_the_item_sold(self):
 		visit = make_visit(self.customer, self.address, subscription=self.subscription)
-		self.assertEqual(visit.service, "PKG-PREMIUM")
+		self.assertEqual(visit.service, "PKG-YARD-PREMIUM-WEEKLY")
 		# R479 a visit (the worked example); GreenCare's R540 a month is not this visit
 		self.assertAlmostEqual(visit.visit_revenue, 479)
 		self.assertAlmostEqual(visit.budgeted_hours, 2.4, places=2)
+
+	def test_the_schedule_filter_names_a_package_once_after_its_frequency_changed(self):
+		weekly = make_visit(self.customer, self.address, subscription=self.subscription).name
+		older = make_visit(self.customer, self.address, scheduled_date=add_days(nowdate(), -7)).name
+		frappe.db.set_value("Service Visit", older, "service", "PKG-YARD-PREMIUM-BIWEEKLY")
+		[service] = visits.get_services(self.customer)
+		self.assertEqual(service["name"], "Premium yard maintenance")
+		found = {visit["id"] for visit in visits.list_visits(self.customer, service=service["id"])}
+		self.assertEqual(found, {weekly, older})
 
 	def test_a_small_lawn_earns_the_call_out_minimum(self):
 		frappe.delete_doc("Subscription", self.subscription, force=True)
