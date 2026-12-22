@@ -555,6 +555,7 @@ portal/
 │   │   │   ├── useBillingDay.ts
 │   │   │   ├── useCustomers.test.ts
 │   │   │   ├── useCustomers.ts
+│   │   │   ├── useFinishSignUp.ts
 │   │   │   ├── useGoogleMaps.ts
 │   │   │   ├── useGoogleRating.test.ts
 │   │   │   ├── useGoogleRating.ts
@@ -588,6 +589,7 @@ portal/
 │   │   │   └── useVisits.ts
 │   │   ├── features/
 │   │   │   ├── account/
+│   │   │   ├── finish/
 │   │   │   ├── home/
 │   │   │   ├── install/
 │   │   │   ├── notifications/
@@ -886,6 +888,7 @@ portal/
 │   │   ├── service_names.py
 │   │   ├── setup_guide.py
 │   │   ├── shipped_records.py
+│   │   ├── sign_up_lock.py
 │   │   ├── sign_up_payment.py
 │   │   ├── support.py
 │   │   ├── verified_price.py
@@ -1015,6 +1018,7 @@ portal/
 │   │   ├── test_service_names.py
 │   │   ├── test_service_visit.py
 │   │   ├── test_setup_guide.py
+│   │   ├── test_sign_up_lock.py
 │   │   ├── test_sign_up_payment.py
 │   │   ├── test_subscription_checkout.py
 │   │   ├── test_subscription_override.py
@@ -1173,6 +1177,7 @@ portal/
 │   ├── 044-notifications-and-push.md
 │   ├── 061-customer-journey.md
 │   ├── 062-erpnext-lead.md
+│   ├── 064-pay-before-portal.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

@@ -1,7 +1,7 @@
 # Pay before the portal
 
 Date: 2026-12-22
-Status: **Draft.** Written by the portal lane agent from the owner's confirmed item 13f (order.md, 2026-12-21). Phase 1 is built on `feat/064-pay-before-portal`. Not deployed.
+Status: **In progress.** Written by the portal lane agent from the owner's confirmed item 13f (order.md, 2026-12-21). Phase 1 built and merged locally; Phases 2 and 3 open. Not deployed.
 
 ## Problem
 
@@ -18,7 +18,7 @@ A new offer or area-open sign-up sees only a **Finish your sign-up** screen unti
 | 1 | Who is locked | Only a customer made by `offer_sign_up.make_records` (the offer page, and the area-open sign-up that uses the same service). Everyone else has no flag, so they are never locked |
 | 2 | Where the state lives | One custom Check on `Customer`, `custom_sign_up_unpaid`, read only. It is set in `make_records` in the same transaction as the Customer and cleared on payment. No second state is kept anywhere (one owner) |
 | 3 | What "paid" means | Spec 043's three choices: the R1 card check (`service_day`) saved the card, or the first invoice (`month`, `year`) is paid. The first of these clears the flag |
-| 4 | Server enforcement | `customer.get_customer_for_session` stays as it is. Every `portal.api.portal` method except the few the Finish screen needs refuses with `SignUpUnpaid` while the active customer has the flag. The allowed methods are listed in one tuple |
+| 4 | Server enforcement | `customer.get_customer_for_session` stays as it is. Every `portal.api.portal` method except the few the Finish screen needs refuses with `SignUpUnpaid` while the active customer has the flag. The calls that stay open are marked `allow_unpaid=True` at the call: `get_customers`, `get_profile` and `get_notifications` (the page header reads them on every screen, and a 403 there sends the app back to `/portal`), `get_payment_method`, `start_invoice_payment`, `start_card_update` and `get_finish_sign_up` |
 | 5 | The screen | A locked customer sees one screen at `/portal/finish-sign-up`: what they chose, what they pay now, one pay button (the checkout or card page from spec 043). Every other `/portal/*` path redirects there |
 | 6 | Visits | A Service Visit is not made, and a crew does not see a stop, for a customer with the flag (Phase 2) |
 | 7 | Reminder and cancel | A daily job (Phase 3): after 1 day an email and WhatsApp reminder, after 3 days the Subscription is cancelled and the Customer disabled. The days are settings in **Evergro Portal Settings**, not code |
@@ -69,3 +69,4 @@ Existing customers, invited customers, staff-made customers, changing what the t
 ## Progress
 
 - 2026-12-22: spec written.
+- 2026-12-22: Phase 1 built. `portal.services.sign_up_lock` (flag, `SignUpUnpaid`, `clear_on_payment`), `get_customer_for_session(allow_unpaid=False)` refuses a locked customer, `sign_up_payment.get_finish_sign_up`, `get_finish_sign_up` API, `isSignUpUnpaid` on the customer account, the router guard and `/portal/finish-sign-up`. Changed from the plan: the page header's `get_profile` and `get_notifications` stay open, because a 403 there sent the app back to `/portal` and the payment pages never opened. The fixture needed its name in the `fixtures` filter in `hooks.py`. Checked on `evergro.local` at 414 px and 1280 px: every `/portal/*` page goes to the Finish screen, Pay opens the checkout, and after a payment the Schedule opens. Backend tests: `test_sign_up_lock` (4, fails without the `mark_unpaid` call), `test_offer_sign_up`, `test_payments`, `test_customer_lookup`. Not done: a Playwright test (needs a seeded unpaid sign-up) and a staff-facing note on the Customer form; both go to the start of Phase 2. A dead Paystack window (open question 1) is not checked yet.

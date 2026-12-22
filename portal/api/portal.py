@@ -23,6 +23,7 @@ from portal.services import (
 	referrals,
 	route_zones,
 	serializers,
+	sign_up_payment,
 	support,
 	visit_changes,
 	visits,
@@ -39,7 +40,7 @@ from portal.services.customer import (
 
 @frappe.whitelist()
 def get_customers():
-	active = get_customer_for_session()
+	active = get_customer_for_session(allow_unpaid=True)
 	return [
 		serializers.serialize_customer_account(
 			customer=customer,
@@ -58,7 +59,8 @@ def switch_customer(customer):
 
 @frappe.whitelist()
 def get_profile():
-	return profile.get_profile(get_customer_for_session())
+	# The page header on the payment pages reads the person's own name and picture, so this one stays open (spec 064)
+	return profile.get_profile(get_customer_for_session(allow_unpaid=True))
 
 
 @frappe.whitelist()
@@ -74,7 +76,7 @@ def save_notification_settings(channel: str, settings: dict) -> dict:
 @frappe.whitelist(methods=["GET"])
 def get_notifications() -> dict:
 	"""The session user's own notifications, newest first (spec 044)."""
-	get_customer_for_session()
+	get_customer_for_session(allow_unpaid=True)
 	return customer_notifications.get_list(frappe.session.user)
 
 
@@ -323,7 +325,7 @@ def update_access_notes(property_id, notes=None):
 
 @frappe.whitelist()
 def get_payment_method():
-	return payments.get_payment_method(get_customer_for_session())
+	return payments.get_payment_method(get_customer_for_session(allow_unpaid=True))
 
 
 @frappe.whitelist()
@@ -349,7 +351,7 @@ def download_invoice(invoice):
 
 @frappe.whitelist(methods=["POST"])
 def start_invoice_payment(invoice):
-	customer = get_customer_for_session()
+	customer = get_customer_for_session(allow_unpaid=True)
 	return payments.start_invoice_payment(
 		amendments.get_owned_latest_version("Sales Invoice", invoice, customer)
 	)
@@ -357,7 +359,12 @@ def start_invoice_payment(invoice):
 
 @frappe.whitelist(methods=["POST"])
 def start_card_update():
-	return payments.start_card_update(get_customer_for_session())
+	return payments.start_card_update(get_customer_for_session(allow_unpaid=True))
+
+
+@frappe.whitelist()
+def get_finish_sign_up():
+	return sign_up_payment.get_finish_sign_up(get_customer_for_session(allow_unpaid=True))
 
 
 @frappe.whitelist()

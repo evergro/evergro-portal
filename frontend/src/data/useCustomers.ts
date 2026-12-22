@@ -23,3 +23,26 @@ export async function switchCustomer(customer: string, customerName: string) {
   await call(`${config.apiPath}.switch_customer`, { customer });
   window.location.reload();
 }
+
+// Pages an unpaid sign-up may open: the Finish screen and the two payment pages it leads to (spec 064). The server refuses everything else.
+const PAYING_PATHS = ["/portal/finish-sign-up", "/portal/account/payments/card", "/portal/account/payments/checkout"];
+
+export const FINISH_SIGN_UP_PATH = "/portal/finish-sign-up";
+
+export function isLockedOut(accounts: CustomerAccount[] | null | undefined, path: string): boolean {
+  const active = accounts?.find((account) => account.isActive);
+  return Boolean(active?.isSignUpUnpaid) && path.startsWith("/portal") && !PAYING_PATHS.includes(path);
+}
+
+// Asked on every move while the sign-up is unpaid, so paying opens the portal at once
+export async function shouldFinishSignUp(path: string): Promise<boolean> {
+  if (!path.startsWith("/portal")) return false;
+  const resource = useCustomers();
+  try {
+    if (!resource.data) await (resource.promise ?? resource.reload());
+    else if (resource.data.some((account) => account.isActive && account.isSignUpUnpaid)) await resource.reload();
+  } catch {
+    return false;
+  }
+  return isLockedOut(resource.data, path);
+}

@@ -173,7 +173,8 @@
   "CustomerAccount": [
     "id",
     "name",
-    "isActive"
+    "isActive",
+    "isSignUpUnpaid"
   ],
   "Referral": [
     "name",

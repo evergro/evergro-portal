@@ -233,6 +233,8 @@ fixtures = [
 					"Customer-custom_billing_day",
 					"Customer-custom_billing_day_changed_on",
 					"Customer-custom_referral_code",
+					# Spec 064
+					"Customer-custom_sign_up_unpaid",
 					# Spec 061: who a Notification on a Notification Log emails
 					"Notification Log-custom_email_to",
 					"Notification Log-custom_whatsapp_to",
@@ -552,6 +554,8 @@ doc_events["Paystack Customer Authorization"] = {
 	"after_insert": [
 		"portal.services.billing_events.send_card_saved",
 		"portal.services.welcome_email.welcome_after_card",
+		# A saved card is the R1 card check paid (spec 064)
+		"portal.services.sign_up_lock.clear_on_payment",
 	],
 }
 
@@ -651,6 +655,8 @@ doc_events["Service Visit"] = {"on_update": "portal.services.notification_events
 # The welcome waits for the first payment as well as the first card (spec 061)
 doc_events["Payment Entry"] = {
 	"on_submit": [
+		# A payment on the first invoice (the month or the year) unlocks the portal (spec 064)
+		"portal.services.sign_up_lock.clear_on_payment",
 		"portal.services.notification_events.send_payment_received",
 		"portal.services.welcome_email.welcome_after_payment",
 	]
