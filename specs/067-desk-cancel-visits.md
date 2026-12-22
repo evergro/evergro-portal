@@ -1,7 +1,7 @@
 # Staff cancel in Desk ends the visits
 
 Date: 2026-12-22
-Status: **In progress** (owner request, 2026-12-22). Follows spec 065, which left Desk cancel as ERPNext's own.
+Status: **Done on dev 2026-12-22** (owner request, 2026-12-22). Follows spec 065, which left Desk cancel as ERPNext's own.
 
 ## Problem
 
@@ -46,4 +46,4 @@ A customer cancel, refunds for visits after the paid month, ending visits when s
 
 ## Progress
 
-- 2026-12-22: spec written.
+- 2026-12-22: spec written. Built: `plan_end.py`, the cancel override with `skip_all_visits`, the Desk dialog, the generator guard, `test_plan_end` (7 cases), docs. Browser check as Administrator on ACC-SUB-2026-00061 (restored afterwards): the dialog shows the checkbox off with its hint; the default cancel skipped the 3 visits after 29 December with reason Plan ended, left the pause skips alone and sent one message. The skip-all path is covered by tests only.
