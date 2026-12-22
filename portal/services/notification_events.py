@@ -46,11 +46,11 @@ def send_visit_reminder(visit) -> None:
 	)
 	place = get_property_text(visit.address)
 	body = (
-		_("Your garden visit is tomorrow")
+		_("Your visit is tomorrow")
 		+ (f", {window}" if window else "")
 		+ (_(", at {0}").format(place) if place else "")
 		+ ". "
-		+ _("Please make sure the gate is open.")
+		+ _("Please make sure the crew can get in.")
 	)
 	notify(
 		visit.customer,
@@ -100,7 +100,7 @@ def get_checkout_link(invoice: str) -> str:
 
 
 def get_invoice_issued_text(name: str, total, due_date) -> str:
-	return _("Invoice {0} for {1} is ready to pay. Due {2}.").format(
+	return _("Invoice {0} for {1} is ready. Please pay by {2}.").format(
 		name, get_money(total), get_visit_date_text(getdate(due_date))
 	)
 
@@ -136,7 +136,9 @@ def send_payment_received(payment, method=None) -> None:
 		payment.party,
 		"Payment Received",
 		_("Payment received"),
-		_("Thank you. We received {0} against {1}.").format(get_money(payment.paid_amount), invoice),
+		_("Thank you. We have your payment of {0} for invoice {1}.").format(
+			get_money(payment.paid_amount), invoice
+		),
 		"/portal/account/payments/transactions",
 		("Payment Entry", payment.name),
 	)
@@ -283,7 +285,7 @@ def send_visit_change_requested(visit) -> None:
 		visit.customer,
 		"Visit Change Requested",
 		_("Move request received"),
-		_("We have your request to move {0} to {1} and will confirm shortly.").format(
+		_("We have your request to move {0} to {1}. We will confirm or decline it in your portal.").format(
 			get_visit_date_text(getdate(visit.scheduled_date)),
 			get_visit_date_text(getdate(visit.requested_date)),
 		),
@@ -299,7 +301,7 @@ def send_visit_day_changed(customer: str, address, new_day: str, start_date) -> 
 		customer,
 		"Visit Day Changed",
 		_("Visit day changed"),
-		_("Your zone changed, so from {0} your visits at {2} are on {1}s.").format(
+		_("From {0} your visits at {2} are on {1}s.").format(
 			get_visit_date_text(getdate(start_date)), new_day, get_property_text(address.name)
 		),
 		"/portal/schedule",

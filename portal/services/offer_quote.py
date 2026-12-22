@@ -54,7 +54,7 @@ def get_quote(slug: str, answers: dict, shapes, pin: dict, frequency: str | None
 	areas = get_areas(shapes)
 	effects = offer_flow.get_effects(campaign, answers)
 	if frequency and frequency not in FREQUENCIES:
-		frappe.throw(_("Choose weekly or fortnightly."), InvalidOfferRequest)
+		frappe.throw(_("Choose weekly or every two weeks."), InvalidOfferRequest)
 	if frequency and frequency != effects["frequency"]:
 		effects = {**effects, "frequency": frequency, "isFrequencyChosen": True}
 	frequency = effects["frequency"] or FREQUENCIES[0]

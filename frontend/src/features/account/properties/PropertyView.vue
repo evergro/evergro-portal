@@ -95,7 +95,7 @@ if (route.query.saved === "lawn") {
           <div v-else data-testid="property-plan" class="mt-3">
             <p class="text-lg font-black text-primary">No plan on this property</p>
             <p class="mt-1 text-sm leading-6 text-primary/65">
-              Want us to look after this garden? <router-link to="/portal/support" class="font-bold text-primary underline">Contact us</router-link>.
+              Want us to look after this property? <router-link to="/portal/support" class="font-bold text-primary underline">Contact us</router-link>.
             </p>
           </div>
         </section>

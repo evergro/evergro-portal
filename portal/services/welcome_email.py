@@ -26,11 +26,15 @@ def get_first_visit_date(customer: str) -> str:
 		"scheduled_date",
 		order_by="scheduled_date asc",
 	)
-	return formatdate(date, "EEEE d MMMM") if date else _("to be confirmed, and we will message you the date")
+	return formatdate(date, "EEEE d MMMM") if date else None
 
 
 def get_first_visit_text(customer: str) -> str:
-	return _("Your first visit is {0}").format(get_first_visit_date(customer))
+	"""A sentence that reads whether or not a visit is booked yet."""
+	date = get_first_visit_date(customer)
+	if not date:
+		return _("We will message you the date of your first visit")
+	return _("Your first visit is on {0}").format(date)
 
 
 def send_welcome(user, customer: str) -> None:
@@ -41,6 +45,9 @@ def send_welcome(user, customer: str) -> None:
 		TEMPLATE,
 		{
 			"first_visit": get_first_visit_text(customer),
+			"place": message_blocks.get_place_word(
+				frappe.db.get_value("Customer", customer, "customer_group")
+			),
 			"billing_day": get_billing_day_text(customer),
 			"login_url": get_login_url(user.email),
 			"referral_link": message_blocks.get_referral_link(customer),
@@ -122,8 +129,8 @@ def send_welcome_to_customer(customer: str) -> bool:
 	message_whatsapp.send_to_user(
 		"Welcome",
 		user.name,
-		_("Your first visit is on {0}. Your plan is billed on the {1}.").format(
-			get_first_visit_date(customer), get_billing_day_text(customer)
+		_("{0}. Your plan is billed on the {1}.").format(
+			get_first_visit_text(customer), get_billing_day_text(customer)
 		),
 		message_blocks.get_portal_link(),
 		("Customer", customer),

@@ -3,6 +3,7 @@
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
+from portal.patches import rewrite_whatsapp_templates_in_one_voice
 from portal.services import customer_notifications, message_whatsapp, notifications
 from portal.tests.utils import make_customer_with_login
 
@@ -11,6 +12,8 @@ EMAIL = "whatsapp-records@example.com"
 
 class TestWhatsAppRecords(FrappeTestCase):
 	def test_every_message_has_a_template_and_a_notification_that_ships_off(self):
+		# A site with the old records moves to the new voice first, as the migrate patch does
+		rewrite_whatsapp_templates_in_one_voice.execute()
 		message_whatsapp.make_records()
 		message_whatsapp.make_records()
 		for kind, name, category, *_ in message_whatsapp.MESSAGES:

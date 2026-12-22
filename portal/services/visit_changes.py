@@ -236,7 +236,9 @@ def notify_moved_by_staff(new_visit, old_date: str, reason: str) -> None:
 		new_visit.customer,
 		"Visit Moved",
 		_("Visit moved"),
-		_("Your visit on {0} is now on {1}. Reason: {2}.").format(old_date, new_date, _(reason)),
+		_("Sorry, we had to move your visit on {0} to {1}. Reason: {2}.").format(
+			old_date, new_date, _(reason)
+		),
 		f"/portal/schedule/{new_visit.name}",
 		(VISIT, new_visit.name),
 	)
@@ -271,11 +273,13 @@ def notify_reschedule_answered(visit) -> None:
 			getdate(frappe.db.get_value(VISIT, visit.rescheduled_to, "scheduled_date"))
 		)
 		title = _("Visit moved")
-		body = _("Your reschedule request was accepted. New date: {0}.").format(new_date)
+		body = _("We have moved your visit as you asked. Your new date is {0}.").format(new_date)
 		shown = visit.rescheduled_to
 	else:
 		title = _("Move request declined")
-		body = _("We could not move that visit. It stays on {0}. {1}").format(date_text, visit.decline_reason)
+		body = _("Sorry, we could not move your visit. It stays on {0}. {1}").format(
+			date_text, visit.decline_reason
+		)
 		shown = visit.name
 	# Each answer is its own staff action, and one visit can be declined twice (spec 044 Decision 3)
 	customer_notifications.notify(

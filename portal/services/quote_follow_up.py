@@ -98,3 +98,24 @@ def get_todo_description(quotation, day: int) -> str:
 	return _("Phone {0} about quote {1}, sent {2} days ago.").format(
 		quotation.customer_name or quotation.party_name, quotation.name, day
 	)
+
+
+def is_staff_user(user: str | None) -> bool:
+	"""An enabled staff login. A customer, Administrator, Guest and a disabled user are not a person who can sign."""
+	if not get_active_user(user):
+		return False
+	return frappe.db.get_value("User", user, "user_type") == "System User"
+
+
+def get_first_name(user: str) -> str | None:
+	return ((frappe.db.get_value("User", user, "first_name") or "").split() or [None])[0]
+
+
+def get_quote_sender(quotation) -> dict:
+	"""Who a follow-up is signed by (spec 066 Decision 4): the person who made the quote, else the Quote follow-up agent
+	of the settings, else the team. `isPerson` tells the text to say "I" or "we"."""
+	for user in (quotation.get("owner"), frappe.db.get_single_value(SETTINGS, "quote_follow_up_agent")):
+		first_name = get_first_name(user) if is_staff_user(user) else None
+		if first_name:
+			return {"name": first_name, "isPerson": True}
+	return {"name": _("the Evergro team"), "isPerson": False}

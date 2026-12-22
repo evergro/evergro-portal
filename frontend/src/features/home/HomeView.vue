@@ -146,7 +146,7 @@ function dismissWelcome() {
       <AppCard class="relative overflow-hidden !bg-accent-soft">
         <div class="absolute -top-8 -right-7 size-28 rounded-full bg-accent/35" />
         <span class="grid size-11 place-items-center rounded-2xl bg-accent text-primary"><AppIcon name="gift" /></span>
-        <p class="mt-5 text-xl font-black text-primary">Good gardens grow together.</p>
+        <p class="mt-5 text-xl font-black text-primary">Good lawns grow together.</p>
         <p class="mt-2 text-sm leading-6 text-primary/65" data-testid="home-referral-text">{{ referralText }}</p>
         <router-link to="/portal/account/refer" class="mt-5 block">
           <AppButton>Refer a friend</AppButton>

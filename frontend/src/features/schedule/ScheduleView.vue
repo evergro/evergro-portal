@@ -56,7 +56,7 @@ const openVisit = (visitId: string) => router.push({ path: `/portal/schedule/${v
   <!-- 10rem is the header (5rem) and the page's top and bottom padding (2.5rem each), so the page itself never scrolls on a desktop -->
   <div class="mx-auto w-full max-w-4xl px-4 pt-6 md:px-8 md:pt-10 lg:flex lg:h-[calc(100dvh-10rem)] lg:max-w-6xl lg:flex-col">
     <div class="mb-5 lg:shrink-0" :class="{ 'hidden lg:block': routeVisitId }">
-      <p class="text-sm font-bold text-primary/50">Your garden, on track</p>
+      <p class="text-sm font-bold text-primary/50">Your visits, on track</p>
       <h1 class="mt-1 text-3xl font-black tracking-tight text-primary md:text-4xl">Schedule</h1>
     </div>
 

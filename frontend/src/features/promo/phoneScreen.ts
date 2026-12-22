@@ -13,8 +13,8 @@ export function usePhoneScreen() {
   return isPhone;
 }
 
-// The footer line under the story's button: the reward, the notice, the end date. Never "cancel any time": a plan
-// is cancelled with 4 weeks' notice (spec 049 Decision 15).
+// The footer line under the story's button: the reward, how to stop, the end date. Never "cancel any time": to stop a
+// plan the customer contacts us (spec 066).
 export function getStoryFooter(rewardLabel: string | null | undefined, endsOnText: string | null): string[] {
-  return [rewardLabel, "4 weeks' notice", endsOnText].filter((part): part is string => !!part);
+  return [rewardLabel, "Contact us to stop", endsOnText].filter((part): part is string => !!part);
 }

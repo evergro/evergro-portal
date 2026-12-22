@@ -95,7 +95,7 @@ class TestNotificationEventsMore(FrappeTestCase):
 			billing_events.send_payment_failed(log)
 		logs = get_logs("Payment Failed")
 		self.assertEqual(len(logs), 1)
-		self.assertIn("declined for SINV-MORE-1 (R650,00)", logs[0].email_content)
+		self.assertIn("declined for invoice SINV-MORE-1 (R650,00)", logs[0].email_content)
 		self.assertEqual(logs[0].link, "/portal/account/payments/checkout?invoice=SINV-MORE-1")
 
 	def test_overdue_reminders_and_the_late_fee(self):
@@ -115,8 +115,8 @@ class TestNotificationEventsMore(FrappeTestCase):
 			billing_events.send_invoice_overdue(third)
 		logs = get_logs("Invoice Overdue")
 		self.assertEqual([log.subject for log in logs], ["Invoice 3 days overdue", "Late fee added"])
-		self.assertIn("SINV-MORE-1 for R650,00 is 3 days overdue", logs[0].email_content)
-		self.assertIn("14 days overdue, so a late fee of R65,00", logs[1].email_content)
+		self.assertIn("Invoice SINV-MORE-1 (R650,00) is 3 days overdue", logs[0].email_content)
+		self.assertIn("14 days overdue, so we added a late fee of R65,00", logs[1].email_content)
 		self.assertTrue(all(log.link.endswith("invoice=SINV-MORE-1") for log in logs))
 
 	def test_service_paused_on_the_tag_only(self):
@@ -126,7 +126,7 @@ class TestNotificationEventsMore(FrappeTestCase):
 		billing_events.send_service_paused(frappe._dict(tag, tag="VIP"))
 		billing_events.send_service_paused(tag)
 		billing_events.send_service_paused(tag)
-		self.assertEqual([log.subject for log in get_logs("Service Paused")], ["Service paused"])
+		self.assertEqual([log.subject for log in get_logs("Service Paused")], ["Visits on hold"])
 
 	def test_card_expiring_a_month_before_once(self):
 		month = add_months(getdate(), 1)

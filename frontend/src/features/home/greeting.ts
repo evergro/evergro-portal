@@ -5,7 +5,7 @@ const ANYTIME = ["Welcome back", "Good to see you", "Nice to have you back"];
 const MORNING = ["Good morning", "Morning! Hope you slept well", "Rise and shine"];
 const AFTERNOON = ["Good afternoon", "Hope your day is going well", "Hope the sun is treating you well"];
 const EVENING = ["Good evening", "Hope you had a good day", "Time to put your feet up"];
-const LATE_NIGHT = ["Up late?", "Burning the midnight oil?", "The garden is fast asleep"];
+const LATE_NIGHT = ["Up late?", "Burning the midnight oil?", "The yard is fast asleep"];
 const EARLY_BIRD = ["You're up early", "Early bird!", "Before the birds, even"];
 
 const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

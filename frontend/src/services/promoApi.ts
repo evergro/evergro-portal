@@ -125,7 +125,7 @@ const layouts: HouseLayout[] = [
 const faqs: FaqItem[] = [
   { q: "How does the free cut work?", a: "Evergro is a monthly plan. In your first month, one of your four weekly cuts is free, which works out to 25% off that month. After that you pay the normal monthly price." },
   { q: "When am I charged?", a: "You pay your first month when you subscribe, then the same date each month. We never charge per visit and there are no hidden extras." },
-  { q: "Can I cancel at any time?", a: "Yes. Cancel any time through WhatsApp, email or by calling us. There are no contracts and no annual fees." },
+  { q: "How do I stop my plan?", a: "Contact us by WhatsApp, email or phone and we will take care of it." },
   { q: "What if my yard is large or unusual?", a: "If we can’t price your yard automatically, we save your details and send you a custom quote within an hour during business hours." },
   { q: "Do I need to be home?", a: "No. As long as we can access the grass, we’ll take care of the rest and send photos when we’re done." },
 ]

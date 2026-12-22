@@ -14,7 +14,7 @@ CONVERSATION = [
 	(
 		"goal",
 		"Let's start with the fun part.",
-		"What do you mostly use your garden for?",
+		"What do you mostly use your yard for?",
 		"A lawn the kids play on wears differently from one you entertain on, so the plan follows the job it has to do.",
 		[
 			("kids", "The kids play on it", "Lovely. We'll keep it soft and tidy for them.", "", NOTHING),
@@ -38,7 +38,7 @@ CONVERSATION = [
 	(
 		"today",
 		"Now, how does it get done at the moment?",
-		"Who looks after the garden today?",
+		"Who looks after the yard today?",
 		"Most people tell us the biggest cost of doing it yourself is time, and of a casual gardener is never knowing if they will arrive.",
 		[
 			(
@@ -151,7 +151,7 @@ CONVERSATION = [
 		"look",
 		"Nearly there.",
 		"How do you like your lawn between visits?",
-		"Weekly keeps grass short and strong. Fortnightly costs less a month and suits a lawn that grows slowly.",
+		"Weekly keeps grass short and strong. Every two weeks costs less a month and suits a lawn that grows slowly.",
 		[
 			(
 				"sharp",

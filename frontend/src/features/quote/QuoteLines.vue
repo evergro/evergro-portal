@@ -18,7 +18,7 @@ const heading = "text-xs font-extrabold uppercase tracking-[0.14em] text-primary
 const trust = computed(() => [
   { icon: "shield", text: "Fully insured" },
   { icon: "eye", text: "Photos after every visit" },
-  ...(props.quote.kind === "plan" ? [{ icon: "clock", text: "4 weeks' notice to cancel" }] : []),
+  ...(props.quote.kind === "plan" ? [{ icon: "clock", text: "To stop your plan, contact us" }] : []),
 ]);
 </script>
 

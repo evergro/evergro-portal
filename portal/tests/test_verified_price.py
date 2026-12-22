@@ -137,7 +137,7 @@ class TestApprovedServiceTerms(FrappeTestCase):
 			html = next(row for row in json.load(file) if row["name"] == "Evergro Campaign Offer")[
 				"response_html"
 			]
-		self.assertIn("Cancel with 4 weeks' written notice.", html)
+		self.assertNotIn("Cancel with", html)
 		self.assertIn("Summer special", html)
 		self.assertIn("/offer/a4373a31ca1e9782c02a7ca8be01d822e9320963", html)
 		self.assertNotIn("No contract", html)

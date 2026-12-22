@@ -50,7 +50,7 @@ def get_valid_details(details: dict) -> dict:
 		frappe.throw(_("Please give your street address and suburb."), InvalidReferralDetails)
 	validate_place(details, friend)
 	if friend["frequency"] not in FREQUENCIES:
-		frappe.throw(_("Choose weekly or fortnightly."), InvalidReferralDetails)
+		frappe.throw(_("Choose weekly or every two weeks."), InvalidReferralDetails)
 	return friend
 
 

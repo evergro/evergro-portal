@@ -744,7 +744,9 @@ portal/
 │   │   ├── remove_winter_closure.py
 │   │   ├── replace_guessable_offer_slugs.py
 │   │   ├── retire_weed_and_hedge_add_ons.py
+│   │   ├── rewrite_messages_in_one_voice.py
 │   │   ├── rewrite_offer_questions_as_conversation.py
+│   │   ├── rewrite_whatsapp_templates_in_one_voice.py
 │   │   ├── save_notification_defaults.py
 │   │   ├── seed_offer_catalogue.py
 │   │   ├── seed_offer_subscription_plans.py
@@ -769,7 +771,8 @@ portal/
 │   │   ├── set_up_public_website.py
 │   │   ├── set_visit_change_defaults.py
 │   │   ├── simplify_robots_rules.py
-│   │   └── switch_off_quote_approval.py
+│   │   ├── switch_off_quote_approval.py
+│   │   └── voice_originals.json
 │   ├── public/
 │   │   ├── css/
 │   │   │   ├── brand.css
@@ -1002,6 +1005,7 @@ portal/
 │   │   ├── test_quote_approval.py
 │   │   ├── test_quote_choices.py
 │   │   ├── test_quote_follow_up.py
+│   │   ├── test_quote_follow_up_sender.py
 │   │   ├── test_quote_link.py
 │   │   ├── test_quote_page.py
 │   │   ├── test_referral_sign_up.py
@@ -1031,6 +1035,7 @@ portal/
 │   │   ├── test_visit_schedule.py
 │   │   ├── test_visit_tasks.py
 │   │   ├── test_visits_api.py
+│   │   ├── test_voice.py
 │   │   ├── test_waitlist_report.py
 │   │   ├── test_walkthrough_seed.py
 │   │   ├── test_website.py
@@ -1179,6 +1184,7 @@ portal/
 │   ├── 062-erpnext-lead.md
 │   ├── 064-pay-before-portal.md
 │   ├── 065-pause-and-upgrade.md
+│   ├── 066-voice.md
 │   ├── 067-desk-cancel-visits.md
 │   ├── _template.md
 │   ├── data-model.md
