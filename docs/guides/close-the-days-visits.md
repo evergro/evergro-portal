@@ -34,7 +34,7 @@ A message then says how many visits were closed, and lists any that were left wi
 | Today or yesterday | **Visit done** | **Visit not done**, with your reason |
 | Earlier | Nothing | Nothing |
 
-This holds however a visit is completed, so clearing a backlog sends no burst of messages. The messages follow the customer's own [notification choices](choose-your-notifications.md). The **Visit done** WhatsApp says "today's visit", so it goes only on the day itself.
+This holds however a visit is completed, so clearing a backlog sends no burst of messages. The messages follow the customer's own [notification choices](choose-your-notifications.md).
 
 ## 4. The 17:30 reminder
 

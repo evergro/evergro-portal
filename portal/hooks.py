@@ -90,6 +90,23 @@ jinja = {
 		# The shared parts of every customer message (spec 061)
 		"portal.services.message_blocks.get_security_line",
 		"portal.services.message_blocks.get_button",
+		"portal.services.message_blocks.get_button_by_hand",
+		"portal.services.message_blocks.get_secondary_button",
+		"portal.services.message_blocks.get_heading",
+		"portal.services.message_blocks.get_preheader",
+		"portal.services.message_blocks.get_summary_box",
+		"portal.services.message_blocks.get_summary_lines",
+		"portal.services.message_blocks.get_steps",
+		"portal.services.message_blocks.get_panel",
+		"portal.services.message_blocks.is_visit_hold_on",
+		"portal.services.message_blocks.get_visit_day",
+		"portal.services.message_blocks.get_log_invoice",
+		# What happens after accepting depends on the kind of quote (spec 068)
+		"portal.services.quote_link.get_quote_kind",
+		"portal.services.review_ask.get_review_panel",
+		# The shell around every email and its sender card (spec 068)
+		"portal.services.email_shell.get_email_shell",
+		"portal.services.email_shell.get_sender_card",
 		"portal.services.message_blocks.get_portal_link",
 		"portal.services.message_blocks.get_support_phone",
 		# One way to write rand, a first name and a day (spec 066)
@@ -209,7 +226,17 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Plan Resumed",
 ]
 # Messages that only carry a WhatsApp: a log of these types is never shown in the bell or emailed
-WHATSAPP_ONLY_TYPES = ["Welcome", "New Login", "Password Changed", "Waitlist Joined", "Area Opened"]
+WHATSAPP_ONLY_TYPES = [
+	"Welcome",
+	"New Login",
+	"Password Changed",
+	"Waitlist Joined",
+	"Area Opened",
+	# Spec 068: the WhatsApp quote follow-ups
+	"Quote Follow-up Day 1",
+	"Quote Follow-up Day 3",
+	"Quote Follow-up Day 7",
+]
 notification_skip_email_types = CUSTOMER_NOTIFICATION_TYPES + WHATSAPP_ONLY_TYPES
 
 fixtures = [
@@ -248,6 +275,13 @@ fixtures = [
 					"Notification Log-custom_whatsapp_first_name",
 					"Notification Log-custom_whatsapp_text",
 					"Notification Log-custom_whatsapp_link",
+					# Spec 068: the buttons, the PDF and the follow-up's variables
+					"Notification Log-custom_whatsapp_button_path",
+					"Notification Log-custom_whatsapp_attachment",
+					"Notification Log-custom_whatsapp_template",
+					"Notification Log-custom_whatsapp_value_3",
+					"Notification Log-custom_whatsapp_value_4",
+					"Notification Log-custom_whatsapp_value_5",
 					"Address-custom_latitude",
 					"Address-custom_longitude",
 					"Address-custom_lawn_area",
@@ -397,6 +431,8 @@ scheduler_events = {
 		"30 17 * * *": ["portal.services.visit_reminder.remind"],
 		# A held visit whose day has gone is recorded, because the tag goes when they pay (spec 069)
 		"55 23 * * *": ["portal.services.visit_hold.record_passed_holds"],
+		# The WhatsApp quote follow-ups, in the morning and not at midnight (spec 068)
+		"0 10 * * *": ["portal.services.whatsapp.follow_up.send_quote_follow_ups"],
 	},
 }
 # scheduler_events = {
@@ -511,7 +547,11 @@ after_request = ["portal.website.seo.add_robots_header"]
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
-after_install = "portal.install.check_shared_doctypes"
+after_install = [
+	"portal.install.check_shared_doctypes",
+	# No "Sent via ERPNext" under a customer's email (spec 068); once, so staff can switch it back on
+	"portal.patches.hide_sent_via_footer.execute",
+]
 after_sync = [
 	"portal.services.shipped_records.make_missing_records",
 	"portal.services.dispatcher.set_up_permissions",
@@ -523,7 +563,7 @@ after_migrate = [
 	# Notifications and Email Templates, added only when missing: staff's words and switches stay
 	"portal.services.shipped_records.make_missing_records",
 	# The WhatsApp templates and Notifications, off, added only when missing (spec 061)
-	"portal.services.message_whatsapp.make_records",
+	"portal.services.whatsapp.records.make_records",
 	# The staff setup guide ticks from the data a migrate may have changed (spec 031)
 	"portal.services.setup_guide.refresh",
 	# The Raven channel for skip and reschedule requests, made as Administrator when Raven is installed (spec 042)
@@ -544,7 +584,11 @@ has_permission = {"Service Visit": "portal.permissions.has_service_visit_permiss
 permission_query_conditions = {"Service Visit": "portal.permissions.get_service_visit_conditions"}
 
 # Fixes cancelling a subscription in Desk on ERPNext v15 (spec 006, Decision 20) and checks its Service Address (spec 008)
-override_doctype_class = {"Subscription": "portal.overrides.subscription.EvergroSubscription"}
+override_doctype_class = {
+	"Subscription": "portal.overrides.subscription.EvergroSubscription",
+	# Keeps an answered quote Replied (spec 068)
+	"Quotation": "portal.overrides.quotation.EvergroQuotation",
+}
 
 # A photo added to one of these fills the linked records that have none (spec 015)
 doc_events = {
@@ -560,11 +604,24 @@ doc_events["Notification Log"] = {
 		"portal.services.message_whatsapp.set_whatsapp_fields",
 	]
 }
+# A customer's tap on a quote message (spec 068)
+doc_events["WhatsApp Message"] = {
+	"before_insert": "portal.services.whatsapp.replies.before_insert",
+	"after_insert": "portal.services.whatsapp.replies.after_insert",
+}
 doc_events["Communication"] = {
-	"before_insert": "portal.services.message_email.point_communication_at_customer"
+	"before_insert": [
+		"portal.services.message_email.point_communication_at_customer",
+		# The Desk's editor breaks a signature's layout (spec 068)
+		"portal.services.staff_signature.restore_signature",
+	]
 }
 # A customer stays a Website User and lands in the portal (spec 017, Decisions 15 and 16)
-doc_events["User"]["validate"] = "portal.routing.validate_user"
+# Staff with an empty email signature get the company's (spec 068). After the routing, which settles the user type
+doc_events["User"]["validate"] = [
+	"portal.routing.validate_user",
+	"portal.services.staff_signature.fill_signature",
+]
 # A newly saved card becomes the customer's one card (spec 009, Decisions 1 and 2)
 doc_events["Paystack Customer Authorization"] = {
 	"on_update": "portal.services.payments.keep_one_card",

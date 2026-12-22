@@ -1,4 +1,4 @@
-"""WhatsApp messages as standard `frappe_whatsapp` records (spec 061, 2026-12-18).
+"""What a WhatsApp message of a Notification Log carries (spec 061; the words and records are in `whatsapp/`, spec 068).
 
 Each message is a WhatsApp Templates record and a WhatsApp Notification on the Notification Log that fires when a log of
 its type is inserted. The Notification is disabled until the owner switches it on, and that switch is the only one. A
@@ -7,10 +7,11 @@ when the customer opted out or has none, so nothing is sent."""
 
 import frappe
 from frappe import _
-from frappe.utils import getdate, strip_html
+from frappe.utils import add_to_date, now_datetime, strip_html
 
-from portal.services import message_blocks, notifications
+from portal.services import message_blocks, notifications, quote_link, review_ask
 from portal.services.customer_notifications import SETTING_KINDS
+from portal.services.whatsapp import consent, links, records, wording
 
 LOG = "Notification Log"
 TEXT_LIMIT = 900
@@ -23,127 +24,8 @@ EXTRA_KINDS = {
 	"Area Opened": None,
 }
 SECURITY_KINDS = ("New Login", "Password Changed")
-# (kind, template name, category, intro, label before the link, closing words); the body is
-# "Hi {{1}}, <intro> {{2}} <label> {{3}} <closing>" and never ends in a variable, which Meta rejects
-MESSAGES = (
-	(
-		"Welcome",
-		"welcome",
-		"UTILITY",
-		"welcome to Evergro Landscapers.",
-		"Your portal:",
-		"We are glad to have you with us.",
-	),
-	(
-		"Quote Sent",
-		"quote_sent",
-		"UTILITY",
-		"here is your Evergro quote.",
-		"View it here:",
-		"You do not need to log in.",
-	),
-	(
-		"Visit Tomorrow",
-		"visit_tomorrow",
-		"UTILITY",
-		"a reminder from Evergro Landscapers.",
-		"Need to skip it?",
-		"See you then.",
-	),
-	("Visit Done", "visit_done", "UTILITY", "today's visit is done.", "Photos and notes:", "Thank you."),
-	(
-		"Visit Moved",
-		"visit_moved",
-		"UTILITY",
-		"there is a change to your visit.",
-		"Your schedule:",
-		"Thank you.",
-	),
-	(
-		"Visit Skipped",
-		"visit_skipped",
-		"UTILITY",
-		"we have skipped a visit for you.",
-		"Your schedule:",
-		"Thank you.",
-	),
-	(
-		"Invoice Issued",
-		"payment_link",
-		"UTILITY",
-		"your Evergro invoice is ready.",
-		"View or pay it here:",
-		"Thank you.",
-	),
-	(
-		"Payment Received",
-		"payment_received",
-		"UTILITY",
-		"thank you for your payment.",
-		"Your payments:",
-		"Thank you.",
-	),
-	(
-		"Payment Failed",
-		"payment_failed",
-		"UTILITY",
-		"your card payment did not go through.",
-		"Pay here:",
-		"If you have already paid, thank you.",
-	),
-	(
-		"Card Expiring",
-		"card_expiring",
-		"UTILITY",
-		"your card is about to expire.",
-		"Update it here:",
-		"Thank you.",
-	),
-	("Plan Changed", "plan_changed", "UTILITY", "your plan has changed.", "Your plan:", "Thank you."),
-	("Plan Paused", "plan_paused", "UTILITY", "your plan is paused.", "Your plan:", "Thank you."),
-	(
-		"Plan Resume Reminder",
-		"plan_resume_reminder",
-		"UTILITY",
-		"your pause ends soon.",
-		"Confirm the date here:",
-		"Thank you.",
-	),
-	(
-		"Waitlist Joined",
-		"waitlist_joined",
-		"UTILITY",
-		"you are on the Evergro waitlist.",
-		"Your link to share:",
-		"We will message you when we start in your area.",
-	),
-	(
-		"Area Opened",
-		"area_opened",
-		"MARKETING",
-		"good news from Evergro Landscapers.",
-		"See your price:",
-		"Reply STOP to stop offers.",
-	),
-	(
-		"New Login",
-		"security_new_device",
-		"UTILITY",
-		"someone just logged in to your Evergro portal from a new device.",
-		"If it was not you, reset your password here:",
-		"and call us.",
-	),
-	(
-		"Password Changed",
-		"security_password_changed",
-		"UTILITY",
-		"the password for your Evergro portal was just changed.",
-		"If it was not you, reset it here:",
-		"and call us.",
-	),
-)
-FIELDS = ("custom_whatsapp_first_name", "custom_whatsapp_text", "custom_whatsapp_link")
-SAMPLES = "Thandi, Your visit is on Monday 4 May., https://example.com/portal"
+# Logs of one event, one for each login, are written together; a later event of the same kind is told again
+SAME_EVENT_MINUTES = 10
 
 
 def normalise_phone(raw: str | None) -> str | None:
@@ -167,7 +49,11 @@ def get_customer_phone(customer: str, user: str) -> str | None:
 
 
 def get_message_types() -> list[str]:
-	return [row[0] for row in MESSAGES]
+	return [message.kind for message in wording.MESSAGES]
+
+
+def is_marketing(kind: str) -> bool:
+	return any(message.kind == kind and message.category == "MARKETING" for message in wording.MESSAGES)
 
 
 def get_text(log) -> str:
@@ -186,43 +72,68 @@ def set_whatsapp_fields(log, method=None) -> None:
 	"""Notification Log before_insert, for the login of a customer. A log that already carries a phone is left as it is."""
 	if log.type not in get_message_types() or log.get("custom_whatsapp_to"):
 		return
-	if has_message_for(log) or is_late_visit_done(log):
-		return
 	customer = frappe.db.get_value("Portal User", {"parenttype": "Customer", "user": log.for_user}, "parent")
 	phone = customer and get_customer_phone(customer, log.for_user)
 	if not (phone and is_whatsapp_allowed(customer, log.type)):
 		return
+	if is_marketing(log.type) and not consent.is_marketing_allowed(phone):
+		return
 	text = get_text(log)
-	if log.type == "Visit Done":
-		text = add_review_ask(text, customer, log)
+	if has_message_for(log, text):
+		return
 	log.custom_whatsapp_to = phone
 	log.custom_whatsapp_first_name = (frappe.db.get_value("User", log.for_user, "first_name") or "").split(
 		" "
 	)[0] or _("there")
 	log.custom_whatsapp_text = text
-	log.custom_whatsapp_link = message_blocks.get_portal_link(log.link)
+	set_links(log, get_link(log))
+	if log.type == "Visit Done":
+		add_review_ask(log, customer, phone)
 
 
-def is_late_visit_done(log) -> bool:
-	"""The template says "today's visit is done", so a visit closed the next day gets no WhatsApp (spec 072)."""
-	if log.type != "Visit Done" or log.document_type != "Service Visit":
-		return False
-	day = frappe.db.get_value("Service Visit", log.document_name, "scheduled_date")
-	return bool(day and getdate(day) < getdate())
+def get_link(log) -> str:
+	"""Where the button goes. It is not always where the in-app message goes: the portal asks for a login."""
+	if log.type == "Quote Sent" and log.document_type == "Quotation":
+		return quote_link.get_quote_link(log.document_name)
+	if log.type == "Welcome":
+		from portal.services.welcome_email import get_login_url
+
+		return get_login_url(frappe.db.get_value("User", log.for_user, "email"))
+	return message_blocks.get_portal_link(log.link)
 
 
-def has_message_for(log) -> bool:
+def set_links(log, link: str) -> None:
+	log.custom_whatsapp_link = link
+	log.custom_whatsapp_button_path = links.get_button_path(link)
+	if log.type == "Quote Sent" and log.document_type == "Quotation":
+		quotation = frappe.get_doc("Quotation", log.document_name)
+		log.custom_whatsapp_attachment = links.get_document_url(quote_link.get_pdf_url(quotation))
+
+
+def has_message_for(log, text: str) -> bool:
 	"""One WhatsApp for an event, even when the customer has two logins."""
-	filters = {"type": log.type, "document_type": log.document_type, "document_name": log.document_name}
-	return bool(log.document_name and frappe.db.exists(LOG, {**filters, "custom_whatsapp_to": ["is", "set"]}))
+	since = add_to_date(now_datetime(), minutes=-SAME_EVENT_MINUTES)
+	filters = {
+		"type": log.type,
+		"document_type": log.document_type,
+		"document_name": log.document_name,
+		"custom_whatsapp_text": text,
+		"custom_whatsapp_to": ["is", "set"],
+		"creation": [">", since],
+	}
+	return bool(log.document_name and frappe.db.exists(LOG, filters))
 
 
-def add_review_ask(text: str, customer: str, log) -> str:
-	"""The Google review ask goes into the visit-done message when this customer may be asked (spec 039)."""
-	from portal.services import review_ask
-
-	url = review_ask.get_review_link(customer, "WhatsApp", (log.document_type, log.document_name))
-	return f"{text} {_('How did we do? Rate us on Google: {0}').format(url)}"[:TEXT_LIMIT] if url else text
+def add_review_ask(log, customer: str, phone: str) -> None:
+	"""The visit-done message with the Google review button, when that message is switched on and this customer may be
+	asked (spec 039). Meta counts it as marketing."""
+	is_on = frappe.db.exists(
+		records.NOTIFICATION, {"template": f"{wording.REVIEW_TEMPLATE}-en", "disabled": 0}
+	)
+	if not (is_on and consent.is_marketing_allowed(phone)):
+		return
+	if review_ask.get_review_link(customer, "WhatsApp", (log.document_type, log.document_name)):
+		log.custom_whatsapp_template = wording.REVIEW_TEMPLATE
 
 
 def send_to_user(kind: str, user: str, text: str, link: str, document: tuple[str, str]) -> None:
@@ -233,7 +144,7 @@ def send_to_user(kind: str, user: str, text: str, link: str, document: tuple[str
 def send_to_lead(kind: str, lead: str, first_name: str, text: str, link: str) -> None:
 	"""A lead has no login, so its log belongs to Guest. The lead consented on the form, so no switch is read."""
 	phone = get_lead_phone(lead)
-	if phone:
+	if phone and (not is_marketing(kind) or consent.is_marketing_allowed(phone)):
 		insert_log(kind, "Guest", text, link, ("Lead", lead), phone, first_name)
 
 
@@ -254,54 +165,6 @@ def insert_log(kind, user, text, link, document, phone=None, first_name=None) ->
 			custom_whatsapp_first_name=first_name,
 			custom_whatsapp_text=" ".join(text.split())[:TEXT_LIMIT],
 			custom_whatsapp_link=link,
+			custom_whatsapp_button_path=links.get_button_path(link),
 		)
 	frappe.get_doc(values).insert(ignore_permissions=True)
-
-
-def make_records() -> None:
-	"""after_migrate. Adds what is missing and never changes a record that exists, so the owner's switch and edits stay."""
-	if not frappe.db.exists("DocType", "WhatsApp Notification"):
-		return
-	for kind, name, category, intro, label, closing in MESSAGES:
-		template = make_template(
-			name, category, f"Hi {{{{1}}}}, {intro} {{{{2}}}} {label} {{{{3}}}} {closing}"
-		)
-		if not frappe.db.exists("WhatsApp Notification", kind):
-			make_notification(kind, template)
-
-
-def make_template(name: str, category: str, body: str) -> str:
-	record = f"{name}-en"
-	if not frappe.db.exists("WhatsApp Templates", record):
-		# db_insert: inserting would submit the template to Meta, which the owner does by hand once the account is set up
-		frappe.get_doc(
-			{
-				"doctype": "WhatsApp Templates",
-				"name": record,
-				"template_name": name,
-				"actual_name": name,
-				"template": body,
-				"language": "en",
-				"language_code": "en",
-				"category": category,
-				"sample_values": SAMPLES,
-			}
-		).db_insert()
-	return record
-
-
-def make_notification(kind: str, template: str) -> None:
-	frappe.get_doc(
-		{
-			"doctype": "WhatsApp Notification",
-			"notification_name": kind,
-			"reference_doctype": LOG,
-			"notification_type": "DocType Event",
-			"doctype_event": "After Insert",
-			"disabled": 1,
-			"template": template,
-			"field_name": "custom_whatsapp_to",
-			"condition": f'doc.type == "{kind}" and doc.custom_whatsapp_to',
-			"fields": [{"field_name": field} for field in FIELDS],
-		}
-	).insert(ignore_permissions=True)

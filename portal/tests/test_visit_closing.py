@@ -7,7 +7,7 @@ from frappe.utils import add_days, nowdate
 
 from portal.api import staff as staff_api
 from portal.evergro.report.visits_to_close.visits_to_close import execute
-from portal.services import message_whatsapp, visit_changes, visit_hold
+from portal.services import visit_changes, visit_hold
 from portal.tests.dispatcher_utils import as_user, make_dispatcher
 from portal.tests.utils import make_customer_with_login
 from portal.tests.visit_utils import make_address, make_visit
@@ -136,9 +136,3 @@ class TestVisitClosing(FrappeTestCase):
 		name = self.visit()
 		visit_changes.mark_skipped(name, "Plan paused")
 		self.assertNotIn(name, [row["visit"] for row in execute()[1]])
-
-	def test_a_visit_done_whatsapp_goes_only_on_the_day(self):
-		log = frappe._dict(type="Visit Done", document_type="Service Visit", document_name=self.visit(-1))
-		self.assertTrue(message_whatsapp.is_late_visit_done(log))
-		log.document_name = self.visit(0)
-		self.assertFalse(message_whatsapp.is_late_visit_done(log))

@@ -237,12 +237,16 @@ def notify_moved_by_staff(new_visit, old_date: str, reason: str) -> None:
 		new_visit.customer,
 		"Visit Moved",
 		_("Visit moved"),
-		_("Sorry, we had to move your visit on {0} to {1}. Reason: {2}.").format(
-			old_date, new_date, _(reason)
-		),
+		get_moved_text(old_date, new_date, reason),
 		f"/portal/schedule/{new_visit.name}",
 		(VISIT, new_visit.name),
 	)
+
+
+def get_moved_text(old_date: str, new_date: str, reason: str) -> str:
+	text = _("Sorry, we had to move your visit on {0} to {1}.").format(old_date, new_date)
+	# "Other" tells the customer nothing
+	return text if reason == "Other" else f"{text} {_('Reason: {0}.').format(_(reason).lower())}"
 
 
 def decline(name: str, reason: str):

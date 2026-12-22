@@ -152,3 +152,16 @@ def get_review_ask(
 	if not url:
 		return ""
 	return message_blocks.get_button(_("Rate us on Google"), url)
+
+
+def get_review_panel(customer_or_user: str, document_type: str, document_name: str) -> str:
+	"""For the visit-done email: a panel asking for a review, or nothing when we may not ask."""
+	url = get_review_link(customer_or_user, "Email", (document_type, document_name))
+	if not url:
+		return ""
+	return message_blocks.get_panel(
+		_("Happy with the work?"),
+		_("A short Google review helps other people near you find us."),
+		_("Rate us on Google"),
+		url,
+	)

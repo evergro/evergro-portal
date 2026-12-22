@@ -25,6 +25,8 @@ from portal.services import (
 
 SHARE_KEY = "Document Share Key"
 QUOTE_PATH = "/quote"
+# Replied is an open quote whose customer has answered us: the follow-ups stop, all else stays (spec 068)
+OPEN_STATUSES = ("Open", "Replied")
 # A quote that was accepted on the page or turned into work in Desk
 ACCEPTED_STATUSES = ("Ordered", "Partially Ordered")
 PAYMENT_LOG = "Paystack Payment Log"
@@ -131,7 +133,7 @@ def serialize_quote(quotation) -> dict:
 def is_upgrade(quotation) -> bool:
 	"""An open quote of a property that already has a running plan changes that plan (spec 065)."""
 	if (
-		quotation.status != "Open"
+		quotation.status not in OPEN_STATUSES
 		or quotation.get("custom_subscription")
 		or quotation.quotation_to != "Customer"
 	):
@@ -140,6 +142,14 @@ def is_upgrade(quotation) -> bool:
 
 	address = quotation.shipping_address_name
 	return bool(address and plan_upgrade.get_running_plan(quotation.party_name, address))
+
+
+def get_quote_kind(quotation_name: str) -> str:
+	"""A Jinja method: "plan", "upgrade" (of a running plan) or "once", which decides what happens after accepting."""
+	quotation = frappe.get_doc("Quotation", quotation_name)
+	if not any(offer_subscription.is_package(row.item_code) for row in quotation.items):
+		return "once"
+	return "upgrade" if is_upgrade(quotation) else "plan"
 
 
 def get_shown_lines(quotation, status: str, visits: int | None) -> list[dict]:
@@ -201,7 +211,7 @@ def get_status(quotation) -> str:
 		return "accepted"
 	if quotation.status == "Lost":
 		return "declined"
-	if quotation.status != "Open" or is_expired(quotation):
+	if quotation.status not in OPEN_STATUSES or is_expired(quotation):
 		return "closed"
 	return "open"
 
