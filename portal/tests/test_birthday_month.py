@@ -4,7 +4,7 @@ import frappe
 from frappe.utils import add_days, add_months, flt, get_first_day, getdate, nowdate
 
 from portal.api import portal as portal_api
-from portal.services import birthday_month, first_invoice_discount, offer_catalogue
+from portal.services import birthday_month, first_invoice_discount, offer_catalogue, sign_up_lock
 from portal.tests.test_offer_sign_up import EMAIL, SignUpCase
 
 
@@ -23,6 +23,10 @@ class TestBirthdayMonth(SignUpCase):
 			"subscription"
 		]
 		frappe.set_user("Administrator")
+		# An existing customer has paid (spec 064)
+		sign_up_lock.clear_on_payment(
+			frappe._dict(customer=frappe.db.get_value("Subscription", subscription, "party"))
+		)
 		frappe.db.set_value(
 			"Subscription Plan Detail", {"parent": subscription}, first_invoice_discount.FIELD, 0
 		)

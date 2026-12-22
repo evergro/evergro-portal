@@ -4,7 +4,7 @@ import frappe
 from frappe.utils import flt
 
 from portal.api import portal as portal_api
-from portal.services import notifications, offer_catalogue
+from portal.services import notifications, offer_catalogue, sign_up_lock
 from portal.tests.test_offer_sign_up import EMAIL, SignUpCase
 from portal.tests.test_offers import make_campaign
 from portal.tests.utils import make_customer_with_login
@@ -25,6 +25,8 @@ class MemberPlanCase(SignUpCase):
 		result = self.sign_up(selection=self.selection(answers={}, package="PKG-STANDARD", add_ons=[]))
 		self.customer, self.subscription = result["customer"], result["subscription"]
 		frappe.set_user("Administrator")
+		# These tests are about an existing customer, who has paid (spec 064)
+		sign_up_lock.clear_on_payment(frappe._dict(customer=self.customer))
 		self.address = frappe.db.get_value("Subscription", self.subscription, "custom_service_address")
 		frappe.db.set_value("Address", self.address, "custom_lawn_verified", 1)
 		# The sign-up's own first invoice takes the sign-up discounts, so the offer's are the next invoice's
