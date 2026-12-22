@@ -9,3 +9,4 @@ export * from "./palette";
 export * from "./places";
 export * from "./sharedMap";
 export * from "./shapes";
+export * from "./zonePins";

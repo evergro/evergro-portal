@@ -397,7 +397,7 @@ def get_route_zone_outlines() -> list[dict]:
 
 
 @frappe.whitelist(methods=["GET"])
-def get_route_zone_pins(zone: str) -> dict:
+def get_route_zone_pins(zone: str | None = None) -> dict:
 	# Staff on the Route Zone form (spec 034); a customer is refused by the role check
 	return zone_properties.get_pins(zone)
 
