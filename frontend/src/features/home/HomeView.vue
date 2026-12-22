@@ -18,6 +18,7 @@ import { useReferral } from "@/data/useReferral";
 import AsyncState from "@/components/AsyncState.vue";
 import CustomerLine from "@/components/CustomerLine.vue";
 import AccountMenu from "@/components/AccountMenu.vue";
+import { getProgressText } from "@/features/schedule/visitStatus";
 import { getGreeting } from "./greeting";
 
 const home = useHome();
@@ -137,7 +138,7 @@ function dismissWelcome() {
           <div>
             <p class="text-xs font-bold tracking-widest text-white/55 uppercase">Next visit</p>
             <p class="mt-4 text-2xl font-black">{{ nextVisit.date }}</p>
-            <p class="mt-1 text-sm text-white/70">{{ nextVisit.timeWindow }}</p>
+            <p class="mt-1 text-sm text-white/70" data-testid="next-visit-time">{{ getProgressText(nextVisit) ?? nextVisit.timeWindow }}</p>
           </div>
           <span class="grid size-11 place-items-center rounded-2xl bg-white/10"><AppIcon name="calendar" /></span>
         </div>

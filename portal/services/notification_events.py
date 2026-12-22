@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, flt, getdate, to_timedelta
 
-from portal.services import amendments, member_offers, offers, referrals
+from portal.services import amendments, member_offers, offers, referrals, visit_progress
 from portal.services.customer_notifications import get_customer_users, notify
 from portal.services.properties import get_property_text
 from portal.services.serializers import RANGE_DASH, format_time, get_team_text, get_visit_date_text
@@ -73,9 +73,12 @@ def get_day_part(window_start) -> str:
 
 
 def send_visit_done(visit, method=None) -> None:
-	"""Service Visit on_update: when it becomes Completed. A second save adds nothing (one per visit)."""
+	"""Service Visit on_update: when it becomes Completed. A second save adds nothing (one per visit). An old visit
+	closed late says nothing, so filing a batch sends no burst (spec 072)."""
 	before = visit.get_doc_before_save()
 	if visit.status != "Completed" or (before and before.status == "Completed"):
+		return
+	if not visit_progress.is_recent(visit):
 		return
 	finish = format_time(visit.finish_time)
 	body = (

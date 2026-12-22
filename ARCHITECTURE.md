@@ -143,6 +143,7 @@ portal/
 │   │   ├── change-your-password.md
 │   │   ├── choose-your-notifications.md
 │   │   ├── choose-your-payment-date.md
+│   │   ├── close-the-days-visits.md
 │   │   ├── find-your-way-around.md
 │   │   ├── follow-up-open-quotes.md
 │   │   ├── get-help.md
@@ -367,6 +368,7 @@ portal/
 │   │       ├── route-zone-desk-light.webp
 │   │       ├── route-zone-search-desk-light.webp
 │   │       ├── schedule-calendar-phone-light.webp
+│   │       ├── schedule-confirming-phone-light.webp
 │   │       ├── schedule-history-laptop-light.webp
 │   │       ├── schedule-laptop-light.webp
 │   │       ├── schedule-list-phone-light.webp
@@ -389,6 +391,8 @@ portal/
 │   │       ├── visit-phone-light.webp
 │   │       ├── visit-skip-phone-light.webp
 │   │       ├── visit-waiting-phone-light.webp
+│   │       ├── visits-to-close-desk-dark.webp
+│   │       ├── visits-to-close-desk-light.webp
 │   │       ├── waitlist-by-area-report-light.webp
 │   │       ├── website-blog-list-light.webp
 │   │       ├── website-blog-post-light.webp
@@ -684,6 +688,7 @@ portal/
 │   │   │   ├── portal_rollout/
 │   │   │   ├── properties_by_zone/
 │   │   │   ├── visits_on_hold/
+│   │   │   ├── visits_to_close/
 │   │   │   ├── waitlist_by_area/
 │   │   │   └── __init__.py
 │   │   ├── workspace/
@@ -695,6 +700,7 @@ portal/
 │   │   ├── notification_type.json
 │   │   ├── print_format.json
 │   │   ├── property_setter.json
+│   │   ├── role.json
 │   │   ├── workflow.json
 │   │   ├── workflow_action_master.json
 │   │   └── workflow_state.json
@@ -802,6 +808,7 @@ portal/
 │   │       ├── quotation.js
 │   │       ├── route_zone_map.bundle.ts
 │   │       ├── subscription.js
+│   │       ├── todo.js
 │   │       └── zone_map_view.bundle.ts
 │   ├── records/
 │   │   ├── email_template.json
@@ -836,6 +843,7 @@ portal/
 │   │   ├── customer.py
 │   │   ├── customer_defaults.py
 │   │   ├── customer_notifications.py
+│   │   ├── dispatcher.py
 │   │   ├── drawing_check.py
 │   │   ├── email_shell.py
 │   │   ├── first_invoice_discount.py
@@ -915,7 +923,10 @@ portal/
 │   │   ├── visit_change_alerts.py
 │   │   ├── visit_change_raven.py
 │   │   ├── visit_changes.py
+│   │   ├── visit_closing.py
 │   │   ├── visit_hold.py
+│   │   ├── visit_progress.py
+│   │   ├── visit_reminder.py
 │   │   ├── visit_schedule.py
 │   │   ├── visit_tasks.py
 │   │   ├── visits.py
@@ -923,7 +934,8 @@ portal/
 │   │   ├── welcome_email.py
 │   │   ├── zone_change.py
 │   │   ├── zone_map.py
-│   │   └── zone_properties.py
+│   │   ├── zone_properties.py
+│   │   └── zone_windows.py
 │   ├── templates/
 │   │   ├── emails/
 │   │   │   ├── evergro_footer.html
@@ -945,6 +957,7 @@ portal/
 │   ├── tests/
 │   │   ├── __init__.py
 │   │   ├── dev_session.py
+│   │   ├── dispatcher_utils.py
 │   │   ├── e2e_notifications_seed.py
 │   │   ├── e2e_plan_seed.py
 │   │   ├── e2e_seed.py
@@ -976,6 +989,7 @@ portal/
 │   │   ├── test_customer_lookup.py
 │   │   ├── test_customer_messages.py
 │   │   ├── test_customer_notifications.py
+│   │   ├── test_dispatcher.py
 │   │   ├── test_email_dark_mode.py
 │   │   ├── test_email_shell.py
 │   │   ├── test_evergro_dashboard.py
@@ -1057,9 +1071,12 @@ portal/
 │   │   ├── test_verified_price.py
 │   │   ├── test_visit_budget.py
 │   │   ├── test_visit_changes.py
+│   │   ├── test_visit_closing.py
 │   │   ├── test_visit_hold.py
 │   │   ├── test_visit_moves.py
 │   │   ├── test_visit_permissions.py
+│   │   ├── test_visit_progress.py
+│   │   ├── test_visit_reminder_todo.py
 │   │   ├── test_visit_schedule.py
 │   │   ├── test_visit_tasks.py
 │   │   ├── test_visits_api.py
@@ -1072,6 +1089,7 @@ portal/
 │   │   ├── test_whatsapp_templates.py
 │   │   ├── test_zone_change.py
 │   │   ├── test_zone_map.py
+│   │   ├── test_zone_window.py
 │   │   ├── utils.py
 │   │   ├── visit_utils.py
 │   │   ├── walkthrough_seed.py
@@ -1161,6 +1179,18 @@ portal/
 │   │   ├── 071/
 │   │   │   ├── home-save-card-desktop.png
 │   │   │   └── home-save-card-phone.png
+│   │   ├── 072/
+│   │   │   ├── evergro-dispatcher-desk-light.webp
+│   │   │   ├── home-arrived-desktop-light.webp
+│   │   │   ├── home-arrived-phone-light.webp
+│   │   │   ├── route-zone-windows-desk-light.webp
+│   │   │   ├── schedule-confirming-desktop-light.webp
+│   │   │   ├── schedule-confirming-phone-light.webp
+│   │   │   ├── visit-confirming-desktop-light.webp
+│   │   │   ├── visit-confirming-phone-light.webp
+│   │   │   ├── visits-to-close-desk-dark.webp
+│   │   │   ├── visits-to-close-desk-light.webp
+│   │   │   └── visits-todo-desk-light.webp
 │   │   ├── notification-desktop-ui.png
 │   │   ├── notification-desktop-with-new-notification.png
 │   │   ├── notification-mobile-with-new-notification.png
@@ -1236,6 +1266,7 @@ portal/
 │   ├── 068-branded-messages.md
 │   ├── 069-hold-visits-when-overdue.md
 │   ├── 071-save-card-prompt.md
+│   ├── 072-visits-have-an-owner.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

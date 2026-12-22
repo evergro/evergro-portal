@@ -10,6 +10,8 @@ defineProps<{ status: string }>();
       'bg-red-100 text-red-700': status === 'Skipped' || status === 'Overdue',
       'bg-accent text-primary': status === 'Rescheduled',
       'bg-stone-100 text-stone-600': status === 'Upcoming',
+      'bg-primary-soft text-primary': status === 'Being confirmed',
+      'bg-emerald-50 text-emerald-800': status === 'On site',
       'bg-amber-100 text-amber-800': status === 'Due' || status === 'On hold',
     }"
   >

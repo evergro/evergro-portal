@@ -30,7 +30,7 @@ const visit = (id: string, month: string, status: VisitStatus): Visit => ({
   canReschedule: false,
   rescheduleDates: [],
   request: null,
-  hold: null,
+  hold: null, progress: null, isAhead: status === "Upcoming",
 });
 
 function render(visits: Visit[], hasMore = false, loading = false) {

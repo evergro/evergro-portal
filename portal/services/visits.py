@@ -6,7 +6,7 @@ from frappe.query_builder import Case
 from frappe.query_builder.functions import Extract, Max, Min
 from frappe.utils import add_months, cint, get_first_day, get_last_day, getdate, nowdate
 
-from portal.services import service_names, visit_hold
+from portal.services import service_names, visit_hold, visit_progress
 from portal.services.properties import get_property_text
 from portal.services.serializers import serialize_visit
 from portal.services.visit_changes import get_change_fields
@@ -55,15 +55,17 @@ def get_services(customer: str) -> list[dict]:
 
 
 def get_default_visit_id(customer: str) -> str | None:
-	"""The visit a desktop shows when none is chosen: the next upcoming one, else the latest."""
-	upcoming = frappe.get_all(
+	"""The visit a desktop shows when none is chosen: the next one still to happen, else the latest."""
+	upcoming = visit_progress.get_next_visit_name(customer)
+	if upcoming:
+		return upcoming
+	latest = frappe.get_all(
 		"Service Visit",
-		filters={"customer": customer, "status": "Upcoming", "scheduled_date": [">=", nowdate()]},
-		order_by="scheduled_date asc",
+		filters={"customer": customer, "scheduled_date": ["<=", nowdate()]},
+		order_by="scheduled_date desc",
 		limit=1,
 		pluck="name",
-	)
-	latest = upcoming or frappe.get_all(
+	) or frappe.get_all(
 		"Service Visit", filters={"customer": customer}, order_by="scheduled_date desc", limit=1, pluck="name"
 	)
 	return latest[0] if latest else None
@@ -76,17 +78,27 @@ def list_visits(customer, month=None, status=None, service=None, year=None, star
 	if month:
 		query = query.orderby(visit.scheduled_date)
 	else:
-		# Upcoming visits first, soonest first. Everything else after, newest first.
-		is_upcoming = Case().when(visit.status == "Upcoming", 0).else_(1)
-		upcoming_date = Case().when(visit.status == "Upcoming", visit.scheduled_date)
+		# Visits still to come first, soonest first. Everything else after, newest first: a visit nobody closed
+		# must not sit on top (spec 072)
+		is_ahead = get_ahead_condition(visit)
+		upcoming_first = Case().when(is_ahead, 0).else_(1)
+		upcoming_date = Case().when(is_ahead, visit.scheduled_date)
 		query = (
-			query.orderby(is_upcoming)
+			query.orderby(upcoming_first)
 			.orderby(upcoming_date)
 			.orderby(visit.scheduled_date, order=frappe.qb.desc)
 		)
 		query = query.limit(min(cint(page_length) or 20, MAX_PAGE_LENGTH)).offset(max(cint(start), 0))
 	names = query.run(pluck="name")
 	return [get_visit(name) for name in names]
+
+
+def get_ahead_condition(visit):
+	"""`visit_progress.is_ahead` as SQL, so the pages of the list come in the right order."""
+	today = nowdate()
+	is_finished = visit.arrival_time.isnotnull() & visit.finish_time.isnotnull()
+	is_later = (visit.scheduled_date > today) | ((visit.scheduled_date == today) & is_finished.negate())
+	return (visit.status == "Upcoming") & is_later
 
 
 def apply_filters(query, visit, month, status, service, year):

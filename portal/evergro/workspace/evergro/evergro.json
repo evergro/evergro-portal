@@ -5,7 +5,7 @@
    "label": "Waitlist by Suburb"
   }
  ],
- "content": "[{\"id\": \"evergro-onboarding\", \"type\": \"onboarding\", \"data\": {\"onboarding_name\": \"Evergro setup\", \"col\": 12}}, {\"id\": \"evergro-spacer\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"evergro-header\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Your shortcuts</b></span>\", \"col\": 12}}, {\"id\": \"evergro-shortcut-0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Route Zone\", \"col\": 3}}, {\"id\": \"evergro-shortcut-1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Campaign\", \"col\": 3}}, {\"id\": \"evergro-shortcut-2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Evergro Portal Settings\", \"col\": 3}}, {\"id\": \"evergro-shortcut-3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Standard Selling prices\", \"col\": 3}}, {\"id\": \"evergro-shortcut-4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Service Visit\", \"col\": 3}}, {\"id\": \"evergro-shortcut-5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Subscription\", \"col\": 3}}, {\"id\": \"evergro-shortcut-6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Portal Rollout\", \"col\": 3}}, {\"id\": \"evergro-shortcut-7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Waitlist by area\", \"col\": 3}}, {\"id\": \"evergro-numbers-header\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>At a glance</b></span>\", \"col\": 12}}, {\"id\": \"evergro-card-0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Subscriptions\", \"col\": 4}}, {\"id\": \"evergro-card-1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Visits This Week\", \"col\": 4}}, {\"id\": \"evergro-card-2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Visits Skipped or Rescheduled This Month\", \"col\": 4}}, {\"id\": \"evergro-card-3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Quotes Open\", \"col\": 4}}, {\"id\": \"evergro-card-4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Quotes Accepted This Month\", \"col\": 4}}, {\"id\": \"evergro-card-5\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Waitlist Leads\", \"col\": 4}}, {\"id\": \"evergro-card-6\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Portal Logins\", \"col\": 4}}, {\"id\": \"evergro-card-7\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Payments Failed This Month\", \"col\": 4}}, {\"id\": \"evergro-card-8\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Cards Expiring Next Month\", \"col\": 4}}, {\"id\": \"evergro-chart-0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Waitlist by Suburb\", \"col\": 12}}, {\"id\": \"evergro-spacer-2\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"evergro-guides\", \"type\": \"card\", \"data\": {\"card_name\": \"Staff guides\", \"col\": 4}}]",
+ "content": "[{\"id\": \"evergro-onboarding\", \"type\": \"onboarding\", \"data\": {\"onboarding_name\": \"Evergro setup\", \"col\": 12}}, {\"id\": \"evergro-spacer\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"evergro-header\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Your shortcuts</b></span>\", \"col\": 12}}, {\"id\": \"evergro-shortcut-0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Route Zone\", \"col\": 3}}, {\"id\": \"evergro-shortcut-1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Campaign\", \"col\": 3}}, {\"id\": \"evergro-shortcut-2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Evergro Portal Settings\", \"col\": 3}}, {\"id\": \"evergro-shortcut-3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Standard Selling prices\", \"col\": 3}}, {\"id\": \"evergro-shortcut-4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Service Visit\", \"col\": 3}}, {\"id\": \"evergro-shortcut-to-close\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Visits to close\", \"col\": 3}}, {\"id\": \"evergro-shortcut-5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Subscription\", \"col\": 3}}, {\"id\": \"evergro-shortcut-6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Portal Rollout\", \"col\": 3}}, {\"id\": \"evergro-shortcut-7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Waitlist by area\", \"col\": 3}}, {\"id\": \"evergro-numbers-header\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>At a glance</b></span>\", \"col\": 12}}, {\"id\": \"evergro-card-0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Subscriptions\", \"col\": 4}}, {\"id\": \"evergro-card-1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Visits This Week\", \"col\": 4}}, {\"id\": \"evergro-card-2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Visits Skipped or Rescheduled This Month\", \"col\": 4}}, {\"id\": \"evergro-card-3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Quotes Open\", \"col\": 4}}, {\"id\": \"evergro-card-4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Quotes Accepted This Month\", \"col\": 4}}, {\"id\": \"evergro-card-5\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Waitlist Leads\", \"col\": 4}}, {\"id\": \"evergro-card-6\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Portal Logins\", \"col\": 4}}, {\"id\": \"evergro-card-7\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Payments Failed This Month\", \"col\": 4}}, {\"id\": \"evergro-card-8\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Cards Expiring Next Month\", \"col\": 4}}, {\"id\": \"evergro-chart-0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Waitlist by Suburb\", \"col\": 12}}, {\"id\": \"evergro-spacer-2\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"evergro-guides\", \"type\": \"card\", \"data\": {\"card_name\": \"Staff guides\", \"col\": 4}}]",
  "creation": "2026-12-02 20:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -21,7 +21,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Staff guides",
-   "link_count": 6,
+   "link_count": 7,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -84,9 +84,19 @@
    "link_type": "URL",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Close the day's visits",
+   "link_count": 0,
+   "link_to": "https://github.com/evergro/evergro-portal/blob/main/docs/guides/close-the-days-visits.md",
+   "link_type": "URL",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2026-12-18 12:00:00.000000",
+ "modified": "2026-12-22 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro",
@@ -139,6 +149,9 @@
   },
   {
    "role": "Sales Manager"
+  },
+  {
+   "role": "Dispatcher"
   }
  ],
  "sequence_id": 0.5,
@@ -178,6 +191,12 @@
    "label": "Service Visit",
    "link_to": "Service Visit",
    "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "label": "Visits to close",
+   "link_to": "Visits to close",
+   "type": "Report"
   },
   {
    "color": "Blue",
