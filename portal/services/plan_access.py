@@ -57,14 +57,15 @@ def get_paid_until(subscription):
 
 def get_monthly_price(subscription) -> float:
 	rows = [{"plan": row.plan, "qty": row.qty} for row in subscription.plans]
-	return get_rows_price(rows, subscription.party)
+	return get_rows_price(rows, subscription)
 
 
-def get_rows_price(rows: list[dict], customer: str) -> float:
+def get_rows_price(rows: list[dict], subscription) -> float:
+	"""What the rows cost a month on this subscription's property."""
 	# Imported here: member_offer_plans builds on the visit generator, which reads this module
 	from portal.services import member_offer_plans
 
-	return member_offer_plans.get_monthly_price(rows, customer)
+	return member_offer_plans.get_subscription_price(rows, subscription)
 
 
 def get_property_text(subscription) -> str:

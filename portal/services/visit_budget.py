@@ -3,7 +3,7 @@ from erpnext.accounts.doctype.subscription_plan.subscription_plan import get_pla
 from frappe import _
 from frappe.utils import flt, to_timedelta
 
-from portal.services import pricing
+from portal.services import package_options, package_price, pricing
 from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP
 
 ITEM_RATE_FIELD = "custom_target_hourly_rate"
@@ -73,7 +73,7 @@ class VisitBudget:
 
 	def get_plan_rows(self) -> list:
 		visit = self.visit
-		subscription = frappe.get_doc("Subscription", visit.subscription)
+		subscription = self.subscription = frappe.get_doc("Subscription", visit.subscription)
 		if subscription.party_type != "Customer" or subscription.party != visit.customer:
 			frappe.throw(
 				_("Subscription {0} is not for customer {1}.").format(visit.subscription, visit.customer)
@@ -106,6 +106,15 @@ class VisitBudget:
 			frappe.throw(
 				_("Set Visits per month ({0}) on Subscription Plan {1}.").format(VISITS_FIELD, plan.name)
 			)
+		if package_options.is_sold_item(plan.item):
+			# GreenCare is inside the one price and is not this visit's work (spec 070 Decision 10)
+			price = package_price.get(
+				plan.item,
+				self.subscription.party,
+				self.subscription.get("custom_service_address"),
+				self.visit.scheduled_date,
+			)
+			return flt(price.custom_visit_amount) * flt(row.qty) / visits_per_month
 		# A Monthly Rate plan's cost is already the price for one month
 		if plan.price_determination == "Monthly Rate":
 			rate = flt(plan.cost)

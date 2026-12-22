@@ -13,6 +13,8 @@ from portal.services import (
 	offer_subscription,
 	offers,
 	once_off_order,
+	package_options,
+	package_price,
 	pricing,
 	properties,
 	property_quotation,
@@ -45,6 +47,7 @@ def validate_member_deals(campaign, method=None) -> None:
 		if (
 			row.deal_type == UPGRADE
 			and frappe.db.get_value("Item", row.package, "item_group") == PACKAGE_GROUP
+			and not package_options.is_sold_item(row.package)
 		):
 			continue
 		frappe.throw(
@@ -178,8 +181,11 @@ def get_upgrade(subscription, deal) -> dict | None:
 	}
 
 
-def get_monthly_price(rows: list[dict], customer: str) -> float:
-	return sum(pricing.get_billed_rate(row["plan"], row["qty"], customer) * row["qty"] for row in rows)
+def get_monthly_price(rows: list[dict], customer: str, address: str | None = None, on_date=None) -> float:
+	return sum(
+		pricing.get_billed_rate(row["plan"], row["qty"], customer, on_date, address) * row["qty"]
+		for row in rows
+	)
 
 
 def get_preview(customer: str, campaign: str, address: str) -> dict:
@@ -194,12 +200,21 @@ def get_preview(customer: str, campaign: str, address: str) -> dict:
 		"amountNow": flt(sum(row["amount"] for row in once_off), 2),
 		"startDates": [str(day) for day in offer_subscription.get_start_dates(address)] if once_off else [],
 		"propertyId": address,
-		"perMonthBefore": flt(get_monthly_price(before, customer), 2),
-		"perMonthAfter": flt(get_monthly_price(after, customer), 2),
+		"perMonthBefore": flt(get_subscription_price(before, subscription), 2),
+		"perMonthAfter": flt(get_subscription_price(after, subscription), 2),
 		"added": get_added_names(changes["added"]),
 		"hasChange": bool(changes["added"] or changes["removed"] or once_off),
 		"isByHand": bool(changes["todos"]),
 	}
+
+
+def get_subscription_price(rows: list[dict], subscription) -> float:
+	return get_monthly_price(
+		rows,
+		subscription.party,
+		subscription.get("custom_service_address"),
+		package_price.get_reading_date(subscription),
+	)
 
 
 def get_once_off(campaign: str, address: str) -> list[dict]:

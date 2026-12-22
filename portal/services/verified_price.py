@@ -6,9 +6,10 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate, nowdate
 
-from portal.services import first_invoice_discount, pricing, property_quotation
+from portal.services import first_invoice_discount, package_options, pricing, property_quotation
 from portal.services.area_pricing import VISITS_PER_MONTH
 from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP
+from portal.services.visit_budget import VISITS_FIELD
 
 # Within this many percent of the signed price nothing changes (decisions #13)
 PRICE_CHANGE_LIMIT_PERCENT = 10
@@ -58,12 +59,20 @@ def get_rows(subscription) -> list[dict]:
 	rows = []
 	for row in subscription.plans:
 		item = frappe.db.get_value("Subscription Plan", row.plan, "item")
-		rate = flt(pricing.get_plan_rate(row.plan, getdate(subscription.start_date or nowdate())))
+		rate = flt(
+			pricing.get_plan_rate(
+				row.plan,
+				getdate(subscription.start_date or nowdate()),
+				subscription.party,
+				subscription.get("custom_service_address"),
+			)
+		)
 		rows.append(
 			{
 				"item": item,
 				"group": frappe.db.get_value("Item", item, "item_group"),
 				"qty": row.qty,
+				"visits": frappe.db.get_value("Subscription Plan", row.plan, VISITS_FIELD),
 				"amount": rate * row.qty,
 			}
 		)
@@ -72,7 +81,8 @@ def get_rows(subscription) -> list[dict]:
 
 def get_verified_total(address, package: dict, rows: list[dict]) -> float:
 	"""The same package, frequency and add-ons priced on the checked drawing, through the one price path."""
-	frequency = next(name for name, visits in VISITS_PER_MONTH.items() if visits == package["qty"])
+	frequency = next(name for name, visits in VISITS_PER_MONTH.items() if visits == package["visits"])
 	add_ons = [row["item"] for row in rows if row["group"] == ADD_ON_GROUP]
-	lines = property_quotation.get_lines(address, package["item"], frequency, add_ons)
+	definition = package_options.get_definition(package["item"])
+	lines = property_quotation.get_lines(address, definition, frequency, add_ons)
 	return flt(sum(line["qty"] * line["rate"] for line in lines), 2)

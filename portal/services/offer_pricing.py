@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, strip_html_tags
 
-from portal.services import area_rates, offer_catalogue, pricing
+from portal.services import area_rates, offer_catalogue, package_options, pricing
 from portal.services.area_pricing import FREQUENCIES, SETTINGS, VISITS_PER_MONTH
 
 PACKAGE_GROUP = "Offer Packages"
@@ -85,9 +85,11 @@ def set_standard_price(packages: list[dict]) -> list[dict]:
 
 
 def get_package_items() -> list[dict]:
+	"""The package definitions; the Items sold for them share their group (spec 070 Decision 4)."""
+	sold = package_options.get_sold_items()
 	return frappe.get_all(
 		"Item",
-		filters={"item_group": PACKAGE_GROUP, "disabled": 0},
+		filters={"item_group": PACKAGE_GROUP, "disabled": 0, "name": ["not in", sold or [""]]},
 		fields=["name", "item_name", "description"],
 		order_by="idx asc, name asc",
 	)

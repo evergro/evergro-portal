@@ -50,6 +50,8 @@
   "clean_up_percent_of_premium",
   "area_rates_section",
   "area_rates",
+  "package_options_section",
+  "package_options",
   "visits_tab",
   "visits_section",
   "service_visit_weeks_ahead",
@@ -379,6 +381,17 @@
    "options": "Area Rate Slice"
   },
   {
+   "fieldname": "package_options_section",
+   "fieldtype": "Section Break",
+   "label": "Items sold per package"
+  },
+  {
+   "fieldname": "package_options",
+   "fieldtype": "Table",
+   "label": "Items sold per package",
+   "options": "Offer Package Option"
+  },
+  {
    "fieldname": "visits_tab",
    "fieldtype": "Tab Break",
    "label": "Visits and schedule"
@@ -616,7 +629,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-21 14:00:00.000000",
+ "modified": "2026-12-22 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

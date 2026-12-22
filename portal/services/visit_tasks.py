@@ -6,6 +6,7 @@ task lines are its `custom_visit_tasks` rows."""
 import frappe
 from frappe.utils import get_first_day, get_last_day, getdate, now_datetime
 
+from portal.services import area_rates, package_options, package_price
 from portal.services.properties import RUNNING_STATUSES
 from portal.services.visit_budget import VISITS_FIELD
 
@@ -28,9 +29,45 @@ def get_tasks(subscription: str, scheduled_date, visit_name: str | None = None) 
 	is_first = is_first_visit_of_month(subscription, scheduled_date, visit_name)
 	tasks = []
 	for plan in plans:
-		if (plan.get(VISITS_FIELD) or 0) >= every_visit or is_first:
+		is_due = (plan.get(VISITS_FIELD) or 0) >= every_visit or is_first
+		if package_options.is_sold_item(plan.item):
+			tasks += get_package_tasks(subscription, plan.item, scheduled_date, is_first)
+		elif is_due:
 			tasks += get_item_tasks(plan.item)
 	return list(dict.fromkeys(tasks))
+
+
+def get_package_tasks(subscription: str, item: str, scheduled_date, is_first: bool) -> list[str]:
+	"""One line stands for the whole package (spec 070): the tasks of the package and of the measured work its property
+	has, every visit, and GreenCare's on the first visit of the month."""
+	customer, address = frappe.db.get_value("Subscription", subscription, ["party", "custom_service_address"])
+	package = package_options.get_definition(item)
+	tasks = get_item_tasks(package)
+	for child in get_work_items(package, address):
+		tasks += get_item_tasks(child)
+	if is_first:
+		price = package_price.get(item, customer, address, scheduled_date)
+		if price.custom_extra_item:
+			tasks += get_item_tasks(price.custom_extra_item)
+	return tasks
+
+
+def get_work_items(package: str, address: str | None) -> list[str]:
+	"""The bundle's items a visit works on: not the flat monthly ones, and a measured one only where its area is
+	drawn."""
+	children = frappe.get_all(
+		"Product Bundle Item", filters={"parent": package}, pluck="item_code", order_by="idx asc"
+	)
+	# Imported here: property_quotation reads the offer engine, which leads back to the visits
+	from portal.services import property_quotation
+
+	rates = {row.item: row for row in area_rates.get_rate_rows()}
+	areas = property_quotation.get_areas(frappe.get_doc("Address", address)) if address else {}
+	return [
+		child
+		for child in children
+		if child not in rates or (not rates[child].is_flat_monthly_price and areas.get(rates[child].measure))
+	]
 
 
 def get_item_tasks(item: str) -> list[str]:

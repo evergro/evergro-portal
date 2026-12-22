@@ -7,7 +7,15 @@ from erpnext.selling.doctype.quotation.quotation import _make_customer
 from frappe import _
 from frappe.utils import add_days, cint, getdate
 
-from portal.services import offer_catalogue, pricing, properties, quote_choices, route_zones, visit_schedule
+from portal.services import (
+	offer_catalogue,
+	package_options,
+	pricing,
+	properties,
+	quote_choices,
+	route_zones,
+	visit_schedule,
+)
 from portal.services.area_pricing import FREQUENCIES, SETTINGS, VISITS_PER_MONTH
 from portal.services.offer_pricing import ADD_ON_GROUP, PACKAGE_GROUP, get_package_plan_name
 from portal.services.visit_budget import VISITS_FIELD
@@ -25,8 +33,15 @@ def get_plan_specs() -> list[tuple[str, int, str]]:
 		visits, label = VISITS_PER_MONTH[frequency], _(frequency).lower()
 		for item in [*SLICE_ITEMS, offer_catalogue.CALL_OUT_ITEM]:
 			specs.append((item, visits, f"{get_item_name(item)}, {label}"))
-		for item in frappe.get_all("Item", filters={"item_group": PACKAGE_GROUP}, pluck="name"):
+		definitions = {
+			"item_group": PACKAGE_GROUP,
+			"name": ["not in", package_options.get_sold_items() or [""]],
+		}
+		for item in frappe.get_all("Item", filters=definitions, pluck="name"):
 			specs.append((item, visits, get_package_plan_name(item, frequency)))
+	for option in package_options.get_options():
+		# The one plan of an Item sold, named as the Item (spec 070 Decision 5)
+		specs.append((option.item, VISITS_PER_MONTH[option.frequency], get_item_name(option.item)))
 	specs += [(item, 1, f"{get_item_name(item)}, {_('monthly')}") for item in offer_catalogue.GREENCARE]
 	offered = {"item_group": ADD_ON_GROUP, "disabled": 0, "name": ["not in", offer_catalogue.RETIRED_ADD_ONS]}
 	for item in frappe.get_all("Item", filters=offered, pluck="name"):

@@ -5,7 +5,7 @@ skip Pricing Rules. GreenCare and add-ons keep their price."""
 import frappe
 from frappe.utils import add_days, add_months, date_diff, getdate, nowdate
 
-from portal.services import first_invoice_discount, offer_catalogue, offer_subscription
+from portal.services import first_invoice_discount, offer_catalogue, offer_subscription, package_options
 
 PREMIUM = "PKG-PREMIUM"
 PERCENT = 50
@@ -31,8 +31,9 @@ def apply_birthday_discount(invoice, method=None) -> None:
 	visit_items = get_visit_items()
 	for item in invoice.items:
 		if item.item_code in visit_items:
+			share = first_invoice_discount.get_line_share(subscription, item.item_code, invoice.from_date)
 			# A yearly invoice holds the birthday month: one month's worth of it (spec 043 Decision 10)
-			first_invoice_discount.add_line_discount(item, PERCENT / months)
+			first_invoice_discount.add_line_discount(item, PERCENT / months * share)
 
 
 def is_birthday_invoice(subscription, period_start, months: int = 1) -> bool:
@@ -55,7 +56,8 @@ def is_eligible(subscription, period_start) -> bool:
 
 def has_premium(subscription) -> bool:
 	return any(
-		frappe.get_cached_value("Subscription Plan", row.plan, "item") == PREMIUM
+		package_options.get_definition(frappe.get_cached_value("Subscription Plan", row.plan, "item"))
+		== PREMIUM
 		for row in subscription.plans
 	)
 
@@ -118,7 +120,7 @@ def get_visit_items() -> set[str]:
 	"""The lines a visit costs: the standard visit group (Maintenance Services), beds and the call-out top-up."""
 	group = frappe.db.get_single_value(SETTINGS, "referral_item_group")
 	items = set(frappe.get_all("Item", filters={"item_group": group}, pluck="name")) if group else set()
-	return items | {"SVC-BEDS", offer_catalogue.CALL_OUT_ITEM}
+	return items | {"SVC-BEDS", offer_catalogue.CALL_OUT_ITEM, *package_options.get_sold_items()}
 
 
 def get_birthday_month(customer: str) -> dict | None:

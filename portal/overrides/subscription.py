@@ -10,12 +10,24 @@ from frappe.utils import cint, getdate, nowdate
 from portal.services import (
 	first_invoice_discount,
 	offer_subscription,
+	package_options,
 	plan_access,
 	plan_end,
 	plan_pause,
 	pricing,
 	properties,
 )
+from portal.services.visit_budget import VISITS_FIELD
+
+
+def set_package_line(item: dict, plan: str) -> None:
+	"""ERPNext would fill the list price from the customer's newest Item Price, which may be another property's, and
+	show the difference as a discount. The description says what one line covers (spec 070)."""
+	item["price_list_rate"] = item["rate"]
+	visits = frappe.get_cached_value("Subscription Plan", plan, VISITS_FIELD)
+	item["description"] = _("{0}, {1} visits a month").format(
+		frappe.get_cached_value("Item", item["item_code"], "item_name"), visits
+	)
 
 
 class EvergroSubscription(Subscription):
@@ -38,10 +50,14 @@ class EvergroSubscription(Subscription):
 		items = super().get_items_from_plans(plans, prorate)
 		factor = self.get_prorate_factor() if prorate else 1
 		for plan, item in zip(plans, items, strict=True):
-			rate = pricing.get_plan_rate(plan.plan, self.current_invoice_start)
+			rate = pricing.get_plan_rate(
+				plan.plan, self.current_invoice_start, self.party, self.get("custom_service_address")
+			)
 			if rate is not None:
 				item["rate"] = rate * factor
 			item["qty"] = plan.qty * offer_subscription.get_plan_months(plan.plan)
+			if package_options.is_sold_item(item["item_code"]):
+				set_package_line(item, plan.plan)
 		return items
 
 	def create_invoice(self, *args, **kwargs):

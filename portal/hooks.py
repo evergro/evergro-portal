@@ -271,6 +271,12 @@ fixtures = [
 					"Quotation Item-custom_is_optional",
 					"Quotation Item-custom_choice_group",
 					"Quotation Item-custom_is_recommended",
+					# Spec 070: one customer's dated price for one property
+					"Item Price-custom_property",
+					"Item Price-custom_price_source",
+					"Item Price-custom_visit_amount",
+					"Item Price-custom_referral_base",
+					"Item Price-custom_extra_item",
 					"Subscription Plan Detail-custom_first_invoice_discount_percent",
 					"Address-custom_property_section",
 					"Address-custom_property_column",
@@ -532,7 +538,11 @@ has_permission = {"Service Visit": "portal.permissions.has_service_visit_permiss
 permission_query_conditions = {"Service Visit": "portal.permissions.get_service_visit_conditions"}
 
 # Fixes cancelling a subscription in Desk on ERPNext v15 (spec 006, Decision 20) and checks its Service Address (spec 008)
-override_doctype_class = {"Subscription": "portal.overrides.subscription.EvergroSubscription"}
+override_doctype_class = {
+	"Subscription": "portal.overrides.subscription.EvergroSubscription",
+	# One price a day for each customer and property (spec 070)
+	"Item Price": "portal.overrides.item_price.EvergroItemPrice",
+}
 
 # A photo added to one of these fills the linked records that have none (spec 015)
 doc_events = {

@@ -98,7 +98,7 @@ def get_preview(subscription_name: str, customer: str, package: str, frequency: 
 		**get_summary(subscription),
 		"package": package,
 		"frequency": frequency,
-		"perMonthAfter": flt(plan_access.get_rows_price(rows, customer), 2),
+		"perMonthAfter": flt(plan_access.get_rows_price(rows, subscription), 2),
 		"visitsPerMonth": VISITS_PER_MONTH[frequency],
 		"effectiveOn": str(effective),
 		"effectiveOnText": plan_access.get_date_text(effective),

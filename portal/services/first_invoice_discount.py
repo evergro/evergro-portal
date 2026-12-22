@@ -8,20 +8,34 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-from portal.services import offer_catalogue, offer_subscription
+from portal.services import offer_catalogue, offer_subscription, package_options, package_price
 
 FIELD = "custom_first_invoice_discount_percent"
 SETTINGS = "Evergro Portal Settings"
 
 
-def get_row_percents(subscription: str) -> dict[str, float]:
-	"""Item code to percent for the plan rows that still carry a first-invoice discount."""
+def get_row_percents(subscription: str, on_date=None) -> dict[str, float]:
+	"""Item code to percent for the plan rows that still carry a first-invoice discount. A package line's percent is
+	taken on its visit part only, as of `on_date`."""
 	rows = frappe.get_all(
 		"Subscription Plan Detail",
 		filters={"parent": subscription, "parenttype": "Subscription", FIELD: [">", 0]},
 		fields=["plan", FIELD],
 	)
-	return {frappe.db.get_value("Subscription Plan", row.plan, "item"): flt(row[FIELD]) for row in rows}
+	percents = {frappe.db.get_value("Subscription Plan", row.plan, "item"): flt(row[FIELD]) for row in rows}
+	if not percents:
+		return percents
+	doc = frappe.get_doc("Subscription", subscription)
+	return {item: percent * get_line_share(doc, item, on_date) for item, percent in percents.items()}
+
+
+def get_line_share(subscription, item: str, on_date=None) -> float:
+	"""How much of the item's line a visit discount applies to: all of it, except a package line, which holds GreenCare
+	too (spec 070 Decision 10)."""
+	if not package_options.is_sold_item(item):
+		return 1.0
+	price = package_price.get(item, subscription.party, subscription.get("custom_service_address"), on_date)
+	return package_price.get_visit_share(price)
 
 
 def apply_discounts(invoice, method=None) -> None:
@@ -31,7 +45,7 @@ def apply_discounts(invoice, method=None) -> None:
 		return
 	if offer_subscription.get_months_per_invoice(invoice.subscription) > 1:
 		return
-	percents = get_row_percents(invoice.subscription)
+	percents = get_row_percents(invoice.subscription, invoice.from_date)
 	for item in invoice.items:
 		if percents.get(item.item_code):
 			set_line_discount(item, percents[item.item_code])
@@ -48,7 +62,7 @@ def apply_year_discount(invoice, method=None) -> None:
 	if months == 1:
 		return
 	rows = [(item.item_code, flt(item.rate), flt(item.qty) / months) for item in invoice.items]
-	discount = get_year_discount(rows, get_row_percents(invoice.subscription), months)
+	discount = get_year_discount(rows, get_row_percents(invoice.subscription, invoice.from_date), months)
 	invoice.additional_discount_percentage = 0
 	invoice.apply_discount_on = invoice.get("apply_discount_on") or "Grand Total"
 	invoice.discount_amount = flt(flt(invoice.get("discount_amount")) + discount, 2)
