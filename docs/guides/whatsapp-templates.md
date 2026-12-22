@@ -7,6 +7,7 @@ Every message as it looks on a phone, and the conversation after each button, is
 
 ## 1. Before you start
 
+- Only a user with the **Script Manager** role can open **WhatsApp Notification** (the `frappe_whatsapp` app's own permission). System Manager and the sales roles cannot, so they cannot see which messages are on.
 - A WhatsApp Account for the business number exists and is the default outgoing account (WhatsApp Settings). Run `bench migrate` after you make it, so the "change my quote" form is added.
 - The templates and Notifications are added by `portal/services/whatsapp/records.py` after every migrate. It adds what is missing and never changes a record that exists, so your switch and your edits stay. It does not contact Meta, so **ID** and **Status** stay empty until you submit.
 - The buttons carry the address of the site the records were made on. Check that it is the live address before you submit.
