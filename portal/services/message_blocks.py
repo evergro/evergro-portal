@@ -94,6 +94,11 @@ def get_button(label: str, url: str) -> str:
 	return get_link_button(label, url, f"{fill}color:#ffffff;border:2px solid {BUTTON_COLOUR};")
 
 
+def get_button_by_hand(label: str, url: str) -> str:
+	"""The main button of an email staff send by hand: a bold link, as the Desk's editor cannot keep a filled one."""
+	return f'<p><strong><a href="{escape(url)}">{escape(label)}</a></strong></p>'
+
+
 def get_secondary_button(label: str, url: str) -> str:
 	"""A second thing to do, outlined so the main button stays the main one."""
 	fill = get_fill("#ffffff")
@@ -119,41 +124,82 @@ def get_box(inside: str, style: str) -> str:
 	)
 
 
-def get_summary_box(rows) -> str:
-	"""Label and value pairs, from a list of pairs or a dict: what was quoted, paid or booked at a glance."""
+def get_block_heading(heading: str | None) -> str:
+	if not heading:
+		return ""
+	return f'<p style="margin:0 0 8px 0"><strong style="color:{BUTTON_COLOUR};font-size:16px">{escape(heading)}</strong></p>'
+
+
+def get_summary_box(rows, heading: str | None = None) -> str:
+	"""Label and value pairs, from a list of pairs or a dict: what was quoted, paid or booked at a glance. A row with
+	no value is left out, label and all."""
 	cells = "".join(
 		f'<tr><td valign="top" style="padding:7px 16px;color:#5b6b62;font-size:13px">{escape(label)}</td>'
 		f'<td valign="top" align="right" style="padding:7px 16px;font-weight:bold;text-align:right">{escape(value)}</td></tr>'
 		for label, value in (rows.items() if isinstance(rows, dict) else rows)
+		if str("" if value is None else value).strip()
 	)
-	return get_box(cells, f"{get_fill('#f4f7f3')}border-radius:10px;")
+	if not cells:
+		return ""
+	return get_block_heading(heading) + get_box(cells, f"{get_fill('#f4f7f3')}border-radius:10px;")
 
 
-def get_steps(steps) -> str:
+def get_summary_lines(rows, heading: str | None = None) -> str:
+	"""The summary box for an email staff send by hand. The Desk's editor breaks tables, so these are plain lines."""
+	lines = "<br>".join(
+		f"{escape(label)}: <strong>{escape(value)}</strong>"
+		for label, value in rows
+		if str("" if value is None else value).strip()
+	)
+	return f"<p><strong>{escape(heading)}</strong><br>{lines}</p>" if heading and lines else f"<p>{lines}</p>"
+
+
+def get_steps(steps, heading: str | None = None) -> str:
 	"""Numbered steps. Each is a text, or a pair of a short title and a text."""
 	rows = []
 	for number, step in enumerate(steps, start=1):
 		title, text = step if isinstance(step, list | tuple) else (None, step)
-		heading = f"<strong>{escape(title)}</strong><br>" if title else ""
+		title_text = f"<strong>{escape(title)}</strong><br>" if title else ""
 		rows.append(
 			'<tr><td width="28" valign="top" style="width:28px;padding:0 12px 12px 0">'
 			'<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28" height="28" '
 			f'align="center" style="width:28px;height:28px;border-radius:50%;{get_fill(BUTTON_COLOUR)}color:#ffffff;'
 			f'font-size:13px;font-weight:bold;line-height:28px">{number}</td></tr></table></td>'
-			f'<td valign="top" style="padding:2px 0 12px 0">{heading}{escape(text)}</td></tr>'
+			f'<td valign="top" style="padding:2px 0 12px 0">{title_text}{escape(text)}</td></tr>'
 		)
-	return get_box("".join(rows), "")
+	return get_block_heading(heading) + get_box("".join(rows), "")
 
 
-def get_panel(heading: str, text: str, button_label: str | None = None, button_url: str | None = None) -> str:
-	"""A set-apart block for a second subject, such as Tell a friend, with its own outlined button."""
+def get_panel(heading: str, text, button_label: str | None = None, button_url: str | None = None) -> str:
+	"""A set-apart block for a second subject, such as Tell a friend, with its own outlined button. `text` is one
+	paragraph or a list of them."""
 	button = get_secondary_button(button_label, button_url) if button_label and button_url else ""
+	paragraphs = "".join(f"<p>{escape(part)}</p>" for part in (text if isinstance(text, list) else [text]))
 	cell = (
 		'<tr><td style="padding:18px">'
 		f'<strong style="color:{BUTTON_COLOUR};font-size:16px">{escape(heading)}</strong>'
-		f"<p>{escape(text)}</p>{button}</td></tr>"
+		f"{paragraphs}{button}</td></tr>"
 	)
 	return get_box(cell, f"{get_fill('#fbf9e0')}border-left:4px solid #e5d403;border-radius:10px;")
+
+
+def is_visit_hold_on(customer: str | None = None) -> bool:
+	"""Whether this customer's visits really are on hold (spec 069). Off where the setting does not exist yet."""
+	from frappe_paystack.utils import service_pause
+
+	# The stored values, as a field that does not exist yet reads as empty instead of failing
+	is_on = frappe.utils.cint(frappe.db.get_singles_dict(SETTINGS).get("hold_visits_when_overdue"))
+	return bool(is_on and customer and service_pause.is_service_paused(customer))
+
+
+def get_visit_day(visit: str | None) -> str:
+	"""The day of a Service Visit, short enough for a subject, which holds 140 characters."""
+	return get_date_text(frappe.db.get_value("Service Visit", visit, "scheduled_date"))
+
+
+def get_log_invoice(log: str | None) -> str | None:
+	"""The invoice a Paystack Payment Log charged."""
+	return frappe.db.get_value("Paystack Payment Log", log, "linked_docname")
 
 
 def get_referral_link(customer: str) -> str:

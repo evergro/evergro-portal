@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 import frappe
 from bs4 import BeautifulSoup
 from frappe import _
-from frappe.utils import get_url, now_datetime, strip_html
+from frappe.utils import now_datetime, strip_html
 
 from portal.services.message_blocks import get_support_phone
 from portal.website.context import get_company, get_contact
@@ -87,17 +87,16 @@ def get_person_card(full_name: str) -> dict:
 
 def get_card(initials: str, name: str, title: str) -> dict:
 	company = get_company()
-	website = (frappe.get_cached_value("Company", company, "website") if company else None) or get_url(
-		allow_header_override=False
-	)
-	if "//" not in website:
+	# The company's public website only: never the address of this ERP site
+	website = frappe.get_cached_value("Company", company, "website") if company else None
+	if website and "//" not in website:
 		website = f"https://{website}"
 	return {
 		"initials": initials,
 		"name": name,
 		"title": title,
 		"website": website,
-		"website_label": urlparse(website).netloc,
+		"website_label": urlparse(website).netloc if website else None,
 	}
 
 

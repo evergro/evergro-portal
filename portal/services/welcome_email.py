@@ -48,10 +48,14 @@ def send_welcome(user, customer: str) -> None:
 			"place": message_blocks.get_place_word(
 				frappe.db.get_value("Customer", customer, "customer_group")
 			),
+			"first_visit_date": get_first_visit_date(customer),
 			"billing_day": get_billing_day_text(customer),
 			"login_url": get_login_url(user.email),
 			"referral_link": message_blocks.get_referral_link(customer),
 			"referral_percent": frappe.utils.cint(referrals.get_percent_per_friend()),
+			"referral_cap": frappe.utils.cint(
+				frappe.db.get_single_value(message_blocks.SETTINGS, "referral_percent_cap")
+			),
 			"security_line": message_blocks.get_security_line("standard"),
 		},
 	)
@@ -119,6 +123,14 @@ def is_welcome_due(customer: str) -> bool:
 	)
 
 
+def get_whatsapp_text(customer: str) -> str:
+	"""The welcome WhatsApp's sentence. It says nothing about billing while the customer has no billing day."""
+	text = _("{0}.").format(get_first_visit_text(customer))
+	if not billing_day.get_billing_day(customer):
+		return text
+	return _("{0} Your plan is billed on the {1}.").format(text, get_billing_day_text(customer))
+
+
 def send_welcome_to_customer(customer: str) -> bool:
 	"""Welcome the customer's first login by email and WhatsApp, once. False when it is not time or there is no login."""
 	users = get_customer_users(customer)
@@ -129,9 +141,7 @@ def send_welcome_to_customer(customer: str) -> bool:
 	message_whatsapp.send_to_user(
 		"Welcome",
 		user.name,
-		_("{0}. Your plan is billed on the {1}.").format(
-			get_first_visit_text(customer), get_billing_day_text(customer)
-		),
+		get_whatsapp_text(customer),
 		message_blocks.get_portal_link(),
 		("Customer", customer),
 	)

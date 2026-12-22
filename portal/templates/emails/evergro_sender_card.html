@@ -6,8 +6,8 @@
 		</td>
 		<td valign="middle" style="padding:18px 14px 18px 15px;line-height:1.5;">
 			<strong style="color:#000000;font-size:16px;">{{ card.name | e }}</strong><br>
-			<span style="color:#666666;font-size:13px;">{{ card.title | e }}</span><br>
-			<a href="{{ card.website | e }}" style="color:#073b24;font-size:13px;font-weight:bold;text-decoration:none;">{{ card.website_label | e }}</a>
+			<span style="color:#666666;font-size:13px;">{{ card.title | e }}</span>
+			{% if card.website %}<br><a href="{{ card.website | e }}" style="color:#073b24;font-size:13px;font-weight:bold;text-decoration:none;">{{ card.website_label | e }}</a>{% endif %}
 		</td>
 	</tr>
 </table>

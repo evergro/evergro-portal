@@ -142,6 +142,14 @@ def is_upgrade(quotation) -> bool:
 	return bool(address and plan_upgrade.get_running_plan(quotation.party_name, address))
 
 
+def get_quote_kind(quotation_name: str) -> str:
+	"""A Jinja method: "plan", "upgrade" (of a running plan) or "once", which decides what happens after accepting."""
+	quotation = frappe.get_doc("Quotation", quotation_name)
+	if not any(offer_subscription.is_package(row.item_code) for row in quotation.items):
+		return "once"
+	return "upgrade" if is_upgrade(quotation) else "plan"
+
+
 def get_shown_lines(quotation, status: str, visits: int | None) -> list[dict]:
 	"""An open quote offers every extra. After that only the extras that were added show, as part of the quote
 	(spec 052)."""

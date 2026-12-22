@@ -89,12 +89,20 @@ jinja = {
 		# The shared parts of every customer message (spec 061)
 		"portal.services.message_blocks.get_security_line",
 		"portal.services.message_blocks.get_button",
+		"portal.services.message_blocks.get_button_by_hand",
 		"portal.services.message_blocks.get_secondary_button",
 		"portal.services.message_blocks.get_heading",
 		"portal.services.message_blocks.get_preheader",
 		"portal.services.message_blocks.get_summary_box",
+		"portal.services.message_blocks.get_summary_lines",
 		"portal.services.message_blocks.get_steps",
 		"portal.services.message_blocks.get_panel",
+		"portal.services.message_blocks.is_visit_hold_on",
+		"portal.services.message_blocks.get_visit_day",
+		"portal.services.message_blocks.get_log_invoice",
+		# What happens after accepting depends on the kind of quote (spec 068)
+		"portal.services.quote_link.get_quote_kind",
+		"portal.services.review_ask.get_review_panel",
 		# The shell around every email and its sender card (spec 068)
 		"portal.services.email_shell.get_email_shell",
 		"portal.services.email_shell.get_sender_card",
@@ -513,7 +521,11 @@ after_request = ["portal.website.seo.add_robots_header"]
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
-after_install = "portal.install.check_shared_doctypes"
+after_install = [
+	"portal.install.check_shared_doctypes",
+	# No "Sent via ERPNext" under a customer's email (spec 068); once, so staff can switch it back on
+	"portal.patches.hide_sent_via_footer.execute",
+]
 after_sync = "portal.services.shipped_records.make_missing_records"
 after_migrate = [
 	"portal.install.check_shared_doctypes",
