@@ -157,7 +157,7 @@ class TestAmendedAndCredited(PaymentAlertCase):
 		amended.set_posting_time = 1
 		amended.posting_date = doc.posting_date
 		amended.due_date = doc.due_date
-		amended.payment_terms_template = None
+		amended.payment_terms_template = ""
 		amended.set("payment_schedule", [{"due_date": doc.due_date, "invoice_portion": 100}])
 		amended.insert(ignore_permissions=True)
 		amended.submit()
