@@ -77,6 +77,14 @@ class TestOptionsOnTheQuote(QuoteChoiceCase):
 	def test_only_the_recommended_plan_counts_in_the_total(self):
 		self.assertAlmostEqual(self.quotation.net_total, get_option_amount(self.quotation, STANDARD_WEEKLY))
 
+	def test_the_total_in_words_follows_the_counted_total(self):
+		from frappe.utils import money_in_words
+
+		self.assertEqual(
+			self.quotation.in_words,
+			money_in_words(self.quotation.rounded_total or self.quotation.grand_total, "ZAR"),
+		)
+
 	def test_the_page_shows_the_options_and_a_total_for_the_recommended_one(self):
 		data = quote_link.serialize_quote(self.quotation)
 		self.assertEqual(len(data["choices"]), 6)

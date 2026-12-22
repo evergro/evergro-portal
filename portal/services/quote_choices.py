@@ -115,6 +115,8 @@ def set_total_of_counted(quotation, method=None) -> None:
 	quotation.items = counted
 	try:
 		quotation.calculate_taxes_and_totals()
+		# ERPNext wrote the words from the first pass, before the totals followed the counted rows
+		quotation.set_total_in_words()
 	finally:
 		quotation.items = every_row
 
