@@ -4,6 +4,7 @@ from frappe.utils import add_days, today
 
 from portal.api.portal import (
 	get_customers,
+	get_home,
 	get_private_image,
 	get_profile,
 	switch_customer,
@@ -25,6 +26,15 @@ class TestProfile(FrappeTestCase):
 		self.assertEqual(profile["firstName"], "Alice")
 		self.assertEqual(profile["customerName"], "Acme Landscapes")
 		self.assertEqual(profile["avatar"], "AP")
+
+	def test_a_login_with_no_name_still_gets_a_profile_and_home(self):
+		make_customer_with_login("profile-blank@example.com", "Blank Name Customer", "Blank")
+		frappe.db.set_value(
+			"User", "profile-blank@example.com", {"first_name": "", "last_name": "", "full_name": ""}
+		)
+		frappe.set_user("profile-blank@example.com")
+		self.assertEqual(get_profile()["firstName"], "there")
+		self.assertEqual(get_home()["firstName"], "there")
 
 	def test_each_login_sees_their_own_person(self):
 		make_customer_with_login("profile-b1@example.com", "Shared Name", "Bob One")

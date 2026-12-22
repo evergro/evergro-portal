@@ -7,6 +7,7 @@ import frappe
 from frappe import _
 from frappe.utils import getdate, today
 
+from portal.services import message_blocks
 from portal.services.serializers import serialize_customer
 
 PRIVATE_FILES_PREFIX = "/private/files/"
@@ -36,7 +37,8 @@ def get_image_url(image: str | None, doctype: str = "User", name: str | None = N
 
 
 def get_first_name(user) -> str:
-	return user.first_name or user.full_name.split()[0]
+	# A login with no name at all is greeted "there", not a server error
+	return user.first_name or message_blocks.get_first_name(user.full_name)
 
 
 def get_profile(customer: str) -> dict:
