@@ -1239,6 +1239,7 @@ portal/
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md
+│   ├── decisions-2026-12-22.md
 │   └── README.md
 ├── .editorconfig
 ├── .eslintrc
