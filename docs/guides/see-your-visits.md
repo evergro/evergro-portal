@@ -57,6 +57,10 @@ A skipped or moved visit stays in your list for good, so you can always see what
 
 ![The Schedule with a coming visit and its tasks, and a Rescheduled and a Skipped visit lower in the list](../images/guides/schedule-history-laptop-light.webp)
 
+A visit marked **On hold** will not be worked until the overdue invoice is paid: open it and select **Pay now**. It cannot be skipped or moved meanwhile. A visit whose day passed during a hold stays in the list as **On hold**, even after you pay.
+
+![The Schedule on a phone with a visit marked On hold under the heading On hold](../images/guides/schedule-on-hold-phone-light.webp)
+
 ## 7. Skip a visit or ask to move it
 
 Open an upcoming visit. **Change this visit** offers what you can do now.

@@ -26,6 +26,7 @@ from portal.services import (
 	sign_up_payment,
 	support,
 	visit_changes,
+	visit_hold,
 	visits,
 	zone_map,
 	zone_properties,
@@ -212,6 +213,7 @@ def get_visit(visit_id):
 def skip_visit(visit_id):
 	customer = get_customer_for_session()
 	assert_owns("Service Visit", visit_id, customer)
+	visit_hold.assert_not_held(visit_id)
 	visit_changes.skip(visit_id)
 	return visits.get_visit(visit_id)
 
@@ -220,6 +222,7 @@ def skip_visit(visit_id):
 def request_reschedule(visit_id, date, note=None):
 	customer = get_customer_for_session()
 	assert_owns("Service Visit", visit_id, customer)
+	visit_hold.assert_not_held(visit_id)
 	visit_changes.request_reschedule(visit_id, date, note)
 	return visits.get_visit(visit_id)
 

@@ -60,6 +60,7 @@
   "reschedule_cut_off_hours",
   "column_break_visit_changes",
   "reschedule_window_days",
+  "hold_visits_when_overdue",
   "waitlist_section",
   "waitlist_demand_threshold",
   "waitlist_demand_radius_km",
@@ -446,6 +447,13 @@
    "non_negative": 1
   },
   {
+   "default": "0",
+   "description": "Off: a customer tagged Service Paused is only told an invoice is overdue. On: their upcoming visits are left off staff and crew lists, get no reminder and show On hold in the portal. Run the Visits on hold report before you turn it on.",
+   "fieldname": "hold_visits_when_overdue",
+   "fieldtype": "Check",
+   "label": "Hold visits when an invoice is overdue"
+  },
+  {
    "fieldname": "waitlist_section",
    "fieldtype": "Section Break",
    "label": "Waitlist"
@@ -616,7 +624,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-21 14:00:00.000000",
+ "modified": "2026-12-22 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

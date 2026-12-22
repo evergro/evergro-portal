@@ -28,6 +28,8 @@ export interface Visit {
   canReschedule: boolean;
   rescheduleDates: RescheduleDate[];
   request: VisitRequest | null;
+  // Held for an overdue invoice (spec 069): "active" now, "passed" for a day that went by on hold
+  hold: "active" | "passed" | null;
 }
 
 export type VisitRequestState = "Skipped by customer" | "Reschedule requested" | "Reschedule accepted" | "Reschedule declined";
@@ -74,6 +76,10 @@ export interface HomeData {
   birthdayMonth: { month: string; percent: number } | null;
   // The newest open quote the customer has not closed (spec 050)
   openQuote: { id: string; total: number; validTill: string } | null;
+  // Visits are held for an overdue invoice (spec 069)
+  isOnHold: boolean;
+  // Ask for a saved card (spec 071), else null. Without a billing day the card pays each invoice when it is due
+  cardPrompt: { hasBillingDay: boolean } | null;
 }
 
 // What the customer has set up, true when done

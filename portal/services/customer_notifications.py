@@ -7,6 +7,7 @@ import frappe
 from frappe import _
 
 from portal.hooks import CUSTOMER_NOTIFICATION_TYPES
+from portal.services import visit_hold
 
 
 def get_site_zone() -> ZoneInfo:
@@ -68,6 +69,9 @@ def notify(
 	A WhatsApp Notification of the kind sends the WhatsApp from the log (`message_whatsapp`)."""
 	if kind not in SETTING_KINDS:
 		frappe.throw(_("Unknown kind of notification."), frappe.ValidationError)
+	# No "visit tomorrow" for a visit that is held (spec 069). Gated here: every reminder passes through
+	if kind == "Visit Tomorrow" and visit_hold.is_held(customer):
+		return []
 	document_type, document_name = document
 	logs = []
 	for user in get_customer_users(customer):

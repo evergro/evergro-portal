@@ -6,7 +6,7 @@ from frappe.query_builder import Case
 from frappe.query_builder.functions import Extract, Max, Min
 from frappe.utils import add_months, cint, get_first_day, get_last_day, getdate, nowdate
 
-from portal.services import service_names
+from portal.services import service_names, visit_hold
 from portal.services.properties import get_property_text
 from portal.services.serializers import serialize_visit
 from portal.services.visit_changes import get_change_fields
@@ -126,4 +126,4 @@ def get_visit(name: str) -> dict:
 		if doc.rescheduled_to
 		else None,
 	)
-	return {**visit, **get_change_fields(doc)}
+	return {**visit, **get_change_fields(doc), **visit_hold.get_hold_fields(doc)}

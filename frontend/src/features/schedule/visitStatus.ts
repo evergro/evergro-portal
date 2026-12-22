@@ -1,4 +1,4 @@
-import type { VisitStatus } from "@/types";
+import type { Visit, VisitStatus } from "@/types";
 
 // One place for the status colours: green completed, red skipped, yellow rescheduled, grey upcoming
 export const STATUSES: VisitStatus[] = ["Completed", "Upcoming", "Skipped", "Rescheduled"];
@@ -19,3 +19,8 @@ const toneClasses: Record<VisitStatus, string> = {
 
 export const getStatusDot = (status: VisitStatus) => dotClasses[status];
 export const getStatusTone = (status: VisitStatus) => toneClasses[status];
+
+// A held visit reads On hold and is amber, whatever its status (spec 069)
+export const getVisitLabel = (visit: Visit) => (visit.hold ? "On hold" : visit.status);
+export const getVisitDot = (visit: Visit) => (visit.hold ? "bg-amber-500" : getStatusDot(visit.status));
+export const getVisitTone = (visit: Visit) => (visit.hold ? "bg-amber-100 text-amber-800" : getStatusTone(visit.status));

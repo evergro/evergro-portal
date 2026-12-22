@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, getdate
 
-from portal.services import plan_access, plan_pause, public_holidays, sign_up_lock
+from portal.services import plan_access, plan_pause, public_holidays, sign_up_lock, visit_hold
 from portal.services.properties import RUNNING_STATUSES
 from portal.services.route_zones import get_first_zone_day
 from portal.services.visit_budget import VISITS_FIELD
@@ -62,7 +62,8 @@ def create_visits_for_subscription(name: str, is_announced: bool = True, replaci
 	}
 	crew = get_crew(zone)
 	names = [make_visit(subscription, day, crew).name for day in days if get_week(day) not in taken]
-	if names and is_announced:
+	# A held customer is not told that new visits are booked (spec 069)
+	if names and is_announced and not visit_hold.is_held(subscription.party):
 		from portal.services.notification_events import send_visits_scheduled
 
 		send_visits_scheduled(subscription, names, is_first=not visits)
