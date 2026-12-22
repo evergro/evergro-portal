@@ -32,7 +32,7 @@ function onClick(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
     <router-link v-slot="{ href, navigate }" :to="target" custom>
     <a
       :href="href"
-      class="flex min-h-20 w-full items-center gap-4 p-4 text-left hover:bg-primary-soft/40 md:p-5"
+      class="flex min-h-20 w-full items-center gap-3 p-4 text-left md:gap-4 hover:bg-primary-soft/40 md:p-5"
       :aria-expanded="open"
       :aria-current="selected ? 'true' : undefined"
       @click="onClick($event, navigate)"
