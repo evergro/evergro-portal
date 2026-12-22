@@ -113,6 +113,71 @@ class TestPause(SelfServiceCase):
 		)
 
 
+class TestPauseOwnsTheVisitRule(SelfServiceCase):
+	"""Whatever makes visits (the daily job, a plan change, a resume) leaves the pause window empty (spec 065)."""
+
+	def setUp(self):
+		super().setUp()
+		frappe.db.set_single_value(SETTINGS, "service_visit_weeks_ahead", 20)
+		frappe.db.set_value("Subscription", self.name, "custom_create_service_visits", 1)
+		visit_schedule.create_visits_for_subscription(self.name, is_announced=False)
+
+	def window(self):
+		subscription = self.subscription()
+		return getdate(subscription.custom_paused_from), getdate(subscription.custom_paused_until)
+
+	def visits_inside(self, statuses=("Upcoming",)):
+		start, end = self.window()
+		return [day for day in get_visit_dates(self.name, statuses) if start <= day < end]
+
+	def test_visits_made_before_the_pause_are_skipped_and_none_come_back_on_the_daily_job(self):
+		self.assertTrue(get_visit_dates(self.name))
+		plan_pause.pause(self.name, self.customer, 2)
+		self.assertEqual(self.visits_inside(), [])
+		self.assertTrue(self.visits_inside(("Skipped",)))
+		visit_schedule.create_visits()
+		self.assertEqual(self.visits_inside(), [])
+
+	def test_visits_are_made_again_after_the_pause_ends(self):
+		plan_pause.pause(self.name, self.customer, 1)
+		visit_schedule.create_visits_for_subscription(self.name, is_announced=False)
+		_start, end = self.window()
+		self.assertTrue([day for day in get_visit_dates(self.name) if day >= end])
+
+	def test_a_plan_change_applied_during_the_pause_makes_no_visit_inside_it(self):
+		plan_pause.pause(self.name, self.customer, 2)
+		options = plan_change.get_options(self.name, self.customer)
+		pick = next(
+			row for row in options["choices"] if not row["isCurrent"] and row["frequency"] == "Fortnightly"
+		)
+		plan_change.change(self.name, self.customer, pick["package"], pick["frequency"])
+		frappe.db.set_value("Subscription", self.name, "custom_pending_change_from", getdate())
+		plan_change.apply_due_changes()
+		self.assertIsNone(self.subscription().custom_pending_change_from)
+		self.assertEqual(self.visits_inside(), [])
+
+	def test_a_pause_ended_early_gives_back_the_visits_from_its_new_end_only(self):
+		today = getdate()
+		plan_pause.pause(self.name, self.customer, 3)
+		_start, end = self.window()
+		frappe.db.set_value(
+			"Subscription",
+			self.name,
+			{"custom_paused_from": add_days(today, -3), "current_invoice_start": add_days(today, 5)},
+		)
+		plan_pause.resume_early(self.name, self.customer)
+		new_end = add_days(today, 5)
+		self.assertEqual(self.visits_inside(), [])
+		self.assertTrue([day for day in get_visit_dates(self.name) if new_end <= day < end])
+
+	def test_a_pause_taken_back_before_it_starts_leaves_no_pause_window(self):
+		before = get_visit_dates(self.name)
+		plan_pause.pause(self.name, self.customer, 2)
+		plan_pause.cancel_pause(self.name, self.customer)
+		self.assertIsNone(self.subscription().custom_paused_from)
+		self.assertEqual(get_visit_dates(self.name), before)
+
+
 class TestEndAPauseEarly(SelfServiceCase):
 	def setUp(self):
 		super().setUp()
