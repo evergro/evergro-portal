@@ -34,6 +34,11 @@ def get_date_text(date) -> str:
 	return get_visit_date_text(getdate(date)) if date else ""
 
 
+def get_place_word(customer_group: str | None) -> str:
+	"""A home is a yard and a business is a property (owner, 2026-12-22)."""
+	return _("property") if "commercial" in (customer_group or "").lower() else _("yard")
+
+
 def get_support_phone() -> str:
 	"""The setting, else the company's own number, so no number is written in a message."""
 	phone = frappe.db.get_single_value(SETTINGS, "support_phone")

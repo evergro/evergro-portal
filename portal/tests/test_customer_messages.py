@@ -6,6 +6,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import nowdate
 
+from portal.patches import rewrite_messages_in_one_voice
 from portal.services import customer_notifications, message_blocks, shipped_records, welcome_email
 from portal.tests.test_quote_follow_up import make_quotation
 from portal.tests.utils import make_customer_with_login
@@ -149,7 +150,7 @@ class TestMessagesRender(FrappeTestCase):
 			message = frappe.render_template(row["message"], context, restrict_globals=True)
 			self.assertTrue(subject.strip(), row["name"])
 			self.assertIn("<a href=", message, row["name"])
-			self.assertIn("The Evergro team", message, row["name"])
+			self.assertIn("Evergro Landscapers", message, row["name"])
 			for tier, start in SECURITY_START.items():
 				expects = f'get_security_line("{tier}")' in row["message"]
 				self.assertEqual(start in message, expects, f"{row['name']} {tier}")
@@ -161,12 +162,14 @@ class TestMessagesRender(FrappeTestCase):
 		self.assertIn("1 of 8", message)
 
 	def test_the_welcome_template_renders_with_every_value(self):
+		rewrite_messages_in_one_voice.execute()
 		template = frappe.get_doc("Email Template", "Welcome")
 		html = template.get_formatted_response(
 			{
 				"first_name": "Sam",
 				"link": "https://example.com/reset",
 				"first_visit": "Your first visit is on Monday 4 January",
+				"place": "yard",
 				"referral_link": "https://example.com/refer/SAM123",
 				"referral_percent": 10,
 				"billing_day": "15th",
@@ -176,7 +179,7 @@ class TestMessagesRender(FrappeTestCase):
 		for text in (
 			"first visit",
 			"monthly in advance, on the 15th",
-			"Cancel any time",
+			"stop your plan",
 			"10%",
 			"/refer/SAM123",
 			"If this wasn't you",

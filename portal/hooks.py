@@ -95,6 +95,7 @@ jinja = {
 		"portal.services.message_blocks.get_money",
 		"portal.services.message_blocks.get_first_name",
 		"portal.services.message_blocks.get_date_text",
+		"portal.services.message_blocks.get_place_word",
 		"portal.services.quote_follow_up.get_quote_sender",
 		"portal.services.message_blocks.get_referral_link",
 		"portal.services.message_blocks.get_referral_offer_link",
