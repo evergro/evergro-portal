@@ -55,3 +55,4 @@ None yet.
 ## Progress
 
 - 2026-12-22: spec written.
+- 2026-12-22: Phase 1 built. Shell in `templates/emails/standard.html`, partials `evergro_sender_card.html` and `evergro_footer.html`, logic in `services/email_shell.py`; body blocks in `message_blocks.py`; signatures in `services/staff_signature.py` with patch `fill_staff_signatures`; own social icons. Screenshots of every email in `assets/068/shots/`. Changes from plan: the button colour is the header's dark green (#073b24); a signature is never rewritten after a name or title change (empty it and save to get a new one) and carries no copyright year; the Desk editor flattens any laid-out signature, so a `Communication` `before_insert` puts the stored layout back while its words are unchanged; the card of a quote's maker is offered by `get_sender_card(doc)` but no record calls it yet (Phase 2). The record **Portal Invite** is 427px wide on a 390px phone by its own layout, for Phase 2 to replace.

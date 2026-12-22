@@ -11,9 +11,29 @@ This page lists every email, Notification, in-app message and WhatsApp message t
 | Email that is a **Notification** | Desk > **Notification** list | Staff edit the subject, words and button here. Every new one ships off (`enabled = 0`) |
 | Email that is an **Email Template** | Desk > **Email Template** list | Used where the body is computed or holds a one-time link, so a Notification cannot send it |
 | Security line | Email Templates **Security Line Sensitive** and **Security Line Standard** | One place to edit. A message adds it with `{{ get_security_line("sensitive") }}` or `{{ get_security_line("standard") }}` |
-| Button | `get_button(label, url)` | One button in every message, one green, so the colour is in one place |
+| Header, sender card and footer | `portal/templates/emails/standard.html`, the wrapper of every email of the site (spec 068) | Records hold the wording only. See [The shell around every email](#the-shell-around-every-email) |
+| Button | `get_button(label, url)`, and `get_secondary_button(label, url)` for a second thing to do | The brand's dark green, so the colour is in one place |
+| Body blocks | `get_heading(text)`, `get_preheader(text)`, `get_summary_box(rows)`, `get_steps(list)`, `get_panel(heading, text, button_label, button_url)` | Jinja methods in `portal/services/message_blocks.py`. They escape what they are given |
 | Phone and portal address in the security line | **Evergro Portal Settings** > **Messages** > `support_phone`, `portal_url` | When `support_phone` is empty the line uses the default Company's phone |
 | WhatsApp | A **WhatsApp Notification** and a **WhatsApp Templates** record for each message, made by `portal/services/message_whatsapp.py` | Every WhatsApp Notification ships disabled. See [WhatsApp messages](whatsapp-templates.md) |
+
+### The shell around every email
+
+Every email of the site, also staff mail, gets a dark green header with the white wordmark, a yellow line, the message, a grey sender card, and a footer with the address, phone, email, social links and this year's copyright. The address and email come from the default Company (the address else from **Website Settings**), and the phone from `support_phone`, else the Company. A detail that is not filled in is left out.
+
+- A message that already has its own Evergro header (the white wordmark) gets no second header. One that already has its own footer (`@evergrolandscapers`, such as a staff signature) gets no sender card and no footer. Quoted history in a reply does not count.
+- The sender card is the team's. To show the person who made a quote instead, add `{{ get_sender_card(doc) }}` to a Quotation message.
+- The Email Account's footer, the unsubscribe link, the open tracking and Frappe's "Sent via" line stay below our footer.
+
+Screenshots of every shipped email are in [`specs/assets/068/shots/`](../../specs/assets/068/shots/), made by `specs/assets/068/render_emails.py`.
+
+### Staff email signatures
+
+An enabled staff user with an empty **Email Signature** (User > **Email Signature**) is given one when the User is saved: initials, full name, "Client Services | Evergro Landscapers", the website and the footer. The title is **Evergro Portal Settings** > **Messages** > **Staff signature title**.
+
+A signature that has any content is never written over, so a changed name or title does not reach it by itself. To write it again, empty **Email Signature** and save the User.
+
+The Desk's email editor shows a signature without its layout. When the email is sent, the stored layout is put back, as long as the signature's words were not changed in the editor.
 
 ### How a Notification sends an email and records it
 
@@ -59,7 +79,7 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 
 | Email Template | Trigger | Channel | PDF | General link | Security | Default | Why it is not a Notification |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Portal Invite | Staff **Invite** in Desk (`portal/services/rollout.py`) | Email | No | Yes, the set-password link | none | On (staff action) | Branded design: green header, white card, team footer. Its body holds a one-time set-password link that is removed from the stored Communication |
+| Portal Invite | Staff **Invite** in Desk (`portal/services/rollout.py`) | Email | No | Yes, the set-password link | none | On (staff action) | Branded design: green header, white card, team footer (its own, so the shell adds none). Its body holds a one-time set-password link that is removed from the stored Communication |
 | Welcome | `welcome_email.send_welcome_to_customer`, once, when a customer with a plan has a saved card and a submitted payment, whichever came last, and only for a customer whose first Subscription was made on or after **Welcome customers from** (Evergro Portal Settings, 21 December 2026) (hooks on Paystack Customer Authorization after insert and Payment Entry on submit). Also a WhatsApp, `welcome` | Email | No | Yes, the set-password link | short | Sent once | The same one-time link, redacted the same way |
 | Area Opened | Staff open a Route Zone, press **Send area-open messages**, read the preview and approve (`area_open.approve`). One email and WhatsApp (`area_opened`) for each waitlisted lead inside the zone, once for each zone | Email | No | Yes, the resume link `/offer/<campaign>?resume=<token>` (no login, hashed, 30 days) | none | Sent only on approval | A staff-approved batch. The stored copy and the queued mail have the token taken out |
 | Evergro Campaign Offer | A staff member copies it into an email to leads | Email | No | Yes, the offer link | none | Staff action | Staff send it by hand to a list |
