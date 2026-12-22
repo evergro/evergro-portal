@@ -13,7 +13,9 @@ ZONE = "Window Test Zone"
 
 
 def make_zone(name: str, **values):
-	return frappe.get_doc({"doctype": "Route Zone", "zone_name": name, "weekday": "Tuesday", **values}).insert()
+	return frappe.get_doc(
+		{"doctype": "Route Zone", "zone_name": name, "weekday": "Tuesday", **values}
+	).insert()
 
 
 def window_of(visit: str) -> tuple:

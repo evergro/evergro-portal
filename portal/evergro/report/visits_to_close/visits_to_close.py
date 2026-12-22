@@ -15,7 +15,9 @@ def execute(filters: dict | None = None):
 
 
 def get_row(visit) -> dict:
-	address = frappe.db.get_value("Address", visit.address, ["address_line1", "custom_route_zone"], as_dict=True)
+	address = frappe.db.get_value(
+		"Address", visit.address, ["address_line1", "custom_route_zone"], as_dict=True
+	)
 	visit.status = "Upcoming"
 	return {
 		"visit": visit.name,

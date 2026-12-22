@@ -67,7 +67,9 @@ class TestVisitProgress(FrappeTestCase):
 
 	def test_a_past_visit_is_being_confirmed_and_keeps_its_status(self):
 		visit = self.seen(self.visit(-1))
-		self.assertEqual((visit["progress"], visit["isAhead"], visit["status"]), ("confirming", False, "Upcoming"))
+		self.assertEqual(
+			(visit["progress"], visit["isAhead"], visit["status"]), ("confirming", False, "Upcoming")
+		)
 
 	def test_today_and_later_are_upcoming_until_the_crew_arrives(self):
 		for days in (0, 3):

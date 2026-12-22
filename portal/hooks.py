@@ -392,6 +392,8 @@ scheduler_events = {
 	# The visit tomorrow, the evening before, in the site's time zone (spec 044 Decision 15)
 	"cron": {
 		"0 17 * * *": ["portal.services.notification_events.send_visit_reminders"],
+		# The Dispatcher's list of visits nobody has closed (spec 072)
+		"30 17 * * *": ["portal.services.visit_reminder.remind"],
 		# A held visit whose day has gone is recorded, because the tag goes when they pay (spec 069)
 		"55 23 * * *": ["portal.services.visit_hold.record_passed_holds"],
 	},

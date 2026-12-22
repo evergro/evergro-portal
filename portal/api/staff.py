@@ -13,6 +13,7 @@ from portal.services import (
 	quote_link,
 	visit_changes,
 	visit_closing,
+	visit_reminder,
 )
 
 
@@ -92,12 +93,16 @@ def reschedule_visit(visit: str, date: str, reason: str) -> str:
 @frappe.whitelist(methods=["POST"])
 def close_visits(visits: str | list) -> dict:
 	"""Marks the visits Completed (spec 072). Returns the closed ones and the ones left, with why."""
-	return visit_closing.complete(frappe.parse_json(visits))
+	result = visit_closing.complete(frappe.parse_json(visits))
+	visit_reminder.update_todos()
+	return result
 
 
 @frappe.whitelist(methods=["POST"])
 def mark_visits_not_done(visits: str | list, reason: str) -> dict:
-	return visit_closing.mark_not_done(frappe.parse_json(visits), reason)
+	result = visit_closing.mark_not_done(frappe.parse_json(visits), reason)
+	visit_reminder.update_todos()
+	return result
 
 
 def get_zone(zone: str, permission: str):

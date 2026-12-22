@@ -71,7 +71,13 @@ class TestDispatcher(FrappeTestCase):
 		user = frappe.get_doc("User", CUSTOMER)
 		frappe.db.set_value("User", CUSTOMER, "user_type", "Website User")
 		frappe.get_doc(
-			{"doctype": "Has Role", "parent": user.name, "parenttype": "User", "parentfield": "roles", "role": "Dispatcher"}
+			{
+				"doctype": "Has Role",
+				"parent": user.name,
+				"parenttype": "User",
+				"parentfield": "roles",
+				"role": "Dispatcher",
+			}
 		).db_insert()
 		frappe.clear_cache(user=CUSTOMER)
 		try:
