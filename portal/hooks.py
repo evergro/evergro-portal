@@ -89,6 +89,15 @@ jinja = {
 		# The shared parts of every customer message (spec 061)
 		"portal.services.message_blocks.get_security_line",
 		"portal.services.message_blocks.get_button",
+		"portal.services.message_blocks.get_secondary_button",
+		"portal.services.message_blocks.get_heading",
+		"portal.services.message_blocks.get_preheader",
+		"portal.services.message_blocks.get_summary_box",
+		"portal.services.message_blocks.get_steps",
+		"portal.services.message_blocks.get_panel",
+		# The shell around every email and its sender card (spec 068)
+		"portal.services.email_shell.get_email_shell",
+		"portal.services.email_shell.get_sender_card",
 		"portal.services.message_blocks.get_portal_link",
 		"portal.services.message_blocks.get_support_phone",
 		# One way to write rand, a first name and a day (spec 066)
@@ -549,10 +558,18 @@ doc_events["Notification Log"] = {
 	]
 }
 doc_events["Communication"] = {
-	"before_insert": "portal.services.message_email.point_communication_at_customer"
+	"before_insert": [
+		"portal.services.message_email.point_communication_at_customer",
+		# The Desk's editor breaks a signature's layout (spec 068)
+		"portal.services.staff_signature.restore_signature",
+	]
 }
 # A customer stays a Website User and lands in the portal (spec 017, Decisions 15 and 16)
-doc_events["User"]["validate"] = "portal.routing.validate_user"
+# Staff with an empty email signature get the company's (spec 068). After the routing, which settles the user type
+doc_events["User"]["validate"] = [
+	"portal.routing.validate_user",
+	"portal.services.staff_signature.fill_signature",
+]
 # A newly saved card becomes the customer's one card (spec 009, Decisions 1 and 2)
 doc_events["Paystack Customer Authorization"] = {
 	"on_update": "portal.services.payments.keep_one_card",

@@ -18,10 +18,12 @@ class TestEmailDarkMode(FrappeTestCase):
 		self.assertIn('<meta name="supported-color-schemes" content="light only"', html)
 		self.assertIn("color-scheme:light only", html)
 
-	def test_a_design_with_its_own_header_gets_no_second_logo(self):
-		header = '<img src="/files/Logo%20Landscape%20White.png" />'
-		self.assertNotIn("Logo%20Landscape%20Black.png", get_formatted_html("Subject", header))
-		self.assertIn("Logo%20Landscape%20Black.png", get_formatted_html("Subject", "<p>Hello</p>"))
+	def test_the_shell_colours_carry_a_gradient(self):
+		html = get_formatted_html("Subject", "<p>Hello</p>")
+		for colour in ("#073b24", "#e5d403", "#ffffff", "#f5f5f5"):
+			# The inliner writes white short and puts a space after the comma
+			short = "#fff" if colour == "#ffffff" else colour
+			self.assertRegex(html, rf"linear-gradient\(({colour}|{short}), ?({colour}|{short})\)")
 
 	def test_the_shipped_invite_is_the_branded_design(self):
 		(invite,) = [row for row in get_rows("email_template.json") if row["name"] == "Portal Invite"]
