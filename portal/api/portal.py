@@ -24,6 +24,7 @@ from portal.services import (
 	route_zones,
 	serializers,
 	sign_up_payment,
+	sign_up_restart,
 	support,
 	visit_changes,
 	visit_hold,
@@ -368,6 +369,12 @@ def start_card_update():
 @frappe.whitelist()
 def get_finish_sign_up():
 	return sign_up_payment.get_finish_sign_up(get_customer_for_session(allow_unpaid=True))
+
+
+@frappe.whitelist(methods=["POST"])
+def restart_sign_up() -> dict:
+	sign_up_restart.restart(get_customer_for_session(allow_unpaid=True))
+	return {"status": "ok"}
 
 
 @frappe.whitelist()

@@ -69,6 +69,7 @@ const KINDS: Record<string, Kind> = {
   service_paused: kind("lock", "danger", "billing", "Pay now"),
   billing_day_changed: kind("calendar", "info", "billing", "View payments"),
   card_expiring: kind("card", "warning", "billing", "Update card"),
+  sign_up_reminder: kind("card", "warning", "billing", "Finish sign-up"),
   member_offer: kind("gift", "info", "offers", "See offer"),
   referral_added: kind("user", "info", "referrals", "View referrals"),
   referral_active: kind("check", "success", "referrals", "View referrals"),

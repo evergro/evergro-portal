@@ -141,6 +141,14 @@ MESSAGES = (
 		"If it was not you, reset it here:",
 		"and call us.",
 	),
+	(
+		"Sign-up Reminder",
+		"sign_up_reminder",
+		"UTILITY",
+		"your Evergro sign-up is not finished yet.",
+		"Finish it here:",
+		"If you have already paid, thank you.",
+	),
 )
 FIELDS = ("custom_whatsapp_first_name", "custom_whatsapp_text", "custom_whatsapp_link")
 SAMPLES = "Thandi, Your visit is on Monday 4 May., https://example.com/portal"

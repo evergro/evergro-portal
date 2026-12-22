@@ -2,7 +2,7 @@ import frappe
 from erpnext.controllers.website_list_for_contact import get_parents_for_user
 from frappe import _
 
-from portal.services import sign_up_lock
+from portal.services import sign_up_chase, sign_up_lock
 
 
 class NotLinkedToCustomer(frappe.PermissionError):
@@ -21,7 +21,9 @@ def get_customers_for_session() -> list[str]:
 	linked = get_parents_for_user("Customer")
 	if not linked:
 		return []
-	return sorted(frappe.get_all("Customer", filters={"name": ["in", linked], "disabled": 0}, pluck="name"))
+	enabled = frappe.get_all("Customer", filters={"name": ["in", linked], "disabled": 0}, pluck="name")
+	# With nothing else, a cancelled sign-up is still theirs: the Finish screen offers Start again (spec 064)
+	return sorted(enabled or [name for name in linked if sign_up_chase.is_cancelled(name)])
 
 
 def get_customer_for_session(allow_unpaid: bool = False) -> str:
