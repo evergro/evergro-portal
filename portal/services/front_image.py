@@ -60,9 +60,13 @@ def refresh_front_image(address: str) -> None:
 	location = get_location(doc)
 	try:
 		content = get_image(location)
-	except requests.RequestException:
+	except requests.RequestException as error:
+		# The error's own text holds the address and the Maps key, so only its kind is kept
 		frappe.log_error(
-			f"Front image for Address {address}", reference_doctype="Address", reference_name=address
+			title="Front image not fetched",
+			message=type(error).__name__,
+			reference_doctype="Address",
+			reference_name=address,
 		)
 		return
 	save_image(doc, get_file_name(location), content)

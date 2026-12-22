@@ -1,6 +1,7 @@
 from unittest.mock import MagicMock, patch
 
 import frappe
+import requests
 from frappe.tests.utils import FrappeTestCase
 
 from portal.services import front_image
@@ -161,3 +162,15 @@ class TestRefresh(FrontImageTestCase):
 		front_image.refresh_front_image(address.name)
 		self.assertFalse(frappe.db.get_value("Address", address.name, "image"))
 		self.assertEqual(frappe.db.count("Error Log"), errors + 1)
+
+	def test_a_failed_lookup_keeps_the_address_and_the_key_out_of_the_error_log(self):
+		address = make_address()
+		message = "Max retries: location=12+Oak+Street&key=secret-key"
+		with (
+			patch.dict(frappe.conf, {"google_maps_api_key": "secret-key"}),
+			patch("portal.services.front_image.requests.get", side_effect=requests.ConnectionError(message)),
+		):
+			front_image.refresh_front_image(address.name)
+		log = frappe.get_last_doc("Error Log", {"reference_name": address.name})
+		self.assertEqual(log.error, "ConnectionError")
+		self.assertNotIn("Oak", log.method)

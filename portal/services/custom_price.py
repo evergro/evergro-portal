@@ -31,7 +31,9 @@ def get_parts(package: str, frequency: str, price: float, greencare: str | None,
 	extra = greencare if package == PREMIUM else None
 	visit_amount = flt(flt(price) - (get_greencare_price(extra) if extra else 0), 2)
 	if visit_amount <= 0:
-		frappe.throw(_("The price of {0} is too low.").format(package))
+		frappe.throw(
+			_("The price of {0} is too low.").format(frappe.get_cached_value("Item", package, "item_name"))
+		)
 	return {
 		"rate": flt(price, 2),
 		"visit_amount": visit_amount,
