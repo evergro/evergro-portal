@@ -1,7 +1,7 @@
 # Home payment alert and ready for visits
 
 Date: 2026-12-22
-Status: **Built on the branch, not checked by hand on a site. Not deployed.** MVP plan, sections 2 and 3 (Phase 1 checklist and Phase 3 payment alert).
+Status: **Built and merged locally 2026-12-22, not deployed.**
 
 ## Problem
 

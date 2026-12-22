@@ -1,7 +1,7 @@
 # Pay before the portal
 
 Date: 2026-12-22
-Status: **In progress.** Written by the portal lane agent from the owner's confirmed item 13f (order.md, 2026-12-21). Phases 1 and 2 built and merged locally; Phase 3 open. Not deployed.
+Status: **Built and merged locally 2026-12-22, not deployed (reminder and cancel are off).**
 
 ## Problem
 

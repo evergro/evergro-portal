@@ -1,7 +1,7 @@
 # Visits have an owner
 
 Date: 2026-12-22
-Status: **Built on `feat/072-visits-have-an-owner` 2026-12-22, not merged or deployed.**
+Status: **Built and merged locally 2026-12-22, not deployed.**
 
 ## Problem
 

@@ -1,7 +1,7 @@
 # One line per package
 
 Date: 2026-12-22
-Status: **In progress.** The owner approved phases 0 to 3 on dev (2026-12-22). Source: the approved design of 2026-12-22 (`~/frappe-bench/.claude/status/design-packages-and-subscription-plans-2026-12-22.md`), checked here against the code. Where the two differ, this spec wins and the difference is listed under Open questions.
+Status: **Phases 0 to 3 merged locally 2026-12-22, not deployed. Phases 4 to 7 wait for the owner.** Source: the approved design of 2026-12-22 (`~/frappe-bench/.claude/status/design-packages-and-subscription-plans-2026-12-22.md`), checked here against the code. Where the two differ, this spec wins and the difference is listed under Open questions.
 
 ## Problem
 

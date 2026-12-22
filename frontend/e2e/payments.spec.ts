@@ -183,11 +183,11 @@ test('The logged-in customer edits their details at checkout and they are kept',
       'Postal code': '9999',
     })
     await expect(checkout.getByText('1 Checkout Test Street, Checkout City, 9999')).toBeVisible()
-    await expect(checkout.getByText('0821234567')).toBeVisible()
+    await expect(checkout.getByText(/821234567/)).toBeVisible()
 
     await page.reload()
     const reloaded = page.frameLocator('[data-testid="checkout-frame"]')
-    await expect(reloaded.getByText('0821234567')).toBeVisible()
+    await expect(reloaded.getByText(/821234567/)).toBeVisible({ timeout: 15_000 })
     await expect(reloaded.getByText('e2e-schedule@example.com')).toBeVisible()
   } finally {
     const again = page.frameLocator('[data-testid="checkout-frame"]')

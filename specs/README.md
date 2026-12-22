@@ -41,7 +41,16 @@ Build order, dependencies and the reasons are in [the decisions of 2026-12-02](d
 | 053 | [Amended documents show their newest version](done/053-amend-instead-of-edit.md) | checkout, notifications, quote page | 050; frappe_paystack 010 | Done 2026-12-06; owner check left |
 | 062 | [Standard ERPNext Leads instead of CRM Leads](062-erpnext-lead.md) | Lead, Quotation, Waitlist report, contact form | 027, 035, 061 | In progress |
 | 061 | [The customer journey: nobody has to phone us](061-customer-journey.md) | Home, quote page, waitlist, WhatsApp, pause and cancel | 027, 035, 060 | Draft |
-| 070 | [One line per package](070-one-line-per-package.md) | offer pages, `/quote/<name>`, the portal plan card, Quotation, Subscription and Item Price in Desk | 028, 043, 060, 064, 065, 067 | Draft |
+| 070 | [One line per package](070-one-line-per-package.md) | offer pages, `/quote/<name>`, the portal plan card, Quotation, Subscription and Item Price in Desk | 028, 043, 060, 064, 065, 067 | Phases 0 to 3 merged locally 2026-12-22, not deployed; 4 to 7 wait for the owner |
+| 064 | [Pay before the portal](064-pay-before-portal.md) | `/portal/finish-sign-up`, the offer's sign-up | 029, 043 | Built and merged locally 2026-12-22, not deployed (reminder and cancel are off) |
+| 065 | [Pause and upgrade, no customer cancel](065-pause-and-upgrade.md) | the plan card, `/quote/<name>` | 061 | Built and merged locally 2026-12-22, not deployed |
+| 066 | [One voice](066-voice.md) | every message | none | Built and merged locally 2026-12-22, not deployed |
+| 067 | [Staff cancel in Desk ends the visits](067-desk-cancel-visits.md) | Subscription in Desk | 065 | Built and merged locally 2026-12-22, not deployed |
+| 068 | [Branded emails, WhatsApp buttons and signatures](068-branded-messages.md) | every email and WhatsApp | 066 | Built and merged locally 2026-12-22, not deployed (new messages are off) |
+| 069 | [Hold visits when overdue](069-hold-visits-when-overdue.md) | Home, Schedule, Service Visit in Desk | none | Built and merged locally 2026-12-22, not deployed (off) |
+| 071 | [Save card prompt on Home](071-save-card-prompt.md) | `HomeView` | none | Built and merged locally 2026-12-22, not deployed |
+| 072 | [Every visit has an owner](072-visits-have-an-owner.md) | Dispatcher role, zone windows, Visits to close | 021, 034 | Built and merged locally 2026-12-22, not deployed |
+| 073 | [Payment alert on Home](073-home-payment-alert.md) | `HomeView` | 069, 071 | Built and merged locally 2026-12-22, not deployed |
 
 ## Done
 

@@ -86,7 +86,7 @@ test('on a desktop the side menu opens the page, and a new notification shows a 
   bench('portal.tests.e2e_notifications_seed.send_new_notification')
   const toast = page.getByTestId('notification-toast')
   await expect(toast).toBeVisible({ timeout: 15_000 })
-  await expect(toast).toContainText('Your reschedule request was accepted')
+  await expect(toast).toContainText('We have moved your visit as you asked')
   await expect(page.getByTestId('notifications-new')).toHaveText('4 unread')
   await toast.getByTestId('notification-toast-action').click()
   await expect(page).toHaveURL(/\/portal\/schedule\/SV-/)
