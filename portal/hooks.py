@@ -390,6 +390,8 @@ scheduler_events = {
 	# The visit tomorrow, the evening before, in the site's time zone (spec 044 Decision 15)
 	"cron": {
 		"0 17 * * *": ["portal.services.notification_events.send_visit_reminders"],
+		# A held visit whose day has gone is recorded, because the tag goes when they pay (spec 069)
+		"55 23 * * *": ["portal.services.visit_hold.record_passed_holds"],
 	},
 }
 # scheduler_events = {
@@ -662,6 +664,8 @@ doc_events["Service Visit"] = {"on_update": "portal.services.notification_events
 # The welcome waits for the first payment as well as the first card (spec 061)
 doc_events["Payment Entry"] = {
 	"on_submit": [
+		# Paying what was overdue ends a visit hold at once (spec 069)
+		"portal.services.visit_hold.release_after_payment",
 		# A payment on the first invoice (the month or the year) unlocks the portal (spec 064)
 		"portal.services.sign_up_lock.clear_on_payment",
 		"portal.services.notification_events.send_payment_received",

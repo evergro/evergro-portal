@@ -24,7 +24,8 @@
     "canSkip",
     "canReschedule",
     "rescheduleDates",
-    "request"
+    "request",
+    "hold"
   ],
   "VisitRequest": [
     "state",
@@ -55,7 +56,8 @@
     "checklist",
     "isGuideShown",
     "birthdayMonth",
-    "openQuote"
+    "openQuote",
+    "isOnHold"
   ],
   "HomeChecklist": [
     "account",
