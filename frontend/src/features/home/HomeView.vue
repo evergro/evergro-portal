@@ -7,6 +7,7 @@ import BeforeAfter from "@/components/BeforeAfter.vue";
 import BirthdayMonthCard from "./BirthdayMonthCard.vue";
 import MemberOfferDialog from "./MemberOfferDialog.vue";
 import OpenQuoteCard from "./OpenQuoteCard.vue";
+import VisitHoldCard from "@/components/VisitHoldCard.vue";
 import InstallCard from "@/features/install/InstallCard.vue";
 import NotificationBell from "@/features/notifications/NotificationBell.vue";
 import PushPromptCard from "@/features/notifications/PushPromptCard.vue";
@@ -89,6 +90,8 @@ function dismissWelcome() {
       </ul>
     </AppCard>
 
+    <VisitHoldCard v-if="home.data?.isOnHold" class="mb-5" hold="active" />
+
     <InstallCard v-if="home.data && !isChecklistShown" />
     <PushPromptCard v-if="home.data" />
 
@@ -118,7 +121,15 @@ function dismissWelcome() {
     </AppCard>
 
     <div class="grid gap-5 md:grid-cols-2">
-      <AppCard v-if="nextVisit" data-testid="next-visit" class="overflow-hidden !border-0 !bg-gradient-to-br !from-primary !to-emerald-900 text-white">
+      <AppCard v-if="nextVisit?.hold" data-testid="next-visit">
+        <div class="flex items-start justify-between gap-3">
+          <p class="text-xs font-bold tracking-widest text-primary/45 uppercase">Next visit</p>
+          <StatusBadge status="On hold" />
+        </div>
+        <p class="mt-4 text-xl font-black text-primary">{{ nextVisit.date }}</p>
+        <p class="mt-1 text-sm leading-6 text-primary/65">{{ nextVisit.service }} · {{ nextVisit.property }}</p>
+      </AppCard>
+      <AppCard v-else-if="nextVisit" data-testid="next-visit" class="overflow-hidden !border-0 !bg-gradient-to-br !from-primary !to-emerald-900 text-white">
         <div class="flex items-start justify-between">
           <div>
             <p class="text-xs font-bold tracking-widest text-white/55 uppercase">Next visit</p>

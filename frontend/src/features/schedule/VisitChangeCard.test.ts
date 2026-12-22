@@ -22,6 +22,7 @@ const base: Visit = {
   canReschedule: true,
   rescheduleDates: [{ isoDate: "2026-12-10", label: "Thursday 10 December" }],
   request: null,
+  hold: null,
 };
 const render = (values: Partial<Visit>) => mount(VisitChangeCard, { props: { visit: { ...base, ...values } }, global: { stubs: { teleport: true } } });
 const has = (wrapper: ReturnType<typeof render>, id: string) => wrapper.find(`[data-testid="${id}"]`).exists();

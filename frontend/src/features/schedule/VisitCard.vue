@@ -4,8 +4,10 @@ import { useRoute } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
 import BeforeAfter from "@/components/BeforeAfter.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
+import VisitHoldCard from "@/components/VisitHoldCard.vue";
 import type { Visit } from "@/types";
 import { isWideScreen } from "./layout";
+import { getVisitLabel } from "./visitStatus";
 
 // A phone expands the card into a preview. A desktop has no preview: the card opens the visit beside the list.
 const props = defineProps<{ visit: Visit; selected?: boolean }>();
@@ -43,11 +45,12 @@ function onClick(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
         <span class="mt-1 block text-xs text-stone-500">{{ visit.date }}<template v-if="visit.timeWindow"> · {{ visit.timeWindow }}</template></span>
         <span v-if="visit.request?.state === 'Reschedule requested'" class="mt-1.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold whitespace-nowrap text-primary" data-testid="visit-move-asked">Move asked</span>
       </span>
-      <StatusBadge :status="visit.status" />
+      <StatusBadge :status="getVisitLabel(visit)" />
       <AppIcon name="chevron" :size="17" class="shrink-0 text-stone-400 transition" :class="{ 'rotate-90': open }" />
     </a>
     </router-link>
     <div v-if="open" class="border-t border-stone-100 p-4 md:p-5 lg:hidden" data-testid="visit-preview">
+      <VisitHoldCard v-if="visit.hold" class="mb-4" :hold="visit.hold" />
       <p v-if="visit.reason" class="rounded-2xl bg-stone-50 p-4 text-sm leading-6 text-stone-700"><strong>Reason:</strong> {{ visit.reason }}</p>
       <p v-if="visit.newDate" class="mt-3 text-sm font-bold text-primary">
         New date:

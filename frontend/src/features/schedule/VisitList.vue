@@ -26,7 +26,7 @@ onBeforeUnmount(() => observer.disconnect());
 const groups = computed(() => {
   const result: { label: string; visits: Visit[] }[] = [];
   for (const visit of props.visits) {
-    const label = visit.status === "Upcoming" ? "Coming up" : visit.month;
+    const label = visit.hold ? "On hold" : visit.status === "Upcoming" ? "Coming up" : visit.month;
     const last = result.at(-1);
     if (last?.label === label) last.visits.push(visit);
     else result.push({ label, visits: [visit] });
