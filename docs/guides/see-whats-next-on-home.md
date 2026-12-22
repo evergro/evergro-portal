@@ -33,6 +33,12 @@ When an invoice is long overdue and Evergro holds visits, a card at the top says
 
 <img src="../images/guides/home-on-hold-phone-light.webp" alt="Home on a phone for a demo customer: an amber card saying Your visits are on hold with a Pay now button, above the next visit marked On hold">
 
+## 3b. Save your card
+
+If your plan is collected from a card and you have none saved, Home asks you to **Save your card**. Select **Save my card** to open the card page. **Not now** hides the card for 14 days on that device. It does not stop you using anything.
+
+<img src="../images/guides/home-save-card-phone-light.webp" alt="Home on a phone for a demo customer: a white card titled Save your card with the buttons Save my card and Not now">
+
 ## 4. Your last visit
 
 The **Last visit** card shows your latest completed visit: its date, the before and after photos and what the crew did. Each photo shows a grey, pulsing box while it loads. If a photo cannot load, the grey box stays. To see the times, the tasks and the team, open the visit in **Schedule**.

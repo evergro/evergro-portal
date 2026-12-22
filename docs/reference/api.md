@@ -102,6 +102,7 @@ Response: `HomeData` in `frontend/src/types/index.ts`.
 | `checklist` | `HomeChecklist`: `account` (always true), `contact` (a `Customer Notification Setting` was saved, not merely opened), `accessNotes` (a property has `custom_access_notes`), `card` (an active `Paystack Customer Authorization`; only its existence is checked) |
 | `isNewMember` | The customer was made in the last 14 days and the checklist is not complete |
 | `isOnHold` | Visits are held for an overdue invoice: the switch **Hold visits when an invoice is overdue** is on and the customer is tagged `Service Paused` |
+| `cardPrompt` | `{hasBillingDay}` when Home should ask for a saved card: a running plan, not ending, that is collected from cards (the gateway has **Auto Charge Subscriptions** on and the customer group is not commercial), no active card, not locked at sign-up, and the setup guide not showing. Else `null` |
 
 A `Visit` has `hold`: `active` while it is held, `passed` when its day went by during a hold, else `null`. A held visit has `canSkip` and `canReschedule` false, and `skip_visit` and `request_reschedule` refuse it.
 

@@ -1,7 +1,7 @@
 # Save your card prompt on Home
 
 Date: 2026-12-22
-Status: **In progress.** Owner approved the prompt on 2026-12-22.
+Status: **Built 2026-12-22, not deployed.** Owner approved the prompt on 2026-12-22.
 
 ## Problem
 
@@ -48,3 +48,4 @@ Email or push reminders, a card without consent (it counts as a saved card).
 ## Progress
 
 - 2026-12-22: spec written.
+- 2026-12-22: built. Screenshots in `specs/assets/071/`, backend calls stubbed. To check on the live gateway: **Auto Charge Subscriptions** is on, else nobody is asked.
