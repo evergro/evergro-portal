@@ -21,5 +21,5 @@ class TestBrandAssets(FrappeTestCase):
 	def test_the_email_wraps_use_the_real_wordmark_not_frappes(self):
 		path = frappe.get_app_path("portal", "templates", "emails", "standard.html")
 		html = open(path).read()
-		self.assertIn("Logo%20Landscape%20Black.png", html)
+		self.assertIn("Logo%20Landscape%20White.png", html)
 		self.assertNotIn("frappe-framework-logo", html)

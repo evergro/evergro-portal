@@ -130,15 +130,14 @@ def send_new_login(user: str, device_label: str) -> None:
 	document.portal_device = device_label
 	document.portal_login_time = get_time_text()
 	document.run_method("portal_new_login")
-	send_security_whatsapp(user, "New Login", _("A new device logged in to your account."))
+	text = _("It was on {0}, on {1}.").format(document.portal_device, document.portal_login_time)
+	send_security_whatsapp(user, "New Login", text)
 
 
 def send_security_whatsapp(user: str, kind: str, text: str) -> None:
-	"""The long security line of the sensitive tier, as the log's text (portal address and phone from settings)."""
-	line = message_blocks.get_security_line("sensitive")
-	message_whatsapp.send_to_user(
-		kind, user, f"{text} {line}", message_blocks.get_portal_link(), ("User", user)
-	)
+	"""The template says what to do, so the log's text only says when; its button opens the password reset."""
+	link = message_blocks.get_portal_link("/login?forgot=1")
+	message_whatsapp.send_to_user(kind, user, text, link, ("User", user))
 
 
 @frappe.whitelist(allow_guest=True)
@@ -160,6 +159,6 @@ def notify_password_changed(user: str) -> None:
 	try:
 		if is_customer_login(user):
 			frappe.get_doc("User", user).run_method("portal_password_changed")
-			send_security_whatsapp(user, "Password Changed", _("Your password was changed."))
+			send_security_whatsapp(user, "Password Changed", _("This was on {0}.").format(get_time_text()))
 	except Exception:
 		frappe.log_error(title="Password changed email failed", message=frappe.get_traceback())

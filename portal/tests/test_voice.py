@@ -6,7 +6,8 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from portal.patches import rewrite_messages_in_one_voice as patch
-from portal.services import message_whatsapp, shipped_records
+from portal.services import shipped_records
+from portal.services.whatsapp import wording
 
 BANNED = (
 	"cancel any time",
@@ -20,7 +21,14 @@ BANNED = (
 	"valued customer",
 )
 # What a subject may use as the reference a customer can see: a quote, invoice or receipt number, or a date
-REFERENCES = ("doc.name", "{{ name }}", "prevdoc_docname", "get_date_text", "{{ start_date }}")
+REFERENCES = (
+	"doc.name",
+	"{{ name }}",
+	"prevdoc_docname",
+	"get_date_text",
+	"{{ start_date }}",
+	"doc.document_name",
+)
 SUBJECT_ONLY_ROWS = ("Security Line Sensitive", "Security Line Standard")
 
 
@@ -35,8 +43,11 @@ def get_body(row: dict) -> str:
 class TestShippedVoice(FrappeTestCase):
 	def test_no_customer_text_holds_a_banned_phrase(self):
 		texts = [(row["name"], row["subject"] + " " + get_body(row)) for row in get_rows()]
-		for _kind, name, _category, intro, label, closing in message_whatsapp.MESSAGES:
-			texts.append((f"WhatsApp {name}", f"{intro} {label} {closing}"))
+		for message in wording.get_messages():
+			buttons = " ".join(button.label for button in message.buttons)
+			texts.append(
+				(f"WhatsApp {message.name}", f"{message.header} {message.body} {buttons} {message.footer}")
+			)
 		for name, text in texts:
 			for phrase in BANNED:
 				self.assertNotIn(phrase, text.lower(), f"{name}: {phrase}")
@@ -51,11 +62,25 @@ class TestShippedVoice(FrappeTestCase):
 				continue
 			self.assertTrue(any(token in subject for token in REFERENCES), f"{row['name']}: {subject}")
 
+	def test_email_text_is_plain_ascii(self):
+		"""The campaign offer keeps its own design and words; every other email has straight quotes and no dashes."""
+		for row in get_rows():
+			if row["name"] != "Evergro Campaign Offer":
+				self.assertTrue((row["subject"] + get_body(row)).isascii(), row["name"])
+
+	def test_every_email_with_something_to_press_has_one_main_button(self):
+		for row in get_rows():
+			if row["name"] in (*SUBJECT_ONLY_ROWS, "Evergro Campaign Offer"):
+				continue
+			buttons = get_body(row).count("get_button(") + get_body(row).count("get_button_by_hand(")
+			self.assertEqual(buttons, 1, row["name"])
+
 	def test_a_whatsapp_body_never_starts_or_ends_with_a_variable(self):
-		for _kind, name, _category, intro, label, closing in message_whatsapp.MESSAGES:
-			body = f"Hi {{{{1}}}}, {intro} {{{{2}}}} {label} {{{{3}}}} {closing}"
-			self.assertFalse(body.endswith("}}"), name)
-			self.assertLessEqual(len(body), 400, name)
+		for message in wording.get_messages():
+			self.assertFalse(message.body.startswith("{{"), message.name)
+			self.assertFalse(message.body.endswith("}}"), message.name)
+			# Meta refuses a longer body
+			self.assertLessEqual(len(message.body), 1024, message.name)
 
 	def test_money_is_written_by_the_helper_not_from_a_raw_value(self):
 		for row in get_rows():

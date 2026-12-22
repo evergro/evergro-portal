@@ -11,9 +11,29 @@ This page lists every email, Notification, in-app message and WhatsApp message t
 | Email that is a **Notification** | Desk > **Notification** list | Staff edit the subject, words and button here. Every new one ships off (`enabled = 0`) |
 | Email that is an **Email Template** | Desk > **Email Template** list | Used where the body is computed or holds a one-time link, so a Notification cannot send it |
 | Security line | Email Templates **Security Line Sensitive** and **Security Line Standard** | One place to edit. A message adds it with `{{ get_security_line("sensitive") }}` or `{{ get_security_line("standard") }}` |
-| Button | `get_button(label, url)` | One button in every message, one green, so the colour is in one place |
+| Header, sender card and footer | `portal/templates/emails/standard.html`, the wrapper of every email of the site (spec 068) | Records hold the wording only. See [The shell around every email](#the-shell-around-every-email) |
+| Button | `get_button(label, url)`, and `get_secondary_button(label, url)` for a second thing to do | The brand's dark green, so the colour is in one place |
+| Body blocks | `get_heading(text)`, `get_preheader(text)`, `get_summary_box(rows, heading)`, `get_steps(list, heading)`, `get_panel(heading, text, button_label, button_url)`, and for mail sent by hand `get_button_by_hand(label, url)` and `get_summary_lines(rows, heading)` | Jinja methods in `portal/services/message_blocks.py`. They escape what they are given. A summary row without a value is left out |
 | Phone and portal address in the security line | **Evergro Portal Settings** > **Messages** > `support_phone`, `portal_url` | When `support_phone` is empty the line uses the default Company's phone |
 | WhatsApp | A **WhatsApp Notification** and a **WhatsApp Templates** record for each message, made by `portal/services/message_whatsapp.py` | Every WhatsApp Notification ships disabled. See [WhatsApp messages](whatsapp-templates.md) |
+
+### The shell around every email
+
+Every email of the site, also staff mail, gets a dark green header with the white wordmark, a yellow line, the message, a grey sender card, and a footer with the address, phone, email, social links and this year's copyright. The address and email come from the default Company (the address else from **Website Settings**), and the phone from `support_phone`, else the Company. The card's website is the Company's **Website**. A detail that is not filled in is left out.
+
+- A message that already has its own Evergro header (the white wordmark) gets no second header. One that already has its own footer (`@evergrolandscapers`, such as a staff signature) gets no sender card and no footer. Quoted history in a reply does not count.
+- The sender card is the team's. The quote emails show the person who made the quote instead, with `{{ get_sender_card(doc) }}`. No message has a typed sign-off.
+- The Email Account's footer, the unsubscribe link and the open tracking stay below our footer. "Sent via ERPNext" is switched off once, with **System Settings** > **Disable Standard Email Footer** (patch `hide_sent_via_footer`, and on a new install); staff can switch it back on.
+
+Screenshots of every shipped email are in [`specs/assets/068/shots/`](../../specs/assets/068/shots/), made by `specs/assets/068/render_emails.py`.
+
+### Staff email signatures
+
+An enabled staff user with an empty **Email Signature** (User > **Email Signature**) is given one when the User is saved: initials, full name, "Client Services | Evergro Landscapers", the website and the footer. The title is **Evergro Portal Settings** > **Messages** > **Staff signature title**.
+
+A signature that has any content is never written over, so a changed name or title does not reach it by itself. To write it again, empty **Email Signature** and save the User.
+
+The Desk's email editor shows a signature without its layout. When the email is sent, the stored layout is put back, as long as the signature's words were not changed in the editor.
 
 ### How a Notification sends an email and records it
 
@@ -22,7 +42,7 @@ Frappe v15 `Notification.send_an_email` already makes a **Communication** before
 1. `Notification Log` `before_insert` fills the custom field `custom_email_to` with the login's address, but only when the customer takes this kind by email (the customer's **Emails** switches, `is_message_allowed`). The Notification's recipient is that field, so a customer who switched the kind off gets the bell and no email. A card change ignores the switch, because it is how a customer finds out it was not them.
 2. `Communication` `before_insert` points the Communication at the **Customer**, so staff see what the customer was told on the customer's timeline.
 
-The app ships each Notification and Email Template in `portal/records/` and makes it only when the site does not have it (`portal/services/shipped_records.py`). A migrate never writes over it, so edit the words and the on or off switch in Desk. A wording change made in the app reaches only a site that does not have the record yet.
+The app ships each Notification and Email Template in `portal/records/` and makes it only when the site does not have it (`portal/services/shipped_records.py`). A migrate never writes over it, so edit the words and the on or off switch in Desk. A wording change made in the app reaches an existing site only through a patch. `send_branded_messages` (spec 068) rewrites the subject and body of a record that still holds a text the app shipped (kept in `portal/patches/*_originals.json`); a record staff edited, and every on or off switch, is left alone. Every shipped email is written out in [`specs/assets/068/rendered-emails.md`](../../specs/assets/068/rendered-emails.md).
 
 ### PDF and link rules
 
@@ -36,7 +56,7 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 | Notification | Trigger | Channel | PDF | General link | Security | Default |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Enquiry Received | The contact form, or a quote request from an offer page that is not waitlisted (`portal_enquiry_received`, called by `lead_messages.send_enquiry_received`). | Email | No | Yes, the services page | none | Off |
-| Waitlist Joined | An offer request from a pin outside every zone makes the lead join the waitlist, once, after its property is saved (`portal_waitlist_joined`). Also a WhatsApp, `waitlist_joined`, with the count in its text. Says "X of N neighbours" from the setting | Email | No | Yes, the running referral offer (a lead has no referral code of its own: the Customer Referral needs a customer) | none | Off |
+| Waitlist Joined | An offer request from a pin outside every zone makes the lead join the waitlist, once, after its property is saved (`portal_waitlist_joined`). Also a WhatsApp, `waitlist_joined`, with the count in its text. Says "X of N neighbours" from the setting, without promising to open the area at that number. The button shares on WhatsApp | Email | No | Yes, the running referral offer (a lead has no referral code of its own: the Customer Referral needs a customer) | none | Off |
 | Quote Sent | A Quotation is submitted with a contact email | Email | Yes | Yes, the quote key link | none | Off |
 | Quote Accepted | The customer accepts on the quote page (`portal_quote_accepted`) | Email | Yes | Yes, the quote key link | none | Off |
 | Quote Follow-up Day 1, Day 3, Day 7 | Days after an Open quote (spec 020) | Email | No | Yes, the quote key link | none | Off |
@@ -47,7 +67,7 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 | Card Saved | Notification Log of kind Card Saved (a card is saved or changed) | Email | No | No, portal link | **long** | Off |
 | Card Expiring | Notification Log of kind Card Expiring | Email | No | No, portal link | none | Off |
 | Payment Failed | Notification Log of kind Payment Failed | Email | No | No, portal checkout (asks to log in, then returns) | none | Off |
-| Service Paused | Notification Log of kind Service Paused (overdue invoice) | Email | No | No, portal checkout | none | Off |
+| Service Paused | Notification Log of kind Service Paused (overdue invoice). It speaks of a hold only when the notice's title is "Visits on hold", else of an overdue payment | Email | No | No, portal checkout | none | Off |
 | Referral Reward Earned | Notification Log of kind Referral Reward | Email | No | No, portal link | none | Off |
 | Friend Started Paying | Notification Log of kind Referral Active | Email | No | No, portal link | none | Off |
 | Password Changed | `login_security.update_password`, which wraps Frappe's own `update_password` (override_whitelisted_methods), so a reset by email link and a change in the portal both send it, once. Failure is logged and never blocks the change | Email, WhatsApp `security_password_changed` | No | Yes, the portal address | **long** | Off |
@@ -59,8 +79,8 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 
 | Email Template | Trigger | Channel | PDF | General link | Security | Default | Why it is not a Notification |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Portal Invite | Staff **Invite** in Desk (`portal/services/rollout.py`) | Email | No | Yes, the set-password link | none | On (staff action) | Branded design: green header, white card, team footer. Its body holds a one-time set-password link that is removed from the stored Communication |
-| Welcome | `welcome_email.send_welcome_to_customer`, once, when a customer with a plan has a saved card and a submitted payment, whichever came last, and only for a customer whose first Subscription was made on or after **Welcome customers from** (Evergro Portal Settings, 21 December 2026) (hooks on Paystack Customer Authorization after insert and Payment Entry on submit). Also a WhatsApp, `welcome` | Email | No | Yes, the set-password link | short | Sent once | The same one-time link, redacted the same way |
+| Portal Invite | Staff **Invite** in Desk (`portal/services/rollout.py`) | Email | No | Yes, the set-password link | none | On (staff action) | Its body holds a one-time set-password link that is removed from the stored Communication |
+| Welcome | `welcome_email.send_welcome_to_customer`, once, when a customer with a plan has a saved card and a submitted payment, whichever came last, and only for a customer whose first Subscription was made on or after **Welcome customers from** (Evergro Portal Settings, 21 December 2026) (hooks on Paystack Customer Authorization after insert and Payment Entry on submit). Also a WhatsApp, `welcome` | Email | No | Yes, the set-password link | none | Sent once | The same one-time link, redacted the same way |
 | Area Opened | Staff open a Route Zone, press **Send area-open messages**, read the preview and approve (`area_open.approve`). One email and WhatsApp (`area_opened`) for each waitlisted lead inside the zone, once for each zone | Email | No | Yes, the resume link `/offer/<campaign>?resume=<token>` (no login, hashed, 30 days) | none | Sent only on approval | A staff-approved batch. The stored copy and the queued mail have the token taken out |
 | Evergro Campaign Offer | A staff member copies it into an email to leads | Email | No | Yes, the offer link | none | Staff action | Staff send it by hand to a list |
 | Visit day change | Old zone-change email (`zone_change.send_notice`) | Email | No | No | none | On until the Notification **Visit Day Changed** is switched on | Kept so nothing stops; it steps aside once the Notification is on |
@@ -85,7 +105,7 @@ The emoji in these templates and in the receipt subject are removed (spec 061 De
 
 ### Send one by hand
 
-Staff can send the same words to one customer. Open the document, press **Email**, pick the **Email Template** and check the text before sending. A pay link shows only when the invoice or Dunning already has one open; press the Paystack button first if it has none.
+Staff can send the same words to one customer. Open the document, press **Email**, pick the **Email Template** and check the text before sending. A pay link shows only when the invoice or Dunning already has one open; press the Paystack button first if it has none. The portal's own send-by-hand templates are plain lines with a bold link, because the Desk's editor breaks tables and shows hidden preview text. Your signature brings the sender card and the footer.
 
 | Email Template | Open this document |
 | :--- | :--- |

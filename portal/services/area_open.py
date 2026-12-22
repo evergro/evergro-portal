@@ -118,7 +118,7 @@ def send_messages(lead: str) -> None:
 	}
 	if doc.email_id:
 		send_email(doc, values, page)
-	text = _("Good news: we now visit {0}. Your price is ready.").format(values["suburb"])
+	text = _("We now cut lawns in {0}, and your price is ready.").format(values["suburb"])
 	message_whatsapp.send_to_lead("Area Opened", lead, values["first_name"], text, link)
 
 

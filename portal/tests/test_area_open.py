@@ -12,11 +12,12 @@ from portal.tests.test_offer_pricing import use_notes_rates
 from portal.tests.test_route_zones import SQUARE, make_zone
 from portal.tests.test_waitlist_report import make_waiting
 from portal.tests.utils import make_customer_with_login
+from portal.tests.whatsapp_utils import allow_marketing
 
 SETTINGS = "Evergro Portal Settings"
 INSIDE = {"lat": -26.205, "lng": 28.005}
 OUTSIDE = {"lat": -26.5, "lng": 28.5}
-SUBJECT = "We now cut lawns in your area"
+SUBJECT = ("like", "Evergro Landscapers: we now cut lawns in %")
 
 
 def get_told(lead: str) -> list[str]:
@@ -38,6 +39,7 @@ def get_dry_runs(lead: str) -> list[str]:
 class AreaOpenCase(FrappeTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
+		allow_marketing(self)
 		use_notes_rates()
 		frappe.db.delete("Route Zone")
 		remove_leads({"email_id": ["like", "wait-%@example.com"]})
