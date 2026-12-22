@@ -91,6 +91,14 @@ class TestShippedVoice(FrappeTestCase):
 NO_REFERENCE = ("Portal Invite", "Welcome", "Evergro Campaign Offer", "Area Opened", "Reset your password")
 
 
+class TestCustomerPageVoice(FrappeTestCase):
+	def test_the_login_and_error_pages_say_yard(self):
+		"""The pages a customer lands on by themselves. The marketing pages are not covered."""
+		for name in ("login.html", "404.html", "404.py", "gone.html"):
+			with open(frappe.get_app_path("portal", "www", name)) as page:
+				self.assertNotIn("garden", page.read().lower(), name)
+
+
 class TestUpdatePatch(FrappeTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
