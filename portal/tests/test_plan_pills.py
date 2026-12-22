@@ -150,7 +150,7 @@ class TestQuoteLines(FrappeTestCase):
 			qty=qty,
 			amount=100,
 		)
-		return quote_link.serialize_line(row, is_plan=True)
+		return quote_link.serialize_line(row, qty)
 
 	def test_a_package_line_reads_as_the_plan_with_its_frequency(self):
 		weekly = self.serialize("PKG-STANDARD", 4)
