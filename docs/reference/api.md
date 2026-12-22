@@ -162,6 +162,10 @@ Asks to move a visit to one of its `rescheduleDates` (`date` as `YYYY-MM-DD`, `n
 
 Every `Visit` carries `canSkip`, `canReschedule`, `rescheduleDates` (`{ isoDate, label }`) and `request` (`{ state, requestedDate, note, declineReason }` or `null`). Staff answer with `portal.api.staff.accept_reschedule(visit)` (returns the new visit) and `portal.api.staff.decline_reschedule(visit, reason)`, both POST and both needing write permission on the visit. `portal.api.staff.reschedule_visit(visit, date, reason)` (POST, staff only) is the Desk **Reschedule** button: it marks the visit `Rescheduled` and returns the new visit's name (spec 056).
 
+A `Visit` also carries `progress` (`confirming`, `arrived` or `null`) and `isAhead` (spec 072). `confirming` is an `Upcoming` visit whose date has passed, or that was finished today and is not closed. `arrived` has an arrival time today and no finish. Dates are those of the site's time zone.
+
+The Desk report **Visits to close** calls `portal.api.staff.close_visits(visits)` and `portal.api.staff.mark_visits_not_done(visits, reason)`. Both are POST, need write permission on `Service Visit` and return `{ "closed": [names], "left": [{ "visit", "reason" }] }`.
+
 ### get_properties
 
 `portal.api.portal.get_properties()`

@@ -12,6 +12,8 @@ from portal.services import (
 	property_quotation,
 	quote_link,
 	visit_changes,
+	visit_closing,
+	visit_reminder,
 )
 
 
@@ -85,8 +87,22 @@ def decline_reschedule(visit: str, reason: str) -> None:
 @frappe.whitelist(methods=["POST"])
 def reschedule_visit(visit: str, date: str, reason: str) -> str:
 	"""Marks the visit Rescheduled and makes an identical one on the date (spec 056). Returns the new visit."""
-	property_quotation.assert_staff()
 	return visit_changes.reschedule(visit, visit_changes.parse_date(date), reason)
+
+
+@frappe.whitelist(methods=["POST"])
+def close_visits(visits: str | list) -> dict:
+	"""Marks the visits Completed (spec 072). Returns the closed ones and the ones left, with why."""
+	result = visit_closing.complete(frappe.parse_json(visits))
+	visit_reminder.update_todos()
+	return result
+
+
+@frappe.whitelist(methods=["POST"])
+def mark_visits_not_done(visits: str | list, reason: str) -> dict:
+	result = visit_closing.mark_not_done(frappe.parse_json(visits), reason)
+	visit_reminder.update_todos()
+	return result
 
 
 def get_zone(zone: str, permission: str):

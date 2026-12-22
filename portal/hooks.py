@@ -56,6 +56,7 @@ doctype_js = {
 	"Address": "public/js/address.js",
 	"Quotation": "public/js/quotation.js",
 	"Subscription": "public/js/subscription.js",
+	"ToDo": "public/js/todo.js",
 }
 doctype_list_js = {"Customer": "public/js/customer_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -344,6 +345,8 @@ fixtures = [
 			]
 		],
 	},
+	# Who owns the visits in the office (spec 072); its reads on standard doctypes are in services/dispatcher.py
+	{"doctype": "Role", "filters": [["name", "in", ["Dispatcher"]]]},
 	# The kinds of the portal's own notifications: the bell's list and the push read them (spec 044)
 	{
 		"doctype": "Notification Type",
@@ -426,6 +429,8 @@ scheduler_events = {
 	# The visit tomorrow, the evening before, in the site's time zone (spec 044 Decision 15)
 	"cron": {
 		"0 17 * * *": ["portal.services.notification_events.send_visit_reminders"],
+		# The Dispatcher's list of visits nobody has closed (spec 072)
+		"30 17 * * *": ["portal.services.visit_reminder.remind"],
 		# A held visit whose day has gone is recorded, because the tag goes when they pay (spec 069)
 		"55 23 * * *": ["portal.services.visit_hold.record_passed_holds"],
 		# Unpaid sign-ups are reminded and cancelled in the morning (spec 064), off until switched on
@@ -551,9 +556,14 @@ after_install = [
 	# No "Sent via ERPNext" under a customer's email (spec 068); once, so staff can switch it back on
 	"portal.patches.hide_sent_via_footer.execute",
 ]
-after_sync = "portal.services.shipped_records.make_missing_records"
+after_sync = [
+	"portal.services.shipped_records.make_missing_records",
+	"portal.services.dispatcher.set_up_permissions",
+]
 after_migrate = [
 	"portal.install.check_shared_doctypes",
+	# The Dispatcher's reads on standard doctypes, added once (spec 072)
+	"portal.services.dispatcher.set_up_permissions",
 	# Notifications and Email Templates, added only when missing: staff's words and switches stay
 	"portal.services.shipped_records.make_missing_records",
 	# The WhatsApp templates and Notifications, off, added only when missing (spec 061)

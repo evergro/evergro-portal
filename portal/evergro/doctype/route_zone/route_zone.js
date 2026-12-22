@@ -1,5 +1,13 @@
 // The zone's area on the map, drawn with the portal's measuring engine (spec 021)
 frappe.ui.form.on("Route Zone", {
+	// Desk fills every empty Time field of a new form with the time now. A new zone starts with the usual
+	// morning window instead, the same as the server's default (spec 072)
+	onload(frm) {
+		if (!frm.is_new()) return;
+		frm.doc.default_window_start = "08:00:00";
+		frm.doc.default_window_end = "12:00:00";
+		frm.refresh_fields(["default_window_start", "default_window_end"]);
+	},
 	refresh(frm) {
 		const wrapper = frm.fields_dict.boundary_map.$wrapper;
 		frappe

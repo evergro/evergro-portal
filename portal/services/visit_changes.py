@@ -46,7 +46,8 @@ def get_start(visit) -> datetime:
 
 
 def is_before_cut_off(visit, setting: str) -> bool:
-	if visit.status != "Upcoming":
+	# Nothing is skipped or moved once the crew has arrived (spec 072)
+	if visit.status != "Upcoming" or visit.arrival_time:
 		return False
 	hours = cint(frappe.db.get_single_value(SETTINGS, setting))
 	return now_datetime() < get_start(visit) - timedelta(hours=hours)

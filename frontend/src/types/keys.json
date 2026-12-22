@@ -9,6 +9,8 @@
     "property",
     "service",
     "status",
+    "progress",
+    "isAhead",
     "arrival",
     "finish",
     "summary",

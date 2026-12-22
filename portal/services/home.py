@@ -1,7 +1,15 @@
 import frappe
 from frappe.utils import add_days, getdate, nowdate
 
-from portal.services import birthday_month, card_prompt, payment_alert, quote_portal, visit_hold, visits
+from portal.services import (
+	birthday_month,
+	card_prompt,
+	payment_alert,
+	quote_portal,
+	visit_hold,
+	visit_progress,
+	visits,
+)
 from portal.services.profile import get_first_name
 
 # A reschedule shows from this many days before the original date
@@ -120,8 +128,8 @@ def has_active_card(customer: str) -> bool:
 
 
 def get_next_visit(customer: str) -> dict | None:
-	filters = {"status": "Upcoming", "scheduled_date": [">=", nowdate()]}
-	return get_first_visit(customer, filters, "scheduled_date asc, window_start asc")
+	name = visit_progress.get_next_visit_name(customer)
+	return visits.get_visit(name) if name else None
 
 
 def get_last_visit(customer: str) -> dict | None:

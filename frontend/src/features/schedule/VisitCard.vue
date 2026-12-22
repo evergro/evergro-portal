@@ -7,7 +7,7 @@ import StatusBadge from "@/components/StatusBadge.vue";
 import VisitHoldCard from "@/components/VisitHoldCard.vue";
 import type { Visit } from "@/types";
 import { isWideScreen } from "./layout";
-import { getVisitLabel } from "./visitStatus";
+import { getProgressText, getVisitLabel } from "./visitStatus";
 
 // A phone expands the card into a preview. A desktop has no preview: the card opens the visit beside the list.
 const props = defineProps<{ visit: Visit; selected?: boolean }>();
@@ -43,9 +43,11 @@ function onClick(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
       <span class="min-w-0 flex-1">
         <span class="block font-extrabold break-words text-primary">{{ visit.service }}</span>
         <span class="mt-1 block text-xs text-stone-500">{{ visit.date }}<template v-if="visit.timeWindow"> · {{ visit.timeWindow }}</template></span>
+        <span v-if="getProgressText(visit)" class="mt-1.5 block text-xs font-bold text-primary" data-testid="visit-progress">{{ getProgressText(visit) }}</span>
         <span v-if="visit.request?.state === 'Reschedule requested'" class="mt-1.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold whitespace-nowrap text-primary" data-testid="visit-move-asked">Move asked</span>
       </span>
-      <StatusBadge :status="getVisitLabel(visit)" />
+      <!-- The sentence says it better than a badge, and needs the width on a phone -->
+      <StatusBadge v-if="!getProgressText(visit)" :status="getVisitLabel(visit)" />
       <AppIcon name="chevron" :size="17" class="shrink-0 text-stone-400 transition" :class="{ 'rotate-90': open }" />
     </a>
     </router-link>
@@ -57,7 +59,7 @@ function onClick(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
         <router-link v-if="visit.newVisitId" :to="{ path: `/portal/schedule/${visit.newVisitId}`, query: route.query }" class="underline">{{ visit.newDate }}</router-link>
         <u v-else>{{ visit.newDate }}</u>
       </p>
-      <div v-if="visit.arrival" class="mb-4 grid grid-cols-2 gap-3">
+      <div v-if="visit.arrival && visit.finish" class="mb-4 grid grid-cols-2 gap-3">
         <div class="rounded-2xl bg-primary-soft p-3"><p class="text-xs text-primary/50">Arrived</p><p class="mt-1 font-bold text-primary">{{ visit.arrival }}</p></div>
         <div class="rounded-2xl bg-primary-soft p-3"><p class="text-xs text-primary/50">Finished</p><p class="mt-1 font-bold text-primary">{{ visit.finish }}</p></div>
       </div>

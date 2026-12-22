@@ -34,12 +34,21 @@ def get_held_customers() -> set[str]:
 
 
 def get_hold(visit) -> str | None:
-	"""`active` while the customer is held, `passed` for a day that went by during an earlier hold, else None."""
-	if visit.status != "Upcoming":
+	"""`active` while the customer is held, `passed` for a day that went by during an earlier hold, else None. A visit
+	with an arrival was worked, so it is not on hold, and a day from before the hold is not either (spec 072)."""
+	if visit.status != "Upcoming" or visit.arrival_time:
 		return None
-	if is_held(visit.customer):
+	if is_held(visit.customer) and not is_from_before_the_hold(visit):
 		return ACTIVE
 	return PASSED if is_marked(visit.name) else None
+
+
+def is_from_before_the_hold(visit) -> bool:
+	day = getdate(visit.scheduled_date)
+	if day >= getdate() or is_marked(visit.name):
+		return False
+	since = get_held_since(visit.customer)
+	return bool(since and day < since)
 
 
 def get_hold_fields(visit) -> dict:
@@ -95,9 +104,13 @@ def mark_passed(customer: str, last_day) -> None:
 		"status": "Upcoming",
 		"scheduled_date": ["between", [since, last_day]],
 	}
-	for name in frappe.get_all(VISIT, filters=filters, pluck="name", order_by="scheduled_date asc"):
-		if not is_marked(name):
-			add_mark(name)
+	visits = frappe.get_all(
+		VISIT, filters=filters, fields=["name", "arrival_time"], order_by="scheduled_date asc"
+	)
+	for visit in visits:
+		# The crew came, so the day was not lost to the hold (spec 072)
+		if not visit.arrival_time and not is_marked(visit.name):
+			add_mark(visit.name)
 
 
 def add_mark(visit: str) -> None:
