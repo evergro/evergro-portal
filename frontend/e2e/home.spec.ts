@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import type { HomeData } from '../src/types'
-import { customer, login, otherCustomer, type Account } from './helpers'
+import { customer, login, otherCustomer, showOnlyAlert, type Account } from './helpers'
 
 // Needs the demo data: bench --site evergro.local execute portal.tests.e2e_seed.seed_schedule
 test.skip(!customer.email || !customer.name, 'E2E_CUSTOMER_* is not set')
@@ -46,6 +46,7 @@ test('Home says so when nothing is booked', async ({ page }) => {
 
 // The seed reschedules a past visit to the last upcoming one, so the demo customer always has a notice
 test('a rescheduled visit shows its reason and links to the new visit', async ({ page }) => {
+  await showOnlyAlert(page, 'notice')
   const home = await openHome(page, customer)
   expect(home.notice?.status).toBe('Rescheduled')
   const notice = page.getByTestId('visit-notice')

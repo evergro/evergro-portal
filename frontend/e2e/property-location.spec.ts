@@ -5,7 +5,7 @@ import { customer, login, staff } from './helpers'
 
 test.skip(!customer.email, 'E2E_CUSTOMER_* is not set')
 
-const ADDRESS = 'E2E Schedule Customer-Billing'
+const ADDRESS = '24 Jacaranda Lane - E2E Schedule Customer'
 const measurePath = `/portal/account/properties/${encodeURIComponent(ADDRESS)}/measure`
 
 // What staff or an earlier save leave on the Address, set on the site directly
@@ -132,7 +132,7 @@ test('Draw grass and paving, save, staff verify in Desk, and the portal locks it
     const response = await fetch('/api/method/portal.api.portal.set_property_location', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': (window as any).csrf_token },
-      body: JSON.stringify({ property_id: 'E2E Schedule Customer-Billing', latitude: -26.1, longitude: 28.05, shapes: [{ type: 'grass', path: [{ lat: -26.1, lng: 28.05 }, { lat: -26.1001, lng: 28.05 }, { lat: -26.1001, lng: 28.0501 }] }] }),
+      body: JSON.stringify({ property_id: '24 Jacaranda Lane - E2E Schedule Customer', latitude: -26.1, longitude: 28.05, shapes: [{ type: 'grass', path: [{ lat: -26.1, lng: 28.05 }, { lat: -26.1001, lng: 28.05 }, { lat: -26.1001, lng: 28.0501 }] }] }),
     })
     return { status: response.status, text: await response.text() }
   })

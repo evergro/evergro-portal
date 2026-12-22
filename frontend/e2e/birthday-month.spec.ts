@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
+import { showOnlyAlert } from './helpers'
 
 // A Premium customer whose birthday is next month sees the birthday card on Home (spec 033). The demo customer has no
 // password on this machine, so the test logs in with a seeded session. With E2E_SCREENSHOT_DIR set it saves the guide's
@@ -25,6 +26,7 @@ test('the birthday card shows the month and the half price on a phone', async ({
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/login')
   await context.addCookies([{ name: 'sid', value: bench('make_referrer_session'), domain: new URL(page.url()).hostname, path: '/' }])
+  await showOnlyAlert(page, 'birthdayMonth')
   await page.goto('/portal')
   const month = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toLocaleString('en-GB', { month: 'long' })
   await expect(page.getByTestId('birthday-month')).toContainText(`Your ${month} invoice is 50% off.`)

@@ -35,7 +35,7 @@ onMounted(async () => {
     if (!maps) return;
     search.value = new PlaceSearch(maps);
     // A place picked on the address step already gave the pin (spec 047)
-    const found = state.shapes.length || state.pin ? null : await search.value.findPlace(`${state.street}, ${state.suburb}`);
+    const found = state.shapes.length || state.pin ? null : await search.value.findStart(`${state.street}, ${state.suburb}`);
     const centre = state.pin ?? (state.shapes.length ? getCentre(state.shapes[0].path) : (found?.location ?? DEFAULT_CENTRE));
     // Left the step while looking: the map now belongs to the next screen
     if (!mapElement.value) return;

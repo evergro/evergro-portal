@@ -46,7 +46,7 @@ test('route zone, address and subscription in Desk', async ({ page }) => {
   await page.locator('.pm-map-box').scrollIntoViewIfNeeded({ timeout: 30_000 })
   await page.locator('.pm-map').getByText('Report a map error').waitFor({ timeout: 30_000 })
   await shot(page, 'route-zone-desk')
-  await page.goto('/app/address/E2E%20Schedule%20Customer-Billing')
+  await page.goto('/app/address/24%20Jacaranda%20Lane%20-%20E2E%20Schedule%20Customer')
   await page.locator('[data-fieldname="custom_route_zone"]').first().waitFor({ timeout: 30_000 })
   await page.locator('[data-fieldname="custom_property_section"]').first().evaluate((section) => section.scrollIntoView({ block: 'start' }))
   await page.evaluate(() => window.scrollBy(0, -80))

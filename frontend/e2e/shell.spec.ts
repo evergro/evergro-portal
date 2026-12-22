@@ -112,6 +112,8 @@ async function pressBackToTheTab(page: import('@playwright/test').Page) {
   const seen: string[] = []
   for (let press = 0; press < 6; press += 1) {
     const back = page.getByRole('button', { name: 'Go back' }).first()
+    // The first screen may still be loading
+    if (press === 0) await back.waitFor()
     if (!(await back.isVisible())) break
     const before = page.url()
     await back.click()

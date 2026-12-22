@@ -25,7 +25,7 @@ async function mount(frm: any, wrapper: HTMLElement, { isReadOnly = false } = {}
 	const loaded = await loadWhenVisible(box, async () => {
 		const maps = await loadGoogleMaps(getKey);
 		const search = new PlaceSearch(maps);
-		const centre = frm.doc.custom_latitude ? { lat: frm.doc.custom_latitude, lng: frm.doc.custom_longitude } : ((await search.findPlace(getAddressText(frm)))?.location ?? DEFAULT_CENTRE);
+		const centre = frm.doc.custom_latitude ? { lat: frm.doc.custom_latitude, lng: frm.doc.custom_longitude } : ((await search.findStart(getAddressText(frm)))?.location ?? DEFAULT_CENTRE);
 		return { maps, search, centre };
 	});
 	if (!loaded) return;
