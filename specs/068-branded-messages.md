@@ -22,7 +22,7 @@ Every email looks like Evergro sent it: header, the message, the sender's card, 
 | 5 | Invite | No card step. The portal asks for the card after login (spec 064) |
 | 6 | Welcome | Has a login button and a Tell a friend block with its own button |
 | 7 | Call to action | One main button wherever the customer has something to do or see. A message with nothing to do says so |
-| 8 | Follow-up days | Email and WhatsApp both on days 3, 7 and 14 (owner, 2026-12-22). This replaces days 1, 3 and 7 of spec 035 |
+| 8 | Follow-up days | Email and WhatsApp both on days 1, 3 and 7 (owner, 2026-12-22), as spec 035 has it |
 | 9 | Follow-up WhatsApp | Shorter and more personal than the email, signed by the same person. Buttons: view the quote (link), change something (opens a WhatsApp Flow), not now (offers the decline reasons the quote page has) |
 | 10 | After a button | A change request goes to the person who made the quote as a ToDo with the customer's words. A decline uses `quote_decline.decline`. Any answer stops the later follow-ups, email and WhatsApp |
 | 11 | Other WhatsApp messages | The link becomes a button with a clear label. The footer is "From your friendly neighbourhood landscapers", as production has |
@@ -36,13 +36,13 @@ Every email looks like Evergro sent it: header, the message, the sender's card, 
 ## Phases
 
 1. **Shell and signatures.** Header, footer and sender card in `standard.html`; body blocks (summary box, steps, panel, second button); signature on User and backfill patch. Check: every shipped record renders with exactly one header and one footer; a signed Desk email has one footer.
-2. **Email wording.** Every record uses the shell and blocks; invite without the card; new welcome; follow-ups on days 3, 7 and 14; update patch that keeps staff edits. Check: rendered file and screenshots for the owner.
+2. **Email wording.** Every record uses the shell and blocks; invite without the card; new welcome; follow-ups on days 1, 3 and 7; update patch that keeps staff edits. Check: rendered file and screenshots for the owner.
 3. **WhatsApp buttons.** Templates with link buttons and footers. Check: payload tests against Meta's documented format.
-4. **WhatsApp quote follow-ups.** Days 3, 7 and 14, quick replies, Flow, reply handling. Check: simulated webhook tests for each button.
+4. **WhatsApp quote follow-ups.** Days 1, 3 and 7, quick replies, Flow, reply handling. Check: simulated webhook tests for each button.
 
 ## Tests
 
-Shell once-only rules, signature filled and never overwritten, patches twice safe and edits kept, day changes, payloads, replies matched to the right quote and phone, a reply from another number refused, opt-out respected, follow-ups stop after an answer.
+Shell once-only rules, signature filled and never overwritten, patches twice safe and edits kept, payloads, replies matched to the right quote and phone, a reply from another number refused, opt-out respected, follow-ups stop after an answer.
 
 ## Out of scope
 
