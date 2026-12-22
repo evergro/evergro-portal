@@ -88,3 +88,4 @@ portal.patches.fill_portal_settings_defaults #2026-12-22 staff signature title (
 portal.patches.fill_staff_signatures #2026-12-22 spec 068
 portal.patches.send_branded_messages #2026-12-22 spec 068
 portal.patches.hide_sent_via_footer #2026-12-22 spec 068
+portal.patches.give_whatsapp_templates_buttons #2026-12-22 spec 068

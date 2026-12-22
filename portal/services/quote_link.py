@@ -25,6 +25,8 @@ from portal.services import (
 
 SHARE_KEY = "Document Share Key"
 QUOTE_PATH = "/quote"
+# Replied is an open quote whose customer has answered us: the follow-ups stop, all else stays (spec 068)
+OPEN_STATUSES = ("Open", "Replied")
 # A quote that was accepted on the page or turned into work in Desk
 ACCEPTED_STATUSES = ("Ordered", "Partially Ordered")
 PAYMENT_LOG = "Paystack Payment Log"
@@ -131,7 +133,7 @@ def serialize_quote(quotation) -> dict:
 def is_upgrade(quotation) -> bool:
 	"""An open quote of a property that already has a running plan changes that plan (spec 065)."""
 	if (
-		quotation.status != "Open"
+		quotation.status not in OPEN_STATUSES
 		or quotation.get("custom_subscription")
 		or quotation.quotation_to != "Customer"
 	):
@@ -209,7 +211,7 @@ def get_status(quotation) -> str:
 		return "accepted"
 	if quotation.status == "Lost":
 		return "declined"
-	if quotation.status != "Open" or is_expired(quotation):
+	if quotation.status not in OPEN_STATUSES or is_expired(quotation):
 		return "closed"
 	return "open"
 

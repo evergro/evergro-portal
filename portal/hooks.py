@@ -225,7 +225,17 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Plan Resumed",
 ]
 # Messages that only carry a WhatsApp: a log of these types is never shown in the bell or emailed
-WHATSAPP_ONLY_TYPES = ["Welcome", "New Login", "Password Changed", "Waitlist Joined", "Area Opened"]
+WHATSAPP_ONLY_TYPES = [
+	"Welcome",
+	"New Login",
+	"Password Changed",
+	"Waitlist Joined",
+	"Area Opened",
+	# Spec 068: the WhatsApp quote follow-ups
+	"Quote Follow-up Day 1",
+	"Quote Follow-up Day 3",
+	"Quote Follow-up Day 7",
+]
 notification_skip_email_types = CUSTOMER_NOTIFICATION_TYPES + WHATSAPP_ONLY_TYPES
 
 fixtures = [
@@ -264,6 +274,13 @@ fixtures = [
 					"Notification Log-custom_whatsapp_first_name",
 					"Notification Log-custom_whatsapp_text",
 					"Notification Log-custom_whatsapp_link",
+					# Spec 068: the buttons, the PDF and the follow-up's variables
+					"Notification Log-custom_whatsapp_button_path",
+					"Notification Log-custom_whatsapp_attachment",
+					"Notification Log-custom_whatsapp_template",
+					"Notification Log-custom_whatsapp_value_3",
+					"Notification Log-custom_whatsapp_value_4",
+					"Notification Log-custom_whatsapp_value_5",
 					"Address-custom_latitude",
 					"Address-custom_longitude",
 					"Address-custom_lawn_area",
@@ -407,6 +424,8 @@ scheduler_events = {
 	# The visit tomorrow, the evening before, in the site's time zone (spec 044 Decision 15)
 	"cron": {
 		"0 17 * * *": ["portal.services.notification_events.send_visit_reminders"],
+		# The WhatsApp quote follow-ups, in the morning and not at midnight (spec 068)
+		"0 10 * * *": ["portal.services.whatsapp.follow_up.send_quote_follow_ups"],
 	},
 }
 # scheduler_events = {
@@ -532,7 +551,7 @@ after_migrate = [
 	# Notifications and Email Templates, added only when missing: staff's words and switches stay
 	"portal.services.shipped_records.make_missing_records",
 	# The WhatsApp templates and Notifications, off, added only when missing (spec 061)
-	"portal.services.message_whatsapp.make_records",
+	"portal.services.whatsapp.records.make_records",
 	# The staff setup guide ticks from the data a migrate may have changed (spec 031)
 	"portal.services.setup_guide.refresh",
 	# The Raven channel for skip and reschedule requests, made as Administrator when Raven is installed (spec 042)
@@ -553,7 +572,11 @@ has_permission = {"Service Visit": "portal.permissions.has_service_visit_permiss
 permission_query_conditions = {"Service Visit": "portal.permissions.get_service_visit_conditions"}
 
 # Fixes cancelling a subscription in Desk on ERPNext v15 (spec 006, Decision 20) and checks its Service Address (spec 008)
-override_doctype_class = {"Subscription": "portal.overrides.subscription.EvergroSubscription"}
+override_doctype_class = {
+	"Subscription": "portal.overrides.subscription.EvergroSubscription",
+	# Keeps an answered quote Replied (spec 068)
+	"Quotation": "portal.overrides.quotation.EvergroQuotation",
+}
 
 # A photo added to one of these fills the linked records that have none (spec 015)
 doc_events = {
@@ -568,6 +591,11 @@ doc_events["Notification Log"] = {
 		"portal.services.message_email.set_email_recipient",
 		"portal.services.message_whatsapp.set_whatsapp_fields",
 	]
+}
+# A customer's tap on a quote message (spec 068)
+doc_events["WhatsApp Message"] = {
+	"before_insert": "portal.services.whatsapp.replies.before_insert",
+	"after_insert": "portal.services.whatsapp.replies.after_insert",
 }
 doc_events["Communication"] = {
 	"before_insert": [

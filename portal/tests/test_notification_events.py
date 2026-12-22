@@ -8,7 +8,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, getdate
 
 from portal.services import notification_events, notifications
-from portal.services.serializers import RANGE_DASH, get_visit_date_text
+from portal.services.serializers import get_visit_date_text
 from portal.tests.test_offers import make_campaign
 from portal.tests.utils import make_customer_with_login
 from portal.tests.visit_utils import make_address, make_visit
@@ -64,7 +64,7 @@ class TestNotificationEvents(FrappeTestCase):
 		self.assertEqual(len(logs), 1)
 		self.assertEqual(logs[0].subject, "Visit tomorrow")
 		self.assertIn("Your visit is tomorrow", logs[0].email_content)
-		self.assertIn(f"08:00{RANGE_DASH}10:00", logs[0].email_content)
+		self.assertIn("between 08:00 and 10:00", logs[0].email_content)
 		self.assertIn("12 Oak Street", logs[0].email_content)
 		self.assertEqual(logs[0].link, f"/portal/schedule/{visit.name}")
 

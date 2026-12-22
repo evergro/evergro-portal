@@ -10,6 +10,7 @@ from portal.services import contact_form, lead_messages, welcome_email
 from portal.tests.lead_notes import remove_leads
 from portal.tests.test_offer_waitlist import WaitlistCase
 from portal.tests.utils import make_customer_with_login
+from portal.tests.whatsapp_utils import allow_marketing
 
 WELCOME_SUBJECT = "Welcome to Evergro Landscapers"
 ENQUIRY = ("like", "Evergro Landscapers: we have your request,%")
@@ -139,6 +140,7 @@ class TestEnquiryReceived(WaitlistCase):
 class TestWaitlistJoined(WaitlistCase):
 	def setUp(self):
 		super().setUp()
+		allow_marketing(self)
 		switch("Waitlist Joined", 1)
 		switch("Enquiry Received", 1)
 		frappe.db.set_single_value("Evergro Portal Settings", "waitlist_demand_threshold", 8)
