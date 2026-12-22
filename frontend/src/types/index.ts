@@ -627,7 +627,7 @@ export interface SharedQuote {
 }
 
 export interface QuoteAcceptance {
-  next: "deposit" | "done" | "invite";
+  next: "deposit" | "done" | "invite" | "upgrade";
   deposit?: number;
   url?: string | null;
   startDate?: string;
