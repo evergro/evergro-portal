@@ -1,0 +1,57 @@
+# Branded emails, staff signatures and WhatsApp messages with buttons
+
+Date: 2026-12-22
+Status: **In progress** (owner request, 2026-12-22). Builds on spec 066 (voice).
+
+## Problem
+
+Only the Portal Invite has the Evergro header and footer; every other email is plain text on white, and the welcome hides the login and the referral offer in paragraphs. Only two staff members have an email signature. WhatsApp messages are one plain paragraph with a link, and no WhatsApp follows up a quote.
+
+## Goal
+
+Every email looks like Evergro sent it: header, the message, the sender's card, footer. Every staff member's emails are signed the same way. A customer answers a WhatsApp by tapping a button, and that answer reaches the quote and the right person.
+
+## Decisions
+
+| # | Decision | Choice |
+| :--- | :--- | :--- |
+| 1 | Where the header and footer live | `templates/emails/standard.html`, which wraps every email of the site. Records hold only the wording. Content that already carries its own Evergro header or footer (old production templates, a staff signature, a quoted reply) does not get a second one |
+| 2 | Look | The production Portal Invite: dark green header with the white wordmark, yellow line, white body, grey sender card, dark green footer, yellow line. Images come from the portal's own assets, dark mode safe |
+| 3 | Sender card | "EL, The Evergro Landscapers team, Your Friendly Neighbourhood Landscapers" by default. A quote follow-up shows the person who made the quote (`get_quote_sender`) |
+| 4 | Staff signature | Ntando's production signature is the template: initials circle, full name, "Client Services \| Evergro Landscapers", website, footer. Everyone has the same title (owner). The title is a setting, **Staff signature title**, default "Client Services". It is stored in the standard `User.email_signature`, filled when empty and never written over |
+| 5 | Invite | No card step. The portal asks for the card after login (spec 064) |
+| 6 | Welcome | Has a login button and a Tell a friend block with its own button |
+| 7 | Call to action | One main button wherever the customer has something to do or see. A message with nothing to do says so |
+| 8 | Follow-up days | Email and WhatsApp both on days 3, 7 and 14 (owner, 2026-12-22). This replaces days 1, 3 and 7 of spec 035 |
+| 9 | Follow-up WhatsApp | Shorter and more personal than the email, signed by the same person. Buttons: view the quote (link), change something (opens a WhatsApp Flow), not now (offers the decline reasons the quote page has) |
+| 10 | After a button | A change request goes to the person who made the quote as a ToDo with the customer's words. A decline uses `quote_decline.decline`. Any answer stops the later follow-ups, email and WhatsApp |
+| 11 | Other WhatsApp messages | The link becomes a button with a clear label. The footer is "From your friendly neighbourhood landscapers", as production has |
+| 12 | Works alone | The portal handles the replies itself. When `evergro_whatsapp` is installed its bot stays silent for a reply the portal handled |
+| 13 | Shipped off | New templates are not submitted to Meta and new WhatsApp Notifications ship disabled, as in spec 061 |
+
+## Data
+
+`Evergro Portal Settings.staff_signature_title` (Data). No standard field holds a title for signatures; `Employee.designation` differs per person and the owner wants one title. Anything else a phase needs is added here and in `data-model.md` with its reason.
+
+## Phases
+
+1. **Shell and signatures.** Header, footer and sender card in `standard.html`; body blocks (summary box, steps, panel, second button); signature on User and backfill patch. Check: every shipped record renders with exactly one header and one footer; a signed Desk email has one footer.
+2. **Email wording.** Every record uses the shell and blocks; invite without the card; new welcome; follow-ups on days 3, 7 and 14; update patch that keeps staff edits. Check: rendered file and screenshots for the owner.
+3. **WhatsApp buttons.** Templates with link buttons and footers. Check: payload tests against Meta's documented format.
+4. **WhatsApp quote follow-ups.** Days 3, 7 and 14, quick replies, Flow, reply handling. Check: simulated webhook tests for each button.
+
+## Tests
+
+Shell once-only rules, signature filled and never overwritten, patches twice safe and edits kept, day changes, payloads, replies matched to the right quote and phone, a reply from another number refused, opt-out respected, follow-ups stop after an answer.
+
+## Out of scope
+
+Submitting to Meta, production changes, `frappe_paystack` templates (their agent owns them; the shell wraps them).
+
+## Open questions
+
+None yet.
+
+## Progress
+
+- 2026-12-22: spec written.
