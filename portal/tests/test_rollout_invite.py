@@ -34,7 +34,7 @@ class TestRolloutInvite(FrappeTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 
-	def test_a_ready_customer_gets_a_login_and_one_email_with_both_links(self):
+	def test_a_ready_customer_gets_a_login_and_one_email_with_the_password_link(self):
 		email = "invite-one@example.com"
 		customer = make_customer("Invite One", email)
 		result = invite_customers([customer])
@@ -46,7 +46,8 @@ class TestRolloutInvite(FrappeTestCase):
 		self.assertEqual(len(get_queued_mail(email)), 1)
 		message = get_queued_message(email)
 		self.assertIn("update-password?key=", message)
-		self.assertIn(rollout.CARD_PATH, message)
+		# The invite has no card step (spec 068)
+		self.assertNotIn(rollout.CARD_PATH, message)
 
 	def test_the_invite_is_a_communication_without_the_set_password_link(self):
 		email = "invite-comm@example.com"
