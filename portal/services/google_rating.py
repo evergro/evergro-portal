@@ -58,7 +58,8 @@ def fetch_place(place_id: str, key: str) -> dict:
 def log_error_once_a_day() -> None:
 	if frappe.db.exists("Error Log", {"method": ERROR_TITLE, "creation": (">=", nowdate())}):
 		return
-	frappe.log_error(title=ERROR_TITLE)
+	# Without the local values, which hold the Maps key
+	frappe.log_error(title=ERROR_TITLE, message=frappe.get_traceback())
 
 
 def get_rating_from_place(place: dict) -> dict | None:

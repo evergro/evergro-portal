@@ -1142,7 +1142,7 @@ def delete_customer_records(customer: str) -> None:
 MEMBER_OFFER_ADD_ON = "SRV-POOP-SCOOP-ADDON"
 
 
-def seed_member_offer_plan() -> str:
+def seed_member_offer_plan(package: str = "PKG-STANDARD") -> str:
 	"""The demo customer's second property on a Standard plan priced from its verified drawing, and the E2E members
 	offer giving a free poop scoop, not yet answered (spec 033). Returns the subscription."""
 	from portal.services import notifications, offer_catalogue, offer_subscription, property_quotation
@@ -1158,7 +1158,7 @@ def seed_member_offer_plan() -> str:
 	)
 	campaign.save(ignore_permissions=True)
 	address = frappe.get_doc("Address", seed_property_price(verified=1))
-	lines = property_quotation.get_lines(address, "PKG-STANDARD", "Weekly", [])
+	lines = property_quotation.get_lines(address, package, "Weekly", [])
 	result = offer_subscription.make_subscription(CUSTOMER, address.name, lines, add_days(nowdate(), 3))
 	notifications.save_settings(CUSTOMER, "email", {"promotions": True})
 	frappe.db.delete("DefaultValue", {"defkey": ["like", "portal_member_offer_%"]})
@@ -1240,14 +1240,7 @@ def clear_member_offer_clean_up() -> None:
 def seed_birthday_month() -> str:
 	"""The member offer plan made Premium and seven months old, and the demo person's birthday next month, so Home shows
 	the birthday card (spec 033). The next invoice stays in the future, so the scheduler bills nothing early."""
-	subscription = seed_member_offer_plan()
-	doc = frappe.get_doc("Subscription", subscription)
-	for row in doc.plans:
-		if frappe.db.get_value("Subscription Plan", row.plan, "item") == "PKG-STANDARD":
-			premium = frappe.db.get_value(
-				"Subscription Plan", {"item": "PKG-PREMIUM", "custom_visits_per_month": 4}
-			)
-			frappe.db.set_value("Subscription Plan Detail", row.name, "plan", premium)
+	subscription = seed_member_offer_plan("PKG-PREMIUM")
 	next_month = add_months(getdate(nowdate()), 1)
 	frappe.db.set_value("Subscription", subscription, "start_date", add_months(get_first_day(next_month), -7))
 	user = frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")
