@@ -55,3 +55,9 @@ None yet.
 ## Progress
 
 - 2026-12-22: spec written.
+- 2026-12-22: Phases 3 and 4 built on `feat/068-whatsapp-buttons`. Follow-ups go on days 1, 3 and 7 by owner decision, matching the email Notifications (not 3, 7 and 14).
+- 2026-12-22: the follow-ups are a daily job that writes a Notification Log, because a WhatsApp Notification on the Quotation cannot choose the number or signer, keep the opt-outs or send only once. The WhatsApp Notification still sends, so its switch stays the owner's.
+- 2026-12-22: an answered quote gets the standard Quotation status **Replied**. The email follow-ups and the phone tasks take only Open quotes, so they stop with no new field and no change to their records. The quote page, the plan upgrade and the Quotes Open card count Replied as open.
+- 2026-12-22: a button is a fixed address plus one ending, so the ending is the link without the site, and a link to another site goes through a signed redirect (`portal.api.whatsapp.open_link`).
+- 2026-12-22: marketing templates are sent only with `evergro_whatsapp` installed and the number not opted out. `waitlist_joined` is now Marketing.
+- 2026-12-22: open: the hub's triage does not read `ignore_chatbot`, so it needs one check of `portal.services.whatsapp.replies.is_portal_reply`. A typed answer that does not reply to our message is not acted on. The PDF's file name is fixed (`Quote.pdf`).

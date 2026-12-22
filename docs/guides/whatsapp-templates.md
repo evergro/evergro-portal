@@ -3,47 +3,74 @@ title: WhatsApp messages
 ---
 Each WhatsApp message is two standard records of the `frappe_whatsapp` app: a **WhatsApp Templates** record and a **WhatsApp Notification** on the **Notification Log**. Every Notification ships **disabled**, so nothing is sent until you switch one on. That switch is the only one: there is no master switch, no quiet hours and no queue.
 
+Every message as it looks on a phone, and the conversation after each button, is in [rendered-whatsapp.md](../../specs/assets/068/rendered-whatsapp.md).
+
 ## 1. Before you start
 
-- A WhatsApp Account for the business number exists and is the default outgoing account (WhatsApp Settings).
-- Each template below is submitted to Meta with the same **Template name** and approved. The migrate adds the records here without contacting Meta, so the **ID** and **Status** stay empty until you submit.
-- The messages are made by `portal/services/message_whatsapp.py` (`make_records`, run after every migrate). It adds what is missing and never changes a record that exists, so your switch and your edits stay.
+- A WhatsApp Account for the business number exists and is the default outgoing account (WhatsApp Settings). Run `bench migrate` after you make it, so the "change my quote" form is added.
+- The templates and Notifications are added by `portal/services/whatsapp/records.py` after every migrate. It adds what is missing and never changes a record that exists, so your switch and your edits stay. It does not contact Meta, so **ID** and **Status** stay empty until you submit.
+- The buttons carry the address of the site the records were made on. Check that it is the live address before you submit.
+- The review message is added only when the company has a Google review address.
 
-## 2. How a message is sent
+## 2. Submit to Meta
 
-1. The portal writes a **Notification Log** for the customer's login (`notify()`), or for a message with no in-app copy (welcome, security, waitlist, area opened).
-2. Before it is saved, the log gets four custom fields: **WhatsApp to** (the phone), **WhatsApp first name**, **WhatsApp text** (the sentence the in-app message already shows) and **WhatsApp link** (a full address).
-3. The phone stays empty, so nothing is sent, when the customer has no mobile number or switched this kind off under **Account > Notifications > WhatsApp**. Security messages ignore the switches. A lead (waitlist, area opened) consented on the form and has no switches.
-4. The **WhatsApp Notification** of the same type fires when the log is inserted, when it is enabled and the phone is set. It sends the template with the first name, text and link as `{{1}}`, `{{2}}` and `{{3}}`.
+Saving an existing template record in Desk does not submit it: `frappe_whatsapp` submits only a new record.
 
-Marketing messages (area opened) go only to a person who asked to be told. The visit-done message ends with the Google review ask when the customer ticked promotions, once in 90 days.
+1. In WhatsApp Manager, create each template with the same **name**, language `en`, category, header, body, footer and buttons as the record here, then use **Fetch templates** in Desk.
+2. `quote_sent` has a document header, so Meta asks for a sample PDF. Upload any quote PDF.
+3. **The form**: open the WhatsApp Flow `quote_change_request`, press **Create on WhatsApp**, preview it, then **Publish**. Until it is published the portal asks the question as plain text.
 
-## 3. The messages
+## 3. How a message is sent
 
-Every body is `Hi {{1}}, ... {{2}} ... {{3}} ...` and ends in words, because Meta rejects a variable as the last thing. Sample values for the Meta submission: {{1}} = Thandi, {{2}} = Your visit is on Monday 4 May., {{3}} = https://example.com/portal.
+1. The portal writes a **Notification Log** for the customer's login, or for a message with no in-app copy (welcome, security, waitlist, area opened, quote follow-up).
+2. The log gets the phone, the first name, the sentence and the end of the button's address (custom fields **WhatsApp ...**).
+3. The phone stays empty, so nothing is sent, when the customer has no mobile number or switched this kind off under **Account > Notifications > WhatsApp**. Security messages ignore the switches.
+4. The **WhatsApp Notification** of the same type fires when the log is inserted, when it is enabled and the phone is set.
 
-| Notification | Template name | Meta category | Body |
+A link to another website goes through `/api/method/portal.api.whatsapp.open_link`, which only follows addresses this site signed.
+
+**Marketing templates need STOP handling.** `quote_follow_up_day_*`, `visit_done_review`, `waitlist_joined` and `area_opened` are sent only when the `evergro_whatsapp` app is installed (it handles STOP) and the number has not opted out. Otherwise they are skipped without an error, even when the Notification is on.
+
+## 4. The messages
+
+| Template | Notification | Category | When |
 | :--- | :--- | :--- | :--- |
-| Welcome | `welcome` | Utility | Hi {{1}}, welcome to Evergro Landscapers. {{2}} Your portal: {{3}} We are glad to have you with us. |
-| Quote Sent | `quote_sent` | Utility | Hi {{1}}, here is your Evergro quote. {{2}} View it here: {{3}} You do not need to log in. |
-| Visit Tomorrow | `visit_tomorrow` | Utility | Hi {{1}}, a reminder from Evergro Landscapers. {{2}} Need to skip it? {{3}} See you then. |
-| Visit Done | `visit_done` | Utility | Hi {{1}}, today's visit is done. {{2}} Photos and notes: {{3}} Thank you. |
-| Visit Moved | `visit_moved` | Utility | Hi {{1}}, there is a change to your visit. {{2}} Your schedule: {{3}} Thank you. |
-| Visit Skipped | `visit_skipped` | Utility | Hi {{1}}, we have skipped a visit for you. {{2}} Your schedule: {{3}} Thank you. |
-| Invoice Issued | `payment_link` | Utility | Hi {{1}}, your Evergro invoice is ready. {{2}} View or pay it here: {{3}} Thank you. |
-| Payment Received | `payment_received` | Utility | Hi {{1}}, thank you for your payment. {{2}} Your payments: {{3}} Thank you. |
-| Payment Failed | `payment_failed` | Utility | Hi {{1}}, your card payment did not go through. {{2}} Pay here: {{3}} If you have already paid, thank you. |
-| Card Expiring | `card_expiring` | Utility | Hi {{1}}, your card is about to expire. {{2}} Update it here: {{3}} Thank you. |
-| Plan Changed | `plan_changed` | Utility | Hi {{1}}, your plan has changed. {{2}} Your plan: {{3}} Thank you. |
-| Plan Paused | `plan_paused` | Utility | Hi {{1}}, your plan is paused. {{2}} Your plan: {{3}} Thank you. |
-| Plan Resume Reminder | `plan_resume_reminder` | Utility | Hi {{1}}, your pause ends soon. {{2}} Confirm the date here: {{3}} Thank you. |
-| Waitlist Joined | `waitlist_joined` | Utility | Hi {{1}}, you are on the Evergro waitlist. {{2}} Your link to share: {{3}} We will message you when we start in your area. |
-| Area Opened | `area_opened` | Marketing | Hi {{1}}, good news from Evergro Landscapers. {{2}} See your price: {{3}} Reply STOP to stop offers. |
-| New Login | `security_new_device` | Utility | Hi {{1}}, someone just logged in to your Evergro portal from a new device. {{2}} If it was not you, reset your password here: {{3}} and call us. |
-| Password Changed | `security_password_changed` | Utility | Hi {{1}}, the password for your Evergro portal was just changed. {{2}} If it was not you, reset it here: {{3}} and call us. |
+| `welcome` | Welcome | Utility | A new customer |
+| `quote_sent` | Quote Sent | Utility | A quote is submitted. PDF header, button to the quote without a login |
+| `visit_tomorrow` | Visit Tomorrow | Utility | The evening before a visit |
+| `visit_done` | Visit Done | Utility | A visit is completed |
+| `visit_done_review` | Visit Done Review | Marketing | Instead of `visit_done`, when this is on and the customer may be asked for a review |
+| `visit_moved` | Visit Moved | Utility | A visit moved |
+| `visit_skipped` | Visit Skipped | Utility | A visit skipped or a plan ended |
+| `payment_link` | Invoice Issued | Utility | A new invoice. It does not ask for payment when the saved card will be charged |
+| `payment_received` | Payment Received | Utility | A payment |
+| `payment_failed` | Payment Failed | Utility | A card charge failed |
+| `card_expiring` | Card Expiring | Utility | A saved card is about to expire |
+| `plan_changed` | Plan Changed | Utility | A plan change |
+| `plan_paused` | Plan Paused | Utility | A pause |
+| `plan_resume_reminder` | Plan Resume Reminder | Utility | A pause is about to end |
+| `waitlist_joined` | Waitlist Joined | Marketing | A lead joins the waitlist |
+| `area_opened` | Area Opened | Marketing | Staff tell waiting people their area is open |
+| `security_new_device` | New Login | Utility | A login from a new device |
+| `security_password_changed` | Password Changed | Utility | A password change |
+| `quote_follow_up_day_1`, `_3`, `_7` | Quote Follow-up Day 1, 3, 7 | Marketing | Signed by the person who made the quote |
+| `quote_follow_up_day_1_team`, `_3_team`, `_7_team` | Quote Follow-up Day 1, 3, 7 Team | Marketing | Signed by the team |
 
-To change the words, edit the **WhatsApp Templates** record in Desk and submit it again to Meta. To switch a message on, open its **WhatsApp Notification** and clear **Disabled**.
+The words are in `portal/services/whatsapp/wording.py`. To change a template after it is approved, edit the record in Desk and submit it again.
 
-## 4. Related
+## 5. Quote follow-ups and replies
+
+A job runs at 10:00 and takes the same quotes as the email follow-ups: submitted, **Open**, no subscription, dated 1, 3 or 7 days ago. Each goes once for a quote and day, to the quote's contact number, else the customer's or lead's. A customer who switched off **invoices** on WhatsApp gets none. Switch on both the person and the team Notification of a day.
+
+The customer can tap a button:
+
+- **Change something** sends the form, or the question. You get a ToDo and a comment on the quote with their words.
+- **Not now** sends the list of reasons. The choice declines the quote and records the reason.
+
+Any answer sets the quote to **Replied**, which stops both the WhatsApp and the email follow-ups. The quote can still be accepted.
+
+The portal acts only when the customer's message replies to one of our messages about that quote, from the number we sent it to. A message typed without replying to ours is not acted on: it stays in the WhatsApp messages for staff to answer.
+
+## 6. Related
 
 - [Messages catalogue](messages-catalogue.md)
