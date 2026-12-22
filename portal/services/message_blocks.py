@@ -134,8 +134,8 @@ def get_summary_box(rows, heading: str | None = None) -> str:
 	"""Label and value pairs, from a list of pairs or a dict: what was quoted, paid or booked at a glance. A row with
 	no value is left out, label and all."""
 	cells = "".join(
-		f'<tr><td valign="top" style="padding:7px 16px;color:#5b6b62;font-size:13px">{escape(label)}</td>'
-		f'<td valign="top" align="right" style="padding:7px 16px;font-weight:bold;text-align:right">{escape(value)}</td></tr>'
+		f'<tr><td valign="top" style="padding:7px 12px;color:#5b6b62;font-size:13px;white-space:nowrap">{escape(label)}</td>'
+		f'<td valign="top" align="right" style="padding:7px 12px;font-weight:bold;text-align:right">{escape(value)}</td></tr>'
 		for label, value in (rows.items() if isinstance(rows, dict) else rows)
 		if str("" if value is None else value).strip()
 	)
