@@ -7,6 +7,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days
 
 from portal.services import notifications, review_ask
+from portal.services.whatsapp import consent, records
 from portal.tests import payment_utils
 from portal.tests.payment_utils import pay_invoice
 from portal.tests.test_customer_messages import switch
@@ -167,14 +168,22 @@ class TestVisitDoneMessages(ReviewAskCase):
 		self.assertIn(URL, first)
 		self.assertNotIn(URL, second)
 
-	def test_the_whatsapp_text_has_the_review_ask_for_the_first_visit_only(self):
-		first = self.finish_visit()
-		second = self.finish_visit()
-		texts = frappe.get_all(
+	def test_whatsapp_asks_for_a_review_once_with_its_own_message(self):
+		records.make_records()
+		frappe.db.set_value("WhatsApp Notification", "Visit Done Review", "disabled", 0)
+		self.addCleanup(frappe.db.set_value, "WhatsApp Notification", "Visit Done Review", "disabled", 1)
+		with (
+			patch.object(consent, "has_stop_handling", return_value=True),
+			patch.object(consent, "has_opted_out", return_value=False),
+		):
+			first = self.finish_visit()
+			second = self.finish_visit()
+		logs = frappe.get_all(
 			"Notification Log",
 			filters={"document_name": ["in", [first.name, second.name]], "custom_whatsapp_to": ["is", "set"]},
-			fields=["document_name", "custom_whatsapp_text"],
+			fields=["document_name", "custom_whatsapp_text", "custom_whatsapp_template"],
 		)
-		by_visit = {row.document_name: row.custom_whatsapp_text for row in texts}
-		self.assertIn(URL, by_visit[first.name])
-		self.assertNotIn(URL, by_visit[second.name])
+		by_visit = {row.document_name: row.custom_whatsapp_template for row in logs}
+		self.assertEqual(by_visit, {first.name: "visit_done_review", second.name: None})
+		# The address is on the template's button, not in the sentence
+		self.assertFalse([row for row in logs if URL in row.custom_whatsapp_text])

@@ -155,6 +155,8 @@ def make_notification(message) -> None:
 def make_flow() -> None:
 	"""The "change my quote" form as a local draft. Saving a WhatsApp Flow builds its JSON and sends nothing to Meta:
 	the owner presses Create on WhatsApp and Publish. It needs a WhatsApp Account, so it waits for one."""
+	if not frappe.db.exists("DocType", FLOW):
+		return
 	account = frappe.db.get_value("WhatsApp Account", {"is_default_outgoing": 1})
 	if not account or frappe.db.exists(FLOW, wording.FLOW_NAME):
 		return
