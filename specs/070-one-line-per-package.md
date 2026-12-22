@@ -1,7 +1,7 @@
 # One line per package
 
 Date: 2026-12-22
-Status: **Draft.** The owner approved the direction; phases 0 to 3 wait for the final "go". Source: the approved design of 2026-12-22 (`~/frappe-bench/.claude/status/design-packages-and-subscription-plans-2026-12-22.md`), checked here against the code. Where the two differ, this spec wins and the difference is listed under Open questions.
+Status: **In progress.** The owner approved phases 0 to 3 on dev (2026-12-22). Source: the approved design of 2026-12-22 (`~/frappe-bench/.claude/status/design-packages-and-subscription-plans-2026-12-22.md`), checked here against the code. Where the two differ, this spec wins and the difference is listed under Open questions.
 
 ## Problem
 
@@ -173,7 +173,7 @@ Deploy rule: phase 0 may go to production on its own. Phases 1 and 2 go together
 
 Each has a recommended default; the spec is written to it.
 
-1. **Two properties on the same package.** The design says one price row per customer and does not handle this: the newest row would price both properties, and two rows on one day are refused by ERPNext. Recommended: price per customer and property (Decision 7). The cost is a few lines of override; a price typed on a Desk Sales Invoice by hand for such a customer can show the other property's list price, so staff check it. The alternative, a price field on the plan row, leaves Item Price unused and is against the owner's decision. **Owner to confirm.**
+1. **Two properties on the same package.** The design says one price row per customer and does not handle this: the newest row would price both properties, and two rows on one day are refused by ERPNext. Recommended: price per customer and property (Decision 7). The cost is a few lines of override; a price typed on a Desk Sales Invoice by hand for such a customer can show the other property's list price, so staff check it. The alternative, a price field on the plan row, leaves Item Price unused and is against the owner's decision. **Confirmed by the owner, 2026-12-22.**
 2. **The design's claims that the code does not bear out.** (a) It gives the new Items the group `Offer Packages` without saying that the offer page and the plan seeder list every Item of that group (fixed in Decision 4). (b) It does not mention that visit tasks, budgeted hours, the Premium birthday month, the upgrade "top plan" check and the member upgrade read the package Item or the slice rows (fixed in phases 1 and 2; it had upgrade and discounts after new sales). (c) It puts the six Items in the referral item group, which would change referral amounts. (d) It says `package_price.set` writes `reference`, which ERPNext overwrites. (e) It calls the migration a patch with a dry run, which the deploy would run unattended. No owner action.
 3. **Referral base and discount base.** Today a referral discounts lawn and paving only, and a free first cut leaves GreenCare out. Recommended: keep both exactly (Decision 10). Widening either is a price change the owner can make later.
 4. **Migrated prices that differ from today's rate card.** Marking them Custom locks them and blocks self-upgrade. Recommended: yes, Custom, and the dry run shows how many; the owner may switch any to Rate card in the Package Prices report after the move. **Owner.**
@@ -189,3 +189,4 @@ Each has a recommended default; the spec is written to it.
 ## Progress
 
 - 2026-12-22: Spec written from the approved design and checked against the code. No code.
+- 2026-12-22: Owner confirmed a price per customer and property (question 1) and gave the go for phases 0 to 3, on dev only.
