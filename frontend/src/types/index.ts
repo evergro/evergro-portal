@@ -11,6 +11,10 @@ export interface Visit {
   property: string;
   service: string;
   status: VisitStatus;
+  // Where an Upcoming visit really is (spec 072): its day passed and the office has not closed it, or the crew is there
+  progress: "confirming" | "arrived" | null;
+  // Still to happen, or happening now
+  isAhead: boolean;
   arrival?: string | null;
   finish?: string | null;
   summary?: string | null;

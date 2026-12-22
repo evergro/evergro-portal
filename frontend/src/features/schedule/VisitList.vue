@@ -22,11 +22,12 @@ watch(
 );
 onBeforeUnmount(() => observer.disconnect());
 
-// Upcoming visits under "Coming up", soonest first. The rest by month, newest first, as the API sends them.
+// Visits still to come under "Coming up", soonest first. The rest by month, newest first, as the API sends them.
 const groups = computed(() => {
   const result: { label: string; visits: Visit[] }[] = [];
   for (const visit of props.visits) {
-    const label = visit.hold ? "On hold" : visit.status === "Upcoming" ? "Coming up" : visit.month;
+    const isPending = visit.isAhead || (visit.hold === "active" && !visit.progress);
+    const label = isPending ? (visit.hold ? "On hold" : "Coming up") : visit.month;
     const last = result.at(-1);
     if (last?.label === label) last.visits.push(visit);
     else result.push({ label, visits: [visit] });

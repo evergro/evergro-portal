@@ -3,7 +3,7 @@ from datetime import date, datetime
 
 import frappe
 
-from portal.services import sign_up_lock
+from portal.services import sign_up_lock, visit_progress
 
 DISPLAY_DATE_FORMAT = "%d %B %Y"
 # The mockup joins a time window with an en dash, not a hyphen
@@ -96,6 +96,9 @@ def serialize_visit(visit, *, property_text: str, service_name: str, new_date=No
 		"property": property_text,
 		"service": service_name,
 		"status": visit.status,
+		# Where an Upcoming visit really is (spec 072)
+		"progress": visit_progress.get_progress(visit),
+		"isAhead": visit_progress.is_ahead(visit),
 		"arrival": format_time(visit.arrival_time),
 		"finish": format_time(visit.finish_time),
 		"summary": visit.summary or None,

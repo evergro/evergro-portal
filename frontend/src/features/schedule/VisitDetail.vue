@@ -6,7 +6,7 @@ import AsyncState from "@/components/AsyncState.vue";
 import BeforeAfter from "@/components/BeforeAfter.vue";
 import VisitHoldCard from "@/components/VisitHoldCard.vue";
 import { useScheduleOptions, useVisit } from "@/data/useVisits";
-import { getVisitLabel, getVisitTone } from "./visitStatus";
+import { getProgressText, getVisitLabel, getVisitTone } from "./visitStatus";
 import VisitChangeCard from "./VisitChangeCard.vue";
 
 // The whole visit. A desktop shows it beside the list, a phone shows it full screen.
@@ -23,7 +23,7 @@ const reasonTitle = computed(() => {
 });
 // Tasks are filled from the plan before the visit (spec 056): planned until the visit is done, and of no use once it moved
 const isDone = computed(() => visit.value?.status === "Completed");
-const hasWork = computed(() => (isDone.value || (visit.value?.status === "Upcoming" && !visit.value.hold)) && !!(visit.value?.tasks?.length || (isDone.value && visit.value?.summary)));
+const hasWork = computed(() => (isDone.value || (visit.value?.isAhead && !visit.value.hold)) && !!(visit.value?.tasks?.length || (isDone.value && visit.value?.summary)));
 const isNotFound = computed(() => (resource.error as { exc_type?: string } | null)?.exc_type === "DoesNotExistError");
 
 const minutes = (time?: string | null) => {
@@ -48,18 +48,19 @@ const onSite = computed(() => {
         </p>
         <p class="mt-3 text-2xl font-black tracking-tight">{{ visit.date }}</p>
         <p class="mt-1 text-sm opacity-75">{{ visit.service }} · {{ visit.property }}</p>
+        <p v-if="getProgressText(visit)" class="mt-3 text-sm font-bold" data-testid="visit-progress">{{ getProgressText(visit) }}</p>
       </div>
 
       <VisitHoldCard v-if="visit.hold" :hold="visit.hold" />
 
-      <AppCard v-if="visit.arrival">
+      <AppCard v-if="visit.arrival && visit.finish">
         <div class="grid grid-cols-3 divide-x divide-primary/8 text-center">
           <div><p class="text-xs text-primary/45">Arrived</p><p class="mt-1 font-black text-primary">{{ visit.arrival }}</p></div>
           <div><p class="text-xs text-primary/45">Finished</p><p class="mt-1 font-black text-primary">{{ visit.finish }}</p></div>
           <div><p class="text-xs text-primary/45">On site</p><p class="mt-1 font-black text-primary">{{ onSite }}</p></div>
         </div>
       </AppCard>
-      <AppCard v-else-if="visit.timeWindow && !visit.hold">
+      <AppCard v-else-if="visit.timeWindow && !visit.hold && visit.progress !== 'confirming'">
         <p class="text-xs text-primary/45">Time window</p>
         <p class="mt-1 font-black text-primary">{{ visit.timeWindow }}</p>
       </AppCard>
