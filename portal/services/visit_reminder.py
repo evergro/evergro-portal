@@ -84,8 +84,7 @@ def describe(visits: list) -> str:
 	if len(visits) > MAX_LINES:
 		lines.append(_("and {0} more").format(len(visits) - MAX_LINES))
 	items = "".join(f"<li>{line}</li>" for line in lines)
-	list_name, note = _("Visits to close"), _("Today's visits are on that list from tomorrow.")
-	return f'<p>{heading}</p><ul>{items}</ul><p><a href="{report}">{list_name}</a>. {note}</p>'
+	return f'<p>{heading}</p><ul>{items}</ul><p><a href="{report}">{_("Visits to close")}</a></p>'
 
 
 def get_line(visit) -> str:

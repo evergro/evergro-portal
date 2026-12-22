@@ -13,9 +13,9 @@ To find it: Desk (`/app`) > **Evergro** > **Visits to close** (`/app/query-repor
 
 ## 2. Close the visits
 
-The list holds every **Upcoming** visit dated before today.
+The list holds every **Upcoming** visit up to and including today, so you can close the day before you go home.
 
-1. Look at the **Check first** column. **On hold** means an invoice was overdue ([Hold visits](hold-visits-when-overdue.md)). **Asked to move** means a request still waits for an answer. Open those visits before you decide.
+1. Look at the **Check first** column. **On hold** means an invoice was overdue ([Hold visits](hold-visits-when-overdue.md)). **Asked to move** means a request still waits for an answer. **Today, no arrival yet** means nobody has filled in an arrival time, so check that the crew has been. Open those visits before you decide.
 2. Tick the visits that were done.
 3. Select **Mark completed**, then **Yes**.
 4. Tick the visits that did not happen.

@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from frappe.utils import add_days, nowdate
+from frappe.utils import getdate, nowdate
 
 from portal.services import visit_closing, visit_hold
 
@@ -8,9 +8,9 @@ STAFF_ROLES = ("System Manager", "Sales Manager", "Dispatcher")
 
 
 def execute(filters: dict | None = None):
-	"""Upcoming visits dated before today, in the site's time zone (spec 072)."""
+	"""Upcoming visits up to today, in the site's time zone, so the day can be closed the same day (spec 072)."""
 	frappe.only_for(STAFF_ROLES)
-	visits = visit_closing.get_open_visits(add_days(nowdate(), -1))
+	visits = visit_closing.get_open_visits(nowdate())
 	return get_columns(), [get_row(visit) for visit in visits]
 
 
@@ -34,7 +34,10 @@ def get_row(visit) -> dict:
 def get_note(visit) -> str:
 	if visit_hold.get_hold(visit):
 		return _("On hold")
-	return _("Asked to move") if visit.customer_request == "Reschedule requested" else ""
+	if visit.customer_request == "Reschedule requested":
+		return _("Asked to move")
+	is_waiting = getdate(visit.scheduled_date) == getdate() and not visit.arrival_time
+	return _("Today, no arrival yet") if is_waiting else ""
 
 
 def get_columns() -> list[dict]:

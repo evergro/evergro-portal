@@ -1,4 +1,4 @@
-// Visits whose day has passed and that nobody has closed (spec 072). Tick rows, then close them.
+// Visits up to today that nobody has closed (spec 072). Tick rows, then close them.
 frappe.query_reports["Visits to close"] = {
 	get_datatable_options: (options) => Object.assign(options, { checkboxColumn: true }),
 	onload(report) {

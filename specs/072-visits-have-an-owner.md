@@ -28,7 +28,7 @@ All are defaults chosen by the build agent for the owner to change.
 | 9 | When a visit reads "confirming" | Its date is before today, or it is today with an arrival and a finish. A visit today with no arrival stays Upcoming all day, even after its window |
 | 10 | A hold and past visits | A past visit reads On hold only when it was marked, or is dated on or after the day the hold started |
 | 11 | Arrival recorded | The customer can no longer skip or move that visit |
-| 12 | Where the list is | A report, **Visits to close**: Upcoming visits dated before today, with tick boxes and two buttons. A report works out "before today" on the server each time, which a saved list filter cannot |
+| 12 | Where the list is | A report, **Visits to close**: Upcoming visits up to today, with tick boxes and two buttons, so the day is closed the same day. A report works out "today" on the server each time, which a saved list filter cannot |
 | 13 | Did not happen | The visit becomes **Skipped** with the typed reason, which the customer reads. Moving it to a new day stays the **Reschedule** button |
 | 14 | What customers are told | Only for visits dated today or yesterday: **Visit done**, or "we could not do your visit". Older visits close silently, however they are closed |
 | 15 | Bulk Mark completed | Skips a visit that is no longer Upcoming, is dated after today, passed on hold, or has an unanswered request to move it. No arrival or finish time is made up |

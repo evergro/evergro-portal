@@ -49,14 +49,13 @@ class TestVisitClosing(FrappeTestCase):
 		with as_user(ONE):
 			return staff_api.mark_visits_not_done(list(names), reason)
 
-	def test_the_list_holds_upcoming_visits_before_today(self):
-		old, yesterday = self.visit(-9), self.visit(-1)
-		self.visit(0)
+	def test_the_list_holds_upcoming_visits_up_to_today(self):
+		old, yesterday, today = self.visit(-9), self.visit(-1), self.visit(0)
 		self.visit(3)
 		self.visit(-2, status="Completed")
 		rows = execute()[1]
-		mine = [row["visit"] for row in rows if row["customer"] == self.customer]
-		self.assertEqual(mine, [old, yesterday])
+		mine = {row["visit"]: row["note"] for row in rows if row["customer"] == self.customer}
+		self.assertEqual(mine, {old: "", yesterday: "", today: "Today, no arrival yet"})
 
 	def test_a_batch_tells_only_of_recent_visits(self):
 		old, older, yesterday, today = self.visit(-9), self.visit(-2), self.visit(-1), self.visit(0)
