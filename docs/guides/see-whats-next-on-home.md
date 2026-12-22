@@ -27,6 +27,21 @@ When more than one visit was moved or skipped, the card shows the one with the s
 
 <img src="../images/guides/home-visits-phone-light.webp" alt="Home on a phone: Hi Schedule with the customer name under it, the rescheduled notice with the dates 16 November 2026 and 14 December 2026 and the reason, and the Next visit card for 30 November 2026">
 
+## 3. When a payment is needed
+
+When a payment failed or an invoice is past its due date, one red card sits at the top of Home.
+
+- **Your payment did not go through**: **Fix payment** opens the checkout for that invoice.
+- **Your invoice is overdue**: **Pay now** opens the same checkout.
+- More than one invoice: the card says how many and **View invoices** opens **Transactions**.
+- Business customers who pay by EFT are asked to pay by EFT and are never told about a card.
+
+The card goes when the invoice is paid. It also stays away while a payment is being processed, and for an hour after a payment page was opened.
+
+<img src="../../specs/assets/073/home-declined-phone.webp" alt="Home on a phone with a red card at the top saying Your payment did not go through, with a Fix payment button above the next visit">
+
+Home shows one of these cards at a time, in this order: the payment card, visits on hold, a moved or skipped visit, an open quote, **Save your card**, your birthday month. While the payment card shows, offers, **Refer a friend** and the install and notification prompts are hidden.
+
 ## 3a. Visits on hold
 
 When an invoice is long overdue and Evergro holds visits, a card at the top says **Your visits are on hold**, with **Pay now**. The next visit is marked **On hold**. The hold ends when you pay what is overdue.

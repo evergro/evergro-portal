@@ -129,3 +129,27 @@ class FakePaystack:
 def get_customer(email: str, customer_name: str) -> str:
 	# A declined charge commits (frappe_paystack keeps the failure), so a customer can outlive a test run
 	return frappe.db.exists("Customer", customer_name) or make_customer_with_login(email, customer_name)
+
+
+def receive_money(customer: str, amount: float, company: str | None = None) -> str:
+	"""A submitted payment against no invoice, as staff or a late settlement book it."""
+	company = company or frappe.defaults.get_global_default("company")
+	account = frappe.db.get_value(
+		"Account", {"company": company, "account_type": ["in", ["Cash", "Bank"]], "is_group": 0}
+	)
+	entry = frappe.get_doc(
+		{
+			"doctype": "Payment Entry",
+			"payment_type": "Receive",
+			"party_type": "Customer",
+			"party": customer,
+			"company": company,
+			"paid_amount": amount,
+			"received_amount": amount,
+			"paid_to": account,
+			"reference_no": f"TEST-{frappe.generate_hash(length=8)}",
+			"reference_date": nowdate(),
+		}
+	).insert(ignore_permissions=True)
+	entry.submit()
+	return entry.name

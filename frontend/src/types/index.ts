@@ -80,6 +80,20 @@ export interface HomeData {
   isOnHold: boolean;
   // Ask for a saved card (spec 071), else null. Without a billing day the card pays each invoice when it is due
   cardPrompt: { hasBillingDay: boolean } | null;
+  // A declined card or an overdue invoice (spec 073), else null
+  paymentAlert: PaymentAlert | null;
+}
+
+export interface PaymentAlert {
+  reason: "declined" | "overdue";
+  // The failed charge was to the saved card
+  isCardDeclined: boolean;
+  count: number;
+  // Set when there is exactly one
+  invoice: string | null;
+  amount: number;
+  // A commercial group pays by EFT, so no card is mentioned
+  isByTransfer: boolean;
 }
 
 // What the customer has set up, true when done

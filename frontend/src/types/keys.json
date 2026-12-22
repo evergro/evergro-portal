@@ -58,7 +58,16 @@
     "birthdayMonth",
     "openQuote",
     "isOnHold",
-    "cardPrompt"
+    "cardPrompt",
+    "paymentAlert"
+  ],
+  "PaymentAlert": [
+    "reason",
+    "isCardDeclined",
+    "count",
+    "invoice",
+    "amount",
+    "isByTransfer"
   ],
   "HomeChecklist": [
     "account",

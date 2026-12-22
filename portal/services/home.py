@@ -1,7 +1,7 @@
 import frappe
 from frappe.utils import add_days, getdate, nowdate
 
-from portal.services import birthday_month, card_prompt, quote_portal, visit_hold, visits
+from portal.services import birthday_month, card_prompt, payment_alert, quote_portal, visit_hold, visits
 from portal.services.profile import get_first_name
 
 # A reschedule shows from this many days before the original date
@@ -28,6 +28,7 @@ def get_home(customer: str) -> dict:
 		"openQuote": quote_portal.get_open_quote_card(customer),
 		"isOnHold": visit_hold.is_held(customer),
 		"cardPrompt": card_prompt.get_card_prompt(customer, checklist, is_shown),
+		"paymentAlert": payment_alert.get_payment_alert(customer),
 	}
 
 

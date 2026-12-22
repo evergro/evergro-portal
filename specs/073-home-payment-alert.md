@@ -1,7 +1,7 @@
 # Home payment alert and ready for visits
 
 Date: 2026-12-22
-Status: **In progress.** MVP plan, sections 2 and 3 (Phase 1 checklist and Phase 3 payment alert). Not deployed.
+Status: **Built on the branch, not migrated or checked by hand on a site. Not deployed.** MVP plan, sections 2 and 3 (Phase 1 checklist and Phase 3 payment alert).
 
 ## Problem
 
@@ -55,3 +55,4 @@ Changing frappe_paystack, a stored alert state, emails (they exist), a second re
 ## Progress
 
 - 2026-12-22: spec written.
+- 2026-12-22: Phases 1 and 2 built. Screenshots (backend calls stubbed in the browser): [declined](assets/073/home-declined-phone.webp), [declined, desktop](assets/073/home-declined-desktop.webp), [two overdue](assets/073/home-overdue-phone.webp), [two overdue, desktop](assets/073/home-overdue-desktop.webp). Known limit: the visit hold card of spec 069 has its own **Pay now**, which can show while a payment is being processed, as before. The Desk intro and report column are not yet checked by hand.

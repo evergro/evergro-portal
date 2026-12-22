@@ -7,6 +7,7 @@ import BeforeAfter from "@/components/BeforeAfter.vue";
 import BirthdayMonthCard from "./BirthdayMonthCard.vue";
 import MemberOfferDialog from "./MemberOfferDialog.vue";
 import OpenQuoteCard from "./OpenQuoteCard.vue";
+import PaymentAlertCard from "./PaymentAlertCard.vue";
 import SaveCardCard from "./SaveCardCard.vue";
 import VisitHoldCard from "@/components/VisitHoldCard.vue";
 import InstallCard from "@/features/install/InstallCard.vue";
@@ -18,7 +19,9 @@ import { useReferral } from "@/data/useReferral";
 import AsyncState from "@/components/AsyncState.vue";
 import CustomerLine from "@/components/CustomerLine.vue";
 import AccountMenu from "@/components/AccountMenu.vue";
+import { isPromptSnoozed } from "./cardPrompt";
 import { getGreeting } from "./greeting";
+import { getHomeAlert } from "./homeAlert";
 
 const home = useHome();
 // Picked once per visit to Home, so it does not change while the customer reads the page
@@ -26,6 +29,10 @@ const greeting = getGreeting();
 const nextVisit = computed(() => home.data?.nextVisit);
 const lastVisit = computed(() => home.data?.lastVisit);
 const notice = computed(() => home.data?.notice);
+// One card at a time: the payment alert first, and no offers while it shows (spec 073)
+const isCardSnoozed = isPromptSnoozed();
+const alert = computed(() => getHomeAlert(home.data, isCardSnoozed));
+const hasPaymentAlert = computed(() => alert.value === "payment");
 // The referral card states the real offer from the referral settings, never a made-up amount (spec 041)
 const referral = useReferral();
 const referralText = computed(() => {
@@ -91,20 +98,22 @@ function dismissWelcome() {
       </ul>
     </AppCard>
 
-    <VisitHoldCard v-if="home.data?.isOnHold" class="mb-5" hold="active" />
+    <PaymentAlertCard v-if="hasPaymentAlert" :alert="home.data!.paymentAlert!" :is-on-hold="home.data!.isOnHold" />
 
-    <SaveCardCard :prompt="home.data?.cardPrompt ?? null" />
+    <VisitHoldCard v-if="alert === 'hold'" class="mb-5" hold="active" />
 
-    <InstallCard v-if="home.data && !isChecklistShown" />
-    <PushPromptCard v-if="home.data" />
+    <SaveCardCard :prompt="alert === 'card' ? home.data!.cardPrompt : null" />
 
-    <MemberOfferDialog :is-blocked="isChecklistShown || !home.data" />
+    <InstallCard v-if="home.data && !isChecklistShown && !hasPaymentAlert" />
+    <PushPromptCard v-if="home.data && !hasPaymentAlert" />
 
-    <OpenQuoteCard :quote="home.data?.openQuote ?? null" />
+    <MemberOfferDialog :is-blocked="isChecklistShown || hasPaymentAlert || !home.data" />
 
-    <BirthdayMonthCard :birthday-month="home.data?.birthdayMonth ?? null" />
+    <OpenQuoteCard :quote="alert === 'quote' ? home.data!.openQuote : null" />
 
-    <AppCard v-if="notice" data-testid="visit-notice" class="mb-5 !border-accent/50 !bg-accent-soft">
+    <BirthdayMonthCard :birthday-month="alert === 'birthday' ? home.data!.birthdayMonth : null" />
+
+    <AppCard v-if="notice && alert === 'notice'" data-testid="visit-notice" class="mb-5 !border-accent/50 !bg-accent-soft">
       <div class="flex gap-3">
         <span class="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary"><AppIcon name="clock" :size="19" /></span>
         <div>
@@ -157,7 +166,7 @@ function dismissWelcome() {
         </div>
       </AppCard>
 
-      <AppCard class="relative overflow-hidden !bg-accent-soft">
+      <AppCard v-if="!hasPaymentAlert" class="relative overflow-hidden !bg-accent-soft">
         <div class="absolute -top-8 -right-7 size-28 rounded-full bg-accent/35" />
         <span class="grid size-11 place-items-center rounded-2xl bg-accent text-primary"><AppIcon name="gift" /></span>
         <p class="mt-5 text-xl font-black text-primary">Good lawns grow together.</p>
