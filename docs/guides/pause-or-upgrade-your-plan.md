@@ -23,7 +23,7 @@ Changing your mind (`plan_pause.cancel_pause`, `plan_pause.resume_early`):
 
 <img src="../images/guides/plan-paused-phone-light.webp" alt="Property details on a phone: the Your plan card with the plan name, Active, and a green box saying Paused from 23 December until 23 February 2027, with a Cancel the pause button, and Pause greyed out">
 
-<img src="../images/guides/plan-paused-laptop-light.webp" alt="Property details on a laptop: the Your plan card with the paused box, the Cancel the pause button, Pause greyed out beside Change plan, and a red Cancel plan link">
+<img src="../images/guides/plan-paused-laptop-light.webp" alt="Property details on a laptop: the Your plan card with the paused box, the Cancel the pause button, Pause greyed out and the line To stop your plan, call or WhatsApp us">
 
 ## 2. Upgrade
 

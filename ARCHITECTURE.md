@@ -323,14 +323,6 @@ portal/
 │   │       ├── offer-working-out-phone-dark.webp
 │   │       ├── offer-working-out-phone-light.webp
 │   │       ├── password-phone-light.webp
-│   │       ├── plan-cancel-laptop-light.webp
-│   │       ├── plan-cancel-phone-light.webp
-│   │       ├── plan-cancel-reason-laptop-light.webp
-│   │       ├── plan-cancel-reason-phone-light.webp
-│   │       ├── plan-change-confirm-laptop-light.webp
-│   │       ├── plan-change-confirm-phone-light.webp
-│   │       ├── plan-change-laptop-light.webp
-│   │       ├── plan-change-phone-light.webp
 │   │       ├── plan-laptop-light.webp
 │   │       ├── plan-pause-confirm-laptop-light.webp
 │   │       ├── plan-pause-confirm-phone-light.webp
@@ -339,6 +331,7 @@ portal/
 │   │       ├── plan-paused-laptop-light.webp
 │   │       ├── plan-paused-phone-light.webp
 │   │       ├── plan-phone-light.webp
+│   │       ├── plan-upgrade-quote-phone-light.webp
 │   │       ├── portal-rollout-report-light.webp
 │   │       ├── portal-settings-desk-light.webp
 │   │       ├── profile-birthday-phone-light.webp

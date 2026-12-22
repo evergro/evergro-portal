@@ -1,7 +1,7 @@
 # Pause and upgrade, no customer cancel
 
 Date: 2026-12-22
-Status: **In progress** (owner request, 2026-12-22). Replaces the Cancel plan and Change plan screens of spec 061 Phase 6.
+Status: **Done on dev 2026-12-22** (owner request, 2026-12-22). Replaces the Cancel plan and Change plan screens of spec 061 Phase 6.
 
 ## Problem
 
@@ -51,8 +51,10 @@ Downgrade, a new cancel flow, changing the pause start rule, add-on upgrades, `e
 - Staff cancel in Desk with the Subscription's own Cancel. The Plan Cancelled customer message (`send_cancelled`) went with the customer flow; a staff cancel sends none. Safer default: none. Say if you want it.
 - The Notification type "Plan Cancelled" and the setting `cancellation_reasons` stay in the data (a Single field and a Notification Type). They are unused after this spec. Not removed because removing a setting field rewrites site data.
 - Staff cancel in Desk with the Subscription's own Cancel, which no longer skips visits already made after the paid month (the customer flow did). The generator makes no new ones. Safer default: staff skip those by hand.
+- The quote page of an upgrade still says "First payment" and "Nothing to pay today", the wording of a new plan. Safer default: left as is, the accepted message says when the new plan starts.
 - A pause starts when the paid month ends (spec 061 Decision 27), so visits before that date are not skipped. The owner's words "skip all upcoming visits until the pause ends" are read inside that rule.
 
 ## Progress
 
 - 2026-12-22: spec written. Root cause found (see Problem).
+- 2026-12-22: Phase 1 (cancel removed, Support line, `277e261`), Phase 2 (five pause tests, no gap found in the visit rule), Phase 3 (`plan_upgrade.py`, `get_upgrade_link`, `canUpgrade`, accepting changes the running plan, Change plan screen and APIs removed), Phase 4 (plan card, guide renamed `pause-or-upgrade-your-plan.md`, screenshots), Phase 5 browser check as `qa-existing@example.com` on port 8002: Upgrade opens the quote with only Premium, accept says the new plan starts 30 December, pause skipped the visits, cancel pause, skip a visit and ask to move all answered 200 with no console error, 4xx or Error Log row. The Playwright specs `plan-self-service` were updated but not run (they need `E2E_PLAN_PASSWORD`). Not done: a browser run as a brand-new customer (pay-before-portal, spec 064, locks them until the first payment, so they have no plan to pause or upgrade). Changed from plan: the Upgrade quote list is every plan dearer than today's package at both frequencies, so Premium every 2 weeks can upgrade to Premium weekly.
