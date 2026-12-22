@@ -2,6 +2,8 @@ import frappe
 from erpnext.controllers.website_list_for_contact import get_parents_for_user
 from frappe import _
 
+from portal.services import sign_up_lock
+
 
 class NotLinkedToCustomer(frappe.PermissionError):
 	"""The login works but belongs to no customer. A subclass, so the screen can tell it from an expired session."""
@@ -22,7 +24,15 @@ def get_customers_for_session() -> list[str]:
 	return sorted(frappe.get_all("Customer", filters={"name": ["in", linked], "disabled": 0}, pluck="name"))
 
 
-def get_customer_for_session() -> str:
+def get_customer_for_session(allow_unpaid: bool = False) -> str:
+	"""The active customer. A sign-up that has not paid yet is refused unless the caller is part of paying (spec 064)."""
+	customer = get_active_customer()
+	if not allow_unpaid:
+		sign_up_lock.assert_paid(customer)
+	return customer
+
+
+def get_active_customer() -> str:
 	customers = get_customers_for_session()
 	if not customers:
 		frappe.throw(_("Your login is not linked to a customer account."), NotLinkedToCustomer)

@@ -228,6 +228,8 @@ export interface CustomerAccount {
   id: string;
   name: string;
   isActive: boolean;
+  // An offer sign-up that has not paid yet sees only the Finish your sign-up screen (spec 064)
+  isSignUpUnpaid?: boolean;
 }
 
 export type FriendStatus = "Pending" | "Active" | "Paused" | "Ended";

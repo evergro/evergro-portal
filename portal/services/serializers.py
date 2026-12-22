@@ -3,6 +3,8 @@ from datetime import date, datetime
 
 import frappe
 
+from portal.services import sign_up_lock
+
 DISPLAY_DATE_FORMAT = "%d %B %Y"
 # The mockup joins a time window with an en dash, not a hyphen
 RANGE_DASH = "\u2013"
@@ -54,7 +56,12 @@ def serialize_customer(
 
 
 def serialize_customer_account(*, customer: str, customer_name: str, is_active: bool) -> dict:
-	return {"id": customer, "name": customer_name, "isActive": is_active}
+	return {
+		"id": customer,
+		"name": customer_name,
+		"isActive": is_active,
+		"isSignUpUnpaid": sign_up_lock.is_sign_up_unpaid(customer),
+	}
 
 
 def format_time(value) -> str | None:

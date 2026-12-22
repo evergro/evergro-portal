@@ -11,6 +11,7 @@ from portal.services import first_invoice_discount, offer_subscription, once_off
 SERVICE_DAY, MONTH, YEAR = "service_day", "month", "year"
 CHOICES = (SERVICE_DAY, MONTH, YEAR)
 MONTHS_IN_YEAR = offer_subscription.MONTHS_IN_YEAR
+CARD_PAGE = "/portal/account/payments/card?first=1"
 CHECKOUT = "/portal/account/payments/checkout?invoice={0}&first=1"
 SETTINGS = "Evergro Portal Settings"
 
@@ -128,4 +129,27 @@ def get_payment_result(choice: str, subscription: str, redirect: str) -> dict:
 		"invoice": invoice,
 		"amountNow": flt(frappe.db.get_value("Sales Invoice", invoice, "outstanding_amount")),
 		"redirect": CHECKOUT.format(invoice),
+	}
+
+
+def get_finish_sign_up(customer: str) -> dict:
+	"""What the Finish your sign-up screen shows: what is owed now and where to pay it. An unpaid first invoice means
+	the customer chose the month or the year, otherwise they owe the R1 card check (spec 043)."""
+	invoice = frappe.db.get_value(
+		"Sales Invoice",
+		{"customer": customer, "docstatus": 1, "outstanding_amount": [">", 0]},
+		["name", "outstanding_amount"],
+		as_dict=True,
+		order_by="creation asc",
+	)
+	if invoice:
+		return {
+			"invoice": invoice.name,
+			"amountNow": invoice.outstanding_amount,
+			"redirect": CHECKOUT.format(invoice.name),
+		}
+	return {
+		"invoice": None,
+		"amountNow": get_card_check_amount(),
+		"redirect": CARD_PAGE,
 	}

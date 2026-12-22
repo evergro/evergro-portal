@@ -21,11 +21,12 @@ from portal.services import (
 	property_quotation,
 	referral_signup,
 	route_zones,
+	sign_up_lock,
 	sign_up_payment,
 )
 
 OPEN_DAYS = 5
-CARD_PAGE = "/portal/account/payments/card?first=1"
+CARD_PAGE = sign_up_payment.CARD_PAGE
 SAVEPOINT = "offer_sign_up"
 # One answer for every reason, so the form never tells whether an email or a phone has an account (Decision 3)
 NOT_NEW = "We could not create an account with this email. If you already have one, please log in."
@@ -209,6 +210,7 @@ def make_records(slug: str, person: dict, selection: dict, chosen: dict) -> dict
 	note = offer_quote.get_note(slug, person, selection, chosen["quote"], person["birthday"])
 	lead_party.add_note(lead, _("Offer: {0}").format(slug), note)
 	customer = lead_customer.make_customer_from_lead(address, ignore_permissions=True)
+	sign_up_lock.mark_unpaid(customer)
 	contact = add_contact_email(customer, person["email"])
 	user = make_user(person)
 	link_user(customer, contact, user)

@@ -23,8 +23,8 @@ describe("getActiveTab", () => {
   });
 
   it("lights a tab for every portal route the router declares, by its first segment", () => {
-    // The bell's list (spec 044) and a quote (spec 050) belong to no tab
-    const portalRoutes = staticRoutes.filter((route) => route.path.startsWith("/portal") && route.path !== "/portal/notifications" && !route.path.startsWith("/portal/quotes"));
+    // The bell's list (spec 044), a quote (spec 050) and the Finish your sign-up screen (spec 064) belong to no tab
+    const portalRoutes = staticRoutes.filter((route) => route.path.startsWith("/portal") && route.path !== "/portal/notifications" && route.path !== "/portal/finish-sign-up" && !route.path.startsWith("/portal/quotes"));
     expect(portalRoutes.length).toBeGreaterThan(15);
     expect(getActiveTab("/portal/notifications")).toBeNull();
     expect(getActiveTab("/portal/quotes/x")).toBeNull();

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { FINISH_SIGN_UP_PATH, shouldFinishSignUp } from "@/data/useCustomers";
 import { usePromoFlow } from "@/features/promo/usePromoFlow";
 import { isWideScreen } from "@/features/schedule/layout";
 
@@ -13,6 +14,7 @@ const router = createRouter({
     // The same page: a desktop shows the visit beside the list, a phone shows it full screen with Back
     { path: "/portal/schedule/:id", component: () => import("@/features/schedule/ScheduleView.vue"), meta: { ...deeper("Visit details"), splitView: true } },
     { path: "/portal/notifications", component: () => import("@/features/notifications/NotificationsView.vue"), meta: deeper("Notifications") },
+    { path: FINISH_SIGN_UP_PATH, component: () => import("@/features/finish/FinishSignUpView.vue"), meta: { bare: true, title: "Finish your sign-up" } },
     { path: "/portal/support", component: () => import("@/features/support/SupportView.vue") },
     { path: "/portal/account", component: () => import("@/features/account/AccountView.vue") },
     { path: "/portal/account/profile", component: () => import("@/features/account/profile/ProfileView.vue"), meta: deeper("Your profile") },
@@ -76,6 +78,11 @@ router.beforeEach((to) => {
   // A referral link opens the offer with ?ref=<code> (spec 032); the code stays for the whole flow
   if (typeof to.query.ref === "string") state.ref = to.query.ref.slice(0, 140);
   if (to.meta.requiresAddress && !state.street) return `/offer/${to.params.campaign}/address`;
+});
+
+// An offer sign-up that has not paid sees only the Finish screen (spec 064). The server refuses its other calls as well.
+router.beforeEach(async (to) => {
+  if (await shouldFinishSignUp(to.path)) return FINISH_SIGN_UP_PATH;
 });
 
 // Every bare promo page takes the brand colour for the page behind it and a dark scrollbar, so no white strip shows
