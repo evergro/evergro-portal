@@ -1,7 +1,14 @@
 // The Map view of Route Zone (spec 051). Frappe's Map view draws one point per record, so it cannot show zone areas with
 // other doctypes' points: for Route Zone alone its body is replaced, keeping the menu entry and the route.
 // get_coords_method is what makes the view switcher offer Map.
-frappe.listview_settings["Route Zone"] = { get_coords_method: "portal.api.portal.get_zone_map" };
+// A zone without a window is marked: its new visits promise the customer no time (spec 072)
+frappe.listview_settings["Route Zone"] = {
+	get_coords_method: "portal.api.portal.get_zone_map",
+	add_fields: ["default_window_start", "default_window_end"],
+	get_indicator(doc) {
+		if (!doc.default_window_start || !doc.default_window_end) return [__("No time window"), "orange", ""];
+	},
+};
 
 if (!frappe.views.MapView.prototype.has_zone_map) {
 	const replace = (name, for_route_zone) => {
