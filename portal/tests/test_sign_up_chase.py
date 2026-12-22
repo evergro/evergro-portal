@@ -175,29 +175,36 @@ class TestCancel(ChaseCase):
 		self.assertEqual(frappe.db.get_value("Sales Order", order, "docstatus"), 2)
 		self.assertTrue(self.is_disabled(result))
 
+	def make_reminded(self, **selection) -> dict:
+		"""Reminded first, so only the check before the cancel stands between the sign-up and the cancel."""
+		result = self.make_sign_up(**selection)
+		self.run_after(result, 1)
+		self.assertEqual(len(self.get_reminders(result)), 1)
+		return result
+
 	def assert_left_alone(self, result: dict) -> None:
-		self.remind_then_cancel(result)
+		self.run_after(result, 4)
 		self.assertFalse(self.is_disabled(result))
 		self.assertNotEqual(
 			frappe.db.get_value("Subscription", result["subscription"], "status"), "Cancelled"
 		)
 
 	def test_money_on_the_way_is_never_cancelled(self):
-		result = self.make_sign_up()
+		result = self.make_reminded()
 		for status in ("Processed", "Needs Attention", "Completed"):
 			log = self.make_log("Customer", result["customer"], status)
 			self.assert_left_alone(result)
 			frappe.db.delete(LOG, {"name": log})
 
 	def test_a_link_paystack_is_processing_or_has_paid_is_not_cancelled(self):
-		result = self.make_sign_up()
+		result = self.make_reminded()
 		log = self.make_log("Customer", result["customer"])
 		for status in ("success", "ongoing"):
 			self.paystack.record(log, status, 1, {})
 			self.assert_left_alone(result)
 
 	def test_a_card_charge_in_flight_is_not_cancelled(self):
-		result = self.make_sign_up()
+		result = self.make_reminded()
 		card = make_card(result["customer"])
 		self.make_log("Customer", result["customer"], customer_authorization=card)
 		# The saved card itself also blocks; take it away to see the charge does on its own
@@ -205,7 +212,7 @@ class TestCancel(ChaseCase):
 		self.assert_left_alone(result)
 
 	def test_an_unanswered_paystack_is_uncertain_so_nothing_is_cancelled(self):
-		result = self.make_sign_up()
+		result = self.make_reminded()
 		self.make_log("Customer", result["customer"])
 
 		def fail(company, reference):
@@ -215,7 +222,7 @@ class TestCancel(ChaseCase):
 			self.assert_left_alone(result)
 
 	def test_a_saved_card_or_a_partly_paid_invoice_is_not_cancelled(self):
-		result = self.make_sign_up(payment="month")
+		result = self.make_reminded(payment="month")
 		pay_invoice(result["invoice"], 100)
 		sign_up_lock.mark_unpaid(result["customer"])
 		self.assert_left_alone(result)
@@ -223,7 +230,7 @@ class TestCancel(ChaseCase):
 	def test_staff_work_is_left_for_staff_with_one_todo(self):
 		agent = "Administrator"
 		frappe.db.set_single_value(SETTINGS, "quote_follow_up_agent", agent)
-		result = self.make_sign_up()
+		result = self.make_reminded()
 		address = frappe.db.get_value("Subscription", result["subscription"], "custom_service_address")
 		frappe.get_doc(
 			{
@@ -239,7 +246,7 @@ class TestCancel(ChaseCase):
 		self.assertEqual(frappe.db.count("ToDo", {"reference_name": result["customer"]}), 1)
 
 	def test_an_order_or_a_second_plan_staff_made_blocks_it(self):
-		result = self.make_sign_up(payment="month", add_ons=["SRV-CLEANUP"], answers={"lastcut": "long"})
+		result = self.make_reminded(payment="month", add_ons=["SRV-CLEANUP"], answers={"lastcut": "long"})
 		order = frappe.db.get_value("Sales Order", {"customer": result["customer"]})
 		frappe.db.set_value("Sales Order", order, "owner", EMAIL, update_modified=False)
 		self.assert_left_alone(result)
