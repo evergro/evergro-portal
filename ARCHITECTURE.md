@@ -63,7 +63,7 @@ Styling is Tailwind 3 with the `frappe-ui` preset (`tailwind.config.js`). Brand 
 | Rollout API | `portal/api/rollout.py` | Staff only (System Manager): `invite_customers` and `get_rollout_status`. `services/rollout.py` works out each customer's status and sends the invites, one savepoint per customer (spec 017) |
 | Guest API | `portal/api/promo.py` (planned, spec 013) | Rate-limited methods for the promo flow |
 | Services | `portal/services/<topic>.py` | The logic behind each method, one file per topic. `visits.py` lists and reads visits, `visit_budget.py` (`VisitBudget`) works out budgeted and actual man-hours for the `Service Visit` controller, `billing_day.py` holds the customer's payment date: the next billing date (31 means the last day of the month), the limits on changing it, and the `Sales Invoice` `before_validate` hook that sets the due date of a new subscription invoice (spec 016). `support.py` reads the office phone and WhatsApp numbers of the default company for `get_support` and the guest method `get_public_support` in `portal/api/promo.py` (spec 012) |
-| Overrides | `portal/overrides/subscription.py` | Fixes **Cancel Subscription** on ERPNext v15 (it compared a text date with a date). Remove when ERPNext fixes it |
+| Overrides | `portal/overrides/subscription.py` | Fixes **Cancel Subscription** on ERPNext v15 (it compared a text date with a date). Remove the date fix when ERPNext fixes it. The Desk Cancel button asks whether to skip all upcoming visits now; the visits after the paid month are always skipped (`services/plan_end.py`, spec 067) |
 | Permissions | `portal/permissions.py` | A customer reads only their own `Service Visit` records, and so only their own visit photos |
 | Fixtures | `portal/fixtures/custom_field.json` | Custom fields on standard doctypes |
 
@@ -851,6 +851,7 @@ portal/
 │   │   ├── photo_sync.py
 │   │   ├── plan_access.py
 │   │   ├── plan_change.py
+│   │   ├── plan_end.py
 │   │   ├── plan_pause.py
 │   │   ├── plan_upgrade.py
 │   │   ├── prepay_balance.py
@@ -983,6 +984,7 @@ portal/
 │   │   ├── test_patches.py
 │   │   ├── test_payments.py
 │   │   ├── test_photo_sync.py
+│   │   ├── test_plan_end.py
 │   │   ├── test_plan_pills.py
 │   │   ├── test_plan_self_service.py
 │   │   ├── test_plan_upgrade.py
@@ -1177,6 +1179,7 @@ portal/
 │   ├── 062-erpnext-lead.md
 │   ├── 064-pay-before-portal.md
 │   ├── 065-pause-and-upgrade.md
+│   ├── 067-desk-cancel-visits.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

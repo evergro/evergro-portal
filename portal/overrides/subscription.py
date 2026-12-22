@@ -11,6 +11,7 @@ from portal.services import (
 	first_invoice_discount,
 	offer_subscription,
 	plan_access,
+	plan_end,
 	plan_pause,
 	pricing,
 	properties,
@@ -69,7 +70,8 @@ class EvergroSubscription(Subscription):
 		return get_prorata_factor(self.current_invoice_end, self.current_invoice_start, cint(is_at_start))
 
 	@frappe.whitelist()
-	def cancel_subscription(self) -> None:
+	def cancel_subscription(self, skip_all_visits: int = 0) -> None:
+		"""`skip_all_visits`: staff stop every upcoming visit now; otherwise the paid month is served (spec 067)."""
 		if self.status == "Cancelled":
 			frappe.throw(_("subscription is already cancelled."), InvoiceCancelled)
 
@@ -84,3 +86,4 @@ class EvergroSubscription(Subscription):
 			self.generate_invoice(self.current_invoice_start, self.cancelation_date)
 
 		self.save()
+		plan_end.end_visits(self, cint(skip_all_visits))

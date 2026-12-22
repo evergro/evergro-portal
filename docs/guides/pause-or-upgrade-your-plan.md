@@ -37,6 +37,8 @@ Accepting a quote that has a package line for a property that already has a runn
 
 Customers who want less (a downgrade) call or WhatsApp us, and staff change the plan in Desk.
 
+When a customer asks to stop, staff open the Subscription in Desk and choose **Actions > Cancel Subscription**. The dialog has one choice, **Skip all upcoming visits now**, off by default. Off: the visits up to the end of the month the customer has paid for still happen, and every visit after it is skipped with the reason "Plan ended". On: every upcoming visit is skipped today. Visits that are done, in progress, already skipped or moved are never changed, and the visit generator makes no more. The customer gets one message, not one for each visit.
+
 <img src="../images/guides/plan-upgrade-quote-phone-light.webp" alt="The upgrade quote on a phone: the plan pills show only the plans that cost more than the current one, with the price a month for each and the Accept button below">
 
 <img src="../images/guides/plan-laptop-light.webp" alt="Property details on a laptop: the Your plan card with the plan name, Active, the Pause and Upgrade buttons side by side and the line To stop your plan, call or WhatsApp us">

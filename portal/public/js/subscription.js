@@ -8,6 +8,7 @@ frappe.ui.form.on("Subscription", {
 		}));
 	},
 	refresh(frm) {
+		if (!frm.is_new() && frm.doc.status !== "Cancelled") replace_cancel_button(frm);
 		if (frm.is_new() || !frm.doc.custom_create_service_visits) return;
 		frm.add_custom_button(__("Create visits now"), () =>
 			frappe
@@ -16,3 +17,31 @@ frappe.ui.form.on("Subscription", {
 		);
 	},
 });
+
+// Cancel asks what happens to the visits (spec 067). ERPNext's own confirm has no such choice, so its button is replaced.
+function replace_cancel_button(frm) {
+	frm.remove_custom_button(__("Cancel Subscription"), __("Actions"));
+	frm.add_custom_button(__("Cancel Subscription"), () => ask_to_cancel(frm), __("Actions"));
+}
+
+function ask_to_cancel(frm) {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Cancel Subscription"),
+		fields: [
+			{ fieldtype: "HTML", options: `<p>${__("This stops future billing. Visits after the month the customer has paid for are skipped.")}</p>` },
+			{
+				fieldname: "skip_all_visits",
+				fieldtype: "Check",
+				label: __("Skip all upcoming visits now"),
+				default: 0,
+				description: __("Off: visits up to the end of the month already paid for still happen. On: every upcoming visit is skipped today."),
+			},
+		],
+		primary_action_label: __("Cancel Subscription"),
+		primary_action: ({ skip_all_visits }) => {
+			dialog.hide();
+			frm.call("cancel_subscription", { skip_all_visits: skip_all_visits ? 1 : 0 }).then(() => frm.reload_doc());
+		},
+	});
+	dialog.show();
+}

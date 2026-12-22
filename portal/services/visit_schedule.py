@@ -41,6 +41,9 @@ def create_visits_for_subscription(name: str, is_announced: bool = True, replaci
 	# No visit before the sign-up is paid; paying makes them (spec 064)
 	if sign_up_lock.is_sign_up_unpaid(subscription.party):
 		return []
+	# A cancelled plan makes no visit, even from the Create visits now button (spec 067)
+	if subscription.status == "Cancelled":
+		return []
 	zone = get_zone(subscription)
 	weekday = frappe.db.get_value("Route Zone", zone, "weekday")
 	# A week that has any visit of this subscription, made by hand or moved, gets no second one.
