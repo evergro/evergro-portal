@@ -24,24 +24,23 @@ Every body is `Hi {{1}}, ... {{2}} ... {{3}} ...` and ends in words, because Met
 
 | Notification | Template name | Meta category | Body |
 | :--- | :--- | :--- | :--- |
-| Welcome | `welcome` | Utility | Hi {{1}}, welcome to Evergro. {{2}} Your account: {{3}} We are glad to have you. |
-| Quote Sent | `quote_sent` | Utility | Hi {{1}}, your quote is ready. {{2}} See it here: {{3}} Thank you. |
-| Visit Tomorrow | `visit_tomorrow` | Utility | Hi {{1}}, a reminder from Evergro. {{2}} More here: {{3}} See you then. |
-| Visit Done | `visit_done` | Utility | Hi {{1}}, your visit is done. {{2}} Details: {{3}} Thank you. |
-| Visit Moved | `visit_moved` | Utility | Hi {{1}}, your visit has moved. {{2}} Your schedule: {{3}} Thank you. |
-| Visit Skipped | `visit_skipped` | Utility | Hi {{1}}, your visit is skipped. {{2}} Your schedule: {{3}} Thank you. |
-| Invoice Issued | `payment_link` | Utility | Hi {{1}}, your invoice is ready. {{2}} Pay here: {{3}} Thank you. |
-| Payment Received | `payment_received` | Utility | Hi {{1}}, we received your payment. {{2}} Receipt: {{3}} Thank you. |
-| Payment Failed | `payment_failed` | Utility | Hi {{1}}, your payment did not go through. {{2}} Fix it here: {{3}} Thank you. |
+| Welcome | `welcome` | Utility | Hi {{1}}, welcome to Evergro Landscapers. {{2}} Your portal: {{3}} We are glad to have you with us. |
+| Quote Sent | `quote_sent` | Utility | Hi {{1}}, here is your Evergro quote. {{2}} View it here: {{3}} You do not need to log in. |
+| Visit Tomorrow | `visit_tomorrow` | Utility | Hi {{1}}, a reminder from Evergro Landscapers. {{2}} Need to skip it? {{3}} See you then. |
+| Visit Done | `visit_done` | Utility | Hi {{1}}, today's visit is done. {{2}} Photos and notes: {{3}} Thank you. |
+| Visit Moved | `visit_moved` | Utility | Hi {{1}}, there is a change to your visit. {{2}} Your schedule: {{3}} Thank you. |
+| Visit Skipped | `visit_skipped` | Utility | Hi {{1}}, we have skipped a visit for you. {{2}} Your schedule: {{3}} Thank you. |
+| Invoice Issued | `payment_link` | Utility | Hi {{1}}, your Evergro invoice is ready. {{2}} View or pay it here: {{3}} Thank you. |
+| Payment Received | `payment_received` | Utility | Hi {{1}}, thank you for your payment. {{2}} Your payments: {{3}} Thank you. |
+| Payment Failed | `payment_failed` | Utility | Hi {{1}}, your card payment did not go through. {{2}} Pay here: {{3}} If you have already paid, thank you. |
 | Card Expiring | `card_expiring` | Utility | Hi {{1}}, your card is about to expire. {{2}} Update it here: {{3}} Thank you. |
 | Plan Changed | `plan_changed` | Utility | Hi {{1}}, your plan has changed. {{2}} Your plan: {{3}} Thank you. |
-| Plan Paused | `service_paused` | Utility | Hi {{1}}, your pause is confirmed. {{2}} Your plan: {{3}} Thank you. |
-| Plan Cancelled | `service_cancelled` | Utility | Hi {{1}}, your plan is cancelled. {{2}} Your plan: {{3}} Thank you. |
-| Plan Resume Reminder | `plan_resume_reminder` | Utility | Hi {{1}}, your pause ends soon. {{2}} Your plan: {{3}} Thank you. |
-| Waitlist Joined | `waitlist_joined` | Utility | Hi {{1}}, you are on our waiting list. {{2}} Share it: {{3}} Thank you. |
-| Area Opened | `area_opened` | Marketing | Hi {{1}}, we now visit your area. {{2}} Your price: {{3}} Thank you. |
-| New Login | `security_new_device` | Utility | Hi {{1}}, a new device logged in. {{2}} Secure it: {{3}} Evergro |
-| Password Changed | `security_password_changed` | Utility | Hi {{1}}, your password changed. {{2}} Secure it: {{3}} Evergro |
+| Plan Paused | `plan_paused` | Utility | Hi {{1}}, your plan is paused. {{2}} Your plan: {{3}} Thank you. |
+| Plan Resume Reminder | `plan_resume_reminder` | Utility | Hi {{1}}, your pause ends soon. {{2}} Confirm the date here: {{3}} Thank you. |
+| Waitlist Joined | `waitlist_joined` | Utility | Hi {{1}}, you are on the Evergro waitlist. {{2}} Your link to share: {{3}} We will message you when we start in your area. |
+| Area Opened | `area_opened` | Marketing | Hi {{1}}, good news from Evergro Landscapers. {{2}} See your price: {{3}} Reply STOP to stop offers. |
+| New Login | `security_new_device` | Utility | Hi {{1}}, someone just logged in to your Evergro portal from a new device. {{2}} If it was not you, reset your password here: {{3}} and call us. |
+| Password Changed | `security_password_changed` | Utility | Hi {{1}}, the password for your Evergro portal was just changed. {{2}} If it was not you, reset it here: {{3}} and call us. |
 
 To change the words, edit the **WhatsApp Templates** record in Desk and submit it again to Meta. To switch a message on, open its **WhatsApp Notification** and clear **Disabled**.
 

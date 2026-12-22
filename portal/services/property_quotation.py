@@ -196,7 +196,7 @@ def make_quotation(
 	address = frappe.get_doc("Address", address_name)
 	address.check_permission("read")
 	if frequency not in FREQUENCIES:
-		frappe.throw(_("Choose weekly or fortnightly."))
+		frappe.throw(_("Choose weekly or every two weeks."))
 	quotation_to, party = get_party(address)
 	quotation = frappe.get_doc(
 		{

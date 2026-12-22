@@ -110,7 +110,7 @@ test('the conversation leads to Standard for drawn beds, and the visitor can pic
   await page.getByTestId('offer-city').fill('Johannesburg')
   await page.getByTestId('offer-postal-code').fill('2196')
   await page.getByTestId('offer-address-next').click()
-  await expect(page.getByTestId('offer-question')).toHaveText('What do you mostly use your garden for?')
+  await expect(page.getByTestId('offer-question')).toHaveText('What do you mostly use your yard for?')
   const answers = ['goal-simple', 'today-self', 'lastcut-long', 'bother-time', 'home-none', 'look-sharp', 'access-open', 'wow-done']
   for (const answer of answers) {
     const button = page.getByTestId(`offer-answer-${answer}`)

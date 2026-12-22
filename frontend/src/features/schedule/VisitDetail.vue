@@ -102,7 +102,7 @@ const onSite = computed(() => {
         <span class="grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft text-primary"><AppIcon name="star" :size="22" /></span>
         <div class="min-w-0 flex-1">
           <p class="font-extrabold text-primary">How did we do?</p>
-          <p class="text-sm text-stone-500">A quick Google review helps other gardens find us.</p>
+          <p class="text-sm text-stone-500">A quick Google review helps other households find us.</p>
         </div>
         <a :href="reviewUrl" target="_blank" rel="noopener noreferrer" class="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary/90">Rate us on Google</a>
       </AppCard>

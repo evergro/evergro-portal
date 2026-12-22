@@ -224,7 +224,7 @@ class TestNotifications(AmendmentCase):
 		customer_notifications.notify(
 			self.customer,
 			"Quote Sent",
-			"Quote sent",
+			"Your quote is ready",
 			"Your custom quote QTN-X is ready.",
 			"/portal/quotes/QTN-X",
 			("Quotation", "QTN-X"),

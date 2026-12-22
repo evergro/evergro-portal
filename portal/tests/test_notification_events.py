@@ -63,7 +63,7 @@ class TestNotificationEvents(FrappeTestCase):
 		logs = get_logs("Visit Tomorrow")
 		self.assertEqual(len(logs), 1)
 		self.assertEqual(logs[0].subject, "Visit tomorrow")
-		self.assertIn("Your garden visit is tomorrow", logs[0].email_content)
+		self.assertIn("Your visit is tomorrow", logs[0].email_content)
 		self.assertIn(f"08:00{RANGE_DASH}10:00", logs[0].email_content)
 		self.assertIn("12 Oak Street", logs[0].email_content)
 		self.assertEqual(logs[0].link, f"/portal/schedule/{visit.name}")

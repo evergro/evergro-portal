@@ -219,7 +219,7 @@ test('on a phone the offer is a full-screen story with Skip, the button, the ter
   await expect(page.getByTestId('offer-cta')).toHaveAttribute('href', /\/offer\/e2e-hero-offer\/address$/)
   await expect(page.getByTestId('google-rating')).toBeVisible()
   const footer = page.getByTestId('offer-story-footer')
-  await expect(footer).toContainText("4 weeks' notice")
+  await expect(footer).toContainText("Contact us to stop")
   await expect(page.getByTestId('offer-story')).not.toContainText(/cancel any ?time/i)
   await page.getByTestId('offer-details-open').click()
   await expect(page.getByTestId('offer-terms')).toBeVisible()

@@ -92,7 +92,7 @@ def send_new_notification() -> str:
 		customer,
 		"Visit Moved",
 		"Visit moved",
-		"Your reschedule request was accepted. New date: Thursday 10 December.",
+		"We have moved your visit as you asked. Your new date is Thursday 10 December.",
 		f"/portal/schedule/{visit}",
 		("Service Visit", visit),
 		is_once=False,

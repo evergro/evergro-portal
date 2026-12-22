@@ -27,7 +27,7 @@ FREQUENCY_WORDS = {"Weekly": "Weekly", "Fortnightly": "Biweekly"}
 def get_packages(areas: dict, frequency: str) -> list[dict]:
 	"""Every package, cheapest first, priced for the areas ({'Lawn': m², 'Paving': m², 'Garden beds': m²})."""
 	if frequency not in FREQUENCIES:
-		frappe.throw(_("Choose weekly or fortnightly."))
+		frappe.throw(_("Choose weekly or every two weeks."))
 	rows = area_rates.get_rate_rows()
 	packages = [get_package_price(package, rows, areas, frequency) for package in get_package_items()]
 	return set_standard_price(packages)

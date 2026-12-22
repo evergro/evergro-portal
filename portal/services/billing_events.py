@@ -31,14 +31,14 @@ def send_quote_sent(quotation, method=None) -> None:
 		return
 	is_plan = any(offer_subscription.is_package(row.item_code) for row in quotation.get("items") or [])
 	message = (
-		_("Your custom quote {0} is ready. Accept it to start your plan.")
+		_("Quote {0} is ready. Accept it to start your plan.")
 		if is_plan
-		else _("Your custom quote {0} is ready. Accept it to book the work.")
+		else _("Quote {0} is ready. Accept it to book the work.")
 	)
 	notify(
 		quotation.party_name,
 		"Quote Sent",
-		_("Quote sent"),
+		_("Your quote is ready"),
 		message.format(quotation.name),
 		f"/portal/quotes/{quotation.name}",
 		("Quotation", quotation.name),
@@ -115,16 +115,16 @@ def send_payment_failed(log, method=None) -> None:
 
 
 def get_payment_failed_text(name: str, amount) -> str:
-	return _("Your card was declined for {0} ({1}). Update your card to avoid a late fee.").format(
+	return _("Your card was declined for invoice {0} ({1}). Please pay now or add another card.").format(
 		name, get_money(amount)
 	)
 
 
 def get_late_fee_text(name: str, days: int, fee, total) -> str:
 	"""The late fee on its own, then what the whole invoice now comes to."""
-	return _(
-		"{0} is {1} days overdue, so a late fee of {2} was added. The invoice is now {3}. Pay now to keep your visits going."
-	).format(name, days, get_money(fee), get_money(total))
+	return _("Invoice {0} is {1} days overdue, so we added a late fee of {2}. It now comes to {3}.").format(
+		name, days, get_money(fee), get_money(total)
+	)
 
 
 def get_invoice(name: str):
@@ -141,12 +141,12 @@ def send_invoice_overdue(dunning, method=None) -> None:
 	days = date_diff(getdate(dunning.posting_date), getdate(get_invoice(invoice).due_date))
 	if flt(dunning.dunning_fee):
 		title = _("Late fee added")
-		body = _(
-			"{0} is {1} days overdue, so a late fee of {2} applies. Pay now to keep your visits going."
-		).format(invoice, days, get_money(dunning.dunning_fee))
+		body = _("Invoice {0} is {1} days overdue, so we added a late fee of {2}.").format(
+			invoice, days, get_money(dunning.dunning_fee)
+		)
 	else:
 		title = _("Invoice {0} days overdue").format(days)
-		body = _("{0} for {1} is {2} days overdue. Pay now to stay on track.").format(
+		body = _("Invoice {0} ({1}) is {2} days overdue. Please pay it now.").format(
 			invoice, get_money(dunning.total_outstanding), days
 		)
 	notify(
@@ -183,8 +183,8 @@ def send_service_paused(tag_link, method=None) -> None:
 	notify(
 		tag_link.document_name,
 		"Service Paused",
-		_("Service paused"),
-		_("An invoice is overdue, so your visits are paused until it is paid."),
+		_("Visits on hold"),
+		_("An invoice is overdue, so your visits are on hold until it is paid."),
 		"/portal/account/payments/checkout",
 		("Tag Link", tag_link.name),
 	)

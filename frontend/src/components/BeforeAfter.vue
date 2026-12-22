@@ -2,8 +2,8 @@
 import { reactive, watch } from "vue";
 
 const props = withDefaults(defineProps<{ before: string; after: string; beforeAlt?: string; afterAlt?: string; lazy?: boolean }>(), {
-  beforeAlt: "Garden before the service",
-  afterAlt: "Garden after the service",
+  beforeAlt: "Yard before the visit",
+  afterAlt: "Yard after the visit",
   lazy: false,
 });
 
