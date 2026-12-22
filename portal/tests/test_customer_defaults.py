@@ -1,6 +1,8 @@
 """Customer defaults (spec 046): the patches fill only empty values and are safe twice, the quick entry's address is a
 Service address, and the setup guide step ticks only when every default is set."""
 
+from unittest.mock import patch
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
@@ -123,6 +125,19 @@ class TestPatches(CustomerDefaultsCase):
 		self.assertEqual(frappe.db.count("Payment Terms Template", {"name": defaults.DUE_ON_RECEIPT}), 1)
 		self.assertEqual(frappe.db.count("Territory", {"name": defaults.SOUTH_AFRICA}), 1)
 		self.assertEqual(frappe.db.count("Terms and Conditions", {"name": defaults.QUOTATION_TERMS_NAME}), 1)
+
+
+class TestTestSetupKeepsDefaults(CustomerDefaultsCase):
+	def test_the_root_groups_erpnext_sets_for_tests_are_put_back(self):
+		root_group = frappe.db.get_value("Customer Group", {"is_group": 1, "parent_customer_group": ""})
+		frappe.db.set_single_value("Selling Settings", "customer_group", root_group)
+		frappe.db.set_single_value("Selling Settings", "territory", "All Territories")
+		with patch("frappe.db.commit"):
+			defaults.keep_defaults_after_test_setup()
+		group = frappe.db.get_single_value("Selling Settings", "customer_group")
+		self.assertNotEqual(group, root_group)
+		self.assertFalse(frappe.db.get_value("Customer Group", group, "is_group"))
+		self.assertNotEqual(frappe.db.get_single_value("Selling Settings", "territory"), "All Territories")
 
 
 class TestQuickEntryAddress(CustomerDefaultsCase):

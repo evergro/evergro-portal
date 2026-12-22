@@ -142,6 +142,14 @@ def fill_default_customer_group() -> None:
 	settings.save(ignore_permissions=True)
 
 
+def keep_defaults_after_test_setup() -> None:
+	"""Runs after ERPNext's test setup, which resets the customer group and territory to their root groups. A root group
+	cannot be a customer's group, so every sign-up on that site would then fail with "Cannot select a Group type"."""
+	fill_default_customer_group()
+	fill_selling_and_accounts_defaults()
+	frappe.db.commit()
+
+
 def fill_portal_settings() -> None:
 	"""The migrate that added these fields stored 0, so 0 counts as not set (spec 046 Decision 4)."""
 	meta = frappe.get_meta(SETTINGS)

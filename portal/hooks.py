@@ -405,7 +405,9 @@ scheduler_events = {
 # Testing
 # -------
 
-# before_tests = "portal.install.before_tests"
+# ERPNext's own before_tests puts the root customer group and territory in Selling Settings on whatever site runs the tests;
+# this puts the portal's defaults back, so a test run on a dev site no longer breaks sign-ups there
+before_tests = "portal.services.customer_defaults.keep_defaults_after_test_setup"
 
 # Overriding Methods
 # ------------------------------

@@ -42,6 +42,9 @@ def seed() -> dict:
 	make_sure_offer_exists()
 	existing = seed_existing_customer()
 	staff = seed_staff()
+	# Without an agent every sign-up logs "Drawing check has no agent". Only when empty, and only on a dev site
+	if not frappe.db.get_single_value("Evergro Portal Settings", "quote_follow_up_agent"):
+		frappe.db.set_single_value("Evergro Portal Settings", "quote_follow_up_agent", staff)
 	frappe.db.commit()
 	summary = {"offer": f"/offer/{OFFER_SLUG}", "newCustomerEmail": NEW_EMAIL, **existing, "staff": staff}
 	print(json.dumps(summary, indent=2))
