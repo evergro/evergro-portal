@@ -188,6 +188,10 @@ class TestEndAPauseEarly(SelfServiceCase):
 		self.assertIsNone(plan_pause.cancel_pause(self.name, self.customer))
 		self.assertFalse(self.subscription().custom_paused_until)
 		self.assertEqual(get_visit_dates(self.name), before)
+		# No "your visit was skipped" beside the visit that came back
+		self.assertEqual(
+			frappe.db.count("Service Visit", {"subscription": self.name, "status": "Skipped"}), 0
+		)
 		self.assertEqual(
 			frappe.db.count("Notification Log", {"type": "Plan Resumed", "document_name": self.name}), 1
 		)

@@ -22,6 +22,9 @@ watch(
 );
 onBeforeUnmount(() => observer.disconnect());
 
+// With two properties the rows are otherwise the same, so each names its street
+const hasSeveralProperties = computed(() => new Set(props.visits.map((visit) => visit.property)).size > 1);
+
 // Visits still to come under "Coming up", soonest first. The rest by month, newest first, as the API sends them.
 const groups = computed(() => {
   const result: { label: string; visits: Visit[] }[] = [];
@@ -41,7 +44,7 @@ const groups = computed(() => {
     <section v-for="group in groups" :key="group.label">
       <p class="mb-3 text-sm font-extrabold text-primary">{{ group.label }}</p>
       <div class="space-y-3">
-        <VisitCard v-for="visit in group.visits" :key="visit.id" :visit="visit" :selected="visit.id === selectedId" />
+        <VisitCard v-for="visit in group.visits" :key="visit.id" :visit="visit" :selected="visit.id === selectedId" :show-property="hasSeveralProperties" />
       </div>
     </section>
     <div v-if="hasMore" ref="end" class="py-4 text-center text-sm font-bold text-primary/50" role="status">

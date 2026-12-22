@@ -24,7 +24,7 @@ export const getStatusTone = (status: VisitStatus) => toneClasses[status];
 // is (spec 072): never "Upcoming" once its day has passed or the crew has arrived
 const PROGRESS = {
   confirming: { label: "Being confirmed", dot: "bg-primary/40", tone: "bg-primary-soft text-primary" },
-  arrived: { label: "On site", dot: "bg-emerald-500", tone: "bg-emerald-50 text-emerald-800" },
+  arrived: { label: "On site", dot: "bg-sky-500", tone: "bg-emerald-50 text-emerald-800" },
 };
 
 const getProgress = (visit: Visit) => (!visit.hold && visit.progress ? PROGRESS[visit.progress] : null);

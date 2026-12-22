@@ -42,14 +42,18 @@ def get_home(customer: str) -> dict:
 
 def get_checklist(customer: str) -> dict:
 	"""What the customer has set up, read from the data and not remembered on the device."""
+	is_by_transfer = card_prompt.pays_by_transfer(customer)
 	return {
 		"account": True,
 		"profile": has_profile(),
 		"property": has_measured_property(customer),
 		"contact": has_chosen_contact_method(customer),
 		"accessNotes": has_access_notes(customer),
-		"card": has_active_card(customer),
-		"billingDay": bool(frappe.db.get_value("Customer", customer, "custom_billing_day")),
+		# None: the step does not apply, as both are about paying by card
+		"card": None if is_by_transfer else has_active_card(customer),
+		"billingDay": None
+		if is_by_transfer
+		else bool(frappe.db.get_value("Customer", customer, "custom_billing_day")),
 	}
 
 
@@ -58,7 +62,7 @@ def is_guide_shown(customer: str) -> bool:
 
 
 def is_guide_open(checklist: dict) -> bool:
-	return not all(checklist.values()) and not is_guide_dismissed()
+	return any(done is False for done in checklist.values()) and not is_guide_dismissed()
 
 
 def has_profile() -> bool:

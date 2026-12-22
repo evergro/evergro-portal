@@ -10,6 +10,8 @@ To find it: **Account** > **Payments** > **Pay current invoice**, or select a **
 - Your login is linked to a customer, and that customer has an unpaid invoice.
 - Paystack is set up for the company in **Paystack Gateway Setting**.
 
+Business customers who pay by EFT (a commercial customer group with no saved card) see no **Pay current invoice**, **Active card** or **Billing date** on **Payments**, and invoices in **Transactions** open no checkout. They download each invoice and pay it by EFT.
+
 **Pay current invoice** opens your oldest unpaid invoice. With nothing to pay it says **Nothing to pay**.
 
 An invoice that nobody paid by its third reminder is cancelled and replaced by an amended invoice with the late fee as its own line, for example `ACC-SINV-2026-00262-1`. The old link (`?invoice=ACC-SINV-2026-00262`), an old notification and an old email still work: they open the newest invoice, with the fee.

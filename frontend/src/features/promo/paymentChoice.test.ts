@@ -76,7 +76,7 @@ describe("payment choices", () => {
       "Your next invoice comes on 8 December 2027, and your card pays it on your billing day.",
     ]);
     expect(getPaidLines({ ...signUp, payment: "month", onceOffTotal: 450 }, false).slice(1)).toEqual([
-      `Your invoice for ${formatRand(19526)} is due on Tuesday 8 December. Pay it in the portal before then.`,
+      `Pay your invoice for ${formatRand(19526)} to open your portal. No visit is booked until you do.`,
       "Your next invoice comes on 8 January 2027, and your card pays it on your billing day.",
       `Your once-off clean-up (${formatRand(450)}) is charged to your card on Tuesday 8 December.`,
     ]);

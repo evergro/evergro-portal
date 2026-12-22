@@ -19,7 +19,7 @@ Every method the Vue app calls. Customer methods live in `portal.api.portal` and
 
 Returns the customers this login can use, by name, with the active one marked. GET. The account menu and the Account screen offer a switch only when there is more than one.
 
-Response: a list of `CustomerAccount` (`id`, `name`, `isActive`) in `frontend/src/types/index.ts`.
+Response: a list of `CustomerAccount` (`id`, `name`, `isActive`, `isSignUpUnpaid`, `isByTransfer`) in `frontend/src/types/index.ts`. `isByTransfer` is true for a commercial customer group with no saved card, who pays by EFT.
 
 ### switch_customer
 
@@ -100,7 +100,7 @@ Response: `HomeData` in `frontend/src/types/index.ts`.
 | `nextVisit` | The earliest `Upcoming` visit from today, as a `Visit`, or `null` |
 | `lastVisit` | The latest `Completed` visit, as a `Visit`, or `null` |
 | `notice` | A `Rescheduled` visit from 7 days before its date until its new visit's date has passed, or a `Skipped` visit until 2 days after its date, as a `Visit`, or `null`. With several, the soonest date |
-| `checklist` | `HomeChecklist`: `account` (always true), `contact` (a `Customer Notification Setting` was saved, not merely opened), `accessNotes` (a property has `custom_access_notes`), `card` (an active `Paystack Customer Authorization`; only its existence is checked) |
+| `checklist` | `HomeChecklist`: `account` (always true), `contact` (a `Customer Notification Setting` was saved, not merely opened), `accessNotes` (a property has `custom_access_notes`), `card` (an active `Paystack Customer Authorization`; only its existence is checked). `card` and `billingDay` are null for a customer who pays by EFT, and the step is not shown |
 | `isNewMember` | The customer was made in the last 14 days and the checklist is not complete |
 | `isOnHold` | Visits are held for an overdue invoice: the switch **Hold visits when an invoice is overdue** is on and the customer is tagged `Service Paused` |
 | `cardPrompt` | `{hasBillingDay}` when Home should ask for a saved card: a running plan, not ending, that is collected from cards (the gateway has **Auto Charge Subscriptions** on and the customer group is not commercial), no active card, not locked at sign-up, and the setup guide not showing. Else `null` |

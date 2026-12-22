@@ -108,7 +108,6 @@ async function send() {
         <input v-model="hasAcceptedTerms" type="checkbox" data-testid="offer-accept-terms" class="mt-1 size-5 shrink-0 accent-[#E5D403]" />
         <span>I accept the <button type="button" class="font-bold underline underline-offset-4" data-testid="offer-terms-open" @click.prevent="isTermsOpen = true">terms and conditions</button>.</span>
       </label>
-      <p v-if="error" role="alert" class="mt-3 text-sm font-semibold text-accent" data-testid="offer-error">{{ error }}</p>
     </form>
     <div v-if="isTermsOpen && offer?.terms" class="fixed inset-0 z-50 flex items-end bg-black/60 md:items-center md:justify-center" role="dialog" aria-modal="true" aria-label="Terms and conditions" @click.self="isTermsOpen = false">
       <div class="safe-bottom max-h-[80dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 text-primary md:max-w-lg md:rounded-3xl">
@@ -121,6 +120,8 @@ async function send() {
     </div>
     <template #aside><StepAside /></template>
     <template #footer>
+      <!-- Beside the button: at the end of the form it sits below the screen, and the button looks dead -->
+      <p v-if="error" role="alert" class="mb-3 text-sm font-semibold text-accent" data-testid="offer-error">{{ error }}</p>
       <button type="submit" form="start-form" data-testid="offer-send" :disabled="isSending" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent font-bold text-primary shadow-md shadow-black/25 active:scale-[0.98] disabled:opacity-80 motion-reduce:active:scale-100" :aria-busy="isSending">
         <template v-if="isAcknowledged">Got it<AppIcon name="check" :size="18" /></template>
         <template v-else-if="isSending"><StepSpinner />{{ isSignUp ? "Starting your plan…" : "Sending…" }}</template>

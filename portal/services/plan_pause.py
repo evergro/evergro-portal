@@ -255,7 +255,7 @@ def resume_early(subscription_name: str, customer: str) -> dict | None:
 def end_all(subscription, from_day, history: str, until=None) -> None:
 	"""Clears the pause (or shortens it to end `until`), gives back the visits the pause skipped from `from_day` on and
 	tells the customer."""
-	replaced = get_pause_visits(subscription, from_day)
+	skipped = get_pause_visits(subscription, from_day)
 	if until:
 		subscription.custom_paused_until = until
 	else:
@@ -266,9 +266,10 @@ def end_all(subscription, from_day, history: str, until=None) -> None:
 		add_history(subscription, "Plan restarted early", history)
 	from portal.services import visit_schedule
 
-	visit_schedule.create_visits_for_subscription(
-		subscription.name, is_announced=False, replacing=tuple(replaced)
-	)
+	# The same visit comes back: a second one beside it would still tell the customer it was skipped
+	for name in skipped:
+		visit_changes.mark_upcoming(name)
+	visit_schedule.create_visits_for_subscription(subscription.name, is_announced=False)
 	send_resumed(subscription, from_day, history)
 
 

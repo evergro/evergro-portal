@@ -7,6 +7,7 @@ from frappe import _
 from portal.services import (
 	amendments,
 	billing_day,
+	card_prompt,
 	customer_notifications,
 	home,
 	member_offers,
@@ -48,6 +49,7 @@ def get_customers():
 			customer=customer,
 			customer_name=frappe.db.get_value("Customer", customer, "customer_name"),
 			is_active=customer == active,
+			is_by_transfer=card_prompt.pays_by_transfer(customer),
 		)
 		for customer in get_customers_for_session()
 	]

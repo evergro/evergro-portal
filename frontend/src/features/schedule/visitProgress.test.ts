@@ -1,6 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { Visit } from "@/types";
+import ScheduleCalendar from "./ScheduleCalendar.vue";
 import VisitList from "./VisitList.vue";
 import { getProgressText, getVisitLabel } from "./visitStatus";
 
@@ -27,6 +28,15 @@ describe("an Upcoming visit that is not closed", () => {
     const held = visit({ progress: "confirming", hold: "passed", isAhead: false });
     expect(getVisitLabel(held)).toBe("On hold");
     expect(getProgressText(held)).toBeNull();
+  });
+
+  it("has its own dot and legend line in the calendar, so it does not read as completed", () => {
+    const here = visit({ progress: "arrived", arrival: "09:10", isoDate: "2026-12-22" });
+    const calendar = mount(ScheduleCalendar, {
+      props: { month: "2026-12", firstMonth: "2026-12", lastMonth: "2027-01", visits: [here] },
+      global: { stubs: { Select: true, AppCard: { template: "<div><slot /></div>" } } },
+    });
+    expect(calendar.get('[data-testid="calendar-legend"]').text()).toContain("On site");
   });
 
   it("is not listed under Coming up", () => {
