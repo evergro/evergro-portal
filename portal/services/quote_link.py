@@ -107,6 +107,7 @@ def serialize_quote(quotation) -> dict:
 		"acceptName": get_contact_name(quotation),
 		"property": get_property_line(quotation.shipping_address_name),
 		"kind": "plan" if is_plan else "once",
+		"isUpgrade": is_plan and is_upgrade(quotation),
 		"lines": lines,
 		"total": flt(
 			sum(line["amount"] for line in lines if not line["isOptional"] and line["isCounted"]), 2
@@ -125,6 +126,20 @@ def serialize_quote(quotation) -> dict:
 		"pdfUrl": None if balance is not None and is_expired(quotation) else get_pdf_url(quotation),
 		**quote_pricing.get_payment_terms(),
 	}
+
+
+def is_upgrade(quotation) -> bool:
+	"""An open quote of a property that already has a running plan changes that plan (spec 065)."""
+	if (
+		quotation.status != "Open"
+		or quotation.get("custom_subscription")
+		or quotation.quotation_to != "Customer"
+	):
+		return False
+	from portal.services import plan_upgrade
+
+	address = quotation.shipping_address_name
+	return bool(address and plan_upgrade.get_running_plan(quotation.party_name, address))
 
 
 def get_shown_lines(quotation, status: str, visits: int | None) -> list[dict]:

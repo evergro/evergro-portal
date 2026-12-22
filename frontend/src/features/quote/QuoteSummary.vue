@@ -14,13 +14,17 @@ const emit = defineEmits<{ accept: []; decline: [] }>();
 const isOpen = computed(() => props.quote.status === "open");
 const payments = computed(() => getPayments(props.quote, props.totals.total));
 const note = computed(() => {
+  if (props.quote.isUpgrade) return "Nothing to pay today. Your new price starts from your next billing date.";
   if (props.quote.kind === "plan") return "Nothing to pay today. Your plan is billed each month.";
   const { deposit, saving, hasPrepay, isFullPayment } = payments.value;
   if (deposit <= 0) return "";
   const start = isFullPayment ? `Pay ${formatMoney(deposit)} in full to start` : `Pay a ${props.quote.depositPercent}% deposit (${formatMoney(deposit)}) to start`;
   return hasPrepay ? `${start}, or Pre-pay and save ${formatMoney(saving)}.` : `${start}.`;
 });
-const totalLabel = computed(() => (props.quote.kind === "plan" ? "First payment" : "Total"));
+const totalLabel = computed(() => {
+  if (props.quote.isUpgrade) return "New price each month";
+  return props.quote.kind === "plan" ? "First payment" : "Total";
+});
 </script>
 
 <template>

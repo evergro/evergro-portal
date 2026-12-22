@@ -603,6 +603,8 @@ export interface SharedQuote {
   property: string | null;
   // A plan quote starts a subscription; a once-off quote takes a deposit or Pre-pay (spec 050)
   kind: "plan" | "once";
+  // A plan quote for a property that already has a running plan: accepting changes that plan from the next period (spec 065)
+  isUpgrade: boolean;
   lines: SharedQuoteLine[];
   // The required lines only; a ticked optional line adds to it
   total: number;
