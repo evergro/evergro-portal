@@ -25,7 +25,7 @@ def decline(quotation, reason, note=None) -> None:
 		quotation.declare_enquiry_lost([{"lost_reason": reason}], [], note or None)
 
 
-def reopen(quotation) -> None:
+def reopen(quotation, comment: str | None = None) -> None:
 	lock(quotation)
 	if quote_link.get_status(quotation) != "declined" or quote_link.is_expired(quotation):
 		frappe.throw(_("This quote can no longer be reopened."), QuoteNotDeclinable)
@@ -35,7 +35,7 @@ def reopen(quotation) -> None:
 		quotation.reload()
 		quotation.update_opportunity("Open")
 		quotation.update_lead()
-	quotation.add_comment("Comment", _("Reopened by the customer on the quote page."))
+	quotation.add_comment("Comment", comment or _("Reopened by the customer on the quote page."))
 
 
 def lock(quotation) -> None:
