@@ -21,7 +21,7 @@ The list holds every **Upcoming** visit up to and including today, so you can cl
 4. Tick the visits that did not happen.
 5. Select **Did not happen**, type why, and select **Save**. The customer reads your reason on the visit. To move such a visit to another day, open it and use **Reschedule** instead.
 
-<img src="../images/guides/visits-to-close-desk-light.webp" alt="The Visits to close report in Desk: tick boxes beside each visit, the columns Visit, Date, Customer, Property, Zone, Arrived, Finished and Check first, and the buttons Mark completed and Did not happen">
+<img src="../images/guides/visits-to-close-desk-light.webp" alt="The Visits to close report in Desk: tick boxes beside each visit, the columns Visit, Date, Customer, Name, Property, Zone, Arrived, Finished and Check first, and the buttons Mark completed and Did not happen">
 
 A message then says how many visits were closed, and lists any that were left with the reason: somebody else closed, moved or skipped it while your list was open, it passed on hold, or the customer asked to move it. Selecting the same visits twice changes nothing.
 

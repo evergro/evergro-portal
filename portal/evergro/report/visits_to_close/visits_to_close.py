@@ -23,6 +23,8 @@ def get_row(visit) -> dict:
 		"visit": visit.name,
 		"scheduled_date": visit.scheduled_date,
 		"customer": visit.customer,
+		# The link shows the customer's code (spec 022); the office knows people by name
+		"customer_name": frappe.db.get_value("Customer", visit.customer, "customer_name"),
 		"property": address.address_line1 if address else None,
 		"zone": address.custom_route_zone if address else None,
 		"arrival_time": visit.arrival_time,
@@ -44,7 +46,8 @@ def get_columns() -> list[dict]:
 	columns = [
 		("visit", _("Visit"), "Link", "Service Visit", 150),
 		("scheduled_date", _("Date"), "Date", None, 110),
-		("customer", _("Customer"), "Link", "Customer", 200),
+		("customer", _("Customer"), "Link", "Customer", 120),
+		("customer_name", _("Name"), "Data", None, 180),
 		("property", _("Property"), "Data", None, 220),
 		("zone", _("Zone"), "Link", "Route Zone", 140),
 		("arrival_time", _("Arrived"), "Time", None, 90),

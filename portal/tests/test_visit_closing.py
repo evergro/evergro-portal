@@ -57,6 +57,13 @@ class TestVisitClosing(FrappeTestCase):
 		mine = {row["visit"]: row["note"] for row in rows if row["customer"] == self.customer}
 		self.assertEqual(mine, {old: "", yesterday: "", today: "Today, no arrival yet"})
 
+	def test_the_list_names_the_customer(self):
+		visit = make_visit(self.customer, self.address, scheduled_date=nowdate())
+		row = next(row for row in execute()[1] if row["visit"] == visit.name)
+		self.assertEqual(
+			row["customer_name"], frappe.db.get_value("Customer", self.customer, "customer_name")
+		)
+
 	def test_a_batch_tells_only_of_recent_visits(self):
 		old, older, yesterday, today = self.visit(-9), self.visit(-2), self.visit(-1), self.visit(0)
 		result = self.close(old, older, yesterday, today)
