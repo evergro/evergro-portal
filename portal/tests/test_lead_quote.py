@@ -147,6 +147,28 @@ class TestLeadParty(FrappeTestCase):
 		self.assertEqual(lead_party.get_or_make_lead(by_phone, "Offer page"), lead)
 		self.assertEqual(frappe.db.get_value("Lead", lead, "source"), "Offer page")
 
+	def test_a_phone_is_found_in_the_local_and_the_international_form(self):
+		lead = lead_party.make_lead(self.person, "Offer page")
+		frappe.db.set_value("Lead", lead, "mobile_no", "+27825550999")
+		for phone in ("0825550999", "+27 82 555 0999", "27825550999"):
+			moved = {**self.person, "phone": phone, "email": "lead-party-new@example.com"}
+			self.assertEqual(lead_party.find_lead(moved), lead, phone)
+		self.assertEqual(frappe.db.count("Lead", {"mobile_no": ["like", "%825550999"]}), 1)
+
+	def test_a_lead_from_a_campaign_takes_the_campaign_as_its_source(self):
+		lead = lead_party.make_lead(self.person, "Offer page", "Refer a friend")
+		self.assertEqual(
+			frappe.db.get_value("Lead", lead, ["source", "campaign_name"]),
+			("Refer a friend", "Refer a friend"),
+		)
+		self.assertTrue(frappe.db.exists("Lead Source", "Refer a friend"))
+
+	def test_a_lead_with_no_campaign_keeps_the_given_source(self):
+		lead = lead_party.make_lead(self.person, "Website contact form")
+		self.assertEqual(
+			frappe.db.get_value("Lead", lead, ["source", "campaign_name"]), ("Website contact form", None)
+		)
+
 	def test_a_note_opens_with_its_title_and_stays_in_order(self):
 		lead = lead_party.make_lead(self.person, "Referral")
 		lead_party.add_note(lead, "Offer: spring", "<p>One</p>")

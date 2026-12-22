@@ -12,6 +12,7 @@ from portal.patches import make_waitlist_lead_status
 from portal.services import offers
 from portal.tests.lead_notes import get_notes, remove_leads
 from portal.tests.test_offer_api import DETAILS, OUTSIDE, PIN, SHAPES, OfferTestCase
+from portal.tests.test_offers import make_campaign
 from portal.tests.test_property_location import rectangle
 
 FAR_SHAPES = [{"type": "grass", "path": rectangle(OUTSIDE["lat"], OUTSIDE["lng"], 20, 20)}]
@@ -58,7 +59,8 @@ class TestWaitlistRequest(WaitlistCase):
 	def test_an_unserved_pin_makes_a_waitlist_lead_with_its_property(self):
 		self.assertEqual(self.submit(), {"outcome": "waitlist", "suburb": "Rosebank"})
 		lead = self.get_lead()
-		self.assertEqual((lead.status, lead.source), ("Waitlist", "Offer page"))
+		campaign = frappe.db.get_value("Campaign", {"custom_slug": self.slug})
+		self.assertEqual((lead.status, lead.source), ("Waitlist", campaign))
 		note = get_notes(lead.name)
 		self.assertEqual(len(note), 1)
 		self.assertIn("Outcome: waitlist", note[0])
@@ -87,6 +89,35 @@ class TestWaitlistRequest(WaitlistCase):
 		self.assertEqual(len(get_notes(lead.name)), 2)
 		[name] = self.get_addresses(lead.name)
 		self.assertEqual(frappe.db.get_value("Address", name, "custom_latitude"), moved["lat"])
+
+	def test_the_same_phone_with_a_new_email_is_the_same_lead(self):
+		self.submit()
+		self.clear_rate_limit()
+		lead = self.get_lead()
+		frappe.db.set_value("Lead", lead.name, "mobile_no", "+27825550188")
+		self.submit(details={**DETAILS, "email": "nomsa-other@example.com"})
+		self.assertEqual(frappe.db.count("Lead", {"mobile_no": ["like", "%825550188"]}), 1)
+		self.assertEqual(len(get_notes(lead.name)), 2)
+		remove_leads({"email_id": "nomsa-other@example.com"})
+
+	def test_a_later_offer_keeps_the_first_campaign_of_a_waiting_lead(self):
+		self.submit()
+		self.clear_rate_limit()
+		first = self.get_lead().campaign_name
+		other = f"offer-api-{frappe.generate_hash(length=5)}"
+		make_campaign(other)
+		promo_api.submit_offer_request(other, DETAILS, self.selection())
+		lead = self.get_lead()
+		self.assertEqual(lead.campaign_name, first)
+		self.assertEqual(len(get_notes(lead.name)), 2)
+		self.assertIn(f"Offer: {other}", get_notes(lead.name)[1])
+
+	def test_a_waiting_lead_with_a_pin_inside_a_zone_leaves_the_waitlist(self):
+		self.submit()
+		self.clear_rate_limit()
+		self.assertEqual(self.get_lead().status, "Waitlist")
+		self.submit(selection=self.selection(pin=PIN, shapes=SHAPES))
+		self.assertEqual(self.get_lead().status, "Open")
 
 	def test_another_street_adds_a_second_property(self):
 		self.submit()

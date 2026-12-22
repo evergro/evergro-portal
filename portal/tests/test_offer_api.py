@@ -277,7 +277,7 @@ class TestRequest(OfferTestCase):
 	def test_a_request_makes_a_lead_with_the_selection_in_a_note(self):
 		self.assertEqual(self.submit()["outcome"], "priced")
 		lead = frappe.get_doc("Lead", {"email_id": DETAILS["email"]})
-		self.assertEqual(lead.source, "Offer page")
+		self.assertEqual(lead.source, frappe.db.get_value("Campaign", {"custom_slug": self.slug}))
 		note = get_notes(lead.name, "Offer:")[0]
 		for text in ("Premium", "SRV-POOP-SCOOP-ADDON", "Consent given", "Rosebank"):
 			self.assertIn(text, note)
