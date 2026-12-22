@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import AppButton from "@/components/AppButton.vue";
 import { getPhoneLink, getWhatsappLink, useSupport } from "@/data/useSupport";
-import { useCancelPause, useConfirmResume, useResumeEarly } from "@/data/usePlan";
+import { useCancelPause, useConfirmResume, useResumeEarly, useUpgradeLink } from "@/data/usePlan";
 import type { PropertyPlan } from "@/types";
 
 const props = defineProps<{ plan: PropertyPlan; propertyId: string }>();
@@ -11,7 +12,15 @@ const support = useSupport();
 const confirm = useConfirmResume();
 const cancelPause = useCancelPause();
 const resumeEarly = useResumeEarly();
+const upgrade = useUpgradeLink();
+const upgradeError = computed(() => (upgrade.error as { messages?: string[] } | null)?.messages?.[0] ?? (upgrade.error ? "We could not open the upgrade. Please try again." : ""));
 const base = `/portal/account/properties/${encodeURIComponent(props.propertyId)}`;
+
+// The quote page is its own page outside the portal app, so this is a full navigation
+async function openUpgrade() {
+  const link = await upgrade.submit({ subscription: props.plan.subscription });
+  if (link) window.location.assign(link.url);
+}
 
 async function run(action: typeof confirm, message: string) {
   await action.submit({ subscription: props.plan.subscription });
@@ -39,12 +48,12 @@ async function run(action: typeof confirm, message: string) {
     </div>
     <p v-if="plan.pendingChangeText" class="mt-3 rounded-2xl bg-primary-soft p-3 text-sm text-primary">Your plan changes on {{ plan.pendingChangeText }}.</p>
     <div v-if="!plan.isEnding" class="mt-4">
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid gap-3" :class="plan.canUpgrade ? 'grid-cols-2' : 'grid-cols-1'">
         <router-link v-if="!plan.pause" :to="{ path: `${base}/pause`, query: { plan: plan.subscription } }" class="block"><AppButton variant="secondary">Pause</AppButton></router-link>
         <AppButton v-else variant="secondary" disabled>Pause</AppButton>
-        <router-link v-if="!plan.pendingChangeText" :to="{ path: `${base}/change`, query: { plan: plan.subscription } }" class="block"><AppButton variant="secondary">Change plan</AppButton></router-link>
-        <AppButton v-else variant="secondary" disabled>Change plan</AppButton>
+        <AppButton v-if="plan.canUpgrade" data-testid="upgrade" :disabled="upgrade.loading" @click="openUpgrade">Upgrade</AppButton>
       </div>
+      <p v-if="upgradeError" role="alert" class="mt-3 text-sm font-semibold text-red-700">{{ upgradeError }}</p>
       <p class="mt-4 border-t border-primary/10 pt-3 text-center text-sm text-stone-600" data-testid="stop-plan">
         To stop your plan, <a v-if="support.data?.phone" :href="getPhoneLink(support.data.phone)" class="font-bold text-primary underline">call</a><template v-else>call</template>
         or <a v-if="support.data?.whatsapp" :href="getWhatsappLink(support.data.whatsapp)" target="_blank" rel="noopener" class="font-bold text-primary underline">WhatsApp</a><template v-else>WhatsApp</template> us.

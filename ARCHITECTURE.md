@@ -162,7 +162,7 @@ portal/
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── messages-catalogue.md
-│   │   ├── pause-change-or-cancel-your-plan.md
+│   │   ├── pause-or-upgrade-your-plan.md
 │   │   ├── pay-an-invoice.md
 │   │   ├── price-packages-and-offer-questions.md
 │   │   ├── quote-from-a-verified-property.md
@@ -857,6 +857,7 @@ portal/
 │   │   ├── plan_access.py
 │   │   ├── plan_change.py
 │   │   ├── plan_pause.py
+│   │   ├── plan_upgrade.py
 │   │   ├── prepay_balance.py
 │   │   ├── prepay_expiry.py
 │   │   ├── pricing.py
@@ -987,6 +988,7 @@ portal/
 │   │   ├── test_photo_sync.py
 │   │   ├── test_plan_pills.py
 │   │   ├── test_plan_self_service.py
+│   │   ├── test_plan_upgrade.py
 │   │   ├── test_prepay_expiry.py
 │   │   ├── test_pricing_reader.py
 │   │   ├── test_profile.py

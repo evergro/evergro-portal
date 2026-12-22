@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// One option on the pause and change screens: a big tappable card, never colour alone (the current plan also says so)
+// One option on the pause screen: a big tappable card, never colour alone (the current plan also says so)
 defineProps<{ title: string; detail?: string; price?: string; priceNote?: string; badge?: string; problem?: string; isCurrent?: boolean; disabled?: boolean }>();
 </script>
 

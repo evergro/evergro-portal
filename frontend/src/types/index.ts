@@ -101,6 +101,8 @@ export interface PropertyPlan {
   endsOnText: string | null;
   pause: PlanPause | null;
   pendingChangeText: string | null;
+  // Yard maintenance plans with a dearer plan to pick (spec 065)
+  canUpgrade: boolean;
 }
 
 // A property is an Address of the customer. A property can have several running plans, or none
@@ -648,7 +650,7 @@ export interface GoogleRating {
   reviews: GoogleReview[];
 }
 
-// Pause, change plan and cancel (spec 061 Phase 6)
+// Pause and upgrade (spec 061 Phase 6, spec 065)
 export interface PlanPause {
   startsOn: string;
   startsOnText: string;
@@ -670,6 +672,7 @@ export interface PlanCard {
   endsOnText: string | null;
   pause: PlanPause | null;
   pendingChangeText: string | null;
+  canUpgrade: boolean;
 }
 
 export interface PauseChoice {
@@ -689,32 +692,9 @@ export interface PauseOptions {
   choices: PauseChoice[];
 }
 
-export interface ChangeChoice {
-  package: string;
-  name: string;
-  frequency: "Weekly" | "Fortnightly";
-  visitsPerMonth: number;
-  perMonth: number;
-  isCurrent: boolean;
-}
 
-export interface ChangeOptions {
-  subscription: string;
-  property: string;
-  perMonthNow: number;
-  effectiveOn: string;
-  effectiveOnText: string;
-  choices: ChangeChoice[];
-}
-
-export interface ChangePreview {
-  subscription: string;
-  property: string;
-  perMonthNow: number;
-  package: string;
-  frequency: "Weekly" | "Fortnightly";
-  perMonthAfter: number;
-  visitsPerMonth: number;
-  effectiveOn: string;
-  effectiveOnText: string;
+// The quote page where a yard maintenance customer picks a higher plan (spec 065)
+export interface UpgradeLink {
+  quotation: string;
+  url: string;
 }

@@ -1,4 +1,4 @@
-"""One plan of a customer, for the self-service pause, change and cancel flows (spec 061 Phase 6)."""
+"""One plan of a customer, for the self-service pause and upgrade (spec 061 Phase 6, spec 065)."""
 
 from urllib.parse import quote
 
@@ -79,7 +79,7 @@ def get_plan_link(subscription) -> str:
 
 def get_state(subscription) -> dict:
 	"""What is happening to a plan: ending, paused or waiting to change. The property page shows it beside the plan."""
-	from portal.services import plan_pause
+	from portal.services import plan_pause, plan_upgrade
 
 	return {
 		"isEnding": bool(subscription.cancel_at_period_end),
@@ -90,6 +90,7 @@ def get_state(subscription) -> dict:
 		"pendingChangeText": get_date_text(subscription.custom_pending_change_from)
 		if subscription.get("custom_pending_change_from")
 		else None,
+		"canUpgrade": plan_upgrade.can_upgrade(subscription),
 	}
 
 

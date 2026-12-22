@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PropertyPlan } from "@/types";
 import { getPlanFrequency, getPlanNeedingPayment, getStatusLabel, splitAddress } from "./propertyText";
 
-const plan = (status: PropertyPlan["status"]): PropertyPlan => ({ id: status, name: "Weekly", frequency: "Weekly", status, subscription: "ACC-SUB-1", isEnding: false, endsOnText: null, pause: null, pendingChangeText: null });
+const plan = (status: PropertyPlan["status"]): PropertyPlan => ({ id: status, name: "Weekly", frequency: "Weekly", status, subscription: "ACC-SUB-1", isEnding: false, endsOnText: null, pause: null, pendingChangeText: null, canUpgrade: false });
 
 describe("propertyText", () => {
   it("splits the street from the suburb or city", () => {

@@ -92,17 +92,20 @@ def get_drawing_lines(address, package_id: str, frequency: str, add_ons: list[st
 	return lines
 
 
-def get_choice_lines(address, package_id: str, frequency: str, add_ons: list[str]) -> list[dict]:
+def get_choice_lines(
+	address, package_id: str, frequency: str, add_ons: list[str], dearer_than: float = 0
+) -> list[dict]:
 	"""The lines of a quote with plan options: every priced package at both frequencies, each option's lines grouped
 	under its id, the recommended one first and flagged, then the add-ons every plan shares. Each option is what the
-	offer page shows for the same areas and frequency (spec 061 Decision 3)."""
+	offer page shows for the same areas and frequency (spec 061 Decision 3). With `dearer_than`, only the options that
+	cost more a month than that (an upgrade, spec 065)."""
 	assert_verified(address)
 	prices = {name: get_property_prices(address, name) for name in FREQUENCIES}
 	order = [frequency, *(name for name in FREQUENCIES if name != frequency)]
 	lines = []
 	for name in order:
 		for package in prices[name]["packages"]:
-			if package["isQuote"]:
+			if package["isQuote"] or flt(package["perMonth"]) <= dearer_than:
 				continue
 			is_recommended = package["id"] == package_id and name == frequency
 			lines += get_option_lines(address, package["id"], name, is_recommended)
@@ -185,7 +188,9 @@ def get_add_on_line(add_on_id: str, add_ons: list[dict]) -> dict:
 	return make_line(add_on_id, 1, add_on["perMonth"], _("{0}, a month").format(add_on["name"]))
 
 
-def make_quotation(address_name: str, package_id: str, frequency: str, add_ons: list[str]) -> str:
+def make_quotation(
+	address_name: str, package_id: str, frequency: str, add_ons: list[str], dearer_than: float = 0
+) -> str:
 	"""A Draft Quotation for staff to check and submit, with every plan as an option and `package_id` at `frequency` the
 	recommended one. The property is the shipping address, where the work is done."""
 	address = frappe.get_doc("Address", address_name)
@@ -202,7 +207,7 @@ def make_quotation(address_name: str, package_id: str, frequency: str, add_ons: 
 			"selling_price_list": pricing.PRICE_LIST,
 			"shipping_address_name": address.name,
 			"campaign": get_campaign(address),
-			"items": get_choice_lines(address, package_id, frequency, add_ons),
+			"items": get_choice_lines(address, package_id, frequency, add_ons, dearer_than),
 		}
 	)
 	quotation.insert()

@@ -16,6 +16,7 @@ from portal.services import (
 	offer_subscription,
 	offers,
 	once_off_order,
+	plan_upgrade,
 	quote_choices,
 	quote_link,
 	quote_pricing,
@@ -93,6 +94,9 @@ def start_subscription(quotation, customer: str, rows) -> dict:
 	if not quotation.shipping_address_name:
 		frappe.throw(_("This quote has no property. Please call us to accept it."), QuoteNotAcceptable)
 	address = quotation.shipping_address_name
+	running = plan_upgrade.get_running_plan(customer, address)
+	if running:
+		return plan_upgrade.accept(running, quotation, rows)
 	start_date = offer_subscription.get_start_dates(address, 1)[0]
 	lines = [{"item_code": row.item_code, "qty": row.qty} for row in rows]
 	result = offer_subscription.make_subscription(

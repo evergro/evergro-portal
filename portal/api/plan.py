@@ -1,9 +1,9 @@
-"""The customer's own plan: pause and change (spec 061 Phase 6). The customer comes from the session, and every
+"""The customer's own plan: pause and upgrade (spec 061 Phase 6). The customer comes from the session, and every
 plan name is checked against it."""
 
 import frappe
 
-from portal.services import plan_access, plan_change, plan_pause
+from portal.services import plan_access, plan_pause, plan_upgrade
 from portal.services.customer import get_customer_for_session
 
 
@@ -37,16 +37,7 @@ def resume_pause_early(subscription: str) -> dict | None:
 	return plan_pause.resume_early(subscription, get_customer_for_session())
 
 
-@frappe.whitelist(methods=["GET"])
-def get_change_options(subscription: str) -> dict:
-	return plan_change.get_options(subscription, get_customer_for_session())
-
-
-@frappe.whitelist(methods=["GET"])
-def get_change_preview(subscription: str, package: str, frequency: str) -> dict:
-	return plan_change.get_preview(subscription, get_customer_for_session(), package, frequency)
-
-
 @frappe.whitelist(methods=["POST"])
-def change_plan(subscription: str, package: str, frequency: str) -> dict:
-	return plan_change.change(subscription, get_customer_for_session(), package, frequency)
+def get_upgrade_link(subscription: str) -> dict:
+	"""The quote page where the customer picks a higher plan (spec 065)."""
+	return plan_upgrade.get_link(subscription, get_customer_for_session())

@@ -24,6 +24,9 @@ PREPAY_LAPSED_METHOD = "portal_prepay_lapsed"
 
 def send_quote_sent(quotation, method=None) -> None:
 	"""Quotation on_submit, after its share key is made: a quote for a customer who has a portal login."""
+	# An upgrade quote is opened by the customer who just asked for it (spec 065)
+	if quotation.flags.is_upgrade_quote:
+		return
 	if quotation.quotation_to != "Customer" or not get_customer_users(quotation.party_name):
 		return
 	is_plan = any(offer_subscription.is_package(row.item_code) for row in quotation.get("items") or [])

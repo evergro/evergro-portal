@@ -6,7 +6,7 @@ import ThumbPage from "@/components/ThumbPage.vue";
 import { usePlans } from "@/data/usePlan";
 
 // The old /portal/account/plan addresses (an email link, a bookmark) now open the plan on its property
-const props = defineProps<{ action?: "pause" | "change" | "cancel" }>();
+const props = defineProps<{ action?: "pause" }>();
 const route = useRoute();
 const router = useRouter();
 const plans = usePlans();

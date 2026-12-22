@@ -57,28 +57,14 @@ for (const width of [414, 1280]) {
 }
 
 for (const width of [414, 1280]) {
-  test(`change plan, with a before and after, at ${width} px`, async ({ page }) => {
+  test(`upgrade opens the quote page with only dearer plans, at ${width} px`, async ({ page }) => {
     seed()
     await page.setViewportSize({ width, height: 896 })
     await login(page, account)
     await page.goto('/portal/account/plan')
-    await page.getByRole('link', { name: 'Change plan' }).click()
-    await expect(page).toHaveURL(/\/change/)
-    // Grouped by how often, the current plan is marked and cannot be picked again
-    await expect(page.getByRole('region', { name: /Every week/ })).toBeVisible()
-    await expect(page.getByRole('region', { name: /Every 2 weeks/ })).toBeVisible()
-    await expect(page.getByText('Your plan now')).toBeVisible()
-    await expect(page.getByTestId('change-choice').filter({ hasText: 'Your plan now' })).toBeDisabled()
-    await page.getByTestId('change-choice').filter({ hasNotText: 'Your plan now' }).first().click()
-    const confirm = page.getByTestId('change-confirm')
-    await expect(confirm).toContainText('Now')
-    await expect(confirm).toContainText('New')
-    await page.getByRole('button', { name: 'Choose again' }).click()
-    await page.getByTestId('change-choice').filter({ hasNotText: 'Your plan now' }).first().click()
-    await page.getByRole('button', { name: 'Confirm the change' }).click()
-    await expect(page.getByTestId('change-done')).toContainText('Your plan will change')
-    await page.getByRole('link', { name: 'Back to my property' }).click()
-    await expect(page.getByTestId('plan-actions')).toContainText('Your plan changes on')
-    await expect(page.getByRole('button', { name: 'Change plan' })).toBeDisabled()
+    await expect(page.getByRole('link', { name: 'Change plan' })).toHaveCount(0)
+    await page.getByTestId('upgrade').click()
+    await expect(page).toHaveURL(/\/quote\/.+key=/)
+    await expect(page.getByTestId('quote-plan-picker')).toBeVisible()
   })
 }

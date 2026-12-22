@@ -1,6 +1,6 @@
-"""Change a plan's package or frequency from the next billing period (spec 061 Phase 6).
+"""Change a plan's package or frequency from the next billing period (spec 061 Phase 6, spec 065).
 
-The customer picks, sees the new price and visits, and confirms. The new plan rows wait on the Subscription
+An accepted upgrade quote calls `change` (see `plan_upgrade`). The new plan rows wait on the Subscription
 (`custom_pending_change`) and a daily job writes them in the day before the period starts, so the invoice and the visit
 generator both read the new plan from the first day. Add-ons stay as they are."""
 
@@ -80,34 +80,6 @@ def get_new_rows(subscription, package: str, frequency: str) -> list[dict]:
 
 def get_effective_date(subscription):
 	return plan_access.get_next_period_start(subscription)
-
-
-def get_options(subscription_name: str, customer: str) -> dict:
-	"""The packages for each frequency with their price a month, and what the plan is now."""
-	subscription = plan_access.get_owned_subscription(subscription_name, customer)
-	current = get_current(subscription)
-	address = get_address(subscription)
-	choices = []
-	for frequency in FREQUENCIES:
-		for package in property_quotation.get_property_prices(address, frequency)["packages"]:
-			if package["isQuote"]:
-				continue
-			choices.append(
-				{
-					"package": package["id"],
-					"name": package["name"],
-					"frequency": frequency,
-					"visitsPerMonth": package["visitsPerMonth"],
-					"perMonth": flt(package["perMonth"]),
-					"isCurrent": package["id"] == current["package"] and frequency == current["frequency"],
-				}
-			)
-	return {
-		**get_summary(subscription),
-		"effectiveOn": str(get_effective_date(subscription)),
-		"effectiveOnText": plan_access.get_date_text(get_effective_date(subscription)),
-		"choices": choices,
-	}
 
 
 def get_summary(subscription) -> dict:

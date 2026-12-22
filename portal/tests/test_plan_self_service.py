@@ -4,7 +4,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, add_months, getdate
 
-from portal.services import plan_access, plan_change, plan_pause, visit_schedule
+from portal.services import plan_access, plan_change, plan_pause, plan_upgrade, visit_schedule
 from portal.tests.plan_utils import SERVICE_VISIT, get_visit_dates, make_running_plan
 from portal.tests.utils import make_customer_with_login
 
@@ -87,7 +87,7 @@ class TestPause(SelfServiceCase):
 		for call in (
 			lambda: plan_pause.pause(self.name, other, 1),
 			lambda: plan_pause.get_options(self.name, other),
-			lambda: plan_change.get_options(self.name, other),
+			lambda: plan_upgrade.get_link(self.name, other),
 		):
 			with self.assertRaises(frappe.DoesNotExistError):
 				call()
@@ -146,10 +146,7 @@ class TestPauseOwnsTheVisitRule(SelfServiceCase):
 
 	def test_a_plan_change_applied_during_the_pause_makes_no_visit_inside_it(self):
 		plan_pause.pause(self.name, self.customer, 2)
-		options = plan_change.get_options(self.name, self.customer)
-		pick = next(
-			row for row in options["choices"] if not row["isCurrent"] and row["frequency"] == "Fortnightly"
-		)
+		pick = {"package": "PKG-STANDARD", "frequency": "Fortnightly"}
 		plan_change.change(self.name, self.customer, pick["package"], pick["frequency"])
 		frappe.db.set_value("Subscription", self.name, "custom_pending_change_from", getdate())
 		plan_change.apply_due_changes()
@@ -285,16 +282,16 @@ class TestStaffCancel(SelfServiceCase):
 
 
 class TestChange(SelfServiceCase):
-	def pick_other(self) -> dict:
-		options = plan_change.get_options(self.name, self.customer)
-		return next(
-			row for row in options["choices"] if not row["isCurrent"] and row["frequency"] == "Fortnightly"
-		)
+	"""`plan_change.change` is what an accepted upgrade quote calls (spec 065)."""
 
-	def test_the_options_show_prices_visits_and_the_start_date(self):
-		options = plan_change.get_options(self.name, self.customer)
-		self.assertEqual(options["effectiveOn"], str(plan_change.get_effective_date(self.subscription())))
-		self.assertEqual(sum(row["isCurrent"] for row in options["choices"]), 1)
+	def pick_other(self) -> dict:
+		return {"package": "PKG-STANDARD", "frequency": "Fortnightly"}
+
+	def test_the_start_date_is_the_next_period(self):
+		self.assertEqual(
+			plan_change.get_effective_date(self.subscription()),
+			plan_access.get_next_period_start(self.subscription()),
+		)
 
 	def test_a_change_waits_for_the_next_period_then_applies_and_makes_the_new_visits(self):
 		pick = self.pick_other()
@@ -313,9 +310,7 @@ class TestChange(SelfServiceCase):
 		self.assertNotEqual(subscription.plans[0].plan, before)
 
 	def test_the_same_plan_and_a_second_change_are_refused(self):
-		current = next(
-			row for row in plan_change.get_options(self.name, self.customer)["choices"] if row["isCurrent"]
-		)
+		current = plan_change.get_current(self.subscription())
 		with self.assertRaises(plan_change.ChangeNotAllowed):
 			plan_change.change(self.name, self.customer, current["package"], current["frequency"])
 		pick = self.pick_other()

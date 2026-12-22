@@ -123,6 +123,7 @@ def serialize_property_plan(
 	endsOnText: str | None,
 	pause: dict | None,
 	pendingChangeText: str | None,
+	canUpgrade: bool,
 ) -> dict:
 	return {
 		"id": id,
@@ -134,6 +135,7 @@ def serialize_property_plan(
 		"endsOnText": endsOnText,
 		"pause": pause,
 		"pendingChangeText": pendingChangeText,
+		"canUpgrade": canUpgrade,
 	}
 
 
