@@ -44,6 +44,11 @@ def make_share_key(quotation, method=None) -> None:
 	get_share_key(quotation)
 
 
+def delete_share_keys(quotation, method=None) -> None:
+	"""Quotation on_trash. Frappe gives the next quote the name of a deleted last one, so an old key must not outlive it."""
+	frappe.db.delete(SHARE_KEY, {"reference_doctype": "Quotation", "reference_docname": quotation.name})
+
+
 def get_quote_path(quotation_name: str) -> str:
 	"""The address of the quote page without the site's host, for the portal's own button."""
 	quotation = frappe.get_doc("Quotation", quotation_name)
@@ -59,12 +64,17 @@ def get_valid_quotation(name, key):
 	"""The submitted quote the key opens, else InvalidQuoteLink with one message for every reason."""
 	if not isinstance(name, str) or not isinstance(key, str) or not key or len(key) > 64 or len(name) > 140:
 		raise_invalid()
-	expires_on = frappe.db.get_value(
+	row = frappe.db.get_value(
 		SHARE_KEY,
 		{"reference_doctype": "Quotation", "reference_docname": name, "key": key},
-		"expires_on",
+		["expires_on", "creation"],
+		as_dict=True,
 	)
+	expires_on = row.expires_on if row else None
 	if not expires_on:
+		raise_invalid()
+	# A key made before this quote existed belongs to an earlier quote that had the same name
+	if row.creation < frappe.db.get_value("Quotation", name, "creation"):
 		raise_invalid()
 	if getdate(expires_on) < getdate() and not prepay_balance.get_lapsed_order(name):
 		raise_invalid()
@@ -97,6 +107,7 @@ def serialize_quote(quotation) -> dict:
 		"acceptName": get_contact_name(quotation),
 		"property": get_property_line(quotation.shipping_address_name),
 		"kind": "plan" if is_plan else "once",
+		"isUpgrade": is_plan and is_upgrade(quotation),
 		"lines": lines,
 		"total": flt(
 			sum(line["amount"] for line in lines if not line["isOptional"] and line["isCounted"]), 2
@@ -115,6 +126,20 @@ def serialize_quote(quotation) -> dict:
 		"pdfUrl": None if balance is not None and is_expired(quotation) else get_pdf_url(quotation),
 		**quote_pricing.get_payment_terms(),
 	}
+
+
+def is_upgrade(quotation) -> bool:
+	"""An open quote of a property that already has a running plan changes that plan (spec 065)."""
+	if (
+		quotation.status != "Open"
+		or quotation.get("custom_subscription")
+		or quotation.quotation_to != "Customer"
+	):
+		return False
+	from portal.services import plan_upgrade
+
+	address = quotation.shipping_address_name
+	return bool(address and plan_upgrade.get_running_plan(quotation.party_name, address))
 
 
 def get_shown_lines(quotation, status: str, visits: int | None) -> list[dict]:

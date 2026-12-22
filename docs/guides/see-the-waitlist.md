@@ -26,7 +26,7 @@ To find it: Desk > **Lead**, filter **Status** = **Waitlist** (`/app/lead?status
 
 | Record | What it holds |
 | :--- | :--- |
-| **Lead** | Name, mobile number and email, source **Offer page**, the offer in **Campaign**, status **Waitlist**. A person who asks again is found by phone or email: no second lead. A lead that someone is already working on (any status except **Lead** and **Open**) keeps its status |
+| **Lead** | Name, mobile number and email, source and **Campaign** both the offer's Campaign name (a **Lead Source** of that name is made when missing; a contact form lead has source **Website contact form**), status **Waitlist**. A person who asks again is found by phone (0821234567 and +27821234567 are the same number) or email: no second lead, only a new note, and the first **Campaign** stays while they wait. A waiting person whose pin lands inside an open area leaves the waitlist (status **Open**) and carries on with the normal sign-up. A lead that someone is already working on (any status except **Lead** and **Open**) keeps its status |
 | **Notes** on the lead (its **Notes** table) | The offer, `Outcome: waitlist`, the address, the answers in the visitor's words, the pin, the areas in m² and the consent with its date and wording |
 | **Address** | Type **Other**, line 1, the suburb as line 2, city, postal code, the pin and the drawn shapes, linked to the Lead in **Links**. Lawn, paving and beds areas are worked out on save. A second request for the same street and postal code updates its pin and shapes (unless **Verified by staff**); another street adds a second Address |
 

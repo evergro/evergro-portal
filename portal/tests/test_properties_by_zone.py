@@ -87,6 +87,17 @@ class TestPropertiesByZone(FrappeTestCase):
 		self.assertEqual(pins["properties"], [{"lat": -26.205, "lng": 28.005}])
 		self.assertIsInstance(pins["waiting"], list)
 
+	def test_every_waiting_pin_is_returned_for_a_saved_and_a_new_zone(self):
+		from portal.tests.test_waitlist_report import make_waiting
+
+		pin = {"lat": -26.1891349, "lng": 27.9990607}
+		lead = make_waiting("Pins Far Lead", "8301", pin)
+		self.addCleanup(frappe.delete_doc, "Lead", lead, force=True, ignore_permissions=True)
+		for zone in (self.zone, None):
+			waiting = portal_api.get_route_zone_pins(zone)["waiting"]
+			self.assertIn(pin, waiting)
+		self.assertEqual(portal_api.get_route_zone_pins()["properties"], [])
+
 	def test_a_customer_gets_no_pins(self):
 		frappe.set_user(self.email)
 		with self.assertRaises(frappe.PermissionError):

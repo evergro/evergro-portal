@@ -12,7 +12,6 @@ from portal.services.profile import SOUTH_AFRICAN_MOBILE
 
 CODE_PATTERN = re.compile(r"^[A-Z]{1,40}\d{3}$")
 FREQUENCIES = ("Weekly", "Fortnightly")
-LEAD_SOURCE = "Referral"
 MAX_TEXT_LENGTH = 140
 
 

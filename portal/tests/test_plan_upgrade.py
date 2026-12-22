@@ -52,6 +52,13 @@ class TestUpgrade(FrappeTestCase):
 			quote_link.get_valid_quotation(quotation.name, link["url"].split("key=")[1]).name, quotation.name
 		)
 
+	def test_the_quote_page_says_it_is_an_upgrade_and_a_new_plan_quote_does_not(self):
+		link = plan_upgrade.get_link(self.name, self.customer)
+		quotation = self.quotation(link)
+		self.assertTrue(quote_link.serialize_quote(quotation)["isUpgrade"])
+		frappe.db.set_value("Subscription", self.name, "status", "Cancelled")
+		self.assertFalse(quote_link.serialize_quote(self.quotation(link))["isUpgrade"])
+
 	def test_a_second_tap_reuses_the_open_quote(self):
 		first = plan_upgrade.get_link(self.name, self.customer)
 		self.assertEqual(plan_upgrade.get_link(self.name, self.customer)["quotation"], first["quotation"])

@@ -4,26 +4,41 @@ and link a property. Every offer, referral and contact form request goes through
 import frappe
 from frappe.utils import now_datetime
 
+from portal.services.message_whatsapp import normalise_phone
+
 LEAD = "Lead"
 WAITLIST = "Waitlist"
 # A lead nobody has started on. ERPNext moves a lead on from these by itself (a quotation, an opportunity, a customer)
 UNSTARTED = ("Lead", "Open")
 
 
+def get_phone_forms(phone: str | None) -> list[str]:
+	"""One number in every form a Lead may store it: 0821230001, 27821230001 and +27821230001."""
+	international = normalise_phone(phone)
+	if not international:
+		return [phone] if phone else []
+	forms = [international, f"+{international}"]
+	if international.startswith("27"):
+		forms.append(f"0{international[2:]}")
+	return forms
+
+
 def find_lead(person: dict) -> str | None:
-	"""The same person is matched by phone or email, so a request never makes a second lead."""
+	"""The same person is matched by phone (in any form) or email, so a request never makes a second lead."""
+	phones = get_phone_forms(person["phone"])
 	for field, value in (
-		("mobile_no", person["phone"]),
-		("phone", person["phone"]),
-		("email_id", person["email"]),
+		("mobile_no", ["in", phones or [""]]),
+		("phone", ["in", phones or [""]]),
+		("email_id", person["email"] or "-"),
 	):
-		lead = frappe.db.get_value(LEAD, {field: value}, "name")
+		lead = frappe.db.get_value(LEAD, {field: value}, "name", order_by="creation asc")
 		if lead:
 			return lead
 	return None
 
 
 def make_lead(person: dict, source: str, campaign: str | None = None) -> str:
+	source = campaign or source
 	if not frappe.db.exists("Lead Source", source):
 		frappe.get_doc({"doctype": "Lead Source", "source_name": source}).insert(ignore_permissions=True)
 	first_name, _separator, last_name = person["name"].partition(" ")
@@ -35,7 +50,7 @@ def make_lead(person: dict, source: str, campaign: str | None = None) -> str:
 			"email_id": person["email"],
 			"mobile_no": person["phone"],
 			"city": person.get("city") or person.get("suburb"),
-			"source": source,
+			"source": campaign or source,
 			"campaign_name": campaign,
 		}
 	)
@@ -68,9 +83,22 @@ def add_note(lead: str, title: str, content: str) -> None:
 
 
 def set_campaign(lead: str, campaign: str | None) -> None:
-	"""The offer the lead asked for most recently, so a staff quote carries its campaign."""
-	if campaign:
-		frappe.db.set_value(LEAD, lead, "campaign_name", campaign, update_modified=False)
+	"""The offer the lead asked for most recently, so a staff quote carries its campaign. A person waiting for their
+	area keeps the campaign of the first request: later offers only add a note (spec 062)."""
+	if not campaign:
+		return
+	current = frappe.db.get_value(LEAD, lead, ["status", "campaign_name"], as_dict=True)
+	if current.status == WAITLIST and current.campaign_name:
+		return
+	frappe.db.set_value(LEAD, lead, "campaign_name", campaign, update_modified=False)
+
+
+def leave_waitlist(lead: str) -> None:
+	"""A waitlisted lead whose property is now served carries on with the normal sign-up as an open lead."""
+	if frappe.db.get_value(LEAD, lead, "status") == WAITLIST:
+		doc = frappe.get_doc(LEAD, lead)
+		doc.status = "Open"
+		doc.save(ignore_permissions=True)
 
 
 def get_campaign(lead: str) -> str | None:

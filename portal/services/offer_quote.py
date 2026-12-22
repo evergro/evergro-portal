@@ -254,7 +254,11 @@ def submit_request(slug: str, details: dict, selection: dict) -> dict:
 	)
 	quote = get_waitlist_quote(slug, selection) if is_waitlist else get_selection_quote(slug, selection)
 	lead = lead_party.get_or_make_lead(friend, LEAD_SOURCE, offers.find_campaign_name(slug))
-	has_joined = lead_party.set_waitlist_status(lead) if is_waitlist else False
+	has_joined = False
+	if is_waitlist:
+		has_joined = lead_party.set_waitlist_status(lead)
+	else:
+		lead_party.leave_waitlist(lead)
 	referral_signup.add_lead_referral(selection.get("ref"), slug, lead, friend)
 	offer_property.save_property(lead, friend, selection)
 	if not is_waitlist:

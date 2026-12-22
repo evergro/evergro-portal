@@ -18,6 +18,13 @@ describe("QuoteSummary of a maintenance plan", () => {
     expect(wrapper.find('[data-testid="quote-once-off"]').exists()).toBe(false);
   });
 
+  it("says an upgrade has nothing to pay today and a new price from the next billing date, not a first payment", () => {
+    const wrapper = mountSummary({ ...plan(slices), isUpgrade: true });
+    expect(wrapper.text()).toContain("New price each month");
+    expect(wrapper.text()).toContain("starts from your next billing date");
+    expect(wrapper.text()).not.toContain("First payment");
+  });
+
   it("shows the once-off row only when an add-on is really once off", () => {
     const wrapper = mountSummary(plan([...slices, line("clean-up", 600, "once")]));
     expect(wrapper.find('[data-testid="quote-once-off"]').exists()).toBe(true);

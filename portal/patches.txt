@@ -80,3 +80,5 @@ portal.patches.set_residential_customer_group #2026-12-18 spec 062
 portal.patches.migrate_crm_leads_to_erpnext_leads #2026-12-18 spec 062
 portal.patches.add_clean_up_after_a_month #2026-12-21
 portal.patches.fill_portal_settings_defaults #2026-12-21 welcome customers from
+portal.patches.name_lead_sources_after_campaigns #2026-12-22 spec 062
+portal.patches.delete_orphan_quote_share_keys #2026-12-22 spec 035

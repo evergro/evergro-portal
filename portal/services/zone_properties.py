@@ -119,25 +119,24 @@ def get_zone_counts(rows: list[dict]) -> list[dict]:
 	]
 
 
-def get_pins(zone: str) -> dict:
-	"""The zone map's pins (Decision 2): its served properties (green) and the waitlisted leads inside it (amber).
-	Points and counts only, no names: the map shows where, the report shows who."""
+def get_pins(zone: str | None = None) -> dict:
+	"""The zone map's pins (Decision 2): the zone's served properties (green) and every waitlisted lead's pin (amber), so
+	a shape drawn over a waiting person shows them before the zone is saved; the browser counts the ones inside the
+	shape. A new zone has no properties. Points only, no names: the map shows where, the report shows who."""
 	assert_staff()
-	frappe.get_doc("Route Zone", zone).check_permission("read")
-	properties = [
-		{"lat": row["latitude"], "lng": row["longitude"]} for row in get_property_rows(zone) if row["has_pin"]
-	]
-	boundary = frappe.db.get_value("Route Zone", zone, "boundary")
-	waiting = []
-	if boundary:
-		from portal.services import route_zones, waitlist
-
-		path = json.loads(boundary)
-		waiting = [
-			{"lat": flt(place.latitude), "lng": flt(place.longitude)}
-			for place in waitlist.get_waiting_properties()
-			if place.latitude
-			and place.longitude
-			and route_zones.is_inside({"lat": flt(place.latitude), "lng": flt(place.longitude)}, path)
+	properties = []
+	if zone:
+		frappe.get_doc("Route Zone", zone).check_permission("read")
+		properties = [
+			{"lat": row["latitude"], "lng": row["longitude"]}
+			for row in get_property_rows(zone)
+			if row["has_pin"]
 		]
+	from portal.services import waitlist
+
+	waiting = [
+		{"lat": flt(place.latitude), "lng": flt(place.longitude)}
+		for place in waitlist.get_waiting_properties()
+		if place.latitude and place.longitude
+	]
 	return {"properties": properties, "waiting": waiting}

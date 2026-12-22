@@ -138,6 +138,16 @@ class TestAreaOpenBatch(AreaOpenCase):
 		self.assertEqual(len(get_told(self.lead)), 1)
 		self.assertTrue(staff_api.get_area_open_preview(self.zone)[0]["isDone"])
 
+	def test_a_person_with_two_leads_is_told_once(self):
+		twin = make_waiting("Wait Twin", "8203", INSIDE)
+		frappe.db.set_value("Lead", twin, "mobile_no", "+27821234500")
+		rows = staff_api.get_area_open_preview(self.zone)
+		self.assertEqual(len(rows), 1)
+		staff_api.send_area_open_messages(self.zone, [row["lead"] for row in rows])
+		self.assertEqual(len(get_told(self.lead)) + len(get_told(twin)), 1)
+		self.assertTrue(area_open.has_been_told(twin, self.zone))
+		self.assertTrue(area_open.has_been_told(self.lead, self.zone))
+
 	def test_the_queued_mail_is_marked_for_redaction(self):
 		staff_api.send_area_open_messages(self.zone, [self.lead])
 		communication = frappe.db.get_value(

@@ -40,11 +40,21 @@ def has_been_told(lead: str, zone: str) -> bool:
 	)
 
 
+def get_person_key(doc) -> str:
+	"""One value for one person, whichever of their leads it is: the phone number, else the email, else the lead."""
+	return message_whatsapp.get_lead_phone(doc.name) or (doc.email_id or "").lower() or doc.name
+
+
 def get_preview(zone: str) -> list[dict]:
 	"""Who would be told: name, suburb and the channels each person has, and whether this zone told them already."""
 	rows = []
+	seen = set()
 	for lead in get_zone_leads(zone):
 		doc = frappe.get_doc(LEAD, lead)
+		person = get_person_key(doc)
+		if person in seen:
+			continue
+		seen.add(person)
 		address = resume_link.get_property(lead)
 		rows.append(
 			{
@@ -73,8 +83,17 @@ def approve(zone: str, leads: list[str]) -> dict:
 	chosen = [lead for lead in leads if lead in previewed]
 	for lead in chosen:
 		send_to_lead(lead, zone)
+		record_duplicates_sent(lead, zone)
 	close_todos(zone)
 	return {"sent": len(chosen), "skipped": len(leads) - len(chosen)}
+
+
+def record_duplicates_sent(lead: str, zone: str) -> None:
+	"""A second lead of the same person is marked told too, so the person hears from us once."""
+	person = get_person_key(frappe.get_doc(LEAD, lead))
+	for other in get_zone_leads(zone):
+		if other != lead and get_person_key(frappe.get_doc(LEAD, other)) == person:
+			record_sent(other, zone)
 
 
 def send_to_lead(lead: str, zone: str) -> None:
