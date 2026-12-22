@@ -1,7 +1,7 @@
 # Hold visits when an invoice is overdue
 
 Date: 2026-12-22
-Status: **Built 2026-12-22, not migrated, not deployed.** Owner decision of 2026-12-22.
+Status: **Built and merged locally 2026-12-22, not deployed (off).**
 
 ## Problem
 

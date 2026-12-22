@@ -16,3 +16,11 @@ The owner said "build everything until the MVP, test all edge cases and how peop
 | 10 | Existing zones keep an empty visit window until staff fill it; new zones get 08:00 to 12:00 | Made for you | A window is a promise to the customer |
 | 11 | Cancelling an unpaid sign-up after 3 days ships off | Made for you | It cancels customer records |
 | 12 | New customer messages ship off, and nothing was sent | Standing rule | The owner reads a message before it goes out |
+| 13 | Item "067" of the MVP plan (no customer Cancel, Pause, Upgrade) is spec 065 as built, with its pause fee and one pause a year | Made for you | It is built, tested and passes in the browser. The plan's idea of a free pause twice a year is a new rule: say so if you want it |
+| 14 | A price below the minimum visit charge needs a Sales Manager; a price set by hand is reviewed after 12 months | Made for you, spec 070 | It guards against typing errors and forgotten prices |
+| 15 | A business customer with no saved card is never asked for one | Made for you | They pay by EFT |
+| 16 | A pause taken back gives the same visits back | Made for you | They stayed Skipped, with new ones beside them |
+| 17 | Visits to close shows the window and the crew, and is also the list for the morning | Made for you | The office had no single view of the day |
+| 18 | A failed street photo keeps the address and the Maps key out of the Error Log | Standing rule | No personal data in logs |
+| 19 | The measuring map opens after 6 seconds even when Google has not found the address | Made for you | A slow search kept a new customer from drawing |
+| 20 | Old running plans keep their old lines and prices | Owner, spec 070 | Moving them is a later phase. The 34 running plans on the dev site bill the same before and after |

@@ -1,7 +1,7 @@
 # Branded emails, staff signatures and WhatsApp messages with buttons
 
 Date: 2026-12-22
-Status: **In progress** (owner request, 2026-12-22). Builds on spec 066 (voice).
+Status: **Built and merged locally 2026-12-22, not deployed (new messages are off).**
 
 ## Problem
 
