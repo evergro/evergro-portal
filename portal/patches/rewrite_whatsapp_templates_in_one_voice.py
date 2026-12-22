@@ -5,8 +5,6 @@ A template is rewritten only when its text still equals the text shipped before.
 
 import frappe
 
-from portal.services import message_whatsapp
-
 TEMPLATE = "WhatsApp Templates"
 NOTIFICATION = "WhatsApp Notification"
 # (template name, intro, label, closing) as shipped before spec 066
@@ -34,9 +32,73 @@ RENAMED = {"service_paused": "plan_paused"}
 REMOVED = ("service_cancelled",)
 
 
-def get_old_body(name: str) -> str:
-	intro, label, closing = OLD[name]
+# (category, intro, label, closing) of spec 066, kept here so this patch does not move when the words change again
+VOICE = {
+	"welcome": (
+		"UTILITY",
+		"welcome to Evergro Landscapers.",
+		"Your portal:",
+		"We are glad to have you with us.",
+	),
+	"quote_sent": ("UTILITY", "here is your Evergro quote.", "View it here:", "You do not need to log in."),
+	"visit_tomorrow": (
+		"UTILITY",
+		"a reminder from Evergro Landscapers.",
+		"Need to skip it?",
+		"See you then.",
+	),
+	"visit_done": ("UTILITY", "today's visit is done.", "Photos and notes:", "Thank you."),
+	"visit_moved": ("UTILITY", "there is a change to your visit.", "Your schedule:", "Thank you."),
+	"visit_skipped": ("UTILITY", "we have skipped a visit for you.", "Your schedule:", "Thank you."),
+	"payment_link": ("UTILITY", "your Evergro invoice is ready.", "View or pay it here:", "Thank you."),
+	"payment_received": ("UTILITY", "thank you for your payment.", "Your payments:", "Thank you."),
+	"payment_failed": (
+		"UTILITY",
+		"your card payment did not go through.",
+		"Pay here:",
+		"If you have already paid, thank you.",
+	),
+	"card_expiring": ("UTILITY", "your card is about to expire.", "Update it here:", "Thank you."),
+	"plan_changed": ("UTILITY", "your plan has changed.", "Your plan:", "Thank you."),
+	"plan_paused": ("UTILITY", "your plan is paused.", "Your plan:", "Thank you."),
+	"plan_resume_reminder": ("UTILITY", "your pause ends soon.", "Confirm the date here:", "Thank you."),
+	"waitlist_joined": (
+		"UTILITY",
+		"you are on the Evergro waitlist.",
+		"Your link to share:",
+		"We will message you when we start in your area.",
+	),
+	"area_opened": (
+		"MARKETING",
+		"good news from Evergro Landscapers.",
+		"See your price:",
+		"Reply STOP to stop offers.",
+	),
+	"security_new_device": (
+		"UTILITY",
+		"someone just logged in to your Evergro portal from a new device.",
+		"If it was not you, reset your password here:",
+		"and call us.",
+	),
+	"security_password_changed": (
+		"UTILITY",
+		"the password for your Evergro portal was just changed.",
+		"If it was not you, reset it here:",
+		"and call us.",
+	),
+}
+
+
+def get_body(intro: str, label: str, closing: str) -> str:
 	return f"Hi {{{{1}}}}, {intro} {{{{2}}}} {label} {{{{3}}}} {closing}"
+
+
+def get_old_body(name: str) -> str:
+	return get_body(*OLD[name])
+
+
+def get_voice_body(name: str) -> str:
+	return get_body(*VOICE[name][1:])
 
 
 def is_unedited(name: str) -> bool:
@@ -46,22 +108,34 @@ def is_unedited(name: str) -> bool:
 	)
 
 
-def get_new_messages() -> dict:
-	return {
-		name: (kind, category, intro, label, closing)
-		for kind, name, category, intro, label, closing in message_whatsapp.MESSAGES
-	}
+def make_template(name: str) -> str:
+	record = f"{name}-en"
+	if not frappe.db.exists(TEMPLATE, record):
+		# db_insert: nothing is sent to Meta
+		frappe.get_doc(
+			{
+				"doctype": TEMPLATE,
+				"name": record,
+				"template_name": name,
+				"actual_name": name,
+				"template": get_voice_body(name),
+				"language": "en",
+				"language_code": "en",
+				"category": VOICE[name][0],
+				"sample_values": "Thandi, Your visit is on Monday 4 May., https://example.com/portal",
+			}
+		).db_insert()
+	return record
 
 
-def rewrite(name: str, messages: dict) -> None:
+def rewrite(name: str) -> None:
 	target = RENAMED.get(name, name)
-	_kind, category, intro, label, closing = messages[target]
-	body = f"Hi {{{{1}}}}, {intro} {{{{2}}}} {label} {{{{3}}}} {closing}"
 	record = f"{name}-en"
 	if target == name:
-		frappe.db.set_value(TEMPLATE, record, {"template": body, "category": category})
+		values = {"template": get_voice_body(name), "category": VOICE[name][0]}
+		frappe.db.set_value(TEMPLATE, record, values)
 		return
-	new_record = message_whatsapp.make_template(target, category, body)
+	new_record = make_template(target)
 	frappe.db.set_value(NOTIFICATION, {"template": record}, "template", new_record)
 	frappe.db.delete(TEMPLATE, {"name": record})
 
@@ -75,11 +149,10 @@ def remove(name: str) -> None:
 def execute():
 	if not frappe.db.exists("DocType", NOTIFICATION):
 		return
-	messages = get_new_messages()
 	for name in OLD:
 		if not is_unedited(name):
 			continue
 		if name in REMOVED:
 			remove(name)
 		else:
-			rewrite(name, messages)
+			rewrite(name)

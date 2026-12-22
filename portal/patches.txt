@@ -84,3 +84,4 @@ portal.patches.name_lead_sources_after_campaigns #2026-12-22 spec 062
 portal.patches.delete_orphan_quote_share_keys #2026-12-22 spec 035
 portal.patches.rewrite_messages_in_one_voice #2026-12-22 spec 066
 portal.patches.rewrite_whatsapp_templates_in_one_voice #2026-12-22 spec 066
+portal.patches.give_whatsapp_templates_buttons #2026-12-22 spec 068
