@@ -30,3 +30,19 @@ def clear_on_payment(doc, method=None) -> None:
 	customer = doc.get("customer") or (doc.party if doc.get("party_type") == "Customer" else None)
 	if customer and is_sign_up_unpaid(customer):
 		frappe.db.set_value("Customer", customer, FLAG, 0, update_modified=False)
+		make_visits(customer)
+
+
+def make_visits(customer: str) -> None:
+	"""The visits the lock held back, made now so the welcome can name the first one."""
+	from portal.services import visit_schedule
+	from portal.services.properties import RUNNING_STATUSES
+
+	subscriptions = frappe.get_all(
+		"Subscription",
+		filters={"party": customer, "custom_create_service_visits": 1, "status": ["in", RUNNING_STATUSES]},
+		pluck="name",
+		order_by="creation asc",
+	)
+	for subscription in subscriptions:
+		visit_schedule.create_visits_for_subscription(subscription)

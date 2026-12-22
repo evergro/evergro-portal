@@ -26,7 +26,7 @@ class MemberPlanCase(SignUpCase):
 		self.customer, self.subscription = result["customer"], result["subscription"]
 		frappe.set_user("Administrator")
 		# These tests are about an existing customer, who has paid (spec 064)
-		sign_up_lock.clear_on_payment(frappe._dict(customer=self.customer))
+		frappe.db.set_value("Customer", self.customer, sign_up_lock.FLAG, 0)
 		self.address = frappe.db.get_value("Subscription", self.subscription, "custom_service_address")
 		frappe.db.set_value("Address", self.address, "custom_lawn_verified", 1)
 		# The sign-up's own first invoice takes the sign-up discounts, so the offer's are the next invoice's

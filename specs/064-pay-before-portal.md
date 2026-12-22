@@ -1,7 +1,7 @@
 # Pay before the portal
 
 Date: 2026-12-22
-Status: **In progress.** Written by the portal lane agent from the owner's confirmed item 13f (order.md, 2026-12-21). Phase 1 built and merged locally; Phases 2 and 3 open. Not deployed.
+Status: **In progress.** Written by the portal lane agent from the owner's confirmed item 13f (order.md, 2026-12-21). Phases 1 and 2 built and merged locally; Phase 3 open. Not deployed.
 
 ## Problem
 
@@ -47,7 +47,7 @@ A new offer or area-open sign-up sees only a **Finish your sign-up** screen unti
 
 ### Phase 2: no visits before payment
 
-- Build: visit creation and the crew list skip a customer with the flag.
+- Build: `visit_schedule.create_visits_for_subscription` makes no visit for a customer with the flag (the sign-up, the daily job and a plan change all go through it, so the crew list, which reads visits, shows nothing); paying (`clear_on_payment`) makes the visits at once, before the welcome names the first one.
 
 ### Phase 3: reminder after 1 day, cancel after 3
 
@@ -70,3 +70,4 @@ Existing customers, invited customers, staff-made customers, changing what the t
 
 - 2026-12-22: spec written.
 - 2026-12-22: Phase 1 built. `portal.services.sign_up_lock` (flag, `SignUpUnpaid`, `clear_on_payment`), `get_customer_for_session(allow_unpaid=False)` refuses a locked customer, `sign_up_payment.get_finish_sign_up`, `get_finish_sign_up` API, `isSignUpUnpaid` on the customer account, the router guard and `/portal/finish-sign-up`. Changed from the plan: the page header's `get_profile` and `get_notifications` stay open, because a 403 there sent the app back to `/portal` and the payment pages never opened. The fixture needed its name in the `fixtures` filter in `hooks.py`. Checked on `evergro.local` at 414 px and 1280 px: every `/portal/*` page goes to the Finish screen, Pay opens the checkout, and after a payment the Schedule opens. Backend tests: `test_sign_up_lock` (4, fails without the `mark_unpaid` call), `test_offer_sign_up`, `test_payments`, `test_customer_lookup`. Not done: a Playwright test (needs a seeded unpaid sign-up) and a staff-facing note on the Customer form; both go to the start of Phase 2. A dead Paystack window (open question 1) is not checked yet.
+- 2026-12-22: Phase 2 built. No UI change, so no new screenshot; checked by `test_sign_up_lock` (no visits at sign-up or in the daily job, visits after the first payment, fails without the guard). The card hook now runs `clear_on_payment` before the welcome hooks. Full suite: two test files that sign up and then act as an existing customer now clear the flag directly. One old date-dependent failure remains (`test_sign_up_payment`, first visit on the 29th).

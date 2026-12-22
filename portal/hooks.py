@@ -552,10 +552,10 @@ doc_events["Paystack Customer Authorization"] = {
 	"on_update": "portal.services.payments.keep_one_card",
 	# Card saved: the R1 card check or any saved card (spec 049), and the welcome once a payment is there too (spec 061)
 	"after_insert": [
+		# First, so the visits exist when the welcome names the first one (spec 064)
+		"portal.services.sign_up_lock.clear_on_payment",
 		"portal.services.billing_events.send_card_saved",
 		"portal.services.welcome_email.welcome_after_card",
-		# A saved card is the R1 card check paid (spec 064)
-		"portal.services.sign_up_lock.clear_on_payment",
 	],
 }
 

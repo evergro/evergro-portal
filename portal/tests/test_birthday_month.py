@@ -24,9 +24,8 @@ class TestBirthdayMonth(SignUpCase):
 		]
 		frappe.set_user("Administrator")
 		# An existing customer has paid (spec 064)
-		sign_up_lock.clear_on_payment(
-			frappe._dict(customer=frappe.db.get_value("Subscription", subscription, "party"))
-		)
+		customer = frappe.db.get_value("Subscription", subscription, "party")
+		frappe.db.set_value("Customer", customer, sign_up_lock.FLAG, 0)
 		frappe.db.set_value(
 			"Subscription Plan Detail", {"parent": subscription}, first_invoice_discount.FIELD, 0
 		)

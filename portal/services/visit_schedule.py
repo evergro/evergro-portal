@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, getdate
 
-from portal.services import plan_access, plan_pause, public_holidays
+from portal.services import plan_access, plan_pause, public_holidays, sign_up_lock
 from portal.services.properties import RUNNING_STATUSES
 from portal.services.route_zones import get_first_zone_day
 from portal.services.visit_budget import VISITS_FIELD
@@ -38,6 +38,9 @@ def create_visits_for_subscription(name: str, is_announced: bool = True, replaci
 	(spec 049 Decision 10); a zone change tells them its own way. The visits in `replacing` do not hold their week: a
 	zone change is about to mark them Rescheduled (spec 056)."""
 	subscription = frappe.get_doc("Subscription", name)
+	# No visit before the sign-up is paid; paying makes them (spec 064)
+	if sign_up_lock.is_sign_up_unpaid(subscription.party):
+		return []
 	zone = get_zone(subscription)
 	weekday = frappe.db.get_value("Route Zone", zone, "weekday")
 	# A week that has any visit of this subscription, made by hand or moved, gets no second one.
