@@ -8,10 +8,18 @@ from portal.api import staff as staff_api
 from portal.services import visit_change_alerts, visit_changes
 from portal.tests.dispatcher_utils import as_user, make_dispatcher
 from portal.tests.utils import make_customer_with_login
-from portal.tests.visit_utils import make_address, make_visit
+from portal.tests.visit_utils import (
+	make_address,
+	make_plan,
+	make_service_item,
+	make_subscription,
+	make_visit,
+)
 
 DISPATCHER = "dispatch-one@example.com"
 CUSTOMER = "dispatch-customer@example.com"
+SERVICE = "Dispatch Mowing"
+PLAN = "Dispatch Weekly"
 
 
 class TestDispatcher(FrappeTestCase):
@@ -59,6 +67,34 @@ class TestDispatcher(FrappeTestCase):
 		with as_user(DISPATCHER):
 			new_visit = staff_api.reschedule_visit(self.visit.name, str(day), "Rain")
 		self.assertEqual(frappe.db.get_value("Service Visit", new_visit, "status"), "Upcoming")
+
+	def test_moves_a_subscription_visit_and_keeps_its_budget(self):
+		visit = self.make_subscription_visit()
+		frappe.db.set_value("Subscription Plan", PLAN, "cost", 1600)
+		with as_user(DISPATCHER):
+			moved = staff_api.reschedule_visit(visit.name, str(add_days(nowdate(), 9)), "Rain")
+		self.assertEqual(frappe.db.get_value("Service Visit", moved, "budgeted_hours"), 1.0)
+
+	def test_saves_a_visit_whose_budget_was_never_worked_out(self):
+		visit = self.make_subscription_visit()
+		frappe.db.set_value("Service Visit", visit.name, "target_rate", 0)
+		with as_user(DISPATCHER):
+			doc = frappe.get_doc("Service Visit", visit.name)
+			doc.arrival_time = "09:00"
+			doc.save()
+		self.assertEqual(doc.budgeted_hours, 1.0)
+
+	def make_subscription_visit(self):
+		make_service_item(SERVICE, target_rate=200)
+		make_plan(PLAN, SERVICE, monthly_cost=800)
+		frappe.db.set_value("Subscription Plan", PLAN, "cost", 800)
+		subscription = make_subscription(self.customer, PLAN, service_address=self.address)
+		return make_visit(
+			self.customer,
+			self.address,
+			subscription=subscription,
+			scheduled_date=add_days(nowdate(), 6),
+		)
 
 	def test_a_customer_gains_nothing(self):
 		self.assertNotIn(CUSTOMER, visit_change_alerts.get_accepting_users())
