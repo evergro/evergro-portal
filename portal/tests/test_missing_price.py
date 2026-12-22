@@ -1,6 +1,7 @@
 """A sold Item with no price stops its invoice and nothing else (spec 070 Decision 11), and ERPNext writes no price from
 a quote or invoice."""
 
+import json
 from unittest.mock import patch
 
 import frappe
@@ -118,7 +119,15 @@ class TestErpnextPriceWriting(FrappeTestCase):
 				"party_name": customer,
 				"transaction_date": nowdate(),
 				"selling_price_list": "Standard Selling",
-				"items": [{"item_code": ITEM, "qty": 1, "rate": rate, "price_list_rate": rate}],
+				"items": [
+					{
+						"item_code": ITEM,
+						"qty": 1,
+						"rate": rate,
+						"price_list_rate": rate,
+						"custom_price_parts": json.dumps({"rate": rate}),
+					}
+				],
 			}
 		)
 		quotation.insert()

@@ -23,6 +23,11 @@ def is_sold_item(item_code: str) -> bool:
 	return item_code in get_sold_items()
 
 
+def get_frequency(item_code: str) -> str | None:
+	"""The frequency of an Item sold, else None."""
+	return next((row.frequency for row in get_options() if row.item == item_code), None)
+
+
 def get_definition(item_code: str) -> str:
 	"""The package an Item belongs to. Any other Item, and a definition itself, is its own."""
 	return next((row.package for row in get_options() if row.item == item_code), item_code)

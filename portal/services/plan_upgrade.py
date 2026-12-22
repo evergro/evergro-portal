@@ -12,6 +12,7 @@ from portal.services import (
 	offer_pricing,
 	offer_subscription,
 	once_off_order,
+	package_options,
 	plan_access,
 	plan_change,
 	plan_pause,
@@ -56,12 +57,8 @@ def get_dearer_options(subscription, address) -> tuple[float, list[tuple[str, st
 	"""The price a month of the package the customer has now, and (package, frequency, price) of every plan that costs
 	more: the current frequency first, the cheapest first."""
 	current = plan_change.get_current(subscription)
+	now = get_current_price(subscription)
 	prices = {name: property_quotation.get_property_prices(address, name) for name in FREQUENCIES}
-	now = next(
-		flt(package["perMonth"])
-		for package in prices[current["frequency"]]["packages"]
-		if package["id"] == current["package"]
-	)
 	options = [
 		(package["id"], name, flt(package["perMonth"]))
 		for name in FREQUENCIES
@@ -69,6 +66,20 @@ def get_dearer_options(subscription, address) -> tuple[float, list[tuple[str, st
 		if not package["isQuote"] and flt(package["perMonth"]) > now
 	]
 	return now, sorted(options, key=lambda option: (option[1] != current["frequency"], option[2]))
+
+
+def get_current_price(subscription) -> float:
+	"""What the customer pays a month for the package now, without add-ons: their own price, not today's rate card."""
+	kept = plan_change.get_kept_rows(subscription)
+	rows = [
+		{"plan": row.plan, "qty": row.qty}
+		for row in subscription.plans
+		if {"plan": row.plan, "qty": row.qty} not in kept
+	]
+	now = plan_access.get_rows_price(rows, subscription)
+	if now is None:
+		frappe.throw(_("We cannot price that plan online. Please contact us."), UpgradeNotAllowed)
+	return flt(now, 2)
 
 
 def get_link(subscription_name: str, customer: str) -> dict:
@@ -150,10 +161,18 @@ def get_running_plan(customer: str, address: str):
 
 def accept(subscription, quotation, rows) -> dict:
 	"""The accepted quote's plan replaces the running one from the next period start. No deposit, no second plan."""
+	# The upgrade quote can still be open when the customer pauses
+	if plan_pause.has_pause_ahead(subscription):
+		frappe.throw(_("This plan is paused."), UpgradeNotAllowed)
 	row = next(row for row in rows if offer_subscription.is_package(row.item_code))
-	option = quote_choices.get_option(row)
-	frequency = option.split(quote_choices.SEPARATOR)[2] if option else get_frequency(row)
-	preview = plan_change.change(subscription.name, subscription.party, row.item_code, frequency)
+	package = package_options.get_definition(row.item_code)
+	frequency = package_options.get_frequency(row.item_code)
+	line = offer_subscription.get_row_line(row) if frequency else None
+	if not frequency:
+		# A quote made before one line per package: its row is the package itself, and it is priced again
+		option = quote_choices.get_option(row)
+		frequency = option.split(quote_choices.SEPARATOR)[2] if option else get_frequency(row)
+	preview = plan_change.change(subscription.name, subscription.party, package, frequency, line)
 	frappe.db.set_value("Quotation", quotation.name, "custom_subscription", subscription.name)
 	return {"next": "upgrade", "startDate": preview["effectiveOn"], "isInvited": False}
 

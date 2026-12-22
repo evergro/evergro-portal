@@ -273,6 +273,8 @@ fixtures = [
 					"Quotation Item-custom_is_recommended",
 					# Spec 070: one customer's dated price for one property
 					"Item Price-custom_property",
+					"Quotation Item-custom_price_basis",
+					"Quotation Item-custom_price_parts",
 					"Item Price-custom_price_source",
 					"Item Price-custom_visit_amount",
 					"Item Price-custom_referral_base",
@@ -591,7 +593,10 @@ doc_events["Campaign"] = {
 doc_events["Quotation"] = {
 	# Only the recommended plan counts in the total of a quote with plan options (spec 061)
 	"validate": "portal.services.quote_choices.set_total_of_counted",
-	"before_submit": "portal.services.quote_approval.check_approval",
+	"before_submit": [
+		"portal.services.quote_prices.check_package_lines",
+		"portal.services.quote_approval.check_approval",
+	],
 	"on_trash": "portal.services.quote_link.delete_share_keys",
 	# The quote's own row and push, after its key exists (spec 049)
 	"on_submit": [

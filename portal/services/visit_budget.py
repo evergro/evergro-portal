@@ -135,7 +135,10 @@ class VisitBudget:
 		return rate * flt(row.qty) / visits_per_month
 
 	def get_target_rate(self) -> float:
-		rate = flt(frappe.db.get_value("Item", self.visit.service, ITEM_RATE_FIELD))
+		# A sold Item without a rate of its own takes its package's
+		items = (self.visit.service, package_options.get_definition(self.visit.service))
+		rates = (flt(frappe.db.get_value("Item", item, ITEM_RATE_FIELD)) for item in items)
+		rate = next((rate for rate in rates if rate), 0)
 		if not rate:
 			company = frappe.defaults.get_global_default("company")
 			rate = flt(frappe.db.get_value("Company", company, COMPANY_RATE_FIELD)) if company else 0

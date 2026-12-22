@@ -49,7 +49,23 @@ def make_property(line: str, email: str = "one-line@example.com") -> tuple[str, 
 
 
 def get_old_lines(address: str, package: str, frequency: str) -> list[dict]:
-	return property_quotation.get_lines(frappe.get_doc("Address", address), package, frequency, [])
+	"""The rows of a package before one line: the package row at no price, a row for each slice, GreenCare and the
+	call-out top-up in cents. Old quotes and live subscriptions still have this shape."""
+	doc = frappe.get_doc("Address", address)
+	prices = property_quotation.get_property_prices(doc, frequency)
+	row = next(entry for entry in prices["packages"] if entry["id"] == package)
+	visits = row["visitsPerMonth"]
+	lines = [property_quotation.make_line(package, visits, 0)]
+	lines += [
+		property_quotation.make_line(line["item"], line["quantity"] * visits, line["rate"])
+		for line in row["lines"]
+	]
+	if row["monthlyExtraItem"]:
+		lines.append(property_quotation.make_line(row["monthlyExtraItem"], 1, row["monthlyExtra"]))
+	top_up = round((row["perVisit"] - sum(line["amount"] for line in row["lines"])) * 100)
+	if top_up > 0:
+		lines.append(property_quotation.make_line(offer_catalogue.CALL_OUT_ITEM, top_up * visits, 0.01))
+	return lines
 
 
 def get_parts(lines: list[dict]) -> dict:

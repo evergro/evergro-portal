@@ -119,7 +119,7 @@ class TestAcceptingAChoice(QuoteChoiceCase):
 			frappe.db.get_value("Subscription Plan", row.plan, ["item", "custom_visits_per_month"])
 			for row in subscription.plans
 		]
-		return {visits for item, visits in plans if item == "SVC-LAWN-SM"}
+		return {visits for item, visits in plans if item.startswith("PKG-YARD-")}
 
 	def get_subscription_items(self) -> set:
 		subscription = frappe.get_doc(
@@ -131,11 +131,7 @@ class TestAcceptingAChoice(QuoteChoiceCase):
 		result = self.accept([PREMIUM_BIWEEKLY])
 		self.assertEqual(result["next"], "invite")
 		self.assertEqual(self.get_subscription_visits(), {2})
-		areas = property_quotation.get_areas(frappe.get_doc("Address", self.address))
-		premium = next(
-			row for row in offer_pricing.get_packages(areas, "Fortnightly") if row["id"] == "PKG-PREMIUM"
-		)
-		self.assertIn(premium["monthlyExtraItem"], self.get_subscription_items())
+		self.assertEqual(self.get_subscription_items(), {"PKG-YARD-PREMIUM-BIWEEKLY"})
 
 	def test_one_option_survives_and_the_quote_total_follows_it(self):
 		self.accept([PREMIUM_BIWEEKLY])
@@ -194,7 +190,7 @@ class TestQuotePrint(QuoteChoiceCase):
 	def test_the_other_plans_are_listed_apart_and_not_in_the_lines(self):
 		data = quote_print.get_quote_print_data(self.quotation)
 		self.assertEqual(len(data["otherOptions"]), 5)
-		self.assertIn("Premium, Fortnightly", [option["label"] for option in data["otherOptions"]])
+		self.assertIn("Premium, Biweekly", [option["label"] for option in data["otherOptions"]])
 		recommended_rows = [row for row in self.quotation.items if quote_choices.is_counted(row)]
 		self.assertEqual(len(data["lines"]), len(recommended_rows))
 

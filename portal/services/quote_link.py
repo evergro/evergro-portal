@@ -16,6 +16,7 @@ from portal.services import (
 	offer_pricing,
 	offer_subscription,
 	offers,
+	package_options,
 	prepay_balance,
 	pricing,
 	quote_choices,
@@ -98,7 +99,8 @@ def serialize_quote(quotation) -> dict:
 	package = next((row for row in quotation.items if offer_subscription.is_package(row.item_code)), None)
 	is_plan = package is not None
 	balance = prepay_balance.get_balance(quotation.name) if status == "accepted" else None
-	lines = get_shown_lines(quotation, status, cint(package.qty) if package else None)
+	visits = offer_subscription.get_line_visits(package.item_code, package.qty) if package else None
+	lines = get_shown_lines(quotation, status, visits)
 	return {
 		"name": quotation.name,
 		"date": str(quotation.transaction_date),
@@ -234,10 +236,14 @@ def serialize_line(row, visits: int | None) -> dict:
 	description = strip_html(row.description or "").strip()
 	if offer_subscription.is_package(row.item_code):
 		# The package reads as the plan the customer buys, and its frequency follows the visits on the line (spec 060)
-		frequency = offer_pricing.get_frequency_for_visits(row.qty)
+		line_visits = offer_subscription.get_line_visits(row.item_code, row.qty)
+		frequency = offer_pricing.get_frequency_for_visits(line_visits)
 		if frequency:
+			definition = package_options.get_definition(row.item_code)
+			if definition != row.item_code:
+				name = frappe.get_cached_value("Item", definition, "item_name")
 			name = offer_pricing.get_package_name(name, frequency)
-			description = _("{0} visits a month").format(int(row.qty))
+			description = _("{0} visits a month").format(line_visits)
 	elif offer_subscription.is_add_on(row.item_code):
 		name = offer_pricing.ADD_ON_SUFFIX.sub("", name)
 		description = (

@@ -33,7 +33,7 @@ def apply_birthday_discount(invoice, method=None) -> None:
 		if item.item_code in visit_items:
 			share = first_invoice_discount.get_line_share(subscription, item.item_code, invoice.from_date)
 			# A yearly invoice holds the birthday month: one month's worth of it (spec 043 Decision 10)
-			first_invoice_discount.add_line_discount(item, PERCENT / months * share)
+			first_invoice_discount.add_line_discount(item, PERCENT / months, share)
 
 
 def is_birthday_invoice(subscription, period_start, months: int = 1) -> bool:

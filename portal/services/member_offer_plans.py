@@ -9,11 +9,13 @@ from frappe.utils import cint, flt, fmt_money, getdate, rounded
 
 from portal.services import (
 	first_invoice_discount,
+	offer_catalogue,
 	offer_pricing,
 	offer_subscription,
 	offers,
 	once_off_order,
 	package_options,
+	package_parts,
 	package_price,
 	pricing,
 	properties,
@@ -125,7 +127,8 @@ def get_changes(subscription, campaign: str) -> dict:
 		if is_once_off_deal(deal):
 			continue
 		if deal.deal_type == FREE_ADD_ON:
-			added += get_add_on_rows(rows + added, deal)
+			if not has_greencare_inside(subscription, deal.item):
+				added += get_add_on_rows(rows + added, deal)
 		elif deal.deal_type == UPGRADE:
 			change = get_upgrade(subscription, deal)
 			if change is None:
@@ -134,6 +137,24 @@ def get_changes(subscription, campaign: str) -> dict:
 				added += change["added"]
 				removed += change["removed"]
 	return {"added": added, "removed": removed, "todos": todos}
+
+
+def has_greencare_inside(subscription, item: str) -> bool:
+	"""A one-line package price can hold GreenCare already, so the free add-on is not added beside it."""
+	row = get_package_row(subscription)
+	if (
+		item not in offer_catalogue.GREENCARE
+		or not row
+		or not package_options.is_sold_item(get_row_item(row))
+	):
+		return False
+	price = package_price.find(
+		get_row_item(row),
+		subscription.party,
+		subscription.get("custom_service_address"),
+		package_price.get_reading_date(subscription),
+	)
+	return bool(price and price.custom_extra_item)
 
 
 def get_add_on_rows(rows: list[dict], deal) -> list[dict]:
@@ -154,7 +175,7 @@ def get_upgrade(subscription, deal) -> dict | None:
 	address = frappe.get_doc("Address", subscription.custom_service_address)
 	if not package_row or not address.custom_lawn_verified:
 		return None
-	if get_row_item(package_row) == deal.package:
+	if package_options.get_definition(get_row_item(package_row)) == deal.package:
 		return {"added": [], "removed": []}
 	visits = cint(frappe.get_cached_value("Subscription Plan", package_row.plan, VISITS_FIELD))
 	frequency = next(name for name, count in VISITS_PER_MONTH.items() if count == visits)
@@ -164,16 +185,21 @@ def get_upgrade(subscription, deal) -> dict | None:
 		return None
 	interval = offer_subscription.get_plan_interval(package_row.plan)
 	new_rows, _once_off = offer_subscription.get_plan_rows(lines, interval)
+	# The line the price is written from on accept
+	new_rows[0]["line"] = lines[0]
 	old_rows = [
 		row
 		for row in subscription.plans
 		if frappe.db.get_value("Item", get_row_item(row), "item_group") != ADD_ON_GROUP
 	]
+	now = get_subscription_price([{"plan": row.plan, "qty": cint(row.qty)} for row in old_rows], subscription)
+	if now is None:
+		return None
 	old_keys = {(row.plan, cint(row.qty)) for row in old_rows}
 	new_keys = {(row["plan"], row["qty"]) for row in new_rows}
 	return {
 		"added": [
-			{**row, "percent": flt(deal.value)}
+			{**row, "percent": get_upgrade_percent(flt(deal.value), lines[0], now)}
 			for row in new_rows
 			if (row["plan"], row["qty"]) not in old_keys
 		],
@@ -181,9 +207,18 @@ def get_upgrade(subscription, deal) -> dict | None:
 	}
 
 
+def get_upgrade_percent(value: float, line: dict, price_now: float) -> float:
+	"""The deal is off what the upgrade adds, not the whole line. A package row's percent is of its visit part
+	(see first_invoice_discount.get_line_share)."""
+	parts = package_parts.read(line)
+	return value * max(parts["rate"] - price_now, 0) / parts["visit_amount"]
+
+
 def get_monthly_price(rows: list[dict], customer: str, address: str | None = None, on_date=None) -> float:
 	return sum(
-		pricing.get_billed_rate(row["plan"], row["qty"], customer, on_date, address) * row["qty"]
+		row["line"]["rate"]
+		if row.get("line")
+		else pricing.get_billed_rate(row["plan"], row["qty"], customer, on_date, address) * row["qty"]
 		for row in rows
 	)
 
@@ -277,7 +312,10 @@ def apply_offer(customer: str, offer: dict, address: str, day=None) -> dict:
 	changes = get_changes(subscription, offer["id"])
 	if changes["added"] or changes["removed"]:
 		subscription.plans = [row for row in subscription.plans if row.name not in changes["removed"]]
+		start = package_price.get_price_start(subscription.current_invoice_start)
 		for row in changes["added"]:
+			if row.get("line"):
+				package_price.set_from_line(row["line"], customer, address, start)
 			subscription.append(
 				"plans",
 				{"plan": row["plan"], "qty": row["qty"], first_invoice_discount.FIELD: row["percent"]},

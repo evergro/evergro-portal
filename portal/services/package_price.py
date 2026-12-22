@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate, nowdate
 
-from portal.services import package_options, pricing
+from portal.services import package_options, package_parts, pricing
 
 RATE_CARD, CUSTOM = "Rate card", "Custom"
 FIELDS = [
@@ -76,8 +76,10 @@ def is_subscription_priced(subscription, on_date=None, rows=None) -> bool:
 	"""`rows` are plan rows not on the subscription yet (a preview of a change)."""
 	day = on_date or get_reading_date(subscription)
 	address = subscription.get("custom_service_address")
+	# A row with a `line` is priced by that line
 	return all(
-		is_priced(row.get("plan"), subscription.party, address, day) for row in rows or subscription.plans
+		row.get("line") or is_priced(row.get("plan"), subscription.party, address, day)
+		for row in (subscription.plans if rows is None else rows)
 	)
 
 
@@ -124,13 +126,13 @@ def set_price(
 		"note": basis,
 	}
 	rows = get_rows(item, customer, address, pricing.PRICE_LIST)
+	# A price set to start later is from an earlier decision, which this one replaces
+	for row in rows:
+		if row.valid_from and getdate(row.valid_from) > day:
+			change(row.name, item, customer, address, getdate(row.valid_from), values)
 	same_day = next((row for row in rows if row.valid_from and getdate(row.valid_from) == day), None)
 	if same_day:
-		assert_not_billed(item, customer, address, day)
-		price = frappe.get_doc("Item Price", same_day.name)
-		price.update(values)
-		price.save(ignore_permissions=True)
-		return price.name
+		return change(same_day.name, item, customer, address, day, values)
 	price = frappe.get_doc(
 		{
 			"doctype": "Item Price",
@@ -144,6 +146,38 @@ def set_price(
 		}
 	)
 	return price.insert(ignore_permissions=True).name
+
+
+def change(name: str, item: str, customer: str, address: str | None, day, values: dict) -> str:
+	assert_not_billed(item, customer, address, day)
+	price = frappe.get_doc("Item Price", name)
+	price.update(values)
+	price.save(ignore_permissions=True)
+	return name
+
+
+def get_price_start(plan_start):
+	"""The day a new plan or change writes its price from: today, or earlier for a plan that started before today, so
+	the first period it bills has a price."""
+	return min(getdate(nowdate()), getdate(plan_start or nowdate()))
+
+
+def set_from_line(line: dict, customer: str, address: str, valid_from) -> None:
+	"""The quoted price of a sold Item's line becomes the customer's price. A line with no parts writes nothing."""
+	parts = package_parts.read(line)
+	if not parts or not package_options.is_sold_item(line["item_code"]):
+		return
+	set_price(
+		line["item_code"],
+		customer,
+		address,
+		line["rate"],
+		visit_amount=parts["visit_amount"],
+		referral_base=parts["referral_base"],
+		extra_item=parts["extra_item"],
+		valid_from=valid_from,
+		basis=line.get(package_parts.BASIS_FIELD) or "",
+	)
 
 
 def assert_not_billed(item: str, customer: str, address: str | None, day) -> None:

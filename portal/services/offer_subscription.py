@@ -10,6 +10,7 @@ from frappe.utils import add_days, cint, getdate
 from portal.services import (
 	offer_catalogue,
 	package_options,
+	package_price,
 	pricing,
 	properties,
 	quote_choices,
@@ -148,7 +149,7 @@ def get_plan_rows(lines: list[dict], interval: str = MONTH) -> tuple[list[dict],
 	package = next((line for line in lines if is_package(line["item_code"])), None)
 	if not package:
 		frappe.throw(_("The quote has no package line, so it is not a plan."))
-	visits = cint(package["qty"])
+	visits = get_line_visits(package["item_code"], package["qty"])
 	rows, once_off = [], []
 	for line in lines:
 		plan = get_plan(line["item_code"], visits, interval)
@@ -159,6 +160,24 @@ def get_plan_rows(lines: list[dict], interval: str = MONTH) -> tuple[list[dict],
 		else:
 			rows.append({"plan": plan, "qty": get_whole_quantity(line)})
 	return rows, once_off
+
+
+def get_line_visits(item: str, qty) -> int:
+	"""The visits a month a package line stands for: the frequency of the Item sold. An older quote's package row says
+	it with its quantity."""
+	frequency = package_options.get_frequency(item)
+	return VISITS_PER_MONTH[frequency] if frequency else cint(qty)
+
+
+def get_row_line(row) -> dict:
+	"""A quote row as the line a plan is made from, with the price it quoted."""
+	return {
+		"item_code": row.item_code,
+		"qty": row.qty,
+		"rate": row.rate,
+		"custom_price_parts": row.get("custom_price_parts"),
+		"custom_price_basis": row.get("custom_price_basis"),
+	}
 
 
 def get_whole_quantity(line: dict) -> int:
@@ -208,6 +227,8 @@ def make_subscription(
 	if properties.get_plans(address, customer):
 		frappe.throw(_("{0} already has a running plan.").format(address))
 	rows, once_off = get_plan_rows(lines, interval)
+	for line in lines:
+		package_price.set_from_line(line, customer, address, package_price.get_price_start(start_date))
 	subscription = frappe.get_doc(
 		{
 			"doctype": "Subscription",
@@ -257,7 +278,7 @@ def start_subscription(quotation: str, start_date) -> dict:
 		frappe.throw(_("The start date cannot be in the past."))
 	# A quote with plan options starts on its recommended one
 	rows = quote_choices.get_kept_rows(doc, quote_choices.get_recommended(doc))
-	lines = [{"item_code": item.item_code, "qty": item.qty} for item in rows]
+	lines = [get_row_line(item) for item in rows]
 	result = make_subscription(get_quote_customer(doc), doc.shipping_address_name, lines, start_date)
 	frappe.db.set_value("Quotation", quotation, "custom_subscription", result["subscription"])
 	return result
