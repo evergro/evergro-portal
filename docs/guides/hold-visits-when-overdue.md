@@ -9,11 +9,11 @@ Open the report **Visits on hold** (search for it in Desk). It lists every custo
 
 ## 2. Turn it on
 
-In **Evergro Portal Settings**, tick **Hold visits when an invoice is overdue** and save.
+In **Evergro Portal Settings**, on the **Visits and schedule** tab, tick **Hold visits when an invoice is overdue** and save.
 
 ## 3. What happens
 
-- The customer's Upcoming visits of today and later are not in the Service Visit list, calendar or reports. The crew does not work them. A visit still opens by its name.
+- The customer's Upcoming visits of today and later are not in the Service Visit list or in Report Builder. The crew does not work them. A visit still opens by its name (from a link or a reminder), and the form says **On hold** at the top. **Visits to close** still lists a held visit of today, marked **On hold**.
 - No **visit tomorrow** reminder is sent, and no message that new visits are booked.
 - The portal shows **On hold** with **Pay now**. The customer cannot skip or move a held visit.
 - All the customer's properties are held, because the tag is on the customer.

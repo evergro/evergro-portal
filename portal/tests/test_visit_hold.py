@@ -68,6 +68,18 @@ class TestVisitHold(FrappeTestCase):
 		self.tag(False)
 		self.assertEqual(listed_visits(self.customer), sorted([past, today, other, done]))
 
+	def test_an_opened_held_visit_says_so(self):
+		name = self.visit(1)
+
+		def is_on_hold() -> bool:
+			visit = frappe.get_doc("Service Visit", name)
+			visit.run_method("onload")
+			return visit.get_onload("is_on_hold")
+
+		self.assertFalse(is_on_hold())
+		self.tag(True)
+		self.assertTrue(is_on_hold())
+
 	def test_the_switch_off_holds_nothing(self):
 		set_switch(0)
 		name = self.visit(1)

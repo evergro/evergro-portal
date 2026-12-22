@@ -37,13 +37,15 @@ function add_price_buttons(frm) {
 	if (!has_customer && get_link(frm, "Lead")) {
 		frm.add_custom_button(
 			__("Make customer"),
-			() =>
+			// Returns nothing: Desk calls .finally on what a button returns, which frappe.call's promise does not have
+			() => {
 				frappe
 					.call({ method: "portal.api.staff.make_customer_from_lead", args: { address: frm.doc.name }, freeze: true })
 					.then(({ message }) => {
 						frappe.show_alert({ message: __("Customer {0} made. Make the quotation next.", [message]), indicator: "green" });
 						frm.reload_doc();
-					}),
+					});
+			},
 			EVERGRO,
 		);
 	}

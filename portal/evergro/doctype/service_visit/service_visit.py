@@ -4,7 +4,7 @@ from frappe.model.document import Document
 from frappe.model.naming import make_autoname
 from frappe.utils import to_timedelta
 
-from portal.services import visit_changes, visit_tasks, zone_windows
+from portal.services import visit_changes, visit_hold, visit_tasks, zone_windows
 from portal.services.visit_budget import VisitBudget
 
 NEEDS_REASON = ("Skipped", "Rescheduled")
@@ -24,6 +24,10 @@ class ServiceVisit(Document):
 		super()._set_defaults()
 		for fieldname in blank:
 			self.set(fieldname, None)
+
+	def onload(self):
+		"""A held visit is off the lists but still opens by name, so the form has to say it is held (spec 069)."""
+		self.set_onload("is_on_hold", bool(visit_hold.get_hold(self)))
 
 	def validate(self):
 		self.validate_date_is_fixed()
