@@ -44,12 +44,15 @@ def make_share_key(quotation, method=None) -> None:
 	get_share_key(quotation)
 
 
+def get_quote_path(quotation_name: str) -> str:
+	"""The address of the quote page without the site's host, for the portal's own button."""
+	quotation = frappe.get_doc("Quotation", quotation_name)
+	return f"{QUOTE_PATH}/{quotation.name}?key={get_share_key(quotation)}"
+
+
 def get_quote_link(quotation_name: str) -> str:
 	"""The link for an email (a Jinja method, so the follow-up Notifications can call it)."""
-	quotation = frappe.get_doc("Quotation", quotation_name)
-	return get_url(
-		f"{QUOTE_PATH}/{quotation.name}?key={get_share_key(quotation)}", allow_header_override=False
-	)
+	return get_url(get_quote_path(quotation_name), allow_header_override=False)
 
 
 def get_valid_quotation(name, key):

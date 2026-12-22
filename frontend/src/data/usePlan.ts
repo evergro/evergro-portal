@@ -1,7 +1,7 @@
 import { createResource } from "frappe-ui";
-import type { CancelInfo, ChangeOptions, ChangePreview, PauseOptions, PlanCard, PlanPause } from "@/types";
+import type { PauseOptions, PlanCard, PlanPause, UpgradeLink } from "@/types";
 
-// Pause, change plan and cancel (spec 061 Phase 6). The server takes the customer from the session
+// Pause and upgrade (spec 061 Phase 6, spec 065). The server takes the customer from the session
 const url = (method: string) => `portal.api.plan.${method}`;
 
 export const usePlans = () => createResource<PlanCard[]>({ url: url("get_plans"), method: "GET", auto: true });
@@ -18,17 +18,7 @@ export const useCancelPause = () => createResource<PlanPause | null>({ url: url(
 export const useResumeEarly = () => createResource<PlanPause | null>({ url: url("resume_pause_early"), method: "POST" });
 
 
-export const useChangeOptions = (subscription: string) =>
-  createResource<ChangeOptions>({ url: url("get_change_options"), method: "GET", params: { subscription }, auto: true });
-
-export const useChangePreview = () => createResource<ChangePreview>({ url: url("get_change_preview"), method: "GET" });
-
-export const useChangePlan = () => createResource<ChangePreview>({ url: url("change_plan"), method: "POST" });
-
-export const useCancelInfo = (subscription: string) =>
-  createResource<CancelInfo>({ url: url("get_cancel_info"), method: "GET", params: { subscription }, auto: true });
-
-export const useCancelPlan = () => createResource<CancelInfo>({ url: url("cancel_plan"), method: "POST" });
+export const useUpgradeLink = () => createResource<UpgradeLink>({ url: url("get_upgrade_link"), method: "POST" });
 
 // "R1 250" for whole rand, "R1 250.50" otherwise, as the portal's other screens write it
 export function formatRand(amount: number): string {

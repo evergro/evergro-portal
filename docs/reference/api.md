@@ -627,6 +627,22 @@ GET. Every active Route Zone with a boundary, by name: a list of `{name, weekday
 frappe.call({ method: "portal.api.portal.get_route_zone_outlines", type: "GET" })
 ```
 
+## Plan: pause and upgrade
+
+In `portal.api.plan`. The customer comes from the session, and every `subscription` name is checked against it: another customer's plan gives `DoesNotExistError` (HTTP 404). A guest is refused. There is no cancel and no change-plan method (spec 065).
+
+### get_plans (GET)
+
+The customer's running plans, one card each: `{id, propertyId, property, perMonth, isEnding, endsOnText, pause, pendingChangeText, canUpgrade}`. `canUpgrade` is true for a yard maintenance plan that is running, not ending, not paused, has no change waiting, has a checked lawn drawing and is not on the top plan.
+
+### get_pause_options (GET), pause_plan, confirm_resume, cancel_pause, resume_pause_early (POST)
+
+Pause for 1 to 3 months from the end of the paid month, confirm the restart date, take back a pause that has not started, end a running pause at the first day not yet billed. The visit generator and `skip_visits_in_pause` both read `plan_pause.is_paused_on`.
+
+### get_upgrade_link (POST)
+
+`subscription` in. Returns `{quotation, url}`, where `url` is `/quote/<name>?key=<key>` of a submitted quote that offers only the plans costing more a month than today's package. A second call returns the same open quote. A plan that cannot upgrade gives `UpgradeNotAllowed` with the reason in words.
+
 ## Other methods today
 
 These exist but the screens do not use them yet. They return their own shapes, not the types, and later specs replace them.

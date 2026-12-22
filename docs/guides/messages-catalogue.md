@@ -166,4 +166,4 @@ All of these are Notifications on the Notification Log, shipped off, with a What
 | Plan Resumed | The customer cancels a pause that has not started, or restarts a running pause early | In-app, email | No | Standard |
 | Plan Resume Reminder | Daily job, `pause_reminder_days` before the restart | In-app, email, WhatsApp `plan_resume_reminder` | No | None |
 | Plan Changed | The customer confirms a change (the daily job that applies it sends nothing) | In-app, email, WhatsApp `plan_changed` | No | Standard |
-| Plan Cancelled | The customer cancels | In-app, email (sent whatever the switches say), WhatsApp `service_cancelled` | No | Sensitive |
+| Plan Cancelled | Not sent today: the portal has no customer cancel (spec 065). The type stays for a staff-started message | In-app, email (sent whatever the switches say), WhatsApp `service_cancelled` | No | Sensitive |

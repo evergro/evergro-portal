@@ -162,7 +162,7 @@ portal/
 │   │   ├── link-a-login-to-a-customer.md
 │   │   ├── log-in-and-out.md
 │   │   ├── messages-catalogue.md
-│   │   ├── pause-change-or-cancel-your-plan.md
+│   │   ├── pause-or-upgrade-your-plan.md
 │   │   ├── pay-an-invoice.md
 │   │   ├── price-packages-and-offer-questions.md
 │   │   ├── quote-from-a-verified-property.md
@@ -323,14 +323,6 @@ portal/
 │   │       ├── offer-working-out-phone-dark.webp
 │   │       ├── offer-working-out-phone-light.webp
 │   │       ├── password-phone-light.webp
-│   │       ├── plan-cancel-laptop-light.webp
-│   │       ├── plan-cancel-phone-light.webp
-│   │       ├── plan-cancel-reason-laptop-light.webp
-│   │       ├── plan-cancel-reason-phone-light.webp
-│   │       ├── plan-change-confirm-laptop-light.webp
-│   │       ├── plan-change-confirm-phone-light.webp
-│   │       ├── plan-change-laptop-light.webp
-│   │       ├── plan-change-phone-light.webp
 │   │       ├── plan-laptop-light.webp
 │   │       ├── plan-pause-confirm-laptop-light.webp
 │   │       ├── plan-pause-confirm-phone-light.webp
@@ -339,6 +331,7 @@ portal/
 │   │       ├── plan-paused-laptop-light.webp
 │   │       ├── plan-paused-phone-light.webp
 │   │       ├── plan-phone-light.webp
+│   │       ├── plan-upgrade-quote-phone-light.webp
 │   │       ├── portal-rollout-report-light.webp
 │   │       ├── portal-settings-desk-light.webp
 │   │       ├── profile-birthday-phone-light.webp
@@ -855,9 +848,9 @@ portal/
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
 │   │   ├── plan_access.py
-│   │   ├── plan_cancel.py
 │   │   ├── plan_change.py
 │   │   ├── plan_pause.py
+│   │   ├── plan_upgrade.py
 │   │   ├── prepay_balance.py
 │   │   ├── prepay_expiry.py
 │   │   ├── pricing.py
@@ -988,6 +981,7 @@ portal/
 │   │   ├── test_photo_sync.py
 │   │   ├── test_plan_pills.py
 │   │   ├── test_plan_self_service.py
+│   │   ├── test_plan_upgrade.py
 │   │   ├── test_prepay_expiry.py
 │   │   ├── test_pricing_reader.py
 │   │   ├── test_profile.py
@@ -1178,6 +1172,7 @@ portal/
 │   ├── 061-customer-journey.md
 │   ├── 062-erpnext-lead.md
 │   ├── 064-pay-before-portal.md
+│   ├── 065-pause-and-upgrade.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

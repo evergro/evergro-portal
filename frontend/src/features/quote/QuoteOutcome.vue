@@ -17,6 +17,7 @@ const payClass = "mt-4 flex min-h-12 w-full items-center justify-center gap-2 ro
       <div>
         <h2 class="text-xl font-black text-primary">Quote accepted</h2>
         <p v-if="result?.next === 'invite'" class="mt-1 text-sm leading-6 text-primary/80">Your first visit is on {{ formatDay(result.startDate) }}. We emailed you a link to your Evergro portal, where you add your card and see every visit.</p>
+        <p v-else-if="result?.next === 'upgrade'" class="mt-1 text-sm leading-6 text-primary/80" data-testid="quote-upgraded">Your new plan starts on {{ formatDay(result.startDate) }}, with your next bill. Until then nothing changes. We have sent you a message.</p>
         <p v-else-if="quote.lapsedBalance" class="mt-1 text-sm leading-6 text-primary/80" data-testid="quote-lapsed">Your Pre-pay discount has lapsed. You can still pay the full price.</p>
         <p v-else class="mt-1 text-sm leading-6 text-primary/80">Thank you. We'll confirm your first visit within one working day.</p>
       </div>

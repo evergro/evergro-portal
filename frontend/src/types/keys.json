@@ -75,7 +75,8 @@
     "isEnding",
     "endsOnText",
     "pause",
-    "pendingChangeText"
+    "pendingChangeText",
+    "canUpgrade"
   ],
   "Property": [
     "id",
@@ -515,7 +516,8 @@
     "isEnding",
     "endsOnText",
     "pause",
-    "pendingChangeText"
+    "pendingChangeText",
+    "canUpgrade"
   ],
   "PauseChoice": [
     "months",
@@ -532,42 +534,8 @@
     "property",
     "choices"
   ],
-  "ChangeChoice": [
-    "package",
-    "name",
-    "frequency",
-    "visitsPerMonth",
-    "perMonth",
-    "isCurrent"
-  ],
-  "ChangeOptions": [
-    "subscription",
-    "property",
-    "perMonthNow",
-    "effectiveOn",
-    "effectiveOnText",
-    "choices"
-  ],
-  "ChangePreview": [
-    "subscription",
-    "property",
-    "perMonthNow",
-    "package",
-    "frequency",
-    "perMonthAfter",
-    "visitsPerMonth",
-    "effectiveOn",
-    "effectiveOnText"
-  ],
-  "CancelInfo": [
-    "subscription",
-    "property",
-    "lastVisitsOn",
-    "lastVisitsOnText",
-    "lastBillOn",
-    "lastBillOnText",
-    "isEnding",
-    "canPause",
-    "reasons"
+  "UpgradeLink": [
+    "quotation",
+    "url"
   ]
 }
