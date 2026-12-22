@@ -778,6 +778,7 @@ portal/
 │   │   ├── set_package_contents_and_names.py
 │   │   ├── set_password_link_expiry.py
 │   │   ├── set_residential_customer_group.py
+│   │   ├── set_sign_up_follow_up_days.py
 │   │   ├── set_up_public_website.py
 │   │   ├── set_visit_change_defaults.py
 │   │   ├── simplify_robots_rules.py
@@ -877,6 +878,7 @@ portal/
 │   │   ├── once_off_order.py
 │   │   ├── package_update.py
 │   │   ├── password.py
+│   │   ├── payment_alert.py
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
 │   │   ├── plan_access.py
@@ -914,8 +916,11 @@ portal/
 │   │   ├── service_names.py
 │   │   ├── setup_guide.py
 │   │   ├── shipped_records.py
+│   │   ├── sign_up_blockers.py
+│   │   ├── sign_up_chase.py
 │   │   ├── sign_up_lock.py
 │   │   ├── sign_up_payment.py
+│   │   ├── sign_up_restart.py
 │   │   ├── staff_signature.py
 │   │   ├── support.py
 │   │   ├── verified_price.py
@@ -1025,6 +1030,7 @@ portal/
 │   │   ├── test_package_update.py
 │   │   ├── test_password.py
 │   │   ├── test_patches.py
+│   │   ├── test_payment_alert.py
 │   │   ├── test_payments.py
 │   │   ├── test_photo_sync.py
 │   │   ├── test_plan_end.py
@@ -1062,6 +1068,7 @@ portal/
 │   │   ├── test_service_names.py
 │   │   ├── test_service_visit.py
 │   │   ├── test_setup_guide.py
+│   │   ├── test_sign_up_chase.py
 │   │   ├── test_sign_up_lock.py
 │   │   ├── test_sign_up_payment.py
 │   │   ├── test_staff_signature.py
@@ -1191,6 +1198,13 @@ portal/
 │   │   │   ├── visits-to-close-desk-dark.webp
 │   │   │   ├── visits-to-close-desk-light.webp
 │   │   │   └── visits-todo-desk-light.webp
+│   │   ├── 073/
+│   │   │   ├── home-declined-desktop.webp
+│   │   │   ├── home-declined-phone.webp
+│   │   │   ├── home-overdue-desktop.webp
+│   │   │   ├── home-overdue-phone.webp
+│   │   │   ├── sign-up-cancelled-desktop.webp
+│   │   │   └── sign-up-cancelled-phone.webp
 │   │   ├── notification-desktop-ui.png
 │   │   ├── notification-desktop-with-new-notification.png
 │   │   ├── notification-mobile-with-new-notification.png
@@ -1267,6 +1281,7 @@ portal/
 │   ├── 069-hold-visits-when-overdue.md
 │   ├── 071-save-card-prompt.md
 │   ├── 072-visits-have-an-owner.md
+│   ├── 073-home-payment-alert.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

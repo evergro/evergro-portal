@@ -61,6 +61,10 @@
   "column_break_visit_changes",
   "reschedule_window_days",
   "hold_visits_when_overdue",
+  "sign_up_chase_section",
+  "chase_unpaid_sign_ups",
+  "sign_up_reminder_days",
+  "sign_up_cancel_days",
   "waitlist_section",
   "waitlist_demand_threshold",
   "waitlist_demand_radius_km",
@@ -455,6 +459,34 @@
    "label": "Hold visits when an invoice is overdue"
   },
   {
+   "fieldname": "sign_up_chase_section",
+   "fieldtype": "Section Break",
+   "label": "Unpaid sign-ups"
+  },
+  {
+   "default": "0",
+   "description": "Off: nothing is sent or cancelled. On: an offer sign-up that has not paid gets one reminder and is then cancelled: its unpaid invoice and plan are cancelled and the customer disabled. Nothing is deleted, and a sign-up with staff work on it is left for you (spec 064).",
+   "fieldname": "chase_unpaid_sign_ups",
+   "fieldtype": "Check",
+   "label": "Remind and cancel unpaid sign-ups"
+  },
+  {
+   "default": "1",
+   "description": "0 sends no reminder.",
+   "fieldname": "sign_up_reminder_days",
+   "fieldtype": "Int",
+   "label": "Remind after (days)",
+   "non_negative": 1
+  },
+  {
+   "default": "3",
+   "description": "0 never cancels.",
+   "fieldname": "sign_up_cancel_days",
+   "fieldtype": "Int",
+   "label": "Cancel after (days)",
+   "non_negative": 1
+  },
+  {
    "fieldname": "waitlist_section",
    "fieldtype": "Section Break",
    "label": "Waitlist"
@@ -632,7 +664,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-22 16:00:00.000000",
+ "modified": "2026-12-22 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

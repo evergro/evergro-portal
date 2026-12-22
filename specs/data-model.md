@@ -141,7 +141,7 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Subscription Plan` | A yearly twin ("…, paid yearly", billing interval Year) of each monthly offer plan (built, patch `seed_yearly_subscription_plans`) | Records | A plan's interval is what makes ERPNext bill a year; plans never hold money | 043 |
 | `Evergro Portal Settings` | `skip_cut_off_hours`, `reschedule_cut_off_hours`, `reschedule_window_days` (built) | Int 0, 48, 14 | When a customer may skip or ask to move a visit, and how far ahead; no standard setting holds them | 042 |
 | `Raven Bot`, `Raven Workspace`, `Raven Channel` | **Evergro Portal**, **Evergro** (only when the site has no workspace), **Skip and reschedule requests** (built, `after_migrate`, only with Raven) | Records | Raven's own records for the staff alert | 042 |
-| `Notification Type` | **Visit Tomorrow**, **Visit Done**, **Visit Moved**, **Invoice Issued**, **Payment Received**, **Member Offer**, **Referral Added**, **Referral Active**, **Quote Sent**, **Card Saved**, **Payment Failed**, **Invoice Overdue**, **Service Paused**, **Visit Scheduled**, **Visit Skipped**, **Visit Change Requested**, **Visit Day Changed**, **Plan Started**, **Plan Changed**, **Billing Day Changed**, **Card Expiring**, **Referral Reward**, **Pre-pay Lapsed** (built, fixture; all in `notification_skip_email_types`) | Records | The kind of each customer `Notification Log`: the bell's icon and filter, with no custom field on the log; Frappe never emails them | 044, 049, 050 |
+| `Notification Type` | **Visit Tomorrow**, **Visit Done**, **Visit Moved**, **Invoice Issued**, **Payment Received**, **Member Offer**, **Referral Added**, **Referral Active**, **Quote Sent**, **Card Saved**, **Payment Failed**, **Invoice Overdue**, **Service Paused**, **Visit Scheduled**, **Visit Skipped**, **Visit Change Requested**, **Visit Day Changed**, **Plan Started**, **Plan Changed**, **Billing Day Changed**, **Card Expiring**, **Referral Reward**, **Pre-pay Lapsed**, **Sign-up Reminder** (spec 064) (built, fixture; all in `notification_skip_email_types`) | Records | The kind of each customer `Notification Log`: the bell's icon and filter, with no custom field on the log; Frappe never emails them | 044, 049, 050 |
 | `Evergro Portal Settings` | `vapid_public_key` (Small Text, read only), `vapid_private_key` (Password, read only), section **Push notifications** (built, made by the patch `make_vapid_keys`) | Keys | Our own Web Push; `Push Notification Settings` holds only the relay's keys | 044 |
 
 ## Visit hold (spec 069)
@@ -155,6 +155,7 @@ Not built yet. Each has its reason and the standard doctypes considered in its s
 | `Quote Follow-up Day 1`, `Day 3`, `Day 7` | Days 1, 3 and 7 since spec 035 (the patch `remove_quote_follow_up_day_14` deletes the old Day 14); each email carries the quote link through the Jinja method `get_quote_link`. Standard ERPNext Notifications on `Quotation`, event Days After `transaction_date`, only while the status is Open and no subscription was made from the quote (`not doc.custom_subscription`, spec 028). They email the customer the quote PDF. Shipped from the portal, the only app installed for customer-facing ERPNext behaviour | 020 |
 | `Pre-pay Discount Lapsed` | The email after an unpaid Pre-pay order lost its discount, with the quote link. Standard ERPNext Notification on `Sales Order`, event Method `portal_prepay_lapsed`, which only the portal calls; shipped enabled | 050 |
 | `New Login`, `Password Changed` | Emails to a customer whose login came from a new device, or whose password changed. Notifications on `User`, event Method `portal_new_login` and `portal_password_changed`, called by `login_security` (the `on_login` hook and the wrapped `update_password`). Shipped off | 061 |
+| `Sign-up Reminder` | Email of the one reminder to an unpaid offer sign-up. Notification on `Notification Log`. Shipped off | 064 |
 | `Visit Done` | Email of the Visit Done kind, ending with the Google review button (`get_review_ask`). Notification on `Notification Log`. Shipped off | 061 |
 
 New storage, none of it a doctype or field: the devices a login used are Info Comments on the `User` (`Known device: <hash of device and browser family>`; the Activity Log keeps the IP but not the user agent, so it cannot hold the device); each review ask is an Info Comment on the `Customer` (`Review ask: <doctype> <name>`). The setting `review_ask_days` (Int, 90) is in **Evergro Portal Settings** > **Messages**. System Settings `login_with_email_link` is switched on with expiry 15 minutes by the patch `enable_email_login_link`.
@@ -224,6 +225,14 @@ Layout only: no fieldname or type of a data field changed. Each standard doctype
 
 - `Customer` is a standard role. Customers are `Website User` accounts, so Desk (`/app`) refuses them.
 - The portal never opens standard `/api/resource` access to customers. Customers read data only through `portal.api.portal`, which checks ownership (spec 003). The `Service Visit` permission hooks add defence in depth and let private photos load. 
+
+## Unpaid sign-up follow-up (spec 064 Phase 3)
+
+Evergro Portal Settings, section **Unpaid sign-ups**: `chase_unpaid_sign_ups` (Check, off), `sign_up_reminder_days` (Int, 1, 0 never), `sign_up_cancel_days` (Int, 3, 0 never). The patch `set_sign_up_follow_up_days` fills the days. No new field or doctype: a cancelled sign-up is a `Customer` still flagged `custom_sign_up_unpaid`, `disabled`, with an Info `Comment` (subject **Sign-up cancelled**). Staff follow-up is a standard `ToDo` on the Customer.
+
+## Home payment alert and ready for visits (spec 073)
+
+No storage. `HomeData.paymentAlert` is derived from `Sales Invoice`, `Paystack Payment Log`, `Dunning` and `Payment Entry`. What a plan lacks before visits is derived in `zone_properties.get_missing` and shown on the Subscription form and in **Properties by zone**.
 
 ## Static content kept in the frontend (v1)
 

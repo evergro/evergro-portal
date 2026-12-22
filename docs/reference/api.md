@@ -95,6 +95,7 @@ Response: `HomeData` in `frontend/src/types/index.ts`.
 
 | Key | Source |
 | :--- | :--- |
+| `paymentAlert` | `PaymentAlert` when a payment failed or an invoice is overdue and no money is on its way, else `null` (spec 073) |
 | `firstName` | The `User`'s first name, as in `get_profile`. The greeting says "Hi" and this |
 | `nextVisit` | The earliest `Upcoming` visit from today, as a `Visit`, or `null` |
 | `lastVisit` | The latest `Completed` visit, as a `Visit`, or `null` |
@@ -400,6 +401,12 @@ Returns the checkout page for the whole outstanding amount of one invoice. POST.
 | `invoice` | string | Checked like `download_invoice`: an old name opens the checkout of the newest amendment, so `?invoice=ACC-SINV-2026-00262` pays `ACC-SINV-2026-00262-1` with its late fee. A paid invoice gives `InvoiceAlreadyPaid` (HTTP 417) |
 
 Response: `{"url": "/paystack-checkout/<payment log>", "invoice": "<the invoice being paid>"}`. `invoice` is the newest amendment, so it differs from the argument when the invoice was amended. A second call reuses the open link, so a double tap makes one Payment Request. ERPNext only lets staff create a Payment Request, so after the ownership check `frappe_paystack.api.make_payment_link_for_owner` makes it as Administrator.
+
+### restart_sign_up
+
+`portal.api.portal.restart_sign_up()`
+
+Makes a new plan from a sign-up that was cancelled because it was not paid (spec 064). POST, no arguments, the customer comes from the session. Refused when there is no cancelled sign-up. `get_finish_sign_up` returns `isCancelled` for it, and `start_card_update` refuses until the restart.
 
 ### start_card_update
 

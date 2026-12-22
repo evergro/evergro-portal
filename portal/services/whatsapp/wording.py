@@ -240,6 +240,14 @@ MESSAGES = (
 		"Your password was changed",
 		samples=("Thandi", "This was on Tuesday 22 December at 09:12."),
 	),
+	make(
+		"Sign-up Reminder",
+		"sign_up_reminder",
+		"Your sign-up is not finished",
+		("{{2}}", "If you have already paid, thank you."),
+		"Finish my sign-up",
+		"No visit to your yard is booked yet. Please pay by Friday 25 December 2026.",
+	),
 )
 
 FOLLOW_UP_BUTTONS = (Button(CHANGE_LABEL, None), Button(NOT_NOW_LABEL, None), Button("View my quote"))

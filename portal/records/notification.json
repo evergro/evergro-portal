@@ -516,5 +516,26 @@
   "is_standard": 0,
   "modified": "2026-12-22 18:00:00.000000",
   "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
+  "name": "Sign-up Reminder",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Sign-up Reminder\" and doc.custom_email_to",
+  "subject": "Evergro Landscapers: finish your sign-up, {{ get_date_text(doc.creation) }}",
+  "message_type": "HTML",
+  "message": "{% set first = get_first_name(frappe.db.get_value(\"User\", doc.for_user, \"first_name\")) %}\n{{ get_preheader(\"Pay to book your first visit.\") }}\n{{ get_heading(\"Finish your sign-up\") }}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n{{ get_button(\"Finish my sign-up\", get_portal_link(doc.link)) }}\n{{ get_steps([\"Log in and pay.\", \"We book your first visit.\", \"The crew arrives on that day.\"], \"What happens next\") }}\n<p style=\"color:#5b6b62;font-size:13px;\">If you have already paid, thank you, and please ignore this. If you need help, reply to this email.</p>\n{{ get_security_line(\"standard\") }}",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-22 16:00:00.000000",
+  "docstatus": 0
  }
 ]

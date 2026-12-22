@@ -224,6 +224,8 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Plan Resume Reminder",
 	"Plan Cancelled",
 	"Plan Resumed",
+	# Spec 064 Phase 3
+	"Sign-up Reminder",
 ]
 # Messages that only carry a WhatsApp: a log of these types is never shown in the bell or emailed
 WHATSAPP_ONLY_TYPES = [
@@ -431,6 +433,8 @@ scheduler_events = {
 		"30 17 * * *": ["portal.services.visit_reminder.remind"],
 		# A held visit whose day has gone is recorded, because the tag goes when they pay (spec 069)
 		"55 23 * * *": ["portal.services.visit_hold.record_passed_holds"],
+		# Unpaid sign-ups are reminded and cancelled in the morning (spec 064), off until switched on
+		"0 9 * * *": ["portal.services.sign_up_chase.chase_unpaid_sign_ups"],
 		# The WhatsApp quote follow-ups, in the morning and not at midnight (spec 068)
 		"0 10 * * *": ["portal.services.whatsapp.follow_up.send_quote_follow_ups"],
 	},
@@ -730,6 +734,8 @@ doc_events["Customer"]["on_update"].append("portal.services.customer_defaults.ma
 doc_events["Service Visit"] = {"on_update": "portal.services.notification_events.send_visit_done"}
 # The welcome waits for the first payment as well as the first card (spec 061)
 doc_events["Payment Entry"] = {
+	# Money for a cancelled sign-up enables the Customer first, or ERPNext would refuse to book it (spec 064)
+	"before_validate": "portal.services.sign_up_chase.revive_for_payment",
 	"on_submit": [
 		# Paying what was overdue ends a visit hold at once (spec 069)
 		"portal.services.visit_hold.release_after_payment",
@@ -737,7 +743,7 @@ doc_events["Payment Entry"] = {
 		"portal.services.sign_up_lock.clear_on_payment",
 		"portal.services.notification_events.send_payment_received",
 		"portal.services.welcome_email.welcome_after_payment",
-	]
+	],
 }
 doc_events["Customer Referral"] = {"after_insert": "portal.services.notification_events.send_referral_added"}
 

@@ -278,5 +278,13 @@
   "enabled": 1,
   "docstatus": 0,
   "modified": "2026-12-22 12:00:00.000000"
+ },
+ {
+  "doctype": "Notification Type",
+  "name": "Sign-up Reminder",
+  "type_name": "Sign-up Reminder",
+  "enabled": 1,
+  "docstatus": 0,
+  "modified": "2026-12-22 16:00:00.000000"
  }
 ]

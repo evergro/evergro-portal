@@ -47,6 +47,8 @@ SETTING_KINDS = {
 	"Plan Resume Reminder": "invoices",
 	"Plan Cancelled": "invoices",
 	"Plan Resumed": "invoices",
+	# Spec 064 Phase 3
+	"Sign-up Reminder": "invoices",
 }
 
 

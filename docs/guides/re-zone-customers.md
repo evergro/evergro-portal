@@ -3,6 +3,8 @@ title: See properties by zone and re-zone customers
 ---
 Every property we serve belongs in a **Route Zone**, so its visits fall on the zone's weekday. The **Properties by zone** report lists each served property with its zone and pin, and is the work list for giving the existing customers their pins and zones. The zone map shows where the zone's properties are.
 
+
+**What is missing before visits.** The column **Missing for visits** lists what each running plan still needs: Service Address, map pin, route zone, verified drawing, **Create service visits** ticked and first payment. Tick **Not ready for visits** to see only those. Running plans with no Service Address are listed too. The same list shows at the top of the Subscription.
 To find it: Desk (`/app`) > search **Properties by zone** (`/app/query-report/Properties by zone`). Sales User, Sales Manager and System Manager can open it.
 
 ## 1. Before you start
