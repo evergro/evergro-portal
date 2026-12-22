@@ -558,16 +558,5 @@
     "visitsPerMonth",
     "effectiveOn",
     "effectiveOnText"
-  ],
-  "CancelInfo": [
-    "subscription",
-    "property",
-    "lastVisitsOn",
-    "lastVisitsOnText",
-    "lastBillOn",
-    "lastBillOnText",
-    "isEnding",
-    "canPause",
-    "reasons"
   ]
 }

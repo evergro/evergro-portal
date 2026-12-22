@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { login } from './helpers'
 
-// Pause and cancel from a property's plan (old /account/plan addresses redirect to it) (spec 061 Phase 6). Needs E2E_PLAN_PASSWORD, and makes its own plan
+// Pause from a property's plan (old /account/plan addresses redirect to it) (spec 061 Phase 6). Needs E2E_PLAN_PASSWORD, and makes its own plan
 const account = { email: 'plan-demo@example.com', password: process.env.E2E_PLAN_PASSWORD ?? '' }
 test.skip(!account.password, 'E2E_PLAN_PASSWORD is not set')
 test.setTimeout(180_000)
@@ -21,7 +21,7 @@ const seed = () =>
     .replace(/^"|"$/g, '')
 
 for (const width of [414, 1280]) {
-  test(`pause, then cancel, at ${width} px`, async ({ page }) => {
+  test(`pause, then take it back, at ${width} px`, async ({ page }) => {
     seed()
     await page.setViewportSize({ width, height: 896 })
     await login(page, account)
@@ -50,18 +50,9 @@ for (const width of [414, 1280]) {
     // Once a year: the Pause button is no longer offered
     await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeDisabled()
 
-    await page.getByRole('link', { name: 'Cancel plan' }).click()
-    await expect(page).toHaveURL(/\/portal\/account\/properties\/.+\/cancel/)
-    await expect(page.getByTestId('cancel-pause-first')).toHaveCount(0)
-    // The cancel button stays off until a reason is picked, and Keep my plan is the clear primary action
-    await expect(page.getByRole('button', { name: 'Cancel my plan' })).toBeDisabled()
-    await expect(page.getByRole('link', { name: 'Keep my plan' })).toBeVisible()
-    await page.getByLabel('Moving house').check()
-    await page.getByRole('button', { name: 'Cancel my plan' }).click()
-    await page.getByRole('button', { name: 'Yes, cancel' }).click()
-    await expect(page.getByTestId('cancel-done')).toContainText('We keep visiting until')
-    await page.goto('/portal/account/plan')
-    await expect(page.getByTestId('plan-actions')).toContainText('Your plan ends after')
+    // There is no cancel in the portal: one line sends the customer to Support
+    await expect(page.getByRole('link', { name: 'Cancel plan' })).toHaveCount(0)
+    await expect(page.getByTestId('stop-plan')).toContainText('To stop your plan, call or WhatsApp us')
   })
 }
 

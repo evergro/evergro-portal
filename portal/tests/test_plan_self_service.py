@@ -1,10 +1,10 @@
-"""Pause, change plan and cancel from the portal (spec 061 Phase 6)."""
+"""Pause and plan changes from the portal (spec 061 Phase 6, spec 065). A customer cannot cancel in the portal."""
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, add_months, getdate
 
-from portal.services import plan_cancel, plan_change, plan_pause, visit_schedule
+from portal.services import plan_access, plan_change, plan_pause, visit_schedule
 from portal.tests.plan_utils import SERVICE_VISIT, get_visit_dates, make_running_plan
 from portal.tests.utils import make_customer_with_login
 
@@ -87,7 +87,6 @@ class TestPause(SelfServiceCase):
 		for call in (
 			lambda: plan_pause.pause(self.name, other, 1),
 			lambda: plan_pause.get_options(self.name, other),
-			lambda: plan_cancel.cancel(self.name, other, "Moving house"),
 			lambda: plan_change.get_options(self.name, other),
 		):
 			with self.assertRaises(frappe.DoesNotExistError):
@@ -184,49 +183,40 @@ class TestEndAPauseEarly(SelfServiceCase):
 				call(self.name, other)
 
 
-class TestCancel(SelfServiceCase):
-	def test_cancel_keeps_visits_to_the_paid_month_and_ends_the_plan_there(self):
-		info = plan_cancel.get_info(self.name, self.customer)
-		self.assertTrue(info["reasons"])
-		self.assertEqual(
-			info["lastVisitsOn"], str(plan_cancel.plan_access.get_paid_until(self.subscription()))
-		)
-		result = plan_cancel.cancel(self.name, self.customer, info["reasons"][0])
-		self.assertTrue(result["isEnding"])
-		subscription = self.subscription()
-		self.assertEqual(subscription.cancel_at_period_end, 1)
+class TestStaffCancel(SelfServiceCase):
+	"""Staff end a plan in Desk (`cancel_at_period_end`); the portal has no cancel of its own (spec 065)."""
+
+	def end_the_plan(self):
+		frappe.db.set_value("Subscription", self.name, "cancel_at_period_end", 1)
+
+	def test_visits_stop_at_the_end_of_the_paid_month(self):
+		before = get_visit_dates(self.name)
+		self.end_the_plan()
+		frappe.db.set_single_value(SETTINGS, "service_visit_weeks_ahead", 12)
 		visit_schedule.create_visits_for_subscription(self.name, is_announced=False)
-		paid_until = plan_cancel.plan_access.get_paid_until(subscription)
-		self.assertTrue(all(day <= paid_until for day in get_visit_dates(self.name)))
+		paid_until = plan_access.get_paid_until(self.subscription())
+		self.assertTrue(all(day <= paid_until for day in get_visit_dates(self.name) if day not in before))
+		subscription = self.subscription()
 		self.assertFalse(subscription.can_generate_new_invoice(subscription.current_invoice_start))
-		self.assertTrue(
-			frappe.db.exists(
-				"Comment", {"reference_name": self.name, "content": ["like", "%Reason: Too expensive%"]}
-			)
-		)
-		self.assertEqual(
-			frappe.db.count("Notification Log", {"type": "Plan Cancelled", "document_name": self.name}), 1
-		)
 
-	def test_a_reason_outside_the_list_is_refused(self):
-		with self.assertRaises(plan_cancel.CancelNotAllowed):
-			plan_cancel.cancel(self.name, self.customer, "Because")
-
-	def test_cancelling_twice_is_refused(self):
-		plan_cancel.cancel(self.name, self.customer, "Moving house")
-		with self.assertRaises(plan_cancel.CancelNotAllowed):
-			plan_cancel.cancel(self.name, self.customer, "Moving house")
-
-	def test_the_pause_alternative_is_offered_while_a_pause_is_possible(self):
-		self.assertTrue(plan_cancel.get_info(self.name, self.customer)["canPause"])
-		frappe.db.set_single_value(SETTINGS, "pause_maximum_per_year", 0)
-		self.assertFalse(plan_cancel.get_info(self.name, self.customer)["canPause"])
-
-	def test_process_cancels_the_subscription_at_the_end_of_the_paid_month(self):
-		plan_cancel.cancel(self.name, self.customer, "Moving house")
+	def test_the_subscription_is_cancelled_at_the_end_of_the_paid_month(self):
+		self.end_the_plan()
 		subscription = self.subscription()
 		subscription.process(subscription.current_invoice_end)
 		self.assertEqual(self.subscription().status, "Cancelled")
+
+	def test_an_ending_plan_cannot_be_paused_or_changed(self):
+		self.end_the_plan()
+		with self.assertRaises(plan_pause.PauseNotAllowed):
+			plan_pause.pause(self.name, self.customer, 1)
+		with self.assertRaises(plan_change.ChangeNotAllowed):
+			plan_change.change(self.name, self.customer, "any", "Weekly")
+
+	def test_the_portal_has_no_cancel(self):
+		from portal.api import plan as plan_api
+
+		self.assertFalse(hasattr(plan_api, "cancel_plan"))
+		self.assertFalse(hasattr(plan_api, "get_cancel_info"))
 
 
 class TestChange(SelfServiceCase):
@@ -268,12 +258,6 @@ class TestChange(SelfServiceCase):
 		with self.assertRaises(plan_change.ChangeNotAllowed):
 			plan_change.change(self.name, self.customer, pick["package"], pick["frequency"])
 
-	def test_cancelling_drops_a_waiting_change(self):
-		pick = self.pick_other()
-		plan_change.change(self.name, self.customer, pick["package"], pick["frequency"])
-		plan_cancel.cancel(self.name, self.customer, "Moving house")
-		self.assertIsNone(self.subscription().custom_pending_change_from)
-
 
 class TestPlanApi(SelfServiceCase):
 	def tearDown(self):
@@ -291,10 +275,10 @@ class TestPlanApi(SelfServiceCase):
 		frappe.set_user("selfservice-api-other@example.com")
 		self.assertEqual(plan_api.get_plans(), [])
 		with self.assertRaises(frappe.DoesNotExistError):
-			plan_api.cancel_plan(self.name, "Moving house")
+			plan_api.get_pause_options(self.name)
 
 	def test_the_property_shows_the_plan_with_its_state_and_a_link_back_to_it(self):
-		from portal.services import plan_access, properties
+		from portal.services import properties
 
 		plans = properties.get_plans(self.address, self.customer)
 		self.assertTrue(plans)
@@ -304,7 +288,7 @@ class TestPlanApi(SelfServiceCase):
 		self.assertEqual(
 			plan["pause"]["resumesOn"], str(plan_access.get_state(self.subscription())["pause"]["resumesOn"])
 		)
-		plan_cancel.cancel(self.name, self.customer, "Moving house")
+		frappe.db.set_value("Subscription", self.name, "cancel_at_period_end", 1)
 		self.assertTrue(properties.get_plans(self.address, self.customer)[0]["isEnding"])
 		link = plan_access.get_plan_link(self.subscription())
 		self.assertTrue(link.startswith("/portal/account/properties/"))

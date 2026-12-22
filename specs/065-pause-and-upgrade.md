@@ -50,6 +50,7 @@ Downgrade, a new cancel flow, changing the pause start rule, add-on upgrades, `e
 
 - Staff cancel in Desk with the Subscription's own Cancel. The Plan Cancelled customer message (`send_cancelled`) went with the customer flow; a staff cancel sends none. Safer default: none. Say if you want it.
 - The Notification type "Plan Cancelled" and the setting `cancellation_reasons` stay in the data (a Single field and a Notification Type). They are unused after this spec. Not removed because removing a setting field rewrites site data.
+- Staff cancel in Desk with the Subscription's own Cancel, which no longer skips visits already made after the paid month (the customer flow did). The generator makes no new ones. Safer default: staff skip those by hand.
 - A pause starts when the paid month ends (spec 061 Decision 27), so visits before that date are not skipped. The owner's words "skip all upcoming visits until the pause ends" are read inside that rule.
 
 ## Progress

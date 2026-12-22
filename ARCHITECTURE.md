@@ -855,7 +855,6 @@ portal/
 │   │   ├── payments.py
 │   │   ├── photo_sync.py
 │   │   ├── plan_access.py
-│   │   ├── plan_cancel.py
 │   │   ├── plan_change.py
 │   │   ├── plan_pause.py
 │   │   ├── prepay_balance.py
@@ -1178,6 +1177,7 @@ portal/
 │   ├── 061-customer-journey.md
 │   ├── 062-erpnext-lead.md
 │   ├── 064-pay-before-portal.md
+│   ├── 065-pause-and-upgrade.md
 │   ├── _template.md
 │   ├── data-model.md
 │   ├── decisions-2026-12-02.md

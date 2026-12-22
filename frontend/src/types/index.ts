@@ -718,15 +718,3 @@ export interface ChangePreview {
   effectiveOn: string;
   effectiveOnText: string;
 }
-
-export interface CancelInfo {
-  subscription: string;
-  property: string;
-  lastVisitsOn: string;
-  lastVisitsOnText: string;
-  lastBillOn: string | null;
-  lastBillOnText: string | null;
-  isEnding: boolean;
-  canPause: boolean;
-  reasons: string[];
-}

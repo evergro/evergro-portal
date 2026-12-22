@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import AppButton from "@/components/AppButton.vue";
+import { getPhoneLink, getWhatsappLink, useSupport } from "@/data/useSupport";
 import { useCancelPause, useConfirmResume, useResumeEarly } from "@/data/usePlan";
 import type { PropertyPlan } from "@/types";
 
 const props = defineProps<{ plan: PropertyPlan; propertyId: string }>();
 const emit = defineEmits<{ changed: [message: string] }>();
 
+const support = useSupport();
 const confirm = useConfirmResume();
 const cancelPause = useCancelPause();
 const resumeEarly = useResumeEarly();
@@ -43,10 +45,10 @@ async function run(action: typeof confirm, message: string) {
         <router-link v-if="!plan.pendingChangeText" :to="{ path: `${base}/change`, query: { plan: plan.subscription } }" class="block"><AppButton variant="secondary">Change plan</AppButton></router-link>
         <AppButton v-else variant="secondary" disabled>Change plan</AppButton>
       </div>
-      <!-- Cancel is a quiet text link below a rule, so it is never tapped by mistake next to Pause -->
-      <div class="mt-4 border-t border-primary/10 pt-3 text-center">
-        <router-link :to="{ path: `${base}/cancel`, query: { plan: plan.subscription } }" class="inline-flex min-h-11 items-center px-3 text-sm font-bold text-red-700 underline-offset-4 hover:underline">Cancel plan</router-link>
-      </div>
+      <p class="mt-4 border-t border-primary/10 pt-3 text-center text-sm text-stone-600" data-testid="stop-plan">
+        To stop your plan, <a v-if="support.data?.phone" :href="getPhoneLink(support.data.phone)" class="font-bold text-primary underline">call</a><template v-else>call</template>
+        or <a v-if="support.data?.whatsapp" :href="getWhatsappLink(support.data.whatsapp)" target="_blank" rel="noopener" class="font-bold text-primary underline">WhatsApp</a><template v-else>WhatsApp</template> us.
+      </p>
     </div>
   </div>
 </template>
