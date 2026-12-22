@@ -8,10 +8,25 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt, getdate
 
+from portal.services import sign_up_lock
 from portal.services.properties import RUNNING_STATUSES
 from portal.services.visit_budget import VISITS_FIELD
 
 STAFF_ROLES = ("Sales User", "Sales Manager", "System Manager")
+ADDRESS_FIELDS = [
+	"name",
+	"address_line1",
+	"custom_route_zone",
+	"custom_latitude",
+	"custom_longitude",
+	"custom_lawn_verified",
+]
+SUBSCRIPTION_FIELDS = [
+	"name",
+	"party",
+	"custom_service_address as address",
+	"custom_create_service_visits as is_ticked",
+]
 
 
 def assert_staff() -> None:
@@ -20,18 +35,50 @@ def assert_staff() -> None:
 		raise frappe.PermissionError(_("Only staff can see the properties of a zone."))
 
 
+def get_all_running_subscriptions() -> list:
+	return frappe.get_all(
+		"Subscription",
+		filters={"party_type": "Customer", "status": ["in", RUNNING_STATUSES]},
+		fields=SUBSCRIPTION_FIELDS,
+		order_by="start_date asc, creation asc",
+	)
+
+
 def get_running_subscriptions() -> dict:
 	"""Address name to its running subscription, the oldest one when it has several."""
-	subscriptions = frappe.get_all(
-		"Subscription",
-		filters={"status": ["in", RUNNING_STATUSES], "custom_service_address": ["is", "set"]},
-		fields=["name", "party", "custom_service_address as address"],
-		order_by="start_date asc",
-	)
 	rows = {}
-	for subscription in subscriptions:
-		rows.setdefault(subscription.address, subscription)
+	for subscription in get_all_running_subscriptions():
+		if subscription.address:
+			rows.setdefault(subscription.address, subscription)
 	return rows
+
+
+def get_missing(party: str, address, is_ticked) -> list[str]:
+	"""What has to be in place before visits can be made for a plan, empty when nothing is. The one list, shown on the
+	Subscription and in Properties by zone. `address` is the Service Address's row, or None."""
+	checks = (
+		(_("Service Address"), address),
+		(_("Map pin"), address and has_pin(address)),
+		(_("Route zone"), address and address.custom_route_zone),
+		(_("Verified drawing"), address and cint(address.custom_lawn_verified)),
+		(_("Create service visits ticked"), cint(is_ticked)),
+		# No visit before a sign-up has paid (spec 064)
+		(_("First payment"), not sign_up_lock.is_sign_up_unpaid(party)),
+	)
+	return [label for label, is_there in checks if not is_there]
+
+
+def get_address_row(address: str | None):
+	return address and frappe.db.get_value("Address", address, ADDRESS_FIELDS, as_dict=True)
+
+
+def get_missing_for(subscription) -> list[str]:
+	"""For a Subscription document, running or not."""
+	return get_missing(
+		subscription.party,
+		get_address_row(subscription.get("custom_service_address")),
+		subscription.get("custom_create_service_visits"),
+	)
 
 
 def get_property_rows(zone: str | None = None) -> list[dict]:
@@ -40,16 +87,7 @@ def get_property_rows(zone: str | None = None) -> list[dict]:
 	addresses = {
 		row.name: row
 		for row in frappe.get_all(
-			"Address",
-			filters={"name": ["in", list(rows) or [""]]},
-			fields=[
-				"name",
-				"address_line1",
-				"custom_route_zone",
-				"custom_latitude",
-				"custom_longitude",
-				"custom_lawn_verified",
-			],
+			"Address", filters={"name": ["in", list(rows) or [""]]}, fields=ADDRESS_FIELDS
 		)
 	}
 	result = [
@@ -65,6 +103,7 @@ def get_row(address, subscription) -> dict:
 	return {
 		"address": address.name,
 		"address_line": address.address_line1,
+		"missing": ", ".join(get_missing(subscription.party, address, subscription.is_ticked)),
 		"customer": subscription.party,
 		"subscription": subscription.name,
 		"zone": zone,
@@ -76,6 +115,35 @@ def get_row(address, subscription) -> dict:
 		"visits_per_month": get_visits_per_month(subscription.name),
 		"next_visit": get_next_visit(subscription.name),
 	}
+
+
+def get_unlisted_rows(listed: set[str]) -> list[dict]:
+	"""Running plans with something missing that have no property row of their own: no Service Address, or a second
+	plan on a property."""
+	rows = []
+	for subscription in get_all_running_subscriptions():
+		if subscription.name in listed:
+			continue
+		address = get_address_row(subscription.address)
+		missing = get_missing(subscription.party, address, subscription.is_ticked)
+		if not missing:
+			continue
+		if address:
+			rows.append(get_row(address, subscription))
+		else:
+			rows.append(
+				{
+					"address": None,
+					"address_line": None,
+					"customer": subscription.party,
+					"subscription": subscription.name,
+					"missing": ", ".join(missing),
+					"zone": None,
+					"has_pin": 0,
+					"is_verified": 0,
+				}
+			)
+	return rows
 
 
 def has_pin(address) -> bool:

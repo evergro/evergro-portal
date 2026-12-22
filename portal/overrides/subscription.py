@@ -15,6 +15,7 @@ from portal.services import (
 	plan_pause,
 	pricing,
 	properties,
+	zone_properties,
 )
 
 
@@ -22,6 +23,11 @@ class EvergroSubscription(Subscription):
 	"""Checks the Service Address (spec 008), and works around ERPNext v15.121.3 failing to cancel an active
 	subscription in Desk: it compares nowdate() (text) with current_invoice_start (a date). Remove the
 	cancel_subscription copy when ERPNext fixes it (spec 006)."""
+
+	def onload(self) -> None:
+		"""The form says what is missing before visits can be made (spec 073)."""
+		if self.party_type == "Customer" and self.status in properties.RUNNING_STATUSES:
+			self.set_onload("missing_for_visits", zone_properties.get_missing_for(self))
 
 	def validate(self) -> None:
 		super().validate()

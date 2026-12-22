@@ -9,6 +9,7 @@ frappe.ui.form.on("Subscription", {
 	},
 	refresh(frm) {
 		if (!frm.is_new() && frm.doc.status !== "Cancelled") replace_cancel_button(frm);
+		show_missing_for_visits(frm);
 		if (frm.is_new() || !frm.doc.custom_create_service_visits) return;
 		frm.add_custom_button(__("Create visits now"), () =>
 			frappe
@@ -17,6 +18,14 @@ frappe.ui.form.on("Subscription", {
 		);
 	},
 });
+
+// What visits still need, worked out by the server on load (spec 073)
+function show_missing_for_visits(frm) {
+	const missing = frm.doc.__onload?.missing_for_visits || [];
+	if (!frm.is_new() && missing.length) {
+		frm.set_intro(__("Before visits can be made, this plan needs: {0}.", [missing.join(", ")]), "orange");
+	}
+}
 
 // Cancel asks what happens to the visits (spec 067). ERPNext's own confirm has no such choice, so its button is replaced.
 function replace_cancel_button(frm) {

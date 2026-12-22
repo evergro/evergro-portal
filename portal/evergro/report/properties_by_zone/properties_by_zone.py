@@ -5,16 +5,20 @@ from portal.services import zone_properties
 
 
 def execute(filters: dict | None = None):
-	"""Every served property with its zone and pin, the re-zoning work list (spec 034 Decisions 1 and 3)."""
+	"""Every served property with its zone and pin, the re-zoning work list (spec 034 Decisions 1 and 3), and what each
+	running plan still lacks before visits can be made (spec 073)."""
 	frappe.only_for(zone_properties.STAFF_ROLES)
 	filters = frappe._dict(filters or {})
 	every_row = zone_properties.get_property_rows()
-	rows = [row for row in every_row if is_shown(row, filters)]
+	unlisted = zone_properties.get_unlisted_rows({row["subscription"] for row in every_row})
+	rows = [row for row in every_row + unlisted if is_shown(row, filters)]
 	return get_columns(), rows, None, None, get_summary(zone_properties.get_zone_counts(every_row))
 
 
 def is_shown(row: dict, filters) -> bool:
 	if filters.zone and row["zone"] != filters.zone:
+		return False
+	if filters.not_ready and not row["missing"]:
 		return False
 	if filters.no_pin and row["has_pin"]:
 		return False
@@ -50,6 +54,14 @@ def get_columns() -> list[dict]:
 			"options": "Customer",
 			"width": 160,
 		},
+		{
+			"fieldname": "subscription",
+			"label": _("Subscription"),
+			"fieldtype": "Link",
+			"options": "Subscription",
+			"width": 150,
+		},
+		{"fieldname": "missing", "label": _("Missing for visits"), "fieldtype": "Data", "width": 260},
 		{"fieldname": "zone", "label": _("Zone"), "fieldtype": "Link", "options": "Route Zone", "width": 150},
 		{"fieldname": "weekday", "label": _("Weekday"), "fieldtype": "Data", "width": 100},
 		{"fieldname": "has_pin", "label": _("Pin"), "fieldtype": "Check", "width": 60},
