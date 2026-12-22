@@ -143,7 +143,8 @@ portal/
 ├── docs/
 │   ├── development/
 │   │   ├── first-contribution.md
-│   │   └── run-locally.md
+│   │   ├── run-locally.md
+│   │   └── test-users.md
 │   ├── guides/
 │   │   ├── add-a-service-visit.md
 │   │   ├── add-before-and-after-photos.md
@@ -925,6 +926,7 @@ portal/
 │   │   ├── lead_notes.py
 │   │   ├── payment_utils.py
 │   │   ├── plan_utils.py
+│   │   ├── qa_users.py
 │   │   ├── rollout_utils.py
 │   │   ├── seed_before_after.py
 │   │   ├── test_add_on_prices.py
@@ -1097,6 +1099,7 @@ portal/
 ├── scripts/
 │   ├── generate_third_party.py
 │   ├── generate_tree.py
+│   ├── seed_test_users.sh
 │   ├── test_generate_tree.py
 │   └── to_webp.py
 ├── specs/
