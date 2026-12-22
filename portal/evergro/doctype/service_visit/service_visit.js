@@ -12,6 +12,9 @@ frappe.ui.form.on("Service Visit", {
 	},
 	refresh(frm) {
 		add_reschedule_button(frm);
+		if (frm.doc.__onload?.is_on_hold) {
+			frm.dashboard.set_headline(__("On hold: an invoice is overdue, so the crew does not work this visit."), "red");
+		}
 		if (frm.doc.customer_request !== "Reschedule requested" || frm.doc.status !== "Upcoming") return;
 		if (!frm.perm[0]?.write) return;
 		const date = frappe.datetime.str_to_user(frm.doc.requested_date);

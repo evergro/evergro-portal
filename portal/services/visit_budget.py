@@ -1,5 +1,5 @@
 import frappe
-from erpnext.accounts.doctype.subscription_plan.subscription_plan import get_plan_rate
+from erpnext.utilities.product import get_price
 from frappe import _
 from frappe.utils import flt, to_timedelta
 
@@ -57,8 +57,11 @@ class VisitBudget:
 	def is_snapshot_stale(self) -> bool:
 		# Revenue and rate are copied once, so a later price or rate change does not rewrite past visits
 		visit = self.visit
-		if not visit.target_rate or (visit.is_new() and not visit.flags.keeps_budget):
+		if not visit.target_rate:
 			return True
+		# Before has_value_changed, which is true for every field of a new document
+		if visit.is_new():
+			return not visit.flags.keeps_budget
 		return visit.has_value_changed("subscription") or visit.has_value_changed("service")
 
 	def set_snapshot(self) -> None:
@@ -112,8 +115,17 @@ class VisitBudget:
 		else:
 			rate = pricing.get_plan_rate(plan.name, self.visit.scheduled_date)
 			if rate is None:
-				rate = flt(get_plan_rate(plan.name, row.qty, self.visit.customer))
+				rate = self.get_erpnext_rate(plan, row.qty)
 		return rate * flt(row.qty) / visits_per_month
+
+	def get_erpnext_rate(self, plan, quantity) -> float:
+		"""ERPNext's `get_plan_rate` without its read check on the person saving: a Dispatcher who saves a visit may not
+		read Subscription Plans, and the budget is the server's own sum."""
+		if plan.price_determination == "Fixed Rate":
+			return flt(plan.cost)
+		customer_group = frappe.db.get_value("Customer", self.visit.customer, "customer_group")
+		price = get_price(plan.item, plan.price_list, customer_group, company=None, qty=quantity)
+		return flt(price.price_list_rate) if price else 0
 
 	def get_target_rate(self) -> float:
 		rate = flt(frappe.db.get_value("Item", self.visit.service, ITEM_RATE_FIELD))

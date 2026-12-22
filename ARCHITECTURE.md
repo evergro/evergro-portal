@@ -579,6 +579,8 @@ portal/
 │   │   │   ├── useSupport.ts
 │   │   │   ├── useSwitching.ts
 │   │   │   └── useVisits.ts
+│   │   ├── desk/
+│   │   │   └── deskButtons.test.ts
 │   │   ├── features/
 │   │   │   ├── account/
 │   │   │   ├── finish/
@@ -1205,6 +1207,13 @@ portal/
 │   │   │   ├── home-overdue-phone.webp
 │   │   │   ├── sign-up-cancelled-desktop.webp
 │   │   │   └── sign-up-cancelled-phone.webp
+│   │   ├── 075/
+│   │   │   ├── held-visit.webp
+│   │   │   ├── plan-missing-for-visits.webp
+│   │   │   ├── reply-composer-signature.webp
+│   │   │   ├── sales-user-no-workspace.webp
+│   │   │   ├── staff-walkthrough.md
+│   │   │   └── visit-list-no-window-or-crew.webp
 │   │   ├── notification-desktop-ui.png
 │   │   ├── notification-desktop-with-new-notification.png
 │   │   ├── notification-mobile-with-new-notification.png

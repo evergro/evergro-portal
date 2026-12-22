@@ -220,6 +220,17 @@ class TestVisitSchedule(FrappeTestCase):
 		with self.assertRaisesRegex(frappe.ValidationError, "3 visits a month"):
 			visit_schedule.create_visits_for_subscription(subscription)
 
+	def test_create_visits_now_says_why_a_plan_gets_none(self):
+		from portal.api.visit_schedule import create_visits_now
+
+		subscription = self.make_subscription(self.weekly)
+		frappe.db.set_value("Customer", self.customer, "custom_sign_up_unpaid", 1)
+		self.addCleanup(frappe.db.set_value, "Customer", self.customer, "custom_sign_up_unpaid", 0)
+		self.assertRaisesRegex(frappe.ValidationError, "sign-up is paid", create_visits_now, subscription)
+		frappe.db.set_value("Customer", self.customer, "custom_sign_up_unpaid", 0)
+		frappe.db.set_value("Subscription", subscription, "status", "Cancelled")
+		self.assertRaisesRegex(frappe.ValidationError, "cancelled", create_visits_now, subscription)
+
 	def test_staff_only_for_create_visits_now(self):
 		from portal.api.visit_schedule import create_visits_now
 

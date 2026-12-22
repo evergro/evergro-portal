@@ -54,13 +54,7 @@ def get_columns() -> list[dict]:
 			"options": "Customer",
 			"width": 160,
 		},
-		{
-			"fieldname": "subscription",
-			"label": _("Subscription"),
-			"fieldtype": "Link",
-			"options": "Subscription",
-			"width": 150,
-		},
+		get_subscription_column(),
 		{"fieldname": "missing", "label": _("Missing for visits"), "fieldtype": "Data", "width": 260},
 		{"fieldname": "zone", "label": _("Zone"), "fieldtype": "Link", "options": "Route Zone", "width": 150},
 		{"fieldname": "weekday", "label": _("Weekday"), "fieldtype": "Data", "width": 100},
@@ -69,6 +63,14 @@ def get_columns() -> list[dict]:
 		{"fieldname": "visits_per_month", "label": _("Visits a month"), "fieldtype": "Int", "width": 120},
 		{"fieldname": "next_visit", "label": _("Next visit"), "fieldtype": "Date", "width": 110},
 	]
+
+
+def get_subscription_column() -> dict:
+	column = {"fieldname": "subscription", "label": _("Subscription"), "fieldtype": "Data", "width": 150}
+	# Desk refuses the whole report when a Link column's doctype is closed to the reader, as Subscription is to sales
+	if frappe.has_permission("Subscription"):
+		column.update({"fieldtype": "Link", "options": "Subscription"})
+	return column
 
 
 def get_count_text(count: dict) -> str:
