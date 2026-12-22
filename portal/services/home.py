@@ -1,7 +1,7 @@
 import frappe
 from frappe.utils import add_days, getdate, nowdate
 
-from portal.services import birthday_month, quote_portal, visit_hold, visits
+from portal.services import birthday_month, card_prompt, quote_portal, visit_hold, visits
 from portal.services.profile import get_first_name
 
 # A reschedule shows from this many days before the original date
@@ -16,16 +16,18 @@ def get_home(customer: str) -> dict:
 	"""Everything Home shows, in one request. The greeting names the person (the User), not the customer."""
 	user = frappe.db.get_value("User", frappe.session.user, ["first_name", "full_name"], as_dict=True)
 	checklist = get_checklist(customer)
+	is_shown = is_guide_open(checklist)
 	return {
 		"firstName": get_first_name(user),
 		"nextVisit": get_next_visit(customer),
 		"lastVisit": get_last_visit(customer),
 		"notice": get_notice(customer),
 		"checklist": checklist,
-		"isGuideShown": is_guide_open(checklist),
+		"isGuideShown": is_shown,
 		"birthdayMonth": birthday_month.get_birthday_month(customer),
 		"openQuote": quote_portal.get_open_quote_card(customer),
 		"isOnHold": visit_hold.is_held(customer),
+		"cardPrompt": card_prompt.get_card_prompt(customer, checklist, is_shown),
 	}
 
 

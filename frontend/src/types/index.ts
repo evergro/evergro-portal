@@ -78,6 +78,8 @@ export interface HomeData {
   openQuote: { id: string; total: number; validTill: string } | null;
   // Visits are held for an overdue invoice (spec 069)
   isOnHold: boolean;
+  // Ask for a saved card (spec 071), else null. Without a billing day the card pays each invoice when it is due
+  cardPrompt: { hasBillingDay: boolean } | null;
 }
 
 // What the customer has set up, true when done

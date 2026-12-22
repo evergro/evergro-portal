@@ -7,6 +7,7 @@ import BeforeAfter from "@/components/BeforeAfter.vue";
 import BirthdayMonthCard from "./BirthdayMonthCard.vue";
 import MemberOfferDialog from "./MemberOfferDialog.vue";
 import OpenQuoteCard from "./OpenQuoteCard.vue";
+import SaveCardCard from "./SaveCardCard.vue";
 import VisitHoldCard from "@/components/VisitHoldCard.vue";
 import InstallCard from "@/features/install/InstallCard.vue";
 import NotificationBell from "@/features/notifications/NotificationBell.vue";
@@ -91,6 +92,8 @@ function dismissWelcome() {
     </AppCard>
 
     <VisitHoldCard v-if="home.data?.isOnHold" class="mb-5" hold="active" />
+
+    <SaveCardCard :prompt="home.data?.cardPrompt ?? null" />
 
     <InstallCard v-if="home.data && !isChecklistShown" />
     <PushPromptCard v-if="home.data" />
