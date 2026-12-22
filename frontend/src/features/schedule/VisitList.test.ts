@@ -76,3 +76,12 @@ describe("VisitList", () => {
     expect(busy.text()).toContain("Loading older visits");
   });
 });
+
+describe("two properties", () => {
+  it("names each visit's property, and leaves it out with only one", () => {
+    const home = visit("a", "December 2026", "Upcoming");
+    const other = { ...visit("b", "December 2026", "Upcoming"), property: "15 Second Avenue" };
+    expect(render([home, other]).findAll('[data-testid="visit-property"]').map((line) => line.text())).toEqual(["24 Jacaranda Lane", "15 Second Avenue"]);
+    expect(render([home]).find('[data-testid="visit-property"]').exists()).toBe(false);
+  });
+});

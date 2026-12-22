@@ -10,7 +10,7 @@ import { isWideScreen } from "./layout";
 import { getProgressText, getVisitLabel } from "./visitStatus";
 
 // A phone expands the card into a preview. A desktop has no preview: the card opens the visit beside the list.
-const props = defineProps<{ visit: Visit; selected?: boolean }>();
+const props = defineProps<{ visit: Visit; selected?: boolean; showProperty?: boolean }>();
 const open = ref(false);
 const route = useRoute();
 // Keeps the list's filters and calendar month in the URL when a visit is picked
@@ -43,6 +43,7 @@ function onClick(event: MouseEvent, navigate: (event: MouseEvent) => unknown) {
       <span class="min-w-0 flex-1">
         <span class="block font-extrabold break-words text-primary">{{ visit.service }}</span>
         <span class="mt-1 block text-xs text-stone-500">{{ visit.date }}<template v-if="visit.timeWindow"> · {{ visit.timeWindow }}</template></span>
+        <span v-if="showProperty" class="mt-0.5 block text-xs break-words text-stone-500" data-testid="visit-property">{{ visit.property }}</span>
         <span v-if="getProgressText(visit)" class="mt-1.5 block text-xs font-bold text-primary" data-testid="visit-progress">{{ getProgressText(visit) }}</span>
         <span v-if="visit.request?.state === 'Reschedule requested'" class="mt-1.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold whitespace-nowrap text-primary" data-testid="visit-move-asked">Move asked</span>
       </span>
