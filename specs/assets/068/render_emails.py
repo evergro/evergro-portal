@@ -1,4 +1,5 @@
-"""Screenshot of every email the portal ships, through the real shell, with made-up sample data (spec 068).
+"""Screenshot of every email the portal and frappe_paystack ship, through the real shell, with made-up sample data
+(spec 068). Each is checked for one header, at most one sender card and one footer. frappe_paystack is only read.
 
 Nothing is sent and everything made on the site is rolled back. Run again after wording changes:
 
@@ -13,6 +14,7 @@ import pathlib
 import re
 import subprocess
 import tempfile
+from types import SimpleNamespace
 
 import frappe
 from frappe.email.email_body import get_formatted_html
@@ -214,6 +216,155 @@ def get_extras():
 	)
 
 
+class Sample(SimpleNamespace):
+	"""A made-up document. frappe._dict cannot hold `items`, which the invoices list."""
+
+	def __getattr__(self, name):
+		return None
+
+	def get(self, name, default=None):
+		return getattr(self, name, default)
+
+
+def get_bill(doctype: str = "Sales Invoice", **values) -> Sample:
+	items = [Sample(item_name="Standard lawn care, every week", qty=1, amount=650, item_code="SAMPLE-PLAN")]
+	return Sample(
+		**{
+			"doctype": doctype,
+			"name": "SAL-ORD-2026-00042" if doctype == "Sales Order" else "ACC-SINV-2026-00042",
+			"company": frappe.db.get_single_value("Global Defaults", "default_company"),
+			"customer": "Thandi Mokoena",
+			"customer_name": "Thandi Mokoena",
+			"contact_email": CUSTOMER_EMAIL,
+			"items": items,
+			"grand_total": 650,
+			"outstanding_amount": 650,
+			"advance_paid": 0,
+			"discount_amount": 0,
+			"posting_date": nowdate(),
+			"transaction_date": nowdate(),
+			"delivery_date": add_days(nowdate(), 5),
+			"due_date": add_days(nowdate(), 7),
+			**values,
+		}
+	)
+
+
+def get_reminder(bill: Sample, fee: int = 0, replaces: str | None = None) -> dict:
+	return frappe._dict(
+		invoice=bill,
+		overdue_days=14,
+		fee=fee,
+		fee_percent="10",
+		fee_days=21,
+		pause_days=30,
+		payable_amount=650 + fee,
+		pay_url="https://example.com/pay",
+		replaces=replaces,
+	)
+
+
+def get_card_notice(bill: Sample) -> dict:
+	return frappe._dict(
+		document=bill,
+		card="Visa card ending 4242",
+		charge_date="Wednesday 23 December",
+		charge_time="06:00",
+		payable_amount=650,
+	)
+
+
+def get_paystack_cases():
+	"""(name, template, context) of every customer email of frappe_paystack."""
+	invoice = get_bill()
+	overdue = get_bill(due_date=add_days(nowdate(), -14))
+	dunning = {"doc": overdue, "doctype": overdue.doctype, "name": overdue.name}
+	subscription = get_bill(subscription="ACC-SUB-2026-00042")
+	link = {"payment_url": "https://example.com/pay"}
+	receipt = Sample(
+		doctype="Payment Entry",
+		name="ACC-PAY-2026-00042",
+		company=invoice.company,
+		party="Thandi Mokoena",
+		party_name="Thandi Mokoena",
+		paid_amount=650,
+		paid_from_account_currency="ZAR",
+		posting_date=nowdate(),
+		mode_of_payment="Paystack",
+		references=[Sample(reference_doctype="Sales Invoice", reference_name=invoice.name)],
+	)
+	emails, reminders = "templates/emails", "templates/reminders"
+	yield "invoice-plain", f"{emails}/invoice_plain.html", {"doc": invoice, "has_pdf": True}
+	card_args = {
+		"card_description": "Visa card ending 4242",
+		"charge_date": "Friday 1 January",
+		"charge_time": "06:00",
+	}
+	yield (
+		"invoice-card-notice",
+		f"{emails}/invoice_card_notice.html",
+		{"doc": invoice, "has_pdf": True, **card_args},
+	)
+	yield "invoice-pay-link", f"{emails}/payment_request_message.html", {"doc": invoice, **link}
+	yield "invoice-pay-link-plan", f"{emails}/payment_request_message.html", {"doc": subscription, **link}
+	yield (
+		"sign-up-payment",
+		f"{emails}/payment_request_message.html",
+		{"doc": get_bill("Sales Order"), **link},
+	)
+	yield "receipt", f"{emails}/payment_received.html", {"doc": receipt}
+	yield (
+		"pos-payment-link",
+		f"{emails}/pos_payment_link.html",
+		{"invoice": invoice, "amount": "R650,00", "url": "https://example.com/pay", "items": invoice.items},
+	)
+	for name, fee, replaces in (
+		("reminder_1", 0, None),
+		("reminder_2", 0, None),
+		("reminder_final", 65, "ACC-SINV-2026-00041"),
+	):
+		reminder = get_reminder(overdue, fee, replaces)
+		context = {**dunning, "paystack_reminder": lambda *args, value=reminder: value}
+		yield name, f"{reminders}/{name}.html", context
+		yield f"staff_{name}", f"{reminders}/staff_{name}.html", context
+	context = {**dunning, "paystack_card_notice": lambda *args: get_card_notice(overdue)}
+	yield "card_notice", f"{reminders}/card_notice.html", context
+	yield "staff_card_notice", f"{reminders}/staff_card_notice.html", context
+
+
+def get_paystack_emails():
+	if "frappe_paystack" not in frappe.get_installed_apps():
+		return
+	for name, template, context in get_paystack_cases():
+		# Nothing may make a real payment link
+		context = {
+			**get_overrides(),
+			"paystack_payment_link": lambda doc: "https://example.com/pay",
+			# The portal groups real invoice rows; the sample rows are shown as they are
+			"paystack_invoice_lines": lambda doc: doc.items,
+			**context,
+		}
+		body = frappe.render_template(f"frappe_paystack/{template}", context)
+		yield "paystack-" + slug(name), get_formatted_html("Evergro Landscapers", body)
+
+
+def get_problems(html: str) -> list[str]:
+	"""One header, at most one sender card and one footer."""
+	html = re.sub(r"<blockquote.*?</blockquote>", "", html, flags=re.DOTALL)
+	counts = {
+		"header": html.count("Landscape%20White.png") + html.count(">evergro</p>"),
+		"sender card": html.count('class="evergro-sender-card"')
+		or html.count("Your Friendly Neighbourhood Landscapers"),
+		"footer": html.count("All rights reserved") + html.count("lawn care in Gauteng"),
+	}
+	wrong = {
+		"header": counts["header"] != 1,
+		"sender card": counts["sender card"] > 1,
+		"footer": counts["footer"] != 1,
+	}
+	return [f"{counts[part]} {part}" for part, is_wrong in wrong.items() if is_wrong]
+
+
 def get_emails():
 	from portal.services import shipped_records
 
@@ -226,7 +377,17 @@ def get_emails():
 				"notification-" + slug(row["name"]) + suffix,
 				render(row["subject"], row["message"], context),
 			)
+	yield from get_paystack_emails()
 	yield from get_extras()
+
+
+def use_local_pictures(html: str, public: str) -> str:
+	"""The new pictures are not in the installed copy of the app, and a test site has no /files/ logos."""
+	html = html.replace(f"{get_url()}/assets/portal", public)
+	html = html.replace(
+		f"{get_url()}/files/Logo%20Landscape%20White.png", f"{public}/images/Logo%20Landscape%20White.png"
+	)
+	return html.replace(f"{get_url()}/files/Logo%20Icon%20White.png", f"{public}/images/logo-icon.svg")
 
 
 def browse(*args: str) -> None:
@@ -264,11 +425,11 @@ def main() -> None:
 		make_users()
 		public = pathlib.Path(frappe.get_app_path("portal", "public")).as_uri()
 		with tempfile.TemporaryDirectory() as folder:
-			pages = []
+			pages, problems = [], []
 			for name, html in get_emails():
 				page = pathlib.Path(folder) / f"{name}.html"
-				# The new pictures are not in the installed copy of the app, so they are read from this one
-				page.write_text(html.replace(f"{get_url()}/assets/portal", public))
+				problems += [f"{name}: {problem}" for problem in get_problems(html)]
+				page.write_text(use_local_pictures(html, public))
 				pages.append((name, page))
 			for width, label in ((700, "desktop"), (390, "mobile")):
 				browse("set", "viewport", str(width), "600")
@@ -276,6 +437,7 @@ def main() -> None:
 					capture(page, SHOTS / f"{name}-{label}.webp")
 			browse("close")
 		print(f"{len(pages)} emails, {2 * len(pages)} screenshots in {SHOTS}")
+		print("Header, card and footer:", "all right" if not problems else "; ".join(problems))
 	finally:
 		frappe.db.rollback()
 		frappe.destroy()
