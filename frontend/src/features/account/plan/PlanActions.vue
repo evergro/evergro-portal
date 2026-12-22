@@ -36,16 +36,17 @@ async function run(action: typeof confirm, message: string) {
       </AppButton>
     </div>
     <p v-if="plan.pendingChangeText" class="mt-3 rounded-2xl bg-primary-soft p-3 text-sm text-primary">Your plan changes on {{ plan.pendingChangeText }}.</p>
-    <div v-if="!plan.isEnding" class="mt-3 grid gap-3 sm:grid-cols-3">
-      <router-link :to="{ path: `${base}/pause`, query: { plan: plan.subscription } }" class="block">
-        <AppButton variant="secondary" :disabled="Boolean(plan.pause)">Pause</AppButton>
-      </router-link>
-      <router-link :to="{ path: `${base}/change`, query: { plan: plan.subscription } }" class="block">
-        <AppButton variant="secondary" :disabled="Boolean(plan.pendingChangeText)">Change plan</AppButton>
-      </router-link>
-      <router-link :to="{ path: `${base}/cancel`, query: { plan: plan.subscription } }" class="block">
-        <AppButton variant="secondary">Cancel</AppButton>
-      </router-link>
+    <div v-if="!plan.isEnding" class="mt-4">
+      <div class="grid grid-cols-2 gap-3">
+        <router-link v-if="!plan.pause" :to="{ path: `${base}/pause`, query: { plan: plan.subscription } }" class="block"><AppButton variant="secondary">Pause</AppButton></router-link>
+        <AppButton v-else variant="secondary" disabled>Pause</AppButton>
+        <router-link v-if="!plan.pendingChangeText" :to="{ path: `${base}/change`, query: { plan: plan.subscription } }" class="block"><AppButton variant="secondary">Change plan</AppButton></router-link>
+        <AppButton v-else variant="secondary" disabled>Change plan</AppButton>
+      </div>
+      <!-- Cancel is a quiet text link below a rule, so it is never tapped by mistake next to Pause -->
+      <div class="mt-4 border-t border-primary/10 pt-3 text-center">
+        <router-link :to="{ path: `${base}/cancel`, query: { plan: plan.subscription } }" class="inline-flex min-h-11 items-center px-3 text-sm font-bold text-red-700 underline-offset-4 hover:underline">Cancel plan</router-link>
+      </div>
     </div>
   </div>
 </template>
