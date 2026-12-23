@@ -46,8 +46,6 @@
   "fortnightly_rate_per_square_metre",
   "fortnightly_minimum_per_visit",
   "fortnightly_uplift_percent",
-  "winter_starts_on",
-  "winter_ends_on",
   "standard_price_position_percent",
   "clean_up_percent_of_premium",
   "area_rates_section",
@@ -367,20 +365,6 @@
    "fieldname": "fortnightly_uplift_percent",
    "fieldtype": "Percent",
    "label": "Fortnightly uplift on the weekly price per visit"
-  },
-  {
-   "fieldname": "winter_starts_on",
-   "fieldtype": "Date",
-   "label": "Winter starts on",
-   "default": "2026-06-01",
-   "description": "For plans ticked Every two weeks in winter. Only the day and month count, every year the same."
-  },
-  {
-   "fieldname": "winter_ends_on",
-   "fieldtype": "Date",
-   "label": "Winter ends on",
-   "default": "2026-09-21",
-   "description": "The last day. A billing period that starts after it is weekly again."
   },
   {
    "default": "70",

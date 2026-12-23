@@ -53,7 +53,7 @@ Run the first command again afterwards: only the plans that wait are listed. Cus
 
 A plan billed every week or every two weeks moves to the package's plan "..., paid per visit". Its **Item Price** is a month's price (4 visits weekly, 2 biweekly), and each invoice bills one visit: R7,600 a month is R1,900 a visit.
 
-If the site gets a visit every two weeks in winter, tick **Every two weeks in winter** on the **Subscription** after the move. The plan changes by itself at the start of the first billing period in winter, and back after it, at the same price a visit. The dates are **Winter starts on** and **Winter ends on** in **Evergro Portal Settings** (1 June and 21 September; the year does not matter). A plan with a change waiting is left alone until that change is done.
+To change it to every two weeks (or back), open the **Subscription**, choose **Standard Property Maintenance - Biweekly, paid per visit** on the row under **Plans**, and save. The price of a visit stays the same, invoices already made stay as they are, and the next period is two weeks. The customer gets no message. Take care to choose the plan that ends in "paid per visit": the other one bills by the month. Visits already in the schedule do not move: skip the ones that fall away.
 
 ## 6. Related pages
 

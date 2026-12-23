@@ -310,7 +310,6 @@ fixtures = [
 					"Subscription-custom_discount_column",
 					"Subscription-custom_discount_amount",
 					"Subscription-custom_move_to_package",
-					"Subscription-custom_is_biweekly_in_winter",
 					"Quotation-custom_subscription",
 					# Spec 062: the CRM Lead a Lead was copied from
 					"Lead-custom_crm_lead",
@@ -431,8 +430,6 @@ scheduler_events = {
 		"portal.services.quote_follow_up.assign_follow_ups",
 		# Before the visits are made: a plan change starts the day before its period (spec 061 Phase 6)
 		"portal.services.plan_change.apply_due_changes",
-		# A plan that is every two weeks in winter changes at the start of its period (spec 076)
-		"portal.services.winter_plan.switch_plans",
 		"portal.services.visit_schedule.create_visits",
 		"portal.services.plan_pause.send_resume_reminders",
 		"portal.services.once_off_order.invoice_due_orders",

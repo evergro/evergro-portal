@@ -30,4 +30,4 @@ The owner said "build everything until the MVP, test all edge cases and how peop
 | 24 | Every email has the two-logo header (icon left, logo right) and one footer, whatever a template brings | Owner saw different ones, spec 068 | The invoices and quotes customers know already look like this |
 | 25 | Standard is 70% of the way to Premium and never asks for garden beds | Owner, spec 060 | The percentage is in Evergro Portal Settings |
 | 26 | The oldest plans become Standard, yard for a home and property for a business, at the frequency they have | Owner, spec 070 | |
-| 27 | Winter is 1 June to 21 September for a plan that is every two weeks in winter | Made for you, spec 076 | It is when production billed every two weeks in 2026. Both dates are settings |
+| 27 | A site that is weekly in summer and every two weeks in winter has two plans, and staff change the plan by hand | Owner, spec 076 (2026-12-23) | No tick and no winter dates. Saving the change keeps the price of a visit |

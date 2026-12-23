@@ -1,4 +1,6 @@
-"""A business that pays per visit, weekly in summer and every two weeks in winter (spec 076)."""
+"""A business that pays per visit, every week or every two weeks (spec 076)."""
+
+import json
 
 import frappe
 from frappe.utils import add_days, getdate
@@ -7,11 +9,11 @@ from portal.services import (
 	offer_subscription,
 	package_migration,
 	package_price,
+	plan_change,
 	plan_figures,
 	price_notice,
 	rate_card,
 	subscription_discount,
-	winter_plan,
 )
 from portal.services.area_pricing import SETTINGS
 from portal.tests.package_utils import make_invoice, make_property
@@ -22,18 +24,11 @@ WEEKLY, BIWEEKLY = "PKG-PROPERTY-STANDARD-WEEKLY", "PKG-PROPERTY-STANDARD-BIWEEK
 OLD_BUSINESS = "SRV-MAINT-PROP-WEEKLY"
 
 
-class WinterCase(PropertyCase):
+class PerVisitCase(PropertyCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
 		make_service_item(OLD_BUSINESS)
-
-	def set_winter(self, first, last) -> None:
-		settings = frappe.get_doc(SETTINGS)
-		frappe.db.set_single_value(
-			SETTINGS, {"winter_starts_on": getdate(first), "winter_ends_on": getdate(last)}
-		)
-		settings.clear_cache()
 
 	def make_per_visit(self) -> str:
 		"""As production's: one visit a week, billed every week, on an older Item."""
@@ -52,7 +47,6 @@ class WinterCase(PropertyCase):
 		name = self.make_per_visit()
 		frappe.db.set_value("Subscription", name, package_migration.MAPPING, WEEKLY)
 		self.assertEqual(self.run_tool()[name]["result"], "Move")
-		frappe.db.set_value("Subscription", name, winter_plan.FIELD, 1)
 		return name
 
 	def get_next(self, name: str) -> tuple:
@@ -62,7 +56,7 @@ class WinterCase(PropertyCase):
 		return rate_card.get_sold_item(doc), days, plan_figures.make_unsaved_invoice(doc).total
 
 
-class TestPaidPerVisit(WinterCase):
+class TestPaidPerVisit(PerVisitCase):
 	def test_it_moves_to_the_business_package_at_the_same_price_a_visit(self):
 		name = self.make_per_visit()
 		before = plan_figures.get_figures(name)
@@ -102,33 +96,41 @@ class TestPaidPerVisit(WinterCase):
 		)
 
 
-class TestSwitch(WinterCase):
-	def test_winter_and_summer_at_the_same_price_a_visit(self):
+class TestSwap(PerVisitCase):
+	def swap(self, name: str, item: str) -> None:
+		"""As staff do in Desk: another plan on the row, then Save."""
+		doc = frappe.get_doc("Subscription", name)
+		doc.plans[0].plan = frappe.db.get_value(
+			"Subscription Plan", {"item": item, "billing_interval": "Week"}
+		)
+		doc.save()
+
+	def test_every_two_weeks_and_back_at_the_same_price_a_visit(self):
 		name = self.make_moved()
 		start = getdate(frappe.db.get_value("Subscription", name, "current_invoice_start"))
-		self.set_winter(add_days(start, -10), add_days(start, 30))
-		winter_plan.switch_plans()
-		self.assertEqual(self.get_next(name), (BIWEEKLY, 14, 1900))
-		self.assertEqual(getdate(frappe.db.get_value("Subscription", name, "current_invoice_start")), start)
-		winter_plan.switch_plans()
-		self.assertEqual(self.get_next(name), (BIWEEKLY, 14, 1900))
-		self.set_winter(add_days(start, -60), add_days(start, -30))
-		winter_plan.switch_plans()
-		self.assertEqual(self.get_next(name), (WEEKLY, 7, 1900))
+		customer = frappe.db.get_value("Subscription", name, "party")
+		told = frappe.db.count("Notification Log", {"document_name": name})
+		for item, days in ((BIWEEKLY, 14), (WEEKLY, 7), (BIWEEKLY, 14)):
+			self.swap(name, item)
+			self.assertEqual(self.get_next(name), (item, days, 1900))
+			self.assertEqual(
+				getdate(frappe.db.get_value("Subscription", name, "current_invoice_start")), start
+			)
+		self.assertEqual(frappe.db.count("Item Price", {"customer": customer, "item_code": BIWEEKLY}), 1)
+		self.assertEqual(frappe.db.count("Notification Log", {"document_name": name}), told)
 
-	def test_a_site_without_a_visit_day_still_changes(self):
-		"""Production's two sites have no Route Zone and no visits in the schedule."""
-		for makes_visits in (0, 1):
-			with self.subTest(makes_visits=makes_visits):
-				name = self.make_moved()
-				doc = frappe.get_doc("Subscription", name)
-				frappe.db.set_value("Address", doc.custom_service_address, "custom_route_zone", None)
-				frappe.db.set_value("Subscription", name, "custom_create_service_visits", makes_visits)
-				start = doc.current_invoice_start
-				self.set_winter(add_days(start, -1), add_days(start, 1))
-				winter_plan.switch_plans()
-				self.assertEqual(self.get_next(name), (BIWEEKLY, 14, 1900))
-				self.assertFalse(frappe.db.count("Service Visit", {"subscription": name}))
+	def test_an_invoice_already_made_stays_and_the_next_period_is_longer(self):
+		name = self.make_moved()
+		doc = frappe.get_doc("Subscription", name)
+		doc.process(posting_date=doc.current_invoice_start)
+		doc.reload()
+		billed = frappe.get_all("Sales Invoice", {"subscription": name}, ["name", "to_date"], order_by="name")
+		self.assertEqual(len(billed), 1)
+		self.swap(name, BIWEEKLY)
+		self.assertEqual(self.get_next(name), (BIWEEKLY, 14, 1900))
+		start = frappe.db.get_value("Subscription", name, "current_invoice_start")
+		self.assertEqual(getdate(start), add_days(getdate(billed[0].to_date), 1))
+		self.assertEqual(frappe.db.count("Sales Invoice", {"subscription": name}), 1)
 
 	def test_a_raised_price_goes_along(self):
 		name = self.make_moved()
@@ -142,30 +144,27 @@ class TestSwitch(WinterCase):
 			referral_base=8000,
 			reason="Raised",
 		)
-		self.set_winter(add_days(doc.current_invoice_start, -1), add_days(doc.current_invoice_start, 1))
-		winter_plan.switch_plans()
+		self.swap(name, BIWEEKLY)
 		self.assertEqual(self.get_next(name), (BIWEEKLY, 14, 2000))
 		price = rate_card.get_price(frappe.get_doc("Subscription", name), BIWEEKLY)
 		self.assertEqual((price.price_list_rate, price.custom_price_source), (4000, "Custom"))
 
-	def test_only_a_ticked_plan_with_no_change_waiting(self):
-		unticked, waiting = self.make_moved(), self.make_moved()
-		frappe.db.set_value("Subscription", unticked, winter_plan.FIELD, 0)
-		frappe.db.set_value("Subscription", waiting, "custom_pending_change", "[]")
-		self.set_winter("2026-01-01", "2026-12-31")
-		winter_plan.switch_plans()
-		self.assertEqual([self.get_next(name)[0] for name in (unticked, waiting)], [WEEKLY, WEEKLY])
-
-	def test_the_dates_repeat_every_year_and_may_cross_new_year(self):
-		self.set_winter("2026-06-01", "2026-09-21")
-		days = ("2027-05-31", "2027-06-01", "2030-09-21", "2030-09-22")
-		self.assertEqual([winter_plan.is_winter(day) for day in days], [False, True, True, False])
-		self.set_winter("2026-11-15", "2026-02-10")
-		days = ("2027-11-14", "2027-12-31", "2028-02-10", "2028-02-11")
-		self.assertEqual([winter_plan.is_winter(day) for day in days], [False, True, True, False])
+	def test_a_change_without_a_visit_day_still_applies(self):
+		"""Production's two sites have no Route Zone and no visits in the schedule."""
+		plan = frappe.db.get_value("Subscription Plan", {"item": BIWEEKLY, "billing_interval": "Week"})
+		for makes_visits in (0, 1):
+			with self.subTest(makes_visits=makes_visits):
+				name = self.make_moved()
+				doc = frappe.get_doc("Subscription", name)
+				frappe.db.set_value("Address", doc.custom_service_address, "custom_route_zone", None)
+				rows = json.dumps([{"plan": plan, "qty": 1}])
+				doc.update({"custom_create_service_visits": makes_visits, "custom_pending_change": rows})
+				plan_change.apply_change(doc)
+				self.assertEqual(frappe.get_doc("Subscription", name).plans[0].plan, plan)
+				self.assertFalse(frappe.db.count("Service Visit", {"subscription": name}))
 
 
-class TestChooseStandard(WinterCase):
+class TestChooseStandard(PerVisitCase):
 	def make_old(self, item: str, visits: int) -> str:
 		customer, address = make_property(f"Old {frappe.generate_hash(length=6)}", "migration@example.com")
 		plan = make_plan(f"Old {frappe.generate_hash(length=6)}", item, 200, visits_per_month=visits)
