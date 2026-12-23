@@ -12,7 +12,8 @@ const rectangle = (lat: number, lng: number, north: number, east: number) => {
   const [dLat, dLng] = metres(north, east)
   return [{ lat, lng }, { lat: lat + dLat, lng }, { lat: lat + dLat, lng: lng + dLng }, { lat, lng: lng + dLng }]
 }
-const FAR = { lat: -26.5, lng: 28.5 }
+// In the empty Karoo: dev sites have hand-drawn zones far round Johannesburg
+const FAR = { lat: -31.5, lng: 22 }
 
 test.beforeAll(() => bench('execute', 'portal.tests.e2e_seed.seed_offer_flow'))
 

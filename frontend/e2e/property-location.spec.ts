@@ -54,6 +54,8 @@ test('A property with no lawn says so and offers to measure it full screen', asy
   await page.getByTestId('lawn-edit').click()
   await expect(page).toHaveURL(/\/measure$/)
   await expect(page.getByTestId('measure-screen')).toBeVisible()
+  // The buttons come with the map, which can be slow to load
+  await page.getByText('Report a map error').waitFor({ timeout: 30_000 })
   await expect(page.getByTestId('measure-save')).toBeDisabled()
 })
 

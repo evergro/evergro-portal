@@ -94,7 +94,8 @@ test('Pay now opens the Paystack checkout in the portal and a paid card shows th
   await mockPaystack(page, 'success')
   await login(page, customer)
   const { unpaid, checkout } = await openUnpaidInvoice(page)
-  await expect(checkout.getByText(unpaid.id)).toBeVisible()
+  // The checkout is a whole web page in a frame, which can take longer than the default wait
+  await expect(checkout.getByText(unpaid.id)).toBeVisible({ timeout: 30_000 })
   await payWithNewCard(checkout)
   await expect(page.getByText('Payment received')).toBeVisible()
   await expect(page.getByText(`Your payment for invoice ${unpaid.id} is recorded.`)).toBeVisible()
