@@ -16,7 +16,7 @@ from portal.services import (
 	pricing,
 	rate_card,
 )
-from portal.tests.package_utils import make_invoice, make_property, setup_sold_items
+from portal.tests.package_utils import make_invoice, make_old_plan, make_property, setup_sold_items
 from portal.tests.test_offer_pricing import use_notes_rates
 from portal.tests.test_property_quotation import set_drawing
 
@@ -132,6 +132,16 @@ class TestPreview(IncreaseCase):
 		self.assertEqual(flt(row.new_month - row.old_month, 2), flt(flt(add_on * 1.08, 2) - add_on, 2))
 		without = self.make_increase(include_add_ons=0)
 		self.assertTrue(self.get_row(without, name, "not_changed"))
+
+	def test_a_plan_of_several_rows_is_flagged_when_it_rises_unevenly(self):
+		"""Its call-out top-up is in cents, which no percent changes."""
+		customer, address = make_property(f"Increase {frappe.generate_hash(length=6)}", EMAIL)
+		set_drawing(address, 200, 0, 0)
+		name = make_old_plan(customer, address, "PKG-STANDARD", "Weekly")
+		self.mine.append(name)
+		row = self.get_row(self.make_increase(), name)
+		self.assertLess(row.percent, 7)
+		self.assertTrue(row.is_flagged)
 
 	def test_the_reasons_a_plan_is_left(self):
 		ending, waiting, undrawn = self.make_plan(), self.make_plan(), self.make_plan()

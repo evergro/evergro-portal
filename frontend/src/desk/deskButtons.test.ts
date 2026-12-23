@@ -13,6 +13,7 @@ function getButtons(file: string, doc: Record<string, unknown>) {
   const frappe = {
     ui: { form: { on: (_: string, events: { refresh: typeof refresh }) => (refresh = events.refresh) } },
     call: () => jqueryPromise,
+    user: { has_role: () => true },
   }
   const source = readFileSync(resolve(__dirname, '../../../portal/public/js', file), 'utf8')
   new Function('frappe', '__', source)(frappe, (text: string) => text)
@@ -21,6 +22,7 @@ function getButtons(file: string, doc: Record<string, unknown>) {
     is_new: () => false,
     is_dirty: () => false,
     set_intro: () => {},
+    set_df_property: () => {},
     remove_custom_button: () => {},
     fields_dict: {},
     add_custom_button: (label: string, action: Action) => (buttons[label] = action),

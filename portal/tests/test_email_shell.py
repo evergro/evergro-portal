@@ -43,6 +43,16 @@ class TestEmailShell(FrappeTestCase):
 		self.assertIn("/assets/portal/images/social/facebook.png", html)
 		self.assertNotIn("icons8", html)
 
+	def test_a_logo_on_the_email_account_does_not_replace_the_white_one(self):
+		"""Frappe passes the account's logo with its own emails (password reset, new login account). A black one cannot
+		be read on the dark green header."""
+		account = frappe._dict(brand_logo="/files/Logo Landscape Black.png", footer=None)
+		html = get_formatted_html(
+			"Password Reset", "<p>Hello</p>", header=["Password Reset", "green"], email_account=account
+		)
+		self.assert_one_header_and_footer(html)
+		self.assertNotIn("Black.png", html)
+
 	def test_a_design_with_its_own_header_and_footer_gets_nothing_more(self):
 		html = render(f'<img src="/files/Logo Landscape White.png"><p>Hello</p>{OLD_FOOTER}')
 		self.assertNotIn("Professional Landscaping and Lawn Care", html)

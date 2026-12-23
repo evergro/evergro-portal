@@ -134,6 +134,8 @@ def get_customer_row(subscription, doc, card: dict, raised: dict) -> dict | None
 	others = get_other_rows(subscription, doc.effective_date, raised)
 	old_month, new_month = flt(old_price + others[0], 2), flt(new_price + others[1], 2)
 	percent = flt((new_month - old_month) / old_month * 100, 2) if old_month else 0
+	# A plan of several rows rises row by row, not by the percent. A price left on purpose is not flagged
+	is_priced = bool(parts) or (not item and new_month != old_month)
 	return {
 		"subscription": subscription.name,
 		"customer": subscription.party,
@@ -145,7 +147,7 @@ def get_customer_row(subscription, doc, card: dict, raised: dict) -> dict | None
 		"old_month": old_month,
 		"new_month": new_month,
 		"percent": percent,
-		"is_flagged": int(bool(parts) and abs(percent - flt(doc.percent)) > FLAG_POINTS),
+		"is_flagged": int(is_priced and abs(percent - flt(doc.percent)) > FLAG_POINTS),
 		"note": note,
 	}
 

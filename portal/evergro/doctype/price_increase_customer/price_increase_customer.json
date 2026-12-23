@@ -74,23 +74,19 @@
    "fieldname": "old_price",
    "fieldtype": "Currency",
    "label": "Package now",
-   "columns": 1,
-   "in_list_view": 1,
    "read_only": 1
   },
   {
    "fieldname": "new_price",
    "fieldtype": "Currency",
    "label": "Package new",
-   "columns": 1,
-   "in_list_view": 1,
    "read_only": 1
   },
   {
    "fieldname": "old_month",
    "fieldtype": "Currency",
    "label": "Month now",
-   "columns": 1,
+   "columns": 2,
    "description": "The package and the monthly add-ons, before any discount.",
    "in_list_view": 1,
    "read_only": 1
@@ -99,7 +95,7 @@
    "fieldname": "new_month",
    "fieldtype": "Currency",
    "label": "Month new",
-   "columns": 1,
+   "columns": 2,
    "in_list_view": 1,
    "read_only": 1
   },
@@ -114,7 +110,7 @@
   {
    "fieldname": "is_flagged",
    "fieldtype": "Check",
-   "label": "Check this one",
+   "label": "Check",
    "columns": 1,
    "description": "The change is not the percent you asked for.",
    "in_list_view": 1,
@@ -147,7 +143,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 09:00:00.000000",
+ "modified": "2026-12-23 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Price Increase Customer",

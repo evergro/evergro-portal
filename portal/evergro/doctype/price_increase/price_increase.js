@@ -1,7 +1,8 @@
 // Saving works the preview out; submitting writes the prices; the notice goes out only when staff press it (spec 070)
 frappe.ui.form.on("Price Increase", {
 	refresh(frm) {
-		frm.fields_dict.customers.grid.cannot_add_rows = true;
+		frm.set_df_property("customers", "cannot_add_rows", true);
+		frm.set_df_property("customers", "cannot_delete_rows", true);
 		if (frm.is_new()) return frm.set_intro(__("Save to see every price before anything changes."), "blue");
 		if (frm.doc.docstatus === 0) {
 			frm.set_intro(__("This is a preview. Nothing changes until you submit it."), "blue");

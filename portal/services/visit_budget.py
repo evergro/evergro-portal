@@ -132,7 +132,7 @@ class VisitBudget:
 		if plan.price_determination == "Monthly Rate":
 			rate = flt(plan.cost)
 		else:
-			rate = pricing.get_plan_rate(plan.name, self.visit.scheduled_date)
+			rate = pricing.get_plan_rate(plan.name, self.visit.scheduled_date, self.subscription.party)
 			if rate is None:
 				rate = self.get_erpnext_rate(plan, row.qty)
 		return rate * flt(row.qty) / visits_per_month

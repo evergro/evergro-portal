@@ -18,8 +18,8 @@ A **Price Increase** changes every price from one day, shows what each customer 
 Read the preview:
 
 - **Rate card**: each item now and new. Rates are whole cents, so R0.10 becomes R0.11, which is 10%. The minimum for a visit is whole rand.
-- **Customers**: the package and the whole month, now and new. A price is worked out again from the new card and the property's checked drawing.
-- **Check this one** is ticked when a change is more than 1 point away from your percent, for example because the lawn was drawn again. Untick **Raise** to leave that customer's package price as it is. Add-ons are everybody's price, so they still rise.
+- **Customers**: the whole month, now and new. Open a row to see the package price alone. A price is worked out again from the new card and the property's checked drawing.
+- **Check** is ticked when a change is more than 1 point away from your percent, for example because the lawn was drawn again, or because the plan still has several rows. Untick **Raise** to leave that customer's package price as it is. Add-ons are everybody's price, so they still rise.
 - **Not changed**: with the reason, such as a custom price, a plan that is ending, or a property without a checked drawing.
 
 Save again after you untick somebody.

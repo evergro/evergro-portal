@@ -125,7 +125,9 @@ class TestSoldItems(FrappeTestCase):
 	def test_seeding_twice_makes_six_items_with_one_monthly_and_one_yearly_plan(self):
 		package_option_seed.seed()
 		package_option_seed.seed()
-		items = package_options.get_sold_items()
+		items = [
+			item for item in package_options.get_sold_items() if not package_options.is_hand_priced(item)
+		]
 		self.assertEqual(len(items), 6)
 		for item in items:
 			plans = frappe.get_all(
