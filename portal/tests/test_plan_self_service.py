@@ -313,6 +313,16 @@ class TestChange(SelfServiceCase):
 		self.assertIsNone(subscription.custom_pending_change_from)
 		self.assertNotEqual(subscription.plans[0].plan, before)
 
+	def test_a_property_without_a_route_zone_still_changes_plan(self):
+		"""Many production properties have none. The bill must follow the change all the same (spec 070)."""
+		pick, before = self.pick_other(), self.subscription().plans[0].plan
+		plan_change.change(self.name, self.customer, pick["package"], pick["frequency"])
+		frappe.db.set_value("Subscription", self.name, "custom_pending_change_from", getdate())
+		address = self.subscription().custom_service_address
+		frappe.db.set_value("Address", address, "custom_route_zone", None)
+		plan_change.apply_change(self.subscription())
+		self.assertNotEqual(self.subscription().plans[0].plan, before)
+
 	def test_the_same_plan_and_a_second_change_are_refused(self):
 		current = plan_change.get_current(self.subscription())
 		with self.assertRaises(plan_change.ChangeNotAllowed):

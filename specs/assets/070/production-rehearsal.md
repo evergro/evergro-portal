@@ -37,7 +37,7 @@ One more fault found and fixed: a plan change stopped for a property without a R
 
 ## Production data to correct by hand
 
-- One plan says 7 days to pay while its customer has no payment terms, so the group's **Due on Receipt** applies and ERPNext refuses the invoice of 21 January 2027. Set the customer's **Payment Terms** to **Net 7 Days**.
+- One plan says 7 days to pay while its customer has no **Billing Day** (every other customer has one), so the group's **Due on Receipt** applies and ERPNext refuses the invoice of 21 January 2027. Set the customer's **Billing Day**.
 - The two plans paid per visit: change the plan by hand when winter starts and ends.
 - A disabled Server Script on CRM Lead holds a Google Maps key in plain text. Delete the script and replace the key.
 
