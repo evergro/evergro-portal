@@ -25,7 +25,7 @@ def use_notes_rates() -> None:
 	settings = frappe.get_doc(SETTINGS)
 	settings.fortnightly_uplift_percent = 0
 	settings.weekly_minimum_per_visit = settings.fortnightly_minimum_per_visit = 250
-	settings.standard_price_position_percent = 65
+	settings.standard_price_position_percent = 70
 	settings.save(ignore_permissions=True)
 
 
@@ -162,9 +162,9 @@ class TestPackages(FrappeTestCase):
 	def test_the_worked_example_in_the_spec(self):
 		self.assertEqual(get_package(self.areas, "PKG-ESSENTIAL")["perVisit"], 435.00)
 		self.assertEqual(get_package(self.areas, "PKG-ESSENTIAL")["perMonth"], 1740.00)
-		# Essential plus 65% of the gap up to Premium (spec 060): R1,740 + 0.65 x R716
-		self.assertEqual(get_package(self.areas, "PKG-STANDARD")["perVisit"], 551.35)
-		self.assertEqual(get_package(self.areas, "PKG-STANDARD")["perMonth"], 2205.40)
+		# Essential plus 70% of the gap up to Premium (spec 060): R1,740 + 0.70 x R716
+		self.assertEqual(get_package(self.areas, "PKG-STANDARD")["perVisit"], 560.30)
+		self.assertEqual(get_package(self.areas, "PKG-STANDARD")["perMonth"], 2241.20)
 		self.assertEqual(get_package(self.areas, "PKG-PREMIUM")["perMonth"], 2456.00)
 
 	def test_packages_come_in_order(self):
