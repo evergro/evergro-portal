@@ -52,6 +52,10 @@
   "area_rates",
   "package_options_section",
   "package_options",
+  "price_increase_section",
+  "price_increase_notice_days",
+  "column_break_price_increase",
+  "price_review_months",
   "visits_tab",
   "visits_section",
   "service_visit_weeks_ahead",
@@ -340,7 +344,8 @@
   {
    "fieldname": "weekly_minimum_per_visit",
    "fieldtype": "Currency",
-   "label": "Weekly minimum per visit"
+   "label": "Weekly minimum per visit",
+   "description": "Used only while the Item RULE-MIN-VISIT-WEEKLY has no Item Price in Standard Selling. After that, change the Item Price."
   },
   {
    "description": "Empty: fortnightly is not offered at a set price.",
@@ -351,7 +356,8 @@
   {
    "fieldname": "fortnightly_minimum_per_visit",
    "fieldtype": "Currency",
-   "label": "Fortnightly minimum per visit"
+   "label": "Fortnightly minimum per visit",
+   "description": "Used only while the Item RULE-MIN-VISIT-BIWEEKLY has no Item Price in Standard Selling. After that, change the Item Price."
   },
   {
    "default": "30",
@@ -396,6 +402,31 @@
    "fieldtype": "Table",
    "label": "Items sold per package",
    "options": "Offer Package Option"
+  },
+  {
+   "fieldname": "price_increase_section",
+   "fieldtype": "Section Break",
+   "label": "Price changes"
+  },
+  {
+   "default": "30",
+   "description": "A Price Increase cannot start sooner than this many days from today.",
+   "fieldname": "price_increase_notice_days",
+   "fieldtype": "Int",
+   "label": "Days of notice for a price increase",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_price_increase",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "12",
+   "description": "A price set by hand is looked at again after this many months.",
+   "fieldname": "price_review_months",
+   "fieldtype": "Int",
+   "label": "Months until a hand price is reviewed",
+   "non_negative": 1
   },
   {
    "fieldname": "visits_tab",
@@ -677,7 +708,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-22 18:30:00.000000",
+ "modified": "2026-12-23 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

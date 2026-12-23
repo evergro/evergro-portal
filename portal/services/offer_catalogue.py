@@ -343,8 +343,8 @@ def seed_settings() -> None:
 					"is_flat_monthly_price": is_flat,
 				},
 			)
-	for field in ("weekly_minimum_per_visit", "fortnightly_minimum_per_visit"):
-		if not settings.get(field):
+	for frequency, field in area_rates.MINIMUM_FIELDS.items():
+		if not settings.get(field) and not area_rates.get_minimum_visit(frequency):
 			settings.set(field, CALL_OUT_MINIMUM)
 	if settings.pricing_method == "Per m²" and not settings.weekly_rate_per_square_metre:
 		settings.pricing_method = "Sliced per m²"

@@ -14,7 +14,8 @@ SETTINGS = "Evergro Portal Settings"
 SLICE = "Area Rate Slice"
 PRICE_LIST = pricing.PRICE_LIST
 MEASURES = {"Lawn": "grass", "Paving": "paving", "Garden beds": "beds", "Hedge": "hedge"}
-# The least a visit costs
+# The least a visit costs is the Item Price of these; the settings hold it on a site that has no such price yet
+MINIMUM_ITEMS = {"Weekly": "RULE-MIN-VISIT-WEEKLY", "Fortnightly": "RULE-MIN-VISIT-BIWEEKLY"}
 MINIMUM_FIELDS = {"Weekly": "weekly_minimum_per_visit", "Fortnightly": "fortnightly_minimum_per_visit"}
 
 
@@ -36,11 +37,14 @@ def get_card(on: str | None = None) -> dict:
 	A price increase passes a card of its own, so a preview needs nothing written (spec 070)."""
 	return {
 		"rows": get_rate_rows(on),
-		"minimums": {frequency: get_minimum_visit(frequency) for frequency in MINIMUM_FIELDS},
+		"minimums": {frequency: get_minimum_visit(frequency, on) for frequency in MINIMUM_FIELDS},
 	}
 
 
-def get_minimum_visit(frequency: str) -> float:
+def get_minimum_visit(frequency: str, on: str | None = None) -> float:
+	price = pricing.get_selling_rate(MINIMUM_ITEMS[frequency], on)
+	if price is not None:
+		return price
 	return flt(frappe.db.get_single_value(SETTINGS, MINIMUM_FIELDS[frequency]))
 
 

@@ -176,6 +176,17 @@ MESSAGES = (
 		"Your plan at 14 Protea Road is now R850 a month from your next invoice.",
 	),
 	make(
+		"Price Change",
+		"price_change",
+		"Your new price",
+		(
+			"{{2}}",
+			"Your visits stay as they are, and there is nothing you need to do. If you have a question about it, reply here.",
+		),
+		"See my plan",
+		"Your plan at 14 Protea Road goes from R850 to R918 a month from your invoice of 12 February 2027.",
+	),
+	make(
 		"Plan Paused",
 		"plan_paused",
 		"Your pause is booked",

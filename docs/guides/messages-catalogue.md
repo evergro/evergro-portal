@@ -62,6 +62,7 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 | Quote Follow-up Day 1, Day 3, Day 7 | Days after an Open quote (spec 020) | Email | No | Yes, the quote key link | none | Off |
 | Pre-pay Discount Lapsed | An unpaid Pre-pay order loses its discount (spec 050) | Email | No | Yes, the quote key link | none | **On** (it was on before spec 061) |
 | Plan Changed | Notification Log of kind Plan Changed | Email | No | No, portal link | short | Off |
+| Price Change | Staff select **Send notice** on a submitted Price Increase (spec 070) | Email, WhatsApp `price_change` | No | No, portal link | short | Off |
 | Billing Day Changed | Notification Log of kind Billing Day Changed | Email | No | No, portal link | short | Off |
 | Visit Day Changed | Notification Log of kind Visit Day Changed (a property moved to a zone with another weekday). When on, it replaces the older Email Template **Visit day change** | Email | No | No, portal link | short | Off |
 | Card Saved | Notification Log of kind Card Saved (a card is saved or changed) | Email | No | No, portal link | **long** | Off |
@@ -148,6 +149,7 @@ Every kind writes a Notification Log and a push (when the customer allows it). T
 | Pre-pay Lapsed | invoices | Pre-pay Discount Lapsed | None |
 | Plan Started | invoices | None. The welcome covers it | None |
 | Plan Changed | invoices | Plan Changed | plan_changed |
+| Price Change | invoices | Price Change | price_change |
 | Billing Day Changed | invoices | Billing Day Changed | None |
 | Service Paused | invoices | Service Paused | None |
 | Member Offer | promotions | None | None |

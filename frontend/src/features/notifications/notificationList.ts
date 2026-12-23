@@ -61,6 +61,7 @@ const KINDS: Record<string, Kind> = {
   quote_sent: kind("spark", "info", "account", "Review quote"),
   plan_started: kind("leaf", "success", "account", "View plan"),
   plan_changed: kind("leaf", "info", "account", "View plan"),
+  price_change: kind("card", "info", "account", "View plan"),
   invoice_issued: kind("card", "info", "billing", "Pay now"),
   payment_received: kind("check", "success", "billing", "View transactions"),
   card_saved: kind("card", "success", "billing", "View card"),

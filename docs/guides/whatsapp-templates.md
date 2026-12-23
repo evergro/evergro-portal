@@ -48,6 +48,7 @@ A link to another website goes through `/api/method/portal.api.whatsapp.open_lin
 | `payment_failed` | Payment Failed | Utility | A card charge failed |
 | `card_expiring` | Card Expiring | Utility | A saved card is about to expire |
 | `plan_changed` | Plan Changed | Utility | A plan change |
+| `price_change` | Price Change | Utility | Staff send the notice of a price increase |
 | `plan_paused` | Plan Paused | Utility | A pause |
 | `plan_resume_reminder` | Plan Resume Reminder | Utility | A pause is about to end |
 | `waitlist_joined` | Waitlist Joined | Marketing | A lead joins the waitlist |

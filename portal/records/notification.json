@@ -22,6 +22,27 @@
  },
  {
   "doctype": "Notification",
+  "name": "Price Change",
+  "enabled": 0,
+  "channel": "Email",
+  "document_type": "Notification Log",
+  "event": "New",
+  "condition": "doc.type == \"Price Change\" and doc.custom_email_to",
+  "subject": "Evergro Landscapers: your new price, {{ get_date_text(doc.creation) }}",
+  "message_type": "HTML",
+  "message": "{% set first = get_first_name(frappe.db.get_value(\"User\", doc.for_user, \"first_name\")) %}\n{{ get_preheader(\"What you will pay, and from when. Your visits stay as they are.\") }}\n{{ get_heading(\"Your new price\") }}\n<p>Hi {{ first }},</p>\n<p>{{ doc.email_content }}</p>\n<p>Your visits stay as they are, and there is nothing you need to do.</p>\n{{ get_button(\"See my plan\", get_portal_link(doc.link)) }}\n<p style=\"color:#5b6b62;font-size:13px;\">Do you have a question about the price? Reply to this email and we will help.</p>\n{{ get_security_line(\"standard\") }}",
+  "attach_print": 0,
+  "recipients": [
+   {
+    "receiver_by_document_field": "custom_email_to"
+   }
+  ],
+  "is_standard": 0,
+  "modified": "2026-12-23 09:00:00.000000",
+  "docstatus": 0
+ },
+ {
+  "doctype": "Notification",
   "name": "Billing Day Changed",
   "enabled": 0,
   "channel": "Email",

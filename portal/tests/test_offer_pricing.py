@@ -20,6 +20,8 @@ def use_notes_rates() -> None:
 	for item, _measure, _from_area, _to_area, rate, _is_flat in offer_catalogue.RATES:
 		frappe.db.delete("Item Price", {"item_code": item, "price_list": area_rates.PRICE_LIST})
 		offer_catalogue.make_item_price(item, rate)
+	# The minimum is read from the settings while its Items have no price
+	frappe.db.delete("Item Price", {"item_code": ["in", list(area_rates.MINIMUM_ITEMS.values())]})
 	settings = frappe.get_doc(SETTINGS)
 	settings.fortnightly_uplift_percent = 0
 	settings.weekly_minimum_per_visit = settings.fortnightly_minimum_per_visit = 250

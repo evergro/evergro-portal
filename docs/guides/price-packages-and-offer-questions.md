@@ -65,6 +65,8 @@ The 50% birthday discount is applied by the portal on the subscription invoice, 
 
 ## 3a. Add a dated increase (for example 1 March)
 
+To raise everything by a percent, use a [Price Increase](raise-prices.md): it also changes what running customers pay. The steps here change one rate, for new offers and quotes only.
+
 1. Open the Item Price of the item. Fill **Valid From** with its start date and **Valid Upto** with the day before the increase (28 February). Save.
 2. Add a new Item Price for the same item and the Standard Selling list with the new **Rate**, **Valid From** the day of the increase (1 March) and no **Valid Upto**. Save.
 3. The price used each day is the one that is valid that day, so nothing needs changing on 1 March. ERPNext refuses two prices that overlap, which is why the old one must end first.
@@ -72,7 +74,7 @@ The 50% birthday discount is applied by the portal on the subscription invoice, 
 A slice whose item has no valid Item Price on the day makes the package "we quote this one" instead of showing a wrong price. Every offer plan line is one slice item with its m², which an invoice can show.
 4. Save. The next visitor sees the new prices.
 
-The **Pricing method** must be **Sliced per m²**. **Minimum per visit** is the R100 call-out.
+The **Pricing method** must be **Sliced per m²**. The minimum for a visit is the **Item Price** of `RULE-MIN-VISIT-WEEKLY` and `RULE-MIN-VISIT-BIWEEKLY`. The two **minimum per visit** fields in the settings are used only on a site where those Items have no price, and refuse a change after that.
 
 > Note: the old fields **Weekly rate per m²** and **Fortnightly rate per m²** only work when the method is **Per m²**. They do not change the offer packages.
 

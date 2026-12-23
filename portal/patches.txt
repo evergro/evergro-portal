@@ -91,3 +91,5 @@ portal.patches.hide_sent_via_footer #2026-12-22 spec 068
 portal.patches.give_whatsapp_templates_buttons #2026-12-22 spec 068
 portal.patches.set_sign_up_follow_up_days #2026-12-22 spec 064
 portal.patches.seed_package_options #2026-12-22 spec 070
+portal.patches.fill_portal_settings_defaults #2026-12-23 price review and notice (spec 070)
+portal.patches.seed_minimum_visit_prices #2026-12-23 spec 070

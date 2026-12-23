@@ -228,6 +228,8 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Plan Resumed",
 	# Spec 064 Phase 3
 	"Sign-up Reminder",
+	# Spec 070: a price increase, sent by staff
+	"Price Change",
 ]
 # Messages that only carry a WhatsApp: a log of these types is never shown in the bell or emailed
 WHATSAPP_ONLY_TYPES = [
@@ -433,6 +435,8 @@ scheduler_events = {
 		# An unpaid Pre-pay order loses its discount (spec 050)
 		"portal.services.prepay_expiry.remove_unpaid_discounts",
 		"portal.services.setup_guide.refresh",
+		# Who bought at the old price after a price increase was submitted (spec 070)
+		"portal.services.price_notice.list_late_buyers",
 		# A friend who became a paying client, after the referral sync above (spec 044)
 		"portal.services.notification_events.send_referrals_active",
 		# A running offer for existing clients, once to each who wants promotions (spec 044)

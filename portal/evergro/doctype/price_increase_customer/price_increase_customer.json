@@ -1,0 +1,161 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "is_included",
+  "customer",
+  "customer_name",
+  "subscription",
+  "item",
+  "source",
+  "column_break_prices",
+  "old_price",
+  "new_price",
+  "old_month",
+  "new_month",
+  "percent",
+  "is_flagged",
+  "note",
+  "item_price",
+  "is_told"
+ ],
+ "fields": [
+  {
+   "fieldname": "is_included",
+   "fieldtype": "Check",
+   "label": "Raise",
+   "default": "1",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Untick to leave this customer's package price as it is."
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "columns": 2,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "subscription",
+   "fieldtype": "Link",
+   "label": "Subscription",
+   "options": "Subscription",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Package",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Data",
+   "label": "Source",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_prices",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "old_price",
+   "fieldtype": "Currency",
+   "label": "Package now",
+   "columns": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_price",
+   "fieldtype": "Currency",
+   "label": "Package new",
+   "columns": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "old_month",
+   "fieldtype": "Currency",
+   "label": "Month now",
+   "columns": 1,
+   "description": "The package and the monthly add-ons, before any discount.",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_month",
+   "fieldtype": "Currency",
+   "label": "Month new",
+   "columns": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "percent",
+   "fieldtype": "Percent",
+   "label": "Change",
+   "columns": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_flagged",
+   "fieldtype": "Check",
+   "label": "Check this one",
+   "columns": 1,
+   "description": "The change is not the percent you asked for.",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note",
+   "columns": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "item_price",
+   "fieldtype": "Link",
+   "label": "Price made",
+   "options": "Item Price",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_told",
+   "fieldtype": "Check",
+   "label": "Told",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-23 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Price Increase Customer",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

@@ -60,7 +60,7 @@ def has_area_prices() -> bool:
 
 def has_area_limits() -> bool:
 	has_rows = frappe.db.exists("Area Rate Slice", {"parent": SETTINGS, "parenttype": SETTINGS})
-	return bool(has_rows) and flt(frappe.db.get_single_value(SETTINGS, "weekly_minimum_per_visit")) > 0
+	return bool(has_rows) and area_rates.get_minimum_visit("Weekly") > 0
 
 
 def has_packages() -> bool:

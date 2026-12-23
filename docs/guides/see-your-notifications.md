@@ -56,6 +56,7 @@ Every message is a standard **Notification Log** for each login of the customer,
 | Service Paused | An invoice is overdue by the pause days. It says the visits are on hold only when [the hold](hold-visits-when-overdue.md) is on | Payment receipts and reminders |
 | Plan Started | A subscription starts | Payment receipts and reminders |
 | Plan Changed | A subscription's plan changes | Payment receipts and reminders |
+| Price Change | Staff send the notice of a price increase | Payment receipts and reminders |
 | Billing Day Changed | The customer changes the billing day | Payment receipts and reminders |
 | Card Expiring | Daily check, before the saved card expires | Payment receipts and reminders |
 | Member Offer | Daily, once for each running offer for existing clients, only with promotions on | Promotions |
