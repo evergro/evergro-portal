@@ -134,7 +134,7 @@ def get_floor(packages: list[dict], drawn: set) -> int:
 
 def adds_something(ids: list[str], index: int, drawn: set) -> bool:
 	"""Whether the package gives this drawing more than the one below it. An item priced from an area nobody drew adds
-	nothing (Standard without beds costs and does what Essential does)."""
+	nothing by itself."""
 	if index == 0:
 		return True
 	added = get_bundle_items(ids[index]) - get_bundle_items(ids[index - 1])

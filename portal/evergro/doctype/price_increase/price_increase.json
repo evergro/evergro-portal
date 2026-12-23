@@ -1,0 +1,241 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "percent",
+  "effective_date",
+  "column_break_what",
+  "include_add_ons",
+  "include_minimum",
+  "raise_custom_prices",
+  "scope_section",
+  "item",
+  "frequency",
+  "column_break_scope",
+  "only_customer_group",
+  "route_zone",
+  "totals_section",
+  "customer_count",
+  "old_total",
+  "new_total",
+  "column_break_totals",
+  "smallest_percent",
+  "largest_percent",
+  "notice_sent_on",
+  "customers_section",
+  "customers",
+  "rates_section",
+  "rates",
+  "not_changed_section",
+  "not_changed",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "percent",
+   "fieldtype": "Percent",
+   "label": "Percent",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "8 raises prices by 8%. A negative percent lowers them."
+  },
+  {
+   "fieldname": "effective_date",
+   "fieldtype": "Date",
+   "label": "From",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "The first invoice whose period starts on or after this day bills the new price."
+  },
+  {
+   "fieldname": "column_break_what",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "include_add_ons",
+   "fieldtype": "Check",
+   "label": "Include add-ons",
+   "default": "1",
+   "depends_on": "eval:!doc.item && !doc.frequency && !doc.only_customer_group && !doc.route_zone"
+  },
+  {
+   "fieldname": "include_minimum",
+   "fieldtype": "Check",
+   "label": "Include the minimum for a visit",
+   "default": "1"
+  },
+  {
+   "fieldname": "raise_custom_prices",
+   "fieldtype": "Check",
+   "label": "Also raise custom prices",
+   "default": "0",
+   "description": "Off: a price set by hand stays as it was agreed."
+  },
+  {
+   "fieldname": "scope_section",
+   "fieldtype": "Section Break",
+   "label": "Only for some customers",
+   "collapsible": 1,
+   "description": "Leave all of these empty to raise the rate card and everyone. With any of them filled, only those customers' prices rise and the rate card stays."
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Package",
+   "options": "Item"
+  },
+  {
+   "fieldname": "frequency",
+   "fieldtype": "Select",
+   "label": "Frequency",
+   "options": "\nWeekly\nFortnightly"
+  },
+  {
+   "fieldname": "column_break_scope",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "only_customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group",
+   "options": "Customer Group"
+  },
+  {
+   "fieldname": "route_zone",
+   "fieldtype": "Link",
+   "label": "Route Zone",
+   "options": "Route Zone"
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Preview",
+   "description": "Save to work it out again."
+  },
+  {
+   "fieldname": "customer_count",
+   "fieldtype": "Int",
+   "label": "Customers who pay more or less",
+   "read_only": 1
+  },
+  {
+   "fieldname": "old_total",
+   "fieldtype": "Currency",
+   "label": "A month now",
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_total",
+   "fieldtype": "Currency",
+   "label": "A month from the date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_totals",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "smallest_percent",
+   "fieldtype": "Percent",
+   "label": "Smallest change",
+   "read_only": 1
+  },
+  {
+   "fieldname": "largest_percent",
+   "fieldtype": "Percent",
+   "label": "Largest change",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notice_sent_on",
+   "fieldtype": "Datetime",
+   "label": "Notice sent on",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "customers_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "customers",
+   "fieldtype": "Table",
+   "label": "Customers",
+   "options": "Price Increase Customer"
+  },
+  {
+   "fieldname": "rates_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "rates",
+   "fieldtype": "Table",
+   "label": "Rate card",
+   "options": "Price Increase Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "not_changed_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "not_changed",
+   "fieldtype": "Table",
+   "label": "Not changed",
+   "options": "Price Increase Customer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Price Increase",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-23 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Evergro",
+ "name": "Price Increase",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "delete": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "delete": 1,
+   "print": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "PRICE-.YYYY.-.###",
+ "naming_rule": "Expression (old style)",
+ "is_submittable": 1,
+ "track_changes": 1
+}

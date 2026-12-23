@@ -31,7 +31,7 @@ def get_street_digits(address_line1: str) -> str:
 
 
 def get_code(name: str, is_company: bool, address_line1: str, city: str) -> str | None:
-	"""The owner's customer code, like FN5235SV. None when the name or the city gives too few letters."""
+	"""The owner's customer code, like AB1234CD. None when the name or the city gives too few letters."""
 	name_letters = get_name_letters(name, is_company)
 	city_letters = get_letters(city)[:2]
 	if len(name_letters) < 2 or len(city_letters) < 2:

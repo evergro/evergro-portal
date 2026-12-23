@@ -112,6 +112,25 @@ class TestCustomerPrices(FrappeTestCase):
 		# As an item with no price at all: 0, not None, which would leave the invoice with ERPNext's first Item Price
 		self.assertEqual(pricing.get_plan_rate(plan), 0)
 
+	def test_a_plan_bills_the_customer_their_own_price_and_nobody_else(self):
+		"""A plan from before the packages, on a price that names its customer (found on a copy of production)."""
+		item = make_item()
+		customer = make_price_customer()
+		add_price(item, 100, "Nos", valid_from=add_days(nowdate(), -30))
+		add_price(item, 105, "Nos", valid_from=add_days(nowdate(), 5), customer=customer)
+		plan = make_plan(item)
+		self.assertEqual(pricing.get_plan_rate(plan, nowdate(), customer), 100)
+		self.assertEqual(pricing.get_plan_rate(plan, add_days(nowdate(), 5), customer), 105)
+		self.assertEqual(pricing.get_billed_rate(plan, 1, customer, add_days(nowdate(), 5)), 105)
+		other = make_customer_with_login("other-price-reader@example.com")
+		self.assertEqual(pricing.get_plan_rate(plan, add_days(nowdate(), 5), other), 100)
+
+	def test_a_plan_on_a_price_list_that_holds_only_the_customers_price_bills_it(self):
+		item = make_item()
+		customer = make_price_customer()
+		add_price(item, 25503.24, "Nos", customer=customer)
+		self.assertEqual(pricing.get_plan_rate(make_plan(item), nowdate(), customer), 25503.24)
+
 
 class TestWholeSquareMetres(FrappeTestCase):
 	def setUp(self):
@@ -120,7 +139,7 @@ class TestWholeSquareMetres(FrappeTestCase):
 	def test_the_worked_example_is_unchanged(self):
 		areas = {"Lawn": 700, "Paving": 150, "Garden beds": 80}
 		self.assertEqual(get_package(areas, "PKG-ESSENTIAL")["perVisit"], 435)
-		self.assertEqual(get_package(areas, "PKG-STANDARD")["perVisit"], 551.35)
+		self.assertEqual(get_package(areas, "PKG-STANDARD")["perVisit"], 560.30)
 		self.assertEqual(get_package(areas, "PKG-PREMIUM")["perMonth"], 2456)
 
 	def test_a_part_of_a_square_metre_rounds_to_the_nearest_whole_one(self):

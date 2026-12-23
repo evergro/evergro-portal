@@ -1,0 +1,19 @@
+{# The one header of every email: the icon left, the wordmark right, the slogan and the yellow line. A mail client needs an absolute https address to a PNG. Always the white logos: the Email Account's own (brand_logo) may be dark #}
+<table class="evergro-header" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0;">
+	<tr>
+		<td style="background-color:#073b24;background-image:linear-gradient(#073b24,#073b24);padding:20px 24px 12px;border-radius:12px 12px 0 0;">
+			<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+				<tr>
+					<td align="left" valign="middle" style="text-align:left;vertical-align:middle;"><a href="{{ site_url or '' }}"><img src="{{ site_url or '' }}/assets/portal/images/Logo%20Icon%20White.png" width="60" alt="Evergro icon" style="width:60px;height:auto;border:0;" /></a></td>
+					<td align="right" valign="middle" style="text-align:right;vertical-align:middle;"><a href="{{ site_url or '' }}"><img src="{{ site_url or '' }}/assets/portal/images/Logo%20Landscape%20White.png" height="36" alt="Evergro Landscapers" class="brand-logo" style="height:36px;width:auto;border:0;" /></a></td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+	<tr>
+		<td class="evergro-slogan" align="center" style="background-color:#073b24;background-image:linear-gradient(#073b24,#073b24);padding:0 24px 18px;text-align:center;color:#8bc53f;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;line-height:1.6;">Professional Landscaping and Lawn Care</td>
+	</tr>
+	<tr>
+		<td height="5" style="height:5px;line-height:5px;font-size:5px;background-color:#e5d403;background-image:linear-gradient(#e5d403,#e5d403);">&nbsp;</td>
+	</tr>
+</table>

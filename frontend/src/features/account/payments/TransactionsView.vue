@@ -34,9 +34,12 @@ const canPay = (transaction: Transaction) =>
                 : ''
             "
           >
-            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-xs font-black text-primary">{{ transaction.type === "Invoice" ? "INV" : "PAY" }}</span>
-            <div class="min-w-0 flex-1"><p class="font-bold break-all text-primary">{{ transaction.id }}</p><p class="mt-1 text-xs text-stone-500">{{ transaction.type }} · {{ transaction.date }}</p></div>
-            <div class="text-right"><p class="font-extrabold text-primary">R {{ transaction.amount.toFixed(2) }}</p><StatusBadge class="mt-1" :status="transaction.status" /></div>
+            <span class="hidden size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-xs font-black text-primary sm:grid">{{ transaction.type === "Invoice" ? "INV" : "PAY" }}</span>
+            <!-- On a phone the amount goes under the number, so the number keeps one line -->
+            <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+              <div class="min-w-0 flex-1"><p class="whitespace-nowrap text-sm font-bold text-primary sm:text-base">{{ transaction.id }}</p><p class="mt-1 text-xs text-stone-500">{{ transaction.type }} · {{ transaction.date }}</p></div>
+              <div class="flex items-center gap-3 sm:block sm:text-right"><p class="font-extrabold text-primary">R {{ transaction.amount.toFixed(2) }}</p><StatusBadge class="sm:mt-1" :status="transaction.status" /></div>
+            </div>
             <AppIcon
               v-if="canPay(transaction)"
               name="chevron"

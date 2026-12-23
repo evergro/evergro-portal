@@ -36,12 +36,12 @@ test('A verified property shows three packages, the recommended one first, and e
   await expect(packages).toHaveCount(3)
   await expect(packages.first()).toContainText('Recommended')
   await expect(packages.first()).toContainText('Standard')
-  await expect(packages.first().getByTestId('price-package-amount')).toHaveText('R2 205,40 /month')
+  await expect(packages.first().getByTestId('price-package-amount')).toHaveText('R2 241,20 /month')
   await expect(packages.first().getByTestId('price-package-features')).toContainText('Everything in Essential, plus:')
   await expect(packages.first()).not.toContainText('visits a month')
   await page.getByTestId('price-frequency-Fortnightly').click()
-  // Standard sits 65% of the way from Essential to Premium (spec 060), here with half the visits and the uplift of 30%
-  await expect(packages.first().getByTestId('price-package-amount')).toHaveText('R1 556,36 /month')
+  // Standard sits 70% of the way from Essential to Premium (spec 060), here with half the visits and the uplift of 30%
+  await expect(packages.first().getByTestId('price-package-amount')).toHaveText('R1 589,08 /month')
 })
 
 test('Without a card with consent the sheet sends the customer to the card page and back', async ({ page }) => {
@@ -57,7 +57,7 @@ test('Start this plan books the package with an add-on and the price gives way t
   await openPrice(page)
   await page.getByTestId('price-start-PKG-STANDARD').click()
   await page.getByTestId('start-addon-SRV-POOP-SCOOP-ADDON').click()
-  await expect(page.getByTestId('start-plan-total')).toHaveText('R2 455,40')
+  await expect(page.getByTestId('start-plan-total')).toHaveText('R2 491,20')
   // The clean-up is booked with us, not here
   await expect(page.getByTestId('start-addon-SRV-CLEANUP')).toHaveCount(0)
   await page.getByTestId('start-plan-confirm').click()

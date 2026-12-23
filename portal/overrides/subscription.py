@@ -17,6 +17,8 @@ from portal.services import (
 	price_guard,
 	pricing,
 	properties,
+	subscription_discount,
+	visit_plan_swap,
 	zone_properties,
 )
 from portal.services.visit_budget import VISITS_FIELD
@@ -26,11 +28,15 @@ price_guard.apply()
 
 def set_package_line(item: dict, plan: str) -> None:
 	"""ERPNext would fill the list price from the customer's newest Item Price, which may be another property's, and
-	show the difference as a discount. The description says what one line covers (spec 070)."""
+	show the difference as a discount. The price is a month's, so a plan paid per visit bills its share (spec 076). The
+	description says what one line covers (spec 070)."""
+	item["rate"] = item["rate"] / offer_subscription.get_invoices_a_month(plan)
 	item["price_list_rate"] = item["rate"]
 	visits = frappe.get_cached_value("Subscription Plan", plan, VISITS_FIELD)
-	item["description"] = _("{0}, {1} visits a month").format(
-		frappe.get_cached_value("Item", item["item_code"], "item_name"), visits
+	name = frappe.get_cached_value("Item", item["item_code"], "item_name")
+	is_per_visit = offer_subscription.get_invoices_a_month(plan) > 1
+	item["description"] = (
+		_("{0}, 1 visit").format(name) if is_per_visit else _("{0}, {1} visits a month").format(name, visits)
 	)
 
 
@@ -47,6 +53,8 @@ class EvergroSubscription(Subscription):
 	def validate(self) -> None:
 		super().validate()
 		properties.validate_service_address(self)
+		subscription_discount.assert_allowed(self)
+		visit_plan_swap.follow_swap(self)
 
 	def get_items_from_plans(self, plans, prorate: int = 0) -> list[dict]:
 		"""ERPNext reads a price list plan's first Item Price, whatever its unit or dates. The portal's reader takes the

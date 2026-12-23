@@ -19,9 +19,10 @@ This page lists every email, Notification, in-app message and WhatsApp message t
 
 ### The shell around every email
 
-Every email of the site, also staff mail, gets a dark green header with the white wordmark, a yellow line, the message, a grey sender card, and a footer with the address, phone, email, social links and this year's copyright. The address and email come from the default Company (the address else from **Website Settings**), and the phone from `support_phone`, else the Company. The card's website is the Company's **Website**. A detail that is not filled in is left out.
+Every email of the site, also staff mail, gets the same dark green header (the icon on the left, the logo on the right, the slogan), a yellow line, the message, a grey sender card, and a footer with the address, phone, email, social links and this year's copyright. The address and email come from the default Company (the address else from **Website Settings**), and the phone from `support_phone`, else the Company. The card's website is the Company's **Website**. A detail that is not filled in is left out.
 
-- A message that already has its own Evergro header (the white wordmark) gets no second header. One that already has its own footer (`@evergrolandscapers`, such as a staff signature) gets no sender card and no footer. Quoted history in a reply does not count.
+- The logos are always the white ones. The **Brand Logo** of an **Email Account** is not used, because a dark one cannot be read on the green header.
+- A message that brings its own Evergro header, team card or footer (production's older templates, the emails of `frappe_paystack`, a staff signature) loses them when it is sent, and gets the ones of the shell (`portal/services/email_design.py`). So every email looks the same, and a change to the header or footer is made in one place: `evergro_header.html`, `evergro_footer.html`. A person's card stays, and quoted history in a reply is not touched.
 - The sender card is the team's. The quote emails show the person who made the quote instead, with `{{ get_sender_card(doc) }}`. No message has a typed sign-off.
 - The Email Account's footer, the unsubscribe link and the open tracking stay below our footer. "Sent via ERPNext" is switched off once, with **System Settings** > **Disable Standard Email Footer** (patch `hide_sent_via_footer`, and on a new install); staff can switch it back on.
 
@@ -62,6 +63,7 @@ All ship off. **Security** is the tier of the line at the foot: **long** is the 
 | Quote Follow-up Day 1, Day 3, Day 7 | Days after an Open quote (spec 020) | Email | No | Yes, the quote key link | none | Off |
 | Pre-pay Discount Lapsed | An unpaid Pre-pay order loses its discount (spec 050) | Email | No | Yes, the quote key link | none | **On** (it was on before spec 061) |
 | Plan Changed | Notification Log of kind Plan Changed | Email | No | No, portal link | short | Off |
+| Price Change | Staff select **Send notice** on a submitted Price Increase (spec 070) | Email, WhatsApp `price_change` | No | No, portal link | short | Off |
 | Billing Day Changed | Notification Log of kind Billing Day Changed | Email | No | No, portal link | short | Off |
 | Visit Day Changed | Notification Log of kind Visit Day Changed (a property moved to a zone with another weekday). When on, it replaces the older Email Template **Visit day change** | Email | No | No, portal link | short | Off |
 | Card Saved | Notification Log of kind Card Saved (a card is saved or changed) | Email | No | No, portal link | **long** | Off |
@@ -148,6 +150,7 @@ Every kind writes a Notification Log and a push (when the customer allows it). T
 | Pre-pay Lapsed | invoices | Pre-pay Discount Lapsed | None |
 | Plan Started | invoices | None. The welcome covers it | None |
 | Plan Changed | invoices | Plan Changed | plan_changed |
+| Price Change | invoices | Price Change | price_change |
 | Billing Day Changed | invoices | Billing Day Changed | None |
 | Service Paused | invoices | Service Paused | None |
 | Member Offer | promotions | None | None |

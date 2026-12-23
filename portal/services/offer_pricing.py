@@ -16,7 +16,7 @@ CLEAN_UP = "SRV-CLEANUP"
 ESSENTIAL = "PKG-ESSENTIAL"
 STANDARD = "PKG-STANDARD"
 PREMIUM = "PKG-PREMIUM"
-DEFAULT_STANDARD_POSITION = 65
+DEFAULT_STANDARD_POSITION = 70
 # The catalogue's add-on items end in "- Monthly Add-On" (older ones in "Add On"); the customer reads the service only
 # (spec 040)
 ADD_ON_SUFFIX = re.compile(r"\s*(-\s*)?(\bmonthly\s+)?\badd[- ]on$", re.IGNORECASE)
@@ -24,12 +24,13 @@ ADD_ON_SUFFIX = re.compile(r"\s*(-\s*)?(\bmonthly\s+)?\badd[- ]on$", re.IGNORECA
 FREQUENCY_WORDS = {"Weekly": "Weekly", "Fortnightly": "Biweekly"}
 
 
-def get_packages(areas: dict, frequency: str) -> list[dict]:
-	"""Every package, cheapest first, priced for the areas ({'Lawn': m², 'Paving': m², 'Garden beds': m²})."""
+def get_packages(areas: dict, frequency: str, card: dict | None = None) -> list[dict]:
+	"""Every package, cheapest first, priced for the areas ({'Lawn': m², 'Paving': m², 'Garden beds': m²}) from the
+	card, today's by default."""
 	if frequency not in FREQUENCIES:
 		frappe.throw(_("Choose weekly or every two weeks."))
-	rows = area_rates.get_rate_rows()
-	packages = [get_package_price(package, rows, areas, frequency) for package in get_package_items()]
+	card = card or area_rates.get_card()
+	packages = [get_package_price(package, card, areas, frequency) for package in get_package_items()]
 	return set_standard_price(packages)
 
 
@@ -60,15 +61,18 @@ def get_package_plan_name(item: str, frequency: str, interval: str = "Month") ->
 
 def set_standard_price(packages: list[dict]) -> list[dict]:
 	"""Standard sits between Essential and Premium, `standard_price_position_percent` of the way up (spec 060 Decision
-	10), and bills as Essential's slices plus a top-up. With no Premium price for this lawn it keeps its slice price."""
+	10), and bills as Essential's slices plus a top-up. It never waits for garden beds to be drawn. A lawn too big for a
+	GreenCare size has its Premium quoted by hand, so Standard is then measured to Premium with the biggest size."""
+	biggest = {package["id"]: package.pop("perMonthAtBiggestSize") for package in packages}
 	by_id = {package["id"]: package for package in packages}
 	essential, standard, premium = (by_id.get(code) for code in (ESSENTIAL, STANDARD, PREMIUM))
-	if not (essential and standard and premium) or essential["isQuote"] or premium["isQuote"]:
+	top = premium and (premium["perMonth"] or biggest[PREMIUM])
+	if not (essential and standard and top) or essential["isQuote"]:
 		return packages
 	position = flt(frappe.db.get_single_value(SETTINGS, "standard_price_position_percent"))
 	position = position or DEFAULT_STANDARD_POSITION
 	visits = standard["visitsPerMonth"]
-	month = essential["perMonth"] + (premium["perMonth"] - essential["perMonth"]) * position / 100
+	month = essential["perMonth"] + (top - essential["perMonth"]) * position / 100
 	per_visit = flt(month / visits, 2)
 	standard.update(
 		{
@@ -95,7 +99,8 @@ def get_package_items() -> list[dict]:
 	)
 
 
-def get_package_price(package: dict, rows: list[dict], areas: dict, frequency: str) -> dict:
+def get_package_price(package: dict, card: dict, areas: dict, frequency: str) -> dict:
+	rows = card["rows"]
 	items = frappe.get_all(
 		"Product Bundle Item", filters={"parent": package["name"]}, fields=["item_code"], order_by="idx"
 	)
@@ -117,7 +122,10 @@ def get_package_price(package: dict, rows: list[dict], areas: dict, frequency: s
 		for line in area_rates.get_slice_lines(measure_rows, flt(areas.get(measure)))
 	]
 	has_missing_price = any(row["rate"] is None for row in rows if row["item"] in item_codes(items))
-	return make_package(package, lines, included, flat_rows, areas, frequency, slices, has_missing_price)
+	minimum = card["minimums"][frequency]
+	return make_package(
+		package, lines, included, flat_rows, areas, frequency, slices, minimum, has_missing_price
+	)
 
 
 def item_codes(items: list) -> set:
@@ -146,17 +154,20 @@ def get_measure_label(measure: str) -> str:
 
 
 def make_package(
-	package, lines, included, flat_rows, areas, frequency, slices, has_missing_price=False
+	package, lines, included, flat_rows, areas, frequency, slices, minimum, has_missing_price=False
 ) -> dict:
 	"""A package with flat monthly items and no flat price for this lawn size is quoted by hand."""
 	settings = frappe.db.get_singles_dict(SETTINGS)
 	weekly = sum(line["perVisit"] for line in lines)
 	if frequency == "Fortnightly":
 		weekly *= 1 + flt(settings.get("fortnightly_uplift_percent")) / 100
-	per_visit = max(weekly, flt(settings.get(f"{frequency.lower()}_minimum_per_visit")))
+	per_visit = max(weekly, minimum)
 	flat_row = area_rates.get_flat_monthly_row(flat_rows, flt(areas.get("Lawn"))) if flat_rows else None
 	flat = (flat_row or {}).get("rate") if flat_rows else 0
 	is_quote = flat is None or weekly <= 0 or has_missing_price
+	month = per_visit * VISITS_PER_MONTH[frequency]
+	biggest = max((flt(row["rate"]) for row in flat_rows), default=0)
+	is_too_big = flat is None and weekly > 0 and biggest > 0 and not has_missing_price
 	return {
 		"id": package["name"],
 		"name": get_package_name(package["item_name"], frequency),
@@ -177,7 +188,9 @@ def make_package(
 		# The flat monthly item for this lawn's size (GreenCare small, medium or large): the quote's line
 		"monthlyExtraItem": flat_row["item"] if flat_row and flat else None,
 		"perVisit": None if is_quote else flt(per_visit, 2),
-		"perMonth": None if is_quote else flt(per_visit * VISITS_PER_MONTH[frequency] + flat, 2),
+		"perMonth": None if is_quote else flt(month + flat, 2),
+		# Only for `set_standard_price`, which takes it out
+		"perMonthAtBiggestSize": flt(month + biggest, 2) if is_too_big else None,
 		"isQuote": is_quote,
 	}
 

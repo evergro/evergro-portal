@@ -71,7 +71,7 @@ def get_sliced_plans(grass_area: float) -> list[dict]:
 	plans = []
 	for frequency in FREQUENCIES:
 		per_visit = weekly * (uplift if frequency == "Fortnightly" else 1)
-		minimum = flt(settings.get(f"{frequency.lower()}_minimum_per_visit"))
+		minimum = area_rates.get_minimum_visit(frequency)
 		if weekly > 0:
 			plans.append(make_plan_price(frequency, max(per_visit, minimum), VISITS_PER_MONTH[frequency]))
 	return plans
@@ -84,7 +84,7 @@ def get_square_metre_plans(grass_area: float) -> list[dict]:
 		rate = flt(settings.get(f"{frequency.lower()}_rate_per_square_metre"))
 		if rate <= 0:
 			continue
-		minimum = flt(settings.get(f"{frequency.lower()}_minimum_per_visit"))
+		minimum = area_rates.get_minimum_visit(frequency)
 		plans.append(
 			make_plan_price(frequency, max(rate * flt(grass_area), minimum), VISITS_PER_MONTH[frequency])
 		)

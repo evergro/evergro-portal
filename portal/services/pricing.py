@@ -26,7 +26,14 @@ def get_selling_rate(
 	return flt(price.price_list_rate) if price else None
 
 
-def get_selling_price(item_code: str, on_date=None, price_list: str = PRICE_LIST, uom: str | None = None):
+def get_selling_price(
+	item_code: str,
+	on_date=None,
+	price_list: str = PRICE_LIST,
+	uom: str | None = None,
+	customer: str | None = None,
+):
+	"""Everyone's price, or with `customer` only the price that names them."""
 	day = getdate(on_date or nowdate())
 	stock_uom = frappe.db.get_value("Item", item_code, "stock_uom")
 	unit = uom or stock_uom
@@ -37,7 +44,7 @@ def get_selling_price(item_code: str, on_date=None, price_list: str = PRICE_LIST
 			"item_code": item_code,
 			"price_list": price_list,
 			"selling": 1,
-			"customer": ["is", "not set"],
+			"customer": customer or ["is", "not set"],
 		},
 		fields=["price_list_rate", "uom", "valid_from", "valid_upto"],
 		order_by="valid_from desc, creation desc",
@@ -74,6 +81,10 @@ def get_plan_rate(
 		from portal.services import package_price
 
 		return flt(package_price.get(item, customer, address, on_date, price_list).price_list_rate)
+	own = get_selling_price(item, on_date, price_list, customer=customer) if customer else None
+	if own:
+		# As ERPNext reads it: the price that names the customer comes before everyone's
+		return flt(own.price_list_rate)
 	general = {"item_code": item, "price_list": price_list, "customer": ["is", "not set"]}
 	if not frappe.db.exists("Item Price", general):
 		# No price at all (a package line): 0, as ERPNext reads it, without its read check on the plan

@@ -41,7 +41,7 @@ portal.quick_quote.open = async (frm) => {
 					method: "portal.api.staff.make_quick_quote",
 					args: {
 						address: values.address,
-						options: form.options.map(({ package: name, frequency }, index) => ({ package: name, frequency, price: values[`price_${index}`] })),
+						options: form.options.map(({ item }, index) => ({ item, price: values[`price_${index}`] })),
 						reason: values.reason,
 						greencare: values.greencare,
 					},

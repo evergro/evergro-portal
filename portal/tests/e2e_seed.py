@@ -1164,9 +1164,27 @@ def seed_member_offer_plan(package: str = "PKG-STANDARD") -> str:
 	frappe.db.delete("DefaultValue", {"defkey": ["like", "portal_member_offer_%"]})
 	user = frappe.db.get_value("Portal User", {"parent": CUSTOMER}, "user")
 	frappe.defaults.set_user_default("portal_home_guide_dismissed", 1, user)
+	# A payment alert hides offers (spec 073), and the other tests leave the demo customer owing money
+	settle_open_invoices()
 	frappe.clear_cache()
 	frappe.db.commit()
 	return result["subscription"]
+
+
+def settle_open_invoices() -> None:
+	"""Shows the demo customer's invoices as owing nothing until `restore_open_invoices`."""
+	filters = {"customer": CUSTOMER, "docstatus": 1, "outstanding_amount": [">", 0]}
+	for name in frappe.get_all("Sales Invoice", filters, pluck="name"):
+		frappe.db.set_value("Sales Invoice", name, "outstanding_amount", 0, update_modified=False)
+
+
+def restore_open_invoices() -> None:
+	"""Works each balance out from the ledger again, so nothing has to be remembered."""
+	from erpnext.accounts.utils import update_voucher_outstanding
+
+	filters = {"customer": CUSTOMER, "docstatus": 1, "is_return": 0}
+	for invoice in frappe.get_all("Sales Invoice", filters, ["name", "debit_to"]):
+		update_voucher_outstanding("Sales Invoice", invoice.name, invoice.debit_to, "Customer", CUSTOMER)
 
 
 def get_member_offer_plan_items() -> str:
@@ -1178,6 +1196,7 @@ def get_member_offer_plan_items() -> str:
 
 def clear_member_offer_plan() -> None:
 	"""The second property back to no plan and the members offer back to no deals and answered, as other tests expect."""
+	restore_open_invoices()
 	clear_property_price()
 	campaign = frappe.get_doc("Campaign", {"custom_slug": "e2e-members-offer"})
 	campaign.custom_deals = []

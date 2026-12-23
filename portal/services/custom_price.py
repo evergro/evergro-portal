@@ -5,8 +5,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, nowdate
 
-from portal.services import package_options, package_price, plan_access, plan_change, pricing
-from portal.services.area_pricing import SETTINGS, VISITS_PER_MONTH
+from portal.services import area_rates, package_options, package_price, plan_access, plan_change, pricing
+from portal.services.area_pricing import VISITS_PER_MONTH
 from portal.services.offer_pricing import PREMIUM
 
 MANAGER = "Sales Manager"
@@ -18,8 +18,7 @@ def get_agreed_message() -> str:
 
 def get_floor(frequency: str) -> float:
 	"""A month's visits at the minimum charge for one visit."""
-	minimum = frappe.db.get_single_value(SETTINGS, f"{frequency.lower()}_minimum_per_visit")
-	return flt(flt(minimum) * VISITS_PER_MONTH[frequency], 2)
+	return flt(area_rates.get_minimum_visit(frequency) * VISITS_PER_MONTH[frequency], 2)
 
 
 def get_parts(package: str, frequency: str, price: float, greencare: str | None, reason: str) -> dict:
@@ -118,6 +117,8 @@ def set_by_hand(subscription, price: float, greencare: str | None, reason: str) 
 def return_to_rate_card(subscription) -> str:
 	"""Today's rate card from the next period start. Returns that day."""
 	item = get_package_item(subscription)
+	if package_options.is_hand_priced(item):
+		frappe.throw(_("A business package has no rate card. Set its price by hand."))
 	package, frequency = package_options.get_definition(item), package_options.get_frequency(item)
 	line = plan_change.get_new_line(subscription, package, frequency)
 	day = plan_access.get_next_period_start(subscription)

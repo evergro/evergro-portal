@@ -23,7 +23,9 @@ from portal.services.visit_budget import VISITS_FIELD
 
 SLICE_ITEMS = [*offer_catalogue.LAWN, "SVC-PAVE", "SVC-BEDS"]
 START_DAYS = 4
-MONTH, YEAR = "Month", "Year"
+MONTH, YEAR, WEEK = "Month", "Year", "Week"
+# A month pays 4 weeks of visits (spec 019 Decision 13)
+WEEKS_IN_MONTH = 4
 MONTHS_IN_YEAR = 12
 
 
@@ -102,6 +104,38 @@ def seed_yearly_plans() -> None:
 		twin.insert(ignore_permissions=True)
 
 
+def seed_visit_plans() -> None:
+	"""A business that pays for each visit, not by the month (spec 076): the business packages billed every week or every
+	two weeks. Safe to run twice: a plan of that name is never touched."""
+	for option in package_options.get_options():
+		name = _("{0}, paid per visit").format(get_item_name(option.item))
+		if not option.is_hand_priced or frappe.db.exists("Subscription Plan", name):
+			continue
+		visits = VISITS_PER_MONTH[option.frequency]
+		frappe.get_doc(
+			{
+				"doctype": "Subscription Plan",
+				"plan_name": name,
+				"item": option.item,
+				"price_determination": "Based On Price List",
+				"price_list": pricing.PRICE_LIST,
+				"currency": "ZAR",
+				"billing_interval": WEEK,
+				"billing_interval_count": WEEKS_IN_MONTH // visits,
+				VISITS_FIELD: visits,
+			}
+		).insert(ignore_permissions=True)
+
+
+def get_invoices_a_month(plan: str) -> int:
+	"""Four for a plan billed every week, two for one billed every two weeks, else one. A sold Item's price is a month's,
+	so each of these invoices bills this share of it."""
+	interval, count = frappe.get_cached_value(
+		"Subscription Plan", plan, ["billing_interval", "billing_interval_count"]
+	)
+	return max(WEEKS_IN_MONTH // (count or 1), 1) if interval == WEEK else 1
+
+
 def get_plan_months(plan: str) -> int:
 	"""How many months one invoice of the plan covers: twelve for a yearly plan, else one."""
 	interval, count = frappe.get_cached_value(
@@ -110,12 +144,16 @@ def get_plan_months(plan: str) -> int:
 	return MONTHS_IN_YEAR * (count or 1) if interval == YEAR else 1
 
 
-def get_months_per_invoice(subscription: str) -> int:
-	"""ERPNext refuses plans of mixed intervals on one subscription, so its first row tells."""
+def get_months_per_invoice(subscription: str) -> float:
+	"""ERPNext refuses plans of mixed intervals on one subscription, so its first row tells. A plan paid per visit bills a
+	quarter or half a month."""
 	plan = frappe.db.get_value(
 		"Subscription Plan Detail", {"parent": subscription, "parenttype": "Subscription"}, "plan"
 	)
-	return get_plan_months(plan) if plan else 1
+	if not plan:
+		return 1
+	invoices = get_invoices_a_month(plan)
+	return get_plan_months(plan) if invoices == 1 else 1 / invoices
 
 
 def get_plan_interval(plan: str) -> str:

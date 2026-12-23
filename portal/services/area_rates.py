@@ -14,6 +14,9 @@ SETTINGS = "Evergro Portal Settings"
 SLICE = "Area Rate Slice"
 PRICE_LIST = pricing.PRICE_LIST
 MEASURES = {"Lawn": "grass", "Paving": "paving", "Garden beds": "beds", "Hedge": "hedge"}
+# The least a visit costs is the Item Price of these; the settings hold it on a site that has no such price yet
+MINIMUM_ITEMS = {"Weekly": "RULE-MIN-VISIT-WEEKLY", "Fortnightly": "RULE-MIN-VISIT-BIWEEKLY"}
+MINIMUM_FIELDS = {"Weekly": "weekly_minimum_per_visit", "Fortnightly": "fortnightly_minimum_per_visit"}
 
 
 def get_rate_rows(on: str | None = None) -> list[dict]:
@@ -27,6 +30,22 @@ def get_rate_rows(on: str | None = None) -> list[dict]:
 	for row in rows:
 		row["rate"] = pricing.get_selling_rate(row["item"], on)
 	return rows
+
+
+def get_card(on: str | None = None) -> dict:
+	"""Everything a package price is worked out from on a day: the slices with their rates and the minimum for a visit.
+	A price increase passes a card of its own, so a preview needs nothing written (spec 070)."""
+	return {
+		"rows": get_rate_rows(on),
+		"minimums": {frequency: get_minimum_visit(frequency, on) for frequency in MINIMUM_FIELDS},
+	}
+
+
+def get_minimum_visit(frequency: str, on: str | None = None) -> float:
+	price = pricing.get_selling_rate(MINIMUM_ITEMS[frequency], on)
+	if price is not None:
+		return price
+	return flt(frappe.db.get_single_value(SETTINGS, MINIMUM_FIELDS[frequency]))
 
 
 def get_whole_area(area: float | None) -> int:

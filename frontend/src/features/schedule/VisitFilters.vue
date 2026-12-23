@@ -27,9 +27,10 @@ function update(key: keyof VisitFilters, value: unknown) {
 </script>
 
 <template>
-  <div class="grid grid-cols-3 gap-2" data-testid="visit-filters">
-    <Select :model-value="filters.status ?? ''" :options="statusOptions" class="w-full" aria-label="Status" @update:model-value="update('status', $event)" />
-    <Select :model-value="filters.service ?? ''" :options="serviceOptions" class="w-full" aria-label="Service" @update:model-value="update('service', $event)" />
-    <Select :model-value="filters.year ?? ''" :options="yearOptions" class="w-full" aria-label="Year" @update:model-value="update('year', $event)" />
+  <!-- Each filter is as wide as its words; on a narrow phone the last one goes to a second row -->
+  <div class="flex flex-wrap gap-1.5 sm:gap-2" data-testid="visit-filters">
+    <Select :model-value="filters.status ?? ''" :options="statusOptions" class="flex-auto" aria-label="Status" @update:model-value="update('status', $event)" />
+    <Select :model-value="filters.service ?? ''" :options="serviceOptions" class="flex-auto" aria-label="Service" @update:model-value="update('service', $event)" />
+    <Select :model-value="filters.year ?? ''" :options="yearOptions" class="flex-auto" aria-label="Year" @update:model-value="update('year', $event)" />
   </div>
 </template>

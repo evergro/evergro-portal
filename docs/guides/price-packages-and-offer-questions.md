@@ -43,9 +43,9 @@ Worked example, a 700 m² lawn, 150 m² of paving and 80 m² of garden beds, wee
 | **Essential** | | **R435.00**, so R1,740.00 a month |
 | Beds | 80 x R0.55 | R44.00 |
 | **Premium** | Essential, the beds (R176 a month) and GreenCare for 600 to 1,200 m² (R540 a month) | **R2,456.00** a month |
-| **Standard** | Essential plus 65% of the gap up to Premium: R1,740 + 0.65 x (R2,456 - R1,740) | **R2,205.40** a month |
+| **Standard** | Essential plus 70% of the gap up to Premium: R1,740 + 0.70 x (R2,456 - R1,740) | **R2,241.20** a month |
 
-**Standard is not priced from its own rates.** It costs the Essential month plus **Standard price, % of the way from Essential to Premium** (Evergro Portal Settings, Area pricing, 65 by default, between 1 and 99) of the gap up to the Premium month, for the same property and frequency: 50 is the midpoint, 65 sits nearer Premium. The setting changes new offers and quotes only. A quote bills Standard as Essential's lawn and paving lines plus a top-up line on `CHG-CALLOUT` (R0.01 a unit), so every subscription row is still a plan read from the price list. When Premium is quoted by hand (a lawn over 1,200 m²), Standard keeps its slice price: Essential plus the beds.
+**Standard is not priced from its own rates.** It costs the Essential month plus **Standard price, % of the way from Essential to Premium** (Evergro Portal Settings, Area pricing, 70 by default, between 1 and 99) of the gap up to the Premium month, for the same property and frequency: 50 is the midpoint, 70 sits nearer Premium. The setting changes new offers and quotes only. A quote bills Standard as Essential's lawn and paving lines plus a top-up line on `CHG-CALLOUT` (R0.01 a unit), so every subscription row is still a plan read from the price list. When Premium is quoted by hand (a lawn over 1,200 m²), Standard is measured to Premium with the biggest GreenCare size. Standard never asks for garden beds: it is offered at its own price whether or not beds were drawn.
 
 A biweekly visit costs the weekly price per visit times the **Fortnightly uplift** (30% on production), and there are 2 visits a month instead of 4. The uplift is billed in the same top-up line, so a Biweekly plan can be signed up and quoted like a weekly one.
 
@@ -65,6 +65,8 @@ The 50% birthday discount is applied by the portal on the subscription invoice, 
 
 ## 3a. Add a dated increase (for example 1 March)
 
+To raise everything by a percent, use a [Price Increase](raise-prices.md): it also changes what running customers pay. The steps here change one rate, for new offers and quotes only.
+
 1. Open the Item Price of the item. Fill **Valid From** with its start date and **Valid Upto** with the day before the increase (28 February). Save.
 2. Add a new Item Price for the same item and the Standard Selling list with the new **Rate**, **Valid From** the day of the increase (1 March) and no **Valid Upto**. Save.
 3. The price used each day is the one that is valid that day, so nothing needs changing on 1 March. ERPNext refuses two prices that overlap, which is why the old one must end first.
@@ -72,7 +74,7 @@ The 50% birthday discount is applied by the portal on the subscription invoice, 
 A slice whose item has no valid Item Price on the day makes the package "we quote this one" instead of showing a wrong price. Every offer plan line is one slice item with its m², which an invoice can show.
 4. Save. The next visitor sees the new prices.
 
-The **Pricing method** must be **Sliced per m²**. **Minimum per visit** is the R100 call-out.
+The **Pricing method** must be **Sliced per m²**. The minimum for a visit is the **Item Price** of `RULE-MIN-VISIT-WEEKLY` and `RULE-MIN-VISIT-BIWEEKLY`. The two **minimum per visit** fields in the settings are used only on a site where those Items have no price, and refuse a change after that.
 
 > Note: the old fields **Weekly rate per m²** and **Fortnightly rate per m²** only work when the method is **Per m²**. They do not change the offer packages.
 
@@ -118,7 +120,7 @@ Write the **Why we ask** line on the first row of a question too. Everything the
 ### How the recommended package is chosen
 
 1. The **floor** is the cheapest package that prices everything the visitor drew. Drawn garden beds need a package with `SVC-BEDS` in its Product Bundle, so Standard.
-2. Each **Suggest package** answer votes, and the fullest voted package wins. A vote is skipped when the package adds nothing for this drawing: Standard without drawn beds costs and does what Essential does.
+2. Each **Suggest package** answer votes, and the fullest voted package wins. A vote is skipped when the package adds nothing for this drawing: an item priced from an area nobody drew adds nothing by itself.
 3. The recommendation is the larger of the floor and the vote. When the floor decided, its reason comes first, for example "You drew 80 m² of garden beds, so Standard looks after them."
 
 The price page looks like a quote: a dark green block at the top, then a switch, three pills and one panel (spec 060).

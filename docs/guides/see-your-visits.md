@@ -28,7 +28,7 @@ A switch at the top chooses **List** or **Calendar**. It stays at the top, with 
 1. In **List**, select a visit. It opens a short preview with the times, photos and team note.
 2. Select **View more** for the whole visit. Select the back arrow to return to the list.
 
-<img src="../images/guides/schedule-list-phone-light.webp" alt="The visit list on a phone with the 23 November visit opened as a preview: arrived 09:10, finished 10:05, before and after photos, the team note and a View more button">
+<img src="../images/guides/schedule-list-phone-light.webp" alt="The visit list on a phone with the filters All visits, All services and All years, the 17 December visit opened as a preview with arrived 09:10, finished 10:05, before and after photos, the team note and a View more button">
 
 3. In **Calendar**, select a day with a dot. The visit opens full screen straight away.
 

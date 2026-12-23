@@ -38,7 +38,18 @@ def get_definition(item_code: str) -> str:
 	return next((row.package for row in get_options() if row.item == item_code), item_code)
 
 
+def is_hand_priced(item_code: str) -> bool:
+	"""A business package: only staff sell it, at a price they type (spec 070 Phase 7)."""
+	return any(row.is_hand_priced for row in get_options() if row.item == item_code)
+
+
 def get_sold_item(package: str, frequency: str) -> str | None:
+	"""The Item the offer and the rate card sell. A business package is never picked this way."""
 	return next(
-		(row.item for row in get_options() if (row.package, row.frequency) == (package, frequency)), None
+		(
+			row.item
+			for row in get_options()
+			if (row.package, row.frequency) == (package, frequency) and not row.is_hand_priced
+		),
+		None,
 	)

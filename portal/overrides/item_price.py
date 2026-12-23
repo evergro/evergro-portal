@@ -3,7 +3,7 @@ from erpnext.stock.doctype.item_price.item_price import ItemPrice
 from frappe import _
 from frappe.query_builder import DocType
 from frappe.query_builder.functions import Cast_
-from frappe.utils import add_months, flt, get_fullname, nowdate
+from frappe.utils import flt, get_fullname
 
 from portal.services import package_options, package_price, price_guard
 
@@ -37,7 +37,7 @@ class EvergroItemPrice(ItemPrice):
 		self.custom_reason = self.custom_reason or _("Changed in Desk by {0}").format(
 			get_fullname(frappe.session.user)
 		)
-		self.custom_review_date = add_months(nowdate(), package_price.REVIEW_MONTHS)
+		self.custom_review_date = package_price.get_review_date()
 
 	def get_duplicate_price_query(self):
 		"""ERPNext allows one price of an item a day for each customer. A customer with two properties on the same

@@ -228,6 +228,8 @@ CUSTOMER_NOTIFICATION_TYPES = [
 	"Plan Resumed",
 	# Spec 064 Phase 3
 	"Sign-up Reminder",
+	# Spec 070: a price increase, sent by staff
+	"Price Change",
 ]
 # Messages that only carry a WhatsApp: a log of these types is never shown in the bell or emailed
 WHATSAPP_ONLY_TYPES = [
@@ -303,6 +305,11 @@ fixtures = [
 					"Subscription-custom_pause_reminded_on",
 					"Subscription-custom_pending_change",
 					"Subscription-custom_pending_change_from",
+					"Subscription-custom_discount_section",
+					"Subscription-custom_discount_percent",
+					"Subscription-custom_discount_column",
+					"Subscription-custom_discount_amount",
+					"Subscription-custom_move_to_package",
 					"Quotation-custom_subscription",
 					# Spec 062: the CRM Lead a Lead was copied from
 					"Lead-custom_crm_lead",
@@ -429,6 +436,8 @@ scheduler_events = {
 		# An unpaid Pre-pay order loses its discount (spec 050)
 		"portal.services.prepay_expiry.remove_unpaid_discounts",
 		"portal.services.setup_guide.refresh",
+		# Who bought at the old price after a price increase was submitted (spec 070)
+		"portal.services.price_notice.list_late_buyers",
 		# A friend who became a paying client, after the referral sync above (spec 044)
 		"portal.services.notification_events.send_referrals_active",
 		# A running offer for existing clients, once to each who wants promotions (spec 044)
@@ -689,6 +698,8 @@ doc_events["Sales Invoice"] = {
 		"portal.services.birthday_month.apply_birthday_discount",
 		# A yearly invoice: one month of the offer and the annual discount as one amount, last (spec 043)
 		"portal.services.first_invoice_discount.apply_year_discount",
+		# The discount staff agreed on the plan, on top of the others (spec 070)
+		"portal.services.subscription_discount.apply",
 	],
 	"after_insert": [
 		"portal.services.first_invoice_discount.clear_discounts",

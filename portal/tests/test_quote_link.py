@@ -7,7 +7,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
 from portal.api import promo, staff
-from portal.services import quote_accept, quote_link
+from portal.services import quote_accept, quote_link, quote_print
 from portal.tests.test_offer_subscription import make_priced_property, make_submitted_quote
 from portal.tests.test_quote_follow_up import make_item
 from portal.tests.utils import get_type_keys, make_customer_with_login, make_user
@@ -92,6 +92,18 @@ class TestQuoteLink(FrappeTestCase):
 		self.assertEqual(data["status"], "open")
 		self.assertEqual(list(data), get_type_keys("SharedQuote"))
 		self.assertEqual(list(data["lines"][0]), get_type_keys("SharedQuoteLine"))
+
+	def test_a_list_typed_in_desk_reads_as_a_sentence(self):
+		"""Tags alone stripped, a list ran together: "TrimmingBlowing Hard surfaces" (found on a copy of production)."""
+		text = quote_print.get_line_text(
+			'<div class="ql-editor"><ol><li><span></span>Mowing &amp; Trimming</li><li>Blowing</li></ol><p><br></p></div>'
+		)
+		self.assertEqual(text, "Mowing & Trimming, Blowing")
+		self.assertEqual(
+			quote_print.get_line_text("<p>Clear <b>the</b> yard.</p><p>Take it away</p>"),
+			"Clear the yard. Take it away",
+		)
+		self.assertEqual(quote_print.get_line_text(None), "")
 
 	def test_wrong_missing_expired_and_other_keys_say_the_same(self):
 		quotation = make_once_off_quote(self.customer)

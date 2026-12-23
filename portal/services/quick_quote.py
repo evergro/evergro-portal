@@ -23,6 +23,7 @@ def get_form() -> dict:
 	return {
 		"options": [
 			{
+				"item": row.item,
 				"package": row.package,
 				"frequency": row.frequency,
 				"name": offer_subscription.get_item_name(row.item),
@@ -35,10 +36,10 @@ def get_form() -> dict:
 
 
 def get_line(option: dict, reason: str, greencare: str | None) -> dict:
-	package, frequency = option["package"], option["frequency"]
-	item = package_options.get_sold_item(package, frequency)
-	if not item:
-		frappe.throw(_("No item is set up to sell {0}. Please contact us.").format(package))
+	item = option.get("item") or package_options.get_sold_item(option["package"], option["frequency"])
+	if not item or not package_options.is_sold_item(item):
+		frappe.throw(_("No item is set up to sell {0}. Please contact us.").format(item or option["package"]))
+	package, frequency = package_options.get_definition(item), package_options.get_frequency(item)
 	parts = custom_price.get_parts(package, frequency, option["price"], greencare, reason)
 	description = _("{0}, {1} visits a month").format(
 		offer_subscription.get_item_name(item), VISITS_PER_MONTH[frequency]
@@ -59,6 +60,9 @@ def make(address_name: str, options: list[dict], reason: str, greencare: str | N
 	lines = [get_line(option, reason, greencare) for option in options if option.get("price")]
 	if not lines:
 		frappe.throw(_("Give at least one price."))
+	# The quote page offers one choice for each package and frequency
+	if len({line["custom_choice_group"] for line in lines}) < len(lines):
+		frappe.throw(_("Price the yard or the property package, not both at the same frequency."))
 	for index, line in enumerate(lines):
 		line["custom_is_recommended"] = int(index == 0)
 	quotation_to, party = property_quotation.get_party(address)

@@ -59,7 +59,7 @@ def apply_year_discount(invoice, method=None) -> None:
 	if not invoice.is_new() or invoice.get("amended_from") or not invoice.get("subscription"):
 		return
 	months = offer_subscription.get_months_per_invoice(invoice.subscription)
-	if months == 1:
+	if months <= 1:
 		return
 	rows = [(item.item_code, flt(item.rate), flt(item.qty) / months) for item in invoice.items]
 	discount = get_year_discount(rows, get_row_percents(invoice.subscription, invoice.from_date), months)

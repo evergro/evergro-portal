@@ -46,7 +46,7 @@ When a choice changes a total (adding an extra, choosing Pre-pay), the amount co
 
 A quote made with **Make maintenance quote** shows the plans first: Essential, Standard and Premium pills and a Weekly or Biweekly switch, opened on the plan you recommended. The total and the lines change as the customer picks; accepting starts the plan they picked.
 
-<img src="../images/guides/quote-plan-choice-phone-light.webp" alt="The quote page on a phone with the Weekly and Biweekly switch, three plan pills Essential R1 740, Standard R2 205,40 marked Recommended and Premium R2 456 selected, the Premium lines below and a bottom bar with First payment R2 456,00 and Accept">
+<img src="../images/guides/quote-plan-choice-phone-light.webp" alt="The quote page on a phone with the Weekly and Biweekly switch, three plan pills Essential R1 740, Standard R2 241,20 marked Recommended and Premium R2 456 selected, the Premium lines below and a bottom bar with First payment R2 456,00 and Accept">
 
 <img src="../images/guides/quote-plan-choice-laptop-light.webp" alt="The quote page on a laptop with the plan switch and pills on the left and the Your quote card with the first payment on the right">
 

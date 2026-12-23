@@ -6,8 +6,12 @@ frappe.ui.form.on("Subscription", {
 			query: "frappe.contacts.doctype.address.address.address_query",
 			filters: { link_doctype: frm.doc.party_type || "Customer", link_name: frm.doc.party || "" },
 		}));
+		frm.set_query("custom_move_to_package", () => ({ filters: { item_code: ["like", "PKG-%-%LY"] } }));
 	},
 	refresh(frm) {
+		// The server checks it too (spec 070)
+		const is_manager = frappe.user.has_role("Sales Manager");
+		for (const field of ["custom_discount_percent", "custom_discount_amount"]) frm.set_df_property(field, "read_only", is_manager ? 0 : 1);
 		if (!frm.is_new() && frm.doc.status !== "Cancelled") replace_cancel_button(frm);
 		if (!frm.is_new() && frm.doc.status !== "Cancelled") add_price_buttons(frm);
 		show_missing_for_visits(frm);

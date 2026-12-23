@@ -20,10 +20,12 @@ def use_notes_rates() -> None:
 	for item, _measure, _from_area, _to_area, rate, _is_flat in offer_catalogue.RATES:
 		frappe.db.delete("Item Price", {"item_code": item, "price_list": area_rates.PRICE_LIST})
 		offer_catalogue.make_item_price(item, rate)
+	# The minimum is read from the settings while its Items have no price
+	frappe.db.delete("Item Price", {"item_code": ["in", list(area_rates.MINIMUM_ITEMS.values())]})
 	settings = frappe.get_doc(SETTINGS)
 	settings.fortnightly_uplift_percent = 0
 	settings.weekly_minimum_per_visit = settings.fortnightly_minimum_per_visit = 250
-	settings.standard_price_position_percent = 65
+	settings.standard_price_position_percent = 70
 	settings.save(ignore_permissions=True)
 
 
@@ -160,9 +162,9 @@ class TestPackages(FrappeTestCase):
 	def test_the_worked_example_in_the_spec(self):
 		self.assertEqual(get_package(self.areas, "PKG-ESSENTIAL")["perVisit"], 435.00)
 		self.assertEqual(get_package(self.areas, "PKG-ESSENTIAL")["perMonth"], 1740.00)
-		# Essential plus 65% of the gap up to Premium (spec 060): R1,740 + 0.65 x R716
-		self.assertEqual(get_package(self.areas, "PKG-STANDARD")["perVisit"], 551.35)
-		self.assertEqual(get_package(self.areas, "PKG-STANDARD")["perMonth"], 2205.40)
+		# Essential plus 70% of the gap up to Premium (spec 060): R1,740 + 0.70 x R716
+		self.assertEqual(get_package(self.areas, "PKG-STANDARD")["perVisit"], 560.30)
+		self.assertEqual(get_package(self.areas, "PKG-STANDARD")["perMonth"], 2241.20)
 		self.assertEqual(get_package(self.areas, "PKG-PREMIUM")["perMonth"], 2456.00)
 
 	def test_packages_come_in_order(self):

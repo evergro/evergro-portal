@@ -426,7 +426,7 @@ def get_problems(html: str) -> list[str]:
 		"header": html.count("Landscape%20White.png") + html.count(">evergro</p>"),
 		"sender card": html.count('class="evergro-sender-card"')
 		or html.count("Your Friendly Neighbourhood Landscapers"),
-		"footer": html.count("All rights reserved") + html.count("lawn care in Gauteng"),
+		"footer": html.count("All rights reserved"),
 	}
 	wrong = {
 		"header": counts["header"] != 1,

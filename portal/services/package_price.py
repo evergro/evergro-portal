@@ -5,12 +5,12 @@ general price, so a plan with no row is an error and never a guess."""
 
 import frappe
 from frappe import _
-from frappe.utils import add_months, flt, getdate, nowdate
+from frappe.utils import add_months, cint, flt, getdate, nowdate
 
 from portal.services import package_options, package_parts, pricing
 
 RATE_CARD, CUSTOM = "Rate card", "Custom"
-REVIEW_MONTHS = 12
+DEFAULT_REVIEW_MONTHS = 12
 FIELDS = [
 	"name",
 	"price_list_rate",
@@ -91,6 +91,12 @@ def log_missing(subscription: str, what: str) -> None:
 	)
 
 
+def get_review_date():
+	"""When staff look at a hand price again."""
+	months = cint(frappe.db.get_single_value("Evergro Portal Settings", "price_review_months"))
+	return add_months(nowdate(), months or DEFAULT_REVIEW_MONTHS)
+
+
 def get_visit_share(row: dict) -> float:
 	"""The part of the price a visit discount applies to: GreenCare is left out."""
 	price = flt(row.price_list_rate)
@@ -123,7 +129,7 @@ def set_price(
 		# A price with a reason was set by hand
 		"custom_price_source": CUSTOM if reason else RATE_CARD,
 		"custom_reason": reason,
-		"custom_review_date": add_months(nowdate(), REVIEW_MONTHS) if reason else None,
+		"custom_review_date": get_review_date() if reason else None,
 		"custom_visit_amount": flt(visit_amount, 2),
 		"custom_referral_base": flt(referral_base, 2),
 		"custom_extra_item": extra_item,

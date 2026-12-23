@@ -158,7 +158,8 @@ for (const device of DEVICES) {
     await expect(page).toHaveURL(/\/questions/)
     await answerQuestions(page, `${device.name}-far`)
     await expect(page).toHaveURL(/\/measure/)
-    await drawAndSave(page, { lat: -26.5, lng: 28.5 })
+    // In the empty Karoo: dev sites have hand-drawn zones far round Johannesburg
+    await drawAndSave(page, { lat: -31.5, lng: 22 })
     await expect(page).toHaveURL(/\/details/)
     await shot(page, 'customer', '10-far-details', device.name)
     await page.getByTestId('offer-name').fill('Wanda Waiting')

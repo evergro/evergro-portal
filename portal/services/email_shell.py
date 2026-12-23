@@ -9,15 +9,18 @@ from bs4 import BeautifulSoup
 from frappe import _
 from frappe.utils import now_datetime, strip_html
 
+from portal.services import email_design
 from portal.services.message_blocks import get_support_phone
 from portal.website.context import get_company, get_contact
 
 SETTINGS = "Evergro Portal Settings"
 CARD_CLASS = "evergro-sender-card"
 DEFAULT_TITLE = "Client Services"
-# What a design that brings its own header or footer holds: the portal's records, production's templates and signatures
+# Left after `email_design` only when a design is not built of table rows: it then keeps its own
 OWN_HEADER = ("Logo%20Landscape%20White.png", "Logo Landscape White.png", ">evergro</p>")
-OWN_FOOTER = ("@evergrolandscapers", "Evergro Landscapers, lawn care in Gauteng")
+# A person's card, also one the Desk's editor stripped of its class
+PERSON_CARD = re.compile(r"\|\s*Evergro Landscapers\s*<")
+OWN_FOOTER = ("@evergrolandscapers",)
 PREHEADER = re.compile(r'<div class="evergro-preheader"[^>]*>.*?</div>', re.DOTALL)
 SOCIALS = (
 	("Facebook", "https://facebook.com/evergrolandscapers", "facebook"),
@@ -32,14 +35,17 @@ def get_email_shell(content: str | None) -> dict:
 	preheader = PREHEADER.search(content)
 	if preheader:
 		content = content.replace(preheader.group(0), "", 1)
+	design = email_design.take_out(content)
+	content = design["content"]
 	own = get_unquoted(content)
 	has_footer = any(marker in own for marker in OWN_FOOTER)
-	has_card = has_footer or CARD_CLASS in own
+	has_card = has_footer or CARD_CLASS in own or bool(PERSON_CARD.search(own))
 	return {
 		"content": content,
 		"preheader": preheader.group(0) if preheader else "",
 		"has_header": any(marker in own for marker in OWN_HEADER),
 		"has_footer": has_footer,
+		"is_full_width": design["is_full_width"],
 		"card": None if has_card else get_team_card(),
 		"footer": None if has_footer else get_footer_details(year=now_datetime().year),
 	}
