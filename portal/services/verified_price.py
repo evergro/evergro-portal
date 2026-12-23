@@ -36,7 +36,7 @@ def get_unstarted_subscriptions(address: str) -> list[str]:
 def check_subscription(subscription, address) -> None:
 	rows = get_rows(subscription)
 	package = next((row for row in rows if row["group"] == PACKAGE_GROUP), None)
-	if not package:
+	if not package or package_options.is_hand_priced(package["item"]):
 		return
 	signed = sum(row["amount"] for row in rows)
 	try:

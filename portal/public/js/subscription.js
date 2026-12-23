@@ -6,6 +6,7 @@ frappe.ui.form.on("Subscription", {
 			query: "frappe.contacts.doctype.address.address.address_query",
 			filters: { link_doctype: frm.doc.party_type || "Customer", link_name: frm.doc.party || "" },
 		}));
+		frm.set_query("custom_move_to_package", () => ({ filters: { item_code: ["like", "PKG-%-%LY"] } }));
 	},
 	refresh(frm) {
 		// The server checks it too (spec 070)

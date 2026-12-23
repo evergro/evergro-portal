@@ -36,6 +36,8 @@ def get_service_label(item_code: str) -> str | None:
 		# An Item sold is named with "Yard Maintenance" and its frequency already; the package's own name is used
 		definition = package_options.get_definition(item_code)
 		name = item_name if definition == item_code else get_item(definition)[0]
+		if package_options.is_hand_priced(item_code):
+			return _("{0} property maintenance").format(name)
 		return _("{0} yard maintenance").format(name)
 	if item_code in SLICE_ITEMS:
 		return _("Yard maintenance")

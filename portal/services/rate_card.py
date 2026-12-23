@@ -44,7 +44,7 @@ def get_package(address: str | None, item: str, card: dict | None = None) -> dic
 	"""The sold Item priced on the property's checked drawing, from today's card or the one given. None when the card
 	has no price for it: no drawing, a business package or a lawn quoted by hand."""
 	frequency = package_options.get_frequency(item)
-	if not address or not frequency:
+	if not address or not frequency or package_options.is_hand_priced(item):
 		return None
 	doc = frappe.get_doc("Address", address)
 	if not doc.custom_lawn_verified or not doc.custom_lawn_area:

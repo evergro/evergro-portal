@@ -117,6 +117,8 @@ def set_by_hand(subscription, price: float, greencare: str | None, reason: str) 
 def return_to_rate_card(subscription) -> str:
 	"""Today's rate card from the next period start. Returns that day."""
 	item = get_package_item(subscription)
+	if package_options.is_hand_priced(item):
+		frappe.throw(_("A business package has no rate card. Set its price by hand."))
 	package, frequency = package_options.get_definition(item), package_options.get_frequency(item)
 	line = plan_change.get_new_line(subscription, package, frequency)
 	day = plan_access.get_next_period_start(subscription)

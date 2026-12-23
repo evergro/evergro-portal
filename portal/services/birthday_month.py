@@ -55,10 +55,11 @@ def is_eligible(subscription, period_start) -> bool:
 
 
 def has_premium(subscription) -> bool:
+	"""A home's Premium. A business package has an agreed price and no birthday."""
+	items = [frappe.get_cached_value("Subscription Plan", row.plan, "item") for row in subscription.plans]
 	return any(
-		package_options.get_definition(frappe.get_cached_value("Subscription Plan", row.plan, "item"))
-		== PREMIUM
-		for row in subscription.plans
+		package_options.get_definition(item) == PREMIUM and not package_options.is_hand_priced(item)
+		for item in items
 	)
 
 

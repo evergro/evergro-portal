@@ -3,7 +3,8 @@
     bench --site <site> execute portal.services.package_migration.run
     bench --site <site> execute portal.services.package_migration.run --kwargs "{'is_dry_run': 0}"
 
-The first prints what would happen and writes nothing. The second writes only when no plan's figures move by a cent.
+A plan from before the packages (Phase 7) moves only when **Move to package** on its Subscription names the Item it
+becomes. The first prints what would happen and writes nothing. The second writes only when no plan's figures move by a cent.
 Running it again finds nothing to do."""
 
 import frappe
@@ -19,6 +20,7 @@ from portal.services import (
 	plan_change,
 	plan_figures,
 	rate_card,
+	service_names,
 )
 from portal.services.area_pricing import SETTINGS, VISITS_PER_MONTH
 from portal.services.first_invoice_discount import FIELD as FIRST_INVOICE_PERCENT
@@ -26,6 +28,9 @@ from portal.services.visit_budget import VISITS_FIELD
 
 WAIT, MOVE, DIFFERS = "Wait", "Move", "Differs"
 FOLDED_ITEMS = (*offer_subscription.SLICE_ITEMS, *offer_catalogue.GREENCARE, offer_catalogue.CALL_OUT_ITEM)
+
+
+MAPPING = "custom_move_to_package"
 
 
 class PlanWaits(frappe.ValidationError):
@@ -50,18 +55,32 @@ def get_plans_to_move() -> list:
 
 
 def is_old_shape(subscription) -> bool:
-	return bool(plan_change.get_package_row(subscription)) and not rate_card.get_sold_item(subscription)
+	has_old_rows = plan_change.get_package_row(subscription) or is_legacy(subscription)
+	return bool(has_old_rows) and not rate_card.get_sold_item(subscription)
+
+
+def is_legacy(subscription) -> bool:
+	"""A plan staff made before the packages."""
+	return any(is_legacy_item(get_item(row)) for row in subscription.plans)
+
+
+def is_legacy_item(item: str) -> bool:
+	return item in (*service_names.LEGACY_LAWN, service_names.LEGACY_ESTATE) or item.startswith(
+		service_names.LEGACY_PROPERTY_PREFIX
+	)
 
 
 def try_plan(subscription) -> dict:
 	"""Moves the plan, compares it with itself before, and takes the move back."""
 	row = {"subscription": subscription.name, "customer": subscription.party, "result": MOVE, "note": ""}
+	# Read first: the move changes the document
+	is_same_work = not is_legacy(subscription)
 	frappe.db.savepoint("package_migration")
 	try:
 		old = plan_figures.get_figures(subscription.name)
 		price = move(subscription)
 		new = plan_figures.get_figures(subscription.name)
-		row.update(get_outcome(subscription, old, new), **price, old=old, new=new)
+		row.update(get_outcome(subscription, old, new, is_same_work), **price, old=old, new=new)
 	except PlanWaits as reason:
 		row.update(result=WAIT, note=str(reason))
 	except frappe.ValidationError as problem:
@@ -73,11 +92,16 @@ def try_plan(subscription) -> dict:
 	return row
 
 
-def get_outcome(subscription, old: dict, new: dict) -> dict:
-	differences = plan_figures.get_differences(old, new)
+def get_outcome(subscription, old: dict, new: dict, is_same_work: bool = True) -> dict:
+	differences = plan_figures.get_differences(old, new, is_same_work)
 	if not differences:
 		return {"result": MOVE}
 	changes = "; ".join(f"{name}: {old[name]} > {new[name]}" for name in differences)
+	if not is_same_work and "visits" in differences:
+		return {
+			"result": WAIT,
+			"note": _("Choose a package with the same visits a month. {0}").format(changes),
+		}
 	months = offer_subscription.get_months_per_invoice(subscription.name)
 	is_birthday = birthday_month.is_birthday_invoice(
 		subscription, frappe.utils.getdate(subscription.current_invoice_start), months
@@ -106,6 +130,9 @@ def assert_can_move(subscription) -> None:
 		raise PlanWaits(_("The plan has no Service Address."))
 	if any(flt(row.get(FIRST_INVOICE_PERCENT)) for row in subscription.plans):
 		raise PlanWaits(_("The first invoice's discount is not used yet."))
+	if is_legacy(subscription):
+		assert_mapped(subscription)
+		return
 	packages = [row for row in subscription.plans if offer_subscription.is_package(get_item(row))]
 	unknown = [get_item(row) for row in subscription.plans if not is_folded(row) and not is_kept(row)]
 	if len(packages) != 1 or unknown:
@@ -114,13 +141,25 @@ def assert_can_move(subscription) -> None:
 		)
 
 
+def assert_mapped(subscription) -> None:
+	"""Which package an older plan becomes is the owner's choice, never a guess."""
+	item = subscription.get(MAPPING)
+	if not item:
+		raise PlanWaits(_("Choose Move to package on the Subscription."))
+	if not package_options.is_sold_item(item):
+		raise PlanWaits(_("{0} is not an Item we sell a plan as.").format(item))
+	if any(offer_subscription.is_package(get_item(row)) for row in subscription.plans):
+		raise PlanWaits(_("The plan has an older maintenance row and a package."))
+
+
 def get_item(row) -> str:
 	return plan_change.get_row_item(row)
 
 
 def is_folded(row) -> bool:
 	"""Whether the row becomes part of the one line."""
-	return get_item(row) in FOLDED_ITEMS or offer_subscription.is_package(get_item(row))
+	item = get_item(row)
+	return item in FOLDED_ITEMS or offer_subscription.is_package(item) or is_legacy_item(item)
 
 
 def is_kept(row) -> bool:
@@ -129,6 +168,9 @@ def is_kept(row) -> bool:
 
 def get_items(subscription) -> tuple[str, str]:
 	"""(the Item the visits name now, the Item sold)."""
+	if is_legacy(subscription):
+		old = next(get_item(row) for row in subscription.plans if is_legacy_item(get_item(row)))
+		return old, subscription.get(MAPPING)
 	row = plan_change.get_package_row(subscription)
 	visits = cint(frappe.get_cached_value("Subscription Plan", row.plan, VISITS_FIELD))
 	frequency = next((name for name, count in VISITS_PER_MONTH.items() if count == visits), None)
@@ -162,8 +204,15 @@ def get_price(subscription, item: str) -> dict:
 			2,
 		),
 		"extra_item": greencare[0]["item"] if greencare else None,
-		"reason": get_reason(rate, rate_card.get_rate(subscription.custom_service_address, item)),
+		"reason": get_legacy_reason()
+		if is_legacy(subscription)
+		else get_reason(rate, rate_card.get_rate(subscription.custom_service_address, item)),
 	}
+
+
+def get_legacy_reason() -> str:
+	"""Always by hand, so no price increase works an older price out again by itself."""
+	return _("Price at migration of a plan from before the packages")
 
 
 def get_reason(rate: float, card: float | None) -> str:
@@ -201,6 +250,7 @@ def write_rows(subscription, item: str) -> None:
 	subscription.set("plans", [])
 	for row in [{"plan": plan, "qty": 1}, *kept]:
 		subscription.append("plans", row)
+	subscription.set(MAPPING, None)
 	# Nothing changes for the customer, so nobody is told their plan changed
 	subscription.flags.is_plan_change_told = True
 	subscription.save(ignore_permissions=True)

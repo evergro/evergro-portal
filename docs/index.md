@@ -48,6 +48,7 @@ The Evergro Portal is the customer app for Evergro Landscapers. Customers log in
 | [Set up a property](guides/set-up-a-property.md) | Staff, in Desk |
 | [Quote from a verified property](guides/quote-from-a-verified-property.md) | Staff, in Desk |
 | [Give a customer their own price or a discount](guides/hand-prices.md) | Sales Managers, in Desk |
+| [Move older plans to one line](guides/move-old-plans.md) | Whoever runs the server, with the owner |
 | [Raise prices from a date](guides/raise-prices.md) | Sales Managers, in Desk |
 | [Follow up open quotes](guides/follow-up-open-quotes.md) | Staff, in Desk |
 | [Send a quote link](guides/send-a-quote-link.md) | Staff, in Desk |

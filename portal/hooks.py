@@ -309,6 +309,7 @@ fixtures = [
 					"Subscription-custom_discount_percent",
 					"Subscription-custom_discount_column",
 					"Subscription-custom_discount_amount",
+					"Subscription-custom_move_to_package",
 					"Quotation-custom_subscription",
 					# Spec 062: the CRM Lead a Lead was copied from
 					"Lead-custom_crm_lead",
