@@ -46,6 +46,8 @@
   "fortnightly_rate_per_square_metre",
   "fortnightly_minimum_per_visit",
   "fortnightly_uplift_percent",
+  "winter_starts_on",
+  "winter_ends_on",
   "standard_price_position_percent",
   "clean_up_percent_of_premium",
   "area_rates_section",
@@ -367,8 +369,22 @@
    "label": "Fortnightly uplift on the weekly price per visit"
   },
   {
-   "default": "65",
-   "description": "Standard costs Essential plus this share of the gap up to Premium, for the same property and frequency. 50 is the midpoint; 65 sits nearer Premium. Between 1 and 99. It changes new offers and quotes only, never a subscription that already bills.",
+   "fieldname": "winter_starts_on",
+   "fieldtype": "Date",
+   "label": "Winter starts on",
+   "default": "2026-06-01",
+   "description": "For plans ticked Every two weeks in winter. Only the day and month count, every year the same."
+  },
+  {
+   "fieldname": "winter_ends_on",
+   "fieldtype": "Date",
+   "label": "Winter ends on",
+   "default": "2026-09-21",
+   "description": "The last day. A billing period that starts after it is weekly again."
+  },
+  {
+   "default": "70",
+   "description": "Standard costs Essential plus this share of the gap up to Premium, for the same property and frequency, whether or not garden beds were drawn. 50 is the midpoint; 70 sits nearer Premium. Between 1 and 99. It changes new offers and quotes only, never a subscription that already bills.",
    "fieldname": "standard_price_position_percent",
    "fieldtype": "Percent",
    "label": "Standard price, % of the way from Essential to Premium"
@@ -708,7 +724,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-23 09:00:00.000000",
+ "modified": "2026-12-23 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Evergro",
  "name": "Evergro Portal Settings",

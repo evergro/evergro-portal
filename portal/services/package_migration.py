@@ -3,6 +3,8 @@
     bench --site <site> execute portal.services.package_migration.run
     bench --site <site> execute portal.services.package_migration.run --kwargs "{'is_dry_run': 0}"
 
+    bench --site <site> execute portal.services.package_migration.choose_standard --kwargs "{'is_dry_run': 0}"
+
 A plan from before the packages (Phase 7) moves only when **Move to package** on its Subscription names the Item it
 becomes. The first prints what would happen and writes nothing. The second writes only when no plan's figures move by a cent.
 Running it again finds nothing to do."""
@@ -14,6 +16,7 @@ from frappe.utils import cint, flt
 from portal.services import (
 	birthday_month,
 	offer_catalogue,
+	offer_pricing,
 	offer_subscription,
 	package_options,
 	package_price,
@@ -50,6 +53,39 @@ def run(is_dry_run: int = 1) -> list[dict]:
 	return rows
 
 
+def choose_standard(is_dry_run: int = 1) -> dict:
+	"""Fills **Move to package** where it is empty (owner, 2026-12-23): Standard for everyone, the yard for a home and the
+	property for a business, at the visits a month the plan has now. What staff chose stays. Run by hand, as `run`."""
+	chosen = {}
+	for subscription in get_plans_to_move():
+		if is_legacy(subscription) and not subscription.get(MAPPING):
+			chosen[subscription.name] = get_standard_item(subscription)
+	for name, item in chosen.items():
+		print(" | ".join([name, item or _("No Standard Item for its visits a month")]))
+		if item and not cint(is_dry_run):
+			frappe.db.set_value("Subscription", name, MAPPING, item)
+	return chosen
+
+
+def get_standard_item(subscription) -> str | None:
+	visits = plan_figures.get_visits_a_month(subscription)
+	is_business = any(is_business_item(get_item(row)) for row in subscription.plans)
+	return next(
+		(
+			option.item
+			for option in package_options.get_options()
+			if option.package == offer_pricing.STANDARD
+			and VISITS_PER_MONTH[option.frequency] == visits
+			and bool(option.is_hand_priced) == is_business
+		),
+		None,
+	)
+
+
+def is_business_item(item: str) -> bool:
+	return item == service_names.LEGACY_ESTATE or item.startswith(service_names.LEGACY_PROPERTY_PREFIX)
+
+
 def get_plans_to_move() -> list:
 	return [plan for plan in rate_card.get_running_plans() if is_old_shape(plan)]
 
@@ -65,9 +101,7 @@ def is_legacy(subscription) -> bool:
 
 
 def is_legacy_item(item: str) -> bool:
-	return item in (*service_names.LEGACY_LAWN, service_names.LEGACY_ESTATE) or item.startswith(
-		service_names.LEGACY_PROPERTY_PREFIX
-	)
+	return item in service_names.LEGACY_LAWN or is_business_item(item)
 
 
 def try_plan(subscription) -> dict:

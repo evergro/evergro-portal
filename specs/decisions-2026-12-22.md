@@ -27,3 +27,7 @@ The owner said "build everything until the MVP, test all edge cases and how peop
 | 21 | A plan from before the packages bills the Item Price that names its customer first, then everyone's | Made for you, spec 070 | It is what ERPNext does and what production bills today |
 | 22 | Every email shows the white logo, whatever the Email Account's **Brand Logo** is | Made for you, spec 068 | The header is always dark green |
 | 23 | After the move, the oldest plans are **Custom**, so an increase reaches them only with **Also raise custom prices** ticked | Made for you, spec 070 | Their prices were agreed by hand. Nobody rises by surprise |
+| 24 | Every email has the two-logo header (icon left, logo right) and one footer, whatever a template brings | Owner saw different ones, spec 068 | The invoices and quotes customers know already look like this |
+| 25 | Standard is 70% of the way to Premium and never asks for garden beds | Owner, spec 060 | The percentage is in Evergro Portal Settings |
+| 26 | The oldest plans become Standard, yard for a home and property for a business, at the frequency they have | Owner, spec 070 | |
+| 27 | Winter is 1 June to 21 September for a plan that is every two weeks in winter | Made for you, spec 076 | It is when production billed every two weeks in 2026. Both dates are settings |

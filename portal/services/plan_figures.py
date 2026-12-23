@@ -4,7 +4,7 @@
 import frappe
 from frappe.utils import flt
 
-from portal.services import offer_subscription, package_price, referrals, visit_tasks
+from portal.services import offer_subscription, package_options, package_price, referrals, visit_tasks
 from portal.services.visit_budget import VISITS_FIELD, VisitBudget
 
 MONEY = ("total", "discount", "grand_total", "rounded_total", "referral", "visit_revenue")
@@ -67,9 +67,14 @@ def get_visit_revenue(subscription, day) -> float:
 
 
 def get_visits_a_month(subscription) -> int:
-	return max(
-		frappe.db.get_value("Subscription Plan", row.plan, VISITS_FIELD) or 0 for row in subscription.plans
-	)
+	"""An older plan billed every week says one visit, the one its invoice covers."""
+	return max(get_row_visits(row.plan) for row in subscription.plans)
+
+
+def get_row_visits(plan: str) -> int:
+	item, visits = frappe.db.get_value("Subscription Plan", plan, ["item", VISITS_FIELD])
+	is_sold = package_options.is_sold_item(item)
+	return (visits or 0) * (1 if is_sold else offer_subscription.get_invoices_a_month(plan))
 
 
 def get_month_lines(subscription) -> list[dict]:

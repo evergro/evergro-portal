@@ -212,9 +212,7 @@ def apply_due_changes() -> None:
 
 
 def apply_change(subscription) -> list[str]:
-	"""Writes the new rows in and makes the visits of the new plan. Returns the new visits."""
-	from portal.services import visit_schedule
-
+	"""Writes the new rows in and makes the visits of the new plan, if it makes any. Returns the new visits."""
 	effective = getdate(subscription.custom_pending_change_from)
 	rows = json.loads(subscription.custom_pending_change)
 	replaced = frappe.get_all(
@@ -234,6 +232,9 @@ def apply_change(subscription) -> list[str]:
 	# The customer was told when they confirmed
 	subscription.flags.is_plan_change_told = True
 	subscription.save(ignore_permissions=True)
-	return visit_schedule.create_visits_for_subscription(
+	if not subscription.custom_create_service_visits:
+		return []
+	# A missing visit day must not undo the change of the bill
+	return offer_subscription.make_first_visits(
 		subscription.name, is_announced=False, replacing=tuple(replaced)
 	)

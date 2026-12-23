@@ -13,7 +13,7 @@ import StepShell from "./components/StepShell.vue";
 import SupportMenu from "./components/SupportMenu.vue";
 import WorkingOut from "./components/WorkingOut.vue";
 import { useAcknowledge, withMinimumTime, WORKING_OUT_MS } from "./feedback";
-import { findPackageBySlug, getHiddenPackages, getMonthlyTotal, getPlanGroups, getPlanSlug, getStartingAddOns, getStartingPackageId } from "./plan";
+import { findPackageBySlug, getMonthlyTotal, getPlanGroups, getPlanSlug, getStartingAddOns, getStartingPackageId } from "./plan";
 import { hasContactDetails, offerStep, usePromoFlow } from "./usePromoFlow";
 
 // The packages priced on the server from what the visitor drew, and the one we recommend with their reasons (specs 025, 026)
@@ -31,9 +31,6 @@ const upsell = computed(() => quote.value?.upsells);
 
 const recommendedId = computed(() => quote.value?.recommendation?.packageId ?? null);
 const recommended = computed(() => quote.value?.packages.find((item) => item.id === recommendedId.value));
-const hiddenPackages = computed(() => getHiddenPackages(quote.value?.packages ?? [], recommendedId.value));
-const shownPackages = computed(() => (quote.value?.packages ?? []).filter((item) => !hiddenPackages.value.some((hidden) => hidden.id === item.id)));
-// Read against every package in price order, so Premium says "Everything in Standard" even when Standard is hidden
 const groups = computed(() => (selected.value ? getPlanGroups(quote.value!.packages, selected.value) : null));
 const isRepricing = ref(false);
 // The plan shows once the price has been worked out in view and a package is chosen, so nothing changes under the eye
@@ -43,7 +40,7 @@ const isReady = ref(false);
 async function load(minimumMs?: number) {
   await withMinimumTime(quoteResource.submit(getQuoteParams(campaign, state.answers, state.shapes, state.pin!, state.frequency)), minimumMs);
   // The address names the package ("?plan=standard") so a refresh keeps it; without it the earlier choice or the recommended one
-  state.packageId = getStartingPackageId(shownPackages.value, recommendedId.value, route.query.plan, state.packageId);
+  state.packageId = getStartingPackageId(quote.value!.packages, recommendedId.value, route.query.plan, state.packageId);
 }
 
 onMounted(async () => {
@@ -83,7 +80,7 @@ async function chooseFrequency(value: "Weekly" | "Fortnightly") {
 watch(
   () => state.packageId,
   (id) => {
-    if (isReady.value && id && findPackageBySlug(shownPackages.value, route.query.plan)?.id !== id) router.replace({ query: { ...route.query, plan: getPlanSlug(id) } });
+    if (isReady.value && id && findPackageBySlug(quote.value?.packages ?? [], route.query.plan)?.id !== id) router.replace({ query: { ...route.query, plan: getPlanSlug(id) } });
   },
 );
 
@@ -127,11 +124,8 @@ function next() {
           <PlanFrequencySwitch :model-value="quote.frequency ?? 'Weekly'" :is-busy="isRepricing" @update:model-value="chooseFrequency" />
 
           <section>
-            <PlanPills :packages="shownPackages" :model-value="state.packageId" :recommended-id="recommendedId" @update:model-value="state.packageId = $event" />
+            <PlanPills :packages="quote.packages" :model-value="state.packageId" :recommended-id="recommendedId" @update:model-value="state.packageId = $event" />
             <PlanPanel v-if="selected && groups" class="mt-4" :item="selected" :groups="groups" :is-recommended="selected.id === recommendedId" :reasons="quote.recommendation?.reasons ?? []" :is-busy="isRepricing" />
-            <p v-for="hidden in hiddenPackages" :key="hidden.id" class="mt-3 flex items-center gap-2 text-sm text-stone-600" data-testid="offer-package-hidden">
-              <AppIcon name="leaf" :size="15" class="shrink-0 text-primary" />Draw your {{ hidden.missing.join(" and ") }} to see {{ hidden.label }}.
-            </p>
           </section>
 
           <section v-if="selected && upsell?.greenCarePerMonth && upsell.greenCarePackages.includes(selected.id)" class="rounded-3xl bg-primary-soft p-4" data-testid="offer-upsell-greencare">

@@ -84,7 +84,7 @@ Hedge pricing in any other place, once-off services, the portal's property price
 1. (assumed) The names of unused Subscription Plans change; used ones do not (Decision 3).
 2. (assumed) Existing Standard and Premium subscribers get the new visit tasks (Decision 16).
 3. (assumed) "Biweekly" is the customer word; stored value stays `Fortnightly` (Decision 2).
-4. (assumed) Position 65 (Decision 10).
+4. (assumed) Position 65 (Decision 10). Owner, 2026-12-23: 70, and Standard no longer waits for drawn garden beds; a lawn too big for GreenCare is measured to Premium with the biggest size.
 
 ## Progress
 

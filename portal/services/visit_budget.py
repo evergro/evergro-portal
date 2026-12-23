@@ -109,17 +109,21 @@ class VisitBudget:
 
 	def get_revenue_per_visit(self, row_and_plan) -> float:
 		row, plan = row_and_plan
-		# A yearly plan's row is a month's quantity too (spec 043 Decision 14)
-		if plan.billing_interval not in ("Month", "Year") or plan.billing_interval_count != 1:
+		# A yearly plan's row is a month's quantity too (spec 043 Decision 14), and a weekly one's is one visit (spec 076)
+		is_per_visit = plan.billing_interval == "Week"
+		if not is_per_visit and (
+			plan.billing_interval not in ("Month", "Year") or plan.billing_interval_count != 1
+		):
 			frappe.throw(
 				_("Subscription Plan {0} must bill every month to budget visit hours.").format(plan.name)
 			)
-		visits_per_month = plan.get(VISITS_FIELD)
+		is_sold = package_options.is_sold_item(plan.item)
+		visits_per_month = 1 if is_per_visit and not is_sold else plan.get(VISITS_FIELD)
 		if not visits_per_month or visits_per_month < 1:
 			frappe.throw(
 				_("Set Visits per month ({0}) on Subscription Plan {1}.").format(VISITS_FIELD, plan.name)
 			)
-		if package_options.is_sold_item(plan.item):
+		if is_sold:
 			# GreenCare is inside the one price and is not this visit's work (spec 070 Decision 10)
 			price = package_price.get(
 				plan.item,

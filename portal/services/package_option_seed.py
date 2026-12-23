@@ -18,6 +18,7 @@ def seed() -> None:
 
 def seed_property_packages() -> None:
 	seed_items("PROPERTY", get_property_package_name, is_hand_priced=1)
+	offer_subscription.seed_visit_plans()
 
 
 def get_property_package_name(name: str, frequency: str) -> str:

@@ -25,10 +25,20 @@ The backup of 21 December 14:00 was restored on the dev computer with every emai
 | 5 | A price increase could not be submitted: the pavement weed control item has a price per m² but does not list the unit | This branch |
 | 6 | A quote line typed as a list ran together on the quote page and in the PDF | `main` |
 
+## Second round, the same evening, after the owner's answers
+
+| Step | Result |
+| :--- | :--- |
+| `package_migration.choose_standard`, then `run` | All 25 older plans move at the same price to the cent: homes to Standard yard, businesses to Standard property, weekly or biweekly as today. A second run finds nothing |
+| The two sites paid per visit, ticked **Every two weeks in winter** | R1,900 a visit before and after. The period from 1 June 2027 is two weeks, the one from 22 September 2027 one week |
+| Every email again, 91 of them | The first round only counted headers and footers. Compared letter for letter, 71 had one logo, 19 had two logos and another footer, and the special offers email had a third design. Now all 91 are the same |
+
+One more fault found and fixed: a plan change stopped for a property without a Route Zone.
+
 ## Production data to correct by hand
 
 - One plan says 7 days to pay while its customer has no payment terms, so the group's **Due on Receipt** applies and ERPNext refuses the invoice of 21 January 2027. Set the customer's **Payment Terms** to **Net 7 Days**.
-- Two plans bill every week on a Subscription Plan called "Once off". They keep billing as today and cannot move until they are on a monthly plan.
+- After the move, tick **Every two weeks in winter** on the two plans that are paid per visit (before 1 June 2027).
 - A disabled Server Script on CRM Lead holds a Google Maps key in plain text. Delete the script and replace the key.
 
 ## Emails checked

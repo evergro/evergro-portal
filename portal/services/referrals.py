@@ -168,8 +168,10 @@ def get_standard_visit_total(subscription) -> float:
 			total += flt(price.custom_referral_base) * flt(line.qty)
 		elif frappe.db.get_value("Item", item, "item_group") == item_group:
 			rate = pricing.get_billed_rate(line.plan, line.qty, subscription.party, on_date)
-			total += rate * flt(line.qty)
-	# A yearly invoice covers twelve months, so it takes twelve months of the discount (spec 043 Decision 9)
+			# An older plan billed every week holds one visit's price
+			total += rate * flt(line.qty) * offer_subscription.get_invoices_a_month(line.plan)
+	# A yearly invoice covers twelve months, so it takes twelve months of the discount (spec 043 Decision 9),
+	# and one paid per visit covers a part of a month
 	return total * offer_subscription.get_months_per_invoice(subscription.name)
 
 

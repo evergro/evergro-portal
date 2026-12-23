@@ -3,6 +3,7 @@
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
+from portal.patches import set_standard_position_70
 from portal.services import offer_catalogue, offer_pricing, property_quotation
 from portal.tests.test_offer_pricing import SETTINGS, get_package, use_notes_rates
 from portal.tests.test_property_quotation import set_drawing
@@ -53,13 +54,23 @@ class TestStandardPosition(FrappeTestCase):
 			with self.assertRaises(frappe.ValidationError):
 				settings.validate()
 
-	def test_without_a_premium_price_standard_keeps_its_slice_price(self):
-		# Over 1,200 m² has no GreenCare size, so Premium is quoted by hand
-		areas = {"Lawn": 1500, "Paving": 150, "Garden beds": 80}
-		standard = get_package(areas, "PKG-STANDARD")
-		self.assertTrue(get_package(areas, "PKG-PREMIUM")["isQuote"])
-		self.assertFalse(standard["isQuote"])
-		self.assertGreater(standard["perMonth"], get_package(areas, "PKG-ESSENTIAL")["perMonth"])
+	def test_standard_has_its_own_price_without_garden_beds(self):
+		"""Also on a lawn over 1,200 m², which has no GreenCare size, so Premium is quoted by hand."""
+		for lawn, is_premium_by_hand in ((700, False), (1500, True)):
+			with self.subTest(lawn=lawn):
+				areas = {"Lawn": lawn, "Paving": 150, "Garden beds": 0}
+				essential, standard, premium = (
+					get_package(areas, code) for code in ("PKG-ESSENTIAL", "PKG-STANDARD", "PKG-PREMIUM")
+				)
+				self.assertEqual(premium["isQuote"], is_premium_by_hand)
+				# The biggest GreenCare size, R540, is what Premium adds on both lawns
+				self.assertAlmostEqual(standard["perMonth"], essential["perMonth"] + 540 * 0.65, delta=0.02)
+
+	def test_the_patch_moves_the_old_default_and_keeps_a_chosen_one(self):
+		for before, after in ((65, 70), (80, 80), (70, 70)):
+			frappe.db.set_single_value(SETTINGS, "standard_price_position_percent", before)
+			set_standard_position_70.execute()
+			self.assertEqual(frappe.db.get_single_value(SETTINGS, "standard_price_position_percent"), after)
 
 
 class TestNamesAndContents(FrappeTestCase):

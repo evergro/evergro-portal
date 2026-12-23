@@ -2,9 +2,11 @@
 goes out by itself. A customer hears it in the portal, and by email and WhatsApp when those are switched on and the
 customer takes them."""
 
+import math
+
 import frappe
 from frappe import _
-from frappe.utils import add_months, flt, getdate, now_datetime
+from frappe.utils import add_days, add_months, date_diff, flt, getdate, now_datetime
 
 from portal.services import (
 	area_rates,
@@ -32,6 +34,10 @@ def get_first_day(subscription, effective_date):
 	"""The start of the first period that bills the new price."""
 	day = getdate(subscription.current_invoice_start)
 	months = offer_subscription.get_months_per_invoice(subscription.name)
+	if months < 1:
+		# Paid per visit: a period is one or two weeks
+		days = 7 * offer_subscription.WEEKS_IN_MONTH * months
+		return add_days(day, days * max(0, math.ceil(date_diff(effective_date, day) / days)))
 	count = 0
 	while add_months(day, count) < getdate(effective_date):
 		count += months

@@ -95,3 +95,6 @@ portal.patches.fill_portal_settings_defaults #2026-12-23 price review and notice
 portal.patches.seed_minimum_visit_prices #2026-12-23 spec 070
 portal.patches.seed_property_packages #2026-12-23 spec 070
 portal.patches.remove_second_email_footer #2026-12-23 spec 068
+portal.patches.set_standard_position_70 #2026-12-23 spec 060
+portal.patches.seed_property_packages #2026-12-23 plans paid per visit (spec 076)
+portal.patches.fill_portal_settings_defaults #2026-12-23 winter dates (spec 076)
