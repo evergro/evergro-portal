@@ -6,11 +6,11 @@
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<meta name="color-scheme" content="light only" />
 	<meta name="supported-color-schemes" content="light only" />
-	<style>:root{color-scheme:light only}</style>
+	<style>:root{color-scheme:light only}@media only screen and (max-width:480px){.evergro-slogan{font-size:9px!important;letter-spacing:1px!important}.evergro-card{padding:0 24px 28px!important}}</style>
 	<title>{{ subject or "" }}</title>
 </head>
 
-{# The one wrapper of every email of the site (spec 068). Records hold the wording only #}
+{# The one wrapper of every email of the site (spec 068). A message that brings its own header, card or footer loses them, so every email looks the same #}
 {% set shell = get_email_shell(content) %}
 <body style="margin:0;padding:0;">
 	{{ shell.preheader }}
@@ -21,16 +21,7 @@
 				<table class="email-container" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;text-align:left;">
 					{% if not shell.has_header %}
 					<tr>
-						<td align="center" style="background-color:#073b24;background-image:linear-gradient(#073b24,#073b24);padding:22px 24px 16px;border-radius:12px 12px 0 0;text-align:center;">
-							<a href="{{ site_url or '' }}">
-								{# A mail client needs an absolute https address to a PNG. Always the white one: the Email Account's own logo (brand_logo) may be dark #}
-								<img src="{{ site_url or '' }}/assets/portal/images/Logo%20Landscape%20White.png" height="36" alt="Evergro Landscapers" class="brand-logo" style="height:36px;border:0;margin:0 0 10px;" />
-							</a><br>
-							<span style="color:#8bc53f;font-size:10px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;line-height:1.6;">Professional Landscaping and Lawn Care</span>
-						</td>
-					</tr>
-					<tr>
-						<td height="5" style="height:5px;line-height:5px;font-size:5px;background-color:#e5d403;background-image:linear-gradient(#e5d403,#e5d403);">&nbsp;</td>
+						<td valign="top">{% include "templates/emails/evergro_header.html" %}</td>
 					</tr>
 					{% endif %}
 					<tr>
@@ -38,13 +29,13 @@
 							{% if header %}<div style="padding:0 24px;">{{ header }}</div>{% endif %}
 							<table class="email-body" border="0" cellpadding="0" cellspacing="0" width="100%">
 								<tr>
-									<td valign="top" style="font-size:15px;line-height:1.7;color:#333333;padding:{% if shell.has_header %}0{% else %}24px 24px{% endif %};">
+									<td valign="top" style="font-size:15px;line-height:1.7;color:#333333;overflow-wrap:anywhere;word-break:break-word;padding:{% if shell.is_full_width or shell.has_header %}0{% else %}24px 24px{% endif %};">
 										{{ shell.content }}
 									</td>
 								</tr>
 							</table>
 							{% if shell.card %}
-							<div style="padding:0 24px 28px;">
+							<div class="evergro-card" style="padding:0 {{ 40 if shell.is_full_width else 24 }}px 28px;">
 								{% set card = shell.card %}
 								{% include "templates/emails/evergro_sender_card.html" %}
 							</div>

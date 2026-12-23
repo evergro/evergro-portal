@@ -15,8 +15,8 @@ Every email looks like Evergro sent it: header, the message, the sender's card, 
 
 | # | Decision | Choice |
 | :--- | :--- | :--- |
-| 1 | Where the header and footer live | `templates/emails/standard.html`, which wraps every email of the site. Records hold only the wording. Content that already carries its own Evergro header or footer (old production templates, a staff signature, a quoted reply) does not get a second one |
-| 2 | Look | The production Portal Invite: dark green header with the white wordmark, yellow line, white body, grey sender card, dark green footer, yellow line. Images come from the portal's own assets, dark mode safe |
+| 1 | Where the header and footer live | `templates/emails/standard.html`, which wraps every email of the site. Records hold only the wording. Content that carries its own Evergro header, team card or footer (old production templates, `frappe_paystack`, a staff signature) loses them and gets the shell's (owner, 2026-12-23: one design). Quoted history is not touched |
+| 2 | Look | The production Portal Invite: dark green header with the white icon left and the white wordmark right, yellow line, white body, grey sender card, dark green footer, yellow line. Images come from the portal's own assets, dark mode safe |
 | 3 | Sender card | "EL, The Evergro Landscapers team, Your Friendly Neighbourhood Landscapers" by default. A quote follow-up shows the person who made the quote (`get_quote_sender`) |
 | 4 | Staff signature | Ntando's production signature is the template: initials circle, full name, "Client Services \| Evergro Landscapers", website, footer. Everyone has the same title (owner). The title is a setting, **Staff signature title**, default "Client Services". It is stored in the standard `User.email_signature`, filled when empty and never written over |
 | 5 | Invite | No card step. The portal asks for the card after login (spec 064) |
@@ -67,3 +67,4 @@ None yet.
 - 2026-12-22: a typed answer needs no swipe. It counts when the newest message to that number is our question, under 24 hours old, once; thanks or an emoji is no answer. STOP, START, escalations, requests for a person and supplier or staff numbers stay the hub's.
 - 2026-12-22: our messages carry the quote in `WhatsApp Message.label`, because Frappe CRM rewrites `reference_doctype` and `reference_name`.
 - 2026-12-22: ERPNext `set_status` turned a submitted Replied quote back to Open, so `portal.overrides.quotation.EvergroQuotation` keeps it Replied.
+- 2026-12-23: One header and footer everywhere. The owner saw emails with one logo and others with two, and different footers: the shell had its own design, and 19 of 90 emails (invoices, reminders, quotes, the invite) kept theirs. The shell now has the two-logo header and takes any other out (`email_design.py`). All 91 emails rendered on the copy of production have the same header and footer, letter for letter. The special offers email, which had a third design, also got them; its "stop" line stays. Long links wrap on a phone.

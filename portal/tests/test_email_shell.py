@@ -1,21 +1,43 @@
 """The shell around every email (spec 068): one header and one footer, the sender card and the body blocks."""
 
 import frappe
+from bs4 import BeautifulSoup
 from frappe.email.email_body import get_formatted_html
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import now_datetime
 
 from portal.patches import remove_second_email_footer
-from portal.services import email_shell, message_blocks, shipped_records
+from portal.services import email_shell, message_blocks, shipped_records, staff_signature
 
+# The second is the word the special offers email used as its header
 HEADERS = ("Logo%20Landscape%20White.png", ">evergro</p>")
-FOOTERS = ("All rights reserved", "lawn care in Gauteng")
+FOOTERS = ("All rights reserved",)
 CARD = 'class="evergro-sender-card"'
 OLD_FOOTER = '<p style="color:#8bc53f">@evergrolandscapers</p><p>All rights reserved.</p>'
 
 
 def render(content: str) -> str:
 	return get_formatted_html("Subject", content)
+
+
+def get_part(html: str, css_class: str) -> str:
+	return str(BeautifulSoup(html, "html.parser").find("table", class_=css_class))
+
+
+def get_old_design(words: str) -> str:
+	"""How production's own templates are built."""
+	return f"""<table width="100%"><tbody><tr><td align="center" style="padding-top: 30px;">
+	<table style="max-width: 600px;"><tbody>
+	<tr><td style="background-color: #073b24; padding: 20px 40px;"><table><tr>
+	<td><img src="/files/Logo%20Icon%20White.png"></td><td><img src="/files/Logo%20Landscape%20White.png"></td></tr></table></td></tr>
+	<tr><td style="background-color: #073b24;"><p>Professional Landscaping and Lawn Care</p></td></tr>
+	<tr><td style="background-color: #e5d403; height: 5px;">&nbsp;</td></tr>
+	<tr><td style="padding: 35px 40px;">{words}</td></tr>
+	<tr><td><div style="background-color: #f5f5f5; border-left: 4px solid #073b24;"><div>EL</div>
+	<div>The Evergro Landscapers Team</div><div>Your Friendly Neighborhood Landscapers</div></div></td></tr>
+	<tr><td style="background-color: #073B24;"><p>Evergro Landscapers</p><p>Professional Landscaping and Garden Maintenance</p>
+	<p>@evergrolandscapers</p><p>All rights reserved.</p></td></tr>
+	<tr><td style="background-color: #e5d403;">&nbsp;</td></tr></tbody></table></td></tr></tbody></table>"""
 
 
 def count(html: str, markers: tuple) -> int:
@@ -54,11 +76,42 @@ class TestEmailShell(FrappeTestCase):
 		self.assert_one_header_and_footer(html)
 		self.assertNotIn("Black.png", html)
 
-	def test_a_design_with_its_own_header_and_footer_gets_nothing_more(self):
-		html = render(f'<img src="/files/Logo Landscape White.png"><p>Hello</p>{OLD_FOOTER}')
-		self.assertNotIn("Professional Landscaping and Lawn Care", html)
-		self.assertNotIn(CARD, html)
-		self.assertEqual(count(html, FOOTERS), 1)
+	def test_a_design_with_its_own_header_card_and_footer_gets_the_shells(self):
+		"""Production's templates and frappe_paystack's emails: the same header and footer as every other email."""
+		html = render(get_old_design("<p>Dear Sam</p>"))
+		plain = render("<p>Dear Sam</p>")
+		for css_class in ("evergro-header", "evergro-footer", "evergro-sender-card"):
+			self.assertEqual(html.count(f'class="{css_class}"'), 1, css_class)
+			self.assertEqual(get_part(html, css_class), get_part(plain, css_class))
+		self.assert_one_header_and_footer(html)
+		self.assertEqual(html.count("Logo%20Icon%20White.png"), 1)
+		self.assertEqual(html.count("Dear Sam"), 1)
+		for old in ("Garden Maintenance", "Neighborhood", "padding-top: 30px", "/files/Logo"):
+			self.assertNotIn(old, html)
+
+	def test_the_special_offer_has_the_header_and_footer_of_the_rest_and_its_way_out(self):
+		(body,) = (
+			row["response_html"]
+			for row in shipped_records.get_rows("email_template.json")
+			if row["name"] == "Evergro Campaign Offer"
+		)
+		html, plain = render(body), render("<p>Hi</p>")
+		for css_class in ("evergro-header", "evergro-footer"):
+			self.assertEqual(get_part(html, css_class), get_part(plain, css_class))
+		self.assertIn('Reply "stop"', html)
+
+	def test_a_signature_keeps_the_persons_card_and_takes_the_shells_footer(self):
+		html = render("<p>Hello</p>" + staff_signature.build_signature("Ntando Mazibuko"))
+		self.assertIn("Ntando Mazibuko", html)
+		self.assertNotIn("The Evergro Landscapers team", html)
+		self.assertEqual(html.count('class="evergro-footer"'), 1)
+		self.assertEqual(get_part(html, "evergro-footer"), get_part(render("<p>Hi</p>"), "evergro-footer"))
+
+	def test_a_message_that_names_the_company_keeps_every_word(self):
+		words = "<table><tr><td>The Evergro Landscapers team, @evergrolandscapers</td></tr><tr><td>Last row</td></tr></table>"
+		html = render(words)
+		self.assertIn("Last row", html)
+		self.assertIn("The Evergro Landscapers team, @evergrolandscapers", html)
 
 	def test_an_old_footer_in_a_quoted_reply_does_not_leave_the_new_part_bare(self):
 		quoted = f'<blockquote><img src="/files/Logo%20Landscape%20White.png">{OLD_FOOTER}</blockquote>'

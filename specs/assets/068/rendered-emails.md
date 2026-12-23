@@ -148,7 +148,7 @@ Your quote
 Quote number: SAL-QTN-2026-00042
 Address: 12 Example Street
 Quote total: R1 250,00
-Valid until: Saturday 2 January 2027
+Valid until: Sunday 3 January 2027
 View my quote [https://example.com/quote/SAL-QTN-2026-00042?key=sample]
 What happens next
 Open your quote and look through it. You do not need to log in.
@@ -181,7 +181,7 @@ It's Sipho from Evergro Landscapers. I wanted to check in on your quote for your
 Your quote
 Quote number: SAL-QTN-2026-00042
 Quote total: R1 250,00
-Valid until: Saturday 2 January 2027
+Valid until: Sunday 3 January 2027
 View my quote [https://example.com/quote/SAL-QTN-2026-00042?key=sample]
 You can accept it on your phone, without logging in. Is there anything I can adjust, like the plan or the day? Just reply to this email.
 Thank you,
@@ -209,7 +209,7 @@ Hi Thandi,
 Here is your invoice from Evergro Landscapers.
 Invoice number: ACC-SINV-2026-00042
 Amount to pay: R650,00
-Please pay by: Tuesday 29 December
+Please pay by: Wednesday 30 December
 Pay now [http://test-portal.local:8000/portal/account/payments/checkout?invoice=ACC-SINV-2026-00042]
 If you have already paid, thank you, and please ignore this email.
 Something on the invoice does not look right? Reply to this email.
@@ -267,7 +267,7 @@ Hi Thandi,
 An invoice is overdue, so your visits are on hold until it is paid. Once it is paid, we put you back on the schedule.
 Invoice number: ACC-SINV-2026-00042
 Amount to pay: R650,00
-Was due on: Tuesday 29 December
+Was due on: Wednesday 30 December
 Pay now [http://test-portal.local:8000/portal/account/payments/checkout?invoice=ACC-SINV-2026-00042]
 If you have already paid, thank you, and please ignore this. If something is making it hard to pay, reply to this email and we will talk about it.
 Thank you,
@@ -295,7 +295,7 @@ Hi Thandi,
 An invoice is overdue. Please pay it as soon as you can.
 Invoice number: ACC-SINV-2026-00042
 Amount to pay: R650,00
-Was due on: Tuesday 29 December
+Was due on: Wednesday 30 December
 Pay now [http://test-portal.local:8000/portal/account/payments/checkout?invoice=ACC-SINV-2026-00042]
 If you have already paid, thank you, and please ignore this. If something is making it hard to pay, reply to this email and we will talk about it.
 Thank you,
@@ -323,7 +323,7 @@ Hi Thandi,
 We have your payment. There is nothing more you need to do.
 Your receipt
 Receipt number: ACC-PAY-2026-00042
-Date: Tuesday 22 December
+Date: Wednesday 23 December
 Paid for: ACC-SINV-2026-00042
 Amount received: R650,00
 See my payments [http://test-portal.local:8000/portal/account/payments/transactions]
@@ -358,7 +358,7 @@ If you did not ask, ignore this email. Your password stays the same.
 
 ## notification-plan-changed
 
-- Subject: Evergro Landscapers: your plan has changed, Tuesday 22 December
+- Subject: Evergro Landscapers: your plan has changed, Wednesday 23 December
 - Preheader: Your new plan and price. There is nothing you need to do.
 - Screenshots: [phone](shots/notification-plan-changed-mobile.webp), [desktop](shots/notification-plan-changed-desktop.webp)
 
@@ -374,9 +374,27 @@ Questions about the price? Reply to this email.
 If this wasn't you, or you did not expect it, change your password and contact us straight away.
 ```
 
+## notification-price-change
+
+- Subject: Evergro Landscapers: your new price, Wednesday 23 December
+- Preheader: What you will pay, and from when. Your visits stay as they are.
+- Screenshots: [phone](shots/notification-price-change-mobile.webp), [desktop](shots/notification-price-change-desktop.webp)
+
+![notification-price-change on a phone](shots/notification-price-change-mobile.webp)
+
+```text
+Your new price
+Hi Thandi,
+Sample message.
+Your visits stay as they are, and there is nothing you need to do.
+See my plan [http://test-portal.local:8000/portal/schedule]
+Do you have a question about the price? Reply to this email and we will help.
+If this wasn't you, or you did not expect it, change your password and contact us straight away.
+```
+
 ## notification-billing-day-changed
 
-- Subject: Evergro Landscapers: your billing day has changed, Tuesday 22 December
+- Subject: Evergro Landscapers: your billing day has changed, Wednesday 23 December
 - Preheader: Your new billing day. There is nothing you need to do.
 - Screenshots: [phone](shots/notification-billing-day-changed-mobile.webp), [desktop](shots/notification-billing-day-changed-desktop.webp)
 
@@ -393,7 +411,7 @@ If this wasn't you, or you did not expect it, change your password and contact u
 
 ## notification-visit-day-changed
 
-- Subject: Evergro Landscapers: your visit day is changing, Tuesday 22 December
+- Subject: Evergro Landscapers: your visit day is changing, Wednesday 23 December
 - Preheader: The crew comes on a new day of the week.
 - Screenshots: [phone](shots/notification-visit-day-changed-mobile.webp), [desktop](shots/notification-visit-day-changed-desktop.webp)
 
@@ -412,7 +430,7 @@ If this wasn't you, or you did not expect it, change your password and contact u
 
 ## notification-card-saved
 
-- Subject: Evergro Landscapers: your card is saved, Tuesday 22 December
+- Subject: Evergro Landscapers: your card is saved, Wednesday 23 December
 - Preheader: You can change your card in your portal.
 - Screenshots: [phone](shots/notification-card-saved-mobile.webp), [desktop](shots/notification-card-saved-desktop.webp)
 
@@ -429,7 +447,7 @@ Wasn't you? Reset your password [http://test-portal.local:8000/login?forgot=1] n
 
 ## notification-card-expiring
 
-- Subject: Evergro Landscapers: your card is about to expire, Tuesday 22 December
+- Subject: Evergro Landscapers: your card is about to expire, Wednesday 23 December
 - Preheader: Add a new card so your next payment goes through.
 - Screenshots: [phone](shots/notification-card-expiring-mobile.webp), [desktop](shots/notification-card-expiring-desktop.webp)
 
@@ -463,7 +481,7 @@ If you have already paid, thank you, and please ignore this. If you need help, r
 
 ## notification-service-paused-on-hold
 
-- Subject: Evergro Landscapers: visits on hold, Tuesday 22 December
+- Subject: Evergro Landscapers: visits on hold, Wednesday 23 December
 - Preheader: An invoice is overdue. Pay it and we put you back on the schedule.
 - Screenshots: [phone](shots/notification-service-paused-on-hold-mobile.webp), [desktop](shots/notification-service-paused-on-hold-desktop.webp)
 
@@ -480,7 +498,7 @@ If you have already paid, thank you, and please ignore this. If something is mak
 
 ## notification-service-paused-overdue
 
-- Subject: Evergro Landscapers: payment overdue, Tuesday 22 December
+- Subject: Evergro Landscapers: payment overdue, Wednesday 23 December
 - Preheader: An invoice is overdue. Please pay it as soon as you can.
 - Screenshots: [phone](shots/notification-service-paused-overdue-mobile.webp), [desktop](shots/notification-service-paused-overdue-desktop.webp)
 
@@ -496,7 +514,7 @@ If you have already paid, thank you, and please ignore this. If something is mak
 
 ## notification-plan-paused
 
-- Subject: Evergro Landscapers: your plan is paused, Tuesday 22 December
+- Subject: Evergro Landscapers: your plan is paused, Wednesday 23 December
 - Preheader: The dates of your pause and what you pay while it lasts.
 - Screenshots: [phone](shots/notification-plan-paused-mobile.webp), [desktop](shots/notification-plan-paused-desktop.webp)
 
@@ -508,8 +526,8 @@ Hi Thandi,
 We have paused your plan as you asked. Here are the details.
 Your pause
 Address | 12 Example Street
-Paused from | Tuesday 29 December
-Plan starts again | Saturday 20 February 2027
+Paused from | Wednesday 30 December
+Plan starts again | Sunday 21 February 2027
 While it is paused | R100,00 a month
 The pause fee comes off on your usual billing day. We do not visit during the pause, and your visits start again by themselves.
 See my plan [http://test-portal.local:8000/portal/schedule]
@@ -518,7 +536,7 @@ If this wasn't you, or you did not expect it, change your password and contact u
 
 ## notification-plan-resume-reminder
 
-- Subject: Evergro Landscapers: your plan restarts soon, Tuesday 22 December
+- Subject: Evergro Landscapers: your plan restarts soon, Wednesday 23 December
 - Preheader: Please check the date your visits start again.
 - Screenshots: [phone](shots/notification-plan-resume-reminder-mobile.webp), [desktop](shots/notification-plan-resume-reminder-desktop.webp)
 
@@ -551,7 +569,7 @@ Know someone else who needs a hand with their yard? You can share your link from
 
 ## notification-friend-started-paying
 
-- Subject: Evergro Landscapers: your friend started paying, Tuesday 22 December
+- Subject: Evergro Landscapers: your friend started paying, Wednesday 23 December
 - Preheader: Your discount has been updated.
 - Screenshots: [phone](shots/notification-friend-started-paying-mobile.webp), [desktop](shots/notification-friend-started-paying-desktop.webp)
 
@@ -567,7 +585,7 @@ See my referrals [http://test-portal.local:8000/portal/schedule]
 
 ## notification-enquiry-received
 
-- Subject: Evergro Landscapers: we have your request, Tuesday 22 December
+- Subject: Evergro Landscapers: we have your request, Wednesday 23 December
 - Preheader: Thank you. There is nothing you need to do now.
 - Screenshots: [phone](shots/notification-enquiry-received-mobile.webp), [desktop](shots/notification-enquiry-received-desktop.webp)
 
@@ -583,7 +601,7 @@ Forgot something? Reply to this email and tell us. If it cannot wait, call us on
 
 ## notification-waitlist-joined
 
-- Subject: Evergro Landscapers: you are on our waitlist, Tuesday 22 December
+- Subject: Evergro Landscapers: you are on our waitlist, Wednesday 23 December
 - Preheader: We will tell you when we start in your area.
 - Screenshots: [phone](shots/notification-waitlist-joined-mobile.webp), [desktop](shots/notification-waitlist-joined-desktop.webp)
 
@@ -616,7 +634,7 @@ Your quote
 Quote number | SAL-QTN-2026-00042
 Address | 12 Example Street
 Quote total | R1 250,00
-Valid until | Saturday 2 January 2027
+Valid until | Sunday 3 January 2027
 View my quote [https://example.com/quote/SAL-QTN-2026-00042?key=sample]
 What happens next
 1 | Open your quote and look through it. You do not need to log in.
@@ -642,7 +660,7 @@ Your quote
 Quote number | SAL-QTN-2026-00042
 Address | 12 Example Street
 Quote total | R1 250,00
-Valid until | Saturday 2 January 2027
+Valid until | Sunday 3 January 2027
 View my quote [https://example.com/quote/SAL-QTN-2026-00042?key=sample]
 What happens next
 1 | Open your quote and look through it. You do not need to log in.
@@ -668,7 +686,7 @@ Your quote
 Quote number | SAL-QTN-2026-00042
 Address | 12 Example Street
 Quote total | R1 250,00
-Valid until | Saturday 2 January 2027
+Valid until | Sunday 3 January 2027
 View my quote [https://example.com/quote/SAL-QTN-2026-00042?key=sample]
 What happens next
 1 | Open your quote and look through it. You do not need to log in.
@@ -714,7 +732,7 @@ SD | Sipho Dlamini Client Services | Evergro Landscapers
 ```text
 Did your quote arrive?
 Hi Thandi,
-It's Sipho from Evergro Landscapers. I wanted to check in on the quote I sent you on Saturday 19 December for your yard, and make sure it reached you.
+It's Sipho from Evergro Landscapers. I wanted to check in on the quote I sent you on Sunday 20 December for your yard, and make sure it reached you.
 It comes to R1 250,00. You can look through it on your phone and accept it there, without logging in.
 View my quote [https://example.com/quote/SAL-QTN-2026-00042?key=sample]
 Is there anything I can explain or adjust, like the plan or the day? Just reply to this email.
@@ -732,7 +750,7 @@ SD | Sipho Dlamini Client Services | Evergro Landscapers
 ```text
 Did your quote arrive?
 Hi Thandi,
-It's the Evergro team. We wanted to check in on the quote we sent you on Saturday 19 December for your property, and make sure it reached you.
+It's the Evergro team. We wanted to check in on the quote we sent you on Sunday 20 December for your property, and make sure it reached you.
 It comes to R1 250,00. You can look through it on your phone and accept it there, without logging in.
 View my quote [https://example.com/quote/SAL-QTN-2026-00042?key=sample]
 Is there anything we can explain or adjust, like the plan or the day? Just reply to this email.
@@ -754,7 +772,7 @@ It's Sipho again. A quote does not always get it right the first time, so I want
 Your quote
 Quote number | SAL-QTN-2026-00042
 Quote total | R1 250,00
-Valid until | Saturday 2 January 2027
+Valid until | Sunday 3 January 2027
 View my quote [https://example.com/quote/SAL-QTN-2026-00042?key=sample]
 Easy things to changeThe plan, how often we come, the size of the area, the day, or the extras. Tell me what would suit you better and I will look at it for you.
 Reply to this email, or call or WhatsApp me on 082 925 4447. If you are happy with it as it is, you can accept it from the button above.
@@ -776,7 +794,7 @@ It's the Evergro team again. A quote does not always get it right the first time
 Your quote
 Quote number | SAL-QTN-2026-00042
 Quote total | R1 250,00
-Valid until | Saturday 2 January 2027
+Valid until | Sunday 3 January 2027
 View my quote [https://example.com/quote/SAL-QTN-2026-00042?key=sample]
 Easy things to changeThe plan, how often we come, the size of the area, the day, or the extras. Tell us what would suit you better and we will look at it for you.
 Reply to this email, or call or WhatsApp us on 082 925 4447. If you are happy with it as it is, you can accept it from the button above.
@@ -798,7 +816,7 @@ This is my last note about your quote for your yard. I do not want to fill up yo
 Your quote
 Quote number | SAL-QTN-2026-00042
 Quote total | R1 250,00
-Stays open until | Saturday 2 January 2027
+Stays open until | Sunday 3 January 2027
 If you would like us to look after your yard, you can accept it below. If the time is not right, that is completely fine.
 View my quote [https://example.com/quote/SAL-QTN-2026-00042?key=sample]
 Thank you for giving us the chance to quote. If you ever need a hand with your yard, just reply to this email.
@@ -820,7 +838,7 @@ This is our last note about your quote for your property. We do not want to fill
 Your quote
 Quote number | SAL-QTN-2026-00042
 Quote total | R1 250,00
-Stays open until | Saturday 2 January 2027
+Stays open until | Sunday 3 January 2027
 If you would like us to look after your property, you can accept it below. If the time is not right, that is completely fine.
 View my quote [https://example.com/quote/SAL-QTN-2026-00042?key=sample]
 Thank you for giving us the chance to quote. If you ever need a hand with your property, just reply to this email.
@@ -847,7 +865,7 @@ If you have already paid, thank you. Reply to this email and we will sort it out
 
 ## notification-password-changed
 
-- Subject: Evergro Landscapers: your portal password was changed, Tuesday 22 December
+- Subject: Evergro Landscapers: your portal password was changed, Wednesday 23 December
 - Preheader: If it was you, there is nothing to do.
 - Screenshots: [phone](shots/notification-password-changed-mobile.webp), [desktop](shots/notification-password-changed-desktop.webp)
 
@@ -863,7 +881,7 @@ Wasn't you? Reset your password [http://test-portal.local:8000/login?forgot=1] n
 
 ## notification-new-login
 
-- Subject: Evergro Landscapers: new login to your portal, Tuesday 22 December
+- Subject: Evergro Landscapers: new login to your portal, Wednesday 23 December
 - Preheader: Was this you? If so, there is nothing to do.
 - Screenshots: [phone](shots/notification-new-login-mobile.webp), [desktop](shots/notification-new-login-desktop.webp)
 
@@ -900,7 +918,7 @@ Something not right? Reply to this email and tell us.
 
 ## notification-plan-resumed
 
-- Subject: Evergro Landscapers: your plan is running again, Tuesday 22 December
+- Subject: Evergro Landscapers: your plan is running again, Wednesday 23 December
 - Preheader: Your visits are back on.
 - Screenshots: [phone](shots/notification-plan-resumed-mobile.webp), [desktop](shots/notification-plan-resumed-desktop.webp)
 
@@ -949,6 +967,27 @@ See my visit [http://test-portal.local:8000/portal/schedule]
 Does the date not suit you? Reply to this email and we will help.
 ```
 
+## notification-sign-up-reminder
+
+- Subject: Evergro Landscapers: finish your sign-up, Wednesday 23 December
+- Preheader: Pay to book your first visit.
+- Screenshots: [phone](shots/notification-sign-up-reminder-mobile.webp), [desktop](shots/notification-sign-up-reminder-desktop.webp)
+
+![notification-sign-up-reminder on a phone](shots/notification-sign-up-reminder-mobile.webp)
+
+```text
+Finish your sign-up
+Hi Thandi,
+Sample message.
+Finish my sign-up [http://test-portal.local:8000/portal/schedule]
+What happens next
+1 | Log in and pay.
+2 | We book your first visit.
+3 | The crew arrives on that day.
+If you have already paid, thank you, and please ignore this. If you need help, reply to this email.
+If this wasn't you, or you did not expect it, change your password and contact us straight away.
+```
+
 ## paystack-invoice-plain
 
 - Subject: set by frappe_paystack when it sends
@@ -962,13 +1001,13 @@ Does the date not suit you? Reply to this email and we will help.
 Professional Landscaping and Lawn Care
 Your invoice
 Hi Thandi,
-Here is your invoice ACC-SINV-2026-00042 for R650,00, due Tuesday 29 December. It is attached as a PDF, and the lines are below.
+Here is your invoice ACC-SINV-2026-00042 for R650,00, due Wednesday 30 December. It is attached as a PDF, and the lines are below.
 Please pay by EFT and use ACC-SINV-2026-00042 as the payment reference.
 Invoice summary
 Invoice number: | ACC-SINV-2026-00042
-Invoice date: | Tuesday 22 December
+Invoice date: | Wednesday 23 December
 Still to pay: | R650,00
-Due: | Tuesday 29 December
+Due: | Wednesday 30 December
 What this invoice is for
 Item | Amount
 Standard lawn care, every week | R650,00
@@ -1009,9 +1048,9 @@ Here is your invoice ACC-SINV-2026-00042 for R650,00. It is attached as a PDF, a
 There is nothing to pay by hand: we will charge your card.
 Invoice summary
 Invoice number: | ACC-SINV-2026-00042
-Invoice date: | Tuesday 22 December
+Invoice date: | Wednesday 23 December
 Still to pay: | R650,00
-Due: | Tuesday 29 December
+Due: | Wednesday 30 December
 What this invoice is for
 Item | Amount
 Standard lawn care, every week | R650,00
@@ -1051,12 +1090,12 @@ Phone: 082 925 4447 | hello@landscapers.evergro.co.za
 Professional Landscaping and Lawn Care
 Your invoice
 Hi Thandi,
-Here is your invoice ACC-SINV-2026-00042 for R650,00, due Tuesday 29 December. Thank you for letting us look after your yard.
+Here is your invoice ACC-SINV-2026-00042 for R650,00, due Wednesday 30 December. Thank you for letting us look after your yard.
 Invoice summary
 Invoice number: | ACC-SINV-2026-00042
-Invoice date: | Tuesday 22 December
+Invoice date: | Wednesday 23 December
 Still to pay: | R650,00
-Due: | Tuesday 29 December
+Due: | Wednesday 30 December
 What this invoice is for
 Item | Amount
 Standard lawn care, every week | R650,00
@@ -1097,12 +1136,12 @@ Phone: 082 925 4447 | hello@landscapers.evergro.co.za
 Professional Landscaping and Lawn Care
 Your invoice
 Hi Thandi,
-Here is your invoice ACC-SINV-2026-00042 for R650,00, due Tuesday 29 December. Thank you for letting us look after your yard.
+Here is your invoice ACC-SINV-2026-00042 for R650,00, due Wednesday 30 December. Thank you for letting us look after your yard.
 Invoice summary
 Invoice number: | ACC-SINV-2026-00042
-Invoice date: | Tuesday 22 December
+Invoice date: | Wednesday 23 December
 Still to pay: | R650,00
-Due: | Tuesday 29 December
+Due: | Wednesday 30 December
 What this invoice is for
 Item | Amount
 Standard lawn care, every week | R650,00
@@ -1143,11 +1182,11 @@ Phone: 082 925 4447 | hello@landscapers.evergro.co.za
 Professional Landscaping and Lawn Care
 Confirm your booking
 Hi Thandi,
-Thank you for choosing Evergro Landscapers. One last step: pay R650,00 to confirm your booking for Sunday 27 December.
+Thank you for choosing Evergro Landscapers. One last step: pay R650,00 to confirm your booking for Monday 28 December.
 Booking summary
 Order number: | SAL-ORD-2026-00042
-Service date: | Sunday 27 December
-Pay by: | Sunday 27 December
+Service date: | Monday 28 December
+Pay by: | Monday 28 December
 Order total: | R650,00
 To pay now: | R650,00
 What we will do
@@ -1192,7 +1231,7 @@ Hi Thandi,
 We have your payment of R650,00. Thank you.
 Receipt summary
 Receipt number: | ACC-PAY-2026-00042
-Date: | Tuesday 22 December
+Date: | Wednesday 23 December
 Paid by: | Paystack
 Invoice: | ACC-SINV-2026-00042
 Amount received: | R650,00
@@ -1246,12 +1285,12 @@ Payments are processed securely by Paystack.
 Professional Landscaping and Lawn Care
 Invoice ACC-SINV-2026-00042
 Hi Thandi,
-A friendly reminder: invoice ACC-SINV-2026-00042 for R650,00 was due on Tuesday 8 December and is now 14 days overdue. If you have already paid, thank you, and please ignore this email.
+A friendly reminder: invoice ACC-SINV-2026-00042 for R650,00 was due on Wednesday 9 December and is now 14 days overdue. If you have already paid, thank you, and please ignore this email.
 Invoice summary
 Invoice number: | ACC-SINV-2026-00042
-Invoice date: | Tuesday 22 December
+Invoice date: | Wednesday 23 December
 Still to pay: | R650,00
-Due: | Tuesday 8 December
+Due: | Wednesday 9 December
 What this invoice is for
 Item | Amount
 Standard lawn care, every week | R650,00
@@ -1289,7 +1328,7 @@ Phone: 082 925 4447 | hello@landscapers.evergro.co.za
 ```text
 Hi Thandi,
 A friendly reminder: invoice ACC-SINV-2026-00042 is 14 days overdue.
-Invoice ACC-SINV-2026-00042: R650,00, due Tuesday 8 December.
+Invoice ACC-SINV-2026-00042: R650,00, due Wednesday 9 December.
 Pay now [https://example.com/pay]
 If you have already paid, thank you, and please ignore this email.
 The Evergro Landscapers team
@@ -1311,9 +1350,9 @@ Hi Thandi,
 Invoice ACC-SINV-2026-00042 is now 14 days overdue. Please pay it as soon as you can. If it is still unpaid 21 days after its due date, we add a 10% late fee. If something looks wrong, reply to this email and we will sort it out.
 Invoice summary
 Invoice number: | ACC-SINV-2026-00042
-Invoice date: | Tuesday 22 December
+Invoice date: | Wednesday 23 December
 Still to pay: | R650,00
-Due: | Tuesday 8 December
+Due: | Wednesday 9 December
 What this invoice is for
 Item | Amount
 Standard lawn care, every week | R650,00
@@ -1351,7 +1390,7 @@ Phone: 082 925 4447 | hello@landscapers.evergro.co.za
 ```text
 Hi Thandi,
 Invoice ACC-SINV-2026-00042 is now 14 days overdue. Please pay it as soon as you can. If it is still unpaid 21 days after its due date, we add a 10% late fee.
-Invoice ACC-SINV-2026-00042: R650,00, due Tuesday 8 December.
+Invoice ACC-SINV-2026-00042: R650,00, due Wednesday 9 December.
 Pay now [https://example.com/pay]
 If you have already paid, thank you, and please ignore this email.
 The Evergro Landscapers team
@@ -1374,9 +1413,9 @@ Invoice ACC-SINV-2026-00041 is now 14 days overdue, so we have added a late fee 
 The fee is on a new invoice, ACC-SINV-2026-00042, which replaces ACC-SINV-2026-00041. Please pay ACC-SINV-2026-00042 and not ACC-SINV-2026-00041.
 Invoice summary
 Invoice number: | ACC-SINV-2026-00042
-Invoice date: | Tuesday 22 December
+Invoice date: | Wednesday 23 December
 Still to pay: | R715,00
-Due: | Tuesday 8 December
+Due: | Wednesday 9 December
 What this invoice is for
 Item | Amount
 Standard lawn care, every week | R650,00
@@ -1416,7 +1455,7 @@ Phone: 082 925 4447 | hello@landscapers.evergro.co.za
 ```text
 Hi Thandi,
 Invoice ACC-SINV-2026-00042 is now 14 days overdue, so we have added a late fee of 10%. Please pay as soon as you can. Visits go on hold when an invoice is 30 days overdue.
-Invoice ACC-SINV-2026-00042: R715,00, due Tuesday 8 December. This includes a late fee of R65,00.
+Invoice ACC-SINV-2026-00042: R715,00, due Wednesday 9 December. This includes a late fee of R65,00.
 Pay now [https://example.com/pay]
 If you have already paid, thank you, and please ignore this email.
 The Evergro Landscapers team
@@ -1439,9 +1478,9 @@ Your invoice ACC-SINV-2026-00042 is overdue. As you agreed when you saved your c
 Your Visa card ending 4242 will be charged R650,00 on Wednesday 23 December at 06:00. Want us to use another card, or have a question about this charge? Tell us before then.
 Invoice summary
 Invoice number: | ACC-SINV-2026-00042
-Invoice date: | Tuesday 22 December
+Invoice date: | Wednesday 23 December
 Still to pay: | R650,00
-Due: | Tuesday 8 December
+Due: | Wednesday 9 December
 What this invoice is for
 Item | Amount
 Standard lawn care, every week | R650,00
