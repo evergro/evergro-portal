@@ -21,9 +21,9 @@ Each row shows the number, **Invoice** or **Payment**, the date, the amount and 
 
 Cancelled invoices, draft invoices and credit notes are not listed.
 
-<img src="../images/guides/transactions-phone-light.webp" alt="Transactions on a phone: an invoice ACC-SINV-2026-00033 for R 800.00 marked Due with an arrow and a download icon, then payments and paid invoices of R 800.00 marked Paid, each invoice with a download icon">
+<img src="../images/guides/transactions-phone-light.webp" alt="Transactions on a phone: invoice ACC-SINV-2026-00320 for R 800.00 marked Due with an arrow and a download icon, then other due invoices, a payment and a paid invoice, each number on one line with the amount under it">
 
-<img src="../images/guides/transactions-laptop-light.webp" alt="Transactions on a laptop: one card listing the due invoice at the top, then the payments and the paid invoices, with a download icon at the end of each invoice row">
+<img src="../images/guides/transactions-laptop-light.webp" alt="Transactions on a laptop: one card listing due invoices, a payment and a paid invoice, with the amount and status on the right and a download icon at the end of each invoice row">
 
 ## 3. Download an invoice
 
