@@ -6,10 +6,10 @@ from portal.services.naming import get_code, get_free_code
 
 class TestCode(FrappeTestCase):
 	def test_a_person_gets_the_first_letters_of_name_and_surname(self):
-		self.assertEqual(get_code("Fikile Nkosi", False, "5235 Main Road", "Silverton"), "FN5235SI")
+		self.assertEqual(get_code("Alex Botha", False, "1234 Main Road", "Silverton"), "AB1234SI")
 
 	def test_a_middle_name_is_skipped(self):
-		self.assertEqual(get_code("Fikile Thandi Nkosi", False, "1 Main Road", "Soweto"), "FN0001SO")
+		self.assertEqual(get_code("Alex Thandi Botha", False, "1 Main Road", "Soweto"), "AB0001SO")
 
 	def test_a_company_gets_the_first_two_letters_of_its_name(self):
 		self.assertEqual(get_code("Green Acres Estate", True, "12 Oak Street", "Pretoria"), "GR0012PR")
@@ -32,11 +32,11 @@ class TestCode(FrappeTestCase):
 		self.assertIsNone(get_code("Ann Lee", False, "3 Main Road", ""))
 
 	def test_a_clash_changes_the_digits(self):
-		taken = {"FN5235SI", "FN5236SI"}
-		self.assertEqual(get_free_code("FN5235SI", lambda name: name in taken), "FN5237SI")
+		taken = {"AB1234SI", "AB1235SI"}
+		self.assertEqual(get_free_code("AB1234SI", lambda name: name in taken), "AB1236SI")
 
 	def test_the_digits_wrap_after_9999(self):
-		self.assertEqual(get_free_code("FN9999SI", lambda name: name == "FN9999SI"), "FN0000SI")
+		self.assertEqual(get_free_code("AB9999SI", lambda name: name == "AB9999SI"), "AB0000SI")
 
 
 def make_customer(name: str, customer_type: str = "Individual", **address):
