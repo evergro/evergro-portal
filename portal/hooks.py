@@ -303,6 +303,10 @@ fixtures = [
 					"Subscription-custom_pause_reminded_on",
 					"Subscription-custom_pending_change",
 					"Subscription-custom_pending_change_from",
+					"Subscription-custom_discount_section",
+					"Subscription-custom_discount_percent",
+					"Subscription-custom_discount_column",
+					"Subscription-custom_discount_amount",
 					"Quotation-custom_subscription",
 					# Spec 062: the CRM Lead a Lead was copied from
 					"Lead-custom_crm_lead",
@@ -689,6 +693,8 @@ doc_events["Sales Invoice"] = {
 		"portal.services.birthday_month.apply_birthday_discount",
 		# A yearly invoice: one month of the offer and the annual discount as one amount, last (spec 043)
 		"portal.services.first_invoice_discount.apply_year_discount",
+		# The discount staff agreed on the plan, on top of the others (spec 070)
+		"portal.services.subscription_discount.apply",
 	],
 	"after_insert": [
 		"portal.services.first_invoice_discount.clear_discounts",

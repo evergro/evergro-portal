@@ -17,6 +17,7 @@ from portal.services import (
 	price_guard,
 	pricing,
 	properties,
+	subscription_discount,
 	zone_properties,
 )
 from portal.services.visit_budget import VISITS_FIELD
@@ -47,6 +48,7 @@ class EvergroSubscription(Subscription):
 	def validate(self) -> None:
 		super().validate()
 		properties.validate_service_address(self)
+		subscription_discount.assert_allowed(self)
 
 	def get_items_from_plans(self, plans, prorate: int = 0) -> list[dict]:
 		"""ERPNext reads a price list plan's first Item Price, whatever its unit or dates. The portal's reader takes the

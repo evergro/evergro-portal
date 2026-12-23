@@ -215,6 +215,7 @@ New storage, none of it a doctype or field: the devices a login used are Info Co
 | `Item Price` | `custom_visit_amount`, `custom_referral_base` | Currency | The parts of the one price that visit hours and visit discounts (without GreenCare) and the referral discount (standard visit work only) are worked from. One line no longer shows them | 070 |
 | `Item Price` | `custom_extra_item` | Link Item | The GreenCare size inside the price, so visits still list its tasks | 070 |
 | `Item Price` | `custom_reason` (Small Text), `custom_review_date` (Date) | Why a price was set by hand, and when to look at it again (12 months) | 070 |
+| `Subscription` | `custom_discount_percent` (Percent), `custom_discount_amount` (Currency), section and column break | The discount staff agree on a plan, off every invoice. The standard amount field belongs to the referral sync, which writes over it, and ERPNext's standard percent, when set, replaces every amount on the invoice | 070 |
 
 ### Desk layout (owner review 2, 2026-12-01)
 

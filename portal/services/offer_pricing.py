@@ -24,12 +24,13 @@ ADD_ON_SUFFIX = re.compile(r"\s*(-\s*)?(\bmonthly\s+)?\badd[- ]on$", re.IGNORECA
 FREQUENCY_WORDS = {"Weekly": "Weekly", "Fortnightly": "Biweekly"}
 
 
-def get_packages(areas: dict, frequency: str) -> list[dict]:
-	"""Every package, cheapest first, priced for the areas ({'Lawn': m², 'Paving': m², 'Garden beds': m²})."""
+def get_packages(areas: dict, frequency: str, card: dict | None = None) -> list[dict]:
+	"""Every package, cheapest first, priced for the areas ({'Lawn': m², 'Paving': m², 'Garden beds': m²}) from the
+	card, today's by default."""
 	if frequency not in FREQUENCIES:
 		frappe.throw(_("Choose weekly or every two weeks."))
-	rows = area_rates.get_rate_rows()
-	packages = [get_package_price(package, rows, areas, frequency) for package in get_package_items()]
+	card = card or area_rates.get_card()
+	packages = [get_package_price(package, card, areas, frequency) for package in get_package_items()]
 	return set_standard_price(packages)
 
 
@@ -95,7 +96,8 @@ def get_package_items() -> list[dict]:
 	)
 
 
-def get_package_price(package: dict, rows: list[dict], areas: dict, frequency: str) -> dict:
+def get_package_price(package: dict, card: dict, areas: dict, frequency: str) -> dict:
+	rows = card["rows"]
 	items = frappe.get_all(
 		"Product Bundle Item", filters={"parent": package["name"]}, fields=["item_code"], order_by="idx"
 	)
@@ -117,7 +119,10 @@ def get_package_price(package: dict, rows: list[dict], areas: dict, frequency: s
 		for line in area_rates.get_slice_lines(measure_rows, flt(areas.get(measure)))
 	]
 	has_missing_price = any(row["rate"] is None for row in rows if row["item"] in item_codes(items))
-	return make_package(package, lines, included, flat_rows, areas, frequency, slices, has_missing_price)
+	minimum = card["minimums"][frequency]
+	return make_package(
+		package, lines, included, flat_rows, areas, frequency, slices, minimum, has_missing_price
+	)
 
 
 def item_codes(items: list) -> set:
@@ -146,14 +151,14 @@ def get_measure_label(measure: str) -> str:
 
 
 def make_package(
-	package, lines, included, flat_rows, areas, frequency, slices, has_missing_price=False
+	package, lines, included, flat_rows, areas, frequency, slices, minimum, has_missing_price=False
 ) -> dict:
 	"""A package with flat monthly items and no flat price for this lawn size is quoted by hand."""
 	settings = frappe.db.get_singles_dict(SETTINGS)
 	weekly = sum(line["perVisit"] for line in lines)
 	if frequency == "Fortnightly":
 		weekly *= 1 + flt(settings.get("fortnightly_uplift_percent")) / 100
-	per_visit = max(weekly, flt(settings.get(f"{frequency.lower()}_minimum_per_visit")))
+	per_visit = max(weekly, minimum)
 	flat_row = area_rates.get_flat_monthly_row(flat_rows, flt(areas.get("Lawn"))) if flat_rows else None
 	flat = (flat_row or {}).get("rate") if flat_rows else 0
 	is_quote = flat is None or weekly <= 0 or has_missing_price
