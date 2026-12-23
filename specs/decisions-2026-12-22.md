@@ -24,3 +24,6 @@ The owner said "build everything until the MVP, test all edge cases and how peop
 | 18 | A failed street photo keeps the address and the Maps key out of the Error Log | Standing rule | No personal data in logs |
 | 19 | The measuring map opens after 6 seconds even when Google has not found the address | Made for you | A slow search kept a new customer from drawing |
 | 20 | Old running plans keep their old lines and prices | Owner, spec 070 | Moving them is a later phase. The 34 running plans on the dev site bill the same before and after |
+| 21 | A plan from before the packages bills the Item Price that names its customer first, then everyone's | Made for you, spec 070 | It is what ERPNext does and what production bills today |
+| 22 | Every email shows the white logo, whatever the Email Account's **Brand Logo** is | Made for you, spec 068 | The header is always dark green |
+| 23 | After the move, the oldest plans are **Custom**, so an increase reaches them only with **Also raise custom prices** ticked | Made for you, spec 070 | Their prices were agreed by hand. Nobody rises by surprise |

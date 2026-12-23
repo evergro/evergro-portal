@@ -40,6 +40,11 @@ It comes off every next invoice of the plan, on top of a referral discount:
 
 The portal shows the price of the plan before the discount, as it does for a referral. The invoice shows the discount.
 
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/guides/subscription-discount-desk-dark.webp">
+<img src="../images/guides/subscription-discount-desk-light.webp" alt="A Subscription in Desk with the Agreed discount section filled in">
+</picture>
+
 ## 4. See who pays what
 
 Open **Evergro** > **Package Prices** (`/app/query-report/Package%20Prices`). It has one row for each running plan with a one-line package: the price, what the rate card says today for the checked drawing, the difference, whether the price is **Rate card** or **Custom**, the reason, who saved it last, the review date, the agreed discount and the next invoice date.
@@ -50,6 +55,11 @@ Open **Evergro** > **Package Prices** (`/app/query-report/Package%20Prices`). It
 - **No price** as the source means the next invoice of that plan will fail. Add the price first.
 
 Plans made before one-line packages are not in the list.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/guides/package-prices-desk-dark.webp">
+<img src="../images/guides/package-prices-desk-light.webp" alt="The Package Prices report in Desk: one row a running plan with its price, the rate card's price of today and the source">
+</picture>
 
 ## 5. Related pages
 

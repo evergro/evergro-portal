@@ -21,6 +21,7 @@ This page lists every email, Notification, in-app message and WhatsApp message t
 
 Every email of the site, also staff mail, gets a dark green header with the white wordmark, a yellow line, the message, a grey sender card, and a footer with the address, phone, email, social links and this year's copyright. The address and email come from the default Company (the address else from **Website Settings**), and the phone from `support_phone`, else the Company. The card's website is the Company's **Website**. A detail that is not filled in is left out.
 
+- The logo is always the white one. The **Brand Logo** of an **Email Account** is not used, because a dark one cannot be read on the green header.
 - A message that already has its own Evergro header (the white wordmark) gets no second header. One that already has its own footer (`@evergrolandscapers`, such as a staff signature) gets no sender card and no footer. Quoted history in a reply does not count.
 - The sender card is the team's. The quote emails show the person who made the quote instead, with `{{ get_sender_card(doc) }}`. No message has a typed sign-off.
 - The Email Account's footer, the unsubscribe link and the open tracking stay below our footer. "Sent via ERPNext" is switched off once, with **System Settings** > **Disable Standard Email Footer** (patch `hide_sent_via_footer`, and on a new install); staff can switch it back on.

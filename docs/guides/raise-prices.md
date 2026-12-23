@@ -12,8 +12,13 @@ A **Price Increase** changes every price from one day, shows what each customer 
 
 1. Select **New**. Fill **Percent** (8 for 8%) and **From**.
 2. Leave **Only for some customers** empty to raise the rate card and everyone. Fill a package, frequency, customer group or route zone to raise only those customers: the rate card and the add-ons then stay as they are.
-3. Untick **Include add-ons** or **Include the minimum for a visit** to leave those out. Tick **Also raise custom prices** to raise hand prices by the same percent.
+3. Untick **Include add-ons** or **Include the minimum for a visit** to leave those out. Tick **Also raise custom prices** to raise hand prices by the same percent. Every plan moved from before the packages has a custom price, so without this tick those customers do not rise.
 4. Save. Nothing changes yet.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/guides/price-increase-desk-dark.webp">
+<img src="../images/guides/price-increase-desk-light.webp" alt="A Price Increase draft in Desk: Percent 8, From 01-03-2027, the ticks for add-ons, the minimum for a visit and custom prices, and the Preview with the number of customers and the month now and from the date">
+</picture>
 
 Read the preview:
 
@@ -23,6 +28,11 @@ Read the preview:
 - **Not changed**: with the reason, such as a custom price, a plan that is ending, or a property without a checked drawing.
 
 Save again after you untick somebody.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="../images/guides/price-increase-customers-desk-dark.webp">
+<img src="../images/guides/price-increase-customers-desk-light.webp" alt="The Customers table of a Price Increase: one row a customer with Raise ticked, the month now, the month new, the change in percent and the Check tick">
+</picture>
 
 ## 3. Submit
 
