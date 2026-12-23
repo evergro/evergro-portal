@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 
 import frappe
 from frappe import _
-from frappe.utils import cint, flt, get_url, getdate, strip_html
+from frappe.utils import cint, flt, get_url, getdate
 
 from portal.services import (
 	before_after,
@@ -243,7 +243,7 @@ def get_property_line(address: str | None) -> str | None:
 
 def serialize_line(row, visits: int | None) -> dict:
 	name = (row.item_name or row.item_code or "").strip()
-	description = strip_html(row.description or "").strip()
+	description = quote_print.get_line_text(row.description)
 	if offer_subscription.is_package(row.item_code):
 		# The package reads as the plan the customer buys, and its frequency follows the visits on the line (spec 060)
 		line_visits = offer_subscription.get_line_visits(row.item_code, row.qty)

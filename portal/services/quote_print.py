@@ -4,9 +4,12 @@ The page and the PDF must read the same: the total counts the lines of the recom
 shares, never an optional extra nobody ticked and never the other plans. The other plans are printed under their own
 heading, "Other options", with what each costs a month."""
 
+import re
+from html import unescape
+
 import frappe
 from frappe import _
-from frappe.utils import flt, fmt_money
+from frappe.utils import flt, fmt_money, strip_html
 
 from portal.services import quote_choices
 from portal.services.offer_pricing import FREQUENCY_WORDS
@@ -14,10 +17,17 @@ from portal.services.offer_pricing import FREQUENCY_WORDS
 PRINT_FORMAT = "Quotation Plan"
 
 
+def get_line_text(description: str | None) -> str:
+	"""A quote line's description on one line. Desk types it as a list, so its points get a comma between them."""
+	text = re.sub(r"</(?:li|p|div)>|<br\s*/?>", "\n", description or "")
+	parts = [" ".join(part.split()) for part in unescape(strip_html(text)).split("\n")]
+	return re.sub(r"([.!?:;,]),", r"\1", ", ".join(part for part in parts if part))
+
+
 def get_row(row, currency: str) -> dict:
 	return {
 		"name": row.item_name or row.item_code,
-		"description": frappe.utils.strip_html(row.description or "").strip(),
+		"description": get_line_text(row.description),
 		"qty": flt(row.qty),
 		"amount": fmt_money(flt(row.amount, 2), currency=currency),
 	}
