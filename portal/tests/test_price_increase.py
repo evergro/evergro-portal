@@ -133,6 +133,19 @@ class TestPreview(IncreaseCase):
 		without = self.make_increase(include_add_ons=0)
 		self.assertTrue(self.get_row(without, name, "not_changed"))
 
+	def test_a_price_in_a_unit_the_item_does_not_list_still_rises(self):
+		"""Production's pavement weed control: sold by the month, priced per m², without m² among its units."""
+		item = "SRV-PAVE-WEED-ADDON"
+		frappe.db.delete("Item Price", {"item_code": item})
+		row = {"doctype": "Item Price", "item_code": item, "price_list": pricing.PRICE_LIST, "uom": "Nos"}
+		price = frappe.get_doc({**row, "price_list_rate": 1, "valid_from": "2026-01-01"})
+		price.db_insert()
+		price.db_set({"uom": pricing.SQUARE_METRE, "price_list_rate": 0.5, "selling": 1})
+		frappe.db.delete("UOM Conversion Detail", {"parent": item, "uom": pricing.SQUARE_METRE})
+		doc = self.make_increase(percent=10)
+		doc.submit()
+		self.assertEqual(pricing.get_selling_rate(item, self.day, uom=pricing.SQUARE_METRE), 0.55)
+
 	def test_a_plan_of_several_rows_is_flagged_when_it_rises_unevenly(self):
 		"""Its call-out top-up is in cents, which no percent changes."""
 		customer, address = make_property(f"Increase {frappe.generate_hash(length=6)}", EMAIL)

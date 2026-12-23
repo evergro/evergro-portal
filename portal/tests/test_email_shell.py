@@ -5,6 +5,7 @@ from frappe.email.email_body import get_formatted_html
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import now_datetime
 
+from portal.patches import remove_second_email_footer
 from portal.services import email_shell, message_blocks, shipped_records
 
 HEADERS = ("Logo%20Landscape%20White.png", ">evergro</p>")
@@ -114,6 +115,32 @@ class TestEmailShell(FrappeTestCase):
 		html = render(message_blocks.get_preheader("Your visit is done") + "<p>Hello</p>")
 		self.assertEqual(html.count("Your visit is done"), 1)
 		self.assertLess(html.index("Your visit is done"), html.index("Logo%20Landscape%20White.png"))
+
+
+class TestSecondFooter(FrappeTestCase):
+	def test_the_old_slogan_band_goes_and_the_words_stay(self):
+		body = (
+			"<table><tbody>\n<tr><td>Dear {{ customer }}</td></tr>\n"
+			'<tr>\n<td style="background-color: #073b24;"><p>Your lawn, Our Passion</p><p>One Group</p></td>\n</tr>\n'
+			"</tbody></table>"
+		)
+		name = "_Test Old Band"
+		frappe.get_doc(
+			{
+				"doctype": "Email Template",
+				"name": name,
+				"subject": "Old",
+				"use_html": 1,
+				"response_html": body,
+			}
+		).insert()
+		remove_second_email_footer.execute()
+		remove_second_email_footer.execute()
+		text = frappe.db.get_value("Email Template", name, "response_html")
+		self.assertNotIn("Our Passion", text)
+		self.assertNotIn("One Group", text)
+		self.assertIn("Dear {{ customer }}", text)
+		self.assertEqual((text.count("<tr>"), text.count("</tr>")), (1, 1))
 
 
 class TestBlocks(FrappeTestCase):

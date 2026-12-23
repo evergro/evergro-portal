@@ -11,6 +11,7 @@ from frappe.utils.nestedset import get_descendants_of
 
 from portal.services import (
 	area_rates,
+	offer_catalogue,
 	package_options,
 	package_parts,
 	package_price,
@@ -248,6 +249,9 @@ def write(doc) -> None:
 
 
 def write_rate(row, doc) -> str:
+	if row.uom == pricing.SQUARE_METRE:
+		# An older item may have a price per m² without listing the unit, and ERPNext then refuses the new price
+		offer_catalogue.add_square_metre_unit(row.item)
 	return (
 		frappe.get_doc(
 			{
