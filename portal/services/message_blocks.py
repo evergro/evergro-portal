@@ -10,6 +10,8 @@ from frappe.utils import get_url
 SETTINGS = "Evergro Portal Settings"
 SECURITY_TEMPLATES = {"sensitive": "Security Line Sensitive", "standard": "Security Line Standard"}
 BUTTON_COLOUR = "#073b24"
+# The longest day, "Wednesday 30 September 2027". A longer value is a sentence, which has to wrap on a phone
+WHOLE_VALUE_LENGTH = 27
 
 
 def get_money(amount) -> str:
@@ -134,14 +136,25 @@ def get_summary_box(rows, heading: str | None = None) -> str:
 	"""Label and value pairs, from a list of pairs or a dict: what was quoted, paid or booked at a glance. A row with
 	no value is left out, label and all."""
 	cells = "".join(
-		f'<tr><td valign="top" style="padding:7px 12px;color:#5b6b62;font-size:13px;white-space:nowrap">{escape(label)}</td>'
-		f'<td valign="top" align="right" style="padding:7px 12px;font-weight:bold;text-align:right">{escape(value)}</td></tr>'
+		get_summary_row(label, value)
 		for label, value in (rows.items() if isinstance(rows, dict) else rows)
 		if str("" if value is None else value).strip()
 	)
 	if not cells:
 		return ""
 	return get_block_heading(heading) + get_box(cells, f"{get_fill('#f4f7f3')}border-radius:10px;")
+
+
+def get_summary_row(label, value) -> str:
+	"""The label gives way to the value: it may wrap between its words."""
+	whole = "white-space:nowrap;" if len(str(value)) <= WHOLE_VALUE_LENGTH else ""
+	# The mail body breaks words anywhere, which would squeeze the label to a letter a line
+	words = "word-break:normal;overflow-wrap:normal;"
+	return (
+		f'<tr><td valign="top" style="padding:7px 8px;color:#5b6b62;font-size:13px;{words}">{escape(label)}</td>'
+		'<td valign="top" align="right" '
+		f'style="padding:7px 8px;font-weight:bold;text-align:right;{whole}">{escape(value)}</td></tr>'
+	)
 
 
 def get_summary_lines(rows, heading: str | None = None) -> str:

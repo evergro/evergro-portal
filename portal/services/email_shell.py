@@ -21,6 +21,13 @@ OWN_HEADER = ("Logo%20Landscape%20White.png", "Logo Landscape White.png", ">ever
 # A person's card, also one the Desk's editor stripped of its class
 PERSON_CARD = re.compile(r"\|\s*Evergro Landscapers\s*<")
 OWN_FOOTER = ("@evergrolandscapers",)
+MARKUP = re.compile(r"(<style\b.*?</style>|<[^>]*>)", re.DOTALL)
+DAY = (
+	r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day \d{1,2} "
+	r"(?:January|February|March|April|May|June|July|August|September|October|November|December)(?: \d{4})?"
+)
+# SAL-QTN-2026-00042, but not the same letters inside a link written out
+DOCUMENT_NUMBER = r"(?<![\w/=-])[A-Z]{2,}(?:-[A-Z]+)*-\d{4}-\d+"
 PREHEADER = re.compile(r'<div class="evergro-preheader"[^>]*>.*?</div>', re.DOTALL)
 SOCIALS = (
 	("Facebook", "https://facebook.com/evergrolandscapers", "facebook"),
@@ -35,7 +42,7 @@ def get_email_shell(content: str | None) -> dict:
 	preheader = PREHEADER.search(content)
 	if preheader:
 		content = content.replace(preheader.group(0), "", 1)
-	design = email_design.take_out(content)
+	design = email_design.take_out(keep_whole(content))
 	content = design["content"]
 	own = get_unquoted(content)
 	has_footer = any(marker in own for marker in OWN_FOOTER)
@@ -49,6 +56,19 @@ def get_email_shell(content: str | None) -> dict:
 		"card": None if has_card else get_team_card(),
 		"footer": None if has_footer else get_footer_details(year=now_datetime().year),
 	}
+
+
+def keep_whole(content: str) -> str:
+	"""A day, a document number or the office's phone number does not break in two on a phone, however the message
+	came to say it. The Desk's editor drops styles and no-break spaces, so this is done when the email is built."""
+	phone = get_support_phone()
+	whole = "|".join(filter(None, (DAY, DOCUMENT_NUMBER, re.escape(phone))))
+	parts = MARKUP.split(content)
+	# The odd parts are the markup itself, which is left as it is
+	parts[::2] = [
+		re.sub(whole, r'<span style="white-space:nowrap">\g<0></span>', text) for text in parts[::2]
+	]
+	return "".join(parts)
 
 
 def get_unquoted(content: str) -> str:

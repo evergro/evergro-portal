@@ -304,6 +304,7 @@ def get_bill(doctype: str = "Sales Invoice", **values) -> Sample:
 			"doctype": doctype,
 			"name": "SAL-ORD-2026-00042" if doctype == "Sales Order" else "ACC-SINV-2026-00042",
 			"company": frappe.db.get_single_value("Global Defaults", "default_company"),
+			"currency": "ZAR",
 			"customer": "Thandi Mokoena",
 			"customer_name": "Thandi Mokoena",
 			"contact_email": CUSTOMER_EMAIL,
