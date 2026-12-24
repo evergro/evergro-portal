@@ -27,7 +27,7 @@ Everything the portal stores or reads. Standard doctypes come first. Every new d
 
 | Doctype | Kind | Why no standard doctype works | Spec |
 | :--- | :--- | :--- | :--- |
-| `Service Visit` | Normal, shared | `Maintenance Visit` has no skipped or rescheduled status, no before and after photos, no arrival and finish times, no link to the plan price, no budgeted hours and no crew split. The crew app (`evergro_field`) writes it too, so it is created only if it does not exist (global shared-doctype rule) | 006 |
+| `Service Visit` | Normal, shared | `Maintenance Visit` has no skipped or rescheduled status, no before and after photos, no arrival and finish times, no link to the plan price, no budgeted hours and no crew split. The team app (`evergro_team`) writes it too, so it is created only if it does not exist (global shared-doctype rule) | 006 |
 | `Service Visit Task` | Child of Service Visit and of Item (`custom_visit_tasks`), shared | A list of what to do and was done | 006, 056 |
 | `Service Visit Crew Member` | Child of Service Visit, shared | One row for each person on the visit, with allocated and actual hours | 006 |
 | `Role` **Dispatcher** (a record, not a doctype) | Fixture, desk access | No standard role means "owns the visits". Its reads on `Customer`, `Address`, `Employee`, `Item` are added as Custom DocPerm by `services/dispatcher.py` | 072 |

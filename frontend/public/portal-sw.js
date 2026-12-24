@@ -1,13 +1,15 @@
 // The portal's service worker (spec 036). It caches the built app shell only: the hashed scripts, styles and icons.
 // Pages and API answers always come from the network, so a customer never sees old visits or invoices.
-const CACHE = "evergro-shell-v1";
+// Other apps on this address (Evergro Team) keep their own caches, so only names with this prefix are ever deleted.
+const PREFIX = "evergro-shell-";
+const CACHE = `${PREFIX}v1`;
 const SHELL_PATH = "/assets/portal/portal/";
 
 self.addEventListener("install", () => self.skipWaiting());
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((names) => Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name)))).then(() => self.clients.claim()),
+    caches.keys().then((names) => Promise.all(names.filter((name) => name.startsWith(PREFIX) && name !== CACHE).map((name) => caches.delete(name)))).then(() => self.clients.claim()),
   );
 });
 

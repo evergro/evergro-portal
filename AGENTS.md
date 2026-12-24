@@ -57,7 +57,7 @@ Business facts: ZAR, about 17 recurring customers, weekly maintenance billed mon
 
 - `frappe_paystack`: payment pages, saved cards, charging a saved card. The portal and it share the site config key `google_maps_api_key`. Its `/promo/summer-special` page should later redirect to the matching `/offer/<campaign>` (spec 029; not changed from this repo).
 - `evergro_core` (planned): brand tokens. The quote link page moved to the portal (owner, 2026-12-01; spec 035).
-- `evergro_field` (planned): the crew app. It writes `Service Visit` records.
+- `evergro_team`: the team app (clocking in and out of visits). It writes a `Service Visit`'s arrival and finish times and crew hours, never its status.
 
 ## Commands
 

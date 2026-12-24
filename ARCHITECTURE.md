@@ -14,7 +14,7 @@ The portal is a Frappe app that gives Evergro customers one place to see their v
 | Needs | Frappe, ERPNext, `frappe_paystack` (cards and payment pages) |
 | Frappe versions | v15 only for now |
 | Touches Desk (`/app`) | No. Staff keep using Desk as it is |
-| Used by | `evergro_field` (planned) writes `Service Visit` records the portal shows |
+| Used by | `evergro_team` writes the arrival and finish times and crew hours of the `Service Visit` records the portal shows |
 
 ## How a request flows
 
@@ -79,7 +79,7 @@ A shared doctype is used by more than one Evergro app. Each app creates it only 
 
 | DocType | Created by | Also used by |
 | :--- | :--- | :--- |
-| `Service Visit`, `Service Visit Task`, `Service Visit Crew Member` (006) | `portal` (installed first). `evergro_field` must use them, not define its own | `evergro_field` (planned) will write visits and crew hours, the portal reads them. `portal/install.py` checks the fields the portal reads after install and migrate |
+| `Service Visit`, `Service Visit Task`, `Service Visit Crew Member` (006) | `portal` (installed first). `evergro_team` must use them, not define its own | `evergro_team` writes visit times and crew hours, the portal reads them. `portal/install.py` checks the fields the portal reads after install and migrate |
 
 ### Edits to standard doctypes
 
