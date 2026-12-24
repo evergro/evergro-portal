@@ -1265,7 +1265,7 @@ Thandi Mokoena
 Item
 Qty
 Amount
-Standard lawn care, every week | 1 | 650.00
+Standard lawn care, every week | 1 | R650,00
 Amount due: R650,00
 Pay now [https://example.com/pay]
 Reference: ACC-SINV-2026-00042

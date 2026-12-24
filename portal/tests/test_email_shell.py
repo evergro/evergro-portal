@@ -1,5 +1,7 @@
 """The shell around every email (spec 068): one header and one footer, the sender card and the body blocks."""
 
+from unittest.mock import patch
+
 import frappe
 from bs4 import BeautifulSoup
 from frappe.email.email_body import get_formatted_html
@@ -220,3 +222,26 @@ class TestBlocks(FrappeTestCase):
 		html = frappe.render_template(body, {})
 		for part in ("R1 250,00", "Set your password", "Tell a friend", 'href="https://example.com"'):
 			self.assertIn(part, html)
+
+	def test_a_date_amount_or_number_in_a_summary_box_stays_whole(self):
+		values = ["SAL-QTN-2026-00042", "R12\u00a0345,67", "Wednesday 30 September 2027"]
+		sentence = "We will message you the date"
+		html = message_blocks.get_summary_box([("Value", value) for value in [*values, sentence]])
+		cells = {cell.get_text(): cell["style"] for cell in BeautifulSoup(html, "html.parser").find_all("td")}
+		for value in values:
+			self.assertIn("white-space:nowrap", cells[value])
+		self.assertNotIn("nowrap", cells[sentence])
+		# The label gives way instead, between its words
+		self.assertNotIn("nowrap", cells["Value"])
+		self.assertIn("word-break:normal", cells["Value"])
+
+	def test_a_day_number_or_the_office_number_in_a_message_stays_whole(self):
+		content = (
+			"<p>Invoice number: <strong>ACC-SINV-2026-00042</strong>, due Wednesday 30 December. "
+			'WhatsApp <a href="https://example.com/SAL-QTN-2026-00042">us</a> on 082 925 4447.</p>'
+		)
+		with patch.object(email_shell, "get_support_phone", return_value="082 925 4447"):
+			shell = email_shell.get_email_shell(content)
+		for whole in ("ACC-SINV-2026-00042", "Wednesday 30 December", "082 925 4447"):
+			self.assertIn(f'<span style="white-space:nowrap">{whole}</span>', shell["content"])
+		self.assertIn('href="https://example.com/SAL-QTN-2026-00042"', shell["content"])
