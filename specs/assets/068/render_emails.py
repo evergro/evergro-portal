@@ -322,13 +322,13 @@ def get_bill(doctype: str = "Sales Invoice", **values) -> Sample:
 	)
 
 
-def get_reminder(bill: Sample, fee: int = 0, replaces: str | None = None) -> dict:
+def get_reminder(days: int, fee: int = 0, replaces: str | None = None) -> dict:
 	return frappe._dict(
-		invoice=bill,
-		overdue_days=14,
+		invoice=get_bill(due_date=add_days(nowdate(), -days)),
+		overdue_days=days,
 		fee=fee,
 		fee_percent="10",
-		fee_days=21,
+		fee_days=14,
 		pause_days=30,
 		payable_amount=650 + fee,
 		pay_url="https://example.com/pay",
@@ -390,12 +390,13 @@ def get_paystack_cases():
 		f"{emails}/pos_payment_link.html",
 		{"invoice": invoice, "amount": "R650,00", "url": "https://example.com/pay", "items": invoice.items},
 	)
-	for name, fee, replaces in (
-		("reminder_1", 0, None),
-		("reminder_2", 0, None),
-		("reminder_final", 65, "ACC-SINV-2026-00041"),
+	# The days reminders go out on; the late fee comes with the last
+	for name, days, fee, replaces in (
+		("reminder_1", 3, 0, None),
+		("reminder_2", 7, 0, None),
+		("reminder_final", 14, 65, "ACC-SINV-2026-00041"),
 	):
-		reminder = get_reminder(overdue, fee, replaces)
+		reminder = get_reminder(days, fee, replaces)
 		context = {**dunning, "paystack_reminder": lambda *args, value=reminder: value}
 		yield name, f"{reminders}/{name}.html", context
 		yield f"staff_{name}", f"{reminders}/staff_{name}.html", context

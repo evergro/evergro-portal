@@ -1285,12 +1285,12 @@ Payments are processed securely by Paystack.
 Professional Landscaping and Lawn Care
 Invoice ACC-SINV-2026-00042
 Hi Thandi,
-A friendly reminder: invoice ACC-SINV-2026-00042 for R650,00 was due on Wednesday 9 December and is now 14 days overdue. If you have already paid, thank you, and please ignore this email.
+A friendly reminder: invoice ACC-SINV-2026-00042 for R650,00 was due on Monday 21 December and is now 3 days overdue. If you have already paid, thank you, and please ignore this email.
 Invoice summary
 Invoice number: | ACC-SINV-2026-00042
-Invoice date: | Wednesday 23 December
+Invoice date: | Thursday 24 December
 Still to pay: | R650,00
-Due: | Wednesday 9 December
+Due: | Monday 21 December
 What this invoice is for
 Item | Amount
 Standard lawn care, every week | R650,00
@@ -1327,8 +1327,8 @@ Phone: 082 925 4447 | hello@landscapers.evergro.co.za
 
 ```text
 Hi Thandi,
-A friendly reminder: invoice ACC-SINV-2026-00042 is 14 days overdue.
-Invoice ACC-SINV-2026-00042: R650,00, due Wednesday 9 December.
+A friendly reminder: invoice ACC-SINV-2026-00042 is 3 days overdue.
+Invoice ACC-SINV-2026-00042: R650,00, due Monday 21 December.
 Pay now [https://example.com/pay]
 If you have already paid, thank you, and please ignore this email.
 The Evergro Landscapers team
@@ -1347,12 +1347,12 @@ The Evergro Landscapers team
 Professional Landscaping and Lawn Care
 Invoice ACC-SINV-2026-00042
 Hi Thandi,
-Invoice ACC-SINV-2026-00042 is now 14 days overdue. Please pay it as soon as you can. If it is still unpaid 21 days after its due date, we add a 10% late fee. If something looks wrong, reply to this email and we will sort it out.
+Invoice ACC-SINV-2026-00042 is now 7 days overdue. Please pay it as soon as you can. If it is still unpaid 14 days after its due date, we add a 10% late fee. If something looks wrong, reply to this email and we will sort it out.
 Invoice summary
 Invoice number: | ACC-SINV-2026-00042
-Invoice date: | Wednesday 23 December
+Invoice date: | Thursday 24 December
 Still to pay: | R650,00
-Due: | Wednesday 9 December
+Due: | Thursday 17 December
 What this invoice is for
 Item | Amount
 Standard lawn care, every week | R650,00
@@ -1389,8 +1389,8 @@ Phone: 082 925 4447 | hello@landscapers.evergro.co.za
 
 ```text
 Hi Thandi,
-Invoice ACC-SINV-2026-00042 is now 14 days overdue. Please pay it as soon as you can. If it is still unpaid 21 days after its due date, we add a 10% late fee.
-Invoice ACC-SINV-2026-00042: R650,00, due Wednesday 9 December.
+Invoice ACC-SINV-2026-00042 is now 7 days overdue. Please pay it as soon as you can. If it is still unpaid 14 days after its due date, we add a 10% late fee.
+Invoice ACC-SINV-2026-00042: R650,00, due Thursday 17 December.
 Pay now [https://example.com/pay]
 If you have already paid, thank you, and please ignore this email.
 The Evergro Landscapers team
@@ -1413,9 +1413,9 @@ Invoice ACC-SINV-2026-00041 is now 14 days overdue, so we have added a late fee 
 The fee is on a new invoice, ACC-SINV-2026-00042, which replaces ACC-SINV-2026-00041. Please pay ACC-SINV-2026-00042 and not ACC-SINV-2026-00041.
 Invoice summary
 Invoice number: | ACC-SINV-2026-00042
-Invoice date: | Wednesday 23 December
+Invoice date: | Thursday 24 December
 Still to pay: | R715,00
-Due: | Wednesday 9 December
+Due: | Thursday 10 December
 What this invoice is for
 Item | Amount
 Standard lawn care, every week | R650,00
@@ -1455,7 +1455,7 @@ Phone: 082 925 4447 | hello@landscapers.evergro.co.za
 ```text
 Hi Thandi,
 Invoice ACC-SINV-2026-00042 is now 14 days overdue, so we have added a late fee of 10%. Please pay as soon as you can. Visits go on hold when an invoice is 30 days overdue.
-Invoice ACC-SINV-2026-00042: R715,00, due Wednesday 9 December. This includes a late fee of R65,00.
+Invoice ACC-SINV-2026-00042: R715,00, due Thursday 10 December. This includes a late fee of R65,00.
 Pay now [https://example.com/pay]
 If you have already paid, thank you, and please ignore this email.
 The Evergro Landscapers team
